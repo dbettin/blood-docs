@@ -49,6 +49,71 @@ Heap layout (aligned to `max(16, align_of<CancelHub>())`):
 `{ refs: u64, cancel_cell: u64, [pad], hub: CancelHub }` (same single-field slot layout as
 `CancelHubSlot`, matching `std.rt.cell_store_at` in both native code and the BIR VM).
 
+<div class="ref-members" id="of-std-tasks-CancelSource">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-tasks-CancelSource-cancel" data-of="std.tasks.CancelSource"><a class="ref-name" href="#std-tasks-CancelSource-cancel">std.tasks.CancelSource.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1610" target="_blank" rel="noopener" title="std.tasks.CancelSource.cancel on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelSource.cancel(s: CancelSource)
+```
+
+Marks `s` cancelled (`SCOPE_CANCELLED`) and wakes every waiter registered on its hub or any
+child scope nested beneath its token. Idempotent and safe to call concurrently from any thread
+or fiber without requiring `Tasks` or `.Scheduler`.
+
+<div class="ref-item" id="std-tasks-CancelSource-close" data-of="std.tasks.CancelSource"><a class="ref-name" href="#std-tasks-CancelSource-close">std.tasks.CancelSource.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1624" target="_blank" rel="noopener" title="std.tasks.CancelSource.close on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelSource.close(move s: CancelSource)
+```
+
+Consumes `s`, decrementing its atomic reference count without cancelling the source. When the
+final handle closes (`1 -> 0`), traps if any hub lock, waiter, or child scope is still attached
+and otherwise marks the root hub retired and frees the backing heap cell.
+
+<div class="ref-item" id="std-tasks-CancelSource-is_cancelled" data-of="std.tasks.CancelSource"><a class="ref-name" href="#std-tasks-CancelSource-is_cancelled">std.tasks.CancelSource.is_cancelled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1617" target="_blank" rel="noopener" title="std.tasks.CancelSource.is_cancelled on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelSource.is_cancelled(s: CancelSource) -> bool
+```
+
+Returns `true` once `s` has been cancelled (via `CancelSource.cancel` or `CancelToken.cancel`
+on a borrowed token). Lock-free atomic `Acquire` load; does not require `Tasks`.
+
+<div class="ref-item" id="std-tasks-CancelSource-new" data-of="std.tasks.CancelSource"><a class="ref-name" href="#std-tasks-CancelSource-new">std.tasks.CancelSource.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1567" target="_blank" rel="noopener" title="std.tasks.CancelSource.new on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelSource.new() -> CancelSource
+```
+
+Allocates a new, uncancelled standalone `CancelSource` with reference count `1`.
+
+<div class="ref-item" id="std-tasks-CancelSource-share" data-of="std.tasks.CancelSource"><a class="ref-name" href="#std-tasks-CancelSource-share">std.tasks.CancelSource.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1590" target="_blank" rel="noopener" title="std.tasks.CancelSource.share on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelSource.share(s: CancelSource) -> CancelSource
+```
+
+Returns another owning handle to the same `CancelSource` by incrementing its atomic reference
+count. Every cloned handle must be closed with `CancelSource.close`.
+
+<div class="ref-item" id="std-tasks-CancelSource-token" data-of="std.tasks.CancelSource"><a class="ref-name" href="#std-tasks-CancelSource-token">std.tasks.CancelSource.token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1603" target="_blank" rel="noopener" title="std.tasks.CancelSource.token on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelSource.token(s: CancelSource) -> CancelToken from { s }
+```
+
+Borrows a `CancelToken` tied statically to `s` (`from { s }`).
+
+The compiler refuses returning the token past `s` or calling `CancelSource.close` while the
+token (or any copy of it) is still live. To hand cancellation across an independent scope or
+task, transfer `CancelSource.share` across a `Channel` (or call `s.share()` / borrow `s`
+directly inside `fork { ... }`) and borrow its token there.
+
+</div>
+
 <div class="ref-item" id="std-tasks-CancelToken"><a class="ref-name" href="#std-tasks-CancelToken">std.tasks.CancelToken</a><a class="ref-of" href="#of-std-tasks-CancelToken">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L24" target="_blank" rel="noopener" title="std.tasks.CancelToken on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
@@ -59,6 +124,42 @@ A scope's cancellation flag, plus the parent flag it inherits. Its addresses are
 token comes only from `Tasks`, `ScopeFrame.token`, or `CancelSource.token` and no caller can point one at arbitrary
 memory: cancelling is one atomic store of `1`, through `Tasks`. Strictly scope-bound: its
 address names the enclosing `ScopeFrame`'s inline `cancel_cell` (zero heap allocation).
+
+<div class="ref-members" id="of-std-tasks-CancelToken">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-tasks-CancelToken-cancel" data-of="std.tasks.CancelToken"><a class="ref-name" href="#std-tasks-CancelToken-cancel">std.tasks.CancelToken.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L25" target="_blank" rel="noopener" title="std.tasks.CancelToken.cancel on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelToken.cancel(tok: CancelToken) needs { Tasks }
+```
+
+<div class="ref-item" id="std-tasks-CancelToken-is_cancelled" data-of="std.tasks.CancelToken"><a class="ref-name" href="#std-tasks-CancelToken-is_cancelled">std.tasks.CancelToken.is_cancelled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L26" target="_blank" rel="noopener" title="std.tasks.CancelToken.is_cancelled on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelToken.is_cancelled(tok: CancelToken) -> bool needs { Tasks }
+```
+
+<div class="ref-item" id="std-tasks-CancelToken-wait" data-of="std.tasks.CancelToken"><a class="ref-name" href="#std-tasks-CancelToken-wait">std.tasks.CancelToken.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1467" target="_blank" rel="noopener" title="std.tasks.CancelToken.wait on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelToken.wait(tok: CancelToken) needs { Tasks }
+```
+
+Parks without spinning until `tok` (or an enclosing parent scope) is cancelled. Zero heap allocation.
+
+<div class="ref-item" id="std-tasks-CancelToken-wait_timeout" data-of="std.tasks.CancelToken"><a class="ref-name" href="#std-tasks-CancelToken-wait_timeout">std.tasks.CancelToken.wait_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1484" target="_blank" rel="noopener" title="std.tasks.CancelToken.wait_timeout on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn CancelToken.wait_timeout(tok: CancelToken, timeout_ns: u64) -> bool needs { Tasks }
+```
+
+Parks up to `timeout_ns` nanoseconds waiting for `tok` to be cancelled, returning `true` if
+cancelled or `false` on timeout (`0` FDs; `0 B` heap natively; under VM fibers parks on a local
+wait word raced against a virtual-clock timer fiber so cancellation wakes promptly).
+
+</div>
 
 <div class="ref-item" id="std-tasks-CancelWaitNode"><a class="ref-name" href="#std-tasks-CancelWaitNode">std.tasks.CancelWaitNode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L103" target="_blank" rel="noopener" title="std.tasks.CancelWaitNode on GitHub">std/tasks.blood ↗</a></div>
 
@@ -85,11 +186,74 @@ construction outside `std.tasks`; `std.tasks` never constructs a value.
 pub struct ScopeFrame { max_concurrency: std.Option<u64>, .. }
 ```
 
+<div class="ref-members" id="of-std-tasks-ScopeFrame">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-tasks-ScopeFrame-token" data-of="std.tasks.ScopeFrame"><a class="ref-name" href="#std-tasks-ScopeFrame-token">std.tasks.ScopeFrame.token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L272" target="_blank" rel="noopener" title="std.tasks.ScopeFrame.token on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn ScopeFrame.token(f: ScopeFrame) -> CancelToken
+```
+
+</div>
+
 <div class="ref-item" id="std-tasks-Task"><a class="ref-name" href="#std-tasks-Task">std.tasks.Task</a><a class="ref-of" href="#of-std-tasks-Task">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L334" target="_blank" rel="noopener" title="std.tasks.Task on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 pub linear struct Task<T, E>
 ```
+
+<div class="ref-members" id="of-std-tasks-Task">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-tasks-Task-cancel" data-of="std.tasks.Task"><a class="ref-name" href="#std-tasks-Task-cancel">std.tasks.Task.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L429" target="_blank" rel="noopener" title="std.tasks.Task.cancel on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn Task.cancel<T, E>(move t: Task<T, E>) needs { Tasks }
+```
+
+Cancels the task: it flips its scope's cancel flag (the runtime's one cancellation domain)
+and never joins, because a fiber blocked on a channel or a sleep cannot be interrupted. A job
+that has run to the end has its payload dropped here; one still running drops it and frees
+its box when it ends, and the scope's exit waits for it. Dropping the outcome needs `T` and `E`
+to be `Discard` (the implicit bound of an unmarked `fn` parameter): a task whose `T` is
+linear is consumed only by `Task.join` / `Task.join_ok`.
+
+<div class="ref-item" id="std-tasks-Task-id" data-of="std.tasks.Task"><a class="ref-name" href="#std-tasks-Task-id">std.tasks.Task.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L383" target="_blank" rel="noopener" title="std.tasks.Task.id on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn Task.id<T: ?Discard, E>(t: Task<T, E>) -> u64
+```
+
+<div class="ref-item" id="std-tasks-Task-join" data-of="std.tasks.Task"><a class="ref-name" href="#std-tasks-Task-join">std.tasks.Task.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L408" target="_blank" rel="noopener" title="std.tasks.Task.join on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn Task.join<T: ?Discard, E>(move t: Task<T, E>) -> std.Result<T, E> needs { Tasks }
+```
+
+Waits for the task and returns its outcome. Native `PoolTasks`/`std.rt.OffPoolTasks` handles carry
+their spawning scheduler tag in `task_id` and always wait on that scheduler even if the caller
+moved the handle under a different `Tasks` layer. The one consumer of a `Task` whose `T` is
+linear (`T: ?Discard`): the value moves from the outcome box to the caller exactly once, and the
+handle itself is `linear`, so a task nobody joins is refused where its handle goes out of scope.
+`fork { .. }` accepts linear results. Because Blood has no `Drop` trait,
+recoverable `@export` traps unwind past `defer` (`_longjmp`) and abandon linear handles (e.g.
+`std.os.Fd`) uniformly without running user close functions, while still freeing the task box
+cell and tracking node and dropping owned buffer fields.
+
+<div class="ref-item" id="std-tasks-Task-join_ok" data-of="std.tasks.Task"><a class="ref-name" href="#std-tasks-Task-join_ok">std.tasks.Task.join_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L420" target="_blank" rel="noopener" title="std.tasks.Task.join_ok on GitHub">std/tasks.blood ↗</a></div>
+
+```blood sig
+pub fn Task.join_ok<T: ?Discard>(move t: Task<T, NoError>) -> T needs { Tasks }
+```
+
+Waits for an infallible task and returns its value directly. Traps defensively if the outcome
+is `Err` (`NoError` is sealed with a private field and never constructed in `std.tasks`, and no
+`Task` constructor or infallible `fork` writes `Err`).
+
+</div>
 
 <div class="ref-item" id="std-tasks-TaskCell"><a class="ref-name" href="#std-tasks-TaskCell">std.tasks.TaskCell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L277" target="_blank" rel="noopener" title="std.tasks.TaskCell on GitHub">std/tasks.blood ↗</a></div>
 
@@ -142,18 +306,17 @@ A wrapping layer can override `width`, `carrier_limit`, `cancel` and `is_cancell
 `needs { Tasks }` and `..` to delegate the raw scope, fork, join and yield operations.
 Writing those operations requires std/compiler trust or a local FFI layer that needs `std.Unsafe`.
 
+<div class="ref-members" id="of-std-tasks-Tasks">
 
-## Service operations
+<p class="ref-sub">Operations</p>
 
-<p class="ref-owner" id="of-std-tasks-Tasks"><a href="#std-tasks-Tasks">std.tasks.Tasks</a></p>
-
-<div class="ref-item" id="std-tasks-Tasks-cancel"><a class="ref-name" href="#std-tasks-Tasks-cancel">std.tasks.Tasks.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L470" target="_blank" rel="noopener" title="std.tasks.Tasks.cancel on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-cancel" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-cancel">std.tasks.Tasks.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L470" target="_blank" rel="noopener" title="std.tasks.Tasks.cancel on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.cancel(token: CancelToken)
 ```
 
-<div class="ref-item" id="std-tasks-Tasks-carrier_limit"><a class="ref-name" href="#std-tasks-Tasks-carrier_limit">std.tasks.Tasks.carrier_limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L497" target="_blank" rel="noopener" title="std.tasks.Tasks.carrier_limit on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-carrier_limit" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-carrier_limit">std.tasks.Tasks.carrier_limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L497" target="_blank" rel="noopener" title="std.tasks.Tasks.carrier_limit on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.carrier_limit() -> u64
@@ -175,19 +338,19 @@ Each carrier reserves an 8 MiB stack. Leave slots for the caller and long-lived 
 Channels, `Mutex`, and most `std.sys` waits lend their token. Most `std.os` and C calls
 keep it. For many concurrent sockets, prefer `std.sys.Poll`.
 
-<div class="ref-item" id="std-tasks-Tasks-fork"><a class="ref-name" href="#std-tasks-Tasks-fork">std.tasks.Tasks.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L466" target="_blank" rel="noopener" title="std.tasks.Tasks.fork on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-fork" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-fork">std.tasks.Tasks.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L466" target="_blank" rel="noopener" title="std.tasks.Tasks.fork on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.fork(frame: ScopeFrame, job: () -> ()) -> Task<(), NoError> from {}
 ```
 
-<div class="ref-item" id="std-tasks-Tasks-is_cancelled"><a class="ref-name" href="#std-tasks-Tasks-is_cancelled">std.tasks.Tasks.is_cancelled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L471" target="_blank" rel="noopener" title="std.tasks.Tasks.is_cancelled on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-is_cancelled" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-is_cancelled">std.tasks.Tasks.is_cancelled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L471" target="_blank" rel="noopener" title="std.tasks.Tasks.is_cancelled on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.is_cancelled(token: CancelToken) -> bool
 ```
 
-<div class="ref-item" id="std-tasks-Tasks-join"><a class="ref-name" href="#std-tasks-Tasks-join">std.tasks.Tasks.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L468" target="_blank" rel="noopener" title="std.tasks.Tasks.join on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-join" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-join">std.tasks.Tasks.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L468" target="_blank" rel="noopener" title="std.tasks.Tasks.join on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.join(task_id: u64, cell: TaskCell)
@@ -195,13 +358,13 @@ fn std.tasks.Tasks.join(task_id: u64, cell: TaskCell)
 
 Waits for the task `task_id` names; `cell` is its sealed outcome box handle (empty for a raw task).
 
-<div class="ref-item" id="std-tasks-Tasks-join_raw"><a class="ref-name" href="#std-tasks-Tasks-join_raw">std.tasks.Tasks.join_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L469" target="_blank" rel="noopener" title="std.tasks.Tasks.join_raw on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-join_raw" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-join_raw">std.tasks.Tasks.join_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L469" target="_blank" rel="noopener" title="std.tasks.Tasks.join_raw on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.join_raw(move task: Task<(), NoError>)
 ```
 
-<div class="ref-item" id="std-tasks-Tasks-scope_context"><a class="ref-name" href="#std-tasks-Tasks-scope_context">std.tasks.Tasks.scope_context</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L465" target="_blank" rel="noopener" title="std.tasks.Tasks.scope_context on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-scope_context" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-scope_context">std.tasks.Tasks.scope_context</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L465" target="_blank" rel="noopener" title="std.tasks.Tasks.scope_context on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.scope_context(next: std.Option<CancelToken>) -> CancelToken from {}
@@ -209,25 +372,25 @@ fn std.tasks.Tasks.scope_context(next: std.Option<CancelToken>) -> CancelToken f
 
 Compiler-only save/restore around lexical scopes and task bodies. None reads.
 
-<div class="ref-item" id="std-tasks-Tasks-scope_enter"><a class="ref-name" href="#std-tasks-Tasks-scope_enter">std.tasks.Tasks.scope_enter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L461" target="_blank" rel="noopener" title="std.tasks.Tasks.scope_enter on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-scope_enter" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-scope_enter">std.tasks.Tasks.scope_enter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L461" target="_blank" rel="noopener" title="std.tasks.Tasks.scope_enter on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.scope_enter(parent: CancelToken, max_concurrency: std.Option<u64>) -> ScopeFrame from {}
 ```
 
-<div class="ref-item" id="std-tasks-Tasks-scope_exit"><a class="ref-name" href="#std-tasks-Tasks-scope_exit">std.tasks.Tasks.scope_exit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L462" target="_blank" rel="noopener" title="std.tasks.Tasks.scope_exit on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-scope_exit" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-scope_exit">std.tasks.Tasks.scope_exit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L462" target="_blank" rel="noopener" title="std.tasks.Tasks.scope_exit on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.scope_exit(frame: ScopeFrame)
 ```
 
-<div class="ref-item" id="std-tasks-Tasks-token"><a class="ref-name" href="#std-tasks-Tasks-token">std.tasks.Tasks.token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L463" target="_blank" rel="noopener" title="std.tasks.Tasks.token on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-token" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-token">std.tasks.Tasks.token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L463" target="_blank" rel="noopener" title="std.tasks.Tasks.token on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.token(frame: ScopeFrame) -> CancelToken from frame
 ```
 
-<div class="ref-item" id="std-tasks-Tasks-width"><a class="ref-name" href="#std-tasks-Tasks-width">std.tasks.Tasks.width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L481" target="_blank" rel="noopener" title="std.tasks.Tasks.width on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-width" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-width">std.tasks.Tasks.width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L481" target="_blank" rel="noopener" title="std.tasks.Tasks.width on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.width() -> u64
@@ -242,11 +405,13 @@ CPU quotas can also reduce it. A parked task lends its token to another worker w
 carrier slot is available. `Tasks.Deterministic`, VM fibers and Wasm return `1`. Native
 [`std.rt.OffPoolTasks`](std-tasks.html#std-rt-OffPoolTasks) returns `std.rt.blocking_width`.
 
-<div class="ref-item" id="std-tasks-Tasks-yield_now"><a class="ref-name" href="#std-tasks-Tasks-yield_now">std.tasks.Tasks.yield_now</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L472" target="_blank" rel="noopener" title="std.tasks.Tasks.yield_now on GitHub">std/tasks.blood ↗</a></div>
+<div class="ref-item" id="std-tasks-Tasks-yield_now" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-yield_now">std.tasks.Tasks.yield_now</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L472" target="_blank" rel="noopener" title="std.tasks.Tasks.yield_now on GitHub">std/tasks.blood ↗</a></div>
 
 ```blood sig
 fn std.tasks.Tasks.yield_now(frame: ScopeFrame) -> u64
 ```
+
+</div>
 
 
 ## Layers
@@ -879,157 +1044,6 @@ Sleeps for `d`, failing `Cancelled` if the calling thread's current scope (or an
 scope) is already cancelled or is cancelled before `d` elapses. Non-positive durations still
 check cancellation and otherwise return immediately. Uses `CancelToken.wait_timeout` (`0` FDs;
 `0 B` heap natively; virtual clock under VM fibers). Outside a scope, waits the full duration.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-tasks-CancelSource"><a href="#std-tasks-CancelSource">std.tasks.CancelSource</a></p>
-
-<div class="ref-item" id="std-tasks-CancelSource-cancel"><a class="ref-name" href="#std-tasks-CancelSource-cancel">std.tasks.CancelSource.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1610" target="_blank" rel="noopener" title="std.tasks.CancelSource.cancel on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelSource.cancel(s: CancelSource)
-```
-
-Marks `s` cancelled (`SCOPE_CANCELLED`) and wakes every waiter registered on its hub or any
-child scope nested beneath its token. Idempotent and safe to call concurrently from any thread
-or fiber without requiring `Tasks` or `.Scheduler`.
-
-<div class="ref-item" id="std-tasks-CancelSource-close"><a class="ref-name" href="#std-tasks-CancelSource-close">std.tasks.CancelSource.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1624" target="_blank" rel="noopener" title="std.tasks.CancelSource.close on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelSource.close(move s: CancelSource)
-```
-
-Consumes `s`, decrementing its atomic reference count without cancelling the source. When the
-final handle closes (`1 -> 0`), traps if any hub lock, waiter, or child scope is still attached
-and otherwise marks the root hub retired and frees the backing heap cell.
-
-<div class="ref-item" id="std-tasks-CancelSource-is_cancelled"><a class="ref-name" href="#std-tasks-CancelSource-is_cancelled">std.tasks.CancelSource.is_cancelled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1617" target="_blank" rel="noopener" title="std.tasks.CancelSource.is_cancelled on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelSource.is_cancelled(s: CancelSource) -> bool
-```
-
-Returns `true` once `s` has been cancelled (via `CancelSource.cancel` or `CancelToken.cancel`
-on a borrowed token). Lock-free atomic `Acquire` load; does not require `Tasks`.
-
-<div class="ref-item" id="std-tasks-CancelSource-new"><a class="ref-name" href="#std-tasks-CancelSource-new">std.tasks.CancelSource.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1567" target="_blank" rel="noopener" title="std.tasks.CancelSource.new on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelSource.new() -> CancelSource
-```
-
-Allocates a new, uncancelled standalone `CancelSource` with reference count `1`.
-
-<div class="ref-item" id="std-tasks-CancelSource-share"><a class="ref-name" href="#std-tasks-CancelSource-share">std.tasks.CancelSource.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1590" target="_blank" rel="noopener" title="std.tasks.CancelSource.share on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelSource.share(s: CancelSource) -> CancelSource
-```
-
-Returns another owning handle to the same `CancelSource` by incrementing its atomic reference
-count. Every cloned handle must be closed with `CancelSource.close`.
-
-<div class="ref-item" id="std-tasks-CancelSource-token"><a class="ref-name" href="#std-tasks-CancelSource-token">std.tasks.CancelSource.token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1603" target="_blank" rel="noopener" title="std.tasks.CancelSource.token on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelSource.token(s: CancelSource) -> CancelToken from { s }
-```
-
-Borrows a `CancelToken` tied statically to `s` (`from { s }`).
-
-The compiler refuses returning the token past `s` or calling `CancelSource.close` while the
-token (or any copy of it) is still live. To hand cancellation across an independent scope or
-task, transfer `CancelSource.share` across a `Channel` (or call `s.share()` / borrow `s`
-directly inside `fork { ... }`) and borrow its token there.
-
-<p class="ref-owner" id="of-std-tasks-CancelToken"><a href="#std-tasks-CancelToken">std.tasks.CancelToken</a></p>
-
-<div class="ref-item" id="std-tasks-CancelToken-cancel"><a class="ref-name" href="#std-tasks-CancelToken-cancel">std.tasks.CancelToken.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L25" target="_blank" rel="noopener" title="std.tasks.CancelToken.cancel on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelToken.cancel(tok: CancelToken) needs { Tasks }
-```
-
-<div class="ref-item" id="std-tasks-CancelToken-is_cancelled"><a class="ref-name" href="#std-tasks-CancelToken-is_cancelled">std.tasks.CancelToken.is_cancelled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L26" target="_blank" rel="noopener" title="std.tasks.CancelToken.is_cancelled on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelToken.is_cancelled(tok: CancelToken) -> bool needs { Tasks }
-```
-
-<div class="ref-item" id="std-tasks-CancelToken-wait"><a class="ref-name" href="#std-tasks-CancelToken-wait">std.tasks.CancelToken.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1467" target="_blank" rel="noopener" title="std.tasks.CancelToken.wait on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelToken.wait(tok: CancelToken) needs { Tasks }
-```
-
-Parks without spinning until `tok` (or an enclosing parent scope) is cancelled. Zero heap allocation.
-
-<div class="ref-item" id="std-tasks-CancelToken-wait_timeout"><a class="ref-name" href="#std-tasks-CancelToken-wait_timeout">std.tasks.CancelToken.wait_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L1484" target="_blank" rel="noopener" title="std.tasks.CancelToken.wait_timeout on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn CancelToken.wait_timeout(tok: CancelToken, timeout_ns: u64) -> bool needs { Tasks }
-```
-
-Parks up to `timeout_ns` nanoseconds waiting for `tok` to be cancelled, returning `true` if
-cancelled or `false` on timeout (`0` FDs; `0 B` heap natively; under VM fibers parks on a local
-wait word raced against a virtual-clock timer fiber so cancellation wakes promptly).
-
-<p class="ref-owner" id="of-std-tasks-ScopeFrame"><a href="#std-tasks-ScopeFrame">std.tasks.ScopeFrame</a></p>
-
-<div class="ref-item" id="std-tasks-ScopeFrame-token"><a class="ref-name" href="#std-tasks-ScopeFrame-token">std.tasks.ScopeFrame.token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L272" target="_blank" rel="noopener" title="std.tasks.ScopeFrame.token on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn ScopeFrame.token(f: ScopeFrame) -> CancelToken
-```
-
-<p class="ref-owner" id="of-std-tasks-Task"><a href="#std-tasks-Task">std.tasks.Task</a></p>
-
-<div class="ref-item" id="std-tasks-Task-cancel"><a class="ref-name" href="#std-tasks-Task-cancel">std.tasks.Task.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L429" target="_blank" rel="noopener" title="std.tasks.Task.cancel on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn Task.cancel<T, E>(move t: Task<T, E>) needs { Tasks }
-```
-
-Cancels the task: it flips its scope's cancel flag (the runtime's one cancellation domain)
-and never joins, because a fiber blocked on a channel or a sleep cannot be interrupted. A job
-that has run to the end has its payload dropped here; one still running drops it and frees
-its box when it ends, and the scope's exit waits for it. Dropping the outcome needs `T` and `E`
-to be `Discard` (the implicit bound of an unmarked `fn` parameter): a task whose `T` is
-linear is consumed only by `Task.join` / `Task.join_ok`.
-
-<div class="ref-item" id="std-tasks-Task-id"><a class="ref-name" href="#std-tasks-Task-id">std.tasks.Task.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L383" target="_blank" rel="noopener" title="std.tasks.Task.id on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn Task.id<T: ?Discard, E>(t: Task<T, E>) -> u64
-```
-
-<div class="ref-item" id="std-tasks-Task-join"><a class="ref-name" href="#std-tasks-Task-join">std.tasks.Task.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L408" target="_blank" rel="noopener" title="std.tasks.Task.join on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn Task.join<T: ?Discard, E>(move t: Task<T, E>) -> std.Result<T, E> needs { Tasks }
-```
-
-Waits for the task and returns its outcome. Native `PoolTasks`/`std.rt.OffPoolTasks` handles carry
-their spawning scheduler tag in `task_id` and always wait on that scheduler even if the caller
-moved the handle under a different `Tasks` layer. The one consumer of a `Task` whose `T` is
-linear (`T: ?Discard`): the value moves from the outcome box to the caller exactly once, and the
-handle itself is `linear`, so a task nobody joins is refused where its handle goes out of scope.
-`fork { .. }` accepts linear results. Because Blood has no `Drop` trait,
-recoverable `@export` traps unwind past `defer` (`_longjmp`) and abandon linear handles (e.g.
-`std.os.Fd`) uniformly without running user close functions, while still freeing the task box
-cell and tracking node and dropping owned buffer fields.
-
-<div class="ref-item" id="std-tasks-Task-join_ok"><a class="ref-name" href="#std-tasks-Task-join_ok">std.tasks.Task.join_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tasks.blood#L420" target="_blank" rel="noopener" title="std.tasks.Task.join_ok on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn Task.join_ok<T: ?Discard>(move t: Task<T, NoError>) -> T needs { Tasks }
-```
-
-Waits for an infallible task and returns its value directly. Traps defensively if the outcome
-is `Err` (`NoError` is sealed with a private field and never constructed in `std.tasks`, and no
-`Task` constructor or infallible `fork` writes `Err`).
 
 
 ## Constants

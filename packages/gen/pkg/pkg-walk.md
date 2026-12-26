@@ -124,6 +124,18 @@ out, and every non-Darwin listing leaves it false.
 - `size: u64`: `st_size`: the file's data length, or a symlink's target-path length.
 - `disk: u64`: Allocated bytes (`st_blocks * 512`), `0` when the volume returned no allocation size.
 
+<div class="ref-members" id="of-walk-BulkMeta">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-BulkMeta-none" data-of="walk.BulkMeta"><a class="ref-name" href="#walk-BulkMeta-none">walk.BulkMeta.none</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/darwin_bulk.blood#L266" target="_blank" rel="noopener" title="walk.BulkMeta.none on GitHub">pkg/walk/darwin_bulk.blood ↗</a></div>
+
+```blood sig
+pub fn BulkMeta.none() -> BulkMeta
+```
+
+</div>
+
 <div class="ref-item" id="walk-DigBank"><a class="ref-name" href="#walk-DigBank">walk.DigBank</a><a class="ref-of" href="#of-walk-DigBank">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L578" target="_blank" rel="noopener" title="walk.DigBank on GitHub">pkg/walk/par_walk.blood ↗</a></div>
 
 ```blood sig
@@ -140,6 +152,61 @@ An id is the raw word of a [`std.SlotMap.Key`](std-slot_map.html#std-SlotMap-Key
 Freeing a snapshot ends its id for good: a stale handle from a finished job can never decrement
 or read the unrelated snapshot that later reused its slot.
 
+<div class="ref-members" id="of-walk-DigBank">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-DigBank-live_slots" data-of="walk.DigBank"><a class="ref-name" href="#walk-DigBank-live_slots">walk.DigBank.live_slots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L601" target="_blank" rel="noopener" title="walk.DigBank.live_slots on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DigBank.live_slots(bank: DigBank) -> u64
+```
+
+Snapshots still owned by a live job (`0` means every snapshot was released).
+
+<div class="ref-item" id="walk-DigBank-new" data-of="walk.DigBank"><a class="ref-name" href="#walk-DigBank-new">walk.DigBank.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L583" target="_blank" rel="noopener" title="walk.DigBank.new on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DigBank.new() -> DigBank
+```
+
+<div class="ref-item" id="walk-DigBank-publish" data-of="walk.DigBank"><a class="ref-name" href="#walk-DigBank-publish">walk.DigBank.publish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L654" target="_blank" rel="noopener" title="walk.DigBank.publish on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DigBank.publish(mut bank: DigBank, move dig: DirIgnore, init_refs: u64) -> u64
+```
+
+Stores `dig` as a snapshot owned by `init_refs` jobs (no handle to release first) and answers
+its id.
+
+<div class="ref-item" id="walk-DigBank-release" data-of="walk.DigBank"><a class="ref-name" href="#walk-DigBank-release">walk.DigBank.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L648" target="_blank" rel="noopener" title="walk.DigBank.release on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DigBank.release(mut bank: DigBank, dig_id: u64)
+```
+
+One fewer holder of `dig_id` under the caller's own bank handle.
+
+<div class="ref-item" id="walk-DigBank-snapshot" data-of="walk.DigBank"><a class="ref-name" href="#walk-DigBank-snapshot">walk.DigBank.snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L595" target="_blank" rel="noopener" title="walk.DigBank.snapshot on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DigBank.snapshot(bank: DigBank, dig_id: u64) -> DirIgnore
+```
+
+A copy of `dig_id`'s rules for a worker about to open that directory, or a rule-less state when
+the handle is zero, malformed or already freed.
+
+<div class="ref-item" id="walk-DigBank-take" data-of="walk.DigBank"><a class="ref-name" href="#walk-DigBank-take">walk.DigBank.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L634" target="_blank" rel="noopener" title="walk.DigBank.take on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DigBank.take(mut bank: DigBank, dig_id: u64) -> DirIgnore
+```
+
+A copy of `dig_id`'s rules for the worker about to open that directory, releasing the job's
+own reference in the same step, so one call both reads and gives back the handle.
+
+</div>
+
 <div class="ref-item" id="walk-DirIgnore"><a class="ref-name" href="#walk-DirIgnore">walk.DirIgnore</a><a class="ref-of" href="#of-walk-DirIgnore">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L751" target="_blank" rel="noopener" title="walk.DirIgnore on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
 
 ```blood sig
@@ -148,6 +215,57 @@ pub struct DirIgnore { in_repo: bool, hide_root_git: bool, .. }
 
 Per-directory inherited nested ignore state below a walked root (`ig_slot` stays empty with
 zero heap allocations until a subdirectory introduces its own ignore rules or nested `.git`).
+
+<div class="ref-members" id="of-walk-DirIgnore">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-DirIgnore-checkpoint" data-of="walk.DirIgnore"><a class="ref-name" href="#walk-DirIgnore-checkpoint">walk.DirIgnore.checkpoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L776" target="_blank" rel="noopener" title="walk.DirIgnore.checkpoint on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirIgnore.checkpoint(dig: DirIgnore) -> DirIgnoreMark
+```
+
+Records where `DirIgnore.rollback` cuts `dig` back once a directory's subtree is done, so a
+depth-first walk extends one stack in place instead of cloning it per queued parallel job.
+
+<div class="ref-item" id="walk-DirIgnore-clone_state" data-of="walk.DirIgnore"><a class="ref-name" href="#walk-DirIgnore-clone_state">walk.DirIgnore.clone_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L755" target="_blank" rel="noopener" title="walk.DirIgnore.clone_state on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirIgnore.clone_state(d: DirIgnore) -> DirIgnore
+```
+
+<div class="ref-item" id="walk-DirIgnore-extend_in_dir_options" data-of="walk.DirIgnore"><a class="ref-name" href="#walk-DirIgnore-extend_in_dir_options">walk.DirIgnore.extend_in_dir_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L816" target="_blank" rel="noopener" title="walk.DirIgnore.extend_in_dir_options on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirIgnore.extend_in_dir_options(mut dig: DirIgnore, dir: std.os.DirFd, display_dir: [u8], dir_rel: [u8], dots: DirMeta, policy: GitIgnorePolicy, iopts: IgnoreOptions, mut errors: Vec<str>) -> bool needs { std.os.Libc }
+```
+
+Extends `dig` from open subdirectory `dir` honoring `iopts`, with `.rgignore` as the tool
+file: `extend_dir_ignore_with_tool_options` says how, once.
+
+<div class="ref-item" id="walk-DirIgnore-has_rules" data-of="walk.DirIgnore"><a class="ref-name" href="#walk-DirIgnore-has_rules">walk.DirIgnore.has_rules</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L753" target="_blank" rel="noopener" title="walk.DirIgnore.has_rules on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirIgnore.has_rules(d: DirIgnore) -> bool
+```
+
+<div class="ref-item" id="walk-DirIgnore-rollback" data-of="walk.DirIgnore"><a class="ref-name" href="#walk-DirIgnore-rollback">walk.DirIgnore.rollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L792" target="_blank" rel="noopener" title="walk.DirIgnore.rollback on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirIgnore.rollback(mut dig: DirIgnore, mark: DirIgnoreMark)
+```
+
+Cuts `dig` back to `mark`: a first slot the directory introduced is dropped, rules its own
+ignore files appended are rewound, and the repository flags and floor resume as they were.
+
+<div class="ref-item" id="walk-DirIgnore-root" data-of="walk.DirIgnore"><a class="ref-name" href="#walk-DirIgnore-root">walk.DirIgnore.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L752" target="_blank" rel="noopener" title="walk.DirIgnore.root on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirIgnore.root(in_repo: bool) -> DirIgnore
+```
+
+</div>
 
 <div class="ref-item" id="walk-DirIgnoreMark"><a class="ref-name" href="#walk-DirIgnoreMark">walk.DirIgnoreMark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L765" target="_blank" rel="noopener" title="walk.DirIgnoreMark on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
 
@@ -173,6 +291,71 @@ created it or one that stole it — sees the same root-to-parent identity chain.
 
 - `known_ino: u64`: Followed `(dev, ino)` identity when the pre-stat path skips `stat_open_dir` (deref guard).
 - `ancestors: std.Vec<u64>`: Root-to-parent `(dev, ino)` pairs, interleaved and cloned into every child job: a directory depth is tiny (typically < 20), so carrying the chain costs a copy of a few words and lets any worker reject an ancestor cycle even for a job it never walked.
+
+<div class="ref-members" id="of-walk-DirJob">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-DirJob-ancestor_has" data-of="walk.DirJob"><a class="ref-name" href="#walk-DirJob-ancestor_has">walk.DirJob.ancestor_has</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L156" target="_blank" rel="noopener" title="walk.DirJob.ancestor_has on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirJob.ancestor_has(j: DirJob, dev: u64, ino: u64) -> bool
+```
+
+Whether `(dev, ino)` appears on `j`'s root-to-parent chain: a bind mount of any ancestor
+inside the tree repeats one of these pairs and is skipped instead of walked twice.
+
+<div class="ref-item" id="walk-DirJob-child" data-of="walk.DirJob"><a class="ref-name" href="#walk-DirJob-child">walk.DirJob.child</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L140" target="_blank" rel="noopener" title="walk.DirJob.child on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirJob.child(parent: DirJob, ticket: u32, entry_ord: u32, raw_leaf: [u8], known_dev: u64, pre_own_dsize: u64, need_own_stat: bool) -> DirJob
+```
+
+Creates a child `DirJob` under `parent` with ONE `Bytes` allocation using the host OS's path flavor.
+
+<div class="ref-item" id="walk-DirJob-child_in" data-of="walk.DirJob"><a class="ref-name" href="#walk-DirJob-child_in">walk.DirJob.child_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L107" target="_blank" rel="noopener" title="walk.DirJob.child_in on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirJob.child_in(flavor: std.path.PathFlavor, parent: DirJob, ticket: u32, entry_ord: u32, raw_leaf: [u8], known_dev: u64, pre_own_dsize: u64, need_own_stat: bool) -> DirJob
+```
+
+Creates a child `DirJob` under `parent` with ONE `Bytes` allocation for `"<parent><sep><raw_leaf>\0"`
+under `flavor` (`'/'` on POSIX; `'\\'` on Windows, skipping the separator after bare drive-relative `C:`).
+
+<div class="ref-item" id="walk-DirJob-full_len" data-of="walk.DirJob"><a class="ref-name" href="#walk-DirJob-full_len">walk.DirJob.full_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L93" target="_blank" rel="noopener" title="walk.DirJob.full_len on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirJob.full_len(j: DirJob) -> u64
+```
+
+Byte length of `j.path_cstr` excluding its trailing NUL terminator.
+
+<div class="ref-item" id="walk-DirJob-leaf_len" data-of="walk.DirJob"><a class="ref-name" href="#walk-DirJob-leaf_len">walk.DirJob.leaf_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L99" target="_blank" rel="noopener" title="walk.DirJob.leaf_len on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirJob.leaf_len(j: DirJob) -> u64
+```
+
+Byte length of `j`'s leaf name (`path_cstr[leaf_off..full_len]`).
+
+<div class="ref-item" id="walk-DirJob-push_ancestor" data-of="walk.DirJob"><a class="ref-name" href="#walk-DirJob-push_ancestor">walk.DirJob.push_ancestor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L149" target="_blank" rel="noopener" title="walk.DirJob.push_ancestor on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirJob.push_ancestor(mut j: DirJob, dev: u64, ino: u64)
+```
+
+Appends `(dev, ino)` — the parent directory's own identity — to a child job's ancestor chain,
+so the child's cycle guard covers the whole root-to-parent lineage.
+
+<div class="ref-item" id="walk-DirJob-root" data-of="walk.DirJob"><a class="ref-name" href="#walk-DirJob-root">walk.DirJob.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L78" target="_blank" rel="noopener" title="walk.DirJob.root on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn DirJob.root(open_path: str, known_dev: u64, pre_own_dsize: u64, follow_self: bool) -> DirJob
+```
+
+Creates the root `DirJob` (`ticket == 0, depth == 0`) with a single NUL-terminated `path_cstr`.
+
+</div>
 
 <div class="ref-item" id="walk-DirMeta"><a class="ref-name" href="#walk-DirMeta">walk.DirMeta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L124" target="_blank" rel="noopener" title="walk.DirMeta on GitHub">pkg/walk/walk.blood ↗</a></div>
 
@@ -201,6 +384,24 @@ Reusable raw-byte scratch buffers for joining `"$parent_rel/$name"` at most once
 across exclude, ignore, and allow checks and for joining `"$base/$rel"` for anchored ancestor
 rules without allocating per rule match.
 
+<div class="ref-members" id="of-walk-EntryScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-EntryScratch-new" data-of="walk.EntryScratch"><a class="ref-name" href="#walk-EntryScratch-new">walk.EntryScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L152" target="_blank" rel="noopener" title="walk.EntryScratch.new on GitHub">pkg/walk/glob.blood ↗</a></div>
+
+```blood sig
+pub fn EntryScratch.new() -> EntryScratch
+```
+
+<div class="ref-item" id="walk-EntryScratch-reset" data-of="walk.EntryScratch"><a class="ref-name" href="#walk-EntryScratch-reset">walk.EntryScratch.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L157" target="_blank" rel="noopener" title="walk.EntryScratch.reset on GitHub">pkg/walk/glob.blood ↗</a></div>
+
+```blood sig
+pub fn EntryScratch.reset(mut s: EntryScratch)
+```
+
+</div>
+
 <div class="ref-item" id="walk-FdPlan"><a class="ref-name" href="#walk-FdPlan">walk.FdPlan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L13" target="_blank" rel="noopener" title="walk.FdPlan on GitHub">pkg/walk/par_walk.blood ↗</a></div>
 
 ```blood sig
@@ -226,6 +427,32 @@ working. `brace_variants` applies only while `brace_pattern == pattern`, so an i
 - `brace_pattern: str`: Internal parse cache key: the `pattern` text `brace_variants` was expanded from.
 - `brace_variants: std.Vec<str>`: Internal parse cache: brace variants expanded from `brace_pattern` at parse time.
 
+<div class="ref-members" id="of-walk-Glob">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-Glob-matches" data-of="walk.Glob"><a class="ref-name" href="#walk-Glob-matches">walk.Glob.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L105" target="_blank" rel="noopener" title="walk.Glob.matches on GitHub">pkg/walk/glob.blood ↗</a></div>
+
+```blood sig
+pub fn Glob.matches(g: Glob, rel: str, kind: EntryKind) -> bool
+```
+
+<div class="ref-item" id="walk-Glob-parse" data-of="walk.Glob"><a class="ref-name" href="#walk-Glob-parse">walk.Glob.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L99" target="_blank" rel="noopener" title="walk.Glob.parse on GitHub">pkg/walk/glob.blood ↗</a></div>
+
+```blood sig
+pub fn Glob.parse(text: str) -> Glob
+```
+
+<div class="ref-item" id="walk-Glob-parse_case_insensitive" data-of="walk.Glob"><a class="ref-name" href="#walk-Glob-parse_case_insensitive">walk.Glob.parse_case_insensitive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L102" target="_blank" rel="noopener" title="walk.Glob.parse_case_insensitive on GitHub">pkg/walk/glob.blood ↗</a></div>
+
+```blood sig
+pub fn Glob.parse_case_insensitive(text: str) -> Glob
+```
+
+Parses a case-insensitive glob (`--iglob`) matching ASCII case-insensitively.
+
+</div>
+
 <div class="ref-item" id="walk-GlobOptions"><a class="ref-name" href="#walk-GlobOptions">walk.GlobOptions</a><a class="ref-of" href="#of-walk-GlobOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L370" target="_blank" rel="noopener" title="walk.GlobOptions on GitHub">pkg/walk/glob.blood ↗</a></div>
 
 ```blood sig
@@ -239,11 +466,183 @@ Options for `glob_at_bytes_with`. Defaults match `glob_at_bytes` (`case_insensit
 - `case_insensitive: bool`: Fold ASCII case (`A`–`Z` matches `a`–`z`) in literals, ranges, and POSIX classes.
 - `cross_separator: bool`: Allow `*`, `?`, and `[...]` classes (including negated `[!...]`/`[^...]` and POSIX `[:name:]` classes) to match `'/'`, like POSIX `fnmatch` without `FNM_PATHNAME`. When `true`, `'/'` is an ordinary literal byte and `**` collapses to `*` (so `a/**/b` requires two `'/'` bytes and does not match `a/b`, and `**/b` requires a `'/'` before `b`); when `false`, `**` spans zero or more whole segments.
 
+<div class="ref-members" id="of-walk-GlobOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-GlobOptions-default" data-of="walk.GlobOptions"><a class="ref-name" href="#walk-GlobOptions-default">walk.GlobOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L382" target="_blank" rel="noopener" title="walk.GlobOptions.default on GitHub">pkg/walk/glob.blood ↗</a></div>
+
+```blood sig
+pub fn GlobOptions.default() -> GlobOptions
+```
+
+Default options for `glob_at_bytes_with` (case-sensitive, single-segment `*`, `?`, `[...]`).
+
+</div>
+
 <div class="ref-item" id="walk-Ignore"><a class="ref-name" href="#walk-Ignore">walk.Ignore</a><a class="ref-of" href="#of-walk-Ignore">18 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L148" target="_blank" rel="noopener" title="walk.Ignore on GitHub">pkg/walk/ignore.blood ↗</a></div>
 
 ```blood sig
 pub struct Ignore
 ```
+
+<div class="ref-members" id="of-walk-Ignore">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-Ignore-add" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-add">walk.Ignore.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L20" target="_blank" rel="noopener" title="walk.Ignore.add on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.add(mut ig: Ignore, base: str, text: str)
+```
+
+Adds the rules in `text`, each relative to `base` (`""` at the root). A line that is empty, a
+`#` comment, or only a `!`, `/` or `!/` is skipped without reading past its end.
+
+<div class="ref-item" id="walk-Ignore-add_bytes_tiered" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-add_bytes_tiered">walk.Ignore.add_bytes_tiered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L158" target="_blank" rel="noopener" title="walk.Ignore.add_bytes_tiered on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.add_bytes_tiered(mut ig: Ignore, base: str, kind: BaseKind, data: [u8], tier: Tier)
+```
+
+Decodes raw ignore-file bytes line-by-line under UTF-8 directory `base`, delegating to
+`Ignore.add_bytes_tiered_raw` so valid UTF-8 lines become standard rules and lines containing
+invalid UTF-8 sequences are preserved as raw-byte rules instead of dropping the rest of the file.
+
+<div class="ref-item" id="walk-Ignore-add_bytes_tiered_raw" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-add_bytes_tiered_raw">walk.Ignore.add_bytes_tiered_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L133" target="_blank" rel="noopener" title="walk.Ignore.add_bytes_tiered_raw on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.add_bytes_tiered_raw(mut ig: Ignore, base: [u8], kind: BaseKind, data: [u8], tier: Tier)
+```
+
+Decodes raw ignore-file bytes line-by-line under raw OS byte directory `base`, stripping an
+optional leading UTF-8 BOM on line 1. Valid UTF-8 lines are parsed via `add_line_range` (with
+brace expansion); lines containing invalid UTF-8 sequences are stored as raw-byte rules via
+`add_raw_line_range` rather than skipped.
+
+<div class="ref-item" id="walk-Ignore-add_tiered" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-add_tiered">walk.Ignore.add_tiered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L78" target="_blank" rel="noopener" title="walk.Ignore.add_tiered on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.add_tiered(mut ig: Ignore, base: str, kind: BaseKind, text: str, tier: Tier)
+```
+
+<div class="ref-item" id="walk-Ignore-add_tiered_bytes" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-add_tiered_bytes">walk.Ignore.add_tiered_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L63" target="_blank" rel="noopener" title="walk.Ignore.add_tiered_bytes on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.add_tiered_bytes(mut ig: Ignore, base: [u8], kind: BaseKind, text: str, tier: Tier)
+```
+
+Adds `text` rules at explicit `kind` (`UnderRoot` or `Ancestor`) and precedence `tier`,
+stripping an optional leading UTF-8 BOM on line 1, an optional trailing `\r`, and unescaped
+trailing ASCII spaces (`' '`) per `gitignore(5)` (preserving `\ `-escaped spaces and trailing
+`\t`), and pre-expanding `{a,b}` braces once up to `MAX_BRACE_VARIANTS` per line and
+`BraceBudget.file` per call.
+
+<div class="ref-item" id="walk-Ignore-empty" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-empty">walk.Ignore.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L186" target="_blank" rel="noopener" title="walk.Ignore.empty on GitHub">pkg/walk/ignore.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.empty() -> Ignore
+```
+
+<div class="ref-item" id="walk-Ignore-enter_repo" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-enter_repo">walk.Ignore.enter_repo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L325" target="_blank" rel="noopener" title="walk.Ignore.enter_repo on GitHub">pkg/walk/ignore.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.enter_repo(mut ig: Ignore) -> u64
+```
+
+Sets `git_floor` to the current combined UTF-8 and raw rule count, returning the previous floor
+for frame restore.
+
+<div class="ref-item" id="walk-Ignore-has_any_rules" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-has_any_rules">walk.Ignore.has_any_rules</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L208" target="_blank" rel="noopener" title="walk.Ignore.has_any_rules on GitHub">pkg/walk/ignore.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.has_any_rules(ig: Ignore) -> bool
+```
+
+Whether `ig` holds any UTF-8 or raw-byte ignore rules.
+
+<div class="ref-item" id="walk-Ignore-ignored" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-ignored">walk.Ignore.ignored</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/eval.blood#L702" target="_blank" rel="noopener" title="walk.Ignore.ignored on GitHub">pkg/walk/ignore/eval.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.ignored(ig: Ignore, rel: str, kind: EntryKind) -> bool
+```
+
+Whether `rel` is ignored: every applicable rule is tried by precedence tier, and the last
+match in the highest matching tier decides (a `!` rule re-includes).
+
+<div class="ref-item" id="walk-Ignore-ignored_bytes" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-ignored_bytes">walk.Ignore.ignored_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/eval.blood#L693" target="_blank" rel="noopener" title="walk.Ignore.ignored_bytes on GitHub">pkg/walk/ignore/eval.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.ignored_bytes(ig: Ignore, rel: [u8], kind: EntryKind) -> bool
+```
+
+Whether raw byte path `rel` is ignored: every applicable rule is tried by precedence tier,
+and the last match in the highest matching tier decides (a `!` rule re-includes).
+
+<div class="ref-item" id="walk-Ignore-is_fold" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-is_fold">walk.Ignore.is_fold</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L221" target="_blank" rel="noopener" title="walk.Ignore.is_fold on GitHub">pkg/walk/ignore.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.is_fold(ig: Ignore) -> bool
+```
+
+Whether this stack compares ignore rules case-insensitively.
+
+<div class="ref-item" id="walk-Ignore-mark" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-mark">walk.Ignore.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L251" target="_blank" rel="noopener" title="walk.Ignore.mark on GitHub">pkg/walk/ignore.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.mark(ig: Ignore) -> (u64, u64)
+```
+
+The stack's size, which `rewind` cuts it back to when a directory's walk ends.
+
+<div class="ref-item" id="walk-Ignore-peek_repo" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-peek_repo">walk.Ignore.peek_repo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L332" target="_blank" rel="noopener" title="walk.Ignore.peek_repo on GitHub">pkg/walk/ignore.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.peek_repo(ig: Ignore) -> u64
+```
+
+<div class="ref-item" id="walk-Ignore-restore_repo" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-restore_repo">walk.Ignore.restore_repo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L335" target="_blank" rel="noopener" title="walk.Ignore.restore_repo on GitHub">pkg/walk/ignore.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.restore_repo(mut ig: Ignore, prev: u64)
+```
+
+<div class="ref-item" id="walk-Ignore-rewind" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-rewind">walk.Ignore.rewind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L254" target="_blank" rel="noopener" title="walk.Ignore.rewind on GitHub">pkg/walk/ignore.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.rewind(mut ig: Ignore, mark: (u64, u64))
+```
+
+<div class="ref-item" id="walk-Ignore-set_fold" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-set_fold">walk.Ignore.set_fold</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L214" target="_blank" rel="noopener" title="walk.Ignore.set_fold on GitHub">pkg/walk/ignore.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.set_fold(mut ig: Ignore, case_mode: CaseMode)
+```
+
+Fixes whether this stack folds ASCII case. Bucket keys and Bloom masks are indexed folded, so
+it is only ever set on a stack that has no rules yet (every loader sets it before its first file).
+
+<div class="ref-item" id="walk-Ignore-verdict" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-verdict">walk.Ignore.verdict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/eval.blood#L597" target="_blank" rel="noopener" title="walk.Ignore.verdict on GitHub">pkg/walk/ignore/eval.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.verdict(ig: Ignore, rel: str, kind: EntryKind) -> Option<bool>
+```
+
+The ignore stack's explicit verdict for UTF-8 `rel`: `Some(true)` when ignored, `Some(false)`
+when re-included by a `!` rule, or `None` when no rule matched.
+
+<div class="ref-item" id="walk-Ignore-verdict_bytes" data-of="walk.Ignore"><a class="ref-name" href="#walk-Ignore-verdict_bytes">walk.Ignore.verdict_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/eval.blood#L463" target="_blank" rel="noopener" title="walk.Ignore.verdict_bytes on GitHub">pkg/walk/ignore/eval.blood ↗</a></div>
+
+```blood sig
+pub fn Ignore.verdict_bytes(ig: Ignore, rel: [u8], kind: EntryKind) -> Option<bool>
+```
+
+The ignore stack's explicit verdict for raw byte path `rel`: `Some(true)` when ignored,
+`Some(false)` when re-included by a `!` rule, or `None` when no rule matched. A folded stack
+(`--ignore-file-case-insensitive`) folds literal bytes inside the matchers; `rel` itself is
+never rewritten, so callers' path bytes keep their exact case.
+
+</div>
 
 <div class="ref-item" id="walk-IgnoreOptions"><a class="ref-name" href="#walk-IgnoreOptions">walk.IgnoreOptions</a><a class="ref-of" href="#of-walk-IgnoreOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L42" target="_blank" rel="noopener" title="walk.IgnoreOptions on GitHub">pkg/walk/walk.blood ↗</a></div>
 
@@ -267,6 +666,18 @@ later `--require-git` is passing `RepoOnly` again rather than setting a second f
 - `no_ignore_parent: bool`: `fd --no-ignore-parent`: skip every `.gitignore`/`.ignore`/`.fdignore` and `.git/info/exclude` in a directory above the search root. Repository detection still walks the ancestors (`--require-git` keeps its answer), only their rules are not read.
 - `report_non_utf8: bool`: Report invalid UTF-8 in `.gitignore`/`.ignore`/`.rgignore`/`.fdignore`/`.git/info/exclude` as walk errors (always enabled when `tool` is `ToolIgnore.FdIgnore`).
 
+<div class="ref-members" id="of-walk-IgnoreOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-IgnoreOptions-default" data-of="walk.IgnoreOptions"><a class="ref-name" href="#walk-IgnoreOptions-default">walk.IgnoreOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L64" target="_blank" rel="noopener" title="walk.IgnoreOptions.default on GitHub">pkg/walk/walk.blood ↗</a></div>
+
+```blood sig
+pub fn IgnoreOptions.default() -> IgnoreOptions
+```
+
+</div>
+
 <div class="ref-item" id="walk-Options"><a class="ref-name" href="#walk-Options">walk.Options</a><a class="ref-of" href="#of-walk-Options">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L142" target="_blank" rel="noopener" title="walk.Options on GitHub">pkg/walk/walk.blood ↗</a></div>
 
 ```blood sig
@@ -278,6 +689,18 @@ A `Walk`'s settings.
 - `max_depth: u64`: How deep below a root to descend; 0 is every level up to `MAX_DEPTH`.
 - `enter_git: bool`: Enter `.git` like any other directory (`bfd -H`); when false it is skipped unless an ignore `!` rule explicitly re-includes it (ripgrep parity).
 - `ignore: IgnoreOptions`: Which ignore sources this walk reads (`--no-ignore-dot`, `--no-ignore-global`, ...).
+
+<div class="ref-members" id="of-walk-Options">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-Options-new" data-of="walk.Options"><a class="ref-name" href="#walk-Options-new">walk.Options.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L159" target="_blank" rel="noopener" title="walk.Options.new on GitHub">pkg/walk/walk.blood ↗</a></div>
+
+```blood sig
+pub fn Options.new(roots: std.Vec<str>) -> Options
+```
+
+</div>
 
 <div class="ref-item" id="walk-RawDirItem"><a class="ref-name" href="#walk-RawDirItem">walk.RawDirItem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L119" target="_blank" rel="noopener" title="walk.RawDirItem on GitHub">pkg/walk/walk.blood ↗</a></div>
 
@@ -319,11 +742,57 @@ Settings for `RawWalk`.
 - `ignore: IgnoreOptions`: Which ignore sources this walk reads (`--no-ignore-dot`, `--no-ignore-global`, ...).
 - `one_file_system: bool`: `rg --one-file-system`: do not descend into a directory whose `st_dev` differs from the walk root's. The raw backend reads `st_dev` from the opened descriptor, so every root is checked on its own exactly as `rg` documents.
 
+<div class="ref-members" id="of-walk-RawOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-RawOptions-from_strs" data-of="walk.RawOptions"><a class="ref-name" href="#walk-RawOptions-from_strs">walk.RawOptions.from_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L35" target="_blank" rel="noopener" title="walk.RawOptions.from_strs on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RawOptions.from_strs(roots: Vec<str>) -> RawOptions
+```
+
+<div class="ref-item" id="walk-RawOptions-new" data-of="walk.RawOptions"><a class="ref-name" href="#walk-RawOptions-new">walk.RawOptions.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L33" target="_blank" rel="noopener" title="walk.RawOptions.new on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RawOptions.new(roots: Vec<std.bytes.Bytes>) -> RawOptions
+```
+
+</div>
+
 <div class="ref-item" id="walk-RawWalk"><a class="ref-name" href="#walk-RawWalk">walk.RawWalk</a><a class="ref-of" href="#of-walk-RawWalk">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L50" target="_blank" rel="noopener" title="walk.RawWalk on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
 
 ```blood sig
 pub struct RawWalk { opts: RawOptions, ig: Ignore, root_at: u64, bad: std.Option<str>, errors: std.Vec<str>, repo: bool, .. }
 ```
+
+<div class="ref-members" id="of-walk-RawWalk">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-RawWalk-all_errors" data-of="walk.RawWalk"><a class="ref-name" href="#walk-RawWalk-all_errors">walk.RawWalk.all_errors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L68" target="_blank" rel="noopener" title="walk.RawWalk.all_errors on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RawWalk.all_errors(w: RawWalk) -> [str]
+```
+
+Every path the raw walk could not read (or truncated at `MAX_DEPTH`), in encounter order.
+
+<div class="ref-item" id="walk-RawWalk-new" data-of="walk.RawWalk"><a class="ref-name" href="#walk-RawWalk-new">walk.RawWalk.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L60" target="_blank" rel="noopener" title="walk.RawWalk.new on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RawWalk.new(opts: RawOptions) -> RawWalk
+```
+
+<div class="ref-item" id="walk-RawWalk-next" data-of="walk.RawWalk"><a class="ref-name" href="#walk-RawWalk-next">walk.RawWalk.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L686" target="_blank" rel="noopener" title="walk.RawWalk.next on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RawWalk.next(mut w: RawWalk) -> Option<RawEntry> needs { std.sys.Fs, std.os.Libc, DarwinBulkSys }
+```
+
+The next entry in depth-first order with lossless raw OS path bytes, or `None` when done.
+
+</div>
 
 <div class="ref-item" id="walk-RootIgnore"><a class="ref-name" href="#walk-RootIgnore">walk.RootIgnore</a><a class="ref-of" href="#of-walk-RootIgnore">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L722" target="_blank" rel="noopener" title="walk.RootIgnore on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
 
@@ -335,6 +804,55 @@ Immutable root ignore state built once per walked root, safely shared read-only 
 `custom_on` is `--ignore-files` (true) versus `--no-ignore-files`, which drops every
 `--ignore-file` rule even one named after it; `custom_fold` is
 `--ignore-file-case-insensitive` for those rules.
+
+<div class="ref-members" id="of-walk-RootIgnore">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-RootIgnore-add_custom_ignore_bytes" data-of="walk.RootIgnore"><a class="ref-name" href="#walk-RootIgnore-add_custom_ignore_bytes">walk.RootIgnore.add_custom_ignore_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L736" target="_blank" rel="noopener" title="walk.RootIgnore.add_custom_ignore_bytes on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RootIgnore.add_custom_ignore_bytes(mut r: RootIgnore, base: [u8], data: [u8])
+```
+
+Appends custom ignore-file bytes (`--ignore-file`) into `r.custom` (evaluated after local
+`.gitignore`/`.ignore`/`.rgignore` rules and active even under `--no-ignore`). `base` is the
+walked root's path relative to the cwd (empty for `.` or the cwd itself), so a leading `/`
+anchors where `ripgrep` anchors it: for `--ignore-file ig sub`, `/sub/x.txt` matches.
+
+<div class="ref-item" id="walk-RootIgnore-empty" data-of="walk.RootIgnore"><a class="ref-name" href="#walk-RootIgnore-empty">walk.RootIgnore.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L730" target="_blank" rel="noopener" title="walk.RootIgnore.empty on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RootIgnore.empty() -> RootIgnore
+```
+
+<div class="ref-item" id="walk-RootIgnore-entry_verdict" data-of="walk.RootIgnore"><a class="ref-name" href="#walk-RootIgnore-entry_verdict">walk.RootIgnore.entry_verdict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L837" target="_blank" rel="noopener" title="walk.RootIgnore.entry_verdict on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RootIgnore.entry_verdict(root_ig: RootIgnore, dig: DirIgnore, parent_rel: [u8], name: [u8], kind: EntryKind, mut scratch: EntryScratch) -> Option<bool>
+```
+
+Three-way ignore verdict for raw dirent `(parent_rel, name)` under `(root_ig, dig)`:
+`Some(true)` when ignored, `Some(false)` when a `!` rule re-includes it, `None` when no rule
+matched. The whitelist half also un-hides dot-entries, exactly like `ripgrep`.
+
+<div class="ref-item" id="walk-RootIgnore-has_any_rules" data-of="walk.RootIgnore"><a class="ref-name" href="#walk-RootIgnore-has_any_rules">walk.RootIgnore.has_any_rules</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L745" target="_blank" rel="noopener" title="walk.RootIgnore.has_any_rules on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RootIgnore.has_any_rules(r: RootIgnore) -> bool
+```
+
+Whether `r` carries any root, custom, or global ignore rules.
+
+<div class="ref-item" id="walk-RootIgnore-is_ignored_entry" data-of="walk.RootIgnore"><a class="ref-name" href="#walk-RootIgnore-is_ignored_entry">walk.RootIgnore.is_ignored_entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L825" target="_blank" rel="noopener" title="walk.RootIgnore.is_ignored_entry on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
+
+```blood sig
+pub fn RootIgnore.is_ignored_entry(root_ig: RootIgnore, dig: DirIgnore, parent_rel: [u8], name: [u8], kind: EntryKind, mut scratch: EntryScratch) -> bool
+```
+
+Zero-alloc check of whether raw dirent `(parent_rel, name)` is ignored under `(root_ig, dig)`.
+
+</div>
 
 <div class="ref-item" id="walk-StealConfig"><a class="ref-name" href="#walk-StealConfig">walk.StealConfig</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L175" target="_blank" rel="noopener" title="walk.StealConfig on GitHub">pkg/walk/par_walk.blood ↗</a></div>
 
@@ -353,6 +871,36 @@ pub struct StealShared
 Shared work-stealing coordinator operations over the `Shareable` tuple handle
 `(Channel<DirJob>, Atomic<u64>, Atomic<u32>, Atomic<u32>, StealConfig)`.
 
+<div class="ref-members" id="of-walk-StealShared">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-StealShared-alloc_tickets" data-of="walk.StealShared"><a class="ref-name" href="#walk-StealShared-alloc_tickets">walk.StealShared.alloc_tickets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L207" target="_blank" rel="noopener" title="walk.StealShared.alloc_tickets on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn StealShared.alloc_tickets(sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig), count: u32) -> u32
+```
+
+Atomically reserves `count` contiguous directory ticket IDs, returning the base ticket ID.
+
+<div class="ref-item" id="walk-StealShared-finish" data-of="walk.StealShared"><a class="ref-name" href="#walk-StealShared-finish">walk.StealShared.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L215" target="_blank" rel="noopener" title="walk.StealShared.finish on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn StealShared.finish(move sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig)) -> (u32, Vec<DirJob>)
+```
+
+Consumes `sh` after workers join, returning `(final_next_ticket, unconsumed_channel_jobs)`.
+
+<div class="ref-item" id="walk-StealShared-new" data-of="walk.StealShared"><a class="ref-name" href="#walk-StealShared-new">walk.StealShared.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L186" target="_blank" rel="noopener" title="walk.StealShared.new on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn StealShared.new(mut seeds: Vec<DirJob>, initial_next_ticket: u32, workers: u64, deadline_ns: u64) -> (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig)
+```
+
+Initializes shared work-stealing state seeded with `seeds`.
+
+</div>
+
 <div class="ref-item" id="walk-StealWorker"><a class="ref-name" href="#walk-StealWorker">walk.StealWorker</a><a class="ref-of" href="#of-walk-StealWorker">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L228" target="_blank" rel="noopener" title="walk.StealWorker on GitHub">pkg/walk/par_walk.blood ↗</a></div>
 
 ```blood sig
@@ -362,11 +910,90 @@ pub struct StealWorker { pins: std.os.DirPinPool, .. }
 Per-worker LIFO / shallow-half donor handle owning a linear `DirPinPool` and lock-free worker
 queues (structurally linear via `pins`, zero mutex overhead on worker-private stack operations).
 
+<div class="ref-members" id="of-walk-StealWorker">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-StealWorker-close" data-of="walk.StealWorker"><a class="ref-name" href="#walk-StealWorker-close">walk.StealWorker.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L442" target="_blank" rel="noopener" title="walk.StealWorker.close on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn StealWorker.close(move w: StealWorker, move cur_active: Option<ActiveDirJob>) -> Vec<DirJob> needs { std.os.Libc }
+```
+
+Closes any leftover `cur_active` and `w.pins`, returning unscheduled `leftover` jobs.
+
+<div class="ref-item" id="walk-StealWorker-dispatch_children" data-of="walk.StealWorker"><a class="ref-name" href="#walk-StealWorker-dispatch_children">walk.StealWorker.dispatch_children</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L368" target="_blank" rel="noopener" title="walk.StealWorker.dispatch_children on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn StealWorker.dispatch_children(mut w: StealWorker, sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig), parent_depth: u32, move dir: std.os.DirFd, mut child_jobs: Vec<DirJob>) -> (bool, Option<ActiveDirJob>) needs { std.os.Libc }
+```
+
+Dispatches `child_jobs` discovered under open `dir` WITHOUT calling `openat` on the
+continuation child: sibling `DirJob`s are published or queued first, and `dir` is handed
+forward via `ActiveDirJob.parent_dir` (or pinned in `w.pins` when spare budget exists) so
+`self_job` always opens via `openat` and a worker stalling in `openat` never strands siblings.
+
+<div class="ref-item" id="walk-StealWorker-finish_failed_dir" data-of="walk.StealWorker"><a class="ref-name" href="#walk-StealWorker-finish_failed_dir">walk.StealWorker.finish_failed_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L355" target="_blank" rel="noopener" title="walk.StealWorker.finish_failed_dir on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn StealWorker.finish_failed_dir(sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig)) -> bool
+```
+
+Marks one failed-open directory job completed; returns `true` when all outstanding work is done.
+
+<div class="ref-item" id="walk-StealWorker-new" data-of="walk.StealWorker"><a class="ref-name" href="#walk-StealWorker-new">walk.StealWorker.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L237" target="_blank" rel="noopener" title="walk.StealWorker.new on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn StealWorker.new(pin_budget: u32) -> StealWorker
+```
+
+Creates a `StealWorker` with `pin_budget` parent descriptor slots.
+
+<div class="ref-item" id="walk-StealWorker-next_job" data-of="walk.StealWorker"><a class="ref-name" href="#walk-StealWorker-next_job">walk.StealWorker.next_job</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L300" target="_blank" rel="noopener" title="walk.StealWorker.next_job on GitHub">pkg/walk/par_walk.blood ↗</a></div>
+
+```blood sig
+pub fn StealWorker.next_job(mut w: StealWorker, sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig), move cur_active: Option<ActiveDirJob>, before_wait: || -> ()) -> Option<ActiveDirJob> needs { std.os.Libc }
+```
+
+Fetches the next `ActiveDirJob`, honoring `sh.4.deadline_ns`, donating the shallow bottom half
+of `w.local_stack` when sibling workers are idle, and calling `before_wait` once before blocking
+on `sh.0.recv()`.
+
+</div>
+
 <div class="ref-item" id="walk-Walk"><a class="ref-name" href="#walk-Walk">walk.Walk</a><a class="ref-of" href="#of-walk-Walk">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L227" target="_blank" rel="noopener" title="walk.Walk on GitHub">pkg/walk/walk.blood ↗</a></div>
 
 ```blood sig
 pub struct Walk { opts: Options, ig: Ignore, root_at: u64, bad: std.Option<str>, errors: std.Vec<str>, repo: bool, .. }
 ```
+
+<div class="ref-members" id="of-walk-Walk">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="walk-Walk-all_errors" data-of="walk.Walk"><a class="ref-name" href="#walk-Walk-all_errors">walk.Walk.all_errors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L245" target="_blank" rel="noopener" title="walk.Walk.all_errors on GitHub">pkg/walk/walk.blood ↗</a></div>
+
+```blood sig
+pub fn Walk.all_errors(w: Walk) -> [str]
+```
+
+Every path the walk could not read (or truncated at `MAX_DEPTH`), in encounter order.
+
+<div class="ref-item" id="walk-Walk-new" data-of="walk.Walk"><a class="ref-name" href="#walk-Walk-new">walk.Walk.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L237" target="_blank" rel="noopener" title="walk.Walk.new on GitHub">pkg/walk/walk.blood ↗</a></div>
+
+```blood sig
+pub fn Walk.new(opts: Options) -> Walk
+```
+
+<div class="ref-item" id="walk-Walk-next" data-of="walk.Walk"><a class="ref-name" href="#walk-Walk-next">walk.Walk.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L773" target="_blank" rel="noopener" title="walk.Walk.next on GitHub">pkg/walk/walk.blood ↗</a></div>
+
+```blood sig
+pub fn Walk.next(mut w: Walk) -> std.Option<Entry> needs { std.sys.Fs }
+```
+
+The next entry in depth-first listing order, or `None` when every root is done.
+
+</div>
 
 
 ## Enums
@@ -913,572 +1540,6 @@ pub fn root_stat(root: str) -> std.sys.Stat needs { std.sys.Fs } fails { std.sys
 ```
 
 The metadata of an explicit root, following one symlink (macOS `/tmp` is a link).
-
-
-## Methods
-
-<p class="ref-owner" id="of-walk-BulkMeta"><a href="#walk-BulkMeta">walk.BulkMeta</a></p>
-
-<div class="ref-item" id="walk-BulkMeta-none"><a class="ref-name" href="#walk-BulkMeta-none">walk.BulkMeta.none</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/darwin_bulk.blood#L266" target="_blank" rel="noopener" title="walk.BulkMeta.none on GitHub">pkg/walk/darwin_bulk.blood ↗</a></div>
-
-```blood sig
-pub fn BulkMeta.none() -> BulkMeta
-```
-
-<p class="ref-owner" id="of-walk-DigBank"><a href="#walk-DigBank">walk.DigBank</a></p>
-
-<div class="ref-item" id="walk-DigBank-live_slots"><a class="ref-name" href="#walk-DigBank-live_slots">walk.DigBank.live_slots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L601" target="_blank" rel="noopener" title="walk.DigBank.live_slots on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DigBank.live_slots(bank: DigBank) -> u64
-```
-
-Snapshots still owned by a live job (`0` means every snapshot was released).
-
-<div class="ref-item" id="walk-DigBank-new"><a class="ref-name" href="#walk-DigBank-new">walk.DigBank.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L583" target="_blank" rel="noopener" title="walk.DigBank.new on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DigBank.new() -> DigBank
-```
-
-<div class="ref-item" id="walk-DigBank-publish"><a class="ref-name" href="#walk-DigBank-publish">walk.DigBank.publish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L654" target="_blank" rel="noopener" title="walk.DigBank.publish on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DigBank.publish(mut bank: DigBank, move dig: DirIgnore, init_refs: u64) -> u64
-```
-
-Stores `dig` as a snapshot owned by `init_refs` jobs (no handle to release first) and answers
-its id.
-
-<div class="ref-item" id="walk-DigBank-release"><a class="ref-name" href="#walk-DigBank-release">walk.DigBank.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L648" target="_blank" rel="noopener" title="walk.DigBank.release on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DigBank.release(mut bank: DigBank, dig_id: u64)
-```
-
-One fewer holder of `dig_id` under the caller's own bank handle.
-
-<div class="ref-item" id="walk-DigBank-snapshot"><a class="ref-name" href="#walk-DigBank-snapshot">walk.DigBank.snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L595" target="_blank" rel="noopener" title="walk.DigBank.snapshot on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DigBank.snapshot(bank: DigBank, dig_id: u64) -> DirIgnore
-```
-
-A copy of `dig_id`'s rules for a worker about to open that directory, or a rule-less state when
-the handle is zero, malformed or already freed.
-
-<div class="ref-item" id="walk-DigBank-take"><a class="ref-name" href="#walk-DigBank-take">walk.DigBank.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L634" target="_blank" rel="noopener" title="walk.DigBank.take on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DigBank.take(mut bank: DigBank, dig_id: u64) -> DirIgnore
-```
-
-A copy of `dig_id`'s rules for the worker about to open that directory, releasing the job's
-own reference in the same step, so one call both reads and gives back the handle.
-
-<p class="ref-owner" id="of-walk-DirIgnore"><a href="#walk-DirIgnore">walk.DirIgnore</a></p>
-
-<div class="ref-item" id="walk-DirIgnore-checkpoint"><a class="ref-name" href="#walk-DirIgnore-checkpoint">walk.DirIgnore.checkpoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L776" target="_blank" rel="noopener" title="walk.DirIgnore.checkpoint on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirIgnore.checkpoint(dig: DirIgnore) -> DirIgnoreMark
-```
-
-Records where `DirIgnore.rollback` cuts `dig` back once a directory's subtree is done, so a
-depth-first walk extends one stack in place instead of cloning it per queued parallel job.
-
-<div class="ref-item" id="walk-DirIgnore-clone_state"><a class="ref-name" href="#walk-DirIgnore-clone_state">walk.DirIgnore.clone_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L755" target="_blank" rel="noopener" title="walk.DirIgnore.clone_state on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirIgnore.clone_state(d: DirIgnore) -> DirIgnore
-```
-
-<div class="ref-item" id="walk-DirIgnore-extend_in_dir_options"><a class="ref-name" href="#walk-DirIgnore-extend_in_dir_options">walk.DirIgnore.extend_in_dir_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L816" target="_blank" rel="noopener" title="walk.DirIgnore.extend_in_dir_options on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirIgnore.extend_in_dir_options(mut dig: DirIgnore, dir: std.os.DirFd, display_dir: [u8], dir_rel: [u8], dots: DirMeta, policy: GitIgnorePolicy, iopts: IgnoreOptions, mut errors: Vec<str>) -> bool needs { std.os.Libc }
-```
-
-Extends `dig` from open subdirectory `dir` honoring `iopts`, with `.rgignore` as the tool
-file: `extend_dir_ignore_with_tool_options` says how, once.
-
-<div class="ref-item" id="walk-DirIgnore-has_rules"><a class="ref-name" href="#walk-DirIgnore-has_rules">walk.DirIgnore.has_rules</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L753" target="_blank" rel="noopener" title="walk.DirIgnore.has_rules on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirIgnore.has_rules(d: DirIgnore) -> bool
-```
-
-<div class="ref-item" id="walk-DirIgnore-rollback"><a class="ref-name" href="#walk-DirIgnore-rollback">walk.DirIgnore.rollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L792" target="_blank" rel="noopener" title="walk.DirIgnore.rollback on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirIgnore.rollback(mut dig: DirIgnore, mark: DirIgnoreMark)
-```
-
-Cuts `dig` back to `mark`: a first slot the directory introduced is dropped, rules its own
-ignore files appended are rewound, and the repository flags and floor resume as they were.
-
-<div class="ref-item" id="walk-DirIgnore-root"><a class="ref-name" href="#walk-DirIgnore-root">walk.DirIgnore.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L752" target="_blank" rel="noopener" title="walk.DirIgnore.root on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirIgnore.root(in_repo: bool) -> DirIgnore
-```
-
-<p class="ref-owner" id="of-walk-DirJob"><a href="#walk-DirJob">walk.DirJob</a></p>
-
-<div class="ref-item" id="walk-DirJob-ancestor_has"><a class="ref-name" href="#walk-DirJob-ancestor_has">walk.DirJob.ancestor_has</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L156" target="_blank" rel="noopener" title="walk.DirJob.ancestor_has on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirJob.ancestor_has(j: DirJob, dev: u64, ino: u64) -> bool
-```
-
-Whether `(dev, ino)` appears on `j`'s root-to-parent chain: a bind mount of any ancestor
-inside the tree repeats one of these pairs and is skipped instead of walked twice.
-
-<div class="ref-item" id="walk-DirJob-child"><a class="ref-name" href="#walk-DirJob-child">walk.DirJob.child</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L140" target="_blank" rel="noopener" title="walk.DirJob.child on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirJob.child(parent: DirJob, ticket: u32, entry_ord: u32, raw_leaf: [u8], known_dev: u64, pre_own_dsize: u64, need_own_stat: bool) -> DirJob
-```
-
-Creates a child `DirJob` under `parent` with ONE `Bytes` allocation using the host OS's path flavor.
-
-<div class="ref-item" id="walk-DirJob-child_in"><a class="ref-name" href="#walk-DirJob-child_in">walk.DirJob.child_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L107" target="_blank" rel="noopener" title="walk.DirJob.child_in on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirJob.child_in(flavor: std.path.PathFlavor, parent: DirJob, ticket: u32, entry_ord: u32, raw_leaf: [u8], known_dev: u64, pre_own_dsize: u64, need_own_stat: bool) -> DirJob
-```
-
-Creates a child `DirJob` under `parent` with ONE `Bytes` allocation for `"<parent><sep><raw_leaf>\0"`
-under `flavor` (`'/'` on POSIX; `'\\'` on Windows, skipping the separator after bare drive-relative `C:`).
-
-<div class="ref-item" id="walk-DirJob-full_len"><a class="ref-name" href="#walk-DirJob-full_len">walk.DirJob.full_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L93" target="_blank" rel="noopener" title="walk.DirJob.full_len on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirJob.full_len(j: DirJob) -> u64
-```
-
-Byte length of `j.path_cstr` excluding its trailing NUL terminator.
-
-<div class="ref-item" id="walk-DirJob-leaf_len"><a class="ref-name" href="#walk-DirJob-leaf_len">walk.DirJob.leaf_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L99" target="_blank" rel="noopener" title="walk.DirJob.leaf_len on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirJob.leaf_len(j: DirJob) -> u64
-```
-
-Byte length of `j`'s leaf name (`path_cstr[leaf_off..full_len]`).
-
-<div class="ref-item" id="walk-DirJob-push_ancestor"><a class="ref-name" href="#walk-DirJob-push_ancestor">walk.DirJob.push_ancestor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L149" target="_blank" rel="noopener" title="walk.DirJob.push_ancestor on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirJob.push_ancestor(mut j: DirJob, dev: u64, ino: u64)
-```
-
-Appends `(dev, ino)` — the parent directory's own identity — to a child job's ancestor chain,
-so the child's cycle guard covers the whole root-to-parent lineage.
-
-<div class="ref-item" id="walk-DirJob-root"><a class="ref-name" href="#walk-DirJob-root">walk.DirJob.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L78" target="_blank" rel="noopener" title="walk.DirJob.root on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn DirJob.root(open_path: str, known_dev: u64, pre_own_dsize: u64, follow_self: bool) -> DirJob
-```
-
-Creates the root `DirJob` (`ticket == 0, depth == 0`) with a single NUL-terminated `path_cstr`.
-
-<p class="ref-owner" id="of-walk-EntryScratch"><a href="#walk-EntryScratch">walk.EntryScratch</a></p>
-
-<div class="ref-item" id="walk-EntryScratch-new"><a class="ref-name" href="#walk-EntryScratch-new">walk.EntryScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L152" target="_blank" rel="noopener" title="walk.EntryScratch.new on GitHub">pkg/walk/glob.blood ↗</a></div>
-
-```blood sig
-pub fn EntryScratch.new() -> EntryScratch
-```
-
-<div class="ref-item" id="walk-EntryScratch-reset"><a class="ref-name" href="#walk-EntryScratch-reset">walk.EntryScratch.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L157" target="_blank" rel="noopener" title="walk.EntryScratch.reset on GitHub">pkg/walk/glob.blood ↗</a></div>
-
-```blood sig
-pub fn EntryScratch.reset(mut s: EntryScratch)
-```
-
-<p class="ref-owner" id="of-walk-Glob"><a href="#walk-Glob">walk.Glob</a></p>
-
-<div class="ref-item" id="walk-Glob-matches"><a class="ref-name" href="#walk-Glob-matches">walk.Glob.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L105" target="_blank" rel="noopener" title="walk.Glob.matches on GitHub">pkg/walk/glob.blood ↗</a></div>
-
-```blood sig
-pub fn Glob.matches(g: Glob, rel: str, kind: EntryKind) -> bool
-```
-
-<div class="ref-item" id="walk-Glob-parse"><a class="ref-name" href="#walk-Glob-parse">walk.Glob.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L99" target="_blank" rel="noopener" title="walk.Glob.parse on GitHub">pkg/walk/glob.blood ↗</a></div>
-
-```blood sig
-pub fn Glob.parse(text: str) -> Glob
-```
-
-<div class="ref-item" id="walk-Glob-parse_case_insensitive"><a class="ref-name" href="#walk-Glob-parse_case_insensitive">walk.Glob.parse_case_insensitive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L102" target="_blank" rel="noopener" title="walk.Glob.parse_case_insensitive on GitHub">pkg/walk/glob.blood ↗</a></div>
-
-```blood sig
-pub fn Glob.parse_case_insensitive(text: str) -> Glob
-```
-
-Parses a case-insensitive glob (`--iglob`) matching ASCII case-insensitively.
-
-<p class="ref-owner" id="of-walk-GlobOptions"><a href="#walk-GlobOptions">walk.GlobOptions</a></p>
-
-<div class="ref-item" id="walk-GlobOptions-default"><a class="ref-name" href="#walk-GlobOptions-default">walk.GlobOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/glob.blood#L382" target="_blank" rel="noopener" title="walk.GlobOptions.default on GitHub">pkg/walk/glob.blood ↗</a></div>
-
-```blood sig
-pub fn GlobOptions.default() -> GlobOptions
-```
-
-Default options for `glob_at_bytes_with` (case-sensitive, single-segment `*`, `?`, `[...]`).
-
-<p class="ref-owner" id="of-walk-Ignore"><a href="#walk-Ignore">walk.Ignore</a></p>
-
-<div class="ref-item" id="walk-Ignore-add"><a class="ref-name" href="#walk-Ignore-add">walk.Ignore.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L20" target="_blank" rel="noopener" title="walk.Ignore.add on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.add(mut ig: Ignore, base: str, text: str)
-```
-
-Adds the rules in `text`, each relative to `base` (`""` at the root). A line that is empty, a
-`#` comment, or only a `!`, `/` or `!/` is skipped without reading past its end.
-
-<div class="ref-item" id="walk-Ignore-add_bytes_tiered"><a class="ref-name" href="#walk-Ignore-add_bytes_tiered">walk.Ignore.add_bytes_tiered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L158" target="_blank" rel="noopener" title="walk.Ignore.add_bytes_tiered on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.add_bytes_tiered(mut ig: Ignore, base: str, kind: BaseKind, data: [u8], tier: Tier)
-```
-
-Decodes raw ignore-file bytes line-by-line under UTF-8 directory `base`, delegating to
-`Ignore.add_bytes_tiered_raw` so valid UTF-8 lines become standard rules and lines containing
-invalid UTF-8 sequences are preserved as raw-byte rules instead of dropping the rest of the file.
-
-<div class="ref-item" id="walk-Ignore-add_bytes_tiered_raw"><a class="ref-name" href="#walk-Ignore-add_bytes_tiered_raw">walk.Ignore.add_bytes_tiered_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L133" target="_blank" rel="noopener" title="walk.Ignore.add_bytes_tiered_raw on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.add_bytes_tiered_raw(mut ig: Ignore, base: [u8], kind: BaseKind, data: [u8], tier: Tier)
-```
-
-Decodes raw ignore-file bytes line-by-line under raw OS byte directory `base`, stripping an
-optional leading UTF-8 BOM on line 1. Valid UTF-8 lines are parsed via `add_line_range` (with
-brace expansion); lines containing invalid UTF-8 sequences are stored as raw-byte rules via
-`add_raw_line_range` rather than skipped.
-
-<div class="ref-item" id="walk-Ignore-add_tiered"><a class="ref-name" href="#walk-Ignore-add_tiered">walk.Ignore.add_tiered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L78" target="_blank" rel="noopener" title="walk.Ignore.add_tiered on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.add_tiered(mut ig: Ignore, base: str, kind: BaseKind, text: str, tier: Tier)
-```
-
-<div class="ref-item" id="walk-Ignore-add_tiered_bytes"><a class="ref-name" href="#walk-Ignore-add_tiered_bytes">walk.Ignore.add_tiered_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/parse.blood#L63" target="_blank" rel="noopener" title="walk.Ignore.add_tiered_bytes on GitHub">pkg/walk/ignore/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.add_tiered_bytes(mut ig: Ignore, base: [u8], kind: BaseKind, text: str, tier: Tier)
-```
-
-Adds `text` rules at explicit `kind` (`UnderRoot` or `Ancestor`) and precedence `tier`,
-stripping an optional leading UTF-8 BOM on line 1, an optional trailing `\r`, and unescaped
-trailing ASCII spaces (`' '`) per `gitignore(5)` (preserving `\ `-escaped spaces and trailing
-`\t`), and pre-expanding `{a,b}` braces once up to `MAX_BRACE_VARIANTS` per line and
-`BraceBudget.file` per call.
-
-<div class="ref-item" id="walk-Ignore-empty"><a class="ref-name" href="#walk-Ignore-empty">walk.Ignore.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L186" target="_blank" rel="noopener" title="walk.Ignore.empty on GitHub">pkg/walk/ignore.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.empty() -> Ignore
-```
-
-<div class="ref-item" id="walk-Ignore-enter_repo"><a class="ref-name" href="#walk-Ignore-enter_repo">walk.Ignore.enter_repo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L325" target="_blank" rel="noopener" title="walk.Ignore.enter_repo on GitHub">pkg/walk/ignore.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.enter_repo(mut ig: Ignore) -> u64
-```
-
-Sets `git_floor` to the current combined UTF-8 and raw rule count, returning the previous floor
-for frame restore.
-
-<div class="ref-item" id="walk-Ignore-has_any_rules"><a class="ref-name" href="#walk-Ignore-has_any_rules">walk.Ignore.has_any_rules</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L208" target="_blank" rel="noopener" title="walk.Ignore.has_any_rules on GitHub">pkg/walk/ignore.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.has_any_rules(ig: Ignore) -> bool
-```
-
-Whether `ig` holds any UTF-8 or raw-byte ignore rules.
-
-<div class="ref-item" id="walk-Ignore-ignored"><a class="ref-name" href="#walk-Ignore-ignored">walk.Ignore.ignored</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/eval.blood#L702" target="_blank" rel="noopener" title="walk.Ignore.ignored on GitHub">pkg/walk/ignore/eval.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.ignored(ig: Ignore, rel: str, kind: EntryKind) -> bool
-```
-
-Whether `rel` is ignored: every applicable rule is tried by precedence tier, and the last
-match in the highest matching tier decides (a `!` rule re-includes).
-
-<div class="ref-item" id="walk-Ignore-ignored_bytes"><a class="ref-name" href="#walk-Ignore-ignored_bytes">walk.Ignore.ignored_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/eval.blood#L693" target="_blank" rel="noopener" title="walk.Ignore.ignored_bytes on GitHub">pkg/walk/ignore/eval.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.ignored_bytes(ig: Ignore, rel: [u8], kind: EntryKind) -> bool
-```
-
-Whether raw byte path `rel` is ignored: every applicable rule is tried by precedence tier,
-and the last match in the highest matching tier decides (a `!` rule re-includes).
-
-<div class="ref-item" id="walk-Ignore-is_fold"><a class="ref-name" href="#walk-Ignore-is_fold">walk.Ignore.is_fold</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L221" target="_blank" rel="noopener" title="walk.Ignore.is_fold on GitHub">pkg/walk/ignore.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.is_fold(ig: Ignore) -> bool
-```
-
-Whether this stack compares ignore rules case-insensitively.
-
-<div class="ref-item" id="walk-Ignore-mark"><a class="ref-name" href="#walk-Ignore-mark">walk.Ignore.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L251" target="_blank" rel="noopener" title="walk.Ignore.mark on GitHub">pkg/walk/ignore.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.mark(ig: Ignore) -> (u64, u64)
-```
-
-The stack's size, which `rewind` cuts it back to when a directory's walk ends.
-
-<div class="ref-item" id="walk-Ignore-peek_repo"><a class="ref-name" href="#walk-Ignore-peek_repo">walk.Ignore.peek_repo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L332" target="_blank" rel="noopener" title="walk.Ignore.peek_repo on GitHub">pkg/walk/ignore.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.peek_repo(ig: Ignore) -> u64
-```
-
-<div class="ref-item" id="walk-Ignore-restore_repo"><a class="ref-name" href="#walk-Ignore-restore_repo">walk.Ignore.restore_repo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L335" target="_blank" rel="noopener" title="walk.Ignore.restore_repo on GitHub">pkg/walk/ignore.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.restore_repo(mut ig: Ignore, prev: u64)
-```
-
-<div class="ref-item" id="walk-Ignore-rewind"><a class="ref-name" href="#walk-Ignore-rewind">walk.Ignore.rewind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L254" target="_blank" rel="noopener" title="walk.Ignore.rewind on GitHub">pkg/walk/ignore.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.rewind(mut ig: Ignore, mark: (u64, u64))
-```
-
-<div class="ref-item" id="walk-Ignore-set_fold"><a class="ref-name" href="#walk-Ignore-set_fold">walk.Ignore.set_fold</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore.blood#L214" target="_blank" rel="noopener" title="walk.Ignore.set_fold on GitHub">pkg/walk/ignore.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.set_fold(mut ig: Ignore, case_mode: CaseMode)
-```
-
-Fixes whether this stack folds ASCII case. Bucket keys and Bloom masks are indexed folded, so
-it is only ever set on a stack that has no rules yet (every loader sets it before its first file).
-
-<div class="ref-item" id="walk-Ignore-verdict"><a class="ref-name" href="#walk-Ignore-verdict">walk.Ignore.verdict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/eval.blood#L597" target="_blank" rel="noopener" title="walk.Ignore.verdict on GitHub">pkg/walk/ignore/eval.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.verdict(ig: Ignore, rel: str, kind: EntryKind) -> Option<bool>
-```
-
-The ignore stack's explicit verdict for UTF-8 `rel`: `Some(true)` when ignored, `Some(false)`
-when re-included by a `!` rule, or `None` when no rule matched.
-
-<div class="ref-item" id="walk-Ignore-verdict_bytes"><a class="ref-name" href="#walk-Ignore-verdict_bytes">walk.Ignore.verdict_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/ignore/eval.blood#L463" target="_blank" rel="noopener" title="walk.Ignore.verdict_bytes on GitHub">pkg/walk/ignore/eval.blood ↗</a></div>
-
-```blood sig
-pub fn Ignore.verdict_bytes(ig: Ignore, rel: [u8], kind: EntryKind) -> Option<bool>
-```
-
-The ignore stack's explicit verdict for raw byte path `rel`: `Some(true)` when ignored,
-`Some(false)` when re-included by a `!` rule, or `None` when no rule matched. A folded stack
-(`--ignore-file-case-insensitive`) folds literal bytes inside the matchers; `rel` itself is
-never rewritten, so callers' path bytes keep their exact case.
-
-<p class="ref-owner" id="of-walk-IgnoreOptions"><a href="#walk-IgnoreOptions">walk.IgnoreOptions</a></p>
-
-<div class="ref-item" id="walk-IgnoreOptions-default"><a class="ref-name" href="#walk-IgnoreOptions-default">walk.IgnoreOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L64" target="_blank" rel="noopener" title="walk.IgnoreOptions.default on GitHub">pkg/walk/walk.blood ↗</a></div>
-
-```blood sig
-pub fn IgnoreOptions.default() -> IgnoreOptions
-```
-
-<p class="ref-owner" id="of-walk-Options"><a href="#walk-Options">walk.Options</a></p>
-
-<div class="ref-item" id="walk-Options-new"><a class="ref-name" href="#walk-Options-new">walk.Options.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L159" target="_blank" rel="noopener" title="walk.Options.new on GitHub">pkg/walk/walk.blood ↗</a></div>
-
-```blood sig
-pub fn Options.new(roots: std.Vec<str>) -> Options
-```
-
-<p class="ref-owner" id="of-walk-RawOptions"><a href="#walk-RawOptions">walk.RawOptions</a></p>
-
-<div class="ref-item" id="walk-RawOptions-from_strs"><a class="ref-name" href="#walk-RawOptions-from_strs">walk.RawOptions.from_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L35" target="_blank" rel="noopener" title="walk.RawOptions.from_strs on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RawOptions.from_strs(roots: Vec<str>) -> RawOptions
-```
-
-<div class="ref-item" id="walk-RawOptions-new"><a class="ref-name" href="#walk-RawOptions-new">walk.RawOptions.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L33" target="_blank" rel="noopener" title="walk.RawOptions.new on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RawOptions.new(roots: Vec<std.bytes.Bytes>) -> RawOptions
-```
-
-<p class="ref-owner" id="of-walk-RawWalk"><a href="#walk-RawWalk">walk.RawWalk</a></p>
-
-<div class="ref-item" id="walk-RawWalk-all_errors"><a class="ref-name" href="#walk-RawWalk-all_errors">walk.RawWalk.all_errors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L68" target="_blank" rel="noopener" title="walk.RawWalk.all_errors on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RawWalk.all_errors(w: RawWalk) -> [str]
-```
-
-Every path the raw walk could not read (or truncated at `MAX_DEPTH`), in encounter order.
-
-<div class="ref-item" id="walk-RawWalk-new"><a class="ref-name" href="#walk-RawWalk-new">walk.RawWalk.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L60" target="_blank" rel="noopener" title="walk.RawWalk.new on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RawWalk.new(opts: RawOptions) -> RawWalk
-```
-
-<div class="ref-item" id="walk-RawWalk-next"><a class="ref-name" href="#walk-RawWalk-next">walk.RawWalk.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L686" target="_blank" rel="noopener" title="walk.RawWalk.next on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RawWalk.next(mut w: RawWalk) -> Option<RawEntry> needs { std.sys.Fs, std.os.Libc, DarwinBulkSys }
-```
-
-The next entry in depth-first order with lossless raw OS path bytes, or `None` when done.
-
-<p class="ref-owner" id="of-walk-RootIgnore"><a href="#walk-RootIgnore">walk.RootIgnore</a></p>
-
-<div class="ref-item" id="walk-RootIgnore-add_custom_ignore_bytes"><a class="ref-name" href="#walk-RootIgnore-add_custom_ignore_bytes">walk.RootIgnore.add_custom_ignore_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L736" target="_blank" rel="noopener" title="walk.RootIgnore.add_custom_ignore_bytes on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RootIgnore.add_custom_ignore_bytes(mut r: RootIgnore, base: [u8], data: [u8])
-```
-
-Appends custom ignore-file bytes (`--ignore-file`) into `r.custom` (evaluated after local
-`.gitignore`/`.ignore`/`.rgignore` rules and active even under `--no-ignore`). `base` is the
-walked root's path relative to the cwd (empty for `.` or the cwd itself), so a leading `/`
-anchors where `ripgrep` anchors it: for `--ignore-file ig sub`, `/sub/x.txt` matches.
-
-<div class="ref-item" id="walk-RootIgnore-empty"><a class="ref-name" href="#walk-RootIgnore-empty">walk.RootIgnore.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L730" target="_blank" rel="noopener" title="walk.RootIgnore.empty on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RootIgnore.empty() -> RootIgnore
-```
-
-<div class="ref-item" id="walk-RootIgnore-entry_verdict"><a class="ref-name" href="#walk-RootIgnore-entry_verdict">walk.RootIgnore.entry_verdict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L837" target="_blank" rel="noopener" title="walk.RootIgnore.entry_verdict on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RootIgnore.entry_verdict(root_ig: RootIgnore, dig: DirIgnore, parent_rel: [u8], name: [u8], kind: EntryKind, mut scratch: EntryScratch) -> Option<bool>
-```
-
-Three-way ignore verdict for raw dirent `(parent_rel, name)` under `(root_ig, dig)`:
-`Some(true)` when ignored, `Some(false)` when a `!` rule re-includes it, `None` when no rule
-matched. The whitelist half also un-hides dot-entries, exactly like `ripgrep`.
-
-<div class="ref-item" id="walk-RootIgnore-has_any_rules"><a class="ref-name" href="#walk-RootIgnore-has_any_rules">walk.RootIgnore.has_any_rules</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L745" target="_blank" rel="noopener" title="walk.RootIgnore.has_any_rules on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RootIgnore.has_any_rules(r: RootIgnore) -> bool
-```
-
-Whether `r` carries any root, custom, or global ignore rules.
-
-<div class="ref-item" id="walk-RootIgnore-is_ignored_entry"><a class="ref-name" href="#walk-RootIgnore-is_ignored_entry">walk.RootIgnore.is_ignored_entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/raw_walk.blood#L825" target="_blank" rel="noopener" title="walk.RootIgnore.is_ignored_entry on GitHub">pkg/walk/raw_walk.blood ↗</a></div>
-
-```blood sig
-pub fn RootIgnore.is_ignored_entry(root_ig: RootIgnore, dig: DirIgnore, parent_rel: [u8], name: [u8], kind: EntryKind, mut scratch: EntryScratch) -> bool
-```
-
-Zero-alloc check of whether raw dirent `(parent_rel, name)` is ignored under `(root_ig, dig)`.
-
-<p class="ref-owner" id="of-walk-StealShared"><a href="#walk-StealShared">walk.StealShared</a></p>
-
-<div class="ref-item" id="walk-StealShared-alloc_tickets"><a class="ref-name" href="#walk-StealShared-alloc_tickets">walk.StealShared.alloc_tickets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L207" target="_blank" rel="noopener" title="walk.StealShared.alloc_tickets on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn StealShared.alloc_tickets(sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig), count: u32) -> u32
-```
-
-Atomically reserves `count` contiguous directory ticket IDs, returning the base ticket ID.
-
-<div class="ref-item" id="walk-StealShared-finish"><a class="ref-name" href="#walk-StealShared-finish">walk.StealShared.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L215" target="_blank" rel="noopener" title="walk.StealShared.finish on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn StealShared.finish(move sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig)) -> (u32, Vec<DirJob>)
-```
-
-Consumes `sh` after workers join, returning `(final_next_ticket, unconsumed_channel_jobs)`.
-
-<div class="ref-item" id="walk-StealShared-new"><a class="ref-name" href="#walk-StealShared-new">walk.StealShared.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L186" target="_blank" rel="noopener" title="walk.StealShared.new on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn StealShared.new(mut seeds: Vec<DirJob>, initial_next_ticket: u32, workers: u64, deadline_ns: u64) -> (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig)
-```
-
-Initializes shared work-stealing state seeded with `seeds`.
-
-<p class="ref-owner" id="of-walk-StealWorker"><a href="#walk-StealWorker">walk.StealWorker</a></p>
-
-<div class="ref-item" id="walk-StealWorker-close"><a class="ref-name" href="#walk-StealWorker-close">walk.StealWorker.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L442" target="_blank" rel="noopener" title="walk.StealWorker.close on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn StealWorker.close(move w: StealWorker, move cur_active: Option<ActiveDirJob>) -> Vec<DirJob> needs { std.os.Libc }
-```
-
-Closes any leftover `cur_active` and `w.pins`, returning unscheduled `leftover` jobs.
-
-<div class="ref-item" id="walk-StealWorker-dispatch_children"><a class="ref-name" href="#walk-StealWorker-dispatch_children">walk.StealWorker.dispatch_children</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L368" target="_blank" rel="noopener" title="walk.StealWorker.dispatch_children on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn StealWorker.dispatch_children(mut w: StealWorker, sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig), parent_depth: u32, move dir: std.os.DirFd, mut child_jobs: Vec<DirJob>) -> (bool, Option<ActiveDirJob>) needs { std.os.Libc }
-```
-
-Dispatches `child_jobs` discovered under open `dir` WITHOUT calling `openat` on the
-continuation child: sibling `DirJob`s are published or queued first, and `dir` is handed
-forward via `ActiveDirJob.parent_dir` (or pinned in `w.pins` when spare budget exists) so
-`self_job` always opens via `openat` and a worker stalling in `openat` never strands siblings.
-
-<div class="ref-item" id="walk-StealWorker-finish_failed_dir"><a class="ref-name" href="#walk-StealWorker-finish_failed_dir">walk.StealWorker.finish_failed_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L355" target="_blank" rel="noopener" title="walk.StealWorker.finish_failed_dir on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn StealWorker.finish_failed_dir(sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig)) -> bool
-```
-
-Marks one failed-open directory job completed; returns `true` when all outstanding work is done.
-
-<div class="ref-item" id="walk-StealWorker-new"><a class="ref-name" href="#walk-StealWorker-new">walk.StealWorker.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L237" target="_blank" rel="noopener" title="walk.StealWorker.new on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn StealWorker.new(pin_budget: u32) -> StealWorker
-```
-
-Creates a `StealWorker` with `pin_budget` parent descriptor slots.
-
-<div class="ref-item" id="walk-StealWorker-next_job"><a class="ref-name" href="#walk-StealWorker-next_job">walk.StealWorker.next_job</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/par_walk.blood#L300" target="_blank" rel="noopener" title="walk.StealWorker.next_job on GitHub">pkg/walk/par_walk.blood ↗</a></div>
-
-```blood sig
-pub fn StealWorker.next_job(mut w: StealWorker, sh: (std.sync.Channel<DirJob>, std.sync.Atomic<u64>, std.sync.Atomic<u32>, std.sync.Atomic<u32>, StealConfig), move cur_active: Option<ActiveDirJob>, before_wait: || -> ()) -> Option<ActiveDirJob> needs { std.os.Libc }
-```
-
-Fetches the next `ActiveDirJob`, honoring `sh.4.deadline_ns`, donating the shallow bottom half
-of `w.local_stack` when sibling workers are idle, and calling `before_wait` once before blocking
-on `sh.0.recv()`.
-
-<p class="ref-owner" id="of-walk-Walk"><a href="#walk-Walk">walk.Walk</a></p>
-
-<div class="ref-item" id="walk-Walk-all_errors"><a class="ref-name" href="#walk-Walk-all_errors">walk.Walk.all_errors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L245" target="_blank" rel="noopener" title="walk.Walk.all_errors on GitHub">pkg/walk/walk.blood ↗</a></div>
-
-```blood sig
-pub fn Walk.all_errors(w: Walk) -> [str]
-```
-
-Every path the walk could not read (or truncated at `MAX_DEPTH`), in encounter order.
-
-<div class="ref-item" id="walk-Walk-new"><a class="ref-name" href="#walk-Walk-new">walk.Walk.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L237" target="_blank" rel="noopener" title="walk.Walk.new on GitHub">pkg/walk/walk.blood ↗</a></div>
-
-```blood sig
-pub fn Walk.new(opts: Options) -> Walk
-```
-
-<div class="ref-item" id="walk-Walk-next"><a class="ref-name" href="#walk-Walk-next">walk.Walk.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/walk/walk.blood#L773" target="_blank" rel="noopener" title="walk.Walk.next on GitHub">pkg/walk/walk.blood ↗</a></div>
-
-```blood sig
-pub fn Walk.next(mut w: Walk) -> std.Option<Entry> needs { std.sys.Fs }
-```
-
-The next entry in depth-first listing order, or `None` when every root is done.
 
 
 ## Constants

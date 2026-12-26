@@ -63,6 +63,36 @@ A stopwatch over the program's monotonic clock: `Timer.start()` reads `std.sys.C
 once and `elapsed_ns` / `elapsed_ms` give the span since. A test wires a fake `Clock`
 layer and the span is exact; the monotonic clock never jumps, so elapsed only grows.
 
+<div class="ref-members" id="of-std-time-Timer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-time-Timer-elapsed_ms" data-of="std.time.Timer"><a class="ref-name" href="#std-time-Timer-elapsed_ms">std.time.Timer.elapsed_ms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L280" target="_blank" rel="noopener" title="std.time.Timer.elapsed_ms on GitHub">std/time.blood ↗</a></div>
+
+```blood sig
+pub fn std.time.Timer.elapsed_ms(t: std.time.Timer) -> u64 needs { std.sys.Clock }
+```
+
+The whole milliseconds since `t` started, a fraction of one cut off.
+
+<div class="ref-item" id="std-time-Timer-elapsed_ns" data-of="std.time.Timer"><a class="ref-name" href="#std-time-Timer-elapsed_ns">std.time.Timer.elapsed_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L273" target="_blank" rel="noopener" title="std.time.Timer.elapsed_ns on GitHub">std/time.blood ↗</a></div>
+
+```blood sig
+pub fn std.time.Timer.elapsed_ns(t: std.time.Timer) -> u64 needs { std.sys.Clock }
+```
+
+The nanoseconds since `t` started, saturated at `0` if a clock reading precedes `start_ns`.
+
+<div class="ref-item" id="std-time-Timer-start" data-of="std.time.Timer"><a class="ref-name" href="#std-time-Timer-start">std.time.Timer.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L267" target="_blank" rel="noopener" title="std.time.Timer.start on GitHub">std/time.blood ↗</a></div>
+
+```blood sig
+pub fn std.time.Timer.start() -> std.time.Timer needs { std.sys.Clock }
+```
+
+A timer that starts at the clock's reading now.
+
+</div>
+
 <div class="ref-item" id="std-time-Timestamp"><a class="ref-name" href="#std-time-Timestamp">std.time.Timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L195" target="_blank" rel="noopener" title="std.time.Timestamp on GitHub">std/time.blood ↗</a></div>
 
 ```blood sig
@@ -431,35 +461,6 @@ pub fn std.time.weekday_short(w: std.time.Weekday) -> str
 ```
 
 Three-letter English weekday name (`"Mon"`..`"Sun"`), matching C-locale and RFC 9110.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-time-Timer"><a href="#std-time-Timer">std.time.Timer</a></p>
-
-<div class="ref-item" id="std-time-Timer-elapsed_ms"><a class="ref-name" href="#std-time-Timer-elapsed_ms">std.time.Timer.elapsed_ms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L280" target="_blank" rel="noopener" title="std.time.Timer.elapsed_ms on GitHub">std/time.blood ↗</a></div>
-
-```blood sig
-pub fn std.time.Timer.elapsed_ms(t: std.time.Timer) -> u64 needs { std.sys.Clock }
-```
-
-The whole milliseconds since `t` started, a fraction of one cut off.
-
-<div class="ref-item" id="std-time-Timer-elapsed_ns"><a class="ref-name" href="#std-time-Timer-elapsed_ns">std.time.Timer.elapsed_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L273" target="_blank" rel="noopener" title="std.time.Timer.elapsed_ns on GitHub">std/time.blood ↗</a></div>
-
-```blood sig
-pub fn std.time.Timer.elapsed_ns(t: std.time.Timer) -> u64 needs { std.sys.Clock }
-```
-
-The nanoseconds since `t` started, saturated at `0` if a clock reading precedes `start_ns`.
-
-<div class="ref-item" id="std-time-Timer-start"><a class="ref-name" href="#std-time-Timer-start">std.time.Timer.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/time.blood#L267" target="_blank" rel="noopener" title="std.time.Timer.start on GitHub">std/time.blood ↗</a></div>
-
-```blood sig
-pub fn std.time.Timer.start() -> std.time.Timer needs { std.sys.Clock }
-```
-
-A timer that starts at the clock's reading now.
 
 
 ## Constants

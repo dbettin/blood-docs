@@ -100,6 +100,84 @@ pub struct Attribute { key: str, value: AttrValue }
 
 Key-value attribute attached to a span, event, link, resource, or instrumentation scope.
 
+<div class="ref-members" id="of-otel-Attribute">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-Attribute-bool" data-of="otel.Attribute"><a class="ref-name" href="#otel-Attribute-bool">otel.Attribute.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L45" target="_blank" rel="noopener" title="otel.Attribute.bool on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.bool(key: str, value: bool) -> Attribute
+```
+
+Constructs a boolean attribute.
+
+<div class="ref-item" id="otel-Attribute-bool_array" data-of="otel.Attribute"><a class="ref-name" href="#otel-Attribute-bool_array">otel.Attribute.bool_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L75" target="_blank" rel="noopener" title="otel.Attribute.bool_array on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.bool_array(key: str, move value: Vec<bool>) -> Attribute
+```
+
+Constructs a boolean-array attribute.
+
+<div class="ref-item" id="otel-Attribute-bytes" data-of="otel.Attribute"><a class="ref-name" href="#otel-Attribute-bytes">otel.Attribute.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L51" target="_blank" rel="noopener" title="otel.Attribute.bytes on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.bytes(key: str, move value: Vec<u8>) -> Attribute
+```
+
+Constructs a raw bytes attribute.
+
+<div class="ref-item" id="otel-Attribute-float" data-of="otel.Attribute"><a class="ref-name" href="#otel-Attribute-float">otel.Attribute.float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L39" target="_blank" rel="noopener" title="otel.Attribute.float on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.float(key: str, value: f64) -> Attribute
+```
+
+Constructs a 64-bit floating-point attribute.
+
+<div class="ref-item" id="otel-Attribute-float_array" data-of="otel.Attribute"><a class="ref-name" href="#otel-Attribute-float_array">otel.Attribute.float_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L69" target="_blank" rel="noopener" title="otel.Attribute.float_array on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.float_array(key: str, move value: Vec<f64>) -> Attribute
+```
+
+Constructs a float-array attribute.
+
+<div class="ref-item" id="otel-Attribute-int" data-of="otel.Attribute"><a class="ref-name" href="#otel-Attribute-int">otel.Attribute.int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L33" target="_blank" rel="noopener" title="otel.Attribute.int on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.int(key: str, value: i64) -> Attribute
+```
+
+Constructs a 64-bit signed integer attribute.
+
+<div class="ref-item" id="otel-Attribute-int_array" data-of="otel.Attribute"><a class="ref-name" href="#otel-Attribute-int_array">otel.Attribute.int_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L63" target="_blank" rel="noopener" title="otel.Attribute.int_array on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.int_array(key: str, move value: Vec<i64>) -> Attribute
+```
+
+Constructs an integer-array attribute.
+
+<div class="ref-item" id="otel-Attribute-str" data-of="otel.Attribute"><a class="ref-name" href="#otel-Attribute-str">otel.Attribute.str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L27" target="_blank" rel="noopener" title="otel.Attribute.str on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.str(key: str, value: str) -> Attribute
+```
+
+Constructs a string attribute.
+
+<div class="ref-item" id="otel-Attribute-str_array" data-of="otel.Attribute"><a class="ref-name" href="#otel-Attribute-str_array">otel.Attribute.str_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L57" target="_blank" rel="noopener" title="otel.Attribute.str_array on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.str_array(key: str, move value: Vec<str>) -> Attribute
+```
+
+Constructs a string-array attribute.
+
+</div>
+
 <div class="ref-item" id="otel-Baggage"><a class="ref-name" href="#otel-Baggage">otel.Baggage</a><a class="ref-of" href="#of-otel-Baggage">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L223" target="_blank" rel="noopener" title="otel.Baggage on GitHub">pkg/otel/propagate.blood ↗</a></div>
 
 ```blood sig
@@ -107,6 +185,92 @@ pub struct Baggage
 ```
 
 W3C Baggage collection propagated across service boundaries (bounded to 180 entries / 8 KiB).
+
+<div class="ref-members" id="of-otel-Baggage">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-Baggage-delete" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-delete">otel.Baggage.delete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L376" target="_blank" rel="noopener" title="otel.Baggage.delete on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.delete(mut b: Baggage, key: str)
+```
+
+Removes `key` from `b` when present.
+
+<div class="ref-item" id="otel-Baggage-empty" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-empty">otel.Baggage.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L229" target="_blank" rel="noopener" title="otel.Baggage.empty on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.empty() -> Baggage
+```
+
+An empty `Baggage` collection.
+
+<div class="ref-item" id="otel-Baggage-entries" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-entries">otel.Baggage.entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L247" target="_blank" rel="noopener" title="otel.Baggage.entries on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.entries(b: Baggage) -> [BaggageEntry]
+```
+
+Borrowed slice of entries in insertion order.
+
+<div class="ref-item" id="otel-Baggage-get" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-get">otel.Baggage.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L252" target="_blank" rel="noopener" title="otel.Baggage.get on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.get(b: Baggage, key: str) -> Option<str>
+```
+
+Looks up the value for `key`, or `None` when absent.
+
+<div class="ref-item" id="otel-Baggage-insert" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-insert">otel.Baggage.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L338" target="_blank" rel="noopener" title="otel.Baggage.insert on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.insert(mut b: Baggage, key: str, value: str) fails { Error }
+```
+
+Inserts or updates `(key, value)` in `b` (enforcing valid token key and 180-entry cap).
+
+<div class="ref-item" id="otel-Baggage-insert_with_properties" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-insert_with_properties">otel.Baggage.insert_with_properties</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L343" target="_blank" rel="noopener" title="otel.Baggage.insert_with_properties on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.insert_with_properties(mut b: Baggage, key: str, value: str, move properties: Vec<BaggageProperty>) fails { Error }
+```
+
+Inserts or updates `(key, value, properties)` in `b`. Fails with `Error.InvalidBaggage` if `key` or any property key is not a valid HTTP token (`1*tchar`), or if any property value contains bytes outside W3C `baggage-octet` (unlike the entry `value`, which `push_header` percent-encodes).
+
+<div class="ref-item" id="otel-Baggage-is_empty" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-is_empty">otel.Baggage.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L241" target="_blank" rel="noopener" title="otel.Baggage.is_empty on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.is_empty(b: Baggage) -> bool
+```
+
+Whether `b` contains zero entries.
+
+<div class="ref-item" id="otel-Baggage-len" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-len">otel.Baggage.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L235" target="_blank" rel="noopener" title="otel.Baggage.len on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.len(b: Baggage) -> u64
+```
+
+Number of entries in `b`.
+
+<div class="ref-item" id="otel-Baggage-push_header" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-push_header">otel.Baggage.push_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L527" target="_blank" rel="noopener" title="otel.Baggage.push_header on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.push_header(b: Baggage, mut out: std.bytes.Bytes)
+```
+
+Appends the W3C `baggage` header value into `out` (skipping any entry with an invalid key or property syntax and stopping before exceeding 8192 bytes).
+
+<div class="ref-item" id="otel-Baggage-to_header" data-of="otel.Baggage"><a class="ref-name" href="#otel-Baggage-to_header">otel.Baggage.to_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L560" target="_blank" rel="noopener" title="otel.Baggage.to_header on GitHub">pkg/otel/propagate.blood ↗</a></div>
+
+```blood sig
+pub fn Baggage.to_header(b: Baggage) -> str
+```
+
+Formats `b` as a W3C `baggage` header value (empty string when empty).
+
+</div>
 
 <div class="ref-item" id="otel-BaggageEntry"><a class="ref-name" href="#otel-BaggageEntry">otel.BaggageEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L215" target="_blank" rel="noopener" title="otel.BaggageEntry on GitHub">pkg/otel/propagate.blood ↗</a></div>
 
@@ -132,6 +296,20 @@ pub struct BatchConfig { max_queue_size: u64, max_export_batch_size: u64, schedu
 
 Bounded batching parameters matching OTel `BatchSpanProcessor` defaults.
 
+<div class="ref-members" id="of-otel-BatchConfig">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-BatchConfig-default" data-of="otel.BatchConfig"><a class="ref-name" href="#otel-BatchConfig-default">otel.BatchConfig.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L409" target="_blank" rel="noopener" title="otel.BatchConfig.default on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchConfig.default() -> BatchConfig
+```
+
+Default bounded batching configuration (2048 queue, 512 batch, 5000 ms delay).
+
+</div>
+
 <div class="ref-item" id="otel-BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor">otel.BatchProcessor</a><a class="ref-of" href="#of-otel-BatchProcessor">15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L427" target="_blank" rel="noopener" title="otel.BatchProcessor on GitHub">pkg/otel/span.blood ↗</a></div>
 
 ```blood sig
@@ -141,6 +319,139 @@ pub struct BatchProcessor { resource: Resource, config: BatchConfig, .. }
 Bounded FIFO span batch processor (single-owner, zero lock overhead).
 Drops incoming spans when the queue reaches `max_queue_size` (never blocks callers)
 and ignores unsampled (`!context.span.is_sampled()`) spans per OTel SDK specification.
+
+<div class="ref-members" id="of-otel-BatchProcessor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-BatchProcessor-drain_all" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-drain_all">otel.BatchProcessor.drain_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L579" target="_blank" rel="noopener" title="otel.BatchProcessor.drain_all on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.drain_all(mut bp: BatchProcessor) -> Vec<SpanData>
+```
+
+Drains every span currently queued into a `Vec` in FIFO order.
+
+<div class="ref-item" id="otel-BatchProcessor-end_span" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-end_span">otel.BatchProcessor.end_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L521" target="_blank" rel="noopener" title="otel.BatchProcessor.end_span on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.end_span(mut bp: BatchProcessor, move span: Span, end_time_unix_nano: u64) -> bool
+```
+
+Finishes `span` at `end_time_unix_nano` and enqueues it if recording and sampled.
+
+<div class="ref-item" id="otel-BatchProcessor-is_empty" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-is_empty">otel.BatchProcessor.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L479" target="_blank" rel="noopener" title="otel.BatchProcessor.is_empty on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.is_empty(bp: BatchProcessor) -> bool
+```
+
+Whether the bounded queue holds zero spans.
+
+<div class="ref-item" id="otel-BatchProcessor-is_shutdown" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-is_shutdown">otel.BatchProcessor.is_shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L485" target="_blank" rel="noopener" title="otel.BatchProcessor.is_shutdown on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.is_shutdown(bp: BatchProcessor) -> bool
+```
+
+Whether `shutdown` has been invoked.
+
+<div class="ref-item" id="otel-BatchProcessor-len" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-len">otel.BatchProcessor.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L473" target="_blank" rel="noopener" title="otel.BatchProcessor.len on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.len(bp: BatchProcessor) -> u64
+```
+
+Number of spans currently buffered in the bounded queue.
+
+<div class="ref-item" id="otel-BatchProcessor-new" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-new">otel.BatchProcessor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L441" target="_blank" rel="noopener" title="otel.BatchProcessor.new on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.new(move resource: Resource, config: BatchConfig = BatchConfig.default()) -> BatchProcessor
+```
+
+Creates a bounded `BatchProcessor` for `resource` with `config`.
+
+<div class="ref-item" id="otel-BatchProcessor-on_end" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-on_end">otel.BatchProcessor.on_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L506" target="_blank" rel="noopener" title="otel.BatchProcessor.on_end on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.on_end(mut bp: BatchProcessor, move span: SpanData) -> bool
+```
+
+Enqueues a completed sampled span into the bounded FIFO queue.
+Returns `true` when enqueued; returns `false` (without incrementing `dropped`) for unsampled
+spans, or returns `false` and increments `dropped` when the queue is full or shut down.
+
+<div class="ref-item" id="otel-BatchProcessor-record_export_error" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-record_export_error">otel.BatchProcessor.record_export_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L604" target="_blank" rel="noopener" title="otel.BatchProcessor.record_export_error on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.record_export_error(mut bp: BatchProcessor, failed_spans: u64)
+```
+
+Records an export transport failure on `bp`, saturating `export_errors` and `dropped` at `std.u64.MAX`.
+
+<div class="ref-item" id="otel-BatchProcessor-record_export_ok" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-record_export_ok">otel.BatchProcessor.record_export_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L596" target="_blank" rel="noopener" title="otel.BatchProcessor.record_export_ok on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.record_export_ok(mut bp: BatchProcessor, sent: u64, rejected: u64)
+```
+
+Records export outcome accounting on `bp`, clamping `rejected` to `sent` and saturating totals
+at `std.u64.MAX` so `accepted + rejected == sent` per batch without overflowing even if a
+collector over-reports `rejected_spans`.
+
+<div class="ref-item" id="otel-BatchProcessor-should_flush" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-should_flush">otel.BatchProcessor.should_flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L531" target="_blank" rel="noopener" title="otel.BatchProcessor.should_flush on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.should_flush(bp: BatchProcessor, now_ms: u64) -> bool
+```
+
+Whether the queue has reached `max_export_batch_size` or `scheduled_delay_ms` has elapsed
+since the last flush with at least one buffered span.
+
+<div class="ref-item" id="otel-BatchProcessor-shutdown" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-shutdown">otel.BatchProcessor.shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L588" target="_blank" rel="noopener" title="otel.BatchProcessor.shutdown on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.shutdown(mut bp: BatchProcessor) -> Vec<SpanData>
+```
+
+Marks `bp` shut down (rejecting subsequent `on_end` calls) and drains all remaining spans.
+
+<div class="ref-item" id="otel-BatchProcessor-stats" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-stats">otel.BatchProcessor.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L491" target="_blank" rel="noopener" title="otel.BatchProcessor.stats on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.stats(bp: BatchProcessor) -> BatchStats
+```
+
+Current accounting snapshot.
+
+<div class="ref-item" id="otel-BatchProcessor-take_batch" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-take_batch">otel.BatchProcessor.take_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L571" target="_blank" rel="noopener" title="otel.BatchProcessor.take_batch on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.take_batch(mut bp: BatchProcessor, now_ms: u64) -> Vec<SpanData>
+```
+
+Drains up to `max_export_batch_size` spans in FIFO order into a newly allocated `Vec`.
+
+<div class="ref-item" id="otel-BatchProcessor-take_batch_into" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-take_batch_into">otel.BatchProcessor.take_batch_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L566" target="_blank" rel="noopener" title="otel.BatchProcessor.take_batch_into on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.take_batch_into(mut bp: BatchProcessor, now_ms: u64, mut out: Vec<SpanData>) -> u64
+```
+
+Drains up to `max_export_batch_size` spans in FIFO order into `out` (appending to `out`)
+and returns the number of spans drained.
+
+<div class="ref-item" id="otel-BatchProcessor-take_batch_up_to_into" data-of="otel.BatchProcessor"><a class="ref-name" href="#otel-BatchProcessor-take_batch_up_to_into">otel.BatchProcessor.take_batch_up_to_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L540" target="_blank" rel="noopener" title="otel.BatchProcessor.take_batch_up_to_into on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn BatchProcessor.take_batch_up_to_into(mut bp: BatchProcessor, now_ms: u64, max_spans: u64, mut out: Vec<SpanData>) -> u64
+```
+
+Drains up to `min(max_spans, max_export_batch_size)` spans in FIFO order into `out`
+(appending to `out`) and returns the number of spans drained.
+
+</div>
 
 <div class="ref-item" id="otel-BatchStats"><a class="ref-name" href="#otel-BatchStats">otel.BatchStats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L415" target="_blank" rel="noopener" title="otel.BatchStats on GitHub">pkg/otel/span.blood ↗</a></div>
 
@@ -184,6 +495,48 @@ Fast SplitMix64-based generator for non-zero `std.log.TraceId` and `std.log.Span
 Seed once from `std.sys.Random` (`IdGenerator.from_random`) for production use or pass an
 explicit seed (`IdGenerator.seeded`) for deterministic tests and benchmarks.
 
+<div class="ref-members" id="of-otel-IdGenerator">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-IdGenerator-from_random" data-of="otel.IdGenerator"><a class="ref-name" href="#otel-IdGenerator-from_random">otel.IdGenerator.from_random</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L278" target="_blank" rel="noopener" title="otel.IdGenerator.from_random on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn IdGenerator.from_random() -> IdGenerator needs { std.sys.Random } fails { std.os.Errno }
+```
+
+Production `IdGenerator` seeded from 8 bytes of OS entropy via `std.sys.Random`.
+Fails with `std.os.Errno { code: std.os.EIO }` if `std.sys.Random.bytes` does not return
+exactly 8 bytes.
+
+<div class="ref-item" id="otel-IdGenerator-next_span_id" data-of="otel.IdGenerator"><a class="ref-name" href="#otel-IdGenerator-next_span_id">otel.IdGenerator.next_span_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L298" target="_blank" rel="noopener" title="otel.IdGenerator.next_span_id on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn IdGenerator.next_span_id(mut g: IdGenerator) -> std.log.SpanId
+```
+
+Draws a non-zero 64-bit `std.log.SpanId`.
+SplitMix64 yields zero once per `2^64` draws, so this skips at most one draw.
+
+<div class="ref-item" id="otel-IdGenerator-next_trace_id" data-of="otel.IdGenerator"><a class="ref-name" href="#otel-IdGenerator-next_trace_id">otel.IdGenerator.next_trace_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L287" target="_blank" rel="noopener" title="otel.IdGenerator.next_trace_id on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn IdGenerator.next_trace_id(mut g: IdGenerator) -> std.log.TraceId
+```
+
+Draws a non-zero 128-bit `std.log.TraceId`.
+SplitMix64 is a full-period bijection on `u64`, so two consecutive draws are never both zero.
+
+<div class="ref-item" id="otel-IdGenerator-seeded" data-of="otel.IdGenerator"><a class="ref-name" href="#otel-IdGenerator-seeded">otel.IdGenerator.seeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L271" target="_blank" rel="noopener" title="otel.IdGenerator.seeded on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn IdGenerator.seeded(seed: u64) -> IdGenerator
+```
+
+Deterministic `IdGenerator` initialized from `seed`.
+
+</div>
+
 <div class="ref-item" id="otel-Link"><a class="ref-name" href="#otel-Link">otel.Link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L280" target="_blank" rel="noopener" title="otel.Link on GitHub">pkg/otel/attribute.blood ↗</a></div>
 
 ```blood sig
@@ -200,6 +553,52 @@ pub struct MemoryExporter
 
 Simple in-memory span collector for deterministic tests and local inspection.
 
+<div class="ref-members" id="of-otel-MemoryExporter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-MemoryExporter-clear" data-of="otel.MemoryExporter"><a class="ref-name" href="#otel-MemoryExporter-clear">otel.MemoryExporter.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L776" target="_blank" rel="noopener" title="otel.MemoryExporter.clear on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn MemoryExporter.clear(mut e: MemoryExporter)
+```
+
+Empties collected spans while keeping buffer capacity.
+
+<div class="ref-item" id="otel-MemoryExporter-export" data-of="otel.MemoryExporter"><a class="ref-name" href="#otel-MemoryExporter-export">otel.MemoryExporter.export</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L758" target="_blank" rel="noopener" title="otel.MemoryExporter.export on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn MemoryExporter.export(mut e: MemoryExporter, move batch: Vec<SpanData>)
+```
+
+Appends a batch of spans to `e`.
+
+<div class="ref-item" id="otel-MemoryExporter-len" data-of="otel.MemoryExporter"><a class="ref-name" href="#otel-MemoryExporter-len">otel.MemoryExporter.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L771" target="_blank" rel="noopener" title="otel.MemoryExporter.len on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn MemoryExporter.len(e: MemoryExporter) -> u64
+```
+
+Number of exported spans stored.
+
+<div class="ref-item" id="otel-MemoryExporter-new" data-of="otel.MemoryExporter"><a class="ref-name" href="#otel-MemoryExporter-new">otel.MemoryExporter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L753" target="_blank" rel="noopener" title="otel.MemoryExporter.new on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn MemoryExporter.new() -> MemoryExporter
+```
+
+Creates an empty `MemoryExporter`.
+
+<div class="ref-item" id="otel-MemoryExporter-spans" data-of="otel.MemoryExporter"><a class="ref-name" href="#otel-MemoryExporter-spans">otel.MemoryExporter.spans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L766" target="_blank" rel="noopener" title="otel.MemoryExporter.spans on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn MemoryExporter.spans(e: MemoryExporter) -> [SpanData]
+```
+
+Borrowed slice of all exported spans.
+
+</div>
+
 <div class="ref-item" id="otel-OtlpHttpConfig"><a class="ref-name" href="#otel-OtlpHttpConfig">otel.OtlpHttpConfig</a><a class="ref-of" href="#of-otel-OtlpHttpConfig">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L35" target="_blank" rel="noopener" title="otel.OtlpHttpConfig on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
 
 ```blood sig
@@ -209,6 +608,34 @@ pub struct OtlpHttpConfig { endpoint: str, protocol: OtlpProtocol, compression: 
 Configuration for `OtlpHttpExporter`.
 `std.Show` redacts `headers` values as `<REDACTED>`.
 
+<div class="ref-members" id="of-otel-OtlpHttpConfig">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-OtlpHttpConfig-default" data-of="otel.OtlpHttpConfig"><a class="ref-name" href="#otel-OtlpHttpConfig-default">otel.OtlpHttpConfig.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L80" target="_blank" rel="noopener" title="otel.OtlpHttpConfig.default on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpHttpConfig.default() -> OtlpHttpConfig
+```
+
+Default OTLP/HTTP exporter configuration (protobuf, uncompressed, `http://localhost:4318/v1/traces`).
+
+<div class="ref-item" id="otel-OtlpHttpConfig-from_env" data-of="otel.OtlpHttpConfig"><a class="ref-name" href="#otel-OtlpHttpConfig-from_env">otel.OtlpHttpConfig.from_env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L175" target="_blank" rel="noopener" title="otel.OtlpHttpConfig.from_env on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpHttpConfig.from_env() -> OtlpHttpConfig needs { std.sys.Env } fails { Error }
+```
+
+Loads `OtlpHttpConfig` from standard OpenTelemetry environment variables:
+`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` / `OTEL_EXPORTER_OTLP_ENDPOINT`,
+`OTEL_EXPORTER_OTLP_TRACES_PROTOCOL` / `OTEL_EXPORTER_OTLP_PROTOCOL`,
+`OTEL_EXPORTER_OTLP_TRACES_COMPRESSION` / `OTEL_EXPORTER_OTLP_COMPRESSION`,
+`OTEL_EXPORTER_OTLP_TRACES_HEADERS` / `OTEL_EXPORTER_OTLP_HEADERS`,
+`OTEL_EXPORTER_OTLP_TRACES_TIMEOUT` / `OTEL_EXPORTER_OTLP_TIMEOUT`.
+Whitespace-only values count as unset; values are trimmed of OWS.
+
+</div>
+
 <div class="ref-item" id="otel-OtlpHttpExporter"><a class="ref-name" href="#otel-OtlpHttpExporter">otel.OtlpHttpExporter</a><a class="ref-of" href="#of-otel-OtlpHttpExporter">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L302" target="_blank" rel="noopener" title="otel.OtlpHttpExporter on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
 
 ```blood sig
@@ -217,6 +644,78 @@ pub struct OtlpHttpExporter { config: OtlpHttpConfig, .. }
 
 Stateful OTLP/HTTP trace exporter with reusable encoding, gzip, DEFLATE scratch,
 and batch-drain buffers.
+
+<div class="ref-members" id="of-otel-OtlpHttpExporter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-OtlpHttpExporter-export_request" data-of="otel.OtlpHttpExporter"><a class="ref-name" href="#otel-OtlpHttpExporter-export_request">otel.OtlpHttpExporter.export_request</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L460" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.export_request on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpHttpExporter.export_request(mut exp: OtlpHttpExporter, req: ExportTraceRequest) -> ExportResponse needs { http.Client, std.sys.Clock } fails { Error }
+```
+
+Encodes and exports `req` over OTLP/HTTP.
+
+<div class="ref-item" id="otel-OtlpHttpExporter-export_spans" data-of="otel.OtlpHttpExporter"><a class="ref-name" href="#otel-OtlpHttpExporter-export_spans">otel.OtlpHttpExporter.export_spans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L476" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.export_spans on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpHttpExporter.export_spans(mut exp: OtlpHttpExporter, resource: Resource, spans: [SpanData]) -> ExportResponse needs { http.Client, std.sys.Clock } fails { Error }
+```
+
+Encodes and exports `(resource, spans)` over OTLP/HTTP without cloning `SpanData`.
+
+<div class="ref-item" id="otel-OtlpHttpExporter-flush_all" data-of="otel.OtlpHttpExporter"><a class="ref-name" href="#otel-OtlpHttpExporter-flush_all">otel.OtlpHttpExporter.flush_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L528" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.flush_all on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpHttpExporter.flush_all(mut exp: OtlpHttpExporter, mut batch: BatchProcessor) -> BatchStats needs { http.Client, std.sys.Clock } fails { Error }
+```
+
+Drains and exports all currently queued batches from `batch` until empty.
+
+<div class="ref-item" id="otel-OtlpHttpExporter-flush_batch" data-of="otel.OtlpHttpExporter"><a class="ref-name" href="#otel-OtlpHttpExporter-flush_batch">otel.OtlpHttpExporter.flush_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L494" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.flush_batch on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpHttpExporter.flush_batch(mut exp: OtlpHttpExporter, mut batch: BatchProcessor) -> ExportResponse needs { http.Client, std.sys.Clock } fails { Error }
+```
+
+Drains one batch from `batch` using `exp`'s reusable batch buffer, exports it, and updates
+`batch`'s accounting.
+
+<div class="ref-item" id="otel-OtlpHttpExporter-flush_shared_all" data-of="otel.OtlpHttpExporter"><a class="ref-name" href="#otel-OtlpHttpExporter-flush_shared_all">otel.OtlpHttpExporter.flush_shared_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L598" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.flush_shared_all on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpHttpExporter.flush_shared_all(mut exp: OtlpHttpExporter, shared: SharedBatchProcessor) -> BatchStats needs { http.Client, std.sys.Clock } fails { Error }
+```
+
+Drains and exports at most the count of spans pending in `shared` at entry (`shared.len()`),
+in FIFO batches of up to `max_export_batch_size` spans.
+
+This is a count cap rather than a per-span identity snapshot, preventing sustained concurrent
+producers from starving `flush_shared_all`. With a single drainer, spans enqueued after entry
+remain buffered for later flushes; with multiple concurrent drainers, other drainers may
+dequeue earlier spans while producers refill the queue before the next batch, so this call
+can consume newer arrivals up to the entry count cap. Returns immediately with zero export
+calls when `shared` is empty at entry, and stops early if the queue empties mid-flush.
+
+<div class="ref-item" id="otel-OtlpHttpExporter-flush_shared_batch" data-of="otel.OtlpHttpExporter"><a class="ref-name" href="#otel-OtlpHttpExporter-flush_shared_batch">otel.OtlpHttpExporter.flush_shared_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L581" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.flush_shared_batch on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpHttpExporter.flush_shared_batch(mut exp: OtlpHttpExporter, shared: SharedBatchProcessor) -> ExportResponse needs { http.Client, std.sys.Clock } fails { Error }
+```
+
+Drains one batch from `shared` (releasing the mutex before network I/O), exports it via
+`exp`'s reusable batch buffer, and records outcome accounting on `shared`.
+
+<div class="ref-item" id="otel-OtlpHttpExporter-new" data-of="otel.OtlpHttpExporter"><a class="ref-name" href="#otel-OtlpHttpExporter-new">otel.OtlpHttpExporter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L311" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.new on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpHttpExporter.new(move config: OtlpHttpConfig = OtlpHttpConfig.default()) -> OtlpHttpExporter
+```
+
+Creates a new `OtlpHttpExporter` from `config`.
+
+</div>
 
 <div class="ref-item" id="otel-PartialSuccess"><a class="ref-name" href="#otel-PartialSuccess">otel.PartialSuccess</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/proto.blood#L30" target="_blank" rel="noopener" title="otel.PartialSuccess on GitHub">pkg/otel/otlp/proto.blood ↗</a></div>
 
@@ -233,6 +732,36 @@ pub struct Resource { attributes: std.Vec<Attribute>, schema_url: str, dropped_a
 ```
 
 Entity producing telemetry (for example `service.name`, `service.version`, `deployment.environment`).
+
+<div class="ref-members" id="of-otel-Resource">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-Resource-empty" data-of="otel.Resource"><a class="ref-name" href="#otel-Resource-empty">otel.Resource.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L296" target="_blank" rel="noopener" title="otel.Resource.empty on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Resource.empty() -> Resource
+```
+
+Empty `Resource`.
+
+<div class="ref-item" id="otel-Resource-new" data-of="otel.Resource"><a class="ref-name" href="#otel-Resource-new">otel.Resource.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L310" target="_blank" rel="noopener" title="otel.Resource.new on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Resource.new(move attributes: Vec<Attribute>, schema_url: str = "") -> Resource
+```
+
+Builds a `Resource` from explicit attributes and optional `schema_url`.
+
+<div class="ref-item" id="otel-Resource-with_service_name" data-of="otel.Resource"><a class="ref-name" href="#otel-Resource-with_service_name">otel.Resource.with_service_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L301" target="_blank" rel="noopener" title="otel.Resource.with_service_name on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Resource.with_service_name(name: str) -> Resource
+```
+
+Builds a `Resource` with `service.name` set.
+
+</div>
 
 <div class="ref-item" id="otel-ResourceSpans"><a class="ref-name" href="#otel-ResourceSpans">otel.ResourceSpans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/proto.blood#L16" target="_blank" rel="noopener" title="otel.ResourceSpans on GitHub">pkg/otel/otlp/proto.blood ↗</a></div>
 
@@ -253,6 +782,73 @@ When `parent_based == false`, `root` is evaluated directly for every span.
 When `parent_based == true`, present parents select among the four parent-state rules and
 root spans evaluate `root`.
 
+<div class="ref-members" id="of-otel-Sampler">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-Sampler-always_off" data-of="otel.Sampler"><a class="ref-name" href="#otel-Sampler-always_off">otel.Sampler.always_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L111" target="_blank" rel="noopener" title="otel.Sampler.always_off on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn Sampler.always_off() -> Sampler
+```
+
+Drops every span regardless of parent context.
+
+<div class="ref-item" id="otel-Sampler-always_on" data-of="otel.Sampler"><a class="ref-name" href="#otel-Sampler-always_on">otel.Sampler.always_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L98" target="_blank" rel="noopener" title="otel.Sampler.always_on on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn Sampler.always_on() -> Sampler
+```
+
+Samples every span regardless of parent context.
+
+<div class="ref-item" id="otel-Sampler-decide" data-of="otel.Sampler"><a class="ref-name" href="#otel-Sampler-decide">otel.Sampler.decide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L175" target="_blank" rel="noopener" title="otel.Sampler.decide on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn Sampler.decide(s: Sampler, parent: Option<TraceContext>, trace_id: std.log.TraceId) -> SamplingDecision
+```
+
+Fast-path sampling decision without constructing a `SamplingResult` or copying `TraceState`.
+
+<div class="ref-item" id="otel-Sampler-parent_based" data-of="otel.Sampler"><a class="ref-name" href="#otel-Sampler-parent_based">otel.Sampler.parent_based</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L143" target="_blank" rel="noopener" title="otel.Sampler.parent_based on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn Sampler.parent_based(root: SampleRule) -> Sampler
+```
+
+OTel spec default `ParentBased(root)` sampler:
+- No valid parent -> `root`
+- Remote sampled parent -> `AlwaysOn`
+- Remote unsampled parent -> `AlwaysOff`
+- Local sampled parent -> `AlwaysOn`
+- Local unsampled parent -> `AlwaysOff`
+
+<div class="ref-item" id="otel-Sampler-parent_based_with" data-of="otel.Sampler"><a class="ref-name" href="#otel-Sampler-parent_based_with">otel.Sampler.parent_based_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L156" target="_blank" rel="noopener" title="otel.Sampler.parent_based_with on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn Sampler.parent_based_with(root: SampleRule, remote_parent_sampled: SampleRule, remote_parent_not_sampled: SampleRule, local_parent_sampled: SampleRule, local_parent_not_sampled: SampleRule) -> Sampler
+```
+
+Fully configurable `ParentBased` sampler overriding all five parent-state delegates.
+
+<div class="ref-item" id="otel-Sampler-should_sample" data-of="otel.Sampler"><a class="ref-name" href="#otel-Sampler-should_sample">otel.Sampler.should_sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L193" target="_blank" rel="noopener" title="otel.Sampler.should_sample on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn Sampler.should_sample(s: Sampler, parent: Option<TraceContext>, trace_id: std.log.TraceId, _name: str, _kind: SpanKind) -> SamplingResult
+```
+
+Full OTel `should_sample` evaluation returning decision, attributes, and inherited `TraceState`.
+
+<div class="ref-item" id="otel-Sampler-trace_id_ratio" data-of="otel.Sampler"><a class="ref-name" href="#otel-Sampler-trace_id_ratio">otel.Sampler.trace_id_ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L124" target="_blank" rel="noopener" title="otel.Sampler.trace_id_ratio on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn Sampler.trace_id_ratio(ratio: f64) -> Sampler
+```
+
+Deterministic `TraceIdRatioBased` sampler for `ratio` in `[0.0, 1.0]`.
+
+</div>
+
 <div class="ref-item" id="otel-SampleRule"><a class="ref-name" href="#otel-SampleRule">otel.SampleRule</a><a class="ref-of" href="#of-otel-SampleRule">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L43" target="_blank" rel="noopener" title="otel.SampleRule on GitHub">pkg/otel/sampler.blood ↗</a></div>
 
 ```blood sig
@@ -263,6 +859,45 @@ Single deterministic threshold rule encoded as a `u64` in `0..=2^56`:
 - `0` => always drop (`AlwaysOff`)
 - `2^56` => always record and sample (`AlwaysOn`)
 - `1..2^56` => record and sample iff `(trace_id.lo & (2^56 - 1)) < threshold`.
+
+<div class="ref-members" id="of-otel-SampleRule">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-SampleRule-always_off" data-of="otel.SampleRule"><a class="ref-name" href="#otel-SampleRule-always_off">otel.SampleRule.always_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L55" target="_blank" rel="noopener" title="otel.SampleRule.always_off on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn SampleRule.always_off() -> SampleRule
+```
+
+Always drop.
+
+<div class="ref-item" id="otel-SampleRule-always_on" data-of="otel.SampleRule"><a class="ref-name" href="#otel-SampleRule-always_on">otel.SampleRule.always_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L49" target="_blank" rel="noopener" title="otel.SampleRule.always_on on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn SampleRule.always_on() -> SampleRule
+```
+
+Always record and sample.
+
+<div class="ref-item" id="otel-SampleRule-decide" data-of="otel.SampleRule"><a class="ref-name" href="#otel-SampleRule-decide">otel.SampleRule.decide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L74" target="_blank" rel="noopener" title="otel.SampleRule.decide on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn SampleRule.decide(rule: SampleRule, trace_id: std.log.TraceId) -> SamplingDecision
+```
+
+Evaluates `rule` against `trace_id` in a single branchless comparison.
+
+<div class="ref-item" id="otel-SampleRule-ratio" data-of="otel.SampleRule"><a class="ref-name" href="#otel-SampleRule-ratio">otel.SampleRule.ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L61" target="_blank" rel="noopener" title="otel.SampleRule.ratio on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn SampleRule.ratio(ratio: f64) -> SampleRule
+```
+
+Deterministic `TraceIdRatioBased` rule for `ratio` clamped to `[0.0, 1.0]`.
+NaN is treated as `0.0` (fail closed).
+
+</div>
 
 <div class="ref-item" id="otel-SamplingResult"><a class="ref-name" href="#otel-SamplingResult">otel.SamplingResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L32" target="_blank" rel="noopener" title="otel.SamplingResult on GitHub">pkg/otel/sampler.blood ↗</a></div>
 
@@ -279,6 +914,20 @@ pub struct Scope { name: str, version: str, schema_url: str, attributes: std.Vec
 ```
 
 Instrumentation library / module identity emitted in OTLP `ScopeSpans`.
+
+<div class="ref-members" id="of-otel-Scope">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-Scope-new" data-of="otel.Scope"><a class="ref-name" href="#otel-Scope-new">otel.Scope.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L329" target="_blank" rel="noopener" title="otel.Scope.new on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn Scope.new(name: str, version: str = "", schema_url: str = "") -> Scope
+```
+
+Builds an instrumentation `Scope`.
+
+</div>
 
 <div class="ref-item" id="otel-ScopeSpans"><a class="ref-name" href="#otel-ScopeSpans">otel.ScopeSpans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/proto.blood#L8" target="_blank" rel="noopener" title="otel.ScopeSpans on GitHub">pkg/otel/otlp/proto.blood ↗</a></div>
 
@@ -297,6 +946,156 @@ pub struct SharedBatchProcessor
 Thread-safe, `Shareable + Portable` handle to a `BatchProcessor` guarded by `std.sync.Mutex`.
 Clone handles via `share` and release every handle via `release`.
 
+<div class="ref-members" id="of-otel-SharedBatchProcessor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-SharedBatchProcessor-drain_all" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-drain_all">otel.SharedBatchProcessor.drain_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L658" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.drain_all on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.drain_all(s: SharedBatchProcessor) -> Vec<SpanData>
+```
+
+Thread-safe `drain_all`.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-end_span" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-end_span">otel.SharedBatchProcessor.end_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L643" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.end_span on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.end_span(s: SharedBatchProcessor, move span: Span, end_time_unix_nano: u64) -> bool
+```
+
+Thread-safe `end_span` into the shared bounded queue.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-is_empty" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-is_empty">otel.SharedBatchProcessor.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L693" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.is_empty on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.is_empty(s: SharedBatchProcessor) -> bool
+```
+
+Thread-safe `is_empty`.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-is_shutdown" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-is_shutdown">otel.SharedBatchProcessor.is_shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L700" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.is_shutdown on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.is_shutdown(s: SharedBatchProcessor) -> bool
+```
+
+Thread-safe `is_shutdown`.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-len" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-len">otel.SharedBatchProcessor.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L686" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.len on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.len(s: SharedBatchProcessor) -> u64
+```
+
+Thread-safe `len`.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-new" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-new">otel.SharedBatchProcessor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L616" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.new on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.new(move resource: Resource, config: BatchConfig = BatchConfig.default()) -> SharedBatchProcessor
+```
+
+Creates a new `SharedBatchProcessor`.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-on_end" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-on_end">otel.SharedBatchProcessor.on_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L636" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.on_end on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.on_end(s: SharedBatchProcessor, move span: SpanData) -> bool
+```
+
+Thread-safe `on_end` into the shared bounded queue.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-record_export_error" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-record_export_error">otel.SharedBatchProcessor.record_export_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L740" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.record_export_error on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.record_export_error(s: SharedBatchProcessor, failed_spans: u64)
+```
+
+Thread-safe `record_export_error`.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-record_export_ok" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-record_export_ok">otel.SharedBatchProcessor.record_export_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L733" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.record_export_ok on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.record_export_ok(s: SharedBatchProcessor, sent: u64, rejected: u64)
+```
+
+Thread-safe `record_export_ok`.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-release" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-release">otel.SharedBatchProcessor.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L630" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.release on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.release(move s: SharedBatchProcessor)
+```
+
+Releases one handle; destroys the processor when the last handle drops.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-resource" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-resource">otel.SharedBatchProcessor.resource</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L679" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.resource on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.resource(s: SharedBatchProcessor) -> Resource
+```
+
+Thread-safe `resource` clone.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-share" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-share">otel.SharedBatchProcessor.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L624" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.share on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.share(s: SharedBatchProcessor) -> SharedBatchProcessor
+```
+
+Increments the reference count and returns a sibling handle.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-should_flush" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-should_flush">otel.SharedBatchProcessor.should_flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L707" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.should_flush on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.should_flush(s: SharedBatchProcessor, now_ms: u64) -> bool
+```
+
+Thread-safe `should_flush`.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-shutdown" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-shutdown">otel.SharedBatchProcessor.shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L665" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.shutdown on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.shutdown(s: SharedBatchProcessor) -> Vec<SpanData>
+```
+
+Thread-safe `shutdown` returning all remaining buffered spans.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-stats" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-stats">otel.SharedBatchProcessor.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L672" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.stats on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.stats(s: SharedBatchProcessor) -> BatchStats
+```
+
+Thread-safe `stats` snapshot.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-take_batch" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-take_batch">otel.SharedBatchProcessor.take_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L651" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.take_batch on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.take_batch(s: SharedBatchProcessor, now_ms: u64) -> Vec<SpanData>
+```
+
+Thread-safe `take_batch`.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-take_batch_into" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-take_batch_into">otel.SharedBatchProcessor.take_batch_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L726" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.take_batch_into on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.take_batch_into(s: SharedBatchProcessor, now_ms: u64, mut out: Vec<SpanData>) -> u64
+```
+
+Thread-safe `take_batch_into` reusing caller-provided storage.
+
+<div class="ref-item" id="otel-SharedBatchProcessor-take_batch_up_to_into" data-of="otel.SharedBatchProcessor"><a class="ref-name" href="#otel-SharedBatchProcessor-take_batch_up_to_into">otel.SharedBatchProcessor.take_batch_up_to_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L714" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.take_batch_up_to_into on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SharedBatchProcessor.take_batch_up_to_into(s: SharedBatchProcessor, now_ms: u64, max_spans: u64, mut out: Vec<SpanData>) -> u64
+```
+
+Thread-safe `take_batch_up_to_into` reusing caller-provided storage.
+
+</div>
+
 <div class="ref-item" id="otel-Span"><a class="ref-name" href="#otel-Span">otel.Span</a><a class="ref-of" href="#of-otel-Span">14 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L56" target="_blank" rel="noopener" title="otel.Span on GitHub">pkg/otel/span.blood ↗</a></div>
 
 ```blood sig
@@ -306,6 +1105,126 @@ pub struct Span { context: TraceContext, parent_span_id: std.Option<std.log.Span
 Active in-flight span handle. When `is_recording == false` (unsampled / dropped), every
 recording mutation is an inline no-op with zero heap allocations.
 
+<div class="ref-members" id="of-otel-Span">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-Span-add_event" data-of="otel.Span"><a class="ref-name" href="#otel-Span-add_event">otel.Span.add_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L167" target="_blank" rel="noopener" title="otel.Span.add_event on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.add_event(mut s: Span, name: str, time_unix_nano: u64, move attributes: Vec<Attribute>)
+```
+
+Adds a timed event to the span, enforcing `max_events` and `max_attributes_per_event`.
+
+<div class="ref-item" id="otel-Span-add_link" data-of="otel.Span"><a class="ref-name" href="#otel-Span-add_link">otel.Span.add_link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L196" target="_blank" rel="noopener" title="otel.Span.add_link on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.add_link(mut s: Span, move context: TraceContext, move attributes: Vec<Attribute>)
+```
+
+Adds a causal link to the span, enforcing `max_links` and `max_attributes_per_link`.
+
+<div class="ref-item" id="otel-Span-finish" data-of="otel.Span"><a class="ref-name" href="#otel-Span-finish">otel.Span.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L217" target="_blank" rel="noopener" title="otel.Span.finish on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.finish(move s: Span, end_time_unix_nano: u64) -> Option<SpanData>
+```
+
+Ends `s` at `end_time_unix_nano`, moving its recorded payload into `SpanData` with zero clones.
+Returns `None` for non-recording spans.
+
+<div class="ref-item" id="otel-Span-finish_now" data-of="otel.Span"><a class="ref-name" href="#otel-Span-finish_now">otel.Span.finish_now</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L261" target="_blank" rel="noopener" title="otel.Span.finish_now on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.finish_now(move s: Span) -> Option<SpanData> needs { std.sys.Clock }
+```
+
+Ends `s` using `std.sys.Clock.wall()`, clamping `end_time_unix_nano` to at least
+`s.start_time_unix_nano` so backward wall-clock jumps never emit negative durations.
+
+<div class="ref-item" id="otel-Span-is_recording" data-of="otel.Span"><a class="ref-name" href="#otel-Span-is_recording">otel.Span.is_recording</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L86" target="_blank" rel="noopener" title="otel.Span.is_recording on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.is_recording(s: Span) -> bool
+```
+
+Whether this span is actively recording telemetry.
+
+<div class="ref-item" id="otel-Span-non_recording" data-of="otel.Span"><a class="ref-name" href="#otel-Span-non_recording">otel.Span.non_recording</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L77" target="_blank" rel="noopener" title="otel.Span.non_recording on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.non_recording(move context: TraceContext) -> Span
+```
+
+Constructs a lightweight non-recording `Span` wrapping `context` (zero heap allocations).
+
+<div class="ref-item" id="otel-Span-record_error" data-of="otel.Span"><a class="ref-name" href="#otel-Span-record_error">otel.Span.record_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L187" target="_blank" rel="noopener" title="otel.Span.record_error on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.record_error(mut s: Span, err_type: str, err_message: str, time_unix_nano: u64)
+```
+
+Records a semantic `"exception"` event with `exception.type` and `exception.message`.
+
+<div class="ref-item" id="otel-Span-set_attribute" data-of="otel.Span"><a class="ref-name" href="#otel-Span-set_attribute">otel.Span.set_attribute</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L99" target="_blank" rel="noopener" title="otel.Span.set_attribute on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.set_attribute(mut s: Span, key: str, move value: AttrValue)
+```
+
+Sets or updates an arbitrary `Attribute` value, enforcing `SpanLimits`.
+
+<div class="ref-item" id="otel-Span-set_bool" data-of="otel.Span"><a class="ref-name" href="#otel-Span-set_bool">otel.Span.set_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L131" target="_blank" rel="noopener" title="otel.Span.set_bool on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.set_bool(mut s: Span, key: str, value: bool)
+```
+
+Sets or updates a `bool` attribute.
+
+<div class="ref-item" id="otel-Span-set_float" data-of="otel.Span"><a class="ref-name" href="#otel-Span-set_float">otel.Span.set_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L124" target="_blank" rel="noopener" title="otel.Span.set_float on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.set_float(mut s: Span, key: str, value: f64)
+```
+
+Sets or updates an `f64` attribute.
+
+<div class="ref-item" id="otel-Span-set_int" data-of="otel.Span"><a class="ref-name" href="#otel-Span-set_int">otel.Span.set_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L117" target="_blank" rel="noopener" title="otel.Span.set_int on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.set_int(mut s: Span, key: str, value: i64)
+```
+
+Sets or updates an `i64` attribute.
+
+<div class="ref-item" id="otel-Span-set_status" data-of="otel.Span"><a class="ref-name" href="#otel-Span-set_status">otel.Span.set_status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L138" target="_blank" rel="noopener" title="otel.Span.set_status on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.set_status(mut s: Span, code: StatusCode, message: str = "")
+```
+
+Sets the span status following OTel precedence (`Ok` locks status; `Unset` is ignored).
+
+<div class="ref-item" id="otel-Span-set_str" data-of="otel.Span"><a class="ref-name" href="#otel-Span-set_str">otel.Span.set_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L110" target="_blank" rel="noopener" title="otel.Span.set_str on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.set_str(mut s: Span, key: str, value: str)
+```
+
+Sets or updates a string attribute.
+
+<div class="ref-item" id="otel-Span-update_name" data-of="otel.Span"><a class="ref-name" href="#otel-Span-update_name">otel.Span.update_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L92" target="_blank" rel="noopener" title="otel.Span.update_name on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Span.update_name(mut s: Span, name: str)
+```
+
+Updates the span name when recording.
+
+</div>
+
 <div class="ref-item" id="otel-SpanData"><a class="ref-name" href="#otel-SpanData">otel.SpanData</a><a class="ref-of" href="#of-otel-SpanData">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L19" target="_blank" rel="noopener" title="otel.SpanData on GitHub">pkg/otel/span.blood ↗</a></div>
 
 ```blood sig
@@ -313,6 +1232,28 @@ pub struct SpanData { context: TraceContext, parent_span_id: std.Option<std.log.
 ```
 
 Immutable completed span record ready for batching and OTLP export.
+
+<div class="ref-members" id="of-otel-SpanData">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-SpanData-duration_ns" data-of="otel.SpanData"><a class="ref-name" href="#otel-SpanData-duration_ns">otel.SpanData.duration_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L45" target="_blank" rel="noopener" title="otel.SpanData.duration_ns on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SpanData.duration_ns(s: SpanData) -> u64
+```
+
+Elapsed duration of `s` in nanoseconds (clamped to `0` if end < start).
+
+<div class="ref-item" id="otel-SpanData-otlp_flags" data-of="otel.SpanData"><a class="ref-name" href="#otel-SpanData-otlp_flags">otel.SpanData.otlp_flags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L39" target="_blank" rel="noopener" title="otel.SpanData.otlp_flags on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn SpanData.otlp_flags(s: SpanData) -> u32
+```
+
+Encodes the OTLP v1.3+ `Span.flags` 32-bit word for `s`.
+
+</div>
 
 <div class="ref-item" id="otel-SpanLimits"><a class="ref-name" href="#otel-SpanLimits">otel.SpanLimits</a><a class="ref-of" href="#of-otel-SpanLimits">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L192" target="_blank" rel="noopener" title="otel.SpanLimits on GitHub">pkg/otel/attribute.blood ↗</a></div>
 
@@ -323,6 +1264,20 @@ pub struct SpanLimits { max_attributes: u32, max_events: u32, max_links: u32, ma
 Per-span recording bounds matching OpenTelemetry SDK defaults.
 `max_attribute_value_len == 0` disables string truncation.
 
+<div class="ref-members" id="of-otel-SpanLimits">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-SpanLimits-default" data-of="otel.SpanLimits"><a class="ref-name" href="#otel-SpanLimits-default">otel.SpanLimits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L203" target="_blank" rel="noopener" title="otel.SpanLimits.default on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn SpanLimits.default() -> SpanLimits
+```
+
+Default OTel SDK span limits (128 attributes/events/links, unlimited value length).
+
+</div>
+
 <div class="ref-item" id="otel-SpanStatus"><a class="ref-name" href="#otel-SpanStatus">otel.SpanStatus</a><a class="ref-of" href="#of-otel-SpanStatus">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L147" target="_blank" rel="noopener" title="otel.SpanStatus on GitHub">pkg/otel/attribute.blood ↗</a></div>
 
 ```blood sig
@@ -331,6 +1286,44 @@ pub struct SpanStatus { code: StatusCode, message: str }
 
 Span completion status with OTel precedence rules (`Ok` cannot be overwritten; `message`
 is only retained when `code == .Error`).
+
+<div class="ref-members" id="of-otel-SpanStatus">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-SpanStatus-error" data-of="otel.SpanStatus"><a class="ref-name" href="#otel-SpanStatus-error">otel.SpanStatus.error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L166" target="_blank" rel="noopener" title="otel.SpanStatus.error on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn SpanStatus.error(message: str) -> SpanStatus
+```
+
+Error status with description `message`.
+
+<div class="ref-item" id="otel-SpanStatus-ok" data-of="otel.SpanStatus"><a class="ref-name" href="#otel-SpanStatus-ok">otel.SpanStatus.ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L160" target="_blank" rel="noopener" title="otel.SpanStatus.ok on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn SpanStatus.ok() -> SpanStatus
+```
+
+Successful status (clears any error message).
+
+<div class="ref-item" id="otel-SpanStatus-unset" data-of="otel.SpanStatus"><a class="ref-name" href="#otel-SpanStatus-unset">otel.SpanStatus.unset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L154" target="_blank" rel="noopener" title="otel.SpanStatus.unset on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn SpanStatus.unset() -> SpanStatus
+```
+
+Default unset status.
+
+<div class="ref-item" id="otel-SpanStatus-update" data-of="otel.SpanStatus"><a class="ref-name" href="#otel-SpanStatus-update">otel.SpanStatus.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L172" target="_blank" rel="noopener" title="otel.SpanStatus.update on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn SpanStatus.update(mut st: SpanStatus, code: StatusCode, message: str)
+```
+
+Applies an OTel status transition to `st` in place (`Unset` is ignored; `Ok` locks status).
+
+</div>
 
 <div class="ref-item" id="otel-TraceContext"><a class="ref-name" href="#otel-TraceContext">otel.TraceContext</a><a class="ref-of" href="#of-otel-TraceContext">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L243" target="_blank" rel="noopener" title="otel.TraceContext on GitHub">pkg/otel/id.blood ↗</a></div>
 
@@ -341,6 +1334,20 @@ pub struct TraceContext { span: std.log.SpanContext, trace_state: TraceState }
 Always-valid distributed trace context pairing a non-zero `std.log.SpanContext`
 (`traceparent`) with W3C `TraceState` (`tracestate`).
 
+<div class="ref-members" id="of-otel-TraceContext">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-TraceContext-otlp_flags" data-of="otel.TraceContext"><a class="ref-name" href="#otel-TraceContext-otlp_flags">otel.TraceContext.otlp_flags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L257" target="_blank" rel="noopener" title="otel.TraceContext.otlp_flags on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceContext.otlp_flags(ctx: TraceContext) -> u32
+```
+
+Encodes the OTLP v1.3+ `Span.flags` / `Link.flags` 32-bit word for `ctx`.
+
+</div>
+
 <div class="ref-item" id="otel-Tracer"><a class="ref-name" href="#otel-Tracer">otel.Tracer</a><a class="ref-of" href="#of-otel-Tracer">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L281" target="_blank" rel="noopener" title="otel.Tracer on GitHub">pkg/otel/span.blood ↗</a></div>
 
 ```blood sig
@@ -348,6 +1355,55 @@ pub struct Tracer { scope: Scope, sampler: Sampler, limits: SpanLimits, .. }
 ```
 
 Tracer that creates sampled or non-recording `Span` instances with an owned `IdGenerator`.
+
+<div class="ref-members" id="of-otel-Tracer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-Tracer-new" data-of="otel.Tracer"><a class="ref-name" href="#otel-Tracer-new">otel.Tracer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L299" target="_blank" rel="noopener" title="otel.Tracer.new on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Tracer.new(move config: TracerConfig) -> Tracer needs { std.sys.Random } fails { std.os.Errno }
+```
+
+Constructs a `Tracer` seeded from `std.sys.Random`.
+
+<div class="ref-item" id="otel-Tracer-seeded" data-of="otel.Tracer"><a class="ref-name" href="#otel-Tracer-seeded">otel.Tracer.seeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L289" target="_blank" rel="noopener" title="otel.Tracer.seeded on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Tracer.seeded(move config: TracerConfig, seed: u64) -> Tracer
+```
+
+Constructs a `Tracer` with a deterministic PRNG seed (for reproducible tests and benchmarks).
+
+<div class="ref-item" id="otel-Tracer-start_now" data-of="otel.Tracer"><a class="ref-name" href="#otel-Tracer-start_now">otel.Tracer.start_now</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L384" target="_blank" rel="noopener" title="otel.Tracer.start_now on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Tracer.start_now(mut t: Tracer, name: str, kind: SpanKind, parent: Option<TraceContext> = .None) -> Span needs { std.sys.Clock }
+```
+
+Starts a span using `std.sys.Clock.wall()` for its start timestamp.
+Evaluates the sampler first so dropped spans skip the wall-clock read.
+
+<div class="ref-item" id="otel-Tracer-start_root" data-of="otel.Tracer"><a class="ref-name" href="#otel-Tracer-start_root">otel.Tracer.start_root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L377" target="_blank" rel="noopener" title="otel.Tracer.start_root on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Tracer.start_root(mut t: Tracer, name: str, start_time_unix_nano: u64) -> Span
+```
+
+Starts a root span at `start_time_unix_nano` with `SpanKind.Internal`.
+
+<div class="ref-item" id="otel-Tracer-start_span" data-of="otel.Tracer"><a class="ref-name" href="#otel-Tracer-start_span">otel.Tracer.start_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L323" target="_blank" rel="noopener" title="otel.Tracer.start_span on GitHub">pkg/otel/span.blood ↗</a></div>
+
+```blood sig
+pub fn Tracer.start_span(mut t: Tracer, name: str, kind: SpanKind, parent: Option<TraceContext>, start_time_unix_nano: u64) -> Span
+```
+
+Starts a span at explicit `start_time_unix_nano` with optional `parent` context.
+When the sampler decides `Drop`, returns a zero-allocation non-recording `Span` carrying
+the propagated (unsampled) `TraceContext` (cloning `parent.trace_state` only when non-empty).
+
+</div>
 
 <div class="ref-item" id="otel-TracerConfig"><a class="ref-name" href="#otel-TracerConfig">otel.TracerConfig</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L273" target="_blank" rel="noopener" title="otel.TracerConfig on GitHub">pkg/otel/span.blood ↗</a></div>
 
@@ -364,6 +1420,85 @@ pub struct TraceState
 ```
 
 Ordered list of vendor-specific W3C `tracestate` entries (at most 32).
+
+<div class="ref-members" id="of-otel-TraceState">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-TraceState-delete" data-of="otel.TraceState"><a class="ref-name" href="#otel-TraceState-delete">otel.TraceState.delete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L200" target="_blank" rel="noopener" title="otel.TraceState.delete on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceState.delete(mut ts: TraceState, key: str)
+```
+
+Removes `key` from `ts` when present, preserving the relative order of remaining entries.
+
+<div class="ref-item" id="otel-TraceState-empty" data-of="otel.TraceState"><a class="ref-name" href="#otel-TraceState-empty">otel.TraceState.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L48" target="_blank" rel="noopener" title="otel.TraceState.empty on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceState.empty() -> TraceState
+```
+
+An empty `TraceState` (zero heap allocations).
+
+<div class="ref-item" id="otel-TraceState-entries" data-of="otel.TraceState"><a class="ref-name" href="#otel-TraceState-entries">otel.TraceState.entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L66" target="_blank" rel="noopener" title="otel.TraceState.entries on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceState.entries(ts: TraceState) -> [TraceStateEntry]
+```
+
+Borrowed slice of entries in wire order (most recently updated first).
+
+<div class="ref-item" id="otel-TraceState-get" data-of="otel.TraceState"><a class="ref-name" href="#otel-TraceState-get">otel.TraceState.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L71" target="_blank" rel="noopener" title="otel.TraceState.get on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceState.get(ts: TraceState, key: str) -> Option<str>
+```
+
+Looks up the value for `key`, or `None` when absent.
+
+<div class="ref-item" id="otel-TraceState-insert" data-of="otel.TraceState"><a class="ref-name" href="#otel-TraceState-insert">otel.TraceState.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L169" target="_blank" rel="noopener" title="otel.TraceState.insert on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceState.insert(mut ts: TraceState, key: str, value: str) fails { Error }
+```
+
+Inserts or updates `(key, value)` at the front of `ts`, enforcing W3C key/value syntax
+and the 32-entry limit (dropping the oldest tail entry if inserting a new key when full).
+
+<div class="ref-item" id="otel-TraceState-is_empty" data-of="otel.TraceState"><a class="ref-name" href="#otel-TraceState-is_empty">otel.TraceState.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L54" target="_blank" rel="noopener" title="otel.TraceState.is_empty on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceState.is_empty(ts: TraceState) -> bool
+```
+
+Whether `ts` holds no entries.
+
+<div class="ref-item" id="otel-TraceState-len" data-of="otel.TraceState"><a class="ref-name" href="#otel-TraceState-len">otel.TraceState.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L60" target="_blank" rel="noopener" title="otel.TraceState.len on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceState.len(ts: TraceState) -> u64
+```
+
+Number of entries in `ts`.
+
+<div class="ref-item" id="otel-TraceState-push_header" data-of="otel.TraceState"><a class="ref-name" href="#otel-TraceState-push_header">otel.TraceState.push_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L220" target="_blank" rel="noopener" title="otel.TraceState.push_header on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceState.push_header(ts: TraceState, mut out: std.bytes.Bytes)
+```
+
+Appends the W3C `tracestate` header value into `out`.
+
+<div class="ref-item" id="otel-TraceState-to_header" data-of="otel.TraceState"><a class="ref-name" href="#otel-TraceState-to_header">otel.TraceState.to_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L233" target="_blank" rel="noopener" title="otel.TraceState.to_header on GitHub">pkg/otel/id.blood ↗</a></div>
+
+```blood sig
+pub fn TraceState.to_header(ts: TraceState) -> str
+```
+
+Formats `ts` as a W3C `tracestate` header value (empty string when empty).
+
+</div>
 
 <div class="ref-item" id="otel-TraceStateEntry"><a class="ref-name" href="#otel-TraceStateEntry">otel.TraceStateEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L35" target="_blank" rel="noopener" title="otel.TraceStateEntry on GitHub">pkg/otel/id.blood ↗</a></div>
 
@@ -408,6 +1543,20 @@ pub enum OtlpProtocol { Protobuf, Json }
 
 OTLP/HTTP serialization format.
 
+<div class="ref-members" id="of-otel-OtlpProtocol">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-OtlpProtocol-content_type" data-of="otel.OtlpProtocol"><a class="ref-name" href="#otel-OtlpProtocol-content_type">otel.OtlpProtocol.content_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L18" target="_blank" rel="noopener" title="otel.OtlpProtocol.content_type on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
+
+```blood sig
+pub fn OtlpProtocol.content_type(p: OtlpProtocol) -> str
+```
+
+Wire content-type header value for `p`.
+
+</div>
+
 <div class="ref-item" id="otel-SamplingDecision"><a class="ref-name" href="#otel-SamplingDecision">otel.SamplingDecision</a><a class="ref-of" href="#of-otel-SamplingDecision">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L12" target="_blank" rel="noopener" title="otel.SamplingDecision on GitHub">pkg/otel/sampler.blood ↗</a></div>
 
 ```blood sig
@@ -415,6 +1564,28 @@ pub enum SamplingDecision { Drop, RecordOnly, RecordAndSample }
 ```
 
 Head sampling decision returned by a `Sampler`.
+
+<div class="ref-members" id="of-otel-SamplingDecision">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-SamplingDecision-is_recording" data-of="otel.SamplingDecision"><a class="ref-name" href="#otel-SamplingDecision-is_recording">otel.SamplingDecision.is_recording</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L20" target="_blank" rel="noopener" title="otel.SamplingDecision.is_recording on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn SamplingDecision.is_recording(d: SamplingDecision) -> bool
+```
+
+Whether a span with decision `d` records attributes/events/links.
+
+<div class="ref-item" id="otel-SamplingDecision-is_sampled" data-of="otel.SamplingDecision"><a class="ref-name" href="#otel-SamplingDecision-is_sampled">otel.SamplingDecision.is_sampled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L26" target="_blank" rel="noopener" title="otel.SamplingDecision.is_sampled on GitHub">pkg/otel/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn SamplingDecision.is_sampled(d: SamplingDecision) -> bool
+```
+
+Whether a span with decision `d` sets the W3C `SAMPLED` trace flag and is exported.
+
+</div>
 
 <div class="ref-item" id="otel-SpanKind"><a class="ref-name" href="#otel-SpanKind">otel.SpanKind</a><a class="ref-of" href="#of-otel-SpanKind">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L81" target="_blank" rel="noopener" title="otel.SpanKind on GitHub">pkg/otel/attribute.blood ↗</a></div>
 
@@ -424,6 +1595,28 @@ pub enum SpanKind { Unspecified, Internal, Server, Client, Producer, Consumer }
 
 OpenTelemetry `SpanKind` matching OTLP wire enum numbers (`0..=5`).
 
+<div class="ref-members" id="of-otel-SpanKind">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-SpanKind-from_i32" data-of="otel.SpanKind"><a class="ref-name" href="#otel-SpanKind-from_i32">otel.SpanKind.from_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L105" target="_blank" rel="noopener" title="otel.SpanKind.from_i32 on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn SpanKind.from_i32(v: i32) -> SpanKind
+```
+
+Decodes an OTLP wire enum number to `SpanKind`, defaulting unknown values to `Unspecified`.
+
+<div class="ref-item" id="otel-SpanKind-to_i32" data-of="otel.SpanKind"><a class="ref-name" href="#otel-SpanKind-to_i32">otel.SpanKind.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L92" target="_blank" rel="noopener" title="otel.SpanKind.to_i32 on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn SpanKind.to_i32(k: SpanKind) -> i32
+```
+
+OTLP wire enum number for `k`.
+
+</div>
+
 <div class="ref-item" id="otel-StatusCode"><a class="ref-name" href="#otel-StatusCode">otel.StatusCode</a><a class="ref-of" href="#of-otel-StatusCode">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L118" target="_blank" rel="noopener" title="otel.StatusCode on GitHub">pkg/otel/attribute.blood ↗</a></div>
 
 ```blood sig
@@ -431,6 +1624,28 @@ pub enum StatusCode { Unset, Ok, Error }
 ```
 
 OpenTelemetry `StatusCode` matching OTLP wire enum numbers (`0..=2`).
+
+<div class="ref-members" id="of-otel-StatusCode">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="otel-StatusCode-from_i32" data-of="otel.StatusCode"><a class="ref-name" href="#otel-StatusCode-from_i32">otel.StatusCode.from_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L136" target="_blank" rel="noopener" title="otel.StatusCode.from_i32 on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn StatusCode.from_i32(v: i32) -> StatusCode
+```
+
+Decodes an OTLP wire enum number to `StatusCode`.
+
+<div class="ref-item" id="otel-StatusCode-to_i32" data-of="otel.StatusCode"><a class="ref-name" href="#otel-StatusCode-to_i32">otel.StatusCode.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L126" target="_blank" rel="noopener" title="otel.StatusCode.to_i32 on GitHub">pkg/otel/attribute.blood ↗</a></div>
+
+```blood sig
+pub fn StatusCode.to_i32(c: StatusCode) -> i32
+```
+
+OTLP wire enum number for `c`.
+
+</div>
 
 
 ## Functions
@@ -691,1128 +1906,6 @@ pub fn upsert_attribute(mut attrs: Vec<Attribute>, key: str, move val: AttrValue
 
 Inserts or updates `(key, val)` in `attrs` respecting `max_attrs` and `max_val_len`.
 Returns `true` when stored, `false` when dropped due to `max_attrs` (existing keys update in place).
-
-
-## Methods
-
-<p class="ref-owner" id="of-otel-Attribute"><a href="#otel-Attribute">otel.Attribute</a></p>
-
-<div class="ref-item" id="otel-Attribute-bool"><a class="ref-name" href="#otel-Attribute-bool">otel.Attribute.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L45" target="_blank" rel="noopener" title="otel.Attribute.bool on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.bool(key: str, value: bool) -> Attribute
-```
-
-Constructs a boolean attribute.
-
-<div class="ref-item" id="otel-Attribute-bool_array"><a class="ref-name" href="#otel-Attribute-bool_array">otel.Attribute.bool_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L75" target="_blank" rel="noopener" title="otel.Attribute.bool_array on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.bool_array(key: str, move value: Vec<bool>) -> Attribute
-```
-
-Constructs a boolean-array attribute.
-
-<div class="ref-item" id="otel-Attribute-bytes"><a class="ref-name" href="#otel-Attribute-bytes">otel.Attribute.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L51" target="_blank" rel="noopener" title="otel.Attribute.bytes on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.bytes(key: str, move value: Vec<u8>) -> Attribute
-```
-
-Constructs a raw bytes attribute.
-
-<div class="ref-item" id="otel-Attribute-float"><a class="ref-name" href="#otel-Attribute-float">otel.Attribute.float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L39" target="_blank" rel="noopener" title="otel.Attribute.float on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.float(key: str, value: f64) -> Attribute
-```
-
-Constructs a 64-bit floating-point attribute.
-
-<div class="ref-item" id="otel-Attribute-float_array"><a class="ref-name" href="#otel-Attribute-float_array">otel.Attribute.float_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L69" target="_blank" rel="noopener" title="otel.Attribute.float_array on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.float_array(key: str, move value: Vec<f64>) -> Attribute
-```
-
-Constructs a float-array attribute.
-
-<div class="ref-item" id="otel-Attribute-int"><a class="ref-name" href="#otel-Attribute-int">otel.Attribute.int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L33" target="_blank" rel="noopener" title="otel.Attribute.int on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.int(key: str, value: i64) -> Attribute
-```
-
-Constructs a 64-bit signed integer attribute.
-
-<div class="ref-item" id="otel-Attribute-int_array"><a class="ref-name" href="#otel-Attribute-int_array">otel.Attribute.int_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L63" target="_blank" rel="noopener" title="otel.Attribute.int_array on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.int_array(key: str, move value: Vec<i64>) -> Attribute
-```
-
-Constructs an integer-array attribute.
-
-<div class="ref-item" id="otel-Attribute-str"><a class="ref-name" href="#otel-Attribute-str">otel.Attribute.str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L27" target="_blank" rel="noopener" title="otel.Attribute.str on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.str(key: str, value: str) -> Attribute
-```
-
-Constructs a string attribute.
-
-<div class="ref-item" id="otel-Attribute-str_array"><a class="ref-name" href="#otel-Attribute-str_array">otel.Attribute.str_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L57" target="_blank" rel="noopener" title="otel.Attribute.str_array on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.str_array(key: str, move value: Vec<str>) -> Attribute
-```
-
-Constructs a string-array attribute.
-
-<p class="ref-owner" id="of-otel-Baggage"><a href="#otel-Baggage">otel.Baggage</a></p>
-
-<div class="ref-item" id="otel-Baggage-delete"><a class="ref-name" href="#otel-Baggage-delete">otel.Baggage.delete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L376" target="_blank" rel="noopener" title="otel.Baggage.delete on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.delete(mut b: Baggage, key: str)
-```
-
-Removes `key` from `b` when present.
-
-<div class="ref-item" id="otel-Baggage-empty"><a class="ref-name" href="#otel-Baggage-empty">otel.Baggage.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L229" target="_blank" rel="noopener" title="otel.Baggage.empty on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.empty() -> Baggage
-```
-
-An empty `Baggage` collection.
-
-<div class="ref-item" id="otel-Baggage-entries"><a class="ref-name" href="#otel-Baggage-entries">otel.Baggage.entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L247" target="_blank" rel="noopener" title="otel.Baggage.entries on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.entries(b: Baggage) -> [BaggageEntry]
-```
-
-Borrowed slice of entries in insertion order.
-
-<div class="ref-item" id="otel-Baggage-get"><a class="ref-name" href="#otel-Baggage-get">otel.Baggage.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L252" target="_blank" rel="noopener" title="otel.Baggage.get on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.get(b: Baggage, key: str) -> Option<str>
-```
-
-Looks up the value for `key`, or `None` when absent.
-
-<div class="ref-item" id="otel-Baggage-insert"><a class="ref-name" href="#otel-Baggage-insert">otel.Baggage.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L338" target="_blank" rel="noopener" title="otel.Baggage.insert on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.insert(mut b: Baggage, key: str, value: str) fails { Error }
-```
-
-Inserts or updates `(key, value)` in `b` (enforcing valid token key and 180-entry cap).
-
-<div class="ref-item" id="otel-Baggage-insert_with_properties"><a class="ref-name" href="#otel-Baggage-insert_with_properties">otel.Baggage.insert_with_properties</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L343" target="_blank" rel="noopener" title="otel.Baggage.insert_with_properties on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.insert_with_properties(mut b: Baggage, key: str, value: str, move properties: Vec<BaggageProperty>) fails { Error }
-```
-
-Inserts or updates `(key, value, properties)` in `b`. Fails with `Error.InvalidBaggage` if `key` or any property key is not a valid HTTP token (`1*tchar`), or if any property value contains bytes outside W3C `baggage-octet` (unlike the entry `value`, which `push_header` percent-encodes).
-
-<div class="ref-item" id="otel-Baggage-is_empty"><a class="ref-name" href="#otel-Baggage-is_empty">otel.Baggage.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L241" target="_blank" rel="noopener" title="otel.Baggage.is_empty on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.is_empty(b: Baggage) -> bool
-```
-
-Whether `b` contains zero entries.
-
-<div class="ref-item" id="otel-Baggage-len"><a class="ref-name" href="#otel-Baggage-len">otel.Baggage.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L235" target="_blank" rel="noopener" title="otel.Baggage.len on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.len(b: Baggage) -> u64
-```
-
-Number of entries in `b`.
-
-<div class="ref-item" id="otel-Baggage-push_header"><a class="ref-name" href="#otel-Baggage-push_header">otel.Baggage.push_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L527" target="_blank" rel="noopener" title="otel.Baggage.push_header on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.push_header(b: Baggage, mut out: std.bytes.Bytes)
-```
-
-Appends the W3C `baggage` header value into `out` (skipping any entry with an invalid key or property syntax and stopping before exceeding 8192 bytes).
-
-<div class="ref-item" id="otel-Baggage-to_header"><a class="ref-name" href="#otel-Baggage-to_header">otel.Baggage.to_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/propagate.blood#L560" target="_blank" rel="noopener" title="otel.Baggage.to_header on GitHub">pkg/otel/propagate.blood ↗</a></div>
-
-```blood sig
-pub fn Baggage.to_header(b: Baggage) -> str
-```
-
-Formats `b` as a W3C `baggage` header value (empty string when empty).
-
-<p class="ref-owner" id="of-otel-BatchConfig"><a href="#otel-BatchConfig">otel.BatchConfig</a></p>
-
-<div class="ref-item" id="otel-BatchConfig-default"><a class="ref-name" href="#otel-BatchConfig-default">otel.BatchConfig.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L409" target="_blank" rel="noopener" title="otel.BatchConfig.default on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchConfig.default() -> BatchConfig
-```
-
-Default bounded batching configuration (2048 queue, 512 batch, 5000 ms delay).
-
-<p class="ref-owner" id="of-otel-BatchProcessor"><a href="#otel-BatchProcessor">otel.BatchProcessor</a></p>
-
-<div class="ref-item" id="otel-BatchProcessor-drain_all"><a class="ref-name" href="#otel-BatchProcessor-drain_all">otel.BatchProcessor.drain_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L579" target="_blank" rel="noopener" title="otel.BatchProcessor.drain_all on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.drain_all(mut bp: BatchProcessor) -> Vec<SpanData>
-```
-
-Drains every span currently queued into a `Vec` in FIFO order.
-
-<div class="ref-item" id="otel-BatchProcessor-end_span"><a class="ref-name" href="#otel-BatchProcessor-end_span">otel.BatchProcessor.end_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L521" target="_blank" rel="noopener" title="otel.BatchProcessor.end_span on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.end_span(mut bp: BatchProcessor, move span: Span, end_time_unix_nano: u64) -> bool
-```
-
-Finishes `span` at `end_time_unix_nano` and enqueues it if recording and sampled.
-
-<div class="ref-item" id="otel-BatchProcessor-is_empty"><a class="ref-name" href="#otel-BatchProcessor-is_empty">otel.BatchProcessor.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L479" target="_blank" rel="noopener" title="otel.BatchProcessor.is_empty on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.is_empty(bp: BatchProcessor) -> bool
-```
-
-Whether the bounded queue holds zero spans.
-
-<div class="ref-item" id="otel-BatchProcessor-is_shutdown"><a class="ref-name" href="#otel-BatchProcessor-is_shutdown">otel.BatchProcessor.is_shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L485" target="_blank" rel="noopener" title="otel.BatchProcessor.is_shutdown on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.is_shutdown(bp: BatchProcessor) -> bool
-```
-
-Whether `shutdown` has been invoked.
-
-<div class="ref-item" id="otel-BatchProcessor-len"><a class="ref-name" href="#otel-BatchProcessor-len">otel.BatchProcessor.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L473" target="_blank" rel="noopener" title="otel.BatchProcessor.len on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.len(bp: BatchProcessor) -> u64
-```
-
-Number of spans currently buffered in the bounded queue.
-
-<div class="ref-item" id="otel-BatchProcessor-new"><a class="ref-name" href="#otel-BatchProcessor-new">otel.BatchProcessor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L441" target="_blank" rel="noopener" title="otel.BatchProcessor.new on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.new(move resource: Resource, config: BatchConfig = BatchConfig.default()) -> BatchProcessor
-```
-
-Creates a bounded `BatchProcessor` for `resource` with `config`.
-
-<div class="ref-item" id="otel-BatchProcessor-on_end"><a class="ref-name" href="#otel-BatchProcessor-on_end">otel.BatchProcessor.on_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L506" target="_blank" rel="noopener" title="otel.BatchProcessor.on_end on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.on_end(mut bp: BatchProcessor, move span: SpanData) -> bool
-```
-
-Enqueues a completed sampled span into the bounded FIFO queue.
-Returns `true` when enqueued; returns `false` (without incrementing `dropped`) for unsampled
-spans, or returns `false` and increments `dropped` when the queue is full or shut down.
-
-<div class="ref-item" id="otel-BatchProcessor-record_export_error"><a class="ref-name" href="#otel-BatchProcessor-record_export_error">otel.BatchProcessor.record_export_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L604" target="_blank" rel="noopener" title="otel.BatchProcessor.record_export_error on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.record_export_error(mut bp: BatchProcessor, failed_spans: u64)
-```
-
-Records an export transport failure on `bp`, saturating `export_errors` and `dropped` at `std.u64.MAX`.
-
-<div class="ref-item" id="otel-BatchProcessor-record_export_ok"><a class="ref-name" href="#otel-BatchProcessor-record_export_ok">otel.BatchProcessor.record_export_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L596" target="_blank" rel="noopener" title="otel.BatchProcessor.record_export_ok on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.record_export_ok(mut bp: BatchProcessor, sent: u64, rejected: u64)
-```
-
-Records export outcome accounting on `bp`, clamping `rejected` to `sent` and saturating totals
-at `std.u64.MAX` so `accepted + rejected == sent` per batch without overflowing even if a
-collector over-reports `rejected_spans`.
-
-<div class="ref-item" id="otel-BatchProcessor-should_flush"><a class="ref-name" href="#otel-BatchProcessor-should_flush">otel.BatchProcessor.should_flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L531" target="_blank" rel="noopener" title="otel.BatchProcessor.should_flush on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.should_flush(bp: BatchProcessor, now_ms: u64) -> bool
-```
-
-Whether the queue has reached `max_export_batch_size` or `scheduled_delay_ms` has elapsed
-since the last flush with at least one buffered span.
-
-<div class="ref-item" id="otel-BatchProcessor-shutdown"><a class="ref-name" href="#otel-BatchProcessor-shutdown">otel.BatchProcessor.shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L588" target="_blank" rel="noopener" title="otel.BatchProcessor.shutdown on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.shutdown(mut bp: BatchProcessor) -> Vec<SpanData>
-```
-
-Marks `bp` shut down (rejecting subsequent `on_end` calls) and drains all remaining spans.
-
-<div class="ref-item" id="otel-BatchProcessor-stats"><a class="ref-name" href="#otel-BatchProcessor-stats">otel.BatchProcessor.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L491" target="_blank" rel="noopener" title="otel.BatchProcessor.stats on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.stats(bp: BatchProcessor) -> BatchStats
-```
-
-Current accounting snapshot.
-
-<div class="ref-item" id="otel-BatchProcessor-take_batch"><a class="ref-name" href="#otel-BatchProcessor-take_batch">otel.BatchProcessor.take_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L571" target="_blank" rel="noopener" title="otel.BatchProcessor.take_batch on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.take_batch(mut bp: BatchProcessor, now_ms: u64) -> Vec<SpanData>
-```
-
-Drains up to `max_export_batch_size` spans in FIFO order into a newly allocated `Vec`.
-
-<div class="ref-item" id="otel-BatchProcessor-take_batch_into"><a class="ref-name" href="#otel-BatchProcessor-take_batch_into">otel.BatchProcessor.take_batch_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L566" target="_blank" rel="noopener" title="otel.BatchProcessor.take_batch_into on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.take_batch_into(mut bp: BatchProcessor, now_ms: u64, mut out: Vec<SpanData>) -> u64
-```
-
-Drains up to `max_export_batch_size` spans in FIFO order into `out` (appending to `out`)
-and returns the number of spans drained.
-
-<div class="ref-item" id="otel-BatchProcessor-take_batch_up_to_into"><a class="ref-name" href="#otel-BatchProcessor-take_batch_up_to_into">otel.BatchProcessor.take_batch_up_to_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L540" target="_blank" rel="noopener" title="otel.BatchProcessor.take_batch_up_to_into on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn BatchProcessor.take_batch_up_to_into(mut bp: BatchProcessor, now_ms: u64, max_spans: u64, mut out: Vec<SpanData>) -> u64
-```
-
-Drains up to `min(max_spans, max_export_batch_size)` spans in FIFO order into `out`
-(appending to `out`) and returns the number of spans drained.
-
-<p class="ref-owner" id="of-otel-IdGenerator"><a href="#otel-IdGenerator">otel.IdGenerator</a></p>
-
-<div class="ref-item" id="otel-IdGenerator-from_random"><a class="ref-name" href="#otel-IdGenerator-from_random">otel.IdGenerator.from_random</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L278" target="_blank" rel="noopener" title="otel.IdGenerator.from_random on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn IdGenerator.from_random() -> IdGenerator needs { std.sys.Random } fails { std.os.Errno }
-```
-
-Production `IdGenerator` seeded from 8 bytes of OS entropy via `std.sys.Random`.
-Fails with `std.os.Errno { code: std.os.EIO }` if `std.sys.Random.bytes` does not return
-exactly 8 bytes.
-
-<div class="ref-item" id="otel-IdGenerator-next_span_id"><a class="ref-name" href="#otel-IdGenerator-next_span_id">otel.IdGenerator.next_span_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L298" target="_blank" rel="noopener" title="otel.IdGenerator.next_span_id on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn IdGenerator.next_span_id(mut g: IdGenerator) -> std.log.SpanId
-```
-
-Draws a non-zero 64-bit `std.log.SpanId`.
-SplitMix64 yields zero once per `2^64` draws, so this skips at most one draw.
-
-<div class="ref-item" id="otel-IdGenerator-next_trace_id"><a class="ref-name" href="#otel-IdGenerator-next_trace_id">otel.IdGenerator.next_trace_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L287" target="_blank" rel="noopener" title="otel.IdGenerator.next_trace_id on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn IdGenerator.next_trace_id(mut g: IdGenerator) -> std.log.TraceId
-```
-
-Draws a non-zero 128-bit `std.log.TraceId`.
-SplitMix64 is a full-period bijection on `u64`, so two consecutive draws are never both zero.
-
-<div class="ref-item" id="otel-IdGenerator-seeded"><a class="ref-name" href="#otel-IdGenerator-seeded">otel.IdGenerator.seeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L271" target="_blank" rel="noopener" title="otel.IdGenerator.seeded on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn IdGenerator.seeded(seed: u64) -> IdGenerator
-```
-
-Deterministic `IdGenerator` initialized from `seed`.
-
-<p class="ref-owner" id="of-otel-MemoryExporter"><a href="#otel-MemoryExporter">otel.MemoryExporter</a></p>
-
-<div class="ref-item" id="otel-MemoryExporter-clear"><a class="ref-name" href="#otel-MemoryExporter-clear">otel.MemoryExporter.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L776" target="_blank" rel="noopener" title="otel.MemoryExporter.clear on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn MemoryExporter.clear(mut e: MemoryExporter)
-```
-
-Empties collected spans while keeping buffer capacity.
-
-<div class="ref-item" id="otel-MemoryExporter-export"><a class="ref-name" href="#otel-MemoryExporter-export">otel.MemoryExporter.export</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L758" target="_blank" rel="noopener" title="otel.MemoryExporter.export on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn MemoryExporter.export(mut e: MemoryExporter, move batch: Vec<SpanData>)
-```
-
-Appends a batch of spans to `e`.
-
-<div class="ref-item" id="otel-MemoryExporter-len"><a class="ref-name" href="#otel-MemoryExporter-len">otel.MemoryExporter.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L771" target="_blank" rel="noopener" title="otel.MemoryExporter.len on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn MemoryExporter.len(e: MemoryExporter) -> u64
-```
-
-Number of exported spans stored.
-
-<div class="ref-item" id="otel-MemoryExporter-new"><a class="ref-name" href="#otel-MemoryExporter-new">otel.MemoryExporter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L753" target="_blank" rel="noopener" title="otel.MemoryExporter.new on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn MemoryExporter.new() -> MemoryExporter
-```
-
-Creates an empty `MemoryExporter`.
-
-<div class="ref-item" id="otel-MemoryExporter-spans"><a class="ref-name" href="#otel-MemoryExporter-spans">otel.MemoryExporter.spans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L766" target="_blank" rel="noopener" title="otel.MemoryExporter.spans on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn MemoryExporter.spans(e: MemoryExporter) -> [SpanData]
-```
-
-Borrowed slice of all exported spans.
-
-<p class="ref-owner" id="of-otel-OtlpHttpConfig"><a href="#otel-OtlpHttpConfig">otel.OtlpHttpConfig</a></p>
-
-<div class="ref-item" id="otel-OtlpHttpConfig-default"><a class="ref-name" href="#otel-OtlpHttpConfig-default">otel.OtlpHttpConfig.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L80" target="_blank" rel="noopener" title="otel.OtlpHttpConfig.default on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpHttpConfig.default() -> OtlpHttpConfig
-```
-
-Default OTLP/HTTP exporter configuration (protobuf, uncompressed, `http://localhost:4318/v1/traces`).
-
-<div class="ref-item" id="otel-OtlpHttpConfig-from_env"><a class="ref-name" href="#otel-OtlpHttpConfig-from_env">otel.OtlpHttpConfig.from_env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L175" target="_blank" rel="noopener" title="otel.OtlpHttpConfig.from_env on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpHttpConfig.from_env() -> OtlpHttpConfig needs { std.sys.Env } fails { Error }
-```
-
-Loads `OtlpHttpConfig` from standard OpenTelemetry environment variables:
-`OTEL_EXPORTER_OTLP_TRACES_ENDPOINT` / `OTEL_EXPORTER_OTLP_ENDPOINT`,
-`OTEL_EXPORTER_OTLP_TRACES_PROTOCOL` / `OTEL_EXPORTER_OTLP_PROTOCOL`,
-`OTEL_EXPORTER_OTLP_TRACES_COMPRESSION` / `OTEL_EXPORTER_OTLP_COMPRESSION`,
-`OTEL_EXPORTER_OTLP_TRACES_HEADERS` / `OTEL_EXPORTER_OTLP_HEADERS`,
-`OTEL_EXPORTER_OTLP_TRACES_TIMEOUT` / `OTEL_EXPORTER_OTLP_TIMEOUT`.
-Whitespace-only values count as unset; values are trimmed of OWS.
-
-<p class="ref-owner" id="of-otel-OtlpHttpExporter"><a href="#otel-OtlpHttpExporter">otel.OtlpHttpExporter</a></p>
-
-<div class="ref-item" id="otel-OtlpHttpExporter-export_request"><a class="ref-name" href="#otel-OtlpHttpExporter-export_request">otel.OtlpHttpExporter.export_request</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L460" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.export_request on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpHttpExporter.export_request(mut exp: OtlpHttpExporter, req: ExportTraceRequest) -> ExportResponse needs { http.Client, std.sys.Clock } fails { Error }
-```
-
-Encodes and exports `req` over OTLP/HTTP.
-
-<div class="ref-item" id="otel-OtlpHttpExporter-export_spans"><a class="ref-name" href="#otel-OtlpHttpExporter-export_spans">otel.OtlpHttpExporter.export_spans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L476" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.export_spans on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpHttpExporter.export_spans(mut exp: OtlpHttpExporter, resource: Resource, spans: [SpanData]) -> ExportResponse needs { http.Client, std.sys.Clock } fails { Error }
-```
-
-Encodes and exports `(resource, spans)` over OTLP/HTTP without cloning `SpanData`.
-
-<div class="ref-item" id="otel-OtlpHttpExporter-flush_all"><a class="ref-name" href="#otel-OtlpHttpExporter-flush_all">otel.OtlpHttpExporter.flush_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L528" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.flush_all on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpHttpExporter.flush_all(mut exp: OtlpHttpExporter, mut batch: BatchProcessor) -> BatchStats needs { http.Client, std.sys.Clock } fails { Error }
-```
-
-Drains and exports all currently queued batches from `batch` until empty.
-
-<div class="ref-item" id="otel-OtlpHttpExporter-flush_batch"><a class="ref-name" href="#otel-OtlpHttpExporter-flush_batch">otel.OtlpHttpExporter.flush_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L494" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.flush_batch on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpHttpExporter.flush_batch(mut exp: OtlpHttpExporter, mut batch: BatchProcessor) -> ExportResponse needs { http.Client, std.sys.Clock } fails { Error }
-```
-
-Drains one batch from `batch` using `exp`'s reusable batch buffer, exports it, and updates
-`batch`'s accounting.
-
-<div class="ref-item" id="otel-OtlpHttpExporter-flush_shared_all"><a class="ref-name" href="#otel-OtlpHttpExporter-flush_shared_all">otel.OtlpHttpExporter.flush_shared_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L598" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.flush_shared_all on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpHttpExporter.flush_shared_all(mut exp: OtlpHttpExporter, shared: SharedBatchProcessor) -> BatchStats needs { http.Client, std.sys.Clock } fails { Error }
-```
-
-Drains and exports at most the count of spans pending in `shared` at entry (`shared.len()`),
-in FIFO batches of up to `max_export_batch_size` spans.
-
-This is a count cap rather than a per-span identity snapshot, preventing sustained concurrent
-producers from starving `flush_shared_all`. With a single drainer, spans enqueued after entry
-remain buffered for later flushes; with multiple concurrent drainers, other drainers may
-dequeue earlier spans while producers refill the queue before the next batch, so this call
-can consume newer arrivals up to the entry count cap. Returns immediately with zero export
-calls when `shared` is empty at entry, and stops early if the queue empties mid-flush.
-
-<div class="ref-item" id="otel-OtlpHttpExporter-flush_shared_batch"><a class="ref-name" href="#otel-OtlpHttpExporter-flush_shared_batch">otel.OtlpHttpExporter.flush_shared_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L581" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.flush_shared_batch on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpHttpExporter.flush_shared_batch(mut exp: OtlpHttpExporter, shared: SharedBatchProcessor) -> ExportResponse needs { http.Client, std.sys.Clock } fails { Error }
-```
-
-Drains one batch from `shared` (releasing the mutex before network I/O), exports it via
-`exp`'s reusable batch buffer, and records outcome accounting on `shared`.
-
-<div class="ref-item" id="otel-OtlpHttpExporter-new"><a class="ref-name" href="#otel-OtlpHttpExporter-new">otel.OtlpHttpExporter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L311" target="_blank" rel="noopener" title="otel.OtlpHttpExporter.new on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpHttpExporter.new(move config: OtlpHttpConfig = OtlpHttpConfig.default()) -> OtlpHttpExporter
-```
-
-Creates a new `OtlpHttpExporter` from `config`.
-
-<p class="ref-owner" id="of-otel-OtlpProtocol"><a href="#otel-OtlpProtocol">otel.OtlpProtocol</a></p>
-
-<div class="ref-item" id="otel-OtlpProtocol-content_type"><a class="ref-name" href="#otel-OtlpProtocol-content_type">otel.OtlpProtocol.content_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/otlp/http.blood#L18" target="_blank" rel="noopener" title="otel.OtlpProtocol.content_type on GitHub">pkg/otel/otlp/http.blood ↗</a></div>
-
-```blood sig
-pub fn OtlpProtocol.content_type(p: OtlpProtocol) -> str
-```
-
-Wire content-type header value for `p`.
-
-<p class="ref-owner" id="of-otel-Resource"><a href="#otel-Resource">otel.Resource</a></p>
-
-<div class="ref-item" id="otel-Resource-empty"><a class="ref-name" href="#otel-Resource-empty">otel.Resource.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L296" target="_blank" rel="noopener" title="otel.Resource.empty on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Resource.empty() -> Resource
-```
-
-Empty `Resource`.
-
-<div class="ref-item" id="otel-Resource-new"><a class="ref-name" href="#otel-Resource-new">otel.Resource.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L310" target="_blank" rel="noopener" title="otel.Resource.new on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Resource.new(move attributes: Vec<Attribute>, schema_url: str = "") -> Resource
-```
-
-Builds a `Resource` from explicit attributes and optional `schema_url`.
-
-<div class="ref-item" id="otel-Resource-with_service_name"><a class="ref-name" href="#otel-Resource-with_service_name">otel.Resource.with_service_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L301" target="_blank" rel="noopener" title="otel.Resource.with_service_name on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Resource.with_service_name(name: str) -> Resource
-```
-
-Builds a `Resource` with `service.name` set.
-
-<p class="ref-owner" id="of-otel-Sampler"><a href="#otel-Sampler">otel.Sampler</a></p>
-
-<div class="ref-item" id="otel-Sampler-always_off"><a class="ref-name" href="#otel-Sampler-always_off">otel.Sampler.always_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L111" target="_blank" rel="noopener" title="otel.Sampler.always_off on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn Sampler.always_off() -> Sampler
-```
-
-Drops every span regardless of parent context.
-
-<div class="ref-item" id="otel-Sampler-always_on"><a class="ref-name" href="#otel-Sampler-always_on">otel.Sampler.always_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L98" target="_blank" rel="noopener" title="otel.Sampler.always_on on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn Sampler.always_on() -> Sampler
-```
-
-Samples every span regardless of parent context.
-
-<div class="ref-item" id="otel-Sampler-decide"><a class="ref-name" href="#otel-Sampler-decide">otel.Sampler.decide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L175" target="_blank" rel="noopener" title="otel.Sampler.decide on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn Sampler.decide(s: Sampler, parent: Option<TraceContext>, trace_id: std.log.TraceId) -> SamplingDecision
-```
-
-Fast-path sampling decision without constructing a `SamplingResult` or copying `TraceState`.
-
-<div class="ref-item" id="otel-Sampler-parent_based"><a class="ref-name" href="#otel-Sampler-parent_based">otel.Sampler.parent_based</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L143" target="_blank" rel="noopener" title="otel.Sampler.parent_based on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn Sampler.parent_based(root: SampleRule) -> Sampler
-```
-
-OTel spec default `ParentBased(root)` sampler:
-- No valid parent -> `root`
-- Remote sampled parent -> `AlwaysOn`
-- Remote unsampled parent -> `AlwaysOff`
-- Local sampled parent -> `AlwaysOn`
-- Local unsampled parent -> `AlwaysOff`
-
-<div class="ref-item" id="otel-Sampler-parent_based_with"><a class="ref-name" href="#otel-Sampler-parent_based_with">otel.Sampler.parent_based_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L156" target="_blank" rel="noopener" title="otel.Sampler.parent_based_with on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn Sampler.parent_based_with(root: SampleRule, remote_parent_sampled: SampleRule, remote_parent_not_sampled: SampleRule, local_parent_sampled: SampleRule, local_parent_not_sampled: SampleRule) -> Sampler
-```
-
-Fully configurable `ParentBased` sampler overriding all five parent-state delegates.
-
-<div class="ref-item" id="otel-Sampler-should_sample"><a class="ref-name" href="#otel-Sampler-should_sample">otel.Sampler.should_sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L193" target="_blank" rel="noopener" title="otel.Sampler.should_sample on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn Sampler.should_sample(s: Sampler, parent: Option<TraceContext>, trace_id: std.log.TraceId, _name: str, _kind: SpanKind) -> SamplingResult
-```
-
-Full OTel `should_sample` evaluation returning decision, attributes, and inherited `TraceState`.
-
-<div class="ref-item" id="otel-Sampler-trace_id_ratio"><a class="ref-name" href="#otel-Sampler-trace_id_ratio">otel.Sampler.trace_id_ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L124" target="_blank" rel="noopener" title="otel.Sampler.trace_id_ratio on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn Sampler.trace_id_ratio(ratio: f64) -> Sampler
-```
-
-Deterministic `TraceIdRatioBased` sampler for `ratio` in `[0.0, 1.0]`.
-
-<p class="ref-owner" id="of-otel-SampleRule"><a href="#otel-SampleRule">otel.SampleRule</a></p>
-
-<div class="ref-item" id="otel-SampleRule-always_off"><a class="ref-name" href="#otel-SampleRule-always_off">otel.SampleRule.always_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L55" target="_blank" rel="noopener" title="otel.SampleRule.always_off on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn SampleRule.always_off() -> SampleRule
-```
-
-Always drop.
-
-<div class="ref-item" id="otel-SampleRule-always_on"><a class="ref-name" href="#otel-SampleRule-always_on">otel.SampleRule.always_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L49" target="_blank" rel="noopener" title="otel.SampleRule.always_on on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn SampleRule.always_on() -> SampleRule
-```
-
-Always record and sample.
-
-<div class="ref-item" id="otel-SampleRule-decide"><a class="ref-name" href="#otel-SampleRule-decide">otel.SampleRule.decide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L74" target="_blank" rel="noopener" title="otel.SampleRule.decide on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn SampleRule.decide(rule: SampleRule, trace_id: std.log.TraceId) -> SamplingDecision
-```
-
-Evaluates `rule` against `trace_id` in a single branchless comparison.
-
-<div class="ref-item" id="otel-SampleRule-ratio"><a class="ref-name" href="#otel-SampleRule-ratio">otel.SampleRule.ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L61" target="_blank" rel="noopener" title="otel.SampleRule.ratio on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn SampleRule.ratio(ratio: f64) -> SampleRule
-```
-
-Deterministic `TraceIdRatioBased` rule for `ratio` clamped to `[0.0, 1.0]`.
-NaN is treated as `0.0` (fail closed).
-
-<p class="ref-owner" id="of-otel-SamplingDecision"><a href="#otel-SamplingDecision">otel.SamplingDecision</a></p>
-
-<div class="ref-item" id="otel-SamplingDecision-is_recording"><a class="ref-name" href="#otel-SamplingDecision-is_recording">otel.SamplingDecision.is_recording</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L20" target="_blank" rel="noopener" title="otel.SamplingDecision.is_recording on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn SamplingDecision.is_recording(d: SamplingDecision) -> bool
-```
-
-Whether a span with decision `d` records attributes/events/links.
-
-<div class="ref-item" id="otel-SamplingDecision-is_sampled"><a class="ref-name" href="#otel-SamplingDecision-is_sampled">otel.SamplingDecision.is_sampled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/sampler.blood#L26" target="_blank" rel="noopener" title="otel.SamplingDecision.is_sampled on GitHub">pkg/otel/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn SamplingDecision.is_sampled(d: SamplingDecision) -> bool
-```
-
-Whether a span with decision `d` sets the W3C `SAMPLED` trace flag and is exported.
-
-<p class="ref-owner" id="of-otel-Scope"><a href="#otel-Scope">otel.Scope</a></p>
-
-<div class="ref-item" id="otel-Scope-new"><a class="ref-name" href="#otel-Scope-new">otel.Scope.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L329" target="_blank" rel="noopener" title="otel.Scope.new on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn Scope.new(name: str, version: str = "", schema_url: str = "") -> Scope
-```
-
-Builds an instrumentation `Scope`.
-
-<p class="ref-owner" id="of-otel-SharedBatchProcessor"><a href="#otel-SharedBatchProcessor">otel.SharedBatchProcessor</a></p>
-
-<div class="ref-item" id="otel-SharedBatchProcessor-drain_all"><a class="ref-name" href="#otel-SharedBatchProcessor-drain_all">otel.SharedBatchProcessor.drain_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L658" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.drain_all on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.drain_all(s: SharedBatchProcessor) -> Vec<SpanData>
-```
-
-Thread-safe `drain_all`.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-end_span"><a class="ref-name" href="#otel-SharedBatchProcessor-end_span">otel.SharedBatchProcessor.end_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L643" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.end_span on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.end_span(s: SharedBatchProcessor, move span: Span, end_time_unix_nano: u64) -> bool
-```
-
-Thread-safe `end_span` into the shared bounded queue.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-is_empty"><a class="ref-name" href="#otel-SharedBatchProcessor-is_empty">otel.SharedBatchProcessor.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L693" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.is_empty on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.is_empty(s: SharedBatchProcessor) -> bool
-```
-
-Thread-safe `is_empty`.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-is_shutdown"><a class="ref-name" href="#otel-SharedBatchProcessor-is_shutdown">otel.SharedBatchProcessor.is_shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L700" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.is_shutdown on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.is_shutdown(s: SharedBatchProcessor) -> bool
-```
-
-Thread-safe `is_shutdown`.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-len"><a class="ref-name" href="#otel-SharedBatchProcessor-len">otel.SharedBatchProcessor.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L686" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.len on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.len(s: SharedBatchProcessor) -> u64
-```
-
-Thread-safe `len`.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-new"><a class="ref-name" href="#otel-SharedBatchProcessor-new">otel.SharedBatchProcessor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L616" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.new on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.new(move resource: Resource, config: BatchConfig = BatchConfig.default()) -> SharedBatchProcessor
-```
-
-Creates a new `SharedBatchProcessor`.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-on_end"><a class="ref-name" href="#otel-SharedBatchProcessor-on_end">otel.SharedBatchProcessor.on_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L636" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.on_end on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.on_end(s: SharedBatchProcessor, move span: SpanData) -> bool
-```
-
-Thread-safe `on_end` into the shared bounded queue.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-record_export_error"><a class="ref-name" href="#otel-SharedBatchProcessor-record_export_error">otel.SharedBatchProcessor.record_export_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L740" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.record_export_error on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.record_export_error(s: SharedBatchProcessor, failed_spans: u64)
-```
-
-Thread-safe `record_export_error`.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-record_export_ok"><a class="ref-name" href="#otel-SharedBatchProcessor-record_export_ok">otel.SharedBatchProcessor.record_export_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L733" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.record_export_ok on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.record_export_ok(s: SharedBatchProcessor, sent: u64, rejected: u64)
-```
-
-Thread-safe `record_export_ok`.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-release"><a class="ref-name" href="#otel-SharedBatchProcessor-release">otel.SharedBatchProcessor.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L630" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.release on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.release(move s: SharedBatchProcessor)
-```
-
-Releases one handle; destroys the processor when the last handle drops.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-resource"><a class="ref-name" href="#otel-SharedBatchProcessor-resource">otel.SharedBatchProcessor.resource</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L679" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.resource on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.resource(s: SharedBatchProcessor) -> Resource
-```
-
-Thread-safe `resource` clone.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-share"><a class="ref-name" href="#otel-SharedBatchProcessor-share">otel.SharedBatchProcessor.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L624" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.share on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.share(s: SharedBatchProcessor) -> SharedBatchProcessor
-```
-
-Increments the reference count and returns a sibling handle.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-should_flush"><a class="ref-name" href="#otel-SharedBatchProcessor-should_flush">otel.SharedBatchProcessor.should_flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L707" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.should_flush on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.should_flush(s: SharedBatchProcessor, now_ms: u64) -> bool
-```
-
-Thread-safe `should_flush`.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-shutdown"><a class="ref-name" href="#otel-SharedBatchProcessor-shutdown">otel.SharedBatchProcessor.shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L665" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.shutdown on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.shutdown(s: SharedBatchProcessor) -> Vec<SpanData>
-```
-
-Thread-safe `shutdown` returning all remaining buffered spans.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-stats"><a class="ref-name" href="#otel-SharedBatchProcessor-stats">otel.SharedBatchProcessor.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L672" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.stats on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.stats(s: SharedBatchProcessor) -> BatchStats
-```
-
-Thread-safe `stats` snapshot.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-take_batch"><a class="ref-name" href="#otel-SharedBatchProcessor-take_batch">otel.SharedBatchProcessor.take_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L651" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.take_batch on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.take_batch(s: SharedBatchProcessor, now_ms: u64) -> Vec<SpanData>
-```
-
-Thread-safe `take_batch`.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-take_batch_into"><a class="ref-name" href="#otel-SharedBatchProcessor-take_batch_into">otel.SharedBatchProcessor.take_batch_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L726" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.take_batch_into on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.take_batch_into(s: SharedBatchProcessor, now_ms: u64, mut out: Vec<SpanData>) -> u64
-```
-
-Thread-safe `take_batch_into` reusing caller-provided storage.
-
-<div class="ref-item" id="otel-SharedBatchProcessor-take_batch_up_to_into"><a class="ref-name" href="#otel-SharedBatchProcessor-take_batch_up_to_into">otel.SharedBatchProcessor.take_batch_up_to_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L714" target="_blank" rel="noopener" title="otel.SharedBatchProcessor.take_batch_up_to_into on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SharedBatchProcessor.take_batch_up_to_into(s: SharedBatchProcessor, now_ms: u64, max_spans: u64, mut out: Vec<SpanData>) -> u64
-```
-
-Thread-safe `take_batch_up_to_into` reusing caller-provided storage.
-
-<p class="ref-owner" id="of-otel-Span"><a href="#otel-Span">otel.Span</a></p>
-
-<div class="ref-item" id="otel-Span-add_event"><a class="ref-name" href="#otel-Span-add_event">otel.Span.add_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L167" target="_blank" rel="noopener" title="otel.Span.add_event on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.add_event(mut s: Span, name: str, time_unix_nano: u64, move attributes: Vec<Attribute>)
-```
-
-Adds a timed event to the span, enforcing `max_events` and `max_attributes_per_event`.
-
-<div class="ref-item" id="otel-Span-add_link"><a class="ref-name" href="#otel-Span-add_link">otel.Span.add_link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L196" target="_blank" rel="noopener" title="otel.Span.add_link on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.add_link(mut s: Span, move context: TraceContext, move attributes: Vec<Attribute>)
-```
-
-Adds a causal link to the span, enforcing `max_links` and `max_attributes_per_link`.
-
-<div class="ref-item" id="otel-Span-finish"><a class="ref-name" href="#otel-Span-finish">otel.Span.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L217" target="_blank" rel="noopener" title="otel.Span.finish on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.finish(move s: Span, end_time_unix_nano: u64) -> Option<SpanData>
-```
-
-Ends `s` at `end_time_unix_nano`, moving its recorded payload into `SpanData` with zero clones.
-Returns `None` for non-recording spans.
-
-<div class="ref-item" id="otel-Span-finish_now"><a class="ref-name" href="#otel-Span-finish_now">otel.Span.finish_now</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L261" target="_blank" rel="noopener" title="otel.Span.finish_now on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.finish_now(move s: Span) -> Option<SpanData> needs { std.sys.Clock }
-```
-
-Ends `s` using `std.sys.Clock.wall()`, clamping `end_time_unix_nano` to at least
-`s.start_time_unix_nano` so backward wall-clock jumps never emit negative durations.
-
-<div class="ref-item" id="otel-Span-is_recording"><a class="ref-name" href="#otel-Span-is_recording">otel.Span.is_recording</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L86" target="_blank" rel="noopener" title="otel.Span.is_recording on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.is_recording(s: Span) -> bool
-```
-
-Whether this span is actively recording telemetry.
-
-<div class="ref-item" id="otel-Span-non_recording"><a class="ref-name" href="#otel-Span-non_recording">otel.Span.non_recording</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L77" target="_blank" rel="noopener" title="otel.Span.non_recording on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.non_recording(move context: TraceContext) -> Span
-```
-
-Constructs a lightweight non-recording `Span` wrapping `context` (zero heap allocations).
-
-<div class="ref-item" id="otel-Span-record_error"><a class="ref-name" href="#otel-Span-record_error">otel.Span.record_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L187" target="_blank" rel="noopener" title="otel.Span.record_error on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.record_error(mut s: Span, err_type: str, err_message: str, time_unix_nano: u64)
-```
-
-Records a semantic `"exception"` event with `exception.type` and `exception.message`.
-
-<div class="ref-item" id="otel-Span-set_attribute"><a class="ref-name" href="#otel-Span-set_attribute">otel.Span.set_attribute</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L99" target="_blank" rel="noopener" title="otel.Span.set_attribute on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.set_attribute(mut s: Span, key: str, move value: AttrValue)
-```
-
-Sets or updates an arbitrary `Attribute` value, enforcing `SpanLimits`.
-
-<div class="ref-item" id="otel-Span-set_bool"><a class="ref-name" href="#otel-Span-set_bool">otel.Span.set_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L131" target="_blank" rel="noopener" title="otel.Span.set_bool on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.set_bool(mut s: Span, key: str, value: bool)
-```
-
-Sets or updates a `bool` attribute.
-
-<div class="ref-item" id="otel-Span-set_float"><a class="ref-name" href="#otel-Span-set_float">otel.Span.set_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L124" target="_blank" rel="noopener" title="otel.Span.set_float on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.set_float(mut s: Span, key: str, value: f64)
-```
-
-Sets or updates an `f64` attribute.
-
-<div class="ref-item" id="otel-Span-set_int"><a class="ref-name" href="#otel-Span-set_int">otel.Span.set_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L117" target="_blank" rel="noopener" title="otel.Span.set_int on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.set_int(mut s: Span, key: str, value: i64)
-```
-
-Sets or updates an `i64` attribute.
-
-<div class="ref-item" id="otel-Span-set_status"><a class="ref-name" href="#otel-Span-set_status">otel.Span.set_status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L138" target="_blank" rel="noopener" title="otel.Span.set_status on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.set_status(mut s: Span, code: StatusCode, message: str = "")
-```
-
-Sets the span status following OTel precedence (`Ok` locks status; `Unset` is ignored).
-
-<div class="ref-item" id="otel-Span-set_str"><a class="ref-name" href="#otel-Span-set_str">otel.Span.set_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L110" target="_blank" rel="noopener" title="otel.Span.set_str on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.set_str(mut s: Span, key: str, value: str)
-```
-
-Sets or updates a string attribute.
-
-<div class="ref-item" id="otel-Span-update_name"><a class="ref-name" href="#otel-Span-update_name">otel.Span.update_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L92" target="_blank" rel="noopener" title="otel.Span.update_name on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Span.update_name(mut s: Span, name: str)
-```
-
-Updates the span name when recording.
-
-<p class="ref-owner" id="of-otel-SpanData"><a href="#otel-SpanData">otel.SpanData</a></p>
-
-<div class="ref-item" id="otel-SpanData-duration_ns"><a class="ref-name" href="#otel-SpanData-duration_ns">otel.SpanData.duration_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L45" target="_blank" rel="noopener" title="otel.SpanData.duration_ns on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SpanData.duration_ns(s: SpanData) -> u64
-```
-
-Elapsed duration of `s` in nanoseconds (clamped to `0` if end < start).
-
-<div class="ref-item" id="otel-SpanData-otlp_flags"><a class="ref-name" href="#otel-SpanData-otlp_flags">otel.SpanData.otlp_flags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L39" target="_blank" rel="noopener" title="otel.SpanData.otlp_flags on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn SpanData.otlp_flags(s: SpanData) -> u32
-```
-
-Encodes the OTLP v1.3+ `Span.flags` 32-bit word for `s`.
-
-<p class="ref-owner" id="of-otel-SpanKind"><a href="#otel-SpanKind">otel.SpanKind</a></p>
-
-<div class="ref-item" id="otel-SpanKind-from_i32"><a class="ref-name" href="#otel-SpanKind-from_i32">otel.SpanKind.from_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L105" target="_blank" rel="noopener" title="otel.SpanKind.from_i32 on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn SpanKind.from_i32(v: i32) -> SpanKind
-```
-
-Decodes an OTLP wire enum number to `SpanKind`, defaulting unknown values to `Unspecified`.
-
-<div class="ref-item" id="otel-SpanKind-to_i32"><a class="ref-name" href="#otel-SpanKind-to_i32">otel.SpanKind.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L92" target="_blank" rel="noopener" title="otel.SpanKind.to_i32 on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn SpanKind.to_i32(k: SpanKind) -> i32
-```
-
-OTLP wire enum number for `k`.
-
-<p class="ref-owner" id="of-otel-SpanLimits"><a href="#otel-SpanLimits">otel.SpanLimits</a></p>
-
-<div class="ref-item" id="otel-SpanLimits-default"><a class="ref-name" href="#otel-SpanLimits-default">otel.SpanLimits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L203" target="_blank" rel="noopener" title="otel.SpanLimits.default on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn SpanLimits.default() -> SpanLimits
-```
-
-Default OTel SDK span limits (128 attributes/events/links, unlimited value length).
-
-<p class="ref-owner" id="of-otel-SpanStatus"><a href="#otel-SpanStatus">otel.SpanStatus</a></p>
-
-<div class="ref-item" id="otel-SpanStatus-error"><a class="ref-name" href="#otel-SpanStatus-error">otel.SpanStatus.error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L166" target="_blank" rel="noopener" title="otel.SpanStatus.error on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn SpanStatus.error(message: str) -> SpanStatus
-```
-
-Error status with description `message`.
-
-<div class="ref-item" id="otel-SpanStatus-ok"><a class="ref-name" href="#otel-SpanStatus-ok">otel.SpanStatus.ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L160" target="_blank" rel="noopener" title="otel.SpanStatus.ok on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn SpanStatus.ok() -> SpanStatus
-```
-
-Successful status (clears any error message).
-
-<div class="ref-item" id="otel-SpanStatus-unset"><a class="ref-name" href="#otel-SpanStatus-unset">otel.SpanStatus.unset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L154" target="_blank" rel="noopener" title="otel.SpanStatus.unset on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn SpanStatus.unset() -> SpanStatus
-```
-
-Default unset status.
-
-<div class="ref-item" id="otel-SpanStatus-update"><a class="ref-name" href="#otel-SpanStatus-update">otel.SpanStatus.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L172" target="_blank" rel="noopener" title="otel.SpanStatus.update on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn SpanStatus.update(mut st: SpanStatus, code: StatusCode, message: str)
-```
-
-Applies an OTel status transition to `st` in place (`Unset` is ignored; `Ok` locks status).
-
-<p class="ref-owner" id="of-otel-StatusCode"><a href="#otel-StatusCode">otel.StatusCode</a></p>
-
-<div class="ref-item" id="otel-StatusCode-from_i32"><a class="ref-name" href="#otel-StatusCode-from_i32">otel.StatusCode.from_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L136" target="_blank" rel="noopener" title="otel.StatusCode.from_i32 on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn StatusCode.from_i32(v: i32) -> StatusCode
-```
-
-Decodes an OTLP wire enum number to `StatusCode`.
-
-<div class="ref-item" id="otel-StatusCode-to_i32"><a class="ref-name" href="#otel-StatusCode-to_i32">otel.StatusCode.to_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/attribute.blood#L126" target="_blank" rel="noopener" title="otel.StatusCode.to_i32 on GitHub">pkg/otel/attribute.blood ↗</a></div>
-
-```blood sig
-pub fn StatusCode.to_i32(c: StatusCode) -> i32
-```
-
-OTLP wire enum number for `c`.
-
-<p class="ref-owner" id="of-otel-TraceContext"><a href="#otel-TraceContext">otel.TraceContext</a></p>
-
-<div class="ref-item" id="otel-TraceContext-otlp_flags"><a class="ref-name" href="#otel-TraceContext-otlp_flags">otel.TraceContext.otlp_flags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L257" target="_blank" rel="noopener" title="otel.TraceContext.otlp_flags on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceContext.otlp_flags(ctx: TraceContext) -> u32
-```
-
-Encodes the OTLP v1.3+ `Span.flags` / `Link.flags` 32-bit word for `ctx`.
-
-<p class="ref-owner" id="of-otel-Tracer"><a href="#otel-Tracer">otel.Tracer</a></p>
-
-<div class="ref-item" id="otel-Tracer-new"><a class="ref-name" href="#otel-Tracer-new">otel.Tracer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L299" target="_blank" rel="noopener" title="otel.Tracer.new on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Tracer.new(move config: TracerConfig) -> Tracer needs { std.sys.Random } fails { std.os.Errno }
-```
-
-Constructs a `Tracer` seeded from `std.sys.Random`.
-
-<div class="ref-item" id="otel-Tracer-seeded"><a class="ref-name" href="#otel-Tracer-seeded">otel.Tracer.seeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L289" target="_blank" rel="noopener" title="otel.Tracer.seeded on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Tracer.seeded(move config: TracerConfig, seed: u64) -> Tracer
-```
-
-Constructs a `Tracer` with a deterministic PRNG seed (for reproducible tests and benchmarks).
-
-<div class="ref-item" id="otel-Tracer-start_now"><a class="ref-name" href="#otel-Tracer-start_now">otel.Tracer.start_now</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L384" target="_blank" rel="noopener" title="otel.Tracer.start_now on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Tracer.start_now(mut t: Tracer, name: str, kind: SpanKind, parent: Option<TraceContext> = .None) -> Span needs { std.sys.Clock }
-```
-
-Starts a span using `std.sys.Clock.wall()` for its start timestamp.
-Evaluates the sampler first so dropped spans skip the wall-clock read.
-
-<div class="ref-item" id="otel-Tracer-start_root"><a class="ref-name" href="#otel-Tracer-start_root">otel.Tracer.start_root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L377" target="_blank" rel="noopener" title="otel.Tracer.start_root on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Tracer.start_root(mut t: Tracer, name: str, start_time_unix_nano: u64) -> Span
-```
-
-Starts a root span at `start_time_unix_nano` with `SpanKind.Internal`.
-
-<div class="ref-item" id="otel-Tracer-start_span"><a class="ref-name" href="#otel-Tracer-start_span">otel.Tracer.start_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/span.blood#L323" target="_blank" rel="noopener" title="otel.Tracer.start_span on GitHub">pkg/otel/span.blood ↗</a></div>
-
-```blood sig
-pub fn Tracer.start_span(mut t: Tracer, name: str, kind: SpanKind, parent: Option<TraceContext>, start_time_unix_nano: u64) -> Span
-```
-
-Starts a span at explicit `start_time_unix_nano` with optional `parent` context.
-When the sampler decides `Drop`, returns a zero-allocation non-recording `Span` carrying
-the propagated (unsampled) `TraceContext` (cloning `parent.trace_state` only when non-empty).
-
-<p class="ref-owner" id="of-otel-TraceState"><a href="#otel-TraceState">otel.TraceState</a></p>
-
-<div class="ref-item" id="otel-TraceState-delete"><a class="ref-name" href="#otel-TraceState-delete">otel.TraceState.delete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L200" target="_blank" rel="noopener" title="otel.TraceState.delete on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceState.delete(mut ts: TraceState, key: str)
-```
-
-Removes `key` from `ts` when present, preserving the relative order of remaining entries.
-
-<div class="ref-item" id="otel-TraceState-empty"><a class="ref-name" href="#otel-TraceState-empty">otel.TraceState.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L48" target="_blank" rel="noopener" title="otel.TraceState.empty on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceState.empty() -> TraceState
-```
-
-An empty `TraceState` (zero heap allocations).
-
-<div class="ref-item" id="otel-TraceState-entries"><a class="ref-name" href="#otel-TraceState-entries">otel.TraceState.entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L66" target="_blank" rel="noopener" title="otel.TraceState.entries on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceState.entries(ts: TraceState) -> [TraceStateEntry]
-```
-
-Borrowed slice of entries in wire order (most recently updated first).
-
-<div class="ref-item" id="otel-TraceState-get"><a class="ref-name" href="#otel-TraceState-get">otel.TraceState.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L71" target="_blank" rel="noopener" title="otel.TraceState.get on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceState.get(ts: TraceState, key: str) -> Option<str>
-```
-
-Looks up the value for `key`, or `None` when absent.
-
-<div class="ref-item" id="otel-TraceState-insert"><a class="ref-name" href="#otel-TraceState-insert">otel.TraceState.insert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L169" target="_blank" rel="noopener" title="otel.TraceState.insert on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceState.insert(mut ts: TraceState, key: str, value: str) fails { Error }
-```
-
-Inserts or updates `(key, value)` at the front of `ts`, enforcing W3C key/value syntax
-and the 32-entry limit (dropping the oldest tail entry if inserting a new key when full).
-
-<div class="ref-item" id="otel-TraceState-is_empty"><a class="ref-name" href="#otel-TraceState-is_empty">otel.TraceState.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L54" target="_blank" rel="noopener" title="otel.TraceState.is_empty on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceState.is_empty(ts: TraceState) -> bool
-```
-
-Whether `ts` holds no entries.
-
-<div class="ref-item" id="otel-TraceState-len"><a class="ref-name" href="#otel-TraceState-len">otel.TraceState.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L60" target="_blank" rel="noopener" title="otel.TraceState.len on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceState.len(ts: TraceState) -> u64
-```
-
-Number of entries in `ts`.
-
-<div class="ref-item" id="otel-TraceState-push_header"><a class="ref-name" href="#otel-TraceState-push_header">otel.TraceState.push_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L220" target="_blank" rel="noopener" title="otel.TraceState.push_header on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceState.push_header(ts: TraceState, mut out: std.bytes.Bytes)
-```
-
-Appends the W3C `tracestate` header value into `out`.
-
-<div class="ref-item" id="otel-TraceState-to_header"><a class="ref-name" href="#otel-TraceState-to_header">otel.TraceState.to_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/otel/id.blood#L233" target="_blank" rel="noopener" title="otel.TraceState.to_header on GitHub">pkg/otel/id.blood ↗</a></div>
-
-```blood sig
-pub fn TraceState.to_header(ts: TraceState) -> str
-```
-
-Formats `ts` as a W3C `tracestate` header value (empty string when empty).
 
 
 ## Constants

@@ -15,16 +15,17 @@ description: assert_eq, expect and the Asserts service blood test provides.
 pub service std.test.Asserts
 ```
 
+<div class="ref-members" id="of-std-test-Asserts">
 
-## Service operations
+<p class="ref-sub">Operations</p>
 
-<p class="ref-owner" id="of-std-test-Asserts"><a href="#std-test-Asserts">std.test.Asserts</a></p>
-
-<div class="ref-item" id="std-test-Asserts-check"><a class="ref-name" href="#std-test-Asserts-check">std.test.Asserts.check</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/asserts.blood#L9" target="_blank" rel="noopener" title="std.test.Asserts.check on GitHub">std/asserts.blood ↗</a></div>
+<div class="ref-item" id="std-test-Asserts-check" data-of="std.test.Asserts"><a class="ref-name" href="#std-test-Asserts-check">std.test.Asserts.check</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/asserts.blood#L9" target="_blank" rel="noopener" title="std.test.Asserts.check on GitHub">std/asserts.blood ↗</a></div>
 
 ```blood sig
 fn std.test.Asserts.check(site: u64, ok: bool)
 ```
+
+</div>
 
 
 ## Layers

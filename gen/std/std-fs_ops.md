@@ -20,6 +20,60 @@ A scratch file this process owns: `TempFile.create` opens it exclusively (`0o600
 `std.sys.Fs.temp_seed`. `linear`, so forgetting `close` (keep on disk) or `remove` (close and
 unlink) is a check error, and double-close / write-after-close cannot compile.
 
+<div class="ref-members" id="of-std-fs_ops-TempFile">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-fs_ops-TempFile-close" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-close">std.fs_ops.TempFile.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L293" target="_blank" rel="noopener" title="std.fs_ops.TempFile.close on GitHub">std/fs_ops.blood ↗</a></div>
+
+```blood sig
+pub fn std.fs_ops.TempFile.close(move t: std.fs_ops.TempFile) needs { std.sys.Fs } fails { std.sys.IoError }
+```
+
+Consumes the temp file, closing its descriptor via `std.sys.Fs.close` and keeping it on disk at
+`path` for the owner to read or remove; any close error propagates as `std.sys.IoError`. Because
+`TempFile` is `linear`, double-close and write-after-close cannot compile.
+
+<div class="ref-item" id="std-fs_ops-TempFile-create" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-create">std.fs_ops.TempFile.create</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L255" target="_blank" rel="noopener" title="std.fs_ops.TempFile.create on GitHub">std/fs_ops.blood ↗</a></div>
+
+```blood sig
+pub fn std.fs_ops.TempFile.create(prefix: str) -> std.fs_ops.TempFile needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError }
+```
+
+Creates an empty scratch file under `std.sys.temp_dir_for` (POSIX `TMPDIR` or `/tmp`; Windows
+`TEMP`/`TMP`/`TMPDIR` or `%SystemRoot%\Temp`), opened exclusively through
+`std.sys.Fs.open_mode_os` with `std.sys.OpenHow.CreateNew` and mode `0o600` (`O_CLOEXEC` on
+POSIX), seeded via `std.sys.Fs.temp_seed`. `prefix` must be a single leaf name (no `/`, `\\`,
+NUL, `.`, or `..`), else fails `std.sys.IoError` with kind `Invalid`; exhausting 64 seeded
+attempts fails `std.sys.IoError` with kind `Exists`.
+
+<div class="ref-item" id="std-fs_ops-TempFile-path" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-path">std.fs_ops.TempFile.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L281" target="_blank" rel="noopener" title="std.fs_ops.TempFile.path on GitHub">std/fs_ops.blood ↗</a></div>
+
+```blood sig
+pub fn std.fs_ops.TempFile.path(t: std.fs_ops.TempFile) -> str
+```
+
+The path of the file this temp file created.
+
+<div class="ref-item" id="std-fs_ops-TempFile-remove" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-remove">std.fs_ops.TempFile.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L300" target="_blank" rel="noopener" title="std.fs_ops.TempFile.remove on GitHub">std/fs_ops.blood ↗</a></div>
+
+```blood sig
+pub fn std.fs_ops.TempFile.remove(move t: std.fs_ops.TempFile) needs { std.sys.Fs }
+```
+
+Consumes the temp file, closing its descriptor and unlinking `path` via `std.sys.Fs`; close and
+remove failures are swallowed so cleanup never leaves the `linear` value unconsumed.
+
+<div class="ref-item" id="std-fs_ops-TempFile-write_all" data-of="std.fs_ops.TempFile"><a class="ref-name" href="#std-fs_ops-TempFile-write_all">std.fs_ops.TempFile.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L286" target="_blank" rel="noopener" title="std.fs_ops.TempFile.write_all on GitHub">std/fs_ops.blood ↗</a></div>
+
+```blood sig
+pub fn std.fs_ops.TempFile.write_all(t: std.fs_ops.TempFile, bytes: [u8]) needs { std.sys.Fs } fails { std.sys.IoError }
+```
+
+Appends `bytes` to the temp file's descriptor via `std.sys.Fs.write_all`, failing `std.sys.IoError`.
+
+</div>
+
 <div class="ref-item" id="std-fs_ops-WalkEntry"><a class="ref-name" href="#std-fs_ops-WalkEntry">std.fs_ops.WalkEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L44" target="_blank" rel="noopener" title="std.fs_ops.WalkEntry on GitHub">std/fs_ops.blood ↗</a></div>
 
 ```blood sig
@@ -86,59 +140,6 @@ pub fn write_atomic(path: str, bytes: [u8]) needs { std.os.Libc } fails { std.os
 
 Atomically writes `bytes` to `path` via a sibling `O_EXCL` temp file, flush, and rename
 (`std.os.save_atomic`), so readers see either the old contents or the complete new contents.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-fs_ops-TempFile"><a href="#std-fs_ops-TempFile">std.fs_ops.TempFile</a></p>
-
-<div class="ref-item" id="std-fs_ops-TempFile-close"><a class="ref-name" href="#std-fs_ops-TempFile-close">std.fs_ops.TempFile.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L293" target="_blank" rel="noopener" title="std.fs_ops.TempFile.close on GitHub">std/fs_ops.blood ↗</a></div>
-
-```blood sig
-pub fn std.fs_ops.TempFile.close(move t: std.fs_ops.TempFile) needs { std.sys.Fs } fails { std.sys.IoError }
-```
-
-Consumes the temp file, closing its descriptor via `std.sys.Fs.close` and keeping it on disk at
-`path` for the owner to read or remove; any close error propagates as `std.sys.IoError`. Because
-`TempFile` is `linear`, double-close and write-after-close cannot compile.
-
-<div class="ref-item" id="std-fs_ops-TempFile-create"><a class="ref-name" href="#std-fs_ops-TempFile-create">std.fs_ops.TempFile.create</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L255" target="_blank" rel="noopener" title="std.fs_ops.TempFile.create on GitHub">std/fs_ops.blood ↗</a></div>
-
-```blood sig
-pub fn std.fs_ops.TempFile.create(prefix: str) -> std.fs_ops.TempFile needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError }
-```
-
-Creates an empty scratch file under `std.sys.temp_dir_for` (POSIX `TMPDIR` or `/tmp`; Windows
-`TEMP`/`TMP`/`TMPDIR` or `%SystemRoot%\Temp`), opened exclusively through
-`std.sys.Fs.open_mode_os` with `std.sys.OpenHow.CreateNew` and mode `0o600` (`O_CLOEXEC` on
-POSIX), seeded via `std.sys.Fs.temp_seed`. `prefix` must be a single leaf name (no `/`, `\\`,
-NUL, `.`, or `..`), else fails `std.sys.IoError` with kind `Invalid`; exhausting 64 seeded
-attempts fails `std.sys.IoError` with kind `Exists`.
-
-<div class="ref-item" id="std-fs_ops-TempFile-path"><a class="ref-name" href="#std-fs_ops-TempFile-path">std.fs_ops.TempFile.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L281" target="_blank" rel="noopener" title="std.fs_ops.TempFile.path on GitHub">std/fs_ops.blood ↗</a></div>
-
-```blood sig
-pub fn std.fs_ops.TempFile.path(t: std.fs_ops.TempFile) -> str
-```
-
-The path of the file this temp file created.
-
-<div class="ref-item" id="std-fs_ops-TempFile-remove"><a class="ref-name" href="#std-fs_ops-TempFile-remove">std.fs_ops.TempFile.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L300" target="_blank" rel="noopener" title="std.fs_ops.TempFile.remove on GitHub">std/fs_ops.blood ↗</a></div>
-
-```blood sig
-pub fn std.fs_ops.TempFile.remove(move t: std.fs_ops.TempFile) needs { std.sys.Fs }
-```
-
-Consumes the temp file, closing its descriptor and unlinking `path` via `std.sys.Fs`; close and
-remove failures are swallowed so cleanup never leaves the `linear` value unconsumed.
-
-<div class="ref-item" id="std-fs_ops-TempFile-write_all"><a class="ref-name" href="#std-fs_ops-TempFile-write_all">std.fs_ops.TempFile.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/fs_ops.blood#L286" target="_blank" rel="noopener" title="std.fs_ops.TempFile.write_all on GitHub">std/fs_ops.blood ↗</a></div>
-
-```blood sig
-pub fn std.fs_ops.TempFile.write_all(t: std.fs_ops.TempFile, bytes: [u8]) needs { std.sys.Fs } fails { std.sys.IoError }
-```
-
-Appends `bytes` to the temp file's descriptor via `std.sys.Fs.write_all`, failing `std.sys.IoError`.
 
 
 ## Files

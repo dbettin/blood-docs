@@ -40,6 +40,18 @@ pub struct Bits { at: u64, buffer: u64, count: u64 }
 LSB-first bit reader state: `at` is the cursor into input, `buffer` keeps prefetched bytes, and
 `count` stays in `0..=63` so branchless refills never shift by 64.
 
+<div class="ref-members" id="of-brotli-Bits">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="brotli-Bits-empty" data-of="brotli.Bits"><a class="ref-name" href="#brotli-Bits-empty">brotli.Bits.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/brotli/brotli.blood#L121" target="_blank" rel="noopener" title="brotli.Bits.empty on GitHub">pkg/brotli/brotli.blood ↗</a></div>
+
+```blood sig
+pub fn Bits.empty() -> Bits
+```
+
+</div>
+
 <div class="ref-item" id="brotli-BlockState"><a class="ref-name" href="#brotli-BlockState">brotli.BlockState</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/brotli/brotli/state.blood#L7" target="_blank" rel="noopener" title="brotli.BlockState on GitHub">pkg/brotli/brotli/state.blood ↗</a></div>
 
 ```blood sig
@@ -59,6 +71,20 @@ pub struct Decoder { bits: Bits, window: u64, max_out: u64, base: u64, dist: [u6
 Decoding state shared by every meta-block: the bit reader, the window size in bytes, the
 caller's cap, the output byte the stream started at, and the four last distances (RFC 7932
 section 4), newest first.
+
+<div class="ref-members" id="of-brotli-Decoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="brotli-Decoder-new" data-of="brotli.Decoder"><a class="ref-name" href="#brotli-Decoder-new">brotli.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/brotli/brotli/state.blood#L150" target="_blank" rel="noopener" title="brotli.Decoder.new on GitHub">pkg/brotli/brotli/state.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.new(max_out: u64, base: u64) -> Decoder
+```
+
+A decoder over a stream that starts writing at byte `base` of its output buffer.
+
+</div>
 
 <div class="ref-item" id="brotli-Huffman"><a class="ref-name" href="#brotli-Huffman">brotli.Huffman</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/brotli/brotli/huffman.blood#L6" target="_blank" rel="noopener" title="brotli.Huffman on GitHub">pkg/brotli/brotli/huffman.blood ↗</a></div>
 
@@ -109,27 +135,6 @@ pub fn decompress_into(input: [u8], max_out: u64, mut out: Vec<u8>) -> u64 fails
 Decodes one RFC 7932 stream onto the end of `out` (`mut out` last, matching `gzip`, `zstd`, and
 `snappy`), returning the bytes appended. A stream never refers to bytes that were already in
 `out`, `max_out` bounds only the bytes it appends, and `out` keeps its prior contents on error.
-
-
-## Methods
-
-<p class="ref-owner" id="of-brotli-Bits"><a href="#brotli-Bits">brotli.Bits</a></p>
-
-<div class="ref-item" id="brotli-Bits-empty"><a class="ref-name" href="#brotli-Bits-empty">brotli.Bits.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/brotli/brotli.blood#L121" target="_blank" rel="noopener" title="brotli.Bits.empty on GitHub">pkg/brotli/brotli.blood ↗</a></div>
-
-```blood sig
-pub fn Bits.empty() -> Bits
-```
-
-<p class="ref-owner" id="of-brotli-Decoder"><a href="#brotli-Decoder">brotli.Decoder</a></p>
-
-<div class="ref-item" id="brotli-Decoder-new"><a class="ref-name" href="#brotli-Decoder-new">brotli.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/brotli/brotli/state.blood#L150" target="_blank" rel="noopener" title="brotli.Decoder.new on GitHub">pkg/brotli/brotli/state.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.new(max_out: u64, base: u64) -> Decoder
-```
-
-A decoder over a stream that starts writing at byte `base` of its output buffer.
 
 
 ## Constants

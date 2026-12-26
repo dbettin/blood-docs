@@ -101,6 +101,234 @@ Live UDP QUIC v1 client connection.
 Linear resource: consume once with `Client.close` (sends RFC 9000 `CONNECTION_CLOSE`) or
 `Client.destroy` (drops without sending a close packet).
 
+<div class="ref-members" id="of-quic-Client">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="quic-Client-close" data-of="quic.Client"><a class="ref-name" href="#quic-Client-close">quic.Client.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L520" target="_blank" rel="noopener" title="quic.Client.close on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.close(move c: Client, app_error_code: u64, reason: str) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll }
+```
+
+Sends a graceful RFC 9000 application `CONNECTION_CLOSE` packet and releases all resources.
+
+<div class="ref-item" id="quic-Client-close_info" data-of="quic.Client"><a class="ref-name" href="#quic-Client-close_info">quic.Client.close_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L239" target="_blank" rel="noopener" title="quic.Client.close_info on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.close_info(c: Client) -> Option<CloseInfo> needs { Native }
+```
+
+Returns details of the connection close frame if closed.
+
+<div class="ref-item" id="quic-Client-connect" data-of="quic.Client"><a class="ref-name" href="#quic-Client-connect">quic.Client.connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L194" target="_blank" rel="noopener" title="quic.Client.connect on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.connect(remote: std.sys.SocketAddr, config: ClientConfig) -> Client needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+<div class="ref-item" id="quic-Client-destroy" data-of="quic.Client"><a class="ref-name" href="#quic-Client-destroy">quic.Client.destroy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L530" target="_blank" rel="noopener" title="quic.Client.destroy on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.destroy(move c: Client) needs { Native, std.sys.Net, std.sys.Poll }
+```
+
+Releases all native QUIC, TLS, poller, and UDP socket resources without sending a close packet.
+
+<div class="ref-item" id="quic-Client-drive_once" data-of="quic.Client"><a class="ref-name" href="#quic-Client-drive_once">quic.Client.drive_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L461" target="_blank" rel="noopener" title="quic.Client.drive_once on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.drive_once(mut c: Client, timeout_ms: u64) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+<div class="ref-item" id="quic-Client-flush" data-of="quic.Client"><a class="ref-name" href="#quic-Client-flush">quic.Client.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L386" target="_blank" rel="noopener" title="quic.Client.flush on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.flush(mut c: Client) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Flushes all ready outgoing QUIC packets onto the UDP socket in batches.
+
+<div class="ref-item" id="quic-Client-initiate_key_update" data-of="quic.Client"><a class="ref-name" href="#quic-Client-initiate_key_update">quic.Client.initiate_key_update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L376" target="_blank" rel="noopener" title="quic.Client.initiate_key_update on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.initiate_key_update(mut c: Client) needs { Native, std.sys.Clock } fails { Error }
+```
+
+Initiates an RFC 9001 §6 1-RTT key update.
+
+<div class="ref-item" id="quic-Client-is_closed" data-of="quic.Client"><a class="ref-name" href="#quic-Client-is_closed">quic.Client.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L236" target="_blank" rel="noopener" title="quic.Client.is_closed on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.is_closed(c: Client) -> bool needs { Native }
+```
+
+Returns `true` if the connection is closing, draining, or closed.
+
+<div class="ref-item" id="quic-Client-local_addr" data-of="quic.Client"><a class="ref-name" href="#quic-Client-local_addr">quic.Client.local_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L221" target="_blank" rel="noopener" title="quic.Client.local_addr on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.local_addr(c: Client) -> std.sys.SocketAddr
+```
+
+Returns the local bound UDP socket address.
+
+<div class="ref-item" id="quic-Client-max_datagram_size" data-of="quic.Client"><a class="ref-name" href="#quic-Client-max_datagram_size">quic.Client.max_datagram_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L242" target="_blank" rel="noopener" title="quic.Client.max_datagram_size on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.max_datagram_size(c: Client) -> u64 needs { Native }
+```
+
+Returns the maximum RFC 9221 unreliable datagram payload size negotiated with the server.
+
+<div class="ref-item" id="quic-Client-negotiated_alpn" data-of="quic.Client"><a class="ref-name" href="#quic-Client-negotiated_alpn">quic.Client.negotiated_alpn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L227" target="_blank" rel="noopener" title="quic.Client.negotiated_alpn on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.negotiated_alpn(c: Client) -> Option<str> needs { Native }
+```
+
+Returns the ALPN protocol negotiated during the TLS 1.3 handshake.
+
+<div class="ref-item" id="quic-Client-next_event" data-of="quic.Client"><a class="ref-name" href="#quic-Client-next_event">quic.Client.next_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L381" target="_blank" rel="noopener" title="quic.Client.next_event on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.next_event(mut c: Client) -> Option<Event> needs { Native }
+```
+
+Pops the next coalesced event from the underlying QUIC connection.
+
+<div class="ref-item" id="quic-Client-open_bidi_stream" data-of="quic.Client"><a class="ref-name" href="#quic-Client-open_bidi_stream">quic.Client.open_bidi_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L245" target="_blank" rel="noopener" title="quic.Client.open_bidi_stream on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.open_bidi_stream(mut c: Client) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a new client-initiated bidirectional stream (`0, 4, 8, ...`).
+
+<div class="ref-item" id="quic-Client-open_uni_stream" data-of="quic.Client"><a class="ref-name" href="#quic-Client-open_uni_stream">quic.Client.open_uni_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L250" target="_blank" rel="noopener" title="quic.Client.open_uni_stream on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.open_uni_stream(mut c: Client) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a new client-initiated unidirectional stream (`2, 6, 10, ...`).
+
+<div class="ref-item" id="quic-Client-recv_datagram" data-of="quic.Client"><a class="ref-name" href="#quic-Client-recv_datagram">quic.Client.recv_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L368" target="_blank" rel="noopener" title="quic.Client.recv_datagram on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.recv_datagram(mut c: Client, mut out: std.bytes.Bytes) -> Option<u64> needs { Native } fails { Error }
+```
+
+Pops the next received RFC 9221 unreliable datagram into `out`.
+
+<div class="ref-item" id="quic-Client-remote_addr" data-of="quic.Client"><a class="ref-name" href="#quic-Client-remote_addr">quic.Client.remote_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L224" target="_blank" rel="noopener" title="quic.Client.remote_addr on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.remote_addr(c: Client) -> std.sys.SocketAddr
+```
+
+Returns the remote server UDP socket address.
+
+<div class="ref-item" id="quic-Client-remote_params" data-of="quic.Client"><a class="ref-name" href="#quic-Client-remote_params">quic.Client.remote_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L233" target="_blank" rel="noopener" title="quic.Client.remote_params on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.remote_params(c: Client) -> Option<RemoteParams> needs { Native }
+```
+
+Returns the server's advertised QUIC transport parameters.
+
+<div class="ref-item" id="quic-Client-send_close" data-of="quic.Client"><a class="ref-name" href="#quic-Client-send_close">quic.Client.send_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L497" target="_blank" rel="noopener" title="quic.Client.send_close on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.send_close(mut c: Client, app_error_code: u64, reason: str) needs { Native, std.sys.Net, std.sys.Clock }
+```
+
+Sends an RFC 9000 application `CONNECTION_CLOSE` packet without releasing `c`
+(the caller must still consume `c` via `Client.close` or `Client.destroy`).
+No-op if the underlying QUIC connection is already closed.
+
+<div class="ref-item" id="quic-Client-send_datagram" data-of="quic.Client"><a class="ref-name" href="#quic-Client-send_datagram">quic.Client.send_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L359" target="_blank" rel="noopener" title="quic.Client.send_datagram on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.send_datagram(mut c: Client, data: [u8]) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Enqueues an RFC 9221 unreliable datagram and flushes it onto the UDP socket.
+
+<div class="ref-item" id="quic-Client-stats" data-of="quic.Client"><a class="ref-name" href="#quic-Client-stats">quic.Client.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L230" target="_blank" rel="noopener" title="quic.Client.stats on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.stats(c: Client) -> ConnStats needs { Native }
+```
+
+Returns a snapshot of RFC 9002 transport statistics.
+
+<div class="ref-item" id="quic-Client-stream_finish" data-of="quic.Client"><a class="ref-name" href="#quic-Client-stream_finish">quic.Client.stream_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L292" target="_blank" rel="noopener" title="quic.Client.stream_finish on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.stream_finish(mut c: Client, id: StreamId) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Half-closes the send side of `id` and flushes the FIN packet.
+
+<div class="ref-item" id="quic-Client-stream_read" data-of="quic.Client"><a class="ref-name" href="#quic-Client-stream_read">quic.Client.stream_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L301" target="_blank" rel="noopener" title="quic.Client.stream_read on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.stream_read(mut c: Client, id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64) -> StreamRead needs { Native } fails { Error }
+```
+
+Reads currently buffered bytes from `id` without waiting for network I/O.
+
+<div class="ref-item" id="quic-Client-stream_read_to_end" data-of="quic.Client"><a class="ref-name" href="#quic-Client-stream_read_to_end">quic.Client.stream_read_to_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L311" target="_blank" rel="noopener" title="quic.Client.stream_read_to_end on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.stream_read_to_end(mut c: Client, id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64, timeout_ms: u64) -> u64 needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+Drives the connection until stream `id` reaches FIN (or `max_bytes` are read), appending to `out`.
+
+<div class="ref-item" id="quic-Client-stream_reset" data-of="quic.Client"><a class="ref-name" href="#quic-Client-stream_reset">quic.Client.stream_reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L334" target="_blank" rel="noopener" title="quic.Client.stream_reset on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.stream_reset(mut c: Client, id: StreamId, app_error_code: u64) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Sends `RESET_STREAM(app_error_code)` on `id` and flushes.
+
+<div class="ref-item" id="quic-Client-stream_state" data-of="quic.Client"><a class="ref-name" href="#quic-Client-stream_state">quic.Client.stream_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L354" target="_blank" rel="noopener" title="quic.Client.stream_state on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.stream_state(c: Client, id: StreamId) -> StreamState needs { Native } fails { Error }
+```
+
+Returns buffered state for stream `id`.
+
+<div class="ref-item" id="quic-Client-stream_stop_sending" data-of="quic.Client"><a class="ref-name" href="#quic-Client-stream_stop_sending">quic.Client.stream_stop_sending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L344" target="_blank" rel="noopener" title="quic.Client.stream_stop_sending on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.stream_stop_sending(mut c: Client, id: StreamId, app_error_code: u64) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Sends `STOP_SENDING(app_error_code)` on `id` and flushes.
+
+<div class="ref-item" id="quic-Client-stream_write" data-of="quic.Client"><a class="ref-name" href="#quic-Client-stream_write">quic.Client.stream_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L255" target="_blank" rel="noopener" title="quic.Client.stream_write on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.stream_write(mut c: Client, id: StreamId, data: [u8], fin: bool) -> u64 needs { Native } fails { Error }
+```
+
+Queues `data` on `id` without blocking; call `flush()` or `drive_once()` to transmit.
+
+<div class="ref-item" id="quic-Client-stream_write_all" data-of="quic.Client"><a class="ref-name" href="#quic-Client-stream_write_all">quic.Client.stream_write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L260" target="_blank" rel="noopener" title="quic.Client.stream_write_all on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Client.stream_write_all(mut c: Client, id: StreamId, data: [u8], fin: bool) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+Writes all of `data` (and optional `fin`) onto `id`, pumping UDP packets until fully queued and flushed.
+
+</div>
+
 <div class="ref-item" id="quic-ClientConfig"><a class="ref-name" href="#quic-ClientConfig">quic.ClientConfig</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L238" target="_blank" rel="noopener" title="quic.ClientConfig on GitHub">pkg/quic/types.blood ↗</a></div>
 
 ```blood sig
@@ -125,6 +353,28 @@ Reusable, immutable client TLS 1.3 context (trust store, ALPN, verification poli
 Open with `ClientTlsCtx.new`, reuse across arbitrarily many client connections, and consume
 once with `ClientTlsCtx.close` (typically via `defer tls.close()`).
 
+<div class="ref-members" id="of-quic-ClientTlsCtx">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="quic-ClientTlsCtx-close" data-of="quic.ClientTlsCtx"><a class="ref-name" href="#quic-ClientTlsCtx-close">quic.ClientTlsCtx.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L117" target="_blank" rel="noopener" title="quic.ClientTlsCtx.close on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn ClientTlsCtx.close(move ctx: ClientTlsCtx) needs { Native }
+```
+
+Releases the native client TLS 1.3 context.
+
+<div class="ref-item" id="quic-ClientTlsCtx-new" data-of="quic.ClientTlsCtx"><a class="ref-name" href="#quic-ClientTlsCtx-new">quic.ClientTlsCtx.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L84" target="_blank" rel="noopener" title="quic.ClientTlsCtx.new on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn ClientTlsCtx.new(config: ClientConfig) -> ClientTlsCtx needs { Native } fails { Error }
+```
+
+Builds a reusable client TLS 1.3 context from `cfg`.
+
+</div>
+
 <div class="ref-item" id="quic-CloseInfo"><a class="ref-name" href="#quic-CloseInfo">quic.CloseInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L264" target="_blank" rel="noopener" title="quic.CloseInfo on GitHub">pkg/quic/types.blood ↗</a></div>
 
 ```blood sig
@@ -145,6 +395,313 @@ Linear resource: must be released exactly once via `Connection.destroy` (typical
 `defer conn.destroy()`). Send a graceful `CONNECTION_CLOSE` packet with `Connection.close`
 before calling `destroy`.
 
+<div class="ref-members" id="of-quic-Connection">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="quic-Connection-client_with_tls" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-client_with_tls">quic.Connection.client_with_tls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L182" target="_blank" rel="noopener" title="quic.Connection.client_with_tls on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.client_with_tls(tls: ClientTlsCtx, server_name: str, transport: TransportConfig, local_addr: std.sys.SocketAddr, remote_addr: std.sys.SocketAddr, now_ns: u64) -> Connection needs { Native } fails { Error }
+```
+
+Opens a sans-I/O QUIC v1 client connection using a pre-built `ClientTlsCtx`.
+
+A non-empty `server_name` must be a valid DNS or IP reference. Only DNS names are sent as
+SNI; IP literals are verified against IP subject alternative names. `VerifyPeer` requires a name.
+
+<div class="ref-item" id="quic-Connection-close" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-close">quic.Connection.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L438" target="_blank" rel="noopener" title="quic.Connection.close on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.close(mut c: Connection, app_error_code: u64, reason: str, mut out: std.bytes.Bytes, now_ns: u64) -> u64 needs { Native } fails { Error }
+```
+
+Initiates an application-level QUIC `CONNECTION_CLOSE` (RFC 9000 §10.2) and appends the
+terminal packet to `out`, returning its length (`0` if already draining).
+
+<div class="ref-item" id="quic-Connection-close_info" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-close_info">quic.Connection.close_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L508" target="_blank" rel="noopener" title="quic.Connection.close_info on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.close_info(c: Connection) -> Option<CloseInfo> needs { Native }
+```
+
+Returns details of the local or peer `CONNECTION_CLOSE` error if the connection has closed.
+
+<div class="ref-item" id="quic-Connection-destroy" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-destroy">quic.Connection.destroy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L247" target="_blank" rel="noopener" title="quic.Connection.destroy on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.destroy(move c: Connection) needs { Native }
+```
+
+Releases all native QUIC and TLS state owned by this connection.
+
+<div class="ref-item" id="quic-Connection-handle_expiry" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-handle_expiry">quic.Connection.handle_expiry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L429" target="_blank" rel="noopener" title="quic.Connection.handle_expiry on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.handle_expiry(mut c: Connection, now_ns: u64) needs { Native } fails { Error }
+```
+
+Notifies the QUIC state machine that `now_ns` has reached or passed `next_expiry_ns()`.
+
+Triggers PTO / loss recovery retransmissions, or fails `Error.Timeout` on idle/handshake expiry.
+
+<div class="ref-item" id="quic-Connection-initiate_key_update" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-initiate_key_update">quic.Connection.initiate_key_update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L591" target="_blank" rel="noopener" title="quic.Connection.initiate_key_update on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.initiate_key_update(mut c: Connection, now_ns: u64) needs { Native } fails { Error }
+```
+
+Initiates an RFC 9001 §6 1-RTT key update on this connection.
+
+<div class="ref-item" id="quic-Connection-is_closed" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-is_closed">quic.Connection.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L489" target="_blank" rel="noopener" title="quic.Connection.is_closed on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.is_closed(c: Connection) -> bool needs { Native }
+```
+
+Returns `true` when the connection is closing, draining, or closed by timeout.
+
+<div class="ref-item" id="quic-Connection-is_closing" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-is_closing">quic.Connection.is_closing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L475" target="_blank" rel="noopener" title="quic.Connection.is_closing on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.is_closing(c: Connection) -> bool needs { Native }
+```
+
+Returns `true` when the connection is in the RFC 9000 closing period.
+
+<div class="ref-item" id="quic-Connection-is_draining" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-is_draining">quic.Connection.is_draining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L482" target="_blank" rel="noopener" title="quic.Connection.is_draining on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.is_draining(c: Connection) -> bool needs { Native }
+```
+
+Returns `true` when the connection is in the RFC 9000 draining period.
+
+<div class="ref-item" id="quic-Connection-is_handshake_completed" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-is_handshake_completed">quic.Connection.is_handshake_completed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L468" target="_blank" rel="noopener" title="quic.Connection.is_handshake_completed on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.is_handshake_completed(c: Connection) -> bool needs { Native }
+```
+
+Returns `true` once the TLS 1.3 + QUIC cryptographic handshake has completed.
+
+<div class="ref-item" id="quic-Connection-local_scids" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-local_scids">quic.Connection.local_scids</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L599" target="_blank" rel="noopener" title="quic.Connection.local_scids on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.local_scids(c: Connection) -> Vec<ConnectionId> needs { Native }
+```
+
+Returns all currently active local Source Connection IDs (for UDP demultiplexing).
+
+<div class="ref-item" id="quic-Connection-max_data_left" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-max_data_left">quic.Connection.max_data_left</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L577" target="_blank" rel="noopener" title="quic.Connection.max_data_left on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.max_data_left(c: Connection) -> u64 needs { Native }
+```
+
+Returns the remaining connection-level send flow-control credit in bytes.
+
+<div class="ref-item" id="quic-Connection-max_datagram_size" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-max_datagram_size">quic.Connection.max_datagram_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L584" target="_blank" rel="noopener" title="quic.Connection.max_datagram_size on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.max_datagram_size(c: Connection) -> u64 needs { Native }
+```
+
+Returns the maximum RFC 9221 unreliable datagram payload size negotiated with the peer (`0` if unsupported).
+
+<div class="ref-item" id="quic-Connection-negotiated_alpn" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-negotiated_alpn">quic.Connection.negotiated_alpn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L496" target="_blank" rel="noopener" title="quic.Connection.negotiated_alpn on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.negotiated_alpn(c: Connection) -> Option<str> needs { Native }
+```
+
+Returns the ALPN protocol selected during the TLS 1.3 handshake, if negotiated.
+
+<div class="ref-item" id="quic-Connection-next_event" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-next_event">quic.Connection.next_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L756" target="_blank" rel="noopener" title="quic.Connection.next_event on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.next_event(mut c: Connection) -> Option<Event> needs { Native }
+```
+
+Pops the next coalesced connection or stream event in FIFO order.
+
+<div class="ref-item" id="quic-Connection-next_expiry_ns" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-next_expiry_ns">quic.Connection.next_expiry_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L420" target="_blank" rel="noopener" title="quic.Connection.next_expiry_ns on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.next_expiry_ns(c: Connection) -> Option<u64> needs { Native }
+```
+
+Returns the next absolute timer deadline in nanoseconds, or `.None` when no timer is armed.
+
+<div class="ref-item" id="quic-Connection-open_bidi_stream" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-open_bidi_stream">quic.Connection.open_bidi_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L625" target="_blank" rel="noopener" title="quic.Connection.open_bidi_stream on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.open_bidi_stream(mut c: Connection) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a new locally-initiated bidirectional stream (`4n` for client, `4n+1` for server).
+
+<div class="ref-item" id="quic-Connection-open_uni_stream" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-open_uni_stream">quic.Connection.open_uni_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L635" target="_blank" rel="noopener" title="quic.Connection.open_uni_stream on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.open_uni_stream(mut c: Connection) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a new locally-initiated unidirectional stream (`4n+2` for client, `4n+3` for server).
+
+<div class="ref-item" id="quic-Connection-read_packet" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-read_packet">quic.Connection.read_packet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L343" target="_blank" rel="noopener" title="quic.Connection.read_packet on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.read_packet(mut c: Connection, pkt: [u8], local_addr: std.sys.SocketAddr, remote_addr: std.sys.SocketAddr, now_ns: u64) needs { Native } fails { Error }
+```
+
+Feeds one incoming UDP datagram into the QUIC state machine at timestamp `now_ns`.
+
+Discarded packets (e.g. failed authentication, duplicate packet numbers, or packets from an
+unexpected handshake path) are ignored without failing per RFC 9000 §12.2.
+
+<div class="ref-item" id="quic-Connection-recv_datagram" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-recv_datagram">quic.Connection.recv_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L794" target="_blank" rel="noopener" title="quic.Connection.recv_datagram on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.recv_datagram(mut c: Connection, mut out: std.bytes.Bytes) -> Option<u64> needs { Native } fails { Error }
+```
+
+Pops the next received RFC 9221 unreliable datagram, appending it to `out`.
+
+Returns `.Some(len)` when a datagram was popped, or `.None` when the queue is empty.
+
+<div class="ref-item" id="quic-Connection-remote_params" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-remote_params">quic.Connection.remote_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L544" target="_blank" rel="noopener" title="quic.Connection.remote_params on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.remote_params(c: Connection) -> Option<RemoteParams> needs { Native }
+```
+
+Returns the peer's advertised QUIC transport parameters once received during the handshake.
+
+<div class="ref-item" id="quic-Connection-role" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-role">quic.Connection.role</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L255" target="_blank" rel="noopener" title="quic.Connection.role on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.role(c: Connection) -> Role
+```
+
+Returns whether this connection is a `Role.Client` or `Role.Server`.
+
+<div class="ref-item" id="quic-Connection-send_datagram" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-send_datagram">quic.Connection.send_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L784" target="_blank" rel="noopener" title="quic.Connection.send_datagram on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.send_datagram(mut c: Connection, data: [u8]) needs { Native } fails { Error }
+```
+
+Enqueues an RFC 9221 unreliable datagram for transmission once the handshake completes.
+
+<div class="ref-item" id="quic-Connection-server_with_tls" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-server_with_tls">quic.Connection.server_with_tls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L215" target="_blank" rel="noopener" title="quic.Connection.server_with_tls on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.server_with_tls(tls: ServerTlsCtx, initial_pkt: [u8], transport: TransportConfig, local_addr: std.sys.SocketAddr, remote_addr: std.sys.SocketAddr, now_ns: u64) -> Connection needs { Native } fails { Error }
+```
+
+Opens a sans-I/O QUIC v1 server connection from the client's first Initial packet (`>= 1200B`).
+
+<div class="ref-item" id="quic-Connection-stats" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-stats">quic.Connection.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L524" target="_blank" rel="noopener" title="quic.Connection.stats on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.stats(c: Connection) -> ConnStats needs { Native }
+```
+
+Returns a snapshot of RFC 9002 RTT, congestion window, and packet/byte counters.
+
+<div class="ref-item" id="quic-Connection-stream_finish" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-stream_finish">quic.Connection.stream_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L670" target="_blank" rel="noopener" title="quic.Connection.stream_finish on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.stream_finish(mut c: Connection, id: StreamId) needs { Native } fails { Error }
+```
+
+Half-closes the send side of `id` with FIN and zero additional payload bytes.
+
+<div class="ref-item" id="quic-Connection-stream_read" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-stream_read">quic.Connection.stream_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L675" target="_blank" rel="noopener" title="quic.Connection.stream_read on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.stream_read(mut c: Connection, id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64) -> StreamRead needs { Native } fails { Error }
+```
+
+Reads up to `max_bytes` from stream `id`, appending to `out` and advancing flow-control windows.
+
+<div class="ref-item" id="quic-Connection-stream_reset" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-stream_reset">quic.Connection.stream_reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L712" target="_blank" rel="noopener" title="quic.Connection.stream_reset on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.stream_reset(mut c: Connection, id: StreamId, app_error_code: u64) needs { Native } fails { Error }
+```
+
+Abruptly terminates sending on `id` by transmitting `RESET_STREAM(app_error_code)` (RFC 9000 §19.4).
+
+<div class="ref-item" id="quic-Connection-stream_state" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-stream_state">quic.Connection.stream_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L736" target="_blank" rel="noopener" title="quic.Connection.stream_state on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.stream_state(c: Connection, id: StreamId) -> StreamState needs { Native } fails { Error }
+```
+
+Returns the current buffered state and peer reset/stop-sending signals for stream `id`.
+
+<div class="ref-item" id="quic-Connection-stream_stop_sending" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-stream_stop_sending">quic.Connection.stream_stop_sending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L724" target="_blank" rel="noopener" title="quic.Connection.stream_stop_sending on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.stream_stop_sending(mut c: Connection, id: StreamId, app_error_code: u64) needs { Native } fails { Error }
+```
+
+Requests the peer stop transmitting on `id` via `STOP_SENDING(app_error_code)` (RFC 9000 §19.5).
+
+<div class="ref-item" id="quic-Connection-stream_write" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-stream_write">quic.Connection.stream_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L649" target="_blank" rel="noopener" title="quic.Connection.stream_write on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.stream_write(mut c: Connection, id: StreamId, data: [u8], fin: bool) -> u64 needs { Native } fails { Error }
+```
+
+Queues `data` onto `id`, optionally marking the stream FIN once all bytes of `data` are queued.
+
+Returns the number of bytes accepted (`<= data.len()`). If the per-stream send buffer is
+full, returns fewer than `data.len()` (or `0`) without setting FIN; pump packets and wait
+for `Event.StreamWritable` before writing the remainder.
+
+<div class="ref-item" id="quic-Connection-streams_bidi_left" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-streams_bidi_left">quic.Connection.streams_bidi_left</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L563" target="_blank" rel="noopener" title="quic.Connection.streams_bidi_left on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.streams_bidi_left(c: Connection) -> u64 needs { Native }
+```
+
+Returns the number of additional bidirectional streams this endpoint may open right now.
+
+<div class="ref-item" id="quic-Connection-streams_uni_left" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-streams_uni_left">quic.Connection.streams_uni_left</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L570" target="_blank" rel="noopener" title="quic.Connection.streams_uni_left on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.streams_uni_left(c: Connection) -> u64 needs { Native }
+```
+
+Returns the number of additional unidirectional streams this endpoint may open right now.
+
+<div class="ref-item" id="quic-Connection-write_packet" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-write_packet">quic.Connection.write_packet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L356" target="_blank" rel="noopener" title="quic.Connection.write_packet on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.write_packet(mut c: Connection, mut out: std.bytes.Bytes, now_ns: u64) -> u64 needs { Native } fails { Error }
+```
+
+Emits up to one outgoing QUIC packet into `out` (appended after existing bytes).
+
+Returns the number of bytes written, or `0` when no packet is ready to transmit right now.
+
+<div class="ref-item" id="quic-Connection-write_packets_batch" data-of="quic.Connection"><a class="ref-name" href="#quic-Connection-write_packets_batch">quic.Connection.write_packets_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L380" target="_blank" rel="noopener" title="quic.Connection.write_packets_batch on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Connection.write_packets_batch(mut c: Connection, mut out: std.bytes.Bytes, mut lens: Vec<u32>, max_packets: u64, now_ns: u64) -> PacketBatch needs { Native } fails { Error }
+```
+
+Emits up to `max_packets` outgoing QUIC packets in a single native call into `out`,
+recording each packet's byte length into `lens` (cleared first).
+
+Callers can reuse `out` (cleared before calling) and `lens` across loop iterations for
+zero-allocation packet batching.
+
+</div>
+
 <div class="ref-item" id="quic-ConnectionId"><a class="ref-name" href="#quic-ConnectionId">quic.ConnectionId</a><a class="ref-of" href="#of-quic-ConnectionId">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L116" target="_blank" rel="noopener" title="quic.ConnectionId on GitHub">pkg/quic/types.blood ↗</a></div>
 
 ```blood sig
@@ -152,6 +709,68 @@ pub struct ConnectionId
 ```
 
 Fixed-capacity QUIC v1 connection identifier (0..=20 bytes, RFC 9000 §17.2).
+
+<div class="ref-members" id="of-quic-ConnectionId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="quic-ConnectionId-byte" data-of="quic.ConnectionId"><a class="ref-name" href="#quic-ConnectionId-byte">quic.ConnectionId.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L160" target="_blank" rel="noopener" title="quic.ConnectionId.byte on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn ConnectionId.byte(cid: ConnectionId, i: u64) -> Option<u8>
+```
+
+Returns the `i`-th byte of this connection ID, or `.None` if out of range.
+
+<div class="ref-item" id="quic-ConnectionId-empty" data-of="quic.ConnectionId"><a class="ref-name" href="#quic-ConnectionId-empty">quic.ConnectionId.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L134" target="_blank" rel="noopener" title="quic.ConnectionId.empty on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn ConnectionId.empty() -> ConnectionId
+```
+
+Returns the empty (0-byte) connection ID.
+
+<div class="ref-item" id="quic-ConnectionId-from_bytes" data-of="quic.ConnectionId"><a class="ref-name" href="#quic-ConnectionId-from_bytes">quic.ConnectionId.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L122" target="_blank" rel="noopener" title="quic.ConnectionId.from_bytes on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn ConnectionId.from_bytes(src: [u8]) -> ConnectionId fails { Error }
+```
+
+Validates and copies `src` (`0..=20` bytes) into a `ConnectionId`.
+
+<div class="ref-item" id="quic-ConnectionId-is_empty" data-of="quic.ConnectionId"><a class="ref-name" href="#quic-ConnectionId-is_empty">quic.ConnectionId.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L142" target="_blank" rel="noopener" title="quic.ConnectionId.is_empty on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn ConnectionId.is_empty(cid: ConnectionId) -> bool
+```
+
+Returns `true` when this connection ID is zero bytes long.
+
+<div class="ref-item" id="quic-ConnectionId-len" data-of="quic.ConnectionId"><a class="ref-name" href="#quic-ConnectionId-len">quic.ConnectionId.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L139" target="_blank" rel="noopener" title="quic.ConnectionId.len on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn ConnectionId.len(cid: ConnectionId) -> u64
+```
+
+Number of active bytes in this connection ID (`0..=20`).
+
+<div class="ref-item" id="quic-ConnectionId-to_bytes" data-of="quic.ConnectionId"><a class="ref-name" href="#quic-ConnectionId-to_bytes">quic.ConnectionId.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L153" target="_blank" rel="noopener" title="quic.ConnectionId.to_bytes on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn ConnectionId.to_bytes(cid: ConnectionId) -> std.bytes.Bytes
+```
+
+Returns an owned copy of this connection ID's bytes.
+
+<div class="ref-item" id="quic-ConnectionId-write_to" data-of="quic.ConnectionId"><a class="ref-name" href="#quic-ConnectionId-write_to">quic.ConnectionId.write_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L145" target="_blank" rel="noopener" title="quic.ConnectionId.write_to on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn ConnectionId.write_to(cid: ConnectionId, mut out: std.bytes.Bytes)
+```
+
+Appends this connection ID's bytes to `out`.
+
+</div>
 
 <div class="ref-item" id="quic-ConnStats"><a class="ref-name" href="#quic-ConnStats">quic.ConnStats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L294" target="_blank" rel="noopener" title="quic.ConnStats on GitHub">pkg/quic/types.blood ↗</a></div>
 
@@ -199,6 +818,156 @@ ignores Initial packets `< 1200B` (anti-amplification), responds with RFC 9000 V
 Negotiation packets to unsupported QUIC versions, and sends outgoing packets only to the peer
 address selected by `ngtcp2`.
 
+<div class="ref-members" id="of-quic-Server">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="quic-Server-bind" data-of="quic.Server"><a class="ref-name" href="#quic-Server-bind">quic.Server.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L601" target="_blank" rel="noopener" title="quic.Server.bind on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.bind(local: std.sys.SocketAddr, config: ServerConfig) -> Server needs { Native, std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Binds a QUIC v1 server on `local` (pass port `0` for an ephemeral port).
+
+<div class="ref-item" id="quic-Server-close" data-of="quic.Server"><a class="ref-name" href="#quic-Server-close">quic.Server.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1291" target="_blank" rel="noopener" title="quic.Server.close on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.close(move s: Server) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll }
+```
+
+Gracefully closes all active connections and releases the server UDP socket, poller, and TLS context.
+
+<div class="ref-item" id="quic-Server-close_conn" data-of="quic.Server"><a class="ref-name" href="#quic-Server-close_conn">quic.Server.close_conn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1269" target="_blank" rel="noopener" title="quic.Server.close_conn on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.close_conn(mut s: Server, conn_id: u64, app_error_code: u64, reason: str) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Sends a graceful `CONNECTION_CLOSE` to `conn_id` and removes the peer from the server.
+
+<div class="ref-item" id="quic-Server-conn_stats" data-of="quic.Server"><a class="ref-name" href="#quic-Server-conn_stats">quic.Server.conn_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1263" target="_blank" rel="noopener" title="quic.Server.conn_stats on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.conn_stats(s: Server, conn_id: u64) -> ConnStats needs { Native } fails { Error }
+```
+
+Returns RFC 9002 transport statistics for `conn_id`.
+
+<div class="ref-item" id="quic-Server-drive_once" data-of="quic.Server"><a class="ref-name" href="#quic-Server-drive_once">quic.Server.drive_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1102" target="_blank" rel="noopener" title="quic.Server.drive_once on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.drive_once(mut s: Server, timeout_ms: u64) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
+```
+
+Drives one poll/recv/timer/flush cycle on the server UDP socket, waiting at most `timeout_ms`.
+
+<div class="ref-item" id="quic-Server-flush_all" data-of="quic.Server"><a class="ref-name" href="#quic-Server-flush_all">quic.Server.flush_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L902" target="_blank" rel="noopener" title="quic.Server.flush_all on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.flush_all(mut s: Server) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
+```
+
+Flushes pending outgoing packets across all active server connections.
+
+<div class="ref-item" id="quic-Server-local_addr" data-of="quic.Server"><a class="ref-name" href="#quic-Server-local_addr">quic.Server.local_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L664" target="_blank" rel="noopener" title="quic.Server.local_addr on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.local_addr(s: Server) -> std.sys.SocketAddr
+```
+
+Returns the bound local UDP address (with assigned ephemeral port when bound to port `0`).
+
+<div class="ref-item" id="quic-Server-negotiated_alpn" data-of="quic.Server"><a class="ref-name" href="#quic-Server-negotiated_alpn">quic.Server.negotiated_alpn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1257" target="_blank" rel="noopener" title="quic.Server.negotiated_alpn on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.negotiated_alpn(s: Server, conn_id: u64) -> Option<str> needs { Native } fails { Error }
+```
+
+Returns the negotiated ALPN protocol on `conn_id`.
+
+<div class="ref-item" id="quic-Server-next_event" data-of="quic.Server"><a class="ref-name" href="#quic-Server-next_event">quic.Server.next_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L726" target="_blank" rel="noopener" title="quic.Server.next_event on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.next_event(mut s: Server) -> Option<ServerEvent>
+```
+
+Pops the next queued `ServerEvent` in FIFO order.
+
+<div class="ref-item" id="quic-Server-open_bidi_stream" data-of="quic.Server"><a class="ref-name" href="#quic-Server-open_bidi_stream">quic.Server.open_bidi_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1159" target="_blank" rel="noopener" title="quic.Server.open_bidi_stream on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.open_bidi_stream(mut s: Server, conn_id: u64) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a server-initiated bidirectional stream (`1, 5, 9, ...`) on `conn_id`.
+
+<div class="ref-item" id="quic-Server-open_uni_stream" data-of="quic.Server"><a class="ref-name" href="#quic-Server-open_uni_stream">quic.Server.open_uni_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1166" target="_blank" rel="noopener" title="quic.Server.open_uni_stream on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.open_uni_stream(mut s: Server, conn_id: u64) -> StreamId needs { Native } fails { Error }
+```
+
+Opens a server-initiated unidirectional stream (`3, 7, 11, ...`) on `conn_id`.
+
+<div class="ref-item" id="quic-Server-recv_datagram" data-of="quic.Server"><a class="ref-name" href="#quic-Server-recv_datagram">quic.Server.recv_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1247" target="_blank" rel="noopener" title="quic.Server.recv_datagram on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.recv_datagram(mut s: Server, conn_id: u64, mut out: std.bytes.Bytes) -> Option<u64> needs { Native } fails { Error }
+```
+
+Pops the next received RFC 9221 unreliable datagram from `conn_id` into `out`.
+
+<div class="ref-item" id="quic-Server-send_datagram" data-of="quic.Server"><a class="ref-name" href="#quic-Server-send_datagram">quic.Server.send_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1236" target="_blank" rel="noopener" title="quic.Server.send_datagram on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.send_datagram(mut s: Server, conn_id: u64, data: [u8]) needs { Native } fails { Error }
+```
+
+Enqueues an RFC 9221 unreliable datagram on `conn_id`.
+
+<div class="ref-item" id="quic-Server-stream_finish" data-of="quic.Server"><a class="ref-name" href="#quic-Server-stream_finish">quic.Server.stream_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1187" target="_blank" rel="noopener" title="quic.Server.stream_finish on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.stream_finish(mut s: Server, conn_id: u64, stream_id: StreamId) needs { Native } fails { Error }
+```
+
+Half-closes the send side of `stream_id` on `conn_id`.
+
+<div class="ref-item" id="quic-Server-stream_read" data-of="quic.Server"><a class="ref-name" href="#quic-Server-stream_read">quic.Server.stream_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1198" target="_blank" rel="noopener" title="quic.Server.stream_read on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.stream_read(mut s: Server, conn_id: u64, stream_id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64) -> StreamRead needs { Native } fails { Error }
+```
+
+Reads up to `max_bytes` from `stream_id` on `conn_id`, appending to `out`.
+
+<div class="ref-item" id="quic-Server-stream_reset" data-of="quic.Server"><a class="ref-name" href="#quic-Server-stream_reset">quic.Server.stream_reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1212" target="_blank" rel="noopener" title="quic.Server.stream_reset on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.stream_reset(mut s: Server, conn_id: u64, stream_id: StreamId, app_error_code: u64) needs { Native } fails { Error }
+```
+
+Sends `RESET_STREAM(app_error_code)` on `stream_id` of `conn_id`.
+
+<div class="ref-item" id="quic-Server-stream_stop_sending" data-of="quic.Server"><a class="ref-name" href="#quic-Server-stream_stop_sending">quic.Server.stream_stop_sending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1224" target="_blank" rel="noopener" title="quic.Server.stream_stop_sending on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.stream_stop_sending(mut s: Server, conn_id: u64, stream_id: StreamId, app_error_code: u64) needs { Native } fails { Error }
+```
+
+Sends `STOP_SENDING(app_error_code)` on `stream_id` of `conn_id`.
+
+<div class="ref-item" id="quic-Server-stream_write" data-of="quic.Server"><a class="ref-name" href="#quic-Server-stream_write">quic.Server.stream_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1173" target="_blank" rel="noopener" title="quic.Server.stream_write on GitHub">pkg/quic/endpoint.blood ↗</a></div>
+
+```blood sig
+pub fn Server.stream_write(mut s: Server, conn_id: u64, stream_id: StreamId, data: [u8], fin: bool) -> u64 needs { Native } fails { Error }
+```
+
+Queues `data` (and optional `fin`) on `stream_id` of `conn_id`.
+
+</div>
+
 <div class="ref-item" id="quic-ServerConfig"><a class="ref-name" href="#quic-ServerConfig">quic.ServerConfig</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L251" target="_blank" rel="noopener" title="quic.ServerConfig on GitHub">pkg/quic/types.blood ↗</a></div>
 
 ```blood sig
@@ -220,6 +989,28 @@ Reusable, immutable server TLS 1.3 context (certificate chain, private key, ALPN
 Open with `ServerTlsCtx.new`, reuse across all accepted connections on a server, and consume
 once with `ServerTlsCtx.close`.
 
+<div class="ref-members" id="of-quic-ServerTlsCtx">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="quic-ServerTlsCtx-close" data-of="quic.ServerTlsCtx"><a class="ref-name" href="#quic-ServerTlsCtx-close">quic.ServerTlsCtx.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L150" target="_blank" rel="noopener" title="quic.ServerTlsCtx.close on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn ServerTlsCtx.close(move ctx: ServerTlsCtx) needs { Native }
+```
+
+Releases the native server TLS 1.3 context.
+
+<div class="ref-item" id="quic-ServerTlsCtx-new" data-of="quic.ServerTlsCtx"><a class="ref-name" href="#quic-ServerTlsCtx-new">quic.ServerTlsCtx.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L125" target="_blank" rel="noopener" title="quic.ServerTlsCtx.new on GitHub">pkg/quic/conn.blood ↗</a></div>
+
+```blood sig
+pub fn ServerTlsCtx.new(config: ServerConfig) -> ServerTlsCtx needs { Native } fails { Error }
+```
+
+Builds a reusable server TLS 1.3 context from PEM certificate chain, private key, and ALPNs.
+
+</div>
+
 <div class="ref-item" id="quic-StreamId"><a class="ref-name" href="#quic-StreamId">quic.StreamId</a><a class="ref-of" href="#of-quic-StreamId">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L60" target="_blank" rel="noopener" title="quic.StreamId on GitHub">pkg/quic/types.blood ↗</a></div>
 
 ```blood sig
@@ -232,6 +1023,92 @@ Bit 0 distinguishes client-initiated (`0`) vs. server-initiated (`1`); bit 1 dis
 bidirectional (`0`) vs. unidirectional (`2`). HTTP/3 (RFC 9114) uses client bidi streams
 (`0, 4, 8, ...`) for requests and uni streams (`2, 6, 10, ...` / `3, 7, 11, ...`) for
 control and QPACK encoder/decoder streams.
+
+<div class="ref-members" id="of-quic-StreamId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="quic-StreamId-direction" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-direction">quic.StreamId.direction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L98" target="_blank" rel="noopener" title="quic.StreamId.direction on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.direction(id: StreamId) -> StreamDir
+```
+
+Returns the stream direction encoded in the stream ID.
+
+<div class="ref-item" id="quic-StreamId-from_raw" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-from_raw">quic.StreamId.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L65" target="_blank" rel="noopener" title="quic.StreamId.from_raw on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.from_raw(raw: u64) -> StreamId fails { Error }
+```
+
+Validates and wraps a raw 62-bit QUIC stream identifier.
+
+<div class="ref-item" id="quic-StreamId-initiator" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-initiator">quic.StreamId.initiator</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L93" target="_blank" rel="noopener" title="quic.StreamId.initiator on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.initiator(id: StreamId) -> Role
+```
+
+Returns the initiator role encoded in the stream ID.
+
+<div class="ref-item" id="quic-StreamId-is_bidirectional" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-is_bidirectional">quic.StreamId.is_bidirectional</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L87" target="_blank" rel="noopener" title="quic.StreamId.is_bidirectional on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.is_bidirectional(id: StreamId) -> bool
+```
+
+Returns `true` for bidirectional streams (`(id & 2) == 0`).
+
+<div class="ref-item" id="quic-StreamId-is_client_initiated" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-is_client_initiated">quic.StreamId.is_client_initiated</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L81" target="_blank" rel="noopener" title="quic.StreamId.is_client_initiated on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.is_client_initiated(id: StreamId) -> bool
+```
+
+Returns `true` for client-initiated streams (even IDs: `0, 2, 4, 6, ...`).
+
+<div class="ref-item" id="quic-StreamId-is_readable_by" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-is_readable_by">quic.StreamId.is_readable_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L109" target="_blank" rel="noopener" title="quic.StreamId.is_readable_by on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.is_readable_by(id: StreamId, role: Role) -> bool
+```
+
+Returns whether a local endpoint in `role` is permitted to read from this stream.
+
+<div class="ref-item" id="quic-StreamId-is_server_initiated" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-is_server_initiated">quic.StreamId.is_server_initiated</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L84" target="_blank" rel="noopener" title="quic.StreamId.is_server_initiated on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.is_server_initiated(id: StreamId) -> bool
+```
+
+Returns `true` for server-initiated streams (odd IDs: `1, 3, 5, 7, ...`).
+
+<div class="ref-item" id="quic-StreamId-is_unidirectional" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-is_unidirectional">quic.StreamId.is_unidirectional</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L90" target="_blank" rel="noopener" title="quic.StreamId.is_unidirectional on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.is_unidirectional(id: StreamId) -> bool
+```
+
+Returns `true` for unidirectional streams (`(id & 2) == 2`).
+
+<div class="ref-item" id="quic-StreamId-is_writable_by" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-is_writable_by">quic.StreamId.is_writable_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L103" target="_blank" rel="noopener" title="quic.StreamId.is_writable_by on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.is_writable_by(id: StreamId, role: Role) -> bool
+```
+
+Returns whether a local endpoint in `role` is permitted to write to this stream.
+
+<div class="ref-item" id="quic-StreamId-raw" data-of="quic.StreamId"><a class="ref-name" href="#quic-StreamId-raw">quic.StreamId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L78" target="_blank" rel="noopener" title="quic.StreamId.raw on GitHub">pkg/quic/types.blood ↗</a></div>
+
+```blood sig
+pub fn StreamId.raw(id: StreamId) -> u64
+```
+
+Returns the underlying 62-bit wire stream ID.
+
+</div>
 
 <div class="ref-item" id="quic-StreamRead"><a class="ref-name" href="#quic-StreamRead">quic.StreamRead</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L273" target="_blank" rel="noopener" title="quic.StreamRead on GitHub">pkg/quic/types.blood ↗</a></div>
 
@@ -409,858 +1286,6 @@ Generates an RFC 9000 §17.2.1 Version Negotiation packet advertising QUIC v1 (`
 
 Pass the client's `scid` as `client_scid` (becomes VN DCID) and the client's `dcid` as
 `client_dcid` (becomes VN SCID).
-
-
-## Methods
-
-<p class="ref-owner" id="of-quic-Client"><a href="#quic-Client">quic.Client</a></p>
-
-<div class="ref-item" id="quic-Client-close"><a class="ref-name" href="#quic-Client-close">quic.Client.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L520" target="_blank" rel="noopener" title="quic.Client.close on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.close(move c: Client, app_error_code: u64, reason: str) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll }
-```
-
-Sends a graceful RFC 9000 application `CONNECTION_CLOSE` packet and releases all resources.
-
-<div class="ref-item" id="quic-Client-close_info"><a class="ref-name" href="#quic-Client-close_info">quic.Client.close_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L239" target="_blank" rel="noopener" title="quic.Client.close_info on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.close_info(c: Client) -> Option<CloseInfo> needs { Native }
-```
-
-Returns details of the connection close frame if closed.
-
-<div class="ref-item" id="quic-Client-connect"><a class="ref-name" href="#quic-Client-connect">quic.Client.connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L194" target="_blank" rel="noopener" title="quic.Client.connect on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.connect(remote: std.sys.SocketAddr, config: ClientConfig) -> Client needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
-```
-
-<div class="ref-item" id="quic-Client-destroy"><a class="ref-name" href="#quic-Client-destroy">quic.Client.destroy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L530" target="_blank" rel="noopener" title="quic.Client.destroy on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.destroy(move c: Client) needs { Native, std.sys.Net, std.sys.Poll }
-```
-
-Releases all native QUIC, TLS, poller, and UDP socket resources without sending a close packet.
-
-<div class="ref-item" id="quic-Client-drive_once"><a class="ref-name" href="#quic-Client-drive_once">quic.Client.drive_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L461" target="_blank" rel="noopener" title="quic.Client.drive_once on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.drive_once(mut c: Client, timeout_ms: u64) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
-```
-
-<div class="ref-item" id="quic-Client-flush"><a class="ref-name" href="#quic-Client-flush">quic.Client.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L386" target="_blank" rel="noopener" title="quic.Client.flush on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.flush(mut c: Client) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
-```
-
-Flushes all ready outgoing QUIC packets onto the UDP socket in batches.
-
-<div class="ref-item" id="quic-Client-initiate_key_update"><a class="ref-name" href="#quic-Client-initiate_key_update">quic.Client.initiate_key_update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L376" target="_blank" rel="noopener" title="quic.Client.initiate_key_update on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.initiate_key_update(mut c: Client) needs { Native, std.sys.Clock } fails { Error }
-```
-
-Initiates an RFC 9001 §6 1-RTT key update.
-
-<div class="ref-item" id="quic-Client-is_closed"><a class="ref-name" href="#quic-Client-is_closed">quic.Client.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L236" target="_blank" rel="noopener" title="quic.Client.is_closed on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.is_closed(c: Client) -> bool needs { Native }
-```
-
-Returns `true` if the connection is closing, draining, or closed.
-
-<div class="ref-item" id="quic-Client-local_addr"><a class="ref-name" href="#quic-Client-local_addr">quic.Client.local_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L221" target="_blank" rel="noopener" title="quic.Client.local_addr on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.local_addr(c: Client) -> std.sys.SocketAddr
-```
-
-Returns the local bound UDP socket address.
-
-<div class="ref-item" id="quic-Client-max_datagram_size"><a class="ref-name" href="#quic-Client-max_datagram_size">quic.Client.max_datagram_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L242" target="_blank" rel="noopener" title="quic.Client.max_datagram_size on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.max_datagram_size(c: Client) -> u64 needs { Native }
-```
-
-Returns the maximum RFC 9221 unreliable datagram payload size negotiated with the server.
-
-<div class="ref-item" id="quic-Client-negotiated_alpn"><a class="ref-name" href="#quic-Client-negotiated_alpn">quic.Client.negotiated_alpn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L227" target="_blank" rel="noopener" title="quic.Client.negotiated_alpn on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.negotiated_alpn(c: Client) -> Option<str> needs { Native }
-```
-
-Returns the ALPN protocol negotiated during the TLS 1.3 handshake.
-
-<div class="ref-item" id="quic-Client-next_event"><a class="ref-name" href="#quic-Client-next_event">quic.Client.next_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L381" target="_blank" rel="noopener" title="quic.Client.next_event on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.next_event(mut c: Client) -> Option<Event> needs { Native }
-```
-
-Pops the next coalesced event from the underlying QUIC connection.
-
-<div class="ref-item" id="quic-Client-open_bidi_stream"><a class="ref-name" href="#quic-Client-open_bidi_stream">quic.Client.open_bidi_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L245" target="_blank" rel="noopener" title="quic.Client.open_bidi_stream on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.open_bidi_stream(mut c: Client) -> StreamId needs { Native } fails { Error }
-```
-
-Opens a new client-initiated bidirectional stream (`0, 4, 8, ...`).
-
-<div class="ref-item" id="quic-Client-open_uni_stream"><a class="ref-name" href="#quic-Client-open_uni_stream">quic.Client.open_uni_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L250" target="_blank" rel="noopener" title="quic.Client.open_uni_stream on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.open_uni_stream(mut c: Client) -> StreamId needs { Native } fails { Error }
-```
-
-Opens a new client-initiated unidirectional stream (`2, 6, 10, ...`).
-
-<div class="ref-item" id="quic-Client-recv_datagram"><a class="ref-name" href="#quic-Client-recv_datagram">quic.Client.recv_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L368" target="_blank" rel="noopener" title="quic.Client.recv_datagram on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.recv_datagram(mut c: Client, mut out: std.bytes.Bytes) -> Option<u64> needs { Native } fails { Error }
-```
-
-Pops the next received RFC 9221 unreliable datagram into `out`.
-
-<div class="ref-item" id="quic-Client-remote_addr"><a class="ref-name" href="#quic-Client-remote_addr">quic.Client.remote_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L224" target="_blank" rel="noopener" title="quic.Client.remote_addr on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.remote_addr(c: Client) -> std.sys.SocketAddr
-```
-
-Returns the remote server UDP socket address.
-
-<div class="ref-item" id="quic-Client-remote_params"><a class="ref-name" href="#quic-Client-remote_params">quic.Client.remote_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L233" target="_blank" rel="noopener" title="quic.Client.remote_params on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.remote_params(c: Client) -> Option<RemoteParams> needs { Native }
-```
-
-Returns the server's advertised QUIC transport parameters.
-
-<div class="ref-item" id="quic-Client-send_close"><a class="ref-name" href="#quic-Client-send_close">quic.Client.send_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L497" target="_blank" rel="noopener" title="quic.Client.send_close on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.send_close(mut c: Client, app_error_code: u64, reason: str) needs { Native, std.sys.Net, std.sys.Clock }
-```
-
-Sends an RFC 9000 application `CONNECTION_CLOSE` packet without releasing `c`
-(the caller must still consume `c` via `Client.close` or `Client.destroy`).
-No-op if the underlying QUIC connection is already closed.
-
-<div class="ref-item" id="quic-Client-send_datagram"><a class="ref-name" href="#quic-Client-send_datagram">quic.Client.send_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L359" target="_blank" rel="noopener" title="quic.Client.send_datagram on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.send_datagram(mut c: Client, data: [u8]) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
-```
-
-Enqueues an RFC 9221 unreliable datagram and flushes it onto the UDP socket.
-
-<div class="ref-item" id="quic-Client-stats"><a class="ref-name" href="#quic-Client-stats">quic.Client.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L230" target="_blank" rel="noopener" title="quic.Client.stats on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.stats(c: Client) -> ConnStats needs { Native }
-```
-
-Returns a snapshot of RFC 9002 transport statistics.
-
-<div class="ref-item" id="quic-Client-stream_finish"><a class="ref-name" href="#quic-Client-stream_finish">quic.Client.stream_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L292" target="_blank" rel="noopener" title="quic.Client.stream_finish on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.stream_finish(mut c: Client, id: StreamId) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
-```
-
-Half-closes the send side of `id` and flushes the FIN packet.
-
-<div class="ref-item" id="quic-Client-stream_read"><a class="ref-name" href="#quic-Client-stream_read">quic.Client.stream_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L301" target="_blank" rel="noopener" title="quic.Client.stream_read on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.stream_read(mut c: Client, id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64) -> StreamRead needs { Native } fails { Error }
-```
-
-Reads currently buffered bytes from `id` without waiting for network I/O.
-
-<div class="ref-item" id="quic-Client-stream_read_to_end"><a class="ref-name" href="#quic-Client-stream_read_to_end">quic.Client.stream_read_to_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L311" target="_blank" rel="noopener" title="quic.Client.stream_read_to_end on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.stream_read_to_end(mut c: Client, id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64, timeout_ms: u64) -> u64 needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
-```
-
-Drives the connection until stream `id` reaches FIN (or `max_bytes` are read), appending to `out`.
-
-<div class="ref-item" id="quic-Client-stream_reset"><a class="ref-name" href="#quic-Client-stream_reset">quic.Client.stream_reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L334" target="_blank" rel="noopener" title="quic.Client.stream_reset on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.stream_reset(mut c: Client, id: StreamId, app_error_code: u64) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
-```
-
-Sends `RESET_STREAM(app_error_code)` on `id` and flushes.
-
-<div class="ref-item" id="quic-Client-stream_state"><a class="ref-name" href="#quic-Client-stream_state">quic.Client.stream_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L354" target="_blank" rel="noopener" title="quic.Client.stream_state on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.stream_state(c: Client, id: StreamId) -> StreamState needs { Native } fails { Error }
-```
-
-Returns buffered state for stream `id`.
-
-<div class="ref-item" id="quic-Client-stream_stop_sending"><a class="ref-name" href="#quic-Client-stream_stop_sending">quic.Client.stream_stop_sending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L344" target="_blank" rel="noopener" title="quic.Client.stream_stop_sending on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.stream_stop_sending(mut c: Client, id: StreamId, app_error_code: u64) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
-```
-
-Sends `STOP_SENDING(app_error_code)` on `id` and flushes.
-
-<div class="ref-item" id="quic-Client-stream_write"><a class="ref-name" href="#quic-Client-stream_write">quic.Client.stream_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L255" target="_blank" rel="noopener" title="quic.Client.stream_write on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.stream_write(mut c: Client, id: StreamId, data: [u8], fin: bool) -> u64 needs { Native } fails { Error }
-```
-
-Queues `data` on `id` without blocking; call `flush()` or `drive_once()` to transmit.
-
-<div class="ref-item" id="quic-Client-stream_write_all"><a class="ref-name" href="#quic-Client-stream_write_all">quic.Client.stream_write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L260" target="_blank" rel="noopener" title="quic.Client.stream_write_all on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Client.stream_write_all(mut c: Client, id: StreamId, data: [u8], fin: bool) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
-```
-
-Writes all of `data` (and optional `fin`) onto `id`, pumping UDP packets until fully queued and flushed.
-
-<p class="ref-owner" id="of-quic-ClientTlsCtx"><a href="#quic-ClientTlsCtx">quic.ClientTlsCtx</a></p>
-
-<div class="ref-item" id="quic-ClientTlsCtx-close"><a class="ref-name" href="#quic-ClientTlsCtx-close">quic.ClientTlsCtx.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L117" target="_blank" rel="noopener" title="quic.ClientTlsCtx.close on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn ClientTlsCtx.close(move ctx: ClientTlsCtx) needs { Native }
-```
-
-Releases the native client TLS 1.3 context.
-
-<div class="ref-item" id="quic-ClientTlsCtx-new"><a class="ref-name" href="#quic-ClientTlsCtx-new">quic.ClientTlsCtx.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L84" target="_blank" rel="noopener" title="quic.ClientTlsCtx.new on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn ClientTlsCtx.new(config: ClientConfig) -> ClientTlsCtx needs { Native } fails { Error }
-```
-
-Builds a reusable client TLS 1.3 context from `cfg`.
-
-<p class="ref-owner" id="of-quic-Connection"><a href="#quic-Connection">quic.Connection</a></p>
-
-<div class="ref-item" id="quic-Connection-client_with_tls"><a class="ref-name" href="#quic-Connection-client_with_tls">quic.Connection.client_with_tls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L182" target="_blank" rel="noopener" title="quic.Connection.client_with_tls on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.client_with_tls(tls: ClientTlsCtx, server_name: str, transport: TransportConfig, local_addr: std.sys.SocketAddr, remote_addr: std.sys.SocketAddr, now_ns: u64) -> Connection needs { Native } fails { Error }
-```
-
-Opens a sans-I/O QUIC v1 client connection using a pre-built `ClientTlsCtx`.
-
-A non-empty `server_name` must be a valid DNS or IP reference. Only DNS names are sent as
-SNI; IP literals are verified against IP subject alternative names. `VerifyPeer` requires a name.
-
-<div class="ref-item" id="quic-Connection-close"><a class="ref-name" href="#quic-Connection-close">quic.Connection.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L438" target="_blank" rel="noopener" title="quic.Connection.close on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.close(mut c: Connection, app_error_code: u64, reason: str, mut out: std.bytes.Bytes, now_ns: u64) -> u64 needs { Native } fails { Error }
-```
-
-Initiates an application-level QUIC `CONNECTION_CLOSE` (RFC 9000 §10.2) and appends the
-terminal packet to `out`, returning its length (`0` if already draining).
-
-<div class="ref-item" id="quic-Connection-close_info"><a class="ref-name" href="#quic-Connection-close_info">quic.Connection.close_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L508" target="_blank" rel="noopener" title="quic.Connection.close_info on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.close_info(c: Connection) -> Option<CloseInfo> needs { Native }
-```
-
-Returns details of the local or peer `CONNECTION_CLOSE` error if the connection has closed.
-
-<div class="ref-item" id="quic-Connection-destroy"><a class="ref-name" href="#quic-Connection-destroy">quic.Connection.destroy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L247" target="_blank" rel="noopener" title="quic.Connection.destroy on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.destroy(move c: Connection) needs { Native }
-```
-
-Releases all native QUIC and TLS state owned by this connection.
-
-<div class="ref-item" id="quic-Connection-handle_expiry"><a class="ref-name" href="#quic-Connection-handle_expiry">quic.Connection.handle_expiry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L429" target="_blank" rel="noopener" title="quic.Connection.handle_expiry on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.handle_expiry(mut c: Connection, now_ns: u64) needs { Native } fails { Error }
-```
-
-Notifies the QUIC state machine that `now_ns` has reached or passed `next_expiry_ns()`.
-
-Triggers PTO / loss recovery retransmissions, or fails `Error.Timeout` on idle/handshake expiry.
-
-<div class="ref-item" id="quic-Connection-initiate_key_update"><a class="ref-name" href="#quic-Connection-initiate_key_update">quic.Connection.initiate_key_update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L591" target="_blank" rel="noopener" title="quic.Connection.initiate_key_update on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.initiate_key_update(mut c: Connection, now_ns: u64) needs { Native } fails { Error }
-```
-
-Initiates an RFC 9001 §6 1-RTT key update on this connection.
-
-<div class="ref-item" id="quic-Connection-is_closed"><a class="ref-name" href="#quic-Connection-is_closed">quic.Connection.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L489" target="_blank" rel="noopener" title="quic.Connection.is_closed on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.is_closed(c: Connection) -> bool needs { Native }
-```
-
-Returns `true` when the connection is closing, draining, or closed by timeout.
-
-<div class="ref-item" id="quic-Connection-is_closing"><a class="ref-name" href="#quic-Connection-is_closing">quic.Connection.is_closing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L475" target="_blank" rel="noopener" title="quic.Connection.is_closing on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.is_closing(c: Connection) -> bool needs { Native }
-```
-
-Returns `true` when the connection is in the RFC 9000 closing period.
-
-<div class="ref-item" id="quic-Connection-is_draining"><a class="ref-name" href="#quic-Connection-is_draining">quic.Connection.is_draining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L482" target="_blank" rel="noopener" title="quic.Connection.is_draining on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.is_draining(c: Connection) -> bool needs { Native }
-```
-
-Returns `true` when the connection is in the RFC 9000 draining period.
-
-<div class="ref-item" id="quic-Connection-is_handshake_completed"><a class="ref-name" href="#quic-Connection-is_handshake_completed">quic.Connection.is_handshake_completed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L468" target="_blank" rel="noopener" title="quic.Connection.is_handshake_completed on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.is_handshake_completed(c: Connection) -> bool needs { Native }
-```
-
-Returns `true` once the TLS 1.3 + QUIC cryptographic handshake has completed.
-
-<div class="ref-item" id="quic-Connection-local_scids"><a class="ref-name" href="#quic-Connection-local_scids">quic.Connection.local_scids</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L599" target="_blank" rel="noopener" title="quic.Connection.local_scids on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.local_scids(c: Connection) -> Vec<ConnectionId> needs { Native }
-```
-
-Returns all currently active local Source Connection IDs (for UDP demultiplexing).
-
-<div class="ref-item" id="quic-Connection-max_data_left"><a class="ref-name" href="#quic-Connection-max_data_left">quic.Connection.max_data_left</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L577" target="_blank" rel="noopener" title="quic.Connection.max_data_left on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.max_data_left(c: Connection) -> u64 needs { Native }
-```
-
-Returns the remaining connection-level send flow-control credit in bytes.
-
-<div class="ref-item" id="quic-Connection-max_datagram_size"><a class="ref-name" href="#quic-Connection-max_datagram_size">quic.Connection.max_datagram_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L584" target="_blank" rel="noopener" title="quic.Connection.max_datagram_size on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.max_datagram_size(c: Connection) -> u64 needs { Native }
-```
-
-Returns the maximum RFC 9221 unreliable datagram payload size negotiated with the peer (`0` if unsupported).
-
-<div class="ref-item" id="quic-Connection-negotiated_alpn"><a class="ref-name" href="#quic-Connection-negotiated_alpn">quic.Connection.negotiated_alpn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L496" target="_blank" rel="noopener" title="quic.Connection.negotiated_alpn on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.negotiated_alpn(c: Connection) -> Option<str> needs { Native }
-```
-
-Returns the ALPN protocol selected during the TLS 1.3 handshake, if negotiated.
-
-<div class="ref-item" id="quic-Connection-next_event"><a class="ref-name" href="#quic-Connection-next_event">quic.Connection.next_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L756" target="_blank" rel="noopener" title="quic.Connection.next_event on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.next_event(mut c: Connection) -> Option<Event> needs { Native }
-```
-
-Pops the next coalesced connection or stream event in FIFO order.
-
-<div class="ref-item" id="quic-Connection-next_expiry_ns"><a class="ref-name" href="#quic-Connection-next_expiry_ns">quic.Connection.next_expiry_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L420" target="_blank" rel="noopener" title="quic.Connection.next_expiry_ns on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.next_expiry_ns(c: Connection) -> Option<u64> needs { Native }
-```
-
-Returns the next absolute timer deadline in nanoseconds, or `.None` when no timer is armed.
-
-<div class="ref-item" id="quic-Connection-open_bidi_stream"><a class="ref-name" href="#quic-Connection-open_bidi_stream">quic.Connection.open_bidi_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L625" target="_blank" rel="noopener" title="quic.Connection.open_bidi_stream on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.open_bidi_stream(mut c: Connection) -> StreamId needs { Native } fails { Error }
-```
-
-Opens a new locally-initiated bidirectional stream (`4n` for client, `4n+1` for server).
-
-<div class="ref-item" id="quic-Connection-open_uni_stream"><a class="ref-name" href="#quic-Connection-open_uni_stream">quic.Connection.open_uni_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L635" target="_blank" rel="noopener" title="quic.Connection.open_uni_stream on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.open_uni_stream(mut c: Connection) -> StreamId needs { Native } fails { Error }
-```
-
-Opens a new locally-initiated unidirectional stream (`4n+2` for client, `4n+3` for server).
-
-<div class="ref-item" id="quic-Connection-read_packet"><a class="ref-name" href="#quic-Connection-read_packet">quic.Connection.read_packet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L343" target="_blank" rel="noopener" title="quic.Connection.read_packet on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.read_packet(mut c: Connection, pkt: [u8], local_addr: std.sys.SocketAddr, remote_addr: std.sys.SocketAddr, now_ns: u64) needs { Native } fails { Error }
-```
-
-Feeds one incoming UDP datagram into the QUIC state machine at timestamp `now_ns`.
-
-Discarded packets (e.g. failed authentication, duplicate packet numbers, or packets from an
-unexpected handshake path) are ignored without failing per RFC 9000 §12.2.
-
-<div class="ref-item" id="quic-Connection-recv_datagram"><a class="ref-name" href="#quic-Connection-recv_datagram">quic.Connection.recv_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L794" target="_blank" rel="noopener" title="quic.Connection.recv_datagram on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.recv_datagram(mut c: Connection, mut out: std.bytes.Bytes) -> Option<u64> needs { Native } fails { Error }
-```
-
-Pops the next received RFC 9221 unreliable datagram, appending it to `out`.
-
-Returns `.Some(len)` when a datagram was popped, or `.None` when the queue is empty.
-
-<div class="ref-item" id="quic-Connection-remote_params"><a class="ref-name" href="#quic-Connection-remote_params">quic.Connection.remote_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L544" target="_blank" rel="noopener" title="quic.Connection.remote_params on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.remote_params(c: Connection) -> Option<RemoteParams> needs { Native }
-```
-
-Returns the peer's advertised QUIC transport parameters once received during the handshake.
-
-<div class="ref-item" id="quic-Connection-role"><a class="ref-name" href="#quic-Connection-role">quic.Connection.role</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L255" target="_blank" rel="noopener" title="quic.Connection.role on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.role(c: Connection) -> Role
-```
-
-Returns whether this connection is a `Role.Client` or `Role.Server`.
-
-<div class="ref-item" id="quic-Connection-send_datagram"><a class="ref-name" href="#quic-Connection-send_datagram">quic.Connection.send_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L784" target="_blank" rel="noopener" title="quic.Connection.send_datagram on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.send_datagram(mut c: Connection, data: [u8]) needs { Native } fails { Error }
-```
-
-Enqueues an RFC 9221 unreliable datagram for transmission once the handshake completes.
-
-<div class="ref-item" id="quic-Connection-server_with_tls"><a class="ref-name" href="#quic-Connection-server_with_tls">quic.Connection.server_with_tls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L215" target="_blank" rel="noopener" title="quic.Connection.server_with_tls on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.server_with_tls(tls: ServerTlsCtx, initial_pkt: [u8], transport: TransportConfig, local_addr: std.sys.SocketAddr, remote_addr: std.sys.SocketAddr, now_ns: u64) -> Connection needs { Native } fails { Error }
-```
-
-Opens a sans-I/O QUIC v1 server connection from the client's first Initial packet (`>= 1200B`).
-
-<div class="ref-item" id="quic-Connection-stats"><a class="ref-name" href="#quic-Connection-stats">quic.Connection.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L524" target="_blank" rel="noopener" title="quic.Connection.stats on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.stats(c: Connection) -> ConnStats needs { Native }
-```
-
-Returns a snapshot of RFC 9002 RTT, congestion window, and packet/byte counters.
-
-<div class="ref-item" id="quic-Connection-stream_finish"><a class="ref-name" href="#quic-Connection-stream_finish">quic.Connection.stream_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L670" target="_blank" rel="noopener" title="quic.Connection.stream_finish on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.stream_finish(mut c: Connection, id: StreamId) needs { Native } fails { Error }
-```
-
-Half-closes the send side of `id` with FIN and zero additional payload bytes.
-
-<div class="ref-item" id="quic-Connection-stream_read"><a class="ref-name" href="#quic-Connection-stream_read">quic.Connection.stream_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L675" target="_blank" rel="noopener" title="quic.Connection.stream_read on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.stream_read(mut c: Connection, id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64) -> StreamRead needs { Native } fails { Error }
-```
-
-Reads up to `max_bytes` from stream `id`, appending to `out` and advancing flow-control windows.
-
-<div class="ref-item" id="quic-Connection-stream_reset"><a class="ref-name" href="#quic-Connection-stream_reset">quic.Connection.stream_reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L712" target="_blank" rel="noopener" title="quic.Connection.stream_reset on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.stream_reset(mut c: Connection, id: StreamId, app_error_code: u64) needs { Native } fails { Error }
-```
-
-Abruptly terminates sending on `id` by transmitting `RESET_STREAM(app_error_code)` (RFC 9000 §19.4).
-
-<div class="ref-item" id="quic-Connection-stream_state"><a class="ref-name" href="#quic-Connection-stream_state">quic.Connection.stream_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L736" target="_blank" rel="noopener" title="quic.Connection.stream_state on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.stream_state(c: Connection, id: StreamId) -> StreamState needs { Native } fails { Error }
-```
-
-Returns the current buffered state and peer reset/stop-sending signals for stream `id`.
-
-<div class="ref-item" id="quic-Connection-stream_stop_sending"><a class="ref-name" href="#quic-Connection-stream_stop_sending">quic.Connection.stream_stop_sending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L724" target="_blank" rel="noopener" title="quic.Connection.stream_stop_sending on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.stream_stop_sending(mut c: Connection, id: StreamId, app_error_code: u64) needs { Native } fails { Error }
-```
-
-Requests the peer stop transmitting on `id` via `STOP_SENDING(app_error_code)` (RFC 9000 §19.5).
-
-<div class="ref-item" id="quic-Connection-stream_write"><a class="ref-name" href="#quic-Connection-stream_write">quic.Connection.stream_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L649" target="_blank" rel="noopener" title="quic.Connection.stream_write on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.stream_write(mut c: Connection, id: StreamId, data: [u8], fin: bool) -> u64 needs { Native } fails { Error }
-```
-
-Queues `data` onto `id`, optionally marking the stream FIN once all bytes of `data` are queued.
-
-Returns the number of bytes accepted (`<= data.len()`). If the per-stream send buffer is
-full, returns fewer than `data.len()` (or `0`) without setting FIN; pump packets and wait
-for `Event.StreamWritable` before writing the remainder.
-
-<div class="ref-item" id="quic-Connection-streams_bidi_left"><a class="ref-name" href="#quic-Connection-streams_bidi_left">quic.Connection.streams_bidi_left</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L563" target="_blank" rel="noopener" title="quic.Connection.streams_bidi_left on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.streams_bidi_left(c: Connection) -> u64 needs { Native }
-```
-
-Returns the number of additional bidirectional streams this endpoint may open right now.
-
-<div class="ref-item" id="quic-Connection-streams_uni_left"><a class="ref-name" href="#quic-Connection-streams_uni_left">quic.Connection.streams_uni_left</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L570" target="_blank" rel="noopener" title="quic.Connection.streams_uni_left on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.streams_uni_left(c: Connection) -> u64 needs { Native }
-```
-
-Returns the number of additional unidirectional streams this endpoint may open right now.
-
-<div class="ref-item" id="quic-Connection-write_packet"><a class="ref-name" href="#quic-Connection-write_packet">quic.Connection.write_packet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L356" target="_blank" rel="noopener" title="quic.Connection.write_packet on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.write_packet(mut c: Connection, mut out: std.bytes.Bytes, now_ns: u64) -> u64 needs { Native } fails { Error }
-```
-
-Emits up to one outgoing QUIC packet into `out` (appended after existing bytes).
-
-Returns the number of bytes written, or `0` when no packet is ready to transmit right now.
-
-<div class="ref-item" id="quic-Connection-write_packets_batch"><a class="ref-name" href="#quic-Connection-write_packets_batch">quic.Connection.write_packets_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L380" target="_blank" rel="noopener" title="quic.Connection.write_packets_batch on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Connection.write_packets_batch(mut c: Connection, mut out: std.bytes.Bytes, mut lens: Vec<u32>, max_packets: u64, now_ns: u64) -> PacketBatch needs { Native } fails { Error }
-```
-
-Emits up to `max_packets` outgoing QUIC packets in a single native call into `out`,
-recording each packet's byte length into `lens` (cleared first).
-
-Callers can reuse `out` (cleared before calling) and `lens` across loop iterations for
-zero-allocation packet batching.
-
-<p class="ref-owner" id="of-quic-ConnectionId"><a href="#quic-ConnectionId">quic.ConnectionId</a></p>
-
-<div class="ref-item" id="quic-ConnectionId-byte"><a class="ref-name" href="#quic-ConnectionId-byte">quic.ConnectionId.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L160" target="_blank" rel="noopener" title="quic.ConnectionId.byte on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn ConnectionId.byte(cid: ConnectionId, i: u64) -> Option<u8>
-```
-
-Returns the `i`-th byte of this connection ID, or `.None` if out of range.
-
-<div class="ref-item" id="quic-ConnectionId-empty"><a class="ref-name" href="#quic-ConnectionId-empty">quic.ConnectionId.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L134" target="_blank" rel="noopener" title="quic.ConnectionId.empty on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn ConnectionId.empty() -> ConnectionId
-```
-
-Returns the empty (0-byte) connection ID.
-
-<div class="ref-item" id="quic-ConnectionId-from_bytes"><a class="ref-name" href="#quic-ConnectionId-from_bytes">quic.ConnectionId.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L122" target="_blank" rel="noopener" title="quic.ConnectionId.from_bytes on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn ConnectionId.from_bytes(src: [u8]) -> ConnectionId fails { Error }
-```
-
-Validates and copies `src` (`0..=20` bytes) into a `ConnectionId`.
-
-<div class="ref-item" id="quic-ConnectionId-is_empty"><a class="ref-name" href="#quic-ConnectionId-is_empty">quic.ConnectionId.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L142" target="_blank" rel="noopener" title="quic.ConnectionId.is_empty on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn ConnectionId.is_empty(cid: ConnectionId) -> bool
-```
-
-Returns `true` when this connection ID is zero bytes long.
-
-<div class="ref-item" id="quic-ConnectionId-len"><a class="ref-name" href="#quic-ConnectionId-len">quic.ConnectionId.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L139" target="_blank" rel="noopener" title="quic.ConnectionId.len on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn ConnectionId.len(cid: ConnectionId) -> u64
-```
-
-Number of active bytes in this connection ID (`0..=20`).
-
-<div class="ref-item" id="quic-ConnectionId-to_bytes"><a class="ref-name" href="#quic-ConnectionId-to_bytes">quic.ConnectionId.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L153" target="_blank" rel="noopener" title="quic.ConnectionId.to_bytes on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn ConnectionId.to_bytes(cid: ConnectionId) -> std.bytes.Bytes
-```
-
-Returns an owned copy of this connection ID's bytes.
-
-<div class="ref-item" id="quic-ConnectionId-write_to"><a class="ref-name" href="#quic-ConnectionId-write_to">quic.ConnectionId.write_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L145" target="_blank" rel="noopener" title="quic.ConnectionId.write_to on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn ConnectionId.write_to(cid: ConnectionId, mut out: std.bytes.Bytes)
-```
-
-Appends this connection ID's bytes to `out`.
-
-<p class="ref-owner" id="of-quic-Server"><a href="#quic-Server">quic.Server</a></p>
-
-<div class="ref-item" id="quic-Server-bind"><a class="ref-name" href="#quic-Server-bind">quic.Server.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L601" target="_blank" rel="noopener" title="quic.Server.bind on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.bind(local: std.sys.SocketAddr, config: ServerConfig) -> Server needs { Native, std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Binds a QUIC v1 server on `local` (pass port `0` for an ephemeral port).
-
-<div class="ref-item" id="quic-Server-close"><a class="ref-name" href="#quic-Server-close">quic.Server.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1291" target="_blank" rel="noopener" title="quic.Server.close on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.close(move s: Server) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll }
-```
-
-Gracefully closes all active connections and releases the server UDP socket, poller, and TLS context.
-
-<div class="ref-item" id="quic-Server-close_conn"><a class="ref-name" href="#quic-Server-close_conn">quic.Server.close_conn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1269" target="_blank" rel="noopener" title="quic.Server.close_conn on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.close_conn(mut s: Server, conn_id: u64, app_error_code: u64, reason: str) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
-```
-
-Sends a graceful `CONNECTION_CLOSE` to `conn_id` and removes the peer from the server.
-
-<div class="ref-item" id="quic-Server-conn_stats"><a class="ref-name" href="#quic-Server-conn_stats">quic.Server.conn_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1263" target="_blank" rel="noopener" title="quic.Server.conn_stats on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.conn_stats(s: Server, conn_id: u64) -> ConnStats needs { Native } fails { Error }
-```
-
-Returns RFC 9002 transport statistics for `conn_id`.
-
-<div class="ref-item" id="quic-Server-drive_once"><a class="ref-name" href="#quic-Server-drive_once">quic.Server.drive_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1102" target="_blank" rel="noopener" title="quic.Server.drive_once on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.drive_once(mut s: Server, timeout_ms: u64) needs { Native, std.sys.Net, std.sys.Clock, std.sys.Poll } fails { Error }
-```
-
-Drives one poll/recv/timer/flush cycle on the server UDP socket, waiting at most `timeout_ms`.
-
-<div class="ref-item" id="quic-Server-flush_all"><a class="ref-name" href="#quic-Server-flush_all">quic.Server.flush_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L902" target="_blank" rel="noopener" title="quic.Server.flush_all on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.flush_all(mut s: Server) needs { Native, std.sys.Net, std.sys.Clock } fails { Error }
-```
-
-Flushes pending outgoing packets across all active server connections.
-
-<div class="ref-item" id="quic-Server-local_addr"><a class="ref-name" href="#quic-Server-local_addr">quic.Server.local_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L664" target="_blank" rel="noopener" title="quic.Server.local_addr on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.local_addr(s: Server) -> std.sys.SocketAddr
-```
-
-Returns the bound local UDP address (with assigned ephemeral port when bound to port `0`).
-
-<div class="ref-item" id="quic-Server-negotiated_alpn"><a class="ref-name" href="#quic-Server-negotiated_alpn">quic.Server.negotiated_alpn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1257" target="_blank" rel="noopener" title="quic.Server.negotiated_alpn on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.negotiated_alpn(s: Server, conn_id: u64) -> Option<str> needs { Native } fails { Error }
-```
-
-Returns the negotiated ALPN protocol on `conn_id`.
-
-<div class="ref-item" id="quic-Server-next_event"><a class="ref-name" href="#quic-Server-next_event">quic.Server.next_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L726" target="_blank" rel="noopener" title="quic.Server.next_event on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.next_event(mut s: Server) -> Option<ServerEvent>
-```
-
-Pops the next queued `ServerEvent` in FIFO order.
-
-<div class="ref-item" id="quic-Server-open_bidi_stream"><a class="ref-name" href="#quic-Server-open_bidi_stream">quic.Server.open_bidi_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1159" target="_blank" rel="noopener" title="quic.Server.open_bidi_stream on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.open_bidi_stream(mut s: Server, conn_id: u64) -> StreamId needs { Native } fails { Error }
-```
-
-Opens a server-initiated bidirectional stream (`1, 5, 9, ...`) on `conn_id`.
-
-<div class="ref-item" id="quic-Server-open_uni_stream"><a class="ref-name" href="#quic-Server-open_uni_stream">quic.Server.open_uni_stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1166" target="_blank" rel="noopener" title="quic.Server.open_uni_stream on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.open_uni_stream(mut s: Server, conn_id: u64) -> StreamId needs { Native } fails { Error }
-```
-
-Opens a server-initiated unidirectional stream (`3, 7, 11, ...`) on `conn_id`.
-
-<div class="ref-item" id="quic-Server-recv_datagram"><a class="ref-name" href="#quic-Server-recv_datagram">quic.Server.recv_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1247" target="_blank" rel="noopener" title="quic.Server.recv_datagram on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.recv_datagram(mut s: Server, conn_id: u64, mut out: std.bytes.Bytes) -> Option<u64> needs { Native } fails { Error }
-```
-
-Pops the next received RFC 9221 unreliable datagram from `conn_id` into `out`.
-
-<div class="ref-item" id="quic-Server-send_datagram"><a class="ref-name" href="#quic-Server-send_datagram">quic.Server.send_datagram</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1236" target="_blank" rel="noopener" title="quic.Server.send_datagram on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.send_datagram(mut s: Server, conn_id: u64, data: [u8]) needs { Native } fails { Error }
-```
-
-Enqueues an RFC 9221 unreliable datagram on `conn_id`.
-
-<div class="ref-item" id="quic-Server-stream_finish"><a class="ref-name" href="#quic-Server-stream_finish">quic.Server.stream_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1187" target="_blank" rel="noopener" title="quic.Server.stream_finish on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.stream_finish(mut s: Server, conn_id: u64, stream_id: StreamId) needs { Native } fails { Error }
-```
-
-Half-closes the send side of `stream_id` on `conn_id`.
-
-<div class="ref-item" id="quic-Server-stream_read"><a class="ref-name" href="#quic-Server-stream_read">quic.Server.stream_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1198" target="_blank" rel="noopener" title="quic.Server.stream_read on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.stream_read(mut s: Server, conn_id: u64, stream_id: StreamId, mut out: std.bytes.Bytes, max_bytes: u64) -> StreamRead needs { Native } fails { Error }
-```
-
-Reads up to `max_bytes` from `stream_id` on `conn_id`, appending to `out`.
-
-<div class="ref-item" id="quic-Server-stream_reset"><a class="ref-name" href="#quic-Server-stream_reset">quic.Server.stream_reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1212" target="_blank" rel="noopener" title="quic.Server.stream_reset on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.stream_reset(mut s: Server, conn_id: u64, stream_id: StreamId, app_error_code: u64) needs { Native } fails { Error }
-```
-
-Sends `RESET_STREAM(app_error_code)` on `stream_id` of `conn_id`.
-
-<div class="ref-item" id="quic-Server-stream_stop_sending"><a class="ref-name" href="#quic-Server-stream_stop_sending">quic.Server.stream_stop_sending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1224" target="_blank" rel="noopener" title="quic.Server.stream_stop_sending on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.stream_stop_sending(mut s: Server, conn_id: u64, stream_id: StreamId, app_error_code: u64) needs { Native } fails { Error }
-```
-
-Sends `STOP_SENDING(app_error_code)` on `stream_id` of `conn_id`.
-
-<div class="ref-item" id="quic-Server-stream_write"><a class="ref-name" href="#quic-Server-stream_write">quic.Server.stream_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/endpoint.blood#L1173" target="_blank" rel="noopener" title="quic.Server.stream_write on GitHub">pkg/quic/endpoint.blood ↗</a></div>
-
-```blood sig
-pub fn Server.stream_write(mut s: Server, conn_id: u64, stream_id: StreamId, data: [u8], fin: bool) -> u64 needs { Native } fails { Error }
-```
-
-Queues `data` (and optional `fin`) on `stream_id` of `conn_id`.
-
-<p class="ref-owner" id="of-quic-ServerTlsCtx"><a href="#quic-ServerTlsCtx">quic.ServerTlsCtx</a></p>
-
-<div class="ref-item" id="quic-ServerTlsCtx-close"><a class="ref-name" href="#quic-ServerTlsCtx-close">quic.ServerTlsCtx.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L150" target="_blank" rel="noopener" title="quic.ServerTlsCtx.close on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn ServerTlsCtx.close(move ctx: ServerTlsCtx) needs { Native }
-```
-
-Releases the native server TLS 1.3 context.
-
-<div class="ref-item" id="quic-ServerTlsCtx-new"><a class="ref-name" href="#quic-ServerTlsCtx-new">quic.ServerTlsCtx.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/conn.blood#L125" target="_blank" rel="noopener" title="quic.ServerTlsCtx.new on GitHub">pkg/quic/conn.blood ↗</a></div>
-
-```blood sig
-pub fn ServerTlsCtx.new(config: ServerConfig) -> ServerTlsCtx needs { Native } fails { Error }
-```
-
-Builds a reusable server TLS 1.3 context from PEM certificate chain, private key, and ALPNs.
-
-<p class="ref-owner" id="of-quic-StreamId"><a href="#quic-StreamId">quic.StreamId</a></p>
-
-<div class="ref-item" id="quic-StreamId-direction"><a class="ref-name" href="#quic-StreamId-direction">quic.StreamId.direction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L98" target="_blank" rel="noopener" title="quic.StreamId.direction on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.direction(id: StreamId) -> StreamDir
-```
-
-Returns the stream direction encoded in the stream ID.
-
-<div class="ref-item" id="quic-StreamId-from_raw"><a class="ref-name" href="#quic-StreamId-from_raw">quic.StreamId.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L65" target="_blank" rel="noopener" title="quic.StreamId.from_raw on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.from_raw(raw: u64) -> StreamId fails { Error }
-```
-
-Validates and wraps a raw 62-bit QUIC stream identifier.
-
-<div class="ref-item" id="quic-StreamId-initiator"><a class="ref-name" href="#quic-StreamId-initiator">quic.StreamId.initiator</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L93" target="_blank" rel="noopener" title="quic.StreamId.initiator on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.initiator(id: StreamId) -> Role
-```
-
-Returns the initiator role encoded in the stream ID.
-
-<div class="ref-item" id="quic-StreamId-is_bidirectional"><a class="ref-name" href="#quic-StreamId-is_bidirectional">quic.StreamId.is_bidirectional</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L87" target="_blank" rel="noopener" title="quic.StreamId.is_bidirectional on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.is_bidirectional(id: StreamId) -> bool
-```
-
-Returns `true` for bidirectional streams (`(id & 2) == 0`).
-
-<div class="ref-item" id="quic-StreamId-is_client_initiated"><a class="ref-name" href="#quic-StreamId-is_client_initiated">quic.StreamId.is_client_initiated</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L81" target="_blank" rel="noopener" title="quic.StreamId.is_client_initiated on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.is_client_initiated(id: StreamId) -> bool
-```
-
-Returns `true` for client-initiated streams (even IDs: `0, 2, 4, 6, ...`).
-
-<div class="ref-item" id="quic-StreamId-is_readable_by"><a class="ref-name" href="#quic-StreamId-is_readable_by">quic.StreamId.is_readable_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L109" target="_blank" rel="noopener" title="quic.StreamId.is_readable_by on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.is_readable_by(id: StreamId, role: Role) -> bool
-```
-
-Returns whether a local endpoint in `role` is permitted to read from this stream.
-
-<div class="ref-item" id="quic-StreamId-is_server_initiated"><a class="ref-name" href="#quic-StreamId-is_server_initiated">quic.StreamId.is_server_initiated</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L84" target="_blank" rel="noopener" title="quic.StreamId.is_server_initiated on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.is_server_initiated(id: StreamId) -> bool
-```
-
-Returns `true` for server-initiated streams (odd IDs: `1, 3, 5, 7, ...`).
-
-<div class="ref-item" id="quic-StreamId-is_unidirectional"><a class="ref-name" href="#quic-StreamId-is_unidirectional">quic.StreamId.is_unidirectional</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L90" target="_blank" rel="noopener" title="quic.StreamId.is_unidirectional on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.is_unidirectional(id: StreamId) -> bool
-```
-
-Returns `true` for unidirectional streams (`(id & 2) == 2`).
-
-<div class="ref-item" id="quic-StreamId-is_writable_by"><a class="ref-name" href="#quic-StreamId-is_writable_by">quic.StreamId.is_writable_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L103" target="_blank" rel="noopener" title="quic.StreamId.is_writable_by on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.is_writable_by(id: StreamId, role: Role) -> bool
-```
-
-Returns whether a local endpoint in `role` is permitted to write to this stream.
-
-<div class="ref-item" id="quic-StreamId-raw"><a class="ref-name" href="#quic-StreamId-raw">quic.StreamId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/quic/types.blood#L78" target="_blank" rel="noopener" title="quic.StreamId.raw on GitHub">pkg/quic/types.blood ↗</a></div>
-
-```blood sig
-pub fn StreamId.raw(id: StreamId) -> u64
-```
-
-Returns the underlying 62-bit wire stream ID.
 
 
 ## Constants

@@ -103,6 +103,36 @@ pub struct CaptureId
 
 Zero-based index of a distinct capture name within a `Query`.
 
+<div class="ref-members" id="of-tree_sitter-CaptureId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tree_sitter-CaptureId-from_u32" data-of="tree_sitter.CaptureId"><a class="ref-name" href="#tree_sitter-CaptureId-from_u32">tree_sitter.CaptureId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L161" target="_blank" rel="noopener" title="tree_sitter.CaptureId.from_u32 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
+
+```blood sig
+pub fn CaptureId.from_u32(raw: u32) -> CaptureId
+```
+
+Construct a `CaptureId` from a raw `u32` index.
+
+<div class="ref-item" id="tree_sitter-CaptureId-index" data-of="tree_sitter.CaptureId"><a class="ref-name" href="#tree_sitter-CaptureId-index">tree_sitter.CaptureId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L149" target="_blank" rel="noopener" title="tree_sitter.CaptureId.index on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
+
+```blood sig
+pub fn CaptureId.index(id: CaptureId) -> u64
+```
+
+Return the numeric index of `id`.
+
+<div class="ref-item" id="tree_sitter-CaptureId-raw_u32" data-of="tree_sitter.CaptureId"><a class="ref-name" href="#tree_sitter-CaptureId-raw_u32">tree_sitter.CaptureId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L155" target="_blank" rel="noopener" title="tree_sitter.CaptureId.raw_u32 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
+
+```blood sig
+pub fn CaptureId.raw_u32(id: CaptureId) -> u32
+```
+
+Return the raw `u32` capture index.
+
+</div>
+
 <div class="ref-item" id="tree_sitter-CompactScratch"><a class="ref-name" href="#tree_sitter-CompactScratch">tree_sitter.CompactScratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/tree.blood#L105" target="_blank" rel="noopener" title="tree_sitter.CompactScratch on GitHub">pkg/tree_sitter/tree.blood ↗</a></div>
 
 ```blood sig
@@ -240,6 +270,36 @@ pub struct PatternId
 
 Zero-based index of a compiled pattern within a `Query`.
 
+<div class="ref-members" id="of-tree_sitter-PatternId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tree_sitter-PatternId-from_u16" data-of="tree_sitter.PatternId"><a class="ref-name" href="#tree_sitter-PatternId-from_u16">tree_sitter.PatternId.from_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L143" target="_blank" rel="noopener" title="tree_sitter.PatternId.from_u16 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
+
+```blood sig
+pub fn PatternId.from_u16(raw: u16) -> PatternId
+```
+
+Construct a `PatternId` from a raw `u16` index.
+
+<div class="ref-item" id="tree_sitter-PatternId-index" data-of="tree_sitter.PatternId"><a class="ref-name" href="#tree_sitter-PatternId-index">tree_sitter.PatternId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L131" target="_blank" rel="noopener" title="tree_sitter.PatternId.index on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
+
+```blood sig
+pub fn PatternId.index(id: PatternId) -> u64
+```
+
+Return the numeric index of `id`.
+
+<div class="ref-item" id="tree_sitter-PatternId-raw_u16" data-of="tree_sitter.PatternId"><a class="ref-name" href="#tree_sitter-PatternId-raw_u16">tree_sitter.PatternId.raw_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L137" target="_blank" rel="noopener" title="tree_sitter.PatternId.raw_u16 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
+
+```blood sig
+pub fn PatternId.raw_u16(id: PatternId) -> u16
+```
+
+Return the raw `u16` pattern index.
+
+</div>
+
 <div class="ref-item" id="tree_sitter-Point"><a class="ref-name" href="#tree_sitter-Point">tree_sitter.Point</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/tree.blood#L59" target="_blank" rel="noopener" title="tree_sitter.Point on GitHub">pkg/tree_sitter/tree.blood ↗</a></div>
 
 ```blood sig
@@ -305,6 +365,53 @@ pub struct QueryNode { id: u32, start_byte: u32, end_byte: u32, start_point: Poi
 Resolved, copyable handle to one visible CST node occurrence (analogous to C `TSNode`).
 Valid while `tree` is not cleared or compacted (`parse_incremental_from` preserves frozen ids).
 
+<div class="ref-members" id="of-tree_sitter-QueryNode">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tree_sitter-QueryNode-is_error" data-of="tree_sitter.QueryNode"><a class="ref-name" href="#tree_sitter-QueryNode-is_error">tree_sitter.QueryNode.is_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L53" target="_blank" rel="noopener" title="tree_sitter.QueryNode.is_error on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+pub fn QueryNode.is_error(n: QueryNode) -> bool
+```
+
+Return whether `n` is an `ERROR` node.
+
+<div class="ref-item" id="tree_sitter-QueryNode-is_extra" data-of="tree_sitter.QueryNode"><a class="ref-name" href="#tree_sitter-QueryNode-is_extra">tree_sitter.QueryNode.is_extra</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L47" target="_blank" rel="noopener" title="tree_sitter.QueryNode.is_extra on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+pub fn QueryNode.is_extra(n: QueryNode) -> bool
+```
+
+Return whether `n` is an extra node (such as whitespace or a comment).
+
+<div class="ref-item" id="tree_sitter-QueryNode-is_missing" data-of="tree_sitter.QueryNode"><a class="ref-name" href="#tree_sitter-QueryNode-is_missing">tree_sitter.QueryNode.is_missing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L41" target="_blank" rel="noopener" title="tree_sitter.QueryNode.is_missing on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+pub fn QueryNode.is_missing(n: QueryNode) -> bool
+```
+
+Return whether `n` is a synthetic `MISSING` node.
+
+<div class="ref-item" id="tree_sitter-QueryNode-is_named" data-of="tree_sitter.QueryNode"><a class="ref-name" href="#tree_sitter-QueryNode-is_named">tree_sitter.QueryNode.is_named</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L35" target="_blank" rel="noopener" title="tree_sitter.QueryNode.is_named on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+pub fn QueryNode.is_named(n: QueryNode) -> bool
+```
+
+Return whether `n` is a named visible node (after applying any parent-assigned alias).
+
+<div class="ref-item" id="tree_sitter-QueryNode-kind_symbol" data-of="tree_sitter.QueryNode"><a class="ref-name" href="#tree_sitter-QueryNode-kind_symbol">tree_sitter.QueryNode.kind_symbol</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L60" target="_blank" rel="noopener" title="tree_sitter.QueryNode.kind_symbol on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+pub fn QueryNode.kind_symbol(n: QueryNode) -> u16
+```
+
+Return `n.alias_symbol` when aliased, or `n.symbol` otherwise (matches `ts_node_symbol`
+prior to `public_symbol` canonicalization).
+
+</div>
+
 <div class="ref-item" id="tree_sitter-QueryProperty"><a class="ref-name" href="#tree_sitter-QueryProperty">tree_sitter.QueryProperty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L122" target="_blank" rel="noopener" title="tree_sitter.QueryProperty on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
 
 ```blood sig
@@ -338,6 +445,36 @@ pub struct StringId
 ```
 
 Zero-based index of a distinct predicate string literal or operator within a `Query`.
+
+<div class="ref-members" id="of-tree_sitter-StringId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tree_sitter-StringId-from_u32" data-of="tree_sitter.StringId"><a class="ref-name" href="#tree_sitter-StringId-from_u32">tree_sitter.StringId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L179" target="_blank" rel="noopener" title="tree_sitter.StringId.from_u32 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
+
+```blood sig
+pub fn StringId.from_u32(raw: u32) -> StringId
+```
+
+Construct a `StringId` from a raw `u32` index.
+
+<div class="ref-item" id="tree_sitter-StringId-index" data-of="tree_sitter.StringId"><a class="ref-name" href="#tree_sitter-StringId-index">tree_sitter.StringId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L167" target="_blank" rel="noopener" title="tree_sitter.StringId.index on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
+
+```blood sig
+pub fn StringId.index(id: StringId) -> u64
+```
+
+Return the numeric index of `id`.
+
+<div class="ref-item" id="tree_sitter-StringId-raw_u32" data-of="tree_sitter.StringId"><a class="ref-name" href="#tree_sitter-StringId-raw_u32">tree_sitter.StringId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L173" target="_blank" rel="noopener" title="tree_sitter.StringId.raw_u32 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
+
+```blood sig
+pub fn StringId.raw_u32(id: StringId) -> u32
+```
+
+Return the raw `u32` string index.
+
+</div>
 
 <div class="ref-item" id="tree_sitter-StrSpan"><a class="ref-name" href="#tree_sitter-StrSpan">tree_sitter.StrSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/table.blood#L106" target="_blank" rel="noopener" title="tree_sitter.StrSpan on GitHub">pkg/tree_sitter/table.blood ↗</a></div>
 
@@ -430,6 +567,18 @@ pub trait PropertyProvider
 Caller-supplied property oracle for `#is?` and `#is-not?` predicates.
 `capture` carries the optional `@name` operand (e.g. `(#is? @x local)`).
 
+<div class="ref-members" id="of-tree_sitter-PropertyProvider">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tree_sitter-PropertyProvider-has_property" data-of="tree_sitter.PropertyProvider"><a class="ref-name" href="#tree_sitter-PropertyProvider-has_property">tree_sitter.PropertyProvider.has_property</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2541" target="_blank" rel="noopener" title="tree_sitter.PropertyProvider.has_property on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+fn tree_sitter.PropertyProvider.has_property(s: Self, capture: std.Option<CaptureId>, key: [u8], value: std.Option<[u8]>) -> bool
+```
+
+</div>
+
 <div class="ref-item" id="tree_sitter-TextMatcher"><a class="ref-name" href="#tree_sitter-TextMatcher">tree_sitter.TextMatcher</a><a class="ref-of" href="#of-tree_sitter-TextMatcher">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2523" target="_blank" rel="noopener" title="tree_sitter.TextMatcher on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
 
 ```blood sig
@@ -440,24 +589,17 @@ Caller-supplied regex matcher for `#match?`, `#not-match?`, `#any-match?`, `#any
 `regex_id` is the interned `StringId` in `Query`, allowing callers to pre-compile matchers
 indexed by `regex_id.index()` before iterating. Matches are unanchored (substring search).
 
+<div class="ref-members" id="of-tree_sitter-TextMatcher">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-tree_sitter-PropertyProvider"><a href="#tree_sitter-PropertyProvider">tree_sitter.PropertyProvider</a></p>
-
-<div class="ref-item" id="tree_sitter-PropertyProvider-has_property"><a class="ref-name" href="#tree_sitter-PropertyProvider-has_property">tree_sitter.PropertyProvider.has_property</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2541" target="_blank" rel="noopener" title="tree_sitter.PropertyProvider.has_property on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-fn tree_sitter.PropertyProvider.has_property(s: Self, capture: std.Option<CaptureId>, key: [u8], value: std.Option<[u8]>) -> bool
-```
-
-<p class="ref-owner" id="of-tree_sitter-TextMatcher"><a href="#tree_sitter-TextMatcher">tree_sitter.TextMatcher</a></p>
-
-<div class="ref-item" id="tree_sitter-TextMatcher-is_match"><a class="ref-name" href="#tree_sitter-TextMatcher-is_match">tree_sitter.TextMatcher.is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2524" target="_blank" rel="noopener" title="tree_sitter.TextMatcher.is_match on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+<div class="ref-item" id="tree_sitter-TextMatcher-is_match" data-of="tree_sitter.TextMatcher"><a class="ref-name" href="#tree_sitter-TextMatcher-is_match">tree_sitter.TextMatcher.is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2524" target="_blank" rel="noopener" title="tree_sitter.TextMatcher.is_match on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
 
 ```blood sig
 fn tree_sitter.TextMatcher.is_match(mut s: Self, regex_id: StringId, text: [u8]) -> bool
 ```
+
+</div>
 
 
 ## Functions
@@ -1470,130 +1612,6 @@ pub fn write_sexp_root(tree: Tree, root: u32, lang: Language, mut out: std.bytes
 ```
 
 Format `root` as a single-line S-expression matching C `ts_node_string(root)`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-tree_sitter-CaptureId"><a href="#tree_sitter-CaptureId">tree_sitter.CaptureId</a></p>
-
-<div class="ref-item" id="tree_sitter-CaptureId-from_u32"><a class="ref-name" href="#tree_sitter-CaptureId-from_u32">tree_sitter.CaptureId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L161" target="_blank" rel="noopener" title="tree_sitter.CaptureId.from_u32 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
-
-```blood sig
-pub fn CaptureId.from_u32(raw: u32) -> CaptureId
-```
-
-Construct a `CaptureId` from a raw `u32` index.
-
-<div class="ref-item" id="tree_sitter-CaptureId-index"><a class="ref-name" href="#tree_sitter-CaptureId-index">tree_sitter.CaptureId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L149" target="_blank" rel="noopener" title="tree_sitter.CaptureId.index on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
-
-```blood sig
-pub fn CaptureId.index(id: CaptureId) -> u64
-```
-
-Return the numeric index of `id`.
-
-<div class="ref-item" id="tree_sitter-CaptureId-raw_u32"><a class="ref-name" href="#tree_sitter-CaptureId-raw_u32">tree_sitter.CaptureId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L155" target="_blank" rel="noopener" title="tree_sitter.CaptureId.raw_u32 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
-
-```blood sig
-pub fn CaptureId.raw_u32(id: CaptureId) -> u32
-```
-
-Return the raw `u32` capture index.
-
-<p class="ref-owner" id="of-tree_sitter-PatternId"><a href="#tree_sitter-PatternId">tree_sitter.PatternId</a></p>
-
-<div class="ref-item" id="tree_sitter-PatternId-from_u16"><a class="ref-name" href="#tree_sitter-PatternId-from_u16">tree_sitter.PatternId.from_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L143" target="_blank" rel="noopener" title="tree_sitter.PatternId.from_u16 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
-
-```blood sig
-pub fn PatternId.from_u16(raw: u16) -> PatternId
-```
-
-Construct a `PatternId` from a raw `u16` index.
-
-<div class="ref-item" id="tree_sitter-PatternId-index"><a class="ref-name" href="#tree_sitter-PatternId-index">tree_sitter.PatternId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L131" target="_blank" rel="noopener" title="tree_sitter.PatternId.index on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
-
-```blood sig
-pub fn PatternId.index(id: PatternId) -> u64
-```
-
-Return the numeric index of `id`.
-
-<div class="ref-item" id="tree_sitter-PatternId-raw_u16"><a class="ref-name" href="#tree_sitter-PatternId-raw_u16">tree_sitter.PatternId.raw_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L137" target="_blank" rel="noopener" title="tree_sitter.PatternId.raw_u16 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
-
-```blood sig
-pub fn PatternId.raw_u16(id: PatternId) -> u16
-```
-
-Return the raw `u16` pattern index.
-
-<p class="ref-owner" id="of-tree_sitter-QueryNode"><a href="#tree_sitter-QueryNode">tree_sitter.QueryNode</a></p>
-
-<div class="ref-item" id="tree_sitter-QueryNode-is_error"><a class="ref-name" href="#tree_sitter-QueryNode-is_error">tree_sitter.QueryNode.is_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L53" target="_blank" rel="noopener" title="tree_sitter.QueryNode.is_error on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-pub fn QueryNode.is_error(n: QueryNode) -> bool
-```
-
-Return whether `n` is an `ERROR` node.
-
-<div class="ref-item" id="tree_sitter-QueryNode-is_extra"><a class="ref-name" href="#tree_sitter-QueryNode-is_extra">tree_sitter.QueryNode.is_extra</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L47" target="_blank" rel="noopener" title="tree_sitter.QueryNode.is_extra on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-pub fn QueryNode.is_extra(n: QueryNode) -> bool
-```
-
-Return whether `n` is an extra node (such as whitespace or a comment).
-
-<div class="ref-item" id="tree_sitter-QueryNode-is_missing"><a class="ref-name" href="#tree_sitter-QueryNode-is_missing">tree_sitter.QueryNode.is_missing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L41" target="_blank" rel="noopener" title="tree_sitter.QueryNode.is_missing on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-pub fn QueryNode.is_missing(n: QueryNode) -> bool
-```
-
-Return whether `n` is a synthetic `MISSING` node.
-
-<div class="ref-item" id="tree_sitter-QueryNode-is_named"><a class="ref-name" href="#tree_sitter-QueryNode-is_named">tree_sitter.QueryNode.is_named</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L35" target="_blank" rel="noopener" title="tree_sitter.QueryNode.is_named on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-pub fn QueryNode.is_named(n: QueryNode) -> bool
-```
-
-Return whether `n` is a named visible node (after applying any parent-assigned alias).
-
-<div class="ref-item" id="tree_sitter-QueryNode-kind_symbol"><a class="ref-name" href="#tree_sitter-QueryNode-kind_symbol">tree_sitter.QueryNode.kind_symbol</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L60" target="_blank" rel="noopener" title="tree_sitter.QueryNode.kind_symbol on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-pub fn QueryNode.kind_symbol(n: QueryNode) -> u16
-```
-
-Return `n.alias_symbol` when aliased, or `n.symbol` otherwise (matches `ts_node_symbol`
-prior to `public_symbol` canonicalization).
-
-<p class="ref-owner" id="of-tree_sitter-StringId"><a href="#tree_sitter-StringId">tree_sitter.StringId</a></p>
-
-<div class="ref-item" id="tree_sitter-StringId-from_u32"><a class="ref-name" href="#tree_sitter-StringId-from_u32">tree_sitter.StringId.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L179" target="_blank" rel="noopener" title="tree_sitter.StringId.from_u32 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
-
-```blood sig
-pub fn StringId.from_u32(raw: u32) -> StringId
-```
-
-Construct a `StringId` from a raw `u32` index.
-
-<div class="ref-item" id="tree_sitter-StringId-index"><a class="ref-name" href="#tree_sitter-StringId-index">tree_sitter.StringId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L167" target="_blank" rel="noopener" title="tree_sitter.StringId.index on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
-
-```blood sig
-pub fn StringId.index(id: StringId) -> u64
-```
-
-Return the numeric index of `id`.
-
-<div class="ref-item" id="tree_sitter-StringId-raw_u32"><a class="ref-name" href="#tree_sitter-StringId-raw_u32">tree_sitter.StringId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query.blood#L173" target="_blank" rel="noopener" title="tree_sitter.StringId.raw_u32 on GitHub">pkg/tree_sitter/query.blood ↗</a></div>
-
-```blood sig
-pub fn StringId.raw_u32(id: StringId) -> u32
-```
-
-Return the raw `u32` string index.
 
 
 ## Constants

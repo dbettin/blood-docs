@@ -119,6 +119,54 @@ pub struct AggregatePublicKey
 
 Incremental `G1` public-key aggregator.
 
+<div class="ref-members" id="of-bls-AggregatePublicKey">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bls-AggregatePublicKey-add" data-of="bls.AggregatePublicKey"><a class="ref-name" href="#bls-AggregatePublicKey-add">bls.AggregatePublicKey.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L468" target="_blank" rel="noopener" title="bls.AggregatePublicKey.add on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregatePublicKey.add(mut agg: AggregatePublicKey, pk: PublicKey) needs { BlstSys }
+```
+
+Adds a validated `PublicKey` into `agg`.
+
+<div class="ref-item" id="bls-AggregatePublicKey-finish" data-of="bls.AggregatePublicKey"><a class="ref-name" href="#bls-AggregatePublicKey-finish">bls.AggregatePublicKey.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L482" target="_blank" rel="noopener" title="bls.AggregatePublicKey.finish on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregatePublicKey.finish(move agg: AggregatePublicKey) -> PublicKey needs { BlstSys } fails { Error }
+```
+
+Finalizes `agg` into a validated `PublicKey`, failing `EmptyInput` if no keys were added or
+`PublicKeyIsInfinity` if the final sum canceled to the identity point (intermediate
+cancellation followed by non-canceling keys recovers cleanly).
+
+<div class="ref-item" id="bls-AggregatePublicKey-is_empty" data-of="bls.AggregatePublicKey"><a class="ref-name" href="#bls-AggregatePublicKey-is_empty">bls.AggregatePublicKey.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L465" target="_blank" rel="noopener" title="bls.AggregatePublicKey.is_empty on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregatePublicKey.is_empty(agg: AggregatePublicKey) -> bool
+```
+
+Returns `true` when no public keys have been added to `agg`.
+
+<div class="ref-item" id="bls-AggregatePublicKey-len" data-of="bls.AggregatePublicKey"><a class="ref-name" href="#bls-AggregatePublicKey-len">bls.AggregatePublicKey.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L462" target="_blank" rel="noopener" title="bls.AggregatePublicKey.len on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregatePublicKey.len(agg: AggregatePublicKey) -> u64
+```
+
+Number of public keys added so far.
+
+<div class="ref-item" id="bls-AggregatePublicKey-new" data-of="bls.AggregatePublicKey"><a class="ref-name" href="#bls-AggregatePublicKey-new">bls.AggregatePublicKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L457" target="_blank" rel="noopener" title="bls.AggregatePublicKey.new on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregatePublicKey.new() -> AggregatePublicKey
+```
+
+Creates an empty `AggregatePublicKey` accumulator.
+
+</div>
+
 <div class="ref-item" id="bls-AggregateSignature"><a class="ref-name" href="#bls-AggregateSignature">bls.AggregateSignature</a><a class="ref-of" href="#of-bls-AggregateSignature">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L511" target="_blank" rel="noopener" title="bls.AggregateSignature on GitHub">pkg/bls/bls.blood ↗</a></div>
 
 ```blood sig
@@ -126,6 +174,54 @@ pub struct AggregateSignature
 ```
 
 Incremental `G2` signature aggregator.
+
+<div class="ref-members" id="of-bls-AggregateSignature">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bls-AggregateSignature-add" data-of="bls.AggregateSignature"><a class="ref-name" href="#bls-AggregateSignature-add">bls.AggregateSignature.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L528" target="_blank" rel="noopener" title="bls.AggregateSignature.add on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregateSignature.add(mut agg: AggregateSignature, sig: Signature) needs { BlstSys }
+```
+
+Adds a validated `Signature` into `agg`.
+
+<div class="ref-item" id="bls-AggregateSignature-finish" data-of="bls.AggregateSignature"><a class="ref-name" href="#bls-AggregateSignature-finish">bls.AggregateSignature.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L542" target="_blank" rel="noopener" title="bls.AggregateSignature.finish on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregateSignature.finish(move agg: AggregateSignature) -> Signature needs { BlstSys } fails { Error }
+```
+
+Finalizes `agg` into a validated `Signature`, failing `EmptyInput` if no signatures were added
+or `SignatureIsInfinity` if the final sum canceled to the identity point (intermediate
+cancellation followed by non-canceling signatures recovers cleanly).
+
+<div class="ref-item" id="bls-AggregateSignature-is_empty" data-of="bls.AggregateSignature"><a class="ref-name" href="#bls-AggregateSignature-is_empty">bls.AggregateSignature.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L525" target="_blank" rel="noopener" title="bls.AggregateSignature.is_empty on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregateSignature.is_empty(agg: AggregateSignature) -> bool
+```
+
+Returns `true` when no signatures have been added to `agg`.
+
+<div class="ref-item" id="bls-AggregateSignature-len" data-of="bls.AggregateSignature"><a class="ref-name" href="#bls-AggregateSignature-len">bls.AggregateSignature.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L522" target="_blank" rel="noopener" title="bls.AggregateSignature.len on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregateSignature.len(agg: AggregateSignature) -> u64
+```
+
+Number of signatures added so far.
+
+<div class="ref-item" id="bls-AggregateSignature-new" data-of="bls.AggregateSignature"><a class="ref-name" href="#bls-AggregateSignature-new">bls.AggregateSignature.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L517" target="_blank" rel="noopener" title="bls.AggregateSignature.new on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn AggregateSignature.new() -> AggregateSignature
+```
+
+Creates an empty `AggregateSignature` accumulator.
+
+</div>
 
 <div class="ref-item" id="bls-ProofOfPossession"><a class="ref-name" href="#bls-ProofOfPossession">bls.ProofOfPossession</a><a class="ref-of" href="#of-bls-ProofOfPossession">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L426" target="_blank" rel="noopener" title="bls.ProofOfPossession on GitHub">pkg/bls/bls.blood ↗</a></div>
 
@@ -137,6 +233,44 @@ Validated BLS12-381 Proof of Possession (`G2` point signed under `DST_POP_PROOF`
 
 Kept as a distinct type from `Signature` so a PoP cannot be confused with a message signature.
 
+<div class="ref-members" id="of-bls-ProofOfPossession">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bls-ProofOfPossession-from_bytes" data-of="bls.ProofOfPossession"><a class="ref-name" href="#bls-ProofOfPossession-from_bytes">bls.ProofOfPossession.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L431" target="_blank" rel="noopener" title="bls.ProofOfPossession.from_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn ProofOfPossession.from_bytes(bytes: [u8]) -> ProofOfPossession needs { BlstSys } fails { Error }
+```
+
+Validates and decodes a 96-byte compressed proof of possession.
+
+<div class="ref-item" id="bls-ProofOfPossession-from_uncompressed" data-of="bls.ProofOfPossession"><a class="ref-name" href="#bls-ProofOfPossession-from_uncompressed">bls.ProofOfPossession.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L436" target="_blank" rel="noopener" title="bls.ProofOfPossession.from_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn ProofOfPossession.from_uncompressed(bytes: [u8]) -> ProofOfPossession needs { BlstSys } fails { Error }
+```
+
+Validates and decodes a 192-byte uncompressed proof of possession.
+
+<div class="ref-item" id="bls-ProofOfPossession-to_bytes" data-of="bls.ProofOfPossession"><a class="ref-name" href="#bls-ProofOfPossession-to_bytes">bls.ProofOfPossession.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L441" target="_blank" rel="noopener" title="bls.ProofOfPossession.to_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn ProofOfPossession.to_bytes(proof: ProofOfPossession) -> [u8; 96] needs { BlstSys }
+```
+
+Serializes `proof` in canonical 96-byte compressed form.
+
+<div class="ref-item" id="bls-ProofOfPossession-to_uncompressed" data-of="bls.ProofOfPossession"><a class="ref-name" href="#bls-ProofOfPossession-to_uncompressed">bls.ProofOfPossession.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L446" target="_blank" rel="noopener" title="bls.ProofOfPossession.to_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn ProofOfPossession.to_uncompressed(proof: ProofOfPossession) -> [u8; 192] needs { BlstSys }
+```
+
+Serializes `proof` in canonical 192-byte uncompressed form.
+
+</div>
+
 <div class="ref-item" id="bls-PublicKey"><a class="ref-name" href="#bls-PublicKey">bls.PublicKey</a><a class="ref-of" href="#of-bls-PublicKey">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L240" target="_blank" rel="noopener" title="bls.PublicKey on GitHub">pkg/bls/bls.blood ↗</a></div>
 
 ```blood sig
@@ -144,6 +278,77 @@ pub struct PublicKey
 ```
 
 Validated BLS12-381 `G1` public key (guaranteed on-curve, in prime-order `G1`, non-infinity).
+
+<div class="ref-members" id="of-bls-PublicKey">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bls-PublicKey-from_bytes" data-of="bls.PublicKey"><a class="ref-name" href="#bls-PublicKey-from_bytes">bls.PublicKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L248" target="_blank" rel="noopener" title="bls.PublicKey.from_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn PublicKey.from_bytes(bytes: [u8]) -> PublicKey needs { BlstSys } fails { Error }
+```
+
+Validates and decodes a 48-byte compressed BLS12-381 `G1` public key.
+
+Enforces exact length, canonical Zcash/IETF compression flags and field coordinate `< p`,
+curve equation, non-infinity, and prime-order `G1` subgroup membership (`KeyValidate`).
+
+<div class="ref-item" id="bls-PublicKey-from_uncompressed" data-of="bls.PublicKey"><a class="ref-name" href="#bls-PublicKey-from_uncompressed">bls.PublicKey.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L268" target="_blank" rel="noopener" title="bls.PublicKey.from_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn PublicKey.from_uncompressed(bytes: [u8]) -> PublicKey needs { BlstSys } fails { Error }
+```
+
+Validates and decodes a 96-byte uncompressed BLS12-381 `G1` public key.
+
+Rejects inputs with the compression bit (`0x80`) set so compressed encodings cannot smuggle
+trailing bytes into `blst_p1_deserialize`. Enforces non-infinity and `G1` subgroup membership.
+
+<div class="ref-item" id="bls-PublicKey-pop_verify" data-of="bls.PublicKey"><a class="ref-name" href="#bls-PublicKey-pop_verify">bls.PublicKey.pop_verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L328" target="_blank" rel="noopener" title="bls.PublicKey.pop_verify on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn PublicKey.pop_verify(pk: PublicKey, proof: ProofOfPossession) -> () needs { BlstSys } fails { Error }
+```
+
+Verifies a proof of possession (`PopVerify`) binding `proof` to `pk` under `DST_POP_PROOF`.
+
+<div class="ref-item" id="bls-PublicKey-to_bytes" data-of="bls.PublicKey"><a class="ref-name" href="#bls-PublicKey-to_bytes">bls.PublicKey.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L285" target="_blank" rel="noopener" title="bls.PublicKey.to_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn PublicKey.to_bytes(pk: PublicKey) -> [u8; 48] needs { BlstSys }
+```
+
+Serializes `pk` in canonical 48-byte compressed Zcash/IETF form.
+
+<div class="ref-item" id="bls-PublicKey-to_uncompressed" data-of="bls.PublicKey"><a class="ref-name" href="#bls-PublicKey-to_uncompressed">bls.PublicKey.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L292" target="_blank" rel="noopener" title="bls.PublicKey.to_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn PublicKey.to_uncompressed(pk: PublicKey) -> [u8; 96] needs { BlstSys }
+```
+
+Serializes `pk` in canonical 96-byte uncompressed Zcash/IETF form.
+
+<div class="ref-item" id="bls-PublicKey-verify" data-of="bls.PublicKey"><a class="ref-name" href="#bls-PublicKey-verify">bls.PublicKey.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L299" target="_blank" rel="noopener" title="bls.PublicKey.verify on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn PublicKey.verify(pk: PublicKey, scheme: Scheme, msg: [u8], sig: Signature) -> () needs { BlstSys } fails { Error }
+```
+
+Verifies `sig` over `msg` under `pk` and the standard IETF `scheme`.
+
+<div class="ref-item" id="bls-PublicKey-verify_with_dst" data-of="bls.PublicKey"><a class="ref-name" href="#bls-PublicKey-verify_with_dst">bls.PublicKey.verify_with_dst</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L314" target="_blank" rel="noopener" title="bls.PublicKey.verify_with_dst on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn PublicKey.verify_with_dst(pk: PublicKey, msg: [u8], dst: [u8], aug: [u8], sig: Signature) -> () needs { BlstSys } fails { Error }
+```
+
+Verifies `sig` over `msg` under `pk` with a caller-supplied non-empty `dst` and optional
+augmentation prefix `aug` (`CoreVerify`), hashing `aug || msg` to `G2`.
+
+Fails `EmptyDst` when `dst` is empty; DSTs longer than 255 bytes are hashed per RFC 9380 §5.3.3.
+
+</div>
 
 <div class="ref-item" id="bls-SecretKey"><a class="ref-name" href="#bls-SecretKey">bls.SecretKey</a><a class="ref-of" href="#of-bls-SecretKey">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L130" target="_blank" rel="noopener" title="bls.SecretKey on GitHub">pkg/bls/bls.blood ↗</a></div>
 
@@ -157,6 +362,85 @@ Stores the canonical 32-byte little-endian `blst_scalar` inside a heap-boxed lin
 `std.crypto.Secret<[u8; 32]>`. Implicit copies and silent drops are forbidden; consume
 with `SecretKey.wipe` to overwrite key bytes in place with DSE-proof volatile stores.
 
+<div class="ref-members" id="of-bls-SecretKey">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bls-SecretKey-from_bytes" data-of="bls.SecretKey"><a class="ref-name" href="#bls-SecretKey-from_bytes">bls.SecretKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L158" target="_blank" rel="noopener" title="bls.SecretKey.from_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn SecretKey.from_bytes(bytes: [u8]) -> SecretKey needs { BlstSys } fails { Error }
+```
+
+Decodes a canonical 32-byte big-endian secret key, rejecting zero and values `>= r`.
+
+<div class="ref-item" id="bls-SecretKey-keygen" data-of="bls.SecretKey"><a class="ref-name" href="#bls-SecretKey-keygen">bls.SecretKey.keygen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L141" target="_blank" rel="noopener" title="bls.SecretKey.keygen on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn SecretKey.keygen(ikm: [u8], key_info: [u8]) -> SecretKey needs { BlstSys } fails { Error }
+```
+
+Derives a BLS12-381 secret key from `ikm` and optional `key_info` using IETF `KeyGen`
+(HKDF-SHA256, `draft-irtf-cfrg-bls-signature-05` §2.3). Fails `InsufficientKeyMaterial`
+when `ikm.len() < 32` or `KeyInfoTooLong` when `key_info.len() > MAX_KEYGEN_INFO_LEN`.
+
+<div class="ref-item" id="bls-SecretKey-pop_prove" data-of="bls.SecretKey"><a class="ref-name" href="#bls-SecretKey-pop_prove">bls.SecretKey.pop_prove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L216" target="_blank" rel="noopener" title="bls.SecretKey.pop_prove on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn SecretKey.pop_prove(sk: SecretKey) -> ProofOfPossession needs { BlstSys }
+```
+
+Generates a proof of possession (`PopProve`) for `sk`'s compressed public key under `DST_POP_PROOF`.
+
+<div class="ref-item" id="bls-SecretKey-public_key" data-of="bls.SecretKey"><a class="ref-name" href="#bls-SecretKey-public_key">bls.SecretKey.public_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L181" target="_blank" rel="noopener" title="bls.SecretKey.public_key on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn SecretKey.public_key(sk: SecretKey) -> PublicKey needs { BlstSys }
+```
+
+Derives the corresponding non-infinity `G1` public key (`PK = sk * G1`).
+
+<div class="ref-item" id="bls-SecretKey-sign" data-of="bls.SecretKey"><a class="ref-name" href="#bls-SecretKey-sign">bls.SecretKey.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L193" target="_blank" rel="noopener" title="bls.SecretKey.sign on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn SecretKey.sign(sk: SecretKey, scheme: Scheme, msg: [u8]) -> Signature needs { BlstSys }
+```
+
+Signs `msg` under the standard IETF `scheme`.
+
+For `Scheme.MessageAugmentation`, automatically prepends the signer's 48-byte compressed
+public key to `msg` before hashing to `G2`.
+
+<div class="ref-item" id="bls-SecretKey-sign_with_dst" data-of="bls.SecretKey"><a class="ref-name" href="#bls-SecretKey-sign_with_dst">bls.SecretKey.sign_with_dst</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L208" target="_blank" rel="noopener" title="bls.SecretKey.sign_with_dst on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn SecretKey.sign_with_dst(sk: SecretKey, msg: [u8], dst: [u8], aug: [u8]) -> Signature needs { BlstSys } fails { Error }
+```
+
+Signs `msg` with a caller-supplied non-empty domain separation tag `dst` and optional
+augmentation prefix `aug` (`CoreSign`), hashing `aug || msg` to `G2`.
+
+Fails `EmptyDst` when `dst` is empty; DSTs longer than 255 bytes are hashed per RFC 9380 §5.3.3.
+
+<div class="ref-item" id="bls-SecretKey-to_bytes" data-of="bls.SecretKey"><a class="ref-name" href="#bls-SecretKey-to_bytes">bls.SecretKey.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L173" target="_blank" rel="noopener" title="bls.SecretKey.to_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn SecretKey.to_bytes(sk: SecretKey) -> std.crypto.Secret<[u8; 32]> needs { BlstSys }
+```
+
+Serializes `sk` as a 32-byte big-endian scalar wrapped in a linear `std.crypto.Secret<[u8; 32]>`.
+Callers must consume the returned secret handle with `.wipe()`.
+
+<div class="ref-item" id="bls-SecretKey-wipe" data-of="bls.SecretKey"><a class="ref-name" href="#bls-SecretKey-wipe">bls.SecretKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L223" target="_blank" rel="noopener" title="bls.SecretKey.wipe on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn SecretKey.wipe(move sk: SecretKey)
+```
+
+Overwrites `sk`'s backing bytes with DSE-proof volatile stores and consumes the linear handle.
+
+</div>
+
 <div class="ref-item" id="bls-Signature"><a class="ref-name" href="#bls-Signature">bls.Signature</a><a class="ref-of" href="#of-bls-Signature">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L355" target="_blank" rel="noopener" title="bls.Signature on GitHub">pkg/bls/bls.blood ↗</a></div>
 
 ```blood sig
@@ -164,6 +448,50 @@ pub struct Signature
 ```
 
 Validated BLS12-381 `G2` signature (guaranteed on-curve, in prime-order `G2`, non-infinity).
+
+<div class="ref-members" id="of-bls-Signature">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bls-Signature-from_bytes" data-of="bls.Signature"><a class="ref-name" href="#bls-Signature-from_bytes">bls.Signature.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L363" target="_blank" rel="noopener" title="bls.Signature.from_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn Signature.from_bytes(bytes: [u8]) -> Signature needs { BlstSys } fails { Error }
+```
+
+Validates and decodes a 96-byte compressed BLS12-381 `G2` signature.
+
+Enforces exact length, canonical Zcash/IETF compression flags and field coordinates `< p`,
+curve equation, non-infinity, and prime-order `G2` subgroup membership.
+
+<div class="ref-item" id="bls-Signature-from_uncompressed" data-of="bls.Signature"><a class="ref-name" href="#bls-Signature-from_uncompressed">bls.Signature.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L383" target="_blank" rel="noopener" title="bls.Signature.from_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn Signature.from_uncompressed(bytes: [u8]) -> Signature needs { BlstSys } fails { Error }
+```
+
+Validates and decodes a 192-byte uncompressed BLS12-381 `G2` signature.
+
+Rejects inputs with the compression bit (`0x80`) set so compressed encodings cannot smuggle
+trailing bytes into `blst_p2_deserialize`. Enforces non-infinity and `G2` subgroup membership.
+
+<div class="ref-item" id="bls-Signature-to_bytes" data-of="bls.Signature"><a class="ref-name" href="#bls-Signature-to_bytes">bls.Signature.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L400" target="_blank" rel="noopener" title="bls.Signature.to_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn Signature.to_bytes(sig: Signature) -> [u8; 96] needs { BlstSys }
+```
+
+Serializes `sig` in canonical 96-byte compressed Zcash/IETF form.
+
+<div class="ref-item" id="bls-Signature-to_uncompressed" data-of="bls.Signature"><a class="ref-name" href="#bls-Signature-to_uncompressed">bls.Signature.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L407" target="_blank" rel="noopener" title="bls.Signature.to_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn Signature.to_uncompressed(sig: Signature) -> [u8; 192] needs { BlstSys }
+```
+
+Serializes `sig` in canonical 192-byte uncompressed Zcash/IETF form.
+
+</div>
 
 
 ## Enums
@@ -203,6 +531,28 @@ Standard IETF BLS12-381 minimal-pubkey-size signature schemes (`draft-irtf-cfrg-
 - `Basic`: Basic scheme (`DST_BASIC`): `aggregate_verify` requires all messages to be pairwise distinct.
 - `MessageAugmentation`: Message augmentation scheme (`DST_AUG`): prepends each signer's compressed public key to its message.
 - `ProofOfPossession`: Proof-of-possession scheme (`DST_POP` / `DST_POP_PROOF`): enables `fast_aggregate_verify` and duplicate-message `aggregate_verify` once each signer's `ProofOfPossession` is verified.
+
+<div class="ref-members" id="of-bls-Scheme">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bls-Scheme-dst" data-of="bls.Scheme"><a class="ref-name" href="#bls-Scheme-dst">bls.Scheme.dst</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L69" target="_blank" rel="noopener" title="bls.Scheme.dst on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn Scheme.dst(scheme: Scheme) -> str
+```
+
+Returns the standard IETF domain separation tag (DST) for `scheme`.
+
+<div class="ref-item" id="bls-Scheme-dst_bytes" data-of="bls.Scheme"><a class="ref-name" href="#bls-Scheme-dst_bytes">bls.Scheme.dst_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L78" target="_blank" rel="noopener" title="bls.Scheme.dst_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
+
+```blood sig
+pub fn Scheme.dst_bytes(scheme: Scheme) -> [u8]
+```
+
+Returns the standard IETF domain separation tag (DST) bytes for `scheme`.
+
+</div>
 
 
 ## Services
@@ -289,331 +639,6 @@ pub fn fast_aggregate_verify_with_dst(pks: [PublicKey], msg: [u8], dst: [u8], si
 `FastAggregateVerify` with a caller-supplied non-empty domain separation tag `dst`.
 
 Same proof-of-possession precondition as `fast_aggregate_verify`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-bls-AggregatePublicKey"><a href="#bls-AggregatePublicKey">bls.AggregatePublicKey</a></p>
-
-<div class="ref-item" id="bls-AggregatePublicKey-add"><a class="ref-name" href="#bls-AggregatePublicKey-add">bls.AggregatePublicKey.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L468" target="_blank" rel="noopener" title="bls.AggregatePublicKey.add on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregatePublicKey.add(mut agg: AggregatePublicKey, pk: PublicKey) needs { BlstSys }
-```
-
-Adds a validated `PublicKey` into `agg`.
-
-<div class="ref-item" id="bls-AggregatePublicKey-finish"><a class="ref-name" href="#bls-AggregatePublicKey-finish">bls.AggregatePublicKey.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L482" target="_blank" rel="noopener" title="bls.AggregatePublicKey.finish on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregatePublicKey.finish(move agg: AggregatePublicKey) -> PublicKey needs { BlstSys } fails { Error }
-```
-
-Finalizes `agg` into a validated `PublicKey`, failing `EmptyInput` if no keys were added or
-`PublicKeyIsInfinity` if the final sum canceled to the identity point (intermediate
-cancellation followed by non-canceling keys recovers cleanly).
-
-<div class="ref-item" id="bls-AggregatePublicKey-is_empty"><a class="ref-name" href="#bls-AggregatePublicKey-is_empty">bls.AggregatePublicKey.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L465" target="_blank" rel="noopener" title="bls.AggregatePublicKey.is_empty on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregatePublicKey.is_empty(agg: AggregatePublicKey) -> bool
-```
-
-Returns `true` when no public keys have been added to `agg`.
-
-<div class="ref-item" id="bls-AggregatePublicKey-len"><a class="ref-name" href="#bls-AggregatePublicKey-len">bls.AggregatePublicKey.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L462" target="_blank" rel="noopener" title="bls.AggregatePublicKey.len on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregatePublicKey.len(agg: AggregatePublicKey) -> u64
-```
-
-Number of public keys added so far.
-
-<div class="ref-item" id="bls-AggregatePublicKey-new"><a class="ref-name" href="#bls-AggregatePublicKey-new">bls.AggregatePublicKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L457" target="_blank" rel="noopener" title="bls.AggregatePublicKey.new on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregatePublicKey.new() -> AggregatePublicKey
-```
-
-Creates an empty `AggregatePublicKey` accumulator.
-
-<p class="ref-owner" id="of-bls-AggregateSignature"><a href="#bls-AggregateSignature">bls.AggregateSignature</a></p>
-
-<div class="ref-item" id="bls-AggregateSignature-add"><a class="ref-name" href="#bls-AggregateSignature-add">bls.AggregateSignature.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L528" target="_blank" rel="noopener" title="bls.AggregateSignature.add on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregateSignature.add(mut agg: AggregateSignature, sig: Signature) needs { BlstSys }
-```
-
-Adds a validated `Signature` into `agg`.
-
-<div class="ref-item" id="bls-AggregateSignature-finish"><a class="ref-name" href="#bls-AggregateSignature-finish">bls.AggregateSignature.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L542" target="_blank" rel="noopener" title="bls.AggregateSignature.finish on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregateSignature.finish(move agg: AggregateSignature) -> Signature needs { BlstSys } fails { Error }
-```
-
-Finalizes `agg` into a validated `Signature`, failing `EmptyInput` if no signatures were added
-or `SignatureIsInfinity` if the final sum canceled to the identity point (intermediate
-cancellation followed by non-canceling signatures recovers cleanly).
-
-<div class="ref-item" id="bls-AggregateSignature-is_empty"><a class="ref-name" href="#bls-AggregateSignature-is_empty">bls.AggregateSignature.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L525" target="_blank" rel="noopener" title="bls.AggregateSignature.is_empty on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregateSignature.is_empty(agg: AggregateSignature) -> bool
-```
-
-Returns `true` when no signatures have been added to `agg`.
-
-<div class="ref-item" id="bls-AggregateSignature-len"><a class="ref-name" href="#bls-AggregateSignature-len">bls.AggregateSignature.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L522" target="_blank" rel="noopener" title="bls.AggregateSignature.len on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregateSignature.len(agg: AggregateSignature) -> u64
-```
-
-Number of signatures added so far.
-
-<div class="ref-item" id="bls-AggregateSignature-new"><a class="ref-name" href="#bls-AggregateSignature-new">bls.AggregateSignature.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L517" target="_blank" rel="noopener" title="bls.AggregateSignature.new on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn AggregateSignature.new() -> AggregateSignature
-```
-
-Creates an empty `AggregateSignature` accumulator.
-
-<p class="ref-owner" id="of-bls-ProofOfPossession"><a href="#bls-ProofOfPossession">bls.ProofOfPossession</a></p>
-
-<div class="ref-item" id="bls-ProofOfPossession-from_bytes"><a class="ref-name" href="#bls-ProofOfPossession-from_bytes">bls.ProofOfPossession.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L431" target="_blank" rel="noopener" title="bls.ProofOfPossession.from_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn ProofOfPossession.from_bytes(bytes: [u8]) -> ProofOfPossession needs { BlstSys } fails { Error }
-```
-
-Validates and decodes a 96-byte compressed proof of possession.
-
-<div class="ref-item" id="bls-ProofOfPossession-from_uncompressed"><a class="ref-name" href="#bls-ProofOfPossession-from_uncompressed">bls.ProofOfPossession.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L436" target="_blank" rel="noopener" title="bls.ProofOfPossession.from_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn ProofOfPossession.from_uncompressed(bytes: [u8]) -> ProofOfPossession needs { BlstSys } fails { Error }
-```
-
-Validates and decodes a 192-byte uncompressed proof of possession.
-
-<div class="ref-item" id="bls-ProofOfPossession-to_bytes"><a class="ref-name" href="#bls-ProofOfPossession-to_bytes">bls.ProofOfPossession.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L441" target="_blank" rel="noopener" title="bls.ProofOfPossession.to_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn ProofOfPossession.to_bytes(proof: ProofOfPossession) -> [u8; 96] needs { BlstSys }
-```
-
-Serializes `proof` in canonical 96-byte compressed form.
-
-<div class="ref-item" id="bls-ProofOfPossession-to_uncompressed"><a class="ref-name" href="#bls-ProofOfPossession-to_uncompressed">bls.ProofOfPossession.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L446" target="_blank" rel="noopener" title="bls.ProofOfPossession.to_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn ProofOfPossession.to_uncompressed(proof: ProofOfPossession) -> [u8; 192] needs { BlstSys }
-```
-
-Serializes `proof` in canonical 192-byte uncompressed form.
-
-<p class="ref-owner" id="of-bls-PublicKey"><a href="#bls-PublicKey">bls.PublicKey</a></p>
-
-<div class="ref-item" id="bls-PublicKey-from_bytes"><a class="ref-name" href="#bls-PublicKey-from_bytes">bls.PublicKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L248" target="_blank" rel="noopener" title="bls.PublicKey.from_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn PublicKey.from_bytes(bytes: [u8]) -> PublicKey needs { BlstSys } fails { Error }
-```
-
-Validates and decodes a 48-byte compressed BLS12-381 `G1` public key.
-
-Enforces exact length, canonical Zcash/IETF compression flags and field coordinate `< p`,
-curve equation, non-infinity, and prime-order `G1` subgroup membership (`KeyValidate`).
-
-<div class="ref-item" id="bls-PublicKey-from_uncompressed"><a class="ref-name" href="#bls-PublicKey-from_uncompressed">bls.PublicKey.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L268" target="_blank" rel="noopener" title="bls.PublicKey.from_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn PublicKey.from_uncompressed(bytes: [u8]) -> PublicKey needs { BlstSys } fails { Error }
-```
-
-Validates and decodes a 96-byte uncompressed BLS12-381 `G1` public key.
-
-Rejects inputs with the compression bit (`0x80`) set so compressed encodings cannot smuggle
-trailing bytes into `blst_p1_deserialize`. Enforces non-infinity and `G1` subgroup membership.
-
-<div class="ref-item" id="bls-PublicKey-pop_verify"><a class="ref-name" href="#bls-PublicKey-pop_verify">bls.PublicKey.pop_verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L328" target="_blank" rel="noopener" title="bls.PublicKey.pop_verify on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn PublicKey.pop_verify(pk: PublicKey, proof: ProofOfPossession) -> () needs { BlstSys } fails { Error }
-```
-
-Verifies a proof of possession (`PopVerify`) binding `proof` to `pk` under `DST_POP_PROOF`.
-
-<div class="ref-item" id="bls-PublicKey-to_bytes"><a class="ref-name" href="#bls-PublicKey-to_bytes">bls.PublicKey.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L285" target="_blank" rel="noopener" title="bls.PublicKey.to_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn PublicKey.to_bytes(pk: PublicKey) -> [u8; 48] needs { BlstSys }
-```
-
-Serializes `pk` in canonical 48-byte compressed Zcash/IETF form.
-
-<div class="ref-item" id="bls-PublicKey-to_uncompressed"><a class="ref-name" href="#bls-PublicKey-to_uncompressed">bls.PublicKey.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L292" target="_blank" rel="noopener" title="bls.PublicKey.to_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn PublicKey.to_uncompressed(pk: PublicKey) -> [u8; 96] needs { BlstSys }
-```
-
-Serializes `pk` in canonical 96-byte uncompressed Zcash/IETF form.
-
-<div class="ref-item" id="bls-PublicKey-verify"><a class="ref-name" href="#bls-PublicKey-verify">bls.PublicKey.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L299" target="_blank" rel="noopener" title="bls.PublicKey.verify on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn PublicKey.verify(pk: PublicKey, scheme: Scheme, msg: [u8], sig: Signature) -> () needs { BlstSys } fails { Error }
-```
-
-Verifies `sig` over `msg` under `pk` and the standard IETF `scheme`.
-
-<div class="ref-item" id="bls-PublicKey-verify_with_dst"><a class="ref-name" href="#bls-PublicKey-verify_with_dst">bls.PublicKey.verify_with_dst</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L314" target="_blank" rel="noopener" title="bls.PublicKey.verify_with_dst on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn PublicKey.verify_with_dst(pk: PublicKey, msg: [u8], dst: [u8], aug: [u8], sig: Signature) -> () needs { BlstSys } fails { Error }
-```
-
-Verifies `sig` over `msg` under `pk` with a caller-supplied non-empty `dst` and optional
-augmentation prefix `aug` (`CoreVerify`), hashing `aug || msg` to `G2`.
-
-Fails `EmptyDst` when `dst` is empty; DSTs longer than 255 bytes are hashed per RFC 9380 §5.3.3.
-
-<p class="ref-owner" id="of-bls-Scheme"><a href="#bls-Scheme">bls.Scheme</a></p>
-
-<div class="ref-item" id="bls-Scheme-dst"><a class="ref-name" href="#bls-Scheme-dst">bls.Scheme.dst</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L69" target="_blank" rel="noopener" title="bls.Scheme.dst on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn Scheme.dst(scheme: Scheme) -> str
-```
-
-Returns the standard IETF domain separation tag (DST) for `scheme`.
-
-<div class="ref-item" id="bls-Scheme-dst_bytes"><a class="ref-name" href="#bls-Scheme-dst_bytes">bls.Scheme.dst_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L78" target="_blank" rel="noopener" title="bls.Scheme.dst_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn Scheme.dst_bytes(scheme: Scheme) -> [u8]
-```
-
-Returns the standard IETF domain separation tag (DST) bytes for `scheme`.
-
-<p class="ref-owner" id="of-bls-SecretKey"><a href="#bls-SecretKey">bls.SecretKey</a></p>
-
-<div class="ref-item" id="bls-SecretKey-from_bytes"><a class="ref-name" href="#bls-SecretKey-from_bytes">bls.SecretKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L158" target="_blank" rel="noopener" title="bls.SecretKey.from_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn SecretKey.from_bytes(bytes: [u8]) -> SecretKey needs { BlstSys } fails { Error }
-```
-
-Decodes a canonical 32-byte big-endian secret key, rejecting zero and values `>= r`.
-
-<div class="ref-item" id="bls-SecretKey-keygen"><a class="ref-name" href="#bls-SecretKey-keygen">bls.SecretKey.keygen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L141" target="_blank" rel="noopener" title="bls.SecretKey.keygen on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn SecretKey.keygen(ikm: [u8], key_info: [u8]) -> SecretKey needs { BlstSys } fails { Error }
-```
-
-Derives a BLS12-381 secret key from `ikm` and optional `key_info` using IETF `KeyGen`
-(HKDF-SHA256, `draft-irtf-cfrg-bls-signature-05` §2.3). Fails `InsufficientKeyMaterial`
-when `ikm.len() < 32` or `KeyInfoTooLong` when `key_info.len() > MAX_KEYGEN_INFO_LEN`.
-
-<div class="ref-item" id="bls-SecretKey-pop_prove"><a class="ref-name" href="#bls-SecretKey-pop_prove">bls.SecretKey.pop_prove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L216" target="_blank" rel="noopener" title="bls.SecretKey.pop_prove on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn SecretKey.pop_prove(sk: SecretKey) -> ProofOfPossession needs { BlstSys }
-```
-
-Generates a proof of possession (`PopProve`) for `sk`'s compressed public key under `DST_POP_PROOF`.
-
-<div class="ref-item" id="bls-SecretKey-public_key"><a class="ref-name" href="#bls-SecretKey-public_key">bls.SecretKey.public_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L181" target="_blank" rel="noopener" title="bls.SecretKey.public_key on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn SecretKey.public_key(sk: SecretKey) -> PublicKey needs { BlstSys }
-```
-
-Derives the corresponding non-infinity `G1` public key (`PK = sk * G1`).
-
-<div class="ref-item" id="bls-SecretKey-sign"><a class="ref-name" href="#bls-SecretKey-sign">bls.SecretKey.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L193" target="_blank" rel="noopener" title="bls.SecretKey.sign on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn SecretKey.sign(sk: SecretKey, scheme: Scheme, msg: [u8]) -> Signature needs { BlstSys }
-```
-
-Signs `msg` under the standard IETF `scheme`.
-
-For `Scheme.MessageAugmentation`, automatically prepends the signer's 48-byte compressed
-public key to `msg` before hashing to `G2`.
-
-<div class="ref-item" id="bls-SecretKey-sign_with_dst"><a class="ref-name" href="#bls-SecretKey-sign_with_dst">bls.SecretKey.sign_with_dst</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L208" target="_blank" rel="noopener" title="bls.SecretKey.sign_with_dst on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn SecretKey.sign_with_dst(sk: SecretKey, msg: [u8], dst: [u8], aug: [u8]) -> Signature needs { BlstSys } fails { Error }
-```
-
-Signs `msg` with a caller-supplied non-empty domain separation tag `dst` and optional
-augmentation prefix `aug` (`CoreSign`), hashing `aug || msg` to `G2`.
-
-Fails `EmptyDst` when `dst` is empty; DSTs longer than 255 bytes are hashed per RFC 9380 §5.3.3.
-
-<div class="ref-item" id="bls-SecretKey-to_bytes"><a class="ref-name" href="#bls-SecretKey-to_bytes">bls.SecretKey.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L173" target="_blank" rel="noopener" title="bls.SecretKey.to_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn SecretKey.to_bytes(sk: SecretKey) -> std.crypto.Secret<[u8; 32]> needs { BlstSys }
-```
-
-Serializes `sk` as a 32-byte big-endian scalar wrapped in a linear `std.crypto.Secret<[u8; 32]>`.
-Callers must consume the returned secret handle with `.wipe()`.
-
-<div class="ref-item" id="bls-SecretKey-wipe"><a class="ref-name" href="#bls-SecretKey-wipe">bls.SecretKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L223" target="_blank" rel="noopener" title="bls.SecretKey.wipe on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn SecretKey.wipe(move sk: SecretKey)
-```
-
-Overwrites `sk`'s backing bytes with DSE-proof volatile stores and consumes the linear handle.
-
-<p class="ref-owner" id="of-bls-Signature"><a href="#bls-Signature">bls.Signature</a></p>
-
-<div class="ref-item" id="bls-Signature-from_bytes"><a class="ref-name" href="#bls-Signature-from_bytes">bls.Signature.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L363" target="_blank" rel="noopener" title="bls.Signature.from_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn Signature.from_bytes(bytes: [u8]) -> Signature needs { BlstSys } fails { Error }
-```
-
-Validates and decodes a 96-byte compressed BLS12-381 `G2` signature.
-
-Enforces exact length, canonical Zcash/IETF compression flags and field coordinates `< p`,
-curve equation, non-infinity, and prime-order `G2` subgroup membership.
-
-<div class="ref-item" id="bls-Signature-from_uncompressed"><a class="ref-name" href="#bls-Signature-from_uncompressed">bls.Signature.from_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L383" target="_blank" rel="noopener" title="bls.Signature.from_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn Signature.from_uncompressed(bytes: [u8]) -> Signature needs { BlstSys } fails { Error }
-```
-
-Validates and decodes a 192-byte uncompressed BLS12-381 `G2` signature.
-
-Rejects inputs with the compression bit (`0x80`) set so compressed encodings cannot smuggle
-trailing bytes into `blst_p2_deserialize`. Enforces non-infinity and `G2` subgroup membership.
-
-<div class="ref-item" id="bls-Signature-to_bytes"><a class="ref-name" href="#bls-Signature-to_bytes">bls.Signature.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L400" target="_blank" rel="noopener" title="bls.Signature.to_bytes on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn Signature.to_bytes(sig: Signature) -> [u8; 96] needs { BlstSys }
-```
-
-Serializes `sig` in canonical 96-byte compressed Zcash/IETF form.
-
-<div class="ref-item" id="bls-Signature-to_uncompressed"><a class="ref-name" href="#bls-Signature-to_uncompressed">bls.Signature.to_uncompressed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bls/bls.blood#L407" target="_blank" rel="noopener" title="bls.Signature.to_uncompressed on GitHub">pkg/bls/bls.blood ↗</a></div>
-
-```blood sig
-pub fn Signature.to_uncompressed(sig: Signature) -> [u8; 192] needs { BlstSys }
-```
-
-Serializes `sig` in canonical 192-byte uncompressed Zcash/IETF form.
 
 
 ## Constants

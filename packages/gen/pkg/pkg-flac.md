@@ -134,6 +134,77 @@ Reuse one instance across packets (and pass a reusable buffer to
 `decode_frame_into`) to avoid per-frame allocations after the first
 maximum-size block.
 
+<div class="ref-members" id="of-flac-Decoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="flac-Decoder-decode_frame" data-of="flac.Decoder"><a class="ref-name" href="#flac-Decoder-decode_frame">flac.Decoder.decode_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L118" target="_blank" rel="noopener" title="flac.Decoder.decode_frame on GitHub">pkg/flac/flac.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.decode_frame(mut d: Decoder, packet: [u8]) -> Frame fails { Error }
+```
+
+Decode one complete standalone FLAC frame into a new PCM buffer.
+
+<div class="ref-item" id="flac-Decoder-decode_frame_into" data-of="flac.Decoder"><a class="ref-name" href="#flac-Decoder-decode_frame_into">flac.Decoder.decode_frame_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/decode.blood#L414" target="_blank" rel="noopener" title="flac.Decoder.decode_frame_into on GitHub">pkg/flac/decode.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.decode_frame_into(mut d: Decoder, packet: [u8], mut pcm: Vec<u8>) -> FrameInfo fails { Error }
+```
+
+Decode one complete standalone FLAC frame into `pcm`, reusing its capacity.
+`pcm` is cleared on entry and on failure. Frames may be decoded in any order
+(for example after seeking in a container), and a frame shorter than
+`STREAMINFO.min_block` is accepted when `STREAMINFO` total is zero or the
+frame ends exactly at that declared total.
+Trailing bytes after the frame CRC-16 are rejected with `Error.Malformed`.
+Stream-wide MD5 is not checked for individual packets.
+
+<div class="ref-item" id="flac-Decoder-from_dfla" data-of="flac.Decoder"><a class="ref-name" href="#flac-Decoder-from_dfla">flac.Decoder.from_dfla</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L103" target="_blank" rel="noopener" title="flac.Decoder.from_dfla on GitHub">pkg/flac/flac.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.from_dfla(data: [u8]) -> Decoder fails { Error }
+```
+
+Configure a frame decoder from an ISO BMFF `dfLa` (`FLACSpecificBox`) full-box
+payload: version byte `0`, three zero flag bytes, and FLAC metadata blocks with
+no trailing bytes (RFC 9639 §10.3).
+
+<div class="ref-item" id="flac-Decoder-from_stream_header" data-of="flac.Decoder"><a class="ref-name" href="#flac-Decoder-from_stream_header">flac.Decoder.from_stream_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L96" target="_blank" rel="noopener" title="flac.Decoder.from_stream_header on GitHub">pkg/flac/flac.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.from_stream_header(data: [u8]) -> Decoder fails { Error }
+```
+
+Configure a frame decoder from a native `fLaC` marker and its metadata blocks,
+with no trailing audio bytes (as stored in Matroska `A_FLAC` `CodecPrivate`).
+
+<div class="ref-item" id="flac-Decoder-from_streaminfo" data-of="flac.Decoder"><a class="ref-name" href="#flac-Decoder-from_streaminfo">flac.Decoder.from_streaminfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L90" target="_blank" rel="noopener" title="flac.Decoder.from_streaminfo on GitHub">pkg/flac/flac.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.from_streaminfo(streaminfo: [u8]) -> Decoder fails { Error }
+```
+
+Configure a frame decoder from a raw 34-byte STREAMINFO block body (RFC 9639 §8.2).
+
+<div class="ref-item" id="flac-Decoder-info" data-of="flac.Decoder"><a class="ref-name" href="#flac-Decoder-info">flac.Decoder.info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L108" target="_blank" rel="noopener" title="flac.Decoder.info on GitHub">pkg/flac/flac.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.info(d: Decoder) -> Info
+```
+
+Stream format and declared sample count per channel (zero means unknown).
+
+<div class="ref-item" id="flac-Decoder-max_frame_bytes" data-of="flac.Decoder"><a class="ref-name" href="#flac-Decoder-max_frame_bytes">flac.Decoder.max_frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L113" target="_blank" rel="noopener" title="flac.Decoder.max_frame_bytes on GitHub">pkg/flac/flac.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.max_frame_bytes(d: Decoder) -> u64
+```
+
+Maximum PCM byte length a single frame from this stream can produce.
+
+</div>
+
 <div class="ref-item" id="flac-Encoder"><a class="ref-name" href="#flac-Encoder">flac.Encoder</a><a class="ref-of" href="#of-flac-Encoder">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L497" target="_blank" rel="noopener" title="flac.Encoder on GitHub">pkg/flac/encode.blood ↗</a></div>
 
 ```blood sig
@@ -147,6 +218,101 @@ per channel, ending with an optional shorter final frame (`1..4,096` samples).
 Scratch buffers are allocated once in `Encoder.new`; calling `encode_frame_into`
 with a buffer reserved to `max_encoded_frame_bytes()` performs no heap allocations.
 
+<div class="ref-members" id="of-flac-Encoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="flac-Encoder-block_size" data-of="flac.Encoder"><a class="ref-name" href="#flac-Encoder-block_size">flac.Encoder.block_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L556" target="_blank" rel="noopener" title="flac.Encoder.block_size on GitHub">pkg/flac/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.block_size(e: Encoder) -> u64
+```
+
+Full frame size in interchannel samples (4,096). Every frame except the final
+one must supply exactly this many samples per channel.
+
+<div class="ref-item" id="flac-Encoder-dfla" data-of="flac.Encoder"><a class="ref-name" href="#flac-Encoder-dfla">flac.Encoder.dfla</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L600" target="_blank" rel="noopener" title="flac.Encoder.dfla on GitHub">pkg/flac/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.dfla(e: Encoder) -> [u8; 42]
+```
+
+Return the 42-byte ISO BMFF `dfLa` (`FLACSpecificBox`) full-box payload:
+version `0`, three zero flag bytes, and a single STREAMINFO metadata block
+(RFC 9639 §10.3).
+
+<div class="ref-item" id="flac-Encoder-encode_frame" data-of="flac.Encoder"><a class="ref-name" href="#flac-Encoder-encode_frame">flac.Encoder.encode_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L657" target="_blank" rel="noopener" title="flac.Encoder.encode_frame on GitHub">pkg/flac/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.encode_frame(mut e: Encoder, pcm_le: [u8]) -> Vec<u8> fails { Error }
+```
+
+Encode one complete standalone FLAC frame (`1..=4,096` samples per channel)
+into a new byte buffer.
+
+<div class="ref-item" id="flac-Encoder-encode_frame_into" data-of="flac.Encoder"><a class="ref-name" href="#flac-Encoder-encode_frame_into">flac.Encoder.encode_frame_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L616" target="_blank" rel="noopener" title="flac.Encoder.encode_frame_into on GitHub">pkg/flac/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.encode_frame_into(mut e: Encoder, pcm_le: [u8], mut packet: Vec<u8>) -> FrameInfo fails { Error }
+```
+
+Encode one complete standalone FLAC frame (`1..=4,096` samples per channel)
+into `packet`, reusing its capacity. `packet` is cleared on entry and on
+error, and a failed call leaves the encoder state unchanged. Non-byte-multiple
+depths (`4..=31`, `(bps & 7) != 0`) require sign-extended `ceil(bps / 8)`-byte
+little-endian samples within `[-2^(bps-1), 2^(bps-1) - 1]`, and fail with
+`Error.InvalidInput` otherwise. Once a frame shorter than `block_size()` is
+encoded, any further call fails with `Error.InvalidInput`.
+
+<div class="ref-item" id="flac-Encoder-info" data-of="flac.Encoder"><a class="ref-name" href="#flac-Encoder-info">flac.Encoder.info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L550" target="_blank" rel="noopener" title="flac.Encoder.info on GitHub">pkg/flac/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.info(e: Encoder) -> Info
+```
+
+Stream format and total samples per channel encoded so far.
+
+<div class="ref-item" id="flac-Encoder-max_encoded_frame_bytes" data-of="flac.Encoder"><a class="ref-name" href="#flac-Encoder-max_encoded_frame_bytes">flac.Encoder.max_encoded_frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L563" target="_blank" rel="noopener" title="flac.Encoder.max_encoded_frame_bytes on GitHub">pkg/flac/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.max_encoded_frame_bytes(e: Encoder) -> u64
+```
+
+Strict upper bound on the byte length of one encoded FLAC frame produced by
+this encoder (including frame header, subframe headers, worst-case stereo
+decorrelated side-channel extra bit, alignment padding, and CRC-16 footer).
+
+<div class="ref-item" id="flac-Encoder-new" data-of="flac.Encoder"><a class="ref-name" href="#flac-Encoder-new">flac.Encoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L522" target="_blank" rel="noopener" title="flac.Encoder.new on GitHub">pkg/flac/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.new(format: Format) -> Encoder fails { Error }
+```
+
+Create a streaming FLAC encoder for signed 4–32-bit PCM across 1–8 channels.
+Non-byte-multiple depths expect samples sign-extended to `ceil(bits / 8)`
+little-endian bytes inside `[-2^(bits-1), 2^(bits-1) - 1]`.
+
+<div class="ref-item" id="flac-Encoder-stream_header" data-of="flac.Encoder"><a class="ref-name" href="#flac-Encoder-stream_header">flac.Encoder.stream_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L584" target="_blank" rel="noopener" title="flac.Encoder.stream_header on GitHub">pkg/flac/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.stream_header(e: Encoder) -> [u8; 42]
+```
+
+Return the 42-byte native `fLaC` marker plus single STREAMINFO metadata block
+(suitable as a native `.flac` file header or Matroska `A_FLAC` `CodecPrivate`).
+
+<div class="ref-item" id="flac-Encoder-streaminfo" data-of="flac.Encoder"><a class="ref-name" href="#flac-Encoder-streaminfo">flac.Encoder.streaminfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L571" target="_blank" rel="noopener" title="flac.Encoder.streaminfo on GitHub">pkg/flac/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.streaminfo(e: Encoder) -> [u8; 34]
+```
+
+Return the 34-byte RFC 9639 §8.2 STREAMINFO block body for frames encoded so
+far without mutating encoder state. Before the first frame is encoded,
+`min_frame`, `max_frame`, `total`, and the MD5 signature are all zero (unknown).
+
+</div>
+
 <div class="ref-item" id="flac-Format"><a class="ref-name" href="#flac-Format">flac.Format</a><a class="ref-of" href="#of-flac-Format">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L22" target="_blank" rel="noopener" title="flac.Format on GitHub">pkg/flac/flac.blood ↗</a></div>
 
 ```blood sig
@@ -159,6 +325,23 @@ in little-endian two's complement (RFC 9639 §8.2).
 Multi-channel PCM preserves the encoded channel order (RFC 9639 §9.1.3);
 `WAVEFORMATEXTENSIBLE_CHANNEL_MASK` in Vorbis comments is not parsed (§8.6.2).
 Note that 4–8-bit PCM is signed (`[-2^(bits-1), 2^(bits-1) - 1]`), not unsigned.
+
+<div class="ref-members" id="of-flac-Format">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="flac-Format-frame_bytes" data-of="flac.Format"><a class="ref-name" href="#flac-Format-frame_bytes">flac.Format.frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L32" target="_blank" rel="noopener" title="flac.Format.frame_bytes on GitHub">pkg/flac/flac.blood ↗</a></div>
+
+```blood sig
+pub fn Format.frame_bytes(f: Format) -> u64 fails { Error }
+```
+
+Number of PCM bytes for one sample from every channel across 4–32 bits per
+sample and 1–8 channels (`channels * ceil(bits_per_sample / 8)`).
+Non-byte-multiple depths are sign-extended to the next whole byte in
+little-endian two's complement (RFC 9639 §8.2).
+
+</div>
 
 <div class="ref-item" id="flac-Frame"><a class="ref-name" href="#flac-Frame">flac.Frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L69" target="_blank" rel="noopener" title="flac.Frame on GitHub">pkg/flac/flac.blood ↗</a></div>
 
@@ -243,180 +426,6 @@ pub fn probe(data: [u8]) -> Info fails { Error }
 
 Reads the metadata without decoding any audio frames.
 Expects a native fLaC stream; callers must strip any leading or trailing ID3 tags.
-
-
-## Methods
-
-<p class="ref-owner" id="of-flac-Decoder"><a href="#flac-Decoder">flac.Decoder</a></p>
-
-<div class="ref-item" id="flac-Decoder-decode_frame"><a class="ref-name" href="#flac-Decoder-decode_frame">flac.Decoder.decode_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L118" target="_blank" rel="noopener" title="flac.Decoder.decode_frame on GitHub">pkg/flac/flac.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.decode_frame(mut d: Decoder, packet: [u8]) -> Frame fails { Error }
-```
-
-Decode one complete standalone FLAC frame into a new PCM buffer.
-
-<div class="ref-item" id="flac-Decoder-decode_frame_into"><a class="ref-name" href="#flac-Decoder-decode_frame_into">flac.Decoder.decode_frame_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/decode.blood#L414" target="_blank" rel="noopener" title="flac.Decoder.decode_frame_into on GitHub">pkg/flac/decode.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.decode_frame_into(mut d: Decoder, packet: [u8], mut pcm: Vec<u8>) -> FrameInfo fails { Error }
-```
-
-Decode one complete standalone FLAC frame into `pcm`, reusing its capacity.
-`pcm` is cleared on entry and on failure. Frames may be decoded in any order
-(for example after seeking in a container), and a frame shorter than
-`STREAMINFO.min_block` is accepted when `STREAMINFO` total is zero or the
-frame ends exactly at that declared total.
-Trailing bytes after the frame CRC-16 are rejected with `Error.Malformed`.
-Stream-wide MD5 is not checked for individual packets.
-
-<div class="ref-item" id="flac-Decoder-from_dfla"><a class="ref-name" href="#flac-Decoder-from_dfla">flac.Decoder.from_dfla</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L103" target="_blank" rel="noopener" title="flac.Decoder.from_dfla on GitHub">pkg/flac/flac.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.from_dfla(data: [u8]) -> Decoder fails { Error }
-```
-
-Configure a frame decoder from an ISO BMFF `dfLa` (`FLACSpecificBox`) full-box
-payload: version byte `0`, three zero flag bytes, and FLAC metadata blocks with
-no trailing bytes (RFC 9639 §10.3).
-
-<div class="ref-item" id="flac-Decoder-from_stream_header"><a class="ref-name" href="#flac-Decoder-from_stream_header">flac.Decoder.from_stream_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L96" target="_blank" rel="noopener" title="flac.Decoder.from_stream_header on GitHub">pkg/flac/flac.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.from_stream_header(data: [u8]) -> Decoder fails { Error }
-```
-
-Configure a frame decoder from a native `fLaC` marker and its metadata blocks,
-with no trailing audio bytes (as stored in Matroska `A_FLAC` `CodecPrivate`).
-
-<div class="ref-item" id="flac-Decoder-from_streaminfo"><a class="ref-name" href="#flac-Decoder-from_streaminfo">flac.Decoder.from_streaminfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L90" target="_blank" rel="noopener" title="flac.Decoder.from_streaminfo on GitHub">pkg/flac/flac.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.from_streaminfo(streaminfo: [u8]) -> Decoder fails { Error }
-```
-
-Configure a frame decoder from a raw 34-byte STREAMINFO block body (RFC 9639 §8.2).
-
-<div class="ref-item" id="flac-Decoder-info"><a class="ref-name" href="#flac-Decoder-info">flac.Decoder.info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L108" target="_blank" rel="noopener" title="flac.Decoder.info on GitHub">pkg/flac/flac.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.info(d: Decoder) -> Info
-```
-
-Stream format and declared sample count per channel (zero means unknown).
-
-<div class="ref-item" id="flac-Decoder-max_frame_bytes"><a class="ref-name" href="#flac-Decoder-max_frame_bytes">flac.Decoder.max_frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L113" target="_blank" rel="noopener" title="flac.Decoder.max_frame_bytes on GitHub">pkg/flac/flac.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.max_frame_bytes(d: Decoder) -> u64
-```
-
-Maximum PCM byte length a single frame from this stream can produce.
-
-<p class="ref-owner" id="of-flac-Encoder"><a href="#flac-Encoder">flac.Encoder</a></p>
-
-<div class="ref-item" id="flac-Encoder-block_size"><a class="ref-name" href="#flac-Encoder-block_size">flac.Encoder.block_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L556" target="_blank" rel="noopener" title="flac.Encoder.block_size on GitHub">pkg/flac/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.block_size(e: Encoder) -> u64
-```
-
-Full frame size in interchannel samples (4,096). Every frame except the final
-one must supply exactly this many samples per channel.
-
-<div class="ref-item" id="flac-Encoder-dfla"><a class="ref-name" href="#flac-Encoder-dfla">flac.Encoder.dfla</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L600" target="_blank" rel="noopener" title="flac.Encoder.dfla on GitHub">pkg/flac/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.dfla(e: Encoder) -> [u8; 42]
-```
-
-Return the 42-byte ISO BMFF `dfLa` (`FLACSpecificBox`) full-box payload:
-version `0`, three zero flag bytes, and a single STREAMINFO metadata block
-(RFC 9639 §10.3).
-
-<div class="ref-item" id="flac-Encoder-encode_frame"><a class="ref-name" href="#flac-Encoder-encode_frame">flac.Encoder.encode_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L657" target="_blank" rel="noopener" title="flac.Encoder.encode_frame on GitHub">pkg/flac/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.encode_frame(mut e: Encoder, pcm_le: [u8]) -> Vec<u8> fails { Error }
-```
-
-Encode one complete standalone FLAC frame (`1..=4,096` samples per channel)
-into a new byte buffer.
-
-<div class="ref-item" id="flac-Encoder-encode_frame_into"><a class="ref-name" href="#flac-Encoder-encode_frame_into">flac.Encoder.encode_frame_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L616" target="_blank" rel="noopener" title="flac.Encoder.encode_frame_into on GitHub">pkg/flac/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.encode_frame_into(mut e: Encoder, pcm_le: [u8], mut packet: Vec<u8>) -> FrameInfo fails { Error }
-```
-
-Encode one complete standalone FLAC frame (`1..=4,096` samples per channel)
-into `packet`, reusing its capacity. `packet` is cleared on entry and on
-error, and a failed call leaves the encoder state unchanged. Non-byte-multiple
-depths (`4..=31`, `(bps & 7) != 0`) require sign-extended `ceil(bps / 8)`-byte
-little-endian samples within `[-2^(bps-1), 2^(bps-1) - 1]`, and fail with
-`Error.InvalidInput` otherwise. Once a frame shorter than `block_size()` is
-encoded, any further call fails with `Error.InvalidInput`.
-
-<div class="ref-item" id="flac-Encoder-info"><a class="ref-name" href="#flac-Encoder-info">flac.Encoder.info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L550" target="_blank" rel="noopener" title="flac.Encoder.info on GitHub">pkg/flac/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.info(e: Encoder) -> Info
-```
-
-Stream format and total samples per channel encoded so far.
-
-<div class="ref-item" id="flac-Encoder-max_encoded_frame_bytes"><a class="ref-name" href="#flac-Encoder-max_encoded_frame_bytes">flac.Encoder.max_encoded_frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L563" target="_blank" rel="noopener" title="flac.Encoder.max_encoded_frame_bytes on GitHub">pkg/flac/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.max_encoded_frame_bytes(e: Encoder) -> u64
-```
-
-Strict upper bound on the byte length of one encoded FLAC frame produced by
-this encoder (including frame header, subframe headers, worst-case stereo
-decorrelated side-channel extra bit, alignment padding, and CRC-16 footer).
-
-<div class="ref-item" id="flac-Encoder-new"><a class="ref-name" href="#flac-Encoder-new">flac.Encoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L522" target="_blank" rel="noopener" title="flac.Encoder.new on GitHub">pkg/flac/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.new(format: Format) -> Encoder fails { Error }
-```
-
-Create a streaming FLAC encoder for signed 4–32-bit PCM across 1–8 channels.
-Non-byte-multiple depths expect samples sign-extended to `ceil(bits / 8)`
-little-endian bytes inside `[-2^(bits-1), 2^(bits-1) - 1]`.
-
-<div class="ref-item" id="flac-Encoder-stream_header"><a class="ref-name" href="#flac-Encoder-stream_header">flac.Encoder.stream_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L584" target="_blank" rel="noopener" title="flac.Encoder.stream_header on GitHub">pkg/flac/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.stream_header(e: Encoder) -> [u8; 42]
-```
-
-Return the 42-byte native `fLaC` marker plus single STREAMINFO metadata block
-(suitable as a native `.flac` file header or Matroska `A_FLAC` `CodecPrivate`).
-
-<div class="ref-item" id="flac-Encoder-streaminfo"><a class="ref-name" href="#flac-Encoder-streaminfo">flac.Encoder.streaminfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/encode.blood#L571" target="_blank" rel="noopener" title="flac.Encoder.streaminfo on GitHub">pkg/flac/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.streaminfo(e: Encoder) -> [u8; 34]
-```
-
-Return the 34-byte RFC 9639 §8.2 STREAMINFO block body for frames encoded so
-far without mutating encoder state. Before the first frame is encoded,
-`min_frame`, `max_frame`, `total`, and the MD5 signature are all zero (unknown).
-
-<p class="ref-owner" id="of-flac-Format"><a href="#flac-Format">flac.Format</a></p>
-
-<div class="ref-item" id="flac-Format-frame_bytes"><a class="ref-name" href="#flac-Format-frame_bytes">flac.Format.frame_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/flac/flac.blood#L32" target="_blank" rel="noopener" title="flac.Format.frame_bytes on GitHub">pkg/flac/flac.blood ↗</a></div>
-
-```blood sig
-pub fn Format.frame_bytes(f: Format) -> u64 fails { Error }
-```
-
-Number of PCM bytes for one sample from every channel across 4–32 bits per
-sample and 1–8 channels (`channels * ceil(bits_per_sample / 8)`).
-Non-byte-multiple depths are sign-extended to the next whole byte in
-little-endian two's complement (RFC 9639 §8.2).
 
 
 ## Trait implementations

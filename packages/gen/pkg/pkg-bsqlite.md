@@ -127,6 +127,18 @@ ASCII `LIKE` predicates, non-negated integer-literal `BETWEEN` predicates, and
 simple arithmetic comparisons without changing the `LocalFilter` contract relied
 on by `fast_dml` and `fast_topk`.
 
+<div class="ref-members" id="of-bsqlite-AggFilter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-AggFilter-test" data-of="bsqlite.AggFilter"><a class="ref-name" href="#bsqlite-AggFilter-test">bsqlite.AggFilter.test</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L921" target="_blank" rel="noopener" title="bsqlite.AggFilter.test on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.AggFilter.test(af: AggFilter, q: Query, f: LocalFields, payload: [u8], rowid: i64, mut scratch: std.bytes.Bytes) -> Option<bool> fails { Error }
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-Arm"><a class="ref-name" href="#bsqlite-Arm">bsqlite.Arm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/compound.blood#L6" target="_blank" rel="noopener" title="bsqlite.Arm on GitHub">pkg/bsqlite/query/compound.blood ↗</a></div>
 
 ```blood sig
@@ -162,6 +174,367 @@ pub linear struct Database
 A pinned reader or an exclusive writer. Each connection has one pager,
 one live catalog and one transaction stack for all of its calls.
 
+<div class="ref-members" id="of-bsqlite-Database">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-Database-changes" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-changes">bsqlite.Database.changes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L208" target="_blank" rel="noopener" title="bsqlite.Database.changes on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.changes(db: Database) -> i64
+```
+
+Rows changed by the most recently completed INSERT, UPDATE or DELETE.
+
+<div class="ref-item" id="bsqlite-Database-close" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-close">bsqlite.Database.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L170" target="_blank" rel="noopener" title="bsqlite.Database.close on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.close(move db: Database) needs { std.sys.Fs }
+```
+
+<div class="ref-item" id="bsqlite-Database-exec" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-exec">bsqlite.Database.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L316" target="_blank" rel="noopener" title="bsqlite.Database.exec on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.exec(mut db: Database, sql: str) -> Outcome needs { std.sys.Fs } fails { Error }
+```
+
+Discard results, not errors. Stop at the first failure. Unlike a CLI
+script, the last transaction may span calls, even across a local ABORT.
+
+<div class="ref-item" id="bsqlite-Database-exec_params" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-exec_params">bsqlite.Database.exec_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L341" target="_blank" rel="noopener" title="bsqlite.Database.exec_params on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.exec_params(mut db: Database, sql: str, params: [OwnedVal]) -> i64 needs { std.sys.Fs } fails { Error }
+```
+
+Execute a single statement with positional `?` and `?NNN` bindings (exact
+arity required), discarding any returned rows, and return `Database.changes()`.
+Values are bound as typed `OwnedVal`s through the prepared-statement path
+and never interpolated into SQL. Rejects embedded NUL bytes, empty or
+multi-statement SQL, and arity mismatches with `Error.Usage`, and rejects
+more than 32,766 parameters with `Error.ResourceLimit`.
+
+<div class="ref-item" id="bsqlite-Database-is_in_transaction" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-is_in_transaction">bsqlite.Database.is_in_transaction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L218" target="_blank" rel="noopener" title="bsqlite.Database.is_in_transaction on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.is_in_transaction(db: Database) -> bool
+```
+
+Whether an explicit `BEGIN` transaction or outer `SAVEPOINT` is currently open.
+
+<div class="ref-item" id="bsqlite-Database-is_poisoned" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-is_poisoned">bsqlite.Database.is_poisoned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L222" target="_blank" rel="noopener" title="bsqlite.Database.is_poisoned on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.is_poisoned(db: Database) -> bool
+```
+
+Whether the pager is poisoned after an unrecoverable fault (close-only; do not reuse).
+
+<div class="ref-item" id="bsqlite-Database-last_constraint_kind" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-last_constraint_kind">bsqlite.Database.last_constraint_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L226" target="_blank" rel="noopener" title="bsqlite.Database.last_constraint_kind on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.last_constraint_kind(db: Database) -> Option<ConstraintKind>
+```
+
+Returns the `ConstraintKind` of the most recent failed operation on `db`, or `None` if
+the last operation succeeded or failed with a non-constraint error.
+
+<div class="ref-item" id="bsqlite-Database-last_insert_rowid" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-last_insert_rowid">bsqlite.Database.last_insert_rowid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L214" target="_blank" rel="noopener" title="bsqlite.Database.last_insert_rowid on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.last_insert_rowid(db: Database) -> i64
+```
+
+Rowid most recently inserted by a top-level INSERT on this connection.
+
+<div class="ref-item" id="bsqlite-Database-open" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open">bsqlite.Database.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L36" target="_blank" rel="noopener" title="bsqlite.Database.open on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open(path: str) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Open a read-only database. Uses an all-zero hash key; for untrusted data, call
+`Database.open_with_key` with `std.crypto.SipKey.random()`.
+
+<div class="ref-item" id="bsqlite-Database-open_memory" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_memory">bsqlite.Database.open_memory</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L54" target="_blank" rel="noopener" title="bsqlite.Database.open_memory on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_memory(image: [u8], access: Access) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+A private database: `image`, or a new empty one for a writer. It has no
+name, journal, log or scratch file, so no call on it reaches std.sys.Fs.
+Its hash tables use an all-zero key. When querying untrusted data, call
+`Database.open_memory_with_key` with a key from `std.sys.Random`.
+
+<div class="ref-item" id="bsqlite-Database-open_memory_rw" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_memory_rw">bsqlite.Database.open_memory_rw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L69" target="_blank" rel="noopener" title="bsqlite.Database.open_memory_rw on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_memory_rw() -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Open a fresh, private, writable in-memory database. Its hash tables use an
+all-zero key. When querying untrusted data, call
+`Database.open_memory_rw_with_key` with a key from `std.sys.Random`.
+
+<div class="ref-item" id="bsqlite-Database-open_memory_rw_with_key" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_memory_rw_with_key">bsqlite.Database.open_memory_rw_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L61" target="_blank" rel="noopener" title="bsqlite.Database.open_memory_rw_with_key on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_memory_rw_with_key(key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Open a fresh, private, writable in-memory database seeded with
+per-connection `SipKey` `key` for keyed query hash tables.
+
+<div class="ref-item" id="bsqlite-Database-open_memory_with_key" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_memory_with_key">bsqlite.Database.open_memory_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L41" target="_blank" rel="noopener" title="bsqlite.Database.open_memory_with_key on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_memory_with_key(image: [u8], access: Access, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+A private database seeded with per-connection `SipKey` `key` for keyed query
+hash tables: `image`, or a new empty one for a writer. It has no name,
+journal, log or scratch file, so no call on it reaches std.sys.Fs.
+
+<div class="ref-item" id="bsqlite-Database-open_rw" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_rw">bsqlite.Database.open_rw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L140" target="_blank" rel="noopener" title="bsqlite.Database.open_rw on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_rw(path: str) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Open (or create lazily on first commit) a writable database using its parent
+directory for any temporary spill files, creating missing parent directories
+automatically. Uses an all-zero hash key; for untrusted data, call
+`Database.open_rw_with_key` with `std.crypto.SipKey.random()`.
+
+<div class="ref-item" id="bsqlite-Database-open_rw_trusted" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_rw_trusted">bsqlite.Database.open_rw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L159" target="_blank" rel="noopener" title="bsqlite.Database.open_rw_trusted on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_rw_trusted(path: str) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Open (or create lazily on first commit) a writable database for a
+caller-vouched local file. Matches `Database.open_rw` (validates `path`,
+creates missing parent directories, and spills to the parent directory)
+while opening via `Database.open_writer_trusted`, skipping the full-database
+B-tree and freelist admission walk and treating secondary indexes as
+consistent with their tables. Strictly for caller-vouched local databases;
+never use on untrusted or attacker-controlled files. Uses an all-zero hash key;
+`Database.open_rw_trusted_with_key` takes your own.
+
+<div class="ref-item" id="bsqlite-Database-open_rw_trusted_with_key" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_rw_trusted_with_key">bsqlite.Database.open_rw_trusted_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L147" target="_blank" rel="noopener" title="bsqlite.Database.open_rw_trusted_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_rw_trusted_with_key(path: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Same as `Database.open_rw_trusted`, supplying a per-connection `SipKey`
+`key` for keyed query hash tables. Strictly for caller-vouched local
+databases; never use on untrusted or attacker-controlled files.
+
+<div class="ref-item" id="bsqlite-Database-open_rw_with_key" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_rw_with_key">bsqlite.Database.open_rw_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L132" target="_blank" rel="noopener" title="bsqlite.Database.open_rw_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_rw_with_key(path: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Same as `Database.open_rw`, supplying a per-connection `SipKey` `key` for
+keyed query hash tables.
+
+<div class="ref-item" id="bsqlite-Database-open_with_key" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_with_key">bsqlite.Database.open_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L27" target="_blank" rel="noopener" title="bsqlite.Database.open_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_with_key(path: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Open a read-only database supplying a per-connection `SipKey` `key` for
+keyed query hash tables.
+
+<div class="ref-item" id="bsqlite-Database-open_writer" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_writer">bsqlite.Database.open_writer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L87" target="_blank" rel="noopener" title="bsqlite.Database.open_writer on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_writer(path: str, scratch: str) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Acquire and prove once, before accepting SQL. Empty scratch selects
+the database parent. A missing database stays virtual until publication.
+Uses an all-zero hash key; for untrusted data, call `Database.open_writer_with_key`
+with `std.crypto.SipKey.random()`.
+
+<div class="ref-item" id="bsqlite-Database-open_writer_trusted" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_writer_trusted">bsqlite.Database.open_writer_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L115" target="_blank" rel="noopener" title="bsqlite.Database.open_writer_trusted on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_writer_trusted(path: str, scratch: str) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Acquire a writer for a caller-vouched local database without running the
+full-database B-tree and freelist admission walk. Empty scratch selects
+the database parent. A missing database stays virtual until publication.
+
+Still validates paths and scratch (rejecting embedded NUL bytes), header,
+page size, read-only permissions, format versions (rejecting
+`largest_root != 0`, `incremental != 0`, and `write_version != read_version`),
+file lease, non-snapshot/wrong-lease/live-edit guards, and catalog/schema.
+Skips the full-database B-tree and freelist walk and treats secondary
+indexes as consistent with their tables (enabling index-only `COUNT(*)` and
+DML/FK secondary-index seeks). Strictly for caller-vouched local databases;
+never use on untrusted or attacker-controlled files.
+`PRAGMA integrity_check` checks live B-trees and secondary index contents,
+not full freelist or page ownership (`prove_free`); use standard
+`Database.open_writer` (full writer admission) when full freelist and
+page-ownership verification is required. Uses an all-zero hash key;
+`Database.open_writer_trusted_with_key` takes your own.
+
+<div class="ref-item" id="bsqlite-Database-open_writer_trusted_with_key" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_writer_trusted_with_key">bsqlite.Database.open_writer_trusted_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L94" target="_blank" rel="noopener" title="bsqlite.Database.open_writer_trusted_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_writer_trusted_with_key(path: str, scratch: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Same as `Database.open_writer_trusted`, supplying a per-connection `SipKey`
+`key` for keyed query hash tables. Strictly for caller-vouched local
+databases; never use on untrusted or attacker-controlled files.
+
+<div class="ref-item" id="bsqlite-Database-open_writer_with_key" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-open_writer_with_key">bsqlite.Database.open_writer_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L79" target="_blank" rel="noopener" title="bsqlite.Database.open_writer_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.open_writer_with_key(path: str, scratch: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
+```
+
+Same as `Database.open_writer`, supplying a per-connection `SipKey` `key`
+for keyed query hash tables.
+
+<div class="ref-item" id="bsqlite-Database-prepare" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-prepare">bsqlite.Database.prepare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L35" target="_blank" rel="noopener" title="bsqlite.Database.prepare on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Database.prepare(mut db: Database, sql: str) -> Statement needs { std.sys.Fs } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Database-query" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-query">bsqlite.Database.query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L755" target="_blank" rel="noopener" title="bsqlite.Database.query on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.query(mut db: Database, sql: str) -> RowSet needs { std.sys.Fs } fails { Error }
+```
+
+Execute a single parameterless `SELECT`, `VALUES`, `WITH ... SELECT`, or `PRAGMA` statement.
+
+<div class="ref-item" id="bsqlite-Database-query_params" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-query_params">bsqlite.Database.query_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L730" target="_blank" rel="noopener" title="bsqlite.Database.query_params on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.query_params(mut db: Database, sql: str, params: [OwnedVal]) -> RowSet needs { std.sys.Fs } fails { Error }
+```
+
+Execute a single `SELECT`, `VALUES`, `WITH ... SELECT`, or `PRAGMA` statement
+with `?`, `?NNN`, and named parameter bindings (`PRAGMA` takes zero bindings).
+Arity mismatches are errors, including an extra argument. One argument reused
+in an inner `SELECT` has the same index.
+
+<div class="ref-item" id="bsqlite-Database-returning" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-returning">bsqlite.Database.returning</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L470" target="_blank" rel="noopener" title="bsqlite.Database.returning on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.returning(mut db: Database, sql: str) -> RowSet needs { std.sys.Fs } fails { Error }
+```
+
+Execute a single parameterless statement (including `INSERT`/`UPDATE`/`DELETE ... RETURNING`)
+and collect all emitted rows through `.Done`. Equivalent to `db.returning_params(sql, [])`.
+
+<div class="ref-item" id="bsqlite-Database-returning_params" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-returning_params">bsqlite.Database.returning_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L464" target="_blank" rel="noopener" title="bsqlite.Database.returning_params on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.returning_params(mut db: Database, sql: str, params: [OwnedVal]) -> RowSet needs { std.sys.Fs } fails { Error }
+```
+
+Execute a single statement (including `INSERT`/`UPDATE`/`DELETE ... RETURNING`)
+with positional `?` and `?NNN` bindings (exact arity required), collecting
+all emitted rows and stepping all the way to `.Done` before returning.
+Receiving a `.Row` is not a commit acknowledgment, so this drains through
+`.Done`, calls `finish_on_owner`, and releases the statement on every exit.
+Fails with the primary error if binding, stepping, retention accounting, or
+completion fails, discarding any partial rows.
+
+<div class="ref-item" id="bsqlite-Database-set_busy_timeout" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-set_busy_timeout">bsqlite.Database.set_busy_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L243" target="_blank" rel="noopener" title="bsqlite.Database.set_busy_timeout on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.set_busy_timeout(mut db: Database, timeout: std.time.Duration)
+```
+
+Configure the busy timeout (truncated toward zero to milliseconds, clamped to 0..2^31-1).
+
+<div class="ref-item" id="bsqlite-Database-set_clock_wall_ns" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-set_clock_wall_ns">bsqlite.Database.set_clock_wall_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L232" target="_blank" rel="noopener" title="bsqlite.Database.set_clock_wall_ns on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.set_clock_wall_ns(mut db: Database, wall_ns: i64)
+```
+
+Override the connection's wall clock (UTC nanoseconds). Unset uses the
+deterministic fallback exposed by `clock_wall_ns`.
+
+<div class="ref-item" id="bsqlite-Database-set_zone_offset_s" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-set_zone_offset_s">bsqlite.Database.set_zone_offset_s</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L238" target="_blank" rel="noopener" title="bsqlite.Database.set_zone_offset_s on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.set_zone_offset_s(mut db: Database, offset_s: i64)
+```
+
+Override the fixed offset in seconds used by `'localtime'` and `'utc'`.
+Unset behaves as UTC (zero offset).
+
+<div class="ref-item" id="bsqlite-Database-total_changes" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-total_changes">bsqlite.Database.total_changes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L211" target="_blank" rel="noopener" title="bsqlite.Database.total_changes on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.total_changes(db: Database) -> i64
+```
+
+Rows changed by all completed DML since this connection opened.
+
+<div class="ref-item" id="bsqlite-Database-transaction" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-transaction">bsqlite.Database.transaction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L497" target="_blank" rel="noopener" title="bsqlite.Database.transaction on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.transaction<T>(mut db: Database, body: |mut Database| -> T from { body } fails E) -> T needs { std.sys.Fs } fails { Error, E }
+```
+
+Run `body` inside an explicit `BEGIN` transaction on `db`.
+
+Commits on normal return from `body` (including closure-local `return`) and
+yields its value. Rolls back via `defer` on any failure or early exit that
+bypasses `COMMIT`, ignoring any error from `ROLLBACK` so the primary error
+is preserved. If `COMMIT` fails while the transaction stays open, rolls back
+and propagates the `COMMIT` error.
+
+Transactions do not nest: calling `transaction` while one is already open
+fails with `Error.Transaction` from `BEGIN` before arming rollback,
+leaving the outer transaction untouched. Use SQL `SAVEPOINT` for nested
+scopes. If `body` manually ends the transaction via `COMMIT` or `ROLLBACK`,
+a normal return fails `Error.Transaction` on the trailing `COMMIT`, while
+a failing `body` skips the redundant `ROLLBACK`.
+
+<div class="ref-item" id="bsqlite-Database-transaction_immediate" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-transaction_immediate">bsqlite.Database.transaction_immediate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L519" target="_blank" rel="noopener" title="bsqlite.Database.transaction_immediate on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.transaction_immediate<T>(mut db: Database, body: |mut Database| -> T from { body } fails E) -> T needs { std.sys.Fs } fails { Error, E }
+```
+
+Run `body` inside an explicit `BEGIN IMMEDIATE` transaction on `db`,
+acquiring the write lock upfront before `body` executes. Follows the same
+commit, rollback-on-exit, error-preservation, and non-nesting rules as
+`Database.transaction`.
+
+<div class="ref-item" id="bsqlite-Database-write_tsv" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-write_tsv">bsqlite.Database.write_tsv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L795" target="_blank" rel="noopener" title="bsqlite.Database.write_tsv on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.write_tsv(mut db: Database, sql: str, header: bool, fd: i32) -> Outcome needs { std.sys.Fs } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Database-write_tsv_params" data-of="bsqlite.Database"><a class="ref-name" href="#bsqlite-Database-write_tsv_params">bsqlite.Database.write_tsv_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L761" target="_blank" rel="noopener" title="bsqlite.Database.write_tsv_params on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn Database.write_tsv_params(mut db: Database, sql: str, params: [OwnedVal], header: bool, fd: i32) -> Outcome needs { std.sys.Fs } fails { Error }
+```
+
+Publishes raw TSV only after the bound query (`SELECT`/`VALUES`/`WITH`/`PRAGMA`) and final
+snapshot check succeed. The descriptor belongs to the caller and remains open, even on failure.
+
+</div>
+
 <div class="ref-item" id="bsqlite-DbHeader"><a class="ref-name" href="#bsqlite-DbHeader">bsqlite.DbHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/format.blood#L71" target="_blank" rel="noopener" title="bsqlite.DbHeader on GitHub">pkg/bsqlite/storage/format.blood ↗</a></div>
 
 ```blood sig
@@ -177,6 +550,54 @@ struct bsqlite.Ddl { b: [u8], at: u64 }
 ```
 
 A token cursor over one statement; at always advances through the raw bytes.
+
+<div class="ref-members" id="of-bsqlite-Ddl">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-Ddl-accept" data-of="bsqlite.Ddl"><a class="ref-name" href="#bsqlite-Ddl-accept">bsqlite.Ddl.accept</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L115" target="_blank" rel="noopener" title="bsqlite.Ddl.accept on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Ddl.accept(mut d: Ddl, word: str) -> bool
+```
+
+<div class="ref-item" id="bsqlite-Ddl-expect" data-of="bsqlite.Ddl"><a class="ref-name" href="#bsqlite-Ddl-expect">bsqlite.Ddl.expect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L121" target="_blank" rel="noopener" title="bsqlite.Ddl.expect on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Ddl.expect(mut d: Ddl, word: str) fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Ddl-is_word" data-of="bsqlite.Ddl"><a class="ref-name" href="#bsqlite-Ddl-is_word">bsqlite.Ddl.is_word</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L111" target="_blank" rel="noopener" title="bsqlite.Ddl.is_word on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Ddl.is_word(d: Ddl, word: str) -> bool
+```
+
+<div class="ref-item" id="bsqlite-Ddl-peek" data-of="bsqlite.Ddl"><a class="ref-name" href="#bsqlite-Ddl-peek">bsqlite.Ddl.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L103" target="_blank" rel="noopener" title="bsqlite.Ddl.peek on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Ddl.peek(d: Ddl) -> Token
+```
+
+<div class="ref-item" id="bsqlite-Ddl-punct" data-of="bsqlite.Ddl"><a class="ref-name" href="#bsqlite-Ddl-punct">bsqlite.Ddl.punct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L113" target="_blank" rel="noopener" title="bsqlite.Ddl.punct on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Ddl.punct(d: Ddl, c: u8) -> bool
+```
+
+<div class="ref-item" id="bsqlite-Ddl-take" data-of="bsqlite.Ddl"><a class="ref-name" href="#bsqlite-Ddl-take">bsqlite.Ddl.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L105" target="_blank" rel="noopener" title="bsqlite.Ddl.take on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Ddl.take(mut d: Ddl) -> Token
+```
+
+<div class="ref-item" id="bsqlite-Ddl-take_name" data-of="bsqlite.Ddl"><a class="ref-name" href="#bsqlite-Ddl-take_name">bsqlite.Ddl.take_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L127" target="_blank" rel="noopener" title="bsqlite.Ddl.take_name on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Ddl.take_name(mut d: Ddl) -> Token fails { Error }
+```
+
+</div>
 
 <div class="ref-item" id="bsqlite-DmlAttempt"><a class="ref-name" href="#bsqlite-DmlAttempt">bsqlite.DmlAttempt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L78" target="_blank" rel="noopener" title="bsqlite.DmlAttempt on GitHub">pkg/bsqlite/value.blood ↗</a></div>
 
@@ -234,6 +655,69 @@ An index-leaf or index-interior cell: its payload placement.
 struct bsqlite.IndexCursor { frames: std.Vec<IndexFrame>, spare: std.bytes.Bytes, next_page: std.Option<u32>, remaining: u64, has_seek: bool, seek_mode: u8, seek_flags: u8, seek_unique: bool, seek_aff: Affinity, seek_rng_aff: Affinity, seek_tail: IndexTail, seek_root: u32, seek_arity: u64, seek_eq: i64, seek_lo: i64, seek_hi: i64, seek_t_off: u32, seek_t_len: u32, seek_col0: u32, seek_rng_col: u32, seek_plan: std.Vec<IndexPlan>, scratch: std.bytes.Bytes, rec: Rec, borrowed: bool, phase: u8, no_shortcut: bool, exhausted: bool, exhaust_depth: u64, exhaust_pgno: u32, exhaust_at: u64 }
 ```
 
+<div class="ref-members" id="of-bsqlite-IndexCursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-IndexCursor-advance_phase" data-of="bsqlite.IndexCursor"><a class="ref-name" href="#bsqlite-IndexCursor-advance_phase">bsqlite.IndexCursor.advance_phase</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L835" target="_blank" rel="noopener" title="bsqlite.IndexCursor.advance_phase on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.IndexCursor.advance_phase(mut c: IndexCursor, p: Pager, plan: IndexPlan) -> bool
+```
+
+<div class="ref-item" id="bsqlite-IndexCursor-entry" data-of="bsqlite.IndexCursor"><a class="ref-name" href="#bsqlite-IndexCursor-entry">bsqlite.IndexCursor.entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/seek.blood#L694" target="_blank" rel="noopener" title="bsqlite.IndexCursor.entry on GitHub">pkg/bsqlite/query/index/seek.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.IndexCursor.entry(mut c: IndexCursor, mut p: Pager, i: u64, plan: IndexPlan, lits: [u8], slots: [u64], mut target: Vec<OwnedVal>) -> (Ordering, Option<i64>) needs { std.sys.Fs } fails { Error }
+```
+
+Decodes the top frame's entry `i`: on the borrowed frame when its record is
+local, otherwise on a copy with the overflow assembled. An in-range entry's
+primary locator is read into `target` when `slots` names one.
+
+<div class="ref-item" id="bsqlite-IndexCursor-next" data-of="bsqlite.IndexCursor"><a class="ref-name" href="#bsqlite-IndexCursor-next">bsqlite.IndexCursor.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/seek.blood#L606" target="_blank" rel="noopener" title="bsqlite.IndexCursor.next on GitHub">pkg/bsqlite/query/index/seek.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.IndexCursor.next(mut c: IndexCursor, mut p: Pager, lits: [u8]) -> Option<u64> needs { std.sys.Fs } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-IndexCursor-open" data-of="bsqlite.IndexCursor"><a class="ref-name" href="#bsqlite-IndexCursor-open">bsqlite.IndexCursor.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L748" target="_blank" rel="noopener" title="bsqlite.IndexCursor.open on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.IndexCursor.open(p: Pager, root: u32, seek: Option<IndexPlan>) -> IndexCursor
+```
+
+<div class="ref-item" id="bsqlite-IndexCursor-open_borrowed" data-of="bsqlite.IndexCursor"><a class="ref-name" href="#bsqlite-IndexCursor-open_borrowed">bsqlite.IndexCursor.open_borrowed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L758" target="_blank" rel="noopener" title="bsqlite.IndexCursor.open_borrowed on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.IndexCursor.open_borrowed(p: Pager, root: u32, seek: Option<IndexPlan>) -> IndexCursor
+```
+
+<div class="ref-item" id="bsqlite-IndexCursor-park" data-of="bsqlite.IndexCursor"><a class="ref-name" href="#bsqlite-IndexCursor-park">bsqlite.IndexCursor.park</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L792" target="_blank" rel="noopener" title="bsqlite.IndexCursor.park on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.IndexCursor.park(mut c: IndexCursor)
+```
+
+Releases all pinned frames while retaining buffer capacity for reuse.
+
+<div class="ref-item" id="bsqlite-IndexCursor-refresh_budget" data-of="bsqlite.IndexCursor"><a class="ref-name" href="#bsqlite-IndexCursor-refresh_budget">bsqlite.IndexCursor.refresh_budget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L831" target="_blank" rel="noopener" title="bsqlite.IndexCursor.refresh_budget on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.IndexCursor.refresh_budget(mut c: IndexCursor, p: Pager)
+```
+
+Resets the traversal budget for a new mutation epoch when the parked path
+stayed unchanged, since pages freed behind the cursor may be reused ahead.
+
+<div class="ref-item" id="bsqlite-IndexCursor-reopen" data-of="bsqlite.IndexCursor"><a class="ref-name" href="#bsqlite-IndexCursor-reopen">bsqlite.IndexCursor.reopen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L808" target="_blank" rel="noopener" title="bsqlite.IndexCursor.reopen on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.IndexCursor.reopen(mut c: IndexCursor, p: Pager, root: u32, seek: Option<IndexPlan>, borrowed: bool, phase: u8)
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-IndexKey"><a class="ref-name" href="#bsqlite-IndexKey">bsqlite.IndexKey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L572" target="_blank" rel="noopener" title="bsqlite.IndexKey on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
 
 ```blood sig
@@ -258,6 +742,18 @@ struct bsqlite.InlineSlots { count: u32, len: u64, head: [SlotUse; 4], spill: st
 
 Stack-backed slot table for up to 4 parameter sites; spills to a Vec beyond that.
 
+<div class="ref-members" id="of-bsqlite-InlineSlots">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-InlineSlots-view" data-of="bsqlite.InlineSlots"><a class="ref-name" href="#bsqlite-InlineSlots-view">bsqlite.InlineSlots.view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/slots.blood#L214" target="_blank" rel="noopener" title="bsqlite.InlineSlots.view on GitHub">pkg/bsqlite/sql/slots.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.InlineSlots.view(s: InlineSlots) -> [SlotUse] from { s }
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-LimitPlan"><a class="ref-name" href="#bsqlite-LimitPlan">bsqlite.LimitPlan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/slots.blood#L384" target="_blank" rel="noopener" title="bsqlite.LimitPlan on GitHub">pkg/bsqlite/sql/slots.blood ↗</a></div>
 
 ```blood sig
@@ -272,6 +768,24 @@ struct bsqlite.LocalArith { a: ArithLeaf, b: ArithLeaf, c: ArithLeaf, op1: Arith
 
 One or two chained `+`/`-`/`*` operations over local columns and integer literals (56 bytes).
 
+<div class="ref-members" id="of-bsqlite-LocalArith">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-LocalArith-eval_int" data-of="bsqlite.LocalArith"><a class="ref-name" href="#bsqlite-LocalArith-eval_int">bsqlite.LocalArith.eval_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L772" target="_blank" rel="noopener" title="bsqlite.LocalArith.eval_int on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalArith.eval_int(la: LocalArith, f: LocalFields, payload: [u8], rowid: i64) -> LocalNum
+```
+
+<div class="ref-item" id="bsqlite-LocalArith-eval_val" data-of="bsqlite.LocalArith"><a class="ref-name" href="#bsqlite-LocalArith-eval_val">bsqlite.LocalArith.eval_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L795" target="_blank" rel="noopener" title="bsqlite.LocalArith.eval_val on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalArith.eval_val(la: LocalArith, f: LocalFields, payload: [u8], rowid: i64, buf: Buf) -> Val fails { Error }
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-LocalFields"><a class="ref-name" href="#bsqlite-LocalFields">bsqlite.LocalFields</a><a class="ref-of" href="#of-bsqlite-LocalFields">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L99" target="_blank" rel="noopener" title="bsqlite.LocalFields on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
 
 ```blood sig
@@ -285,6 +799,54 @@ masked little-endian header bytes (`0` = empty, reusing `hdr_cache_key`
 and `hdr_cache_slot`); `hdr_offs[i]` packs field offsets `0..6` in bits
 `0..55` and exact payload length `total` in bits `56..63`.
 
+<div class="ref-members" id="of-bsqlite-LocalFields">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-LocalFields-empty" data-of="bsqlite.LocalFields"><a class="ref-name" href="#bsqlite-LocalFields-empty">bsqlite.LocalFields.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L107" target="_blank" rel="noopener" title="bsqlite.LocalFields.empty on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalFields.empty() -> LocalFields
+```
+
+<div class="ref-item" id="bsqlite-LocalFields-num" data-of="bsqlite.LocalFields"><a class="ref-name" href="#bsqlite-LocalFields-num">bsqlite.LocalFields.num</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L208" target="_blank" rel="noopener" title="bsqlite.LocalFields.num on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalFields.num(f: LocalFields, payload: [u8], rowid: i64, col: LocalCol) -> LocalNum
+```
+
+`col` of the current row. A field past a short record reads NULL.
+
+<div class="ref-item" id="bsqlite-LocalFields-own" data-of="bsqlite.LocalFields"><a class="ref-name" href="#bsqlite-LocalFields-own">bsqlite.LocalFields.own</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L234" target="_blank" rel="noopener" title="bsqlite.LocalFields.own on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalFields.own(f: LocalFields, payload: [u8], rowid: i64, col: LocalCol, affinity: Affinity, limit: u64, mut data: u64, mut bytes: u64, mut vals: Vec<OwnedVal>) fails { Error }
+```
+
+Own `col` of the current row into `vals`, charged as `project` charges a
+projected value. `data` sums the row's value bytes against `limit`.
+
+<div class="ref-item" id="bsqlite-LocalFields-read" data-of="bsqlite.LocalFields"><a class="ref-name" href="#bsqlite-LocalFields-read">bsqlite.LocalFields.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L176" target="_blank" rel="noopener" title="bsqlite.LocalFields.read on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalFields.read(mut f: LocalFields, payload: [u8], need: u64) fails { Error }
+```
+
+Decode the first `need` (at most `LOCAL_FIELDS`) fields with the checks of
+`record_prefix`. A short record leaves `count` below `need`. Callers may vary
+`need` across calls on the same cache: only complete valid headers are
+cached, with all `h - 1` offsets stored.
+
+<div class="ref-item" id="bsqlite-LocalFields-val" data-of="bsqlite.LocalFields"><a class="ref-name" href="#bsqlite-LocalFields-val">bsqlite.LocalFields.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L225" target="_blank" rel="noopener" title="bsqlite.LocalFields.val on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalFields.val(f: LocalFields, payload: [u8], rowid: i64, col: LocalCol, affinity: Affinity) -> Val fails { Error }
+```
+
+`col` exactly as `read_col` decodes it, NaN as NULL.
+
+</div>
+
 <div class="ref-item" id="bsqlite-LocalFilter"><a class="ref-name" href="#bsqlite-LocalFilter">bsqlite.LocalFilter</a><a class="ref-of" href="#of-bsqlite-LocalFilter">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L332" target="_blank" rel="noopener" title="bsqlite.LocalFilter on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
 
 ```blood sig
@@ -293,6 +855,29 @@ struct bsqlite.LocalFilter { preds: std.Vec<IntPred>, sets: std.Vec<SetPred>, ra
 
 A WHERE the fast paths decide on a local record: exact rowid bounds, which
 the walk's range enforces, integer predicates and integer-set memberships.
+
+<div class="ref-members" id="of-bsqlite-LocalFilter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-LocalFilter-access" data-of="bsqlite.LocalFilter"><a class="ref-name" href="#bsqlite-LocalFilter-access">bsqlite.LocalFilter.access</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L405" target="_blank" rel="noopener" title="bsqlite.LocalFilter.access on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalFilter.access(f: LocalFilter) -> Plan
+```
+
+The access path a walk of the filter's rowid range reports.
+
+<div class="ref-item" id="bsqlite-LocalFilter-test" data-of="bsqlite.LocalFilter"><a class="ref-name" href="#bsqlite-LocalFilter-test">bsqlite.LocalFilter.test</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L381" target="_blank" rel="noopener" title="bsqlite.LocalFilter.test on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalFilter.test(lf: LocalFilter, q: Query, f: LocalFields, payload: [u8], rowid: i64) -> Option<bool> fails { Error }
+```
+
+Whether the current row passes every conjunct, or `.None` when a
+comparison meets a value only the general executor decides.
+
+</div>
 
 <div class="ref-item" id="bsqlite-Membership"><a class="ref-name" href="#bsqlite-Membership">bsqlite.Membership</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/subquery.blood#L94" target="_blank" rel="noopener" title="bsqlite.Membership on GitHub">pkg/bsqlite/query/subquery.blood ↗</a></div>
 
@@ -310,6 +895,26 @@ The committed bytes of a private database: a `:memory:` connection or an
 opened image, laid out as its main file would be. Nothing else can name,
 lock, read or recover it, so a commit copies pages straight in: no
 journal, checksum, sync or read-back.
+
+<div class="ref-members" id="of-bsqlite-MemoryBase">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-MemoryBase-len" data-of="bsqlite.MemoryBase"><a class="ref-name" href="#bsqlite-MemoryBase-len">bsqlite.MemoryBase.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L9" target="_blank" rel="noopener" title="bsqlite.MemoryBase.len on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
+
+```blood sig
+pub fn MemoryBase.len(m: MemoryBase) -> u64
+```
+
+<div class="ref-item" id="bsqlite-MemoryBase-read" data-of="bsqlite.MemoryBase"><a class="ref-name" href="#bsqlite-MemoryBase-read">bsqlite.MemoryBase.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L12" target="_blank" rel="noopener" title="bsqlite.MemoryBase.read on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.MemoryBase.read(m: MemoryBase, at: u64, len: u64, mut dst: std.bytes.Bytes) fails { Error }
+```
+
+Replace `dst` with the `len` bytes at `at`, as a file read would.
+
+</div>
 
 <div class="ref-item" id="bsqlite-Operand"><a class="ref-name" href="#bsqlite-Operand">bsqlite.Operand</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/slots.blood#L324" target="_blank" rel="noopener" title="bsqlite.Operand on GitHub">pkg/bsqlite/sql/slots.blood ↗</a></div>
 
@@ -337,6 +942,81 @@ struct bsqlite.Output { destination: Destination, cells: std.Vec<OwnedVal>, retu
 No descriptor that can reach the caller enters the query engine. A batch
 owns its TSV until the last statement and snapshot check both succeed.
 
+<div class="ref-members" id="of-bsqlite-Output">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-Output-block_size" data-of="bsqlite.Output"><a class="ref-name" href="#bsqlite-Output-block_size">bsqlite.Output.block_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L129" target="_blank" rel="noopener" title="bsqlite.Output.block_size on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Output.block_size(out: Output) -> u64
+```
+
+<div class="ref-item" id="bsqlite-Output-ensure_room" data-of="bsqlite.Output"><a class="ref-name" href="#bsqlite-Output-ensure_room">bsqlite.Output.ensure_room</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L192" target="_blank" rel="noopener" title="bsqlite.Output.ensure_room on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Output.ensure_room(mut out: Output, len: u64) needs { std.sys.Fs } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Output-flush_ready" data-of="bsqlite.Output"><a class="ref-name" href="#bsqlite-Output-flush_ready">bsqlite.Output.flush_ready</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L145" target="_blank" rel="noopener" title="bsqlite.Output.flush_ready on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Output.flush_ready(mut out: Output) needs { std.sys.Fs } fails { Error }
+```
+
+Surface scratch failures before a later statement can commit. Keep
+the bytes in place so adjacent blocks still compare across statements.
+
+<div class="ref-item" id="bsqlite-Output-memory" data-of="bsqlite.Output"><a class="ref-name" href="#bsqlite-Output-memory">bsqlite.Output.memory</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L34" target="_blank" rel="noopener" title="bsqlite.Output.memory on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Output.memory() -> Output
+```
+
+<div class="ref-item" id="bsqlite-Output-publish" data-of="bsqlite.Output"><a class="ref-name" href="#bsqlite-Output-publish">bsqlite.Output.publish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L371" target="_blank" rel="noopener" title="bsqlite.Output.publish on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Output.publish(mut out: Output, fd: i32) needs { std.sys.Fs } fails { Error }
+```
+
+The sole hand-off to a borrowed descriptor. Keep the pager pinned
+through playback. Nothing after this point can fail SQL execution.
+
+<div class="ref-item" id="bsqlite-Output-publish_stdio" data-of="bsqlite.Output"><a class="ref-name" href="#bsqlite-Output-publish_stdio">bsqlite.Output.publish_stdio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L390" target="_blank" rel="noopener" title="bsqlite.Output.publish_stdio on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Output.publish_stdio(mut out: Output) needs { std.sys.Fs, std.sys.Stdio } fails { Error }
+```
+
+`publish` to standard output instead of a borrowed descriptor, with the same playback.
+An answer that never spilled goes from memory to `std.sys.Stdio` with no disk write.
+
+<div class="ref-item" id="bsqlite-Output-release" data-of="bsqlite.Output"><a class="ref-name" href="#bsqlite-Output-release">bsqlite.Output.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L95" target="_blank" rel="noopener" title="bsqlite.Output.release on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Output.release(mut out: Output) needs { std.sys.Fs }
+```
+
+Close a private spill once; clearing the slot makes a sibling release a no-op.
+
+<div class="ref-item" id="bsqlite-Output-settle_number" data-of="bsqlite.Output"><a class="ref-name" href="#bsqlite-Output-settle_number">bsqlite.Output.settle_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L208" target="_blank" rel="noopener" title="bsqlite.Output.settle_number on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Output.settle_number(mut out: Output, start: u64) needs { std.sys.Fs } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Output-staged" data-of="bsqlite.Output"><a class="ref-name" href="#bsqlite-Output-staged">bsqlite.Output.staged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L41" target="_blank" rel="noopener" title="bsqlite.Output.staged on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Output.staged(scratch: str) -> Output
+```
+
+A script's answer: memory until it passes FLUSH_AT, then an unlinked file under
+`scratch` (`""`: memory only, bounded by MAX_RETAINED). Nothing touches `scratch`
+before the first spill.
+
+</div>
+
 <div class="ref-item" id="bsqlite-OutRow"><a class="ref-name" href="#bsqlite-OutRow">bsqlite.OutRow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/results.blood#L5" target="_blank" rel="noopener" title="bsqlite.OutRow on GitHub">pkg/bsqlite/query/results.blood ↗</a></div>
 
 ```blood sig
@@ -361,6 +1041,18 @@ pub struct PageLayout { kind: u8, first: u64, count: u64, content: u64 }
 The pointer array and the cell content area are disjoint, even on page 1.
 Callers pass just the usable prefix (never the reserved trailer).
 
+<div class="ref-members" id="of-bsqlite-PageLayout">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-PageLayout-cell" data-of="bsqlite.PageLayout"><a class="ref-name" href="#bsqlite-PageLayout-cell">bsqlite.PageLayout.cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L120" target="_blank" rel="noopener" title="bsqlite.PageLayout.cell on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
+
+```blood sig
+pub fn PageLayout.cell(h: PageLayout, page: [u8], i: u64) -> u64 fails { Error }
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-Pager"><a class="ref-name" href="#bsqlite-Pager">bsqlite.Pager</a><a class="ref-of" href="#of-bsqlite-Pager">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/pager.blood#L256" target="_blank" rel="noopener" title="bsqlite.Pager on GitHub">pkg/bsqlite/storage/pager.blood ↗</a></div>
 
 ```blood sig
@@ -374,6 +1066,24 @@ pub struct Pager { sql: SqlState, live_sql: std.Option<SqlState>, attempt: DmlAt
 - `busy_timeout_ms: i64`: PRAGMA busy_timeout in milliseconds (0..2^31-1).
 - `tx_write_lock: bool`: Whether this connection holds GUARD_WAL_WRITE_LOCK for its transaction.
 - `read_lock_held: bool`: Whether this connection holds its read-mark slot lock (WAL) or shared main lock (rollback).
+
+<div class="ref-members" id="of-bsqlite-Pager">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-Pager-close" data-of="bsqlite.Pager"><a class="ref-name" href="#bsqlite-Pager-close">bsqlite.Pager.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/pager/sidecars.blood#L560" target="_blank" rel="noopener" title="bsqlite.Pager.close on GitHub">pkg/bsqlite/storage/pager/sidecars.blood ↗</a></div>
+
+```blood sig
+pub fn Pager.close(move p: Pager) needs { std.sys.Fs }
+```
+
+<div class="ref-item" id="bsqlite-Pager-open" data-of="bsqlite.Pager"><a class="ref-name" href="#bsqlite-Pager-open">bsqlite.Pager.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/pager/sidecars.blood#L542" target="_blank" rel="noopener" title="bsqlite.Pager.open on GitHub">pkg/bsqlite/storage/pager/sidecars.blood ↗</a></div>
+
+```blood sig
+pub fn Pager.open(path: str) -> Pager needs { std.sys.Fs } fails { Error }
+```
+
+</div>
 
 <div class="ref-item" id="bsqlite-Pair"><a class="ref-name" href="#bsqlite-Pair">bsqlite.Pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/wal.blood#L37" target="_blank" rel="noopener" title="bsqlite.Pair on GitHub">pkg/bsqlite/storage/wal.blood ↗</a></div>
 
@@ -394,6 +1104,93 @@ struct bsqlite.Parser { b: [u8], toks: std.Vec<Token>, params: [OwnedVal], pos: 
 ```
 
 The parse cursor: tokens over the source bytes plus the current position.
+
+<div class="ref-members" id="of-bsqlite-Parser">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-Parser-consume" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-consume">bsqlite.Parser.consume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L613" target="_blank" rel="noopener" title="bsqlite.Parser.consume on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.consume(mut p: Parser, name: str) -> bool
+```
+
+<div class="ref-item" id="bsqlite-Parser-expect" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-expect">bsqlite.Parser.expect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L619" target="_blank" rel="noopener" title="bsqlite.Parser.expect on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.expect(mut p: Parser, name: str) fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Parser-expect_punct" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-expect_punct">bsqlite.Parser.expect_punct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L454" target="_blank" rel="noopener" title="bsqlite.Parser.expect_punct on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.expect_punct(mut p: Parser, c: u8) fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Parser-fragment" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-fragment">bsqlite.Parser.fragment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L629" target="_blank" rel="noopener" title="bsqlite.Parser.fragment on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.fragment(p: Parser, start: u64) -> str
+```
+
+<div class="ref-item" id="bsqlite-Parser-ident" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-ident">bsqlite.Parser.ident</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L623" target="_blank" rel="noopener" title="bsqlite.Parser.ident on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.ident(mut p: Parser) -> str fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Parser-nested" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-nested">bsqlite.Parser.nested</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L676" target="_blank" rel="noopener" title="bsqlite.Parser.nested on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.nested(mut p: Parser) -> str fails { Error }
+```
+
+Capture the exact source of a nested SELECT. Its own statement arena is
+prepared under the parent scope before the parent starts scanning.
+
+<div class="ref-item" id="bsqlite-Parser-parameter" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-parameter">bsqlite.Parser.parameter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L577" target="_blank" rel="noopener" title="bsqlite.Parser.parameter on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.parameter(mut p: Parser, t: Token) -> u64 fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Parser-peek" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-peek">bsqlite.Parser.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L426" target="_blank" rel="noopener" title="bsqlite.Parser.peek on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.peek(p: Parser) -> Token
+```
+
+<div class="ref-item" id="bsqlite-Parser-peek_at" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-peek_at">bsqlite.Parser.peek_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L432" target="_blank" rel="noopener" title="bsqlite.Parser.peek_at on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.peek_at(p: Parser, k: u64) -> Token
+```
+
+<div class="ref-item" id="bsqlite-Parser-punct" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-punct">bsqlite.Parser.punct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L445" target="_blank" rel="noopener" title="bsqlite.Parser.punct on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.punct(p: Parser, c: u8) -> bool
+```
+
+<div class="ref-item" id="bsqlite-Parser-take" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-take">bsqlite.Parser.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L448" target="_blank" rel="noopener" title="bsqlite.Parser.take on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.take(mut p: Parser) -> Token
+```
+
+<div class="ref-item" id="bsqlite-Parser-word" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-word">bsqlite.Parser.word</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L439" target="_blank" rel="noopener" title="bsqlite.Parser.word on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.word(p: Parser, w: str) -> bool
+```
+
+<div class="ref-item" id="bsqlite-Parser-word_at" data-of="bsqlite.Parser"><a class="ref-name" href="#bsqlite-Parser-word_at">bsqlite.Parser.word_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L442" target="_blank" rel="noopener" title="bsqlite.Parser.word_at on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Parser.word_at(p: Parser, k: u64, w: str) -> bool
+```
+
+</div>
 
 <div class="ref-item" id="bsqlite-Published"><a class="ref-name" href="#bsqlite-Published">bsqlite.Published</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/pager.blood#L193" target="_blank" rel="noopener" title="bsqlite.Published on GitHub">pkg/bsqlite/storage/pager.blood ↗</a></div>
 
@@ -441,6 +1238,38 @@ pub struct RowSet { columns: std.Vec<ColSpec>, rows: std.Vec<OutRow>, outcome: O
 Owned typed results are independent of the database lifetime. Missing cells
 return None; a present SQL NULL is Some(OwnedVal.Null). Text preserves bytes.
 
+<div class="ref-members" id="of-bsqlite-RowSet">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-RowSet-cell" data-of="bsqlite.RowSet"><a class="ref-name" href="#bsqlite-RowSet-cell">bsqlite.RowSet.cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L554" target="_blank" rel="noopener" title="bsqlite.RowSet.cell on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn RowSet.cell(r: RowSet, row: u64, column: u64) -> Option<view OwnedVal>
+```
+
+<div class="ref-item" id="bsqlite-RowSet-get" data-of="bsqlite.RowSet"><a class="ref-name" href="#bsqlite-RowSet-get">bsqlite.RowSet.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L552" target="_blank" rel="noopener" title="bsqlite.RowSet.get on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn RowSet.get(r: RowSet, row: u64) -> Option<view OutRow>
+```
+
+Return a read view of row `row`, or `.None` when out of bounds.
+
+<div class="ref-item" id="bsqlite-RowSet-is_empty" data-of="bsqlite.RowSet"><a class="ref-name" href="#bsqlite-RowSet-is_empty">bsqlite.RowSet.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L548" target="_blank" rel="noopener" title="bsqlite.RowSet.is_empty on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn RowSet.is_empty(r: RowSet) -> bool
+```
+
+<div class="ref-item" id="bsqlite-RowSet-len" data-of="bsqlite.RowSet"><a class="ref-name" href="#bsqlite-RowSet-len">bsqlite.RowSet.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L545" target="_blank" rel="noopener" title="bsqlite.RowSet.len on GitHub">pkg/bsqlite/database.blood ↗</a></div>
+
+```blood sig
+pub fn RowSet.len(r: RowSet) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-RowView"><a class="ref-name" href="#bsqlite-RowView">bsqlite.RowView</a><a class="ref-of" href="#of-bsqlite-RowView">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/eval.blood#L7" target="_blank" rel="noopener" title="bsqlite.RowView on GitHub">pkg/bsqlite/sql/eval.blood ↗</a></div>
 
 ```blood sig
@@ -451,11 +1280,35 @@ Borrow one cell or one joined tuple. The only values surviving this step are
 aggregate winners, group samples and admitted result rows. Offsets in computed
 values refer to the caller's reusable expression scratch, never to a moved view.
 
+<div class="ref-members" id="of-bsqlite-RowView">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-RowView-buf" data-of="bsqlite.RowView"><a class="ref-name" href="#bsqlite-RowView-buf">bsqlite.RowView.buf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/eval.blood#L21" target="_blank" rel="noopener" title="bsqlite.RowView.buf on GitHub">pkg/bsqlite/sql/eval.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.RowView.buf(row: RowView, q: Query, scratch: std.bytes.Bytes) -> Buf
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-ScanBuffers"><a class="ref-name" href="#bsqlite-ScanBuffers">bsqlite.ScanBuffers</a><a class="ref-of" href="#of-bsqlite-ScanBuffers">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/exec.blood#L313" target="_blank" rel="noopener" title="bsqlite.ScanBuffers on GitHub">pkg/bsqlite/query/exec.blood ↗</a></div>
 
 ```blood sig
 struct bsqlite.ScanBuffers { page: std.bytes.Bytes, bytes: std.bytes.Bytes, rec: Rec }
 ```
+
+<div class="ref-members" id="of-bsqlite-ScanBuffers">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-ScanBuffers-empty" data-of="bsqlite.ScanBuffers"><a class="ref-name" href="#bsqlite-ScanBuffers-empty">bsqlite.ScanBuffers.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/exec.blood#L319" target="_blank" rel="noopener" title="bsqlite.ScanBuffers.empty on GitHub">pkg/bsqlite/query/exec.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.ScanBuffers.empty() -> ScanBuffers
+```
+
+</div>
 
 <div class="ref-item" id="bsqlite-ScanLeaf"><a class="ref-name" href="#bsqlite-ScanLeaf">bsqlite.ScanLeaf</a><a class="ref-of" href="#of-bsqlite-ScanLeaf">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L18" target="_blank" rel="noopener" title="bsqlite.ScanLeaf on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
 
@@ -465,6 +1318,20 @@ struct bsqlite.ScanLeaf { page: ScanPage, layout: PageLayout }
 
 One table leaf lent by `next_leaf`, valid until its next call.
 
+<div class="ref-members" id="of-bsqlite-ScanLeaf">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-ScanLeaf-view" data-of="bsqlite.ScanLeaf"><a class="ref-name" href="#bsqlite-ScanLeaf-view">bsqlite.ScanLeaf.view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L21" target="_blank" rel="noopener" title="bsqlite.ScanLeaf.view on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.ScanLeaf.view(l: ScanLeaf, p: Pager) -> [u8] from { p } fails { Error }
+```
+
+The usable bytes of a lent leaf.
+
+</div>
+
 <div class="ref-item" id="bsqlite-Schema"><a class="ref-name" href="#bsqlite-Schema">bsqlite.Schema</a><a class="ref-of" href="#of-bsqlite-Schema">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L818" target="_blank" rel="noopener" title="bsqlite.Schema on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
 
 ```blood sig
@@ -473,11 +1340,63 @@ pub struct Schema { tables: std.Vec<Table>, views: std.Vec<CommonTable>, .. }
 
 Every table, index and view named by `sqlite_schema`.
 
+<div class="ref-members" id="of-bsqlite-Schema">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-Schema-fts_index" data-of="bsqlite.Schema"><a class="ref-name" href="#bsqlite-Schema-fts_index">bsqlite.Schema.fts_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L849" target="_blank" rel="noopener" title="bsqlite.Schema.fts_index on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Schema.fts_index(s: Schema, name: str) -> Option<u64>
+```
+
+<div class="ref-item" id="bsqlite-Schema-table_index" data-of="bsqlite.Schema"><a class="ref-name" href="#bsqlite-Schema-table_index">bsqlite.Schema.table_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L840" target="_blank" rel="noopener" title="bsqlite.Schema.table_index on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
+
+```blood sig
+pub fn Schema.table_index(s: Schema, name: str) -> Option<u64>
+```
+
+Index of `name` among the schema's tables.
+
+<div class="ref-item" id="bsqlite-Schema-view_index" data-of="bsqlite.Schema"><a class="ref-name" href="#bsqlite-Schema-view_index">bsqlite.Schema.view_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L845" target="_blank" rel="noopener" title="bsqlite.Schema.view_index on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
+
+```blood sig
+pub fn Schema.view_index(s: Schema, name: str) -> Option<u64>
+```
+
+Index of `name` among the schema's views.
+
+</div>
+
 <div class="ref-item" id="bsqlite-SerialCursor"><a class="ref-name" href="#bsqlite-SerialCursor">bsqlite.SerialCursor</a><a class="ref-of" href="#of-bsqlite-SerialCursor">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/format.blood#L226" target="_blank" rel="noopener" title="bsqlite.SerialCursor on GitHub">pkg/bsqlite/storage/format.blood ↗</a></div>
 
 ```blood sig
 struct bsqlite.SerialCursor { at: u64, len: u64, body: u64, total: u64 }
 ```
+
+<div class="ref-members" id="of-bsqlite-SerialCursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-SerialCursor-field" data-of="bsqlite.SerialCursor"><a class="ref-name" href="#bsqlite-SerialCursor-field">bsqlite.SerialCursor.field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/format.blood#L241" target="_blank" rel="noopener" title="bsqlite.SerialCursor.field on GitHub">pkg/bsqlite/storage/format.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.SerialCursor.field(mut c: SerialCursor, hdr: [u8]) -> (u64, u64) fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-SerialCursor-finish" data-of="bsqlite.SerialCursor"><a class="ref-name" href="#bsqlite-SerialCursor-finish">bsqlite.SerialCursor.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/format.blood#L251" target="_blank" rel="noopener" title="bsqlite.SerialCursor.finish on GitHub">pkg/bsqlite/storage/format.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.SerialCursor.finish(c: SerialCursor) fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-SerialCursor-open" data-of="bsqlite.SerialCursor"><a class="ref-name" href="#bsqlite-SerialCursor-open">bsqlite.SerialCursor.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/format.blood#L234" target="_blank" rel="noopener" title="bsqlite.SerialCursor.open on GitHub">pkg/bsqlite/storage/format.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.SerialCursor.open(payload: [u8], total: u64) -> SerialCursor fails { Error }
+```
+
+</div>
 
 <div class="ref-item" id="bsqlite-SlotSource"><a class="ref-name" href="#bsqlite-SlotSource">bsqlite.SlotSource</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/slots.blood#L305" target="_blank" rel="noopener" title="bsqlite.SlotSource on GitHub">pkg/bsqlite/sql/slots.blood ↗</a></div>
 
@@ -493,6 +1412,18 @@ into an immutable plan. An absent base is persisted SQL (no bind slots).
 ```blood sig
 struct bsqlite.Spill { reader: i32, writer: i32 }
 ```
+
+<div class="ref-members" id="of-bsqlite-Spill">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-Spill-open" data-of="bsqlite.Spill"><a class="ref-name" href="#bsqlite-Spill-open">bsqlite.Spill.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L47" target="_blank" rel="noopener" title="bsqlite.Spill.open on GitHub">pkg/bsqlite/output.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.Spill.open(dir: str) -> Spill needs { std.sys.Fs } fails { Error }
+```
+
+</div>
 
 <div class="ref-item" id="bsqlite-Spool"><a class="ref-name" href="#bsqlite-Spool">bsqlite.Spool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/bulk.blood#L26" target="_blank" rel="noopener" title="bsqlite.Spool on GitHub">pkg/bsqlite/tree/bulk.blood ↗</a></div>
 
@@ -517,6 +1448,92 @@ pub linear struct Statement
 A statement owns its SQL, program, bindings and current row. The shared
 word identifies its owner, never a pointer to the file or the database.
 
+<div class="ref-members" id="of-bsqlite-Statement">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-Statement-bind" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-bind">bsqlite.Statement.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L119" target="_blank" rel="noopener" title="bsqlite.Statement.bind on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.bind(mut st: Statement, index: u32, value: OwnedVal) fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Statement-cancel" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-cancel">bsqlite.Statement.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L969" target="_blank" rel="noopener" title="bsqlite.Statement.cancel on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.cancel(move st: Statement, mut db: Database) -> StatementEnd needs { std.sys.Fs }
+```
+
+Finalize `st`, cancelling any pending draining `RETURNING` write boundary before closing
+instead of committing it (unlike `Statement.finish`). Safe on idle, done, or read-only
+statements; consumes `st` on `Closed` and `Failed`, returning `WrongOwner(st)` if `db` does
+not own `st`.
+
+<div class="ref-item" id="bsqlite-Statement-clear_bindings" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-clear_bindings">bsqlite.Statement.clear_bindings</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L197" target="_blank" rel="noopener" title="bsqlite.Statement.clear_bindings on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.clear_bindings(mut st: Statement) fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Statement-column" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-column">bsqlite.Statement.column</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L100" target="_blank" rel="noopener" title="bsqlite.Statement.column on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.column(st: Statement, column: u32) -> view OwnedVal from { st } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Statement-column_count" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-column_count">bsqlite.Statement.column_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L81" target="_blank" rel="noopener" title="bsqlite.Statement.column_count on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.column_count(st: Statement) -> u32
+```
+
+<div class="ref-item" id="bsqlite-Statement-column_decltype" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-column_decltype">bsqlite.Statement.column_decltype</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L92" target="_blank" rel="noopener" title="bsqlite.Statement.column_decltype on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.column_decltype(st: Statement, column: u32) -> [u8] from { st } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Statement-column_name" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-column_name">bsqlite.Statement.column_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L85" target="_blank" rel="noopener" title="bsqlite.Statement.column_name on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.column_name(st: Statement, column: u32) -> [u8] from { st } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Statement-finish" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-finish">bsqlite.Statement.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L950" target="_blank" rel="noopener" title="bsqlite.Statement.finish on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.finish(move st: Statement, mut db: Database) -> StatementEnd needs { std.sys.Fs }
+```
+
+<div class="ref-item" id="bsqlite-Statement-parameter_count" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-parameter_count">bsqlite.Statement.parameter_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L79" target="_blank" rel="noopener" title="bsqlite.Statement.parameter_count on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.parameter_count(st: Statement) -> u32
+```
+
+<div class="ref-item" id="bsqlite-Statement-release_closed" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-release_closed">bsqlite.Statement.release_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement.blood#L201" target="_blank" rel="noopener" title="bsqlite.Statement.release_closed on GitHub">pkg/bsqlite/session/statement.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.release_closed(move st: Statement) -> Option<Statement>
+```
+
+An orphan has no pager or file resource. A live child must go back to
+the owner, since completing its execution can still fail.
+
+<div class="ref-item" id="bsqlite-Statement-reset" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-reset">bsqlite.Statement.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L890" target="_blank" rel="noopener" title="bsqlite.Statement.reset on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.reset(mut st: Statement, mut db: Database) needs { std.sys.Fs } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-Statement-step" data-of="bsqlite.Statement"><a class="ref-name" href="#bsqlite-Statement-step">bsqlite.Statement.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L777" target="_blank" rel="noopener" title="bsqlite.Statement.step on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
+
+```blood sig
+pub fn Statement.step(mut st: Statement, mut db: Database) -> StepResult needs { std.sys.Fs } fails { Error }
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-StrSpan"><a class="ref-name" href="#bsqlite-StrSpan">bsqlite.StrSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L273" target="_blank" rel="noopener" title="bsqlite.StrSpan on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
 
 ```blood sig
@@ -537,6 +1554,20 @@ A read-only table: its root page, its DDL, and its parsed columns.
 - `generated_order: std.Vec<u32>`: Generated columns in dependency order (dependencies first).
 - `autoincrement: std.Option<u32>`: The INTEGER PRIMARY KEY AUTOINCREMENT column, if any.
 
+<div class="ref-members" id="of-bsqlite-Table">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-Table-col_index" data-of="bsqlite.Table"><a class="ref-name" href="#bsqlite-Table-col_index">bsqlite.Table.col_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L894" target="_blank" rel="noopener" title="bsqlite.Table.col_index on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
+
+```blood sig
+pub fn Table.col_index(t: Table, name: str) -> Option<u64>
+```
+
+Index of `name` among a table's columns.
+
+</div>
+
 <div class="ref-item" id="bsqlite-TableCell"><a class="ref-name" href="#bsqlite-TableCell">bsqlite.TableCell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L177" target="_blank" rel="noopener" title="bsqlite.TableCell on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
 
 ```blood sig
@@ -553,6 +1584,58 @@ pub struct TableCursor { remaining: u64, reverse: bool, range: RowRange, last: s
 
 One bounded table walk for schema collection, COUNT and SELECT. A cursor owns page
 numbers only. The caller lends a page buffer, valid until its next call.
+
+<div class="ref-members" id="of-bsqlite-TableCursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-TableCursor-cell" data-of="bsqlite.TableCursor"><a class="ref-name" href="#bsqlite-TableCursor-cell">bsqlite.TableCursor.cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L475" target="_blank" rel="noopener" title="bsqlite.TableCursor.cell on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.TableCursor.cell(mut c: TableCursor, page: [u8], h: PageLayout, i: u64) -> TableCell fails { Error }
+```
+
+Cell pointers need not be in address order. Rowids must be strictly
+monotone, even across a leaf boundary. Reject repeated cells and subtrees.
+
+<div class="ref-item" id="bsqlite-TableCursor-expand" data-of="bsqlite.TableCursor"><a class="ref-name" href="#bsqlite-TableCursor-expand">bsqlite.TableCursor.expand</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L454" target="_blank" rel="noopener" title="bsqlite.TableCursor.expand on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.TableCursor.expand(mut c: TableCursor, page: [u8], node: PgNode, h: PageLayout) fails { Error }
+```
+
+Queue the children of interior page `h` whose subtrees can hold rowids in
+the walk's range, the next one to visit last.
+
+<div class="ref-item" id="bsqlite-TableCursor-local_cell" data-of="bsqlite.TableCursor"><a class="ref-name" href="#bsqlite-TableCursor-local_cell">bsqlite.TableCursor.local_cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L49" target="_blank" rel="noopener" title="bsqlite.TableCursor.local_cell on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.TableCursor.local_cell(mut c: TableCursor, page: [u8], h: PageLayout, i: u64) -> ScanCell from { page } fails { Error }
+```
+
+Cell `i` of a lent leaf. Rowids must still ascend strictly across the walk.
+
+<div class="ref-item" id="bsqlite-TableCursor-next" data-of="bsqlite.TableCursor"><a class="ref-name" href="#bsqlite-TableCursor-next">bsqlite.TableCursor.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L433" target="_blank" rel="noopener" title="bsqlite.TableCursor.next on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
+
+```blood sig
+pub fn TableCursor.next(mut c: TableCursor, mut p: Pager, mut buf: std.bytes.Bytes) -> Option<PageLayout> needs { std.sys.Fs } fails { Error }
+```
+
+<div class="ref-item" id="bsqlite-TableCursor-open" data-of="bsqlite.TableCursor"><a class="ref-name" href="#bsqlite-TableCursor-open">bsqlite.TableCursor.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L429" target="_blank" rel="noopener" title="bsqlite.TableCursor.open on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
+
+```blood sig
+pub fn TableCursor.open(p: Pager, root: u32, reverse: bool) -> TableCursor
+```
+
+<div class="ref-item" id="bsqlite-TableCursor-visit" data-of="bsqlite.TableCursor"><a class="ref-name" href="#bsqlite-TableCursor-visit">bsqlite.TableCursor.visit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L447" target="_blank" rel="noopener" title="bsqlite.TableCursor.visit on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.TableCursor.visit(mut c: TableCursor, node: PgNode) fails { Error }
+```
+
+Spend one page of the walk's budget on `node`.
+
+</div>
 
 <div class="ref-item" id="bsqlite-TableRef"><a class="ref-name" href="#bsqlite-TableRef">bsqlite.TableRef</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/exec.blood#L8" target="_blank" rel="noopener" title="bsqlite.TableRef on GitHub">pkg/bsqlite/query/exec.blood ↗</a></div>
 
@@ -579,6 +1662,24 @@ struct bsqlite.TokenSink { keep: bool, toks: std.Vec<Token> }
 
 Tokens a statement scan keeps for its parser. Past `tokenize`'s caps it
 keeps none, and the caller lexes or streams the statement itself.
+
+<div class="ref-members" id="of-bsqlite-TokenSink">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-TokenSink-new" data-of="bsqlite.TokenSink"><a class="ref-name" href="#bsqlite-TokenSink-new">bsqlite.TokenSink.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/lexer.blood#L269" target="_blank" rel="noopener" title="bsqlite.TokenSink.new on GitHub">pkg/bsqlite/sql/lexer.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.TokenSink.new(b: [u8], keep: bool) -> TokenSink
+```
+
+<div class="ref-item" id="bsqlite-TokenSink-push" data-of="bsqlite.TokenSink"><a class="ref-name" href="#bsqlite-TokenSink-push">bsqlite.TokenSink.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/lexer.blood#L274" target="_blank" rel="noopener" title="bsqlite.TokenSink.push on GitHub">pkg/bsqlite/sql/lexer.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.TokenSink.push(mut s: TokenSink, t: Token)
+```
+
+</div>
 
 <div class="ref-item" id="bsqlite-TokenSite"><a class="ref-name" href="#bsqlite-TokenSite">bsqlite.TokenSite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/name_sites.blood#L9" target="_blank" rel="noopener" title="bsqlite.TokenSite on GitHub">pkg/bsqlite/schema/name_sites.blood ↗</a></div>
 
@@ -685,6 +1786,18 @@ enum bsqlite.IntPred { Cmp { col: LocalCol, op: IntCmp, rhs: i64 }, IsNull (Loca
 
 A conjunct an integer register decides exactly.
 
+<div class="ref-members" id="of-bsqlite-IntPred">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-IntPred-col" data-of="bsqlite.IntPred"><a class="ref-name" href="#bsqlite-IntPred-col">bsqlite.IntPred.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L307" target="_blank" rel="noopener" title="bsqlite.IntPred.col on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.IntPred.col(pr: IntPred) -> LocalCol
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-LocalCol"><a class="ref-name" href="#bsqlite-LocalCol">bsqlite.LocalCol</a><a class="ref-of" href="#of-bsqlite-LocalCol">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L61" target="_blank" rel="noopener" title="bsqlite.LocalCol on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
 
 ```blood sig
@@ -692,6 +1805,20 @@ enum bsqlite.LocalCol { Rowid, Field (u64) }
 ```
 
 A column the fast paths read from a local record: the rowid or a leading field.
+
+<div class="ref-members" id="of-bsqlite-LocalCol">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-LocalCol-need" data-of="bsqlite.LocalCol"><a class="ref-name" href="#bsqlite-LocalCol-need">bsqlite.LocalCol.need</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L64" target="_blank" rel="noopener" title="bsqlite.LocalCol.need on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.LocalCol.need(col: LocalCol) -> u64
+```
+
+The leading fields a read of `col` needs decoded.
+
+</div>
 
 <div class="ref-item" id="bsqlite-MainMode"><a class="ref-name" href="#bsqlite-MainMode">bsqlite.MainMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/pager.blood#L157" target="_blank" rel="noopener" title="bsqlite.MainMode on GitHub">pkg/bsqlite/storage/pager.blood ↗</a></div>
 
@@ -707,6 +1834,82 @@ pub enum OwnedVal { Null, Int (i64), Real (f64), Text (std.Vec<u8>), Blob (std.V
 
 Keep original bytes even for TEXT (which may be ill-formed UTF-8). Only
 catalog identifiers and SQL source must decode to a Blood string.
+
+<div class="ref-members" id="of-bsqlite-OwnedVal">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-OwnedVal-as_blob" data-of="bsqlite.OwnedVal"><a class="ref-name" href="#bsqlite-OwnedVal-as_blob">bsqlite.OwnedVal.as_blob</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L706" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_blob on GitHub">pkg/bsqlite/value.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedVal.as_blob(v: OwnedVal) -> Option<[u8]>
+```
+
+Returns a borrowed slice of a `BLOB` value's bytes, or `.None` for other variants.
+
+<div class="ref-item" id="bsqlite-OwnedVal-as_bool" data-of="bsqlite.OwnedVal"><a class="ref-name" href="#bsqlite-OwnedVal-as_bool">bsqlite.OwnedVal.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L713" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_bool on GitHub">pkg/bsqlite/value.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedVal.as_bool(v: OwnedVal) -> Option<bool>
+```
+
+Interprets an `INTEGER` value as a SQLite boolean (`0` is `false`, nonzero is
+`true`). Returns `.None` for non-integer variants.
+
+<div class="ref-item" id="bsqlite-OwnedVal-as_f64" data-of="bsqlite.OwnedVal"><a class="ref-name" href="#bsqlite-OwnedVal-as_f64">bsqlite.OwnedVal.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L691" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_f64 on GitHub">pkg/bsqlite/value.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedVal.as_f64(v: OwnedVal) -> Option<f64>
+```
+
+Returns the stored `REAL` value without coercing `INTEGER` or `TEXT`.
+
+<div class="ref-item" id="bsqlite-OwnedVal-as_i64" data-of="bsqlite.OwnedVal"><a class="ref-name" href="#bsqlite-OwnedVal-as_i64">bsqlite.OwnedVal.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L685" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_i64 on GitHub">pkg/bsqlite/value.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedVal.as_i64(v: OwnedVal) -> Option<i64>
+```
+
+<div class="ref-item" id="bsqlite-OwnedVal-as_str" data-of="bsqlite.OwnedVal"><a class="ref-name" href="#bsqlite-OwnedVal-as_str">bsqlite.OwnedVal.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L697" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_str on GitHub">pkg/bsqlite/value.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedVal.as_str(v: OwnedVal) -> Option<str>
+```
+
+Decodes a `TEXT` value as UTF-8, returning `.None` for other variants or
+`TEXT` containing ill-formed UTF-8 bytes.
+
+<div class="ref-item" id="bsqlite-OwnedVal-blob" data-of="bsqlite.OwnedVal"><a class="ref-name" href="#bsqlite-OwnedVal-blob">bsqlite.OwnedVal.blob</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L675" target="_blank" rel="noopener" title="bsqlite.OwnedVal.blob on GitHub">pkg/bsqlite/value.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedVal.blob(data: [u8]) -> OwnedVal
+```
+
+Construct a `BLOB` value copying `data`.
+
+<div class="ref-item" id="bsqlite-OwnedVal-bool" data-of="bsqlite.OwnedVal"><a class="ref-name" href="#bsqlite-OwnedVal-bool">bsqlite.OwnedVal.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L679" target="_blank" rel="noopener" title="bsqlite.OwnedVal.bool on GitHub">pkg/bsqlite/value.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedVal.bool(v: bool) -> OwnedVal
+```
+
+Construct an `INTEGER` value representing a SQLite boolean (`1` or `0`).
+
+<div class="ref-item" id="bsqlite-OwnedVal-is_null" data-of="bsqlite.OwnedVal"><a class="ref-name" href="#bsqlite-OwnedVal-is_null">bsqlite.OwnedVal.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L682" target="_blank" rel="noopener" title="bsqlite.OwnedVal.is_null on GitHub">pkg/bsqlite/value.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedVal.is_null(v: OwnedVal) -> bool
+```
+
+<div class="ref-item" id="bsqlite-OwnedVal-text" data-of="bsqlite.OwnedVal"><a class="ref-name" href="#bsqlite-OwnedVal-text">bsqlite.OwnedVal.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L671" target="_blank" rel="noopener" title="bsqlite.OwnedVal.text on GitHub">pkg/bsqlite/value.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedVal.text(s: str) -> OwnedVal
+```
+
+Construct a `TEXT` value copying the UTF-8 bytes of `s`.
+
+</div>
 
 <div class="ref-item" id="bsqlite-PayloadKind"><a class="ref-name" href="#bsqlite-PayloadKind">bsqlite.PayloadKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L286" target="_blank" rel="noopener" title="bsqlite.PayloadKind on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
 
@@ -730,6 +1933,18 @@ The access path an execution chose.
 enum bsqlite.PragmaOp { JournalMode, SetJournalMode (MainMode), Synchronous, SetSynchronous (SyncPolicy), WalAutocheckpoint, SetWalAutocheckpoint (u64), WalCheckpoint (Checkpoint), PageSize, SetPageSize (u64), PageCount, FreelistCount, SchemaVersion, UserVersion, SetUserVersion (u32), ApplicationId, SetApplicationId (u32), Encoding, ForeignKeys, SetForeignKeys (bool), DeferForeignKeys, SetDeferForeignKeys (bool), RecursiveTriggers, SetRecursiveTriggers (bool), ForeignKeyCheck, ForeignKeyCheckTable (str), ForeignKeyList (std.Option<str>), CacheSize, SetCacheSize (i64), TableInfo (std.Option<str>), TableXInfo (std.Option<str>), IndexList (std.Option<str>), IndexInfo (std.Option<str>), IndexXInfo (std.Option<str>), DatabaseList, BusyTimeout, SetBusyTimeout (i64), IntegrityCheck, LockingMode, SetLockingMode (bool), Fullfsync, SetFullfsync (bool), TempStore, SetTempStore (u8), MmapSize, Threads, TrustedSchema, SetTrustedSchema (bool), BsqliteFastPaths, SetBsqliteFastPaths (bool) }
 ```
 
+<div class="ref-members" id="of-bsqlite-PragmaOp">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-PragmaOp-writes" data-of="bsqlite.PragmaOp"><a class="ref-name" href="#bsqlite-PragmaOp-writes">bsqlite.PragmaOp.writes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/pragma.blood#L45" target="_blank" rel="noopener" title="bsqlite.PragmaOp.writes on GitHub">pkg/bsqlite/session/pragma.blood ↗</a></div>
+
+```blood sig
+fn bsqlite.PragmaOp.writes(op: PragmaOp) -> bool
+```
+
+</div>
+
 <div class="ref-item" id="bsqlite-ShmMap"><a class="ref-name" href="#bsqlite-ShmMap">bsqlite.ShmMap</a><a class="ref-of" href="#of-bsqlite-ShmMap">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/snapshot_guard/pin.blood#L417" target="_blank" rel="noopener" title="bsqlite.ShmMap on GitHub">pkg/bsqlite/storage/snapshot_guard/pin.blood ↗</a></div>
 
 ```blood sig
@@ -744,6 +1959,36 @@ A writable index descriptor maps once, read-write over whole regions: reads
 go through that map too, and the pager reaches it through the weak `ShmRw`
 handle it is given. Otherwise the view is read-only. The private variants
 keep a borrowed map from exposing the writable mapping's handle.
+
+<div class="ref-members" id="of-bsqlite-ShmMap">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="bsqlite-ShmMap-close" data-of="bsqlite.ShmMap"><a class="ref-name" href="#bsqlite-ShmMap-close">bsqlite.ShmMap.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/snapshot_guard/pin.blood#L499" target="_blank" rel="noopener" title="bsqlite.ShmMap.close on GitHub">pkg/bsqlite/storage/snapshot_guard/pin.blood ↗</a></div>
+
+```blood sig
+pub fn ShmMap.close(move m: ShmMap)
+```
+
+<div class="ref-item" id="bsqlite-ShmMap-len" data-of="bsqlite.ShmMap"><a class="ref-name" href="#bsqlite-ShmMap-len">bsqlite.ShmMap.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/snapshot_guard/pin.blood#L458" target="_blank" rel="noopener" title="bsqlite.ShmMap.len on GitHub">pkg/bsqlite/storage/snapshot_guard/pin.blood ↗</a></div>
+
+```blood sig
+pub fn ShmMap.len(m: ShmMap) -> u64
+```
+
+The mapped length: the writable map when there is one, else the read-only one.
+
+<div class="ref-item" id="bsqlite-ShmMap-load_u32_le" data-of="bsqlite.ShmMap"><a class="ref-name" href="#bsqlite-ShmMap-load_u32_le">bsqlite.ShmMap.load_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/snapshot_guard/pin.blood#L468" target="_blank" rel="noopener" title="bsqlite.ShmMap.load_u32_le on GitHub">pkg/bsqlite/storage/snapshot_guard/pin.blood ↗</a></div>
+
+```blood sig
+pub fn ShmMap.load_u32_le(m: ShmMap, at: u64) -> u32
+```
+
+Reads the little-endian index word at byte `at`, or `0` outside the map. At an aligned address
+this uses one acquire atomic word load; otherwise four acquire atomic byte loads may tear
+under concurrent modification.
+
+</div>
 
 <div class="ref-item" id="bsqlite-StatementEnd"><a class="ref-name" href="#bsqlite-StatementEnd">bsqlite.StatementEnd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement.blood#L74" target="_blank" rel="noopener" title="bsqlite.StatementEnd on GitHub">pkg/bsqlite/session/statement.blood ↗</a></div>
 
@@ -1816,1138 +3061,6 @@ pub fn plan_text(p: Plan) -> str
 ```
 
 A one-line description of an access path, for `--plan`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-bsqlite-AggFilter"><a href="#bsqlite-AggFilter">bsqlite.AggFilter</a></p>
-
-<div class="ref-item" id="bsqlite-AggFilter-test"><a class="ref-name" href="#bsqlite-AggFilter-test">bsqlite.AggFilter.test</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L921" target="_blank" rel="noopener" title="bsqlite.AggFilter.test on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.AggFilter.test(af: AggFilter, q: Query, f: LocalFields, payload: [u8], rowid: i64, mut scratch: std.bytes.Bytes) -> Option<bool> fails { Error }
-```
-
-<p class="ref-owner" id="of-bsqlite-Database"><a href="#bsqlite-Database">bsqlite.Database</a></p>
-
-<div class="ref-item" id="bsqlite-Database-changes"><a class="ref-name" href="#bsqlite-Database-changes">bsqlite.Database.changes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L208" target="_blank" rel="noopener" title="bsqlite.Database.changes on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.changes(db: Database) -> i64
-```
-
-Rows changed by the most recently completed INSERT, UPDATE or DELETE.
-
-<div class="ref-item" id="bsqlite-Database-close"><a class="ref-name" href="#bsqlite-Database-close">bsqlite.Database.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L170" target="_blank" rel="noopener" title="bsqlite.Database.close on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.close(move db: Database) needs { std.sys.Fs }
-```
-
-<div class="ref-item" id="bsqlite-Database-exec"><a class="ref-name" href="#bsqlite-Database-exec">bsqlite.Database.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L316" target="_blank" rel="noopener" title="bsqlite.Database.exec on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.exec(mut db: Database, sql: str) -> Outcome needs { std.sys.Fs } fails { Error }
-```
-
-Discard results, not errors. Stop at the first failure. Unlike a CLI
-script, the last transaction may span calls, even across a local ABORT.
-
-<div class="ref-item" id="bsqlite-Database-exec_params"><a class="ref-name" href="#bsqlite-Database-exec_params">bsqlite.Database.exec_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L341" target="_blank" rel="noopener" title="bsqlite.Database.exec_params on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.exec_params(mut db: Database, sql: str, params: [OwnedVal]) -> i64 needs { std.sys.Fs } fails { Error }
-```
-
-Execute a single statement with positional `?` and `?NNN` bindings (exact
-arity required), discarding any returned rows, and return `Database.changes()`.
-Values are bound as typed `OwnedVal`s through the prepared-statement path
-and never interpolated into SQL. Rejects embedded NUL bytes, empty or
-multi-statement SQL, and arity mismatches with `Error.Usage`, and rejects
-more than 32,766 parameters with `Error.ResourceLimit`.
-
-<div class="ref-item" id="bsqlite-Database-is_in_transaction"><a class="ref-name" href="#bsqlite-Database-is_in_transaction">bsqlite.Database.is_in_transaction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L218" target="_blank" rel="noopener" title="bsqlite.Database.is_in_transaction on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.is_in_transaction(db: Database) -> bool
-```
-
-Whether an explicit `BEGIN` transaction or outer `SAVEPOINT` is currently open.
-
-<div class="ref-item" id="bsqlite-Database-is_poisoned"><a class="ref-name" href="#bsqlite-Database-is_poisoned">bsqlite.Database.is_poisoned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L222" target="_blank" rel="noopener" title="bsqlite.Database.is_poisoned on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.is_poisoned(db: Database) -> bool
-```
-
-Whether the pager is poisoned after an unrecoverable fault (close-only; do not reuse).
-
-<div class="ref-item" id="bsqlite-Database-last_constraint_kind"><a class="ref-name" href="#bsqlite-Database-last_constraint_kind">bsqlite.Database.last_constraint_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L226" target="_blank" rel="noopener" title="bsqlite.Database.last_constraint_kind on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.last_constraint_kind(db: Database) -> Option<ConstraintKind>
-```
-
-Returns the `ConstraintKind` of the most recent failed operation on `db`, or `None` if
-the last operation succeeded or failed with a non-constraint error.
-
-<div class="ref-item" id="bsqlite-Database-last_insert_rowid"><a class="ref-name" href="#bsqlite-Database-last_insert_rowid">bsqlite.Database.last_insert_rowid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L214" target="_blank" rel="noopener" title="bsqlite.Database.last_insert_rowid on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.last_insert_rowid(db: Database) -> i64
-```
-
-Rowid most recently inserted by a top-level INSERT on this connection.
-
-<div class="ref-item" id="bsqlite-Database-open"><a class="ref-name" href="#bsqlite-Database-open">bsqlite.Database.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L36" target="_blank" rel="noopener" title="bsqlite.Database.open on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open(path: str) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Open a read-only database. Uses an all-zero hash key; for untrusted data, call
-`Database.open_with_key` with `std.crypto.SipKey.random()`.
-
-<div class="ref-item" id="bsqlite-Database-open_memory"><a class="ref-name" href="#bsqlite-Database-open_memory">bsqlite.Database.open_memory</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L54" target="_blank" rel="noopener" title="bsqlite.Database.open_memory on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_memory(image: [u8], access: Access) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-A private database: `image`, or a new empty one for a writer. It has no
-name, journal, log or scratch file, so no call on it reaches std.sys.Fs.
-Its hash tables use an all-zero key. When querying untrusted data, call
-`Database.open_memory_with_key` with a key from `std.sys.Random`.
-
-<div class="ref-item" id="bsqlite-Database-open_memory_rw"><a class="ref-name" href="#bsqlite-Database-open_memory_rw">bsqlite.Database.open_memory_rw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L69" target="_blank" rel="noopener" title="bsqlite.Database.open_memory_rw on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_memory_rw() -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Open a fresh, private, writable in-memory database. Its hash tables use an
-all-zero key. When querying untrusted data, call
-`Database.open_memory_rw_with_key` with a key from `std.sys.Random`.
-
-<div class="ref-item" id="bsqlite-Database-open_memory_rw_with_key"><a class="ref-name" href="#bsqlite-Database-open_memory_rw_with_key">bsqlite.Database.open_memory_rw_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L61" target="_blank" rel="noopener" title="bsqlite.Database.open_memory_rw_with_key on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_memory_rw_with_key(key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Open a fresh, private, writable in-memory database seeded with
-per-connection `SipKey` `key` for keyed query hash tables.
-
-<div class="ref-item" id="bsqlite-Database-open_memory_with_key"><a class="ref-name" href="#bsqlite-Database-open_memory_with_key">bsqlite.Database.open_memory_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L41" target="_blank" rel="noopener" title="bsqlite.Database.open_memory_with_key on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_memory_with_key(image: [u8], access: Access, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-A private database seeded with per-connection `SipKey` `key` for keyed query
-hash tables: `image`, or a new empty one for a writer. It has no name,
-journal, log or scratch file, so no call on it reaches std.sys.Fs.
-
-<div class="ref-item" id="bsqlite-Database-open_rw"><a class="ref-name" href="#bsqlite-Database-open_rw">bsqlite.Database.open_rw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L140" target="_blank" rel="noopener" title="bsqlite.Database.open_rw on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_rw(path: str) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Open (or create lazily on first commit) a writable database using its parent
-directory for any temporary spill files, creating missing parent directories
-automatically. Uses an all-zero hash key; for untrusted data, call
-`Database.open_rw_with_key` with `std.crypto.SipKey.random()`.
-
-<div class="ref-item" id="bsqlite-Database-open_rw_trusted"><a class="ref-name" href="#bsqlite-Database-open_rw_trusted">bsqlite.Database.open_rw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L159" target="_blank" rel="noopener" title="bsqlite.Database.open_rw_trusted on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_rw_trusted(path: str) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Open (or create lazily on first commit) a writable database for a
-caller-vouched local file. Matches `Database.open_rw` (validates `path`,
-creates missing parent directories, and spills to the parent directory)
-while opening via `Database.open_writer_trusted`, skipping the full-database
-B-tree and freelist admission walk and treating secondary indexes as
-consistent with their tables. Strictly for caller-vouched local databases;
-never use on untrusted or attacker-controlled files. Uses an all-zero hash key;
-`Database.open_rw_trusted_with_key` takes your own.
-
-<div class="ref-item" id="bsqlite-Database-open_rw_trusted_with_key"><a class="ref-name" href="#bsqlite-Database-open_rw_trusted_with_key">bsqlite.Database.open_rw_trusted_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L147" target="_blank" rel="noopener" title="bsqlite.Database.open_rw_trusted_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_rw_trusted_with_key(path: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Same as `Database.open_rw_trusted`, supplying a per-connection `SipKey`
-`key` for keyed query hash tables. Strictly for caller-vouched local
-databases; never use on untrusted or attacker-controlled files.
-
-<div class="ref-item" id="bsqlite-Database-open_rw_with_key"><a class="ref-name" href="#bsqlite-Database-open_rw_with_key">bsqlite.Database.open_rw_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L132" target="_blank" rel="noopener" title="bsqlite.Database.open_rw_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_rw_with_key(path: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Same as `Database.open_rw`, supplying a per-connection `SipKey` `key` for
-keyed query hash tables.
-
-<div class="ref-item" id="bsqlite-Database-open_with_key"><a class="ref-name" href="#bsqlite-Database-open_with_key">bsqlite.Database.open_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L27" target="_blank" rel="noopener" title="bsqlite.Database.open_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_with_key(path: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Open a read-only database supplying a per-connection `SipKey` `key` for
-keyed query hash tables.
-
-<div class="ref-item" id="bsqlite-Database-open_writer"><a class="ref-name" href="#bsqlite-Database-open_writer">bsqlite.Database.open_writer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L87" target="_blank" rel="noopener" title="bsqlite.Database.open_writer on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_writer(path: str, scratch: str) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Acquire and prove once, before accepting SQL. Empty scratch selects
-the database parent. A missing database stays virtual until publication.
-Uses an all-zero hash key; for untrusted data, call `Database.open_writer_with_key`
-with `std.crypto.SipKey.random()`.
-
-<div class="ref-item" id="bsqlite-Database-open_writer_trusted"><a class="ref-name" href="#bsqlite-Database-open_writer_trusted">bsqlite.Database.open_writer_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L115" target="_blank" rel="noopener" title="bsqlite.Database.open_writer_trusted on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_writer_trusted(path: str, scratch: str) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Acquire a writer for a caller-vouched local database without running the
-full-database B-tree and freelist admission walk. Empty scratch selects
-the database parent. A missing database stays virtual until publication.
-
-Still validates paths and scratch (rejecting embedded NUL bytes), header,
-page size, read-only permissions, format versions (rejecting
-`largest_root != 0`, `incremental != 0`, and `write_version != read_version`),
-file lease, non-snapshot/wrong-lease/live-edit guards, and catalog/schema.
-Skips the full-database B-tree and freelist walk and treats secondary
-indexes as consistent with their tables (enabling index-only `COUNT(*)` and
-DML/FK secondary-index seeks). Strictly for caller-vouched local databases;
-never use on untrusted or attacker-controlled files.
-`PRAGMA integrity_check` checks live B-trees and secondary index contents,
-not full freelist or page ownership (`prove_free`); use standard
-`Database.open_writer` (full writer admission) when full freelist and
-page-ownership verification is required. Uses an all-zero hash key;
-`Database.open_writer_trusted_with_key` takes your own.
-
-<div class="ref-item" id="bsqlite-Database-open_writer_trusted_with_key"><a class="ref-name" href="#bsqlite-Database-open_writer_trusted_with_key">bsqlite.Database.open_writer_trusted_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L94" target="_blank" rel="noopener" title="bsqlite.Database.open_writer_trusted_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_writer_trusted_with_key(path: str, scratch: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Same as `Database.open_writer_trusted`, supplying a per-connection `SipKey`
-`key` for keyed query hash tables. Strictly for caller-vouched local
-databases; never use on untrusted or attacker-controlled files.
-
-<div class="ref-item" id="bsqlite-Database-open_writer_with_key"><a class="ref-name" href="#bsqlite-Database-open_writer_with_key">bsqlite.Database.open_writer_with_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L79" target="_blank" rel="noopener" title="bsqlite.Database.open_writer_with_key on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.open_writer_with_key(path: str, scratch: str, key: std.crypto.SipKey) -> Database needs { std.sys.Fs } fails { Error }
-```
-
-Same as `Database.open_writer`, supplying a per-connection `SipKey` `key`
-for keyed query hash tables.
-
-<div class="ref-item" id="bsqlite-Database-prepare"><a class="ref-name" href="#bsqlite-Database-prepare">bsqlite.Database.prepare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L35" target="_blank" rel="noopener" title="bsqlite.Database.prepare on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Database.prepare(mut db: Database, sql: str) -> Statement needs { std.sys.Fs } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Database-query"><a class="ref-name" href="#bsqlite-Database-query">bsqlite.Database.query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L755" target="_blank" rel="noopener" title="bsqlite.Database.query on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.query(mut db: Database, sql: str) -> RowSet needs { std.sys.Fs } fails { Error }
-```
-
-Execute a single parameterless `SELECT`, `VALUES`, `WITH ... SELECT`, or `PRAGMA` statement.
-
-<div class="ref-item" id="bsqlite-Database-query_params"><a class="ref-name" href="#bsqlite-Database-query_params">bsqlite.Database.query_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L730" target="_blank" rel="noopener" title="bsqlite.Database.query_params on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.query_params(mut db: Database, sql: str, params: [OwnedVal]) -> RowSet needs { std.sys.Fs } fails { Error }
-```
-
-Execute a single `SELECT`, `VALUES`, `WITH ... SELECT`, or `PRAGMA` statement
-with `?`, `?NNN`, and named parameter bindings (`PRAGMA` takes zero bindings).
-Arity mismatches are errors, including an extra argument. One argument reused
-in an inner `SELECT` has the same index.
-
-<div class="ref-item" id="bsqlite-Database-returning"><a class="ref-name" href="#bsqlite-Database-returning">bsqlite.Database.returning</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L470" target="_blank" rel="noopener" title="bsqlite.Database.returning on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.returning(mut db: Database, sql: str) -> RowSet needs { std.sys.Fs } fails { Error }
-```
-
-Execute a single parameterless statement (including `INSERT`/`UPDATE`/`DELETE ... RETURNING`)
-and collect all emitted rows through `.Done`. Equivalent to `db.returning_params(sql, [])`.
-
-<div class="ref-item" id="bsqlite-Database-returning_params"><a class="ref-name" href="#bsqlite-Database-returning_params">bsqlite.Database.returning_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L464" target="_blank" rel="noopener" title="bsqlite.Database.returning_params on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.returning_params(mut db: Database, sql: str, params: [OwnedVal]) -> RowSet needs { std.sys.Fs } fails { Error }
-```
-
-Execute a single statement (including `INSERT`/`UPDATE`/`DELETE ... RETURNING`)
-with positional `?` and `?NNN` bindings (exact arity required), collecting
-all emitted rows and stepping all the way to `.Done` before returning.
-Receiving a `.Row` is not a commit acknowledgment, so this drains through
-`.Done`, calls `finish_on_owner`, and releases the statement on every exit.
-Fails with the primary error if binding, stepping, retention accounting, or
-completion fails, discarding any partial rows.
-
-<div class="ref-item" id="bsqlite-Database-set_busy_timeout"><a class="ref-name" href="#bsqlite-Database-set_busy_timeout">bsqlite.Database.set_busy_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L243" target="_blank" rel="noopener" title="bsqlite.Database.set_busy_timeout on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.set_busy_timeout(mut db: Database, timeout: std.time.Duration)
-```
-
-Configure the busy timeout (truncated toward zero to milliseconds, clamped to 0..2^31-1).
-
-<div class="ref-item" id="bsqlite-Database-set_clock_wall_ns"><a class="ref-name" href="#bsqlite-Database-set_clock_wall_ns">bsqlite.Database.set_clock_wall_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L232" target="_blank" rel="noopener" title="bsqlite.Database.set_clock_wall_ns on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.set_clock_wall_ns(mut db: Database, wall_ns: i64)
-```
-
-Override the connection's wall clock (UTC nanoseconds). Unset uses the
-deterministic fallback exposed by `clock_wall_ns`.
-
-<div class="ref-item" id="bsqlite-Database-set_zone_offset_s"><a class="ref-name" href="#bsqlite-Database-set_zone_offset_s">bsqlite.Database.set_zone_offset_s</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L238" target="_blank" rel="noopener" title="bsqlite.Database.set_zone_offset_s on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.set_zone_offset_s(mut db: Database, offset_s: i64)
-```
-
-Override the fixed offset in seconds used by `'localtime'` and `'utc'`.
-Unset behaves as UTC (zero offset).
-
-<div class="ref-item" id="bsqlite-Database-total_changes"><a class="ref-name" href="#bsqlite-Database-total_changes">bsqlite.Database.total_changes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L211" target="_blank" rel="noopener" title="bsqlite.Database.total_changes on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.total_changes(db: Database) -> i64
-```
-
-Rows changed by all completed DML since this connection opened.
-
-<div class="ref-item" id="bsqlite-Database-transaction"><a class="ref-name" href="#bsqlite-Database-transaction">bsqlite.Database.transaction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L497" target="_blank" rel="noopener" title="bsqlite.Database.transaction on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.transaction<T>(mut db: Database, body: |mut Database| -> T from { body } fails E) -> T needs { std.sys.Fs } fails { Error, E }
-```
-
-Run `body` inside an explicit `BEGIN` transaction on `db`.
-
-Commits on normal return from `body` (including closure-local `return`) and
-yields its value. Rolls back via `defer` on any failure or early exit that
-bypasses `COMMIT`, ignoring any error from `ROLLBACK` so the primary error
-is preserved. If `COMMIT` fails while the transaction stays open, rolls back
-and propagates the `COMMIT` error.
-
-Transactions do not nest: calling `transaction` while one is already open
-fails with `Error.Transaction` from `BEGIN` before arming rollback,
-leaving the outer transaction untouched. Use SQL `SAVEPOINT` for nested
-scopes. If `body` manually ends the transaction via `COMMIT` or `ROLLBACK`,
-a normal return fails `Error.Transaction` on the trailing `COMMIT`, while
-a failing `body` skips the redundant `ROLLBACK`.
-
-<div class="ref-item" id="bsqlite-Database-transaction_immediate"><a class="ref-name" href="#bsqlite-Database-transaction_immediate">bsqlite.Database.transaction_immediate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L519" target="_blank" rel="noopener" title="bsqlite.Database.transaction_immediate on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.transaction_immediate<T>(mut db: Database, body: |mut Database| -> T from { body } fails E) -> T needs { std.sys.Fs } fails { Error, E }
-```
-
-Run `body` inside an explicit `BEGIN IMMEDIATE` transaction on `db`,
-acquiring the write lock upfront before `body` executes. Follows the same
-commit, rollback-on-exit, error-preservation, and non-nesting rules as
-`Database.transaction`.
-
-<div class="ref-item" id="bsqlite-Database-write_tsv"><a class="ref-name" href="#bsqlite-Database-write_tsv">bsqlite.Database.write_tsv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L795" target="_blank" rel="noopener" title="bsqlite.Database.write_tsv on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.write_tsv(mut db: Database, sql: str, header: bool, fd: i32) -> Outcome needs { std.sys.Fs } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Database-write_tsv_params"><a class="ref-name" href="#bsqlite-Database-write_tsv_params">bsqlite.Database.write_tsv_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L761" target="_blank" rel="noopener" title="bsqlite.Database.write_tsv_params on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn Database.write_tsv_params(mut db: Database, sql: str, params: [OwnedVal], header: bool, fd: i32) -> Outcome needs { std.sys.Fs } fails { Error }
-```
-
-Publishes raw TSV only after the bound query (`SELECT`/`VALUES`/`WITH`/`PRAGMA`) and final
-snapshot check succeed. The descriptor belongs to the caller and remains open, even on failure.
-
-<p class="ref-owner" id="of-bsqlite-Ddl"><a href="#bsqlite-Ddl">bsqlite.Ddl</a></p>
-
-<div class="ref-item" id="bsqlite-Ddl-accept"><a class="ref-name" href="#bsqlite-Ddl-accept">bsqlite.Ddl.accept</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L115" target="_blank" rel="noopener" title="bsqlite.Ddl.accept on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Ddl.accept(mut d: Ddl, word: str) -> bool
-```
-
-<div class="ref-item" id="bsqlite-Ddl-expect"><a class="ref-name" href="#bsqlite-Ddl-expect">bsqlite.Ddl.expect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L121" target="_blank" rel="noopener" title="bsqlite.Ddl.expect on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Ddl.expect(mut d: Ddl, word: str) fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Ddl-is_word"><a class="ref-name" href="#bsqlite-Ddl-is_word">bsqlite.Ddl.is_word</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L111" target="_blank" rel="noopener" title="bsqlite.Ddl.is_word on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Ddl.is_word(d: Ddl, word: str) -> bool
-```
-
-<div class="ref-item" id="bsqlite-Ddl-peek"><a class="ref-name" href="#bsqlite-Ddl-peek">bsqlite.Ddl.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L103" target="_blank" rel="noopener" title="bsqlite.Ddl.peek on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Ddl.peek(d: Ddl) -> Token
-```
-
-<div class="ref-item" id="bsqlite-Ddl-punct"><a class="ref-name" href="#bsqlite-Ddl-punct">bsqlite.Ddl.punct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L113" target="_blank" rel="noopener" title="bsqlite.Ddl.punct on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Ddl.punct(d: Ddl, c: u8) -> bool
-```
-
-<div class="ref-item" id="bsqlite-Ddl-take"><a class="ref-name" href="#bsqlite-Ddl-take">bsqlite.Ddl.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L105" target="_blank" rel="noopener" title="bsqlite.Ddl.take on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Ddl.take(mut d: Ddl) -> Token
-```
-
-<div class="ref-item" id="bsqlite-Ddl-take_name"><a class="ref-name" href="#bsqlite-Ddl-take_name">bsqlite.Ddl.take_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema/ddl.blood#L127" target="_blank" rel="noopener" title="bsqlite.Ddl.take_name on GitHub">pkg/bsqlite/schema/ddl.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Ddl.take_name(mut d: Ddl) -> Token fails { Error }
-```
-
-<p class="ref-owner" id="of-bsqlite-IndexCursor"><a href="#bsqlite-IndexCursor">bsqlite.IndexCursor</a></p>
-
-<div class="ref-item" id="bsqlite-IndexCursor-advance_phase"><a class="ref-name" href="#bsqlite-IndexCursor-advance_phase">bsqlite.IndexCursor.advance_phase</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L835" target="_blank" rel="noopener" title="bsqlite.IndexCursor.advance_phase on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.IndexCursor.advance_phase(mut c: IndexCursor, p: Pager, plan: IndexPlan) -> bool
-```
-
-<div class="ref-item" id="bsqlite-IndexCursor-entry"><a class="ref-name" href="#bsqlite-IndexCursor-entry">bsqlite.IndexCursor.entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/seek.blood#L694" target="_blank" rel="noopener" title="bsqlite.IndexCursor.entry on GitHub">pkg/bsqlite/query/index/seek.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.IndexCursor.entry(mut c: IndexCursor, mut p: Pager, i: u64, plan: IndexPlan, lits: [u8], slots: [u64], mut target: Vec<OwnedVal>) -> (Ordering, Option<i64>) needs { std.sys.Fs } fails { Error }
-```
-
-Decodes the top frame's entry `i`: on the borrowed frame when its record is
-local, otherwise on a copy with the overflow assembled. An in-range entry's
-primary locator is read into `target` when `slots` names one.
-
-<div class="ref-item" id="bsqlite-IndexCursor-next"><a class="ref-name" href="#bsqlite-IndexCursor-next">bsqlite.IndexCursor.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/seek.blood#L606" target="_blank" rel="noopener" title="bsqlite.IndexCursor.next on GitHub">pkg/bsqlite/query/index/seek.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.IndexCursor.next(mut c: IndexCursor, mut p: Pager, lits: [u8]) -> Option<u64> needs { std.sys.Fs } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-IndexCursor-open"><a class="ref-name" href="#bsqlite-IndexCursor-open">bsqlite.IndexCursor.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L748" target="_blank" rel="noopener" title="bsqlite.IndexCursor.open on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.IndexCursor.open(p: Pager, root: u32, seek: Option<IndexPlan>) -> IndexCursor
-```
-
-<div class="ref-item" id="bsqlite-IndexCursor-open_borrowed"><a class="ref-name" href="#bsqlite-IndexCursor-open_borrowed">bsqlite.IndexCursor.open_borrowed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L758" target="_blank" rel="noopener" title="bsqlite.IndexCursor.open_borrowed on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.IndexCursor.open_borrowed(p: Pager, root: u32, seek: Option<IndexPlan>) -> IndexCursor
-```
-
-<div class="ref-item" id="bsqlite-IndexCursor-park"><a class="ref-name" href="#bsqlite-IndexCursor-park">bsqlite.IndexCursor.park</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L792" target="_blank" rel="noopener" title="bsqlite.IndexCursor.park on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.IndexCursor.park(mut c: IndexCursor)
-```
-
-Releases all pinned frames while retaining buffer capacity for reuse.
-
-<div class="ref-item" id="bsqlite-IndexCursor-refresh_budget"><a class="ref-name" href="#bsqlite-IndexCursor-refresh_budget">bsqlite.IndexCursor.refresh_budget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L831" target="_blank" rel="noopener" title="bsqlite.IndexCursor.refresh_budget on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.IndexCursor.refresh_budget(mut c: IndexCursor, p: Pager)
-```
-
-Resets the traversal budget for a new mutation epoch when the parked path
-stayed unchanged, since pages freed behind the cursor may be reused ahead.
-
-<div class="ref-item" id="bsqlite-IndexCursor-reopen"><a class="ref-name" href="#bsqlite-IndexCursor-reopen">bsqlite.IndexCursor.reopen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/index/plan.blood#L808" target="_blank" rel="noopener" title="bsqlite.IndexCursor.reopen on GitHub">pkg/bsqlite/query/index/plan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.IndexCursor.reopen(mut c: IndexCursor, p: Pager, root: u32, seek: Option<IndexPlan>, borrowed: bool, phase: u8)
-```
-
-<p class="ref-owner" id="of-bsqlite-InlineSlots"><a href="#bsqlite-InlineSlots">bsqlite.InlineSlots</a></p>
-
-<div class="ref-item" id="bsqlite-InlineSlots-view"><a class="ref-name" href="#bsqlite-InlineSlots-view">bsqlite.InlineSlots.view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/slots.blood#L214" target="_blank" rel="noopener" title="bsqlite.InlineSlots.view on GitHub">pkg/bsqlite/sql/slots.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.InlineSlots.view(s: InlineSlots) -> [SlotUse] from { s }
-```
-
-<p class="ref-owner" id="of-bsqlite-IntPred"><a href="#bsqlite-IntPred">bsqlite.IntPred</a></p>
-
-<div class="ref-item" id="bsqlite-IntPred-col"><a class="ref-name" href="#bsqlite-IntPred-col">bsqlite.IntPred.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L307" target="_blank" rel="noopener" title="bsqlite.IntPred.col on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.IntPred.col(pr: IntPred) -> LocalCol
-```
-
-<p class="ref-owner" id="of-bsqlite-LocalArith"><a href="#bsqlite-LocalArith">bsqlite.LocalArith</a></p>
-
-<div class="ref-item" id="bsqlite-LocalArith-eval_int"><a class="ref-name" href="#bsqlite-LocalArith-eval_int">bsqlite.LocalArith.eval_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L772" target="_blank" rel="noopener" title="bsqlite.LocalArith.eval_int on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalArith.eval_int(la: LocalArith, f: LocalFields, payload: [u8], rowid: i64) -> LocalNum
-```
-
-<div class="ref-item" id="bsqlite-LocalArith-eval_val"><a class="ref-name" href="#bsqlite-LocalArith-eval_val">bsqlite.LocalArith.eval_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L795" target="_blank" rel="noopener" title="bsqlite.LocalArith.eval_val on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalArith.eval_val(la: LocalArith, f: LocalFields, payload: [u8], rowid: i64, buf: Buf) -> Val fails { Error }
-```
-
-<p class="ref-owner" id="of-bsqlite-LocalCol"><a href="#bsqlite-LocalCol">bsqlite.LocalCol</a></p>
-
-<div class="ref-item" id="bsqlite-LocalCol-need"><a class="ref-name" href="#bsqlite-LocalCol-need">bsqlite.LocalCol.need</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L64" target="_blank" rel="noopener" title="bsqlite.LocalCol.need on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalCol.need(col: LocalCol) -> u64
-```
-
-The leading fields a read of `col` needs decoded.
-
-<p class="ref-owner" id="of-bsqlite-LocalFields"><a href="#bsqlite-LocalFields">bsqlite.LocalFields</a></p>
-
-<div class="ref-item" id="bsqlite-LocalFields-empty"><a class="ref-name" href="#bsqlite-LocalFields-empty">bsqlite.LocalFields.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L107" target="_blank" rel="noopener" title="bsqlite.LocalFields.empty on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalFields.empty() -> LocalFields
-```
-
-<div class="ref-item" id="bsqlite-LocalFields-num"><a class="ref-name" href="#bsqlite-LocalFields-num">bsqlite.LocalFields.num</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L208" target="_blank" rel="noopener" title="bsqlite.LocalFields.num on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalFields.num(f: LocalFields, payload: [u8], rowid: i64, col: LocalCol) -> LocalNum
-```
-
-`col` of the current row. A field past a short record reads NULL.
-
-<div class="ref-item" id="bsqlite-LocalFields-own"><a class="ref-name" href="#bsqlite-LocalFields-own">bsqlite.LocalFields.own</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L234" target="_blank" rel="noopener" title="bsqlite.LocalFields.own on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalFields.own(f: LocalFields, payload: [u8], rowid: i64, col: LocalCol, affinity: Affinity, limit: u64, mut data: u64, mut bytes: u64, mut vals: Vec<OwnedVal>) fails { Error }
-```
-
-Own `col` of the current row into `vals`, charged as `project` charges a
-projected value. `data` sums the row's value bytes against `limit`.
-
-<div class="ref-item" id="bsqlite-LocalFields-read"><a class="ref-name" href="#bsqlite-LocalFields-read">bsqlite.LocalFields.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L176" target="_blank" rel="noopener" title="bsqlite.LocalFields.read on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalFields.read(mut f: LocalFields, payload: [u8], need: u64) fails { Error }
-```
-
-Decode the first `need` (at most `LOCAL_FIELDS`) fields with the checks of
-`record_prefix`. A short record leaves `count` below `need`. Callers may vary
-`need` across calls on the same cache: only complete valid headers are
-cached, with all `h - 1` offsets stored.
-
-<div class="ref-item" id="bsqlite-LocalFields-val"><a class="ref-name" href="#bsqlite-LocalFields-val">bsqlite.LocalFields.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L225" target="_blank" rel="noopener" title="bsqlite.LocalFields.val on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalFields.val(f: LocalFields, payload: [u8], rowid: i64, col: LocalCol, affinity: Affinity) -> Val fails { Error }
-```
-
-`col` exactly as `read_col` decodes it, NaN as NULL.
-
-<p class="ref-owner" id="of-bsqlite-LocalFilter"><a href="#bsqlite-LocalFilter">bsqlite.LocalFilter</a></p>
-
-<div class="ref-item" id="bsqlite-LocalFilter-access"><a class="ref-name" href="#bsqlite-LocalFilter-access">bsqlite.LocalFilter.access</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L405" target="_blank" rel="noopener" title="bsqlite.LocalFilter.access on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalFilter.access(f: LocalFilter) -> Plan
-```
-
-The access path a walk of the filter's rowid range reports.
-
-<div class="ref-item" id="bsqlite-LocalFilter-test"><a class="ref-name" href="#bsqlite-LocalFilter-test">bsqlite.LocalFilter.test</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L381" target="_blank" rel="noopener" title="bsqlite.LocalFilter.test on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.LocalFilter.test(lf: LocalFilter, q: Query, f: LocalFields, payload: [u8], rowid: i64) -> Option<bool> fails { Error }
-```
-
-Whether the current row passes every conjunct, or `.None` when a
-comparison meets a value only the general executor decides.
-
-<p class="ref-owner" id="of-bsqlite-MemoryBase"><a href="#bsqlite-MemoryBase">bsqlite.MemoryBase</a></p>
-
-<div class="ref-item" id="bsqlite-MemoryBase-len"><a class="ref-name" href="#bsqlite-MemoryBase-len">bsqlite.MemoryBase.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L9" target="_blank" rel="noopener" title="bsqlite.MemoryBase.len on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
-
-```blood sig
-pub fn MemoryBase.len(m: MemoryBase) -> u64
-```
-
-<div class="ref-item" id="bsqlite-MemoryBase-read"><a class="ref-name" href="#bsqlite-MemoryBase-read">bsqlite.MemoryBase.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/memory.blood#L12" target="_blank" rel="noopener" title="bsqlite.MemoryBase.read on GitHub">pkg/bsqlite/memory.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.MemoryBase.read(m: MemoryBase, at: u64, len: u64, mut dst: std.bytes.Bytes) fails { Error }
-```
-
-Replace `dst` with the `len` bytes at `at`, as a file read would.
-
-<p class="ref-owner" id="of-bsqlite-Output"><a href="#bsqlite-Output">bsqlite.Output</a></p>
-
-<div class="ref-item" id="bsqlite-Output-block_size"><a class="ref-name" href="#bsqlite-Output-block_size">bsqlite.Output.block_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L129" target="_blank" rel="noopener" title="bsqlite.Output.block_size on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Output.block_size(out: Output) -> u64
-```
-
-<div class="ref-item" id="bsqlite-Output-ensure_room"><a class="ref-name" href="#bsqlite-Output-ensure_room">bsqlite.Output.ensure_room</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L192" target="_blank" rel="noopener" title="bsqlite.Output.ensure_room on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Output.ensure_room(mut out: Output, len: u64) needs { std.sys.Fs } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Output-flush_ready"><a class="ref-name" href="#bsqlite-Output-flush_ready">bsqlite.Output.flush_ready</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L145" target="_blank" rel="noopener" title="bsqlite.Output.flush_ready on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Output.flush_ready(mut out: Output) needs { std.sys.Fs } fails { Error }
-```
-
-Surface scratch failures before a later statement can commit. Keep
-the bytes in place so adjacent blocks still compare across statements.
-
-<div class="ref-item" id="bsqlite-Output-memory"><a class="ref-name" href="#bsqlite-Output-memory">bsqlite.Output.memory</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L34" target="_blank" rel="noopener" title="bsqlite.Output.memory on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Output.memory() -> Output
-```
-
-<div class="ref-item" id="bsqlite-Output-publish"><a class="ref-name" href="#bsqlite-Output-publish">bsqlite.Output.publish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L371" target="_blank" rel="noopener" title="bsqlite.Output.publish on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Output.publish(mut out: Output, fd: i32) needs { std.sys.Fs } fails { Error }
-```
-
-The sole hand-off to a borrowed descriptor. Keep the pager pinned
-through playback. Nothing after this point can fail SQL execution.
-
-<div class="ref-item" id="bsqlite-Output-publish_stdio"><a class="ref-name" href="#bsqlite-Output-publish_stdio">bsqlite.Output.publish_stdio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L390" target="_blank" rel="noopener" title="bsqlite.Output.publish_stdio on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Output.publish_stdio(mut out: Output) needs { std.sys.Fs, std.sys.Stdio } fails { Error }
-```
-
-`publish` to standard output instead of a borrowed descriptor, with the same playback.
-An answer that never spilled goes from memory to `std.sys.Stdio` with no disk write.
-
-<div class="ref-item" id="bsqlite-Output-release"><a class="ref-name" href="#bsqlite-Output-release">bsqlite.Output.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L95" target="_blank" rel="noopener" title="bsqlite.Output.release on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Output.release(mut out: Output) needs { std.sys.Fs }
-```
-
-Close a private spill once; clearing the slot makes a sibling release a no-op.
-
-<div class="ref-item" id="bsqlite-Output-settle_number"><a class="ref-name" href="#bsqlite-Output-settle_number">bsqlite.Output.settle_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L208" target="_blank" rel="noopener" title="bsqlite.Output.settle_number on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Output.settle_number(mut out: Output, start: u64) needs { std.sys.Fs } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Output-staged"><a class="ref-name" href="#bsqlite-Output-staged">bsqlite.Output.staged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L41" target="_blank" rel="noopener" title="bsqlite.Output.staged on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Output.staged(scratch: str) -> Output
-```
-
-A script's answer: memory until it passes FLUSH_AT, then an unlinked file under
-`scratch` (`""`: memory only, bounded by MAX_RETAINED). Nothing touches `scratch`
-before the first spill.
-
-<p class="ref-owner" id="of-bsqlite-OwnedVal"><a href="#bsqlite-OwnedVal">bsqlite.OwnedVal</a></p>
-
-<div class="ref-item" id="bsqlite-OwnedVal-as_blob"><a class="ref-name" href="#bsqlite-OwnedVal-as_blob">bsqlite.OwnedVal.as_blob</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L706" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_blob on GitHub">pkg/bsqlite/value.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedVal.as_blob(v: OwnedVal) -> Option<[u8]>
-```
-
-Returns a borrowed slice of a `BLOB` value's bytes, or `.None` for other variants.
-
-<div class="ref-item" id="bsqlite-OwnedVal-as_bool"><a class="ref-name" href="#bsqlite-OwnedVal-as_bool">bsqlite.OwnedVal.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L713" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_bool on GitHub">pkg/bsqlite/value.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedVal.as_bool(v: OwnedVal) -> Option<bool>
-```
-
-Interprets an `INTEGER` value as a SQLite boolean (`0` is `false`, nonzero is
-`true`). Returns `.None` for non-integer variants.
-
-<div class="ref-item" id="bsqlite-OwnedVal-as_f64"><a class="ref-name" href="#bsqlite-OwnedVal-as_f64">bsqlite.OwnedVal.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L691" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_f64 on GitHub">pkg/bsqlite/value.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedVal.as_f64(v: OwnedVal) -> Option<f64>
-```
-
-Returns the stored `REAL` value without coercing `INTEGER` or `TEXT`.
-
-<div class="ref-item" id="bsqlite-OwnedVal-as_i64"><a class="ref-name" href="#bsqlite-OwnedVal-as_i64">bsqlite.OwnedVal.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L685" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_i64 on GitHub">pkg/bsqlite/value.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedVal.as_i64(v: OwnedVal) -> Option<i64>
-```
-
-<div class="ref-item" id="bsqlite-OwnedVal-as_str"><a class="ref-name" href="#bsqlite-OwnedVal-as_str">bsqlite.OwnedVal.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L697" target="_blank" rel="noopener" title="bsqlite.OwnedVal.as_str on GitHub">pkg/bsqlite/value.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedVal.as_str(v: OwnedVal) -> Option<str>
-```
-
-Decodes a `TEXT` value as UTF-8, returning `.None` for other variants or
-`TEXT` containing ill-formed UTF-8 bytes.
-
-<div class="ref-item" id="bsqlite-OwnedVal-blob"><a class="ref-name" href="#bsqlite-OwnedVal-blob">bsqlite.OwnedVal.blob</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L675" target="_blank" rel="noopener" title="bsqlite.OwnedVal.blob on GitHub">pkg/bsqlite/value.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedVal.blob(data: [u8]) -> OwnedVal
-```
-
-Construct a `BLOB` value copying `data`.
-
-<div class="ref-item" id="bsqlite-OwnedVal-bool"><a class="ref-name" href="#bsqlite-OwnedVal-bool">bsqlite.OwnedVal.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L679" target="_blank" rel="noopener" title="bsqlite.OwnedVal.bool on GitHub">pkg/bsqlite/value.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedVal.bool(v: bool) -> OwnedVal
-```
-
-Construct an `INTEGER` value representing a SQLite boolean (`1` or `0`).
-
-<div class="ref-item" id="bsqlite-OwnedVal-is_null"><a class="ref-name" href="#bsqlite-OwnedVal-is_null">bsqlite.OwnedVal.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L682" target="_blank" rel="noopener" title="bsqlite.OwnedVal.is_null on GitHub">pkg/bsqlite/value.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedVal.is_null(v: OwnedVal) -> bool
-```
-
-<div class="ref-item" id="bsqlite-OwnedVal-text"><a class="ref-name" href="#bsqlite-OwnedVal-text">bsqlite.OwnedVal.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/value.blood#L671" target="_blank" rel="noopener" title="bsqlite.OwnedVal.text on GitHub">pkg/bsqlite/value.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedVal.text(s: str) -> OwnedVal
-```
-
-Construct a `TEXT` value copying the UTF-8 bytes of `s`.
-
-<p class="ref-owner" id="of-bsqlite-PageLayout"><a href="#bsqlite-PageLayout">bsqlite.PageLayout</a></p>
-
-<div class="ref-item" id="bsqlite-PageLayout-cell"><a class="ref-name" href="#bsqlite-PageLayout-cell">bsqlite.PageLayout.cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L120" target="_blank" rel="noopener" title="bsqlite.PageLayout.cell on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
-
-```blood sig
-pub fn PageLayout.cell(h: PageLayout, page: [u8], i: u64) -> u64 fails { Error }
-```
-
-<p class="ref-owner" id="of-bsqlite-Pager"><a href="#bsqlite-Pager">bsqlite.Pager</a></p>
-
-<div class="ref-item" id="bsqlite-Pager-close"><a class="ref-name" href="#bsqlite-Pager-close">bsqlite.Pager.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/pager/sidecars.blood#L560" target="_blank" rel="noopener" title="bsqlite.Pager.close on GitHub">pkg/bsqlite/storage/pager/sidecars.blood ↗</a></div>
-
-```blood sig
-pub fn Pager.close(move p: Pager) needs { std.sys.Fs }
-```
-
-<div class="ref-item" id="bsqlite-Pager-open"><a class="ref-name" href="#bsqlite-Pager-open">bsqlite.Pager.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/pager/sidecars.blood#L542" target="_blank" rel="noopener" title="bsqlite.Pager.open on GitHub">pkg/bsqlite/storage/pager/sidecars.blood ↗</a></div>
-
-```blood sig
-pub fn Pager.open(path: str) -> Pager needs { std.sys.Fs } fails { Error }
-```
-
-<p class="ref-owner" id="of-bsqlite-Parser"><a href="#bsqlite-Parser">bsqlite.Parser</a></p>
-
-<div class="ref-item" id="bsqlite-Parser-consume"><a class="ref-name" href="#bsqlite-Parser-consume">bsqlite.Parser.consume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L613" target="_blank" rel="noopener" title="bsqlite.Parser.consume on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.consume(mut p: Parser, name: str) -> bool
-```
-
-<div class="ref-item" id="bsqlite-Parser-expect"><a class="ref-name" href="#bsqlite-Parser-expect">bsqlite.Parser.expect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L619" target="_blank" rel="noopener" title="bsqlite.Parser.expect on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.expect(mut p: Parser, name: str) fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Parser-expect_punct"><a class="ref-name" href="#bsqlite-Parser-expect_punct">bsqlite.Parser.expect_punct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L454" target="_blank" rel="noopener" title="bsqlite.Parser.expect_punct on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.expect_punct(mut p: Parser, c: u8) fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Parser-fragment"><a class="ref-name" href="#bsqlite-Parser-fragment">bsqlite.Parser.fragment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L629" target="_blank" rel="noopener" title="bsqlite.Parser.fragment on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.fragment(p: Parser, start: u64) -> str
-```
-
-<div class="ref-item" id="bsqlite-Parser-ident"><a class="ref-name" href="#bsqlite-Parser-ident">bsqlite.Parser.ident</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L623" target="_blank" rel="noopener" title="bsqlite.Parser.ident on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.ident(mut p: Parser) -> str fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Parser-nested"><a class="ref-name" href="#bsqlite-Parser-nested">bsqlite.Parser.nested</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L676" target="_blank" rel="noopener" title="bsqlite.Parser.nested on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.nested(mut p: Parser) -> str fails { Error }
-```
-
-Capture the exact source of a nested SELECT. Its own statement arena is
-prepared under the parent scope before the parent starts scanning.
-
-<div class="ref-item" id="bsqlite-Parser-parameter"><a class="ref-name" href="#bsqlite-Parser-parameter">bsqlite.Parser.parameter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L577" target="_blank" rel="noopener" title="bsqlite.Parser.parameter on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.parameter(mut p: Parser, t: Token) -> u64 fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Parser-peek"><a class="ref-name" href="#bsqlite-Parser-peek">bsqlite.Parser.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L426" target="_blank" rel="noopener" title="bsqlite.Parser.peek on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.peek(p: Parser) -> Token
-```
-
-<div class="ref-item" id="bsqlite-Parser-peek_at"><a class="ref-name" href="#bsqlite-Parser-peek_at">bsqlite.Parser.peek_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L432" target="_blank" rel="noopener" title="bsqlite.Parser.peek_at on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.peek_at(p: Parser, k: u64) -> Token
-```
-
-<div class="ref-item" id="bsqlite-Parser-punct"><a class="ref-name" href="#bsqlite-Parser-punct">bsqlite.Parser.punct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L445" target="_blank" rel="noopener" title="bsqlite.Parser.punct on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.punct(p: Parser, c: u8) -> bool
-```
-
-<div class="ref-item" id="bsqlite-Parser-take"><a class="ref-name" href="#bsqlite-Parser-take">bsqlite.Parser.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L448" target="_blank" rel="noopener" title="bsqlite.Parser.take on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.take(mut p: Parser) -> Token
-```
-
-<div class="ref-item" id="bsqlite-Parser-word"><a class="ref-name" href="#bsqlite-Parser-word">bsqlite.Parser.word</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L439" target="_blank" rel="noopener" title="bsqlite.Parser.word on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.word(p: Parser, w: str) -> bool
-```
-
-<div class="ref-item" id="bsqlite-Parser-word_at"><a class="ref-name" href="#bsqlite-Parser-word_at">bsqlite.Parser.word_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql.blood#L442" target="_blank" rel="noopener" title="bsqlite.Parser.word_at on GitHub">pkg/bsqlite/sql.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Parser.word_at(p: Parser, k: u64, w: str) -> bool
-```
-
-<p class="ref-owner" id="of-bsqlite-PragmaOp"><a href="#bsqlite-PragmaOp">bsqlite.PragmaOp</a></p>
-
-<div class="ref-item" id="bsqlite-PragmaOp-writes"><a class="ref-name" href="#bsqlite-PragmaOp-writes">bsqlite.PragmaOp.writes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/pragma.blood#L45" target="_blank" rel="noopener" title="bsqlite.PragmaOp.writes on GitHub">pkg/bsqlite/session/pragma.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.PragmaOp.writes(op: PragmaOp) -> bool
-```
-
-<p class="ref-owner" id="of-bsqlite-RowSet"><a href="#bsqlite-RowSet">bsqlite.RowSet</a></p>
-
-<div class="ref-item" id="bsqlite-RowSet-cell"><a class="ref-name" href="#bsqlite-RowSet-cell">bsqlite.RowSet.cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L554" target="_blank" rel="noopener" title="bsqlite.RowSet.cell on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn RowSet.cell(r: RowSet, row: u64, column: u64) -> Option<view OwnedVal>
-```
-
-<div class="ref-item" id="bsqlite-RowSet-get"><a class="ref-name" href="#bsqlite-RowSet-get">bsqlite.RowSet.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L552" target="_blank" rel="noopener" title="bsqlite.RowSet.get on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn RowSet.get(r: RowSet, row: u64) -> Option<view OutRow>
-```
-
-Return a read view of row `row`, or `.None` when out of bounds.
-
-<div class="ref-item" id="bsqlite-RowSet-is_empty"><a class="ref-name" href="#bsqlite-RowSet-is_empty">bsqlite.RowSet.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L548" target="_blank" rel="noopener" title="bsqlite.RowSet.is_empty on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn RowSet.is_empty(r: RowSet) -> bool
-```
-
-<div class="ref-item" id="bsqlite-RowSet-len"><a class="ref-name" href="#bsqlite-RowSet-len">bsqlite.RowSet.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/database.blood#L545" target="_blank" rel="noopener" title="bsqlite.RowSet.len on GitHub">pkg/bsqlite/database.blood ↗</a></div>
-
-```blood sig
-pub fn RowSet.len(r: RowSet) -> u64
-```
-
-<p class="ref-owner" id="of-bsqlite-RowView"><a href="#bsqlite-RowView">bsqlite.RowView</a></p>
-
-<div class="ref-item" id="bsqlite-RowView-buf"><a class="ref-name" href="#bsqlite-RowView-buf">bsqlite.RowView.buf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/eval.blood#L21" target="_blank" rel="noopener" title="bsqlite.RowView.buf on GitHub">pkg/bsqlite/sql/eval.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.RowView.buf(row: RowView, q: Query, scratch: std.bytes.Bytes) -> Buf
-```
-
-<p class="ref-owner" id="of-bsqlite-ScanBuffers"><a href="#bsqlite-ScanBuffers">bsqlite.ScanBuffers</a></p>
-
-<div class="ref-item" id="bsqlite-ScanBuffers-empty"><a class="ref-name" href="#bsqlite-ScanBuffers-empty">bsqlite.ScanBuffers.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/exec.blood#L319" target="_blank" rel="noopener" title="bsqlite.ScanBuffers.empty on GitHub">pkg/bsqlite/query/exec.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.ScanBuffers.empty() -> ScanBuffers
-```
-
-<p class="ref-owner" id="of-bsqlite-ScanLeaf"><a href="#bsqlite-ScanLeaf">bsqlite.ScanLeaf</a></p>
-
-<div class="ref-item" id="bsqlite-ScanLeaf-view"><a class="ref-name" href="#bsqlite-ScanLeaf-view">bsqlite.ScanLeaf.view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L21" target="_blank" rel="noopener" title="bsqlite.ScanLeaf.view on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.ScanLeaf.view(l: ScanLeaf, p: Pager) -> [u8] from { p } fails { Error }
-```
-
-The usable bytes of a lent leaf.
-
-<p class="ref-owner" id="of-bsqlite-Schema"><a href="#bsqlite-Schema">bsqlite.Schema</a></p>
-
-<div class="ref-item" id="bsqlite-Schema-fts_index"><a class="ref-name" href="#bsqlite-Schema-fts_index">bsqlite.Schema.fts_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L849" target="_blank" rel="noopener" title="bsqlite.Schema.fts_index on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Schema.fts_index(s: Schema, name: str) -> Option<u64>
-```
-
-<div class="ref-item" id="bsqlite-Schema-table_index"><a class="ref-name" href="#bsqlite-Schema-table_index">bsqlite.Schema.table_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L840" target="_blank" rel="noopener" title="bsqlite.Schema.table_index on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
-
-```blood sig
-pub fn Schema.table_index(s: Schema, name: str) -> Option<u64>
-```
-
-Index of `name` among the schema's tables.
-
-<div class="ref-item" id="bsqlite-Schema-view_index"><a class="ref-name" href="#bsqlite-Schema-view_index">bsqlite.Schema.view_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L845" target="_blank" rel="noopener" title="bsqlite.Schema.view_index on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
-
-```blood sig
-pub fn Schema.view_index(s: Schema, name: str) -> Option<u64>
-```
-
-Index of `name` among the schema's views.
-
-<p class="ref-owner" id="of-bsqlite-SerialCursor"><a href="#bsqlite-SerialCursor">bsqlite.SerialCursor</a></p>
-
-<div class="ref-item" id="bsqlite-SerialCursor-field"><a class="ref-name" href="#bsqlite-SerialCursor-field">bsqlite.SerialCursor.field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/format.blood#L241" target="_blank" rel="noopener" title="bsqlite.SerialCursor.field on GitHub">pkg/bsqlite/storage/format.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.SerialCursor.field(mut c: SerialCursor, hdr: [u8]) -> (u64, u64) fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-SerialCursor-finish"><a class="ref-name" href="#bsqlite-SerialCursor-finish">bsqlite.SerialCursor.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/format.blood#L251" target="_blank" rel="noopener" title="bsqlite.SerialCursor.finish on GitHub">pkg/bsqlite/storage/format.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.SerialCursor.finish(c: SerialCursor) fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-SerialCursor-open"><a class="ref-name" href="#bsqlite-SerialCursor-open">bsqlite.SerialCursor.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/format.blood#L234" target="_blank" rel="noopener" title="bsqlite.SerialCursor.open on GitHub">pkg/bsqlite/storage/format.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.SerialCursor.open(payload: [u8], total: u64) -> SerialCursor fails { Error }
-```
-
-<p class="ref-owner" id="of-bsqlite-ShmMap"><a href="#bsqlite-ShmMap">bsqlite.ShmMap</a></p>
-
-<div class="ref-item" id="bsqlite-ShmMap-close"><a class="ref-name" href="#bsqlite-ShmMap-close">bsqlite.ShmMap.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/snapshot_guard/pin.blood#L499" target="_blank" rel="noopener" title="bsqlite.ShmMap.close on GitHub">pkg/bsqlite/storage/snapshot_guard/pin.blood ↗</a></div>
-
-```blood sig
-pub fn ShmMap.close(move m: ShmMap)
-```
-
-<div class="ref-item" id="bsqlite-ShmMap-len"><a class="ref-name" href="#bsqlite-ShmMap-len">bsqlite.ShmMap.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/snapshot_guard/pin.blood#L458" target="_blank" rel="noopener" title="bsqlite.ShmMap.len on GitHub">pkg/bsqlite/storage/snapshot_guard/pin.blood ↗</a></div>
-
-```blood sig
-pub fn ShmMap.len(m: ShmMap) -> u64
-```
-
-The mapped length: the writable map when there is one, else the read-only one.
-
-<div class="ref-item" id="bsqlite-ShmMap-load_u32_le"><a class="ref-name" href="#bsqlite-ShmMap-load_u32_le">bsqlite.ShmMap.load_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/storage/snapshot_guard/pin.blood#L468" target="_blank" rel="noopener" title="bsqlite.ShmMap.load_u32_le on GitHub">pkg/bsqlite/storage/snapshot_guard/pin.blood ↗</a></div>
-
-```blood sig
-pub fn ShmMap.load_u32_le(m: ShmMap, at: u64) -> u32
-```
-
-Reads the little-endian index word at byte `at`, or `0` outside the map. At an aligned address
-this uses one acquire atomic word load; otherwise four acquire atomic byte loads may tear
-under concurrent modification.
-
-<p class="ref-owner" id="of-bsqlite-Spill"><a href="#bsqlite-Spill">bsqlite.Spill</a></p>
-
-<div class="ref-item" id="bsqlite-Spill-open"><a class="ref-name" href="#bsqlite-Spill-open">bsqlite.Spill.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/output.blood#L47" target="_blank" rel="noopener" title="bsqlite.Spill.open on GitHub">pkg/bsqlite/output.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.Spill.open(dir: str) -> Spill needs { std.sys.Fs } fails { Error }
-```
-
-<p class="ref-owner" id="of-bsqlite-Statement"><a href="#bsqlite-Statement">bsqlite.Statement</a></p>
-
-<div class="ref-item" id="bsqlite-Statement-bind"><a class="ref-name" href="#bsqlite-Statement-bind">bsqlite.Statement.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L119" target="_blank" rel="noopener" title="bsqlite.Statement.bind on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.bind(mut st: Statement, index: u32, value: OwnedVal) fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Statement-cancel"><a class="ref-name" href="#bsqlite-Statement-cancel">bsqlite.Statement.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L969" target="_blank" rel="noopener" title="bsqlite.Statement.cancel on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.cancel(move st: Statement, mut db: Database) -> StatementEnd needs { std.sys.Fs }
-```
-
-Finalize `st`, cancelling any pending draining `RETURNING` write boundary before closing
-instead of committing it (unlike `Statement.finish`). Safe on idle, done, or read-only
-statements; consumes `st` on `Closed` and `Failed`, returning `WrongOwner(st)` if `db` does
-not own `st`.
-
-<div class="ref-item" id="bsqlite-Statement-clear_bindings"><a class="ref-name" href="#bsqlite-Statement-clear_bindings">bsqlite.Statement.clear_bindings</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L197" target="_blank" rel="noopener" title="bsqlite.Statement.clear_bindings on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.clear_bindings(mut st: Statement) fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Statement-column"><a class="ref-name" href="#bsqlite-Statement-column">bsqlite.Statement.column</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L100" target="_blank" rel="noopener" title="bsqlite.Statement.column on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.column(st: Statement, column: u32) -> view OwnedVal from { st } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Statement-column_count"><a class="ref-name" href="#bsqlite-Statement-column_count">bsqlite.Statement.column_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L81" target="_blank" rel="noopener" title="bsqlite.Statement.column_count on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.column_count(st: Statement) -> u32
-```
-
-<div class="ref-item" id="bsqlite-Statement-column_decltype"><a class="ref-name" href="#bsqlite-Statement-column_decltype">bsqlite.Statement.column_decltype</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L92" target="_blank" rel="noopener" title="bsqlite.Statement.column_decltype on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.column_decltype(st: Statement, column: u32) -> [u8] from { st } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Statement-column_name"><a class="ref-name" href="#bsqlite-Statement-column_name">bsqlite.Statement.column_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L85" target="_blank" rel="noopener" title="bsqlite.Statement.column_name on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.column_name(st: Statement, column: u32) -> [u8] from { st } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Statement-finish"><a class="ref-name" href="#bsqlite-Statement-finish">bsqlite.Statement.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L950" target="_blank" rel="noopener" title="bsqlite.Statement.finish on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.finish(move st: Statement, mut db: Database) -> StatementEnd needs { std.sys.Fs }
-```
-
-<div class="ref-item" id="bsqlite-Statement-parameter_count"><a class="ref-name" href="#bsqlite-Statement-parameter_count">bsqlite.Statement.parameter_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L79" target="_blank" rel="noopener" title="bsqlite.Statement.parameter_count on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.parameter_count(st: Statement) -> u32
-```
-
-<div class="ref-item" id="bsqlite-Statement-release_closed"><a class="ref-name" href="#bsqlite-Statement-release_closed">bsqlite.Statement.release_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement.blood#L201" target="_blank" rel="noopener" title="bsqlite.Statement.release_closed on GitHub">pkg/bsqlite/session/statement.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.release_closed(move st: Statement) -> Option<Statement>
-```
-
-An orphan has no pager or file resource. A live child must go back to
-the owner, since completing its execution can still fail.
-
-<div class="ref-item" id="bsqlite-Statement-reset"><a class="ref-name" href="#bsqlite-Statement-reset">bsqlite.Statement.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L890" target="_blank" rel="noopener" title="bsqlite.Statement.reset on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.reset(mut st: Statement, mut db: Database) needs { std.sys.Fs } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-Statement-step"><a class="ref-name" href="#bsqlite-Statement-step">bsqlite.Statement.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/session/statement/exec.blood#L777" target="_blank" rel="noopener" title="bsqlite.Statement.step on GitHub">pkg/bsqlite/session/statement/exec.blood ↗</a></div>
-
-```blood sig
-pub fn Statement.step(mut st: Statement, mut db: Database) -> StepResult needs { std.sys.Fs } fails { Error }
-```
-
-<p class="ref-owner" id="of-bsqlite-Table"><a href="#bsqlite-Table">bsqlite.Table</a></p>
-
-<div class="ref-item" id="bsqlite-Table-col_index"><a class="ref-name" href="#bsqlite-Table-col_index">bsqlite.Table.col_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/schema.blood#L894" target="_blank" rel="noopener" title="bsqlite.Table.col_index on GitHub">pkg/bsqlite/schema.blood ↗</a></div>
-
-```blood sig
-pub fn Table.col_index(t: Table, name: str) -> Option<u64>
-```
-
-Index of `name` among a table's columns.
-
-<p class="ref-owner" id="of-bsqlite-TableCursor"><a href="#bsqlite-TableCursor">bsqlite.TableCursor</a></p>
-
-<div class="ref-item" id="bsqlite-TableCursor-cell"><a class="ref-name" href="#bsqlite-TableCursor-cell">bsqlite.TableCursor.cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L475" target="_blank" rel="noopener" title="bsqlite.TableCursor.cell on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.TableCursor.cell(mut c: TableCursor, page: [u8], h: PageLayout, i: u64) -> TableCell fails { Error }
-```
-
-Cell pointers need not be in address order. Rowids must be strictly
-monotone, even across a leaf boundary. Reject repeated cells and subtrees.
-
-<div class="ref-item" id="bsqlite-TableCursor-expand"><a class="ref-name" href="#bsqlite-TableCursor-expand">bsqlite.TableCursor.expand</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L454" target="_blank" rel="noopener" title="bsqlite.TableCursor.expand on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.TableCursor.expand(mut c: TableCursor, page: [u8], node: PgNode, h: PageLayout) fails { Error }
-```
-
-Queue the children of interior page `h` whose subtrees can hold rowids in
-the walk's range, the next one to visit last.
-
-<div class="ref-item" id="bsqlite-TableCursor-local_cell"><a class="ref-name" href="#bsqlite-TableCursor-local_cell">bsqlite.TableCursor.local_cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/query/local_scan.blood#L49" target="_blank" rel="noopener" title="bsqlite.TableCursor.local_cell on GitHub">pkg/bsqlite/query/local_scan.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.TableCursor.local_cell(mut c: TableCursor, page: [u8], h: PageLayout, i: u64) -> ScanCell from { page } fails { Error }
-```
-
-Cell `i` of a lent leaf. Rowids must still ascend strictly across the walk.
-
-<div class="ref-item" id="bsqlite-TableCursor-next"><a class="ref-name" href="#bsqlite-TableCursor-next">bsqlite.TableCursor.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L433" target="_blank" rel="noopener" title="bsqlite.TableCursor.next on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
-
-```blood sig
-pub fn TableCursor.next(mut c: TableCursor, mut p: Pager, mut buf: std.bytes.Bytes) -> Option<PageLayout> needs { std.sys.Fs } fails { Error }
-```
-
-<div class="ref-item" id="bsqlite-TableCursor-open"><a class="ref-name" href="#bsqlite-TableCursor-open">bsqlite.TableCursor.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L429" target="_blank" rel="noopener" title="bsqlite.TableCursor.open on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
-
-```blood sig
-pub fn TableCursor.open(p: Pager, root: u32, reverse: bool) -> TableCursor
-```
-
-<div class="ref-item" id="bsqlite-TableCursor-visit"><a class="ref-name" href="#bsqlite-TableCursor-visit">bsqlite.TableCursor.visit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/tree/btree.blood#L447" target="_blank" rel="noopener" title="bsqlite.TableCursor.visit on GitHub">pkg/bsqlite/tree/btree.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.TableCursor.visit(mut c: TableCursor, node: PgNode) fails { Error }
-```
-
-Spend one page of the walk's budget on `node`.
-
-<p class="ref-owner" id="of-bsqlite-TokenSink"><a href="#bsqlite-TokenSink">bsqlite.TokenSink</a></p>
-
-<div class="ref-item" id="bsqlite-TokenSink-new"><a class="ref-name" href="#bsqlite-TokenSink-new">bsqlite.TokenSink.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/lexer.blood#L269" target="_blank" rel="noopener" title="bsqlite.TokenSink.new on GitHub">pkg/bsqlite/sql/lexer.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.TokenSink.new(b: [u8], keep: bool) -> TokenSink
-```
-
-<div class="ref-item" id="bsqlite-TokenSink-push"><a class="ref-name" href="#bsqlite-TokenSink-push">bsqlite.TokenSink.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/bsqlite/sql/lexer.blood#L274" target="_blank" rel="noopener" title="bsqlite.TokenSink.push on GitHub">pkg/bsqlite/sql/lexer.blood ↗</a></div>
-
-```blood sig
-fn bsqlite.TokenSink.push(mut s: TokenSink, t: Token)
-```
 
 
 ## Constants

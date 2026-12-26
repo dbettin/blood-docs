@@ -222,6 +222,24 @@ pub struct ClassId
 
 Dense typed index into `Flowchart.classes`.
 
+<div class="ref-members" id="of-mermaid-ClassId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-ClassId-index" data-of="mermaid.ClassId"><a class="ref-name" href="#mermaid-ClassId-index">mermaid.ClassId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L120" target="_blank" rel="noopener" title="mermaid.ClassId.index on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn ClassId.index(id: ClassId) -> u64
+```
+
+<div class="ref-item" id="mermaid-ClassId-of" data-of="mermaid.ClassId"><a class="ref-name" href="#mermaid-ClassId-of">mermaid.ClassId.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L116" target="_blank" rel="noopener" title="mermaid.ClassId.of on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn ClassId.of(value: u64) -> ClassId
+```
+
+</div>
+
 <div class="ref-item" id="mermaid-EdgeId"><a class="ref-name" href="#mermaid-EdgeId">mermaid.EdgeId</a><a class="ref-of" href="#of-mermaid-EdgeId">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L74" target="_blank" rel="noopener" title="mermaid.EdgeId on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
 ```blood sig
@@ -229,6 +247,30 @@ pub struct EdgeId
 ```
 
 Dense typed index into `Flowchart.edges`.
+
+<div class="ref-members" id="of-mermaid-EdgeId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-EdgeId-index" data-of="mermaid.EdgeId"><a class="ref-name" href="#mermaid-EdgeId-index">mermaid.EdgeId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L82" target="_blank" rel="noopener" title="mermaid.EdgeId.index on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn EdgeId.index(id: EdgeId) -> u64
+```
+
+<div class="ref-item" id="mermaid-EdgeId-of" data-of="mermaid.EdgeId"><a class="ref-name" href="#mermaid-EdgeId-of">mermaid.EdgeId.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L78" target="_blank" rel="noopener" title="mermaid.EdgeId.of on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn EdgeId.of(value: u64) -> EdgeId
+```
+
+<div class="ref-item" id="mermaid-EdgeId-raw_u32" data-of="mermaid.EdgeId"><a class="ref-name" href="#mermaid-EdgeId-raw_u32">mermaid.EdgeId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L86" target="_blank" rel="noopener" title="mermaid.EdgeId.raw_u32 on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn EdgeId.raw_u32(id: EdgeId) -> u32
+```
+
+</div>
 
 <div class="ref-item" id="mermaid-Flowchart"><a class="ref-name" href="#mermaid-Flowchart">mermaid.Flowchart</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L253" target="_blank" rel="noopener" title="mermaid.Flowchart on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
@@ -321,6 +363,20 @@ pub struct Limits { max_input_bytes: u64, max_nodes: u32, max_edges: u32, max_su
 Resource bounds enforced while parsing and laying out untrusted input.
 `%%{init: ...}%%` directives cannot raise these bounds.
 
+<div class="ref-members" id="of-mermaid-Limits">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-Limits-clamped" data-of="mermaid.Limits"><a class="ref-name" href="#mermaid-Limits-clamped">mermaid.Limits.clamped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L296" target="_blank" rel="noopener" title="mermaid.Limits.clamped on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Limits.clamped(l: Limits) -> Limits
+```
+
+Clamps each caller-supplied limit into `1..=CEILING`.
+
+</div>
+
 <div class="ref-item" id="mermaid-NodeId"><a class="ref-name" href="#mermaid-NodeId">mermaid.NodeId</a><a class="ref-of" href="#of-mermaid-NodeId">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L55" target="_blank" rel="noopener" title="mermaid.NodeId on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
 ```blood sig
@@ -329,6 +385,30 @@ pub struct NodeId
 
 Dense typed index into `Flowchart.nodes` (or `ClassDiagram.classes` in class diagrams).
 
+<div class="ref-members" id="of-mermaid-NodeId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-NodeId-index" data-of="mermaid.NodeId"><a class="ref-name" href="#mermaid-NodeId-index">mermaid.NodeId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L63" target="_blank" rel="noopener" title="mermaid.NodeId.index on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn NodeId.index(id: NodeId) -> u64
+```
+
+<div class="ref-item" id="mermaid-NodeId-of" data-of="mermaid.NodeId"><a class="ref-name" href="#mermaid-NodeId-of">mermaid.NodeId.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L59" target="_blank" rel="noopener" title="mermaid.NodeId.of on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn NodeId.of(value: u64) -> NodeId
+```
+
+<div class="ref-item" id="mermaid-NodeId-raw_u32" data-of="mermaid.NodeId"><a class="ref-name" href="#mermaid-NodeId-raw_u32">mermaid.NodeId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L67" target="_blank" rel="noopener" title="mermaid.NodeId.raw_u32 on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn NodeId.raw_u32(id: NodeId) -> u32
+```
+
+</div>
+
 <div class="ref-item" id="mermaid-NodeStyle"><a class="ref-name" href="#mermaid-NodeStyle">mermaid.NodeStyle</a><a class="ref-of" href="#of-mermaid-NodeStyle">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L184" target="_blank" rel="noopener" title="mermaid.NodeStyle on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
 ```blood sig
@@ -336,6 +416,20 @@ pub struct NodeStyle { fill: std.Option<color.Rgba>, stroke: std.Option<color.Rg
 ```
 
 Optional per-node style overrides parsed from `classDef` or `style` statements.
+
+<div class="ref-members" id="of-mermaid-NodeStyle">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-NodeStyle-merge" data-of="mermaid.NodeStyle"><a class="ref-name" href="#mermaid-NodeStyle-merge">mermaid.NodeStyle.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L193" target="_blank" rel="noopener" title="mermaid.NodeStyle.merge on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn NodeStyle.merge(base: NodeStyle, over: NodeStyle) -> NodeStyle
+```
+
+Returns `base` with any populated fields from `over` applied on top.
+
+</div>
 
 <div class="ref-item" id="mermaid-Pie"><a class="ref-name" href="#mermaid-Pie">mermaid.Pie</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/pie.blood#L45" target="_blank" rel="noopener" title="mermaid.Pie on GitHub">pkg/mermaid/pie.blood ↗</a></div>
 
@@ -368,6 +462,18 @@ pub struct Pt { x: f32, y: f32 }
 
 2D point in unscaled layout points (origin at top-left, +y downward).
 
+<div class="ref-members" id="of-mermaid-Pt">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-Pt-new" data-of="mermaid.Pt"><a class="ref-name" href="#mermaid-Pt-new">mermaid.Pt.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L364" target="_blank" rel="noopener" title="mermaid.Pt.new on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Pt.new(x: f32, y: f32) -> Pt
+```
+
+</div>
+
 <div class="ref-item" id="mermaid-Rect"><a class="ref-name" href="#mermaid-Rect">mermaid.Rect</a><a class="ref-of" href="#of-mermaid-Rect">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L370" target="_blank" rel="noopener" title="mermaid.Rect on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
 ```blood sig
@@ -375,6 +481,60 @@ pub struct Rect { x: f32, y: f32, w: f32, h: f32 }
 ```
 
 Axis-aligned rectangle in unscaled layout points.
+
+<div class="ref-members" id="of-mermaid-Rect">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-Rect-bottom" data-of="mermaid.Rect"><a class="ref-name" href="#mermaid-Rect-bottom">mermaid.Rect.bottom</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L382" target="_blank" rel="noopener" title="mermaid.Rect.bottom on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Rect.bottom(r: Rect) -> f32
+```
+
+<div class="ref-item" id="mermaid-Rect-center" data-of="mermaid.Rect"><a class="ref-name" href="#mermaid-Rect-center">mermaid.Rect.center</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L383" target="_blank" rel="noopener" title="mermaid.Rect.center on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Rect.center(r: Rect) -> Pt
+```
+
+<div class="ref-item" id="mermaid-Rect-contains_rect" data-of="mermaid.Rect"><a class="ref-name" href="#mermaid-Rect-contains_rect">mermaid.Rect.contains_rect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L394" target="_blank" rel="noopener" title="mermaid.Rect.contains_rect on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Rect.contains_rect(outer: Rect, inner: Rect, eps: f32) -> bool
+```
+
+True when `outer` encloses `inner` within tolerance `eps`.
+
+<div class="ref-item" id="mermaid-Rect-expand" data-of="mermaid.Rect"><a class="ref-name" href="#mermaid-Rect-expand">mermaid.Rect.expand</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L402" target="_blank" rel="noopener" title="mermaid.Rect.expand on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Rect.expand(r: Rect, dx: f32, dy: f32) -> Rect
+```
+
+Returns `r` expanded outward by `dx` horizontally and `dy` vertically.
+
+<div class="ref-item" id="mermaid-Rect-new" data-of="mermaid.Rect"><a class="ref-name" href="#mermaid-Rect-new">mermaid.Rect.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L377" target="_blank" rel="noopener" title="mermaid.Rect.new on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Rect.new(x: f32, y: f32, w: f32, h: f32) -> Rect
+```
+
+<div class="ref-item" id="mermaid-Rect-overlaps" data-of="mermaid.Rect"><a class="ref-name" href="#mermaid-Rect-overlaps">mermaid.Rect.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L386" target="_blank" rel="noopener" title="mermaid.Rect.overlaps on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Rect.overlaps(a: Rect, b: Rect, eps: f32) -> bool
+```
+
+True when the open interiors of `a` and `b` intersect by more than `eps`.
+
+<div class="ref-item" id="mermaid-Rect-right" data-of="mermaid.Rect"><a class="ref-name" href="#mermaid-Rect-right">mermaid.Rect.right</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L381" target="_blank" rel="noopener" title="mermaid.Rect.right on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Rect.right(r: Rect) -> f32
+```
+
+</div>
 
 <div class="ref-item" id="mermaid-Scene"><a class="ref-name" href="#mermaid-Scene">mermaid.Scene</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L622" target="_blank" rel="noopener" title="mermaid.Scene on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
@@ -438,6 +598,28 @@ Semantic theme palette (linear sRGB `color.Rgba`, matching `ui.Color` layout) an
 - `min_scale: f32`: Minimum inline fit scale (`0.78`).
 - `auto_turn: bool`: When true, `LR`/`RL` layouts wider than `max_width / min_scale` retry `TD`/`BT`.
 
+<div class="ref-members" id="of-mermaid-Style">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-Style-dark" data-of="mermaid.Style"><a class="ref-name" href="#mermaid-Style-dark">mermaid.Style.dark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L491" target="_blank" rel="noopener" title="mermaid.Style.dark on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Style.dark() -> Style
+```
+
+Default dark palette in linear sRGB.
+
+<div class="ref-item" id="mermaid-Style-light" data-of="mermaid.Style"><a class="ref-name" href="#mermaid-Style-light">mermaid.Style.light</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L507" target="_blank" rel="noopener" title="mermaid.Style.light on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Style.light() -> Style
+```
+
+Default light palette in linear sRGB.
+
+</div>
+
 <div class="ref-item" id="mermaid-Subgraph"><a class="ref-name" href="#mermaid-Subgraph">mermaid.Subgraph</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L235" target="_blank" rel="noopener" title="mermaid.Subgraph on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
 ```blood sig
@@ -453,6 +635,30 @@ pub struct SubgraphId
 ```
 
 Dense typed index into `Flowchart.subgraphs`.
+
+<div class="ref-members" id="of-mermaid-SubgraphId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-SubgraphId-index" data-of="mermaid.SubgraphId"><a class="ref-name" href="#mermaid-SubgraphId-index">mermaid.SubgraphId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L101" target="_blank" rel="noopener" title="mermaid.SubgraphId.index on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn SubgraphId.index(id: SubgraphId) -> u64
+```
+
+<div class="ref-item" id="mermaid-SubgraphId-of" data-of="mermaid.SubgraphId"><a class="ref-name" href="#mermaid-SubgraphId-of">mermaid.SubgraphId.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L97" target="_blank" rel="noopener" title="mermaid.SubgraphId.of on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn SubgraphId.of(value: u64) -> SubgraphId
+```
+
+<div class="ref-item" id="mermaid-SubgraphId-raw_u32" data-of="mermaid.SubgraphId"><a class="ref-name" href="#mermaid-SubgraphId-raw_u32">mermaid.SubgraphId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L105" target="_blank" rel="noopener" title="mermaid.SubgraphId.raw_u32 on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn SubgraphId.raw_u32(id: SubgraphId) -> u32
+```
+
+</div>
 
 <div class="ref-item" id="mermaid-TextBox"><a class="ref-name" href="#mermaid-TextBox">mermaid.TextBox</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L408" target="_blank" rel="noopener" title="mermaid.TextBox on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
@@ -541,6 +747,20 @@ Top-level parsed diagram.
 - `Pie (Pie)`: Parsed pie chart.
 - `Class (ClassDiagram)`: Parsed class diagram.
 
+<div class="ref-members" id="of-mermaid-Diagram">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-Diagram-kind" data-of="mermaid.Diagram"><a class="ref-name" href="#mermaid-Diagram-kind">mermaid.Diagram.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L274" target="_blank" rel="noopener" title="mermaid.Diagram.kind on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Diagram.kind(d: Diagram) -> DiagramKind
+```
+
+Returns the kind tag of a parsed `Diagram`.
+
+</div>
+
 <div class="ref-item" id="mermaid-DiagramKind"><a class="ref-name" href="#mermaid-DiagramKind">mermaid.DiagramKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L126" target="_blank" rel="noopener" title="mermaid.DiagramKind on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
 ```blood sig
@@ -575,6 +795,36 @@ pub enum Error { Empty, UnsupportedDiagram { header: str, line: u32, col: u32 },
 ```
 
 Structured parse or layout error (all line/column coordinates are 1-based).
+
+<div class="ref-members" id="of-mermaid-Error">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-Error-col" data-of="mermaid.Error"><a class="ref-name" href="#mermaid-Error-col">mermaid.Error.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L340" target="_blank" rel="noopener" title="mermaid.Error.col on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Error.col(e: Error) -> u32
+```
+
+Returns the 1-based source column associated with `e` (`1` for `Empty`).
+
+<div class="ref-item" id="mermaid-Error-is_recoverable" data-of="mermaid.Error"><a class="ref-name" href="#mermaid-Error-is_recoverable">mermaid.Error.is_recoverable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L350" target="_blank" rel="noopener" title="mermaid.Error.is_recoverable on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Error.is_recoverable(e: Error) -> bool
+```
+
+True when a streaming caller may hold the last good scene instead of showing raw source.
+
+<div class="ref-item" id="mermaid-Error-line" data-of="mermaid.Error"><a class="ref-name" href="#mermaid-Error-line">mermaid.Error.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L330" target="_blank" rel="noopener" title="mermaid.Error.line on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub fn Error.line(e: Error) -> u32
+```
+
+Returns the 1-based source line associated with `e` (`1` for `Empty`).
+
+</div>
 
 <div class="ref-item" id="mermaid-Fill"><a class="ref-name" href="#mermaid-Fill">mermaid.Fill</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L533" target="_blank" rel="noopener" title="mermaid.Fill on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
@@ -660,22 +910,23 @@ pub trait TextMeasure
 Pure text-measurement seam injected into layout (zero FFI).
 A UI adapter can supply host text measurements through these two methods.
 
+<div class="ref-members" id="of-mermaid-TextMeasure">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-mermaid-TextMeasure"><a href="#mermaid-TextMeasure">mermaid.TextMeasure</a></p>
-
-<div class="ref-item" id="mermaid-TextMeasure-measure_line"><a class="ref-name" href="#mermaid-TextMeasure-measure_line">mermaid.TextMeasure.measure_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L443" target="_blank" rel="noopener" title="mermaid.TextMeasure.measure_line on GitHub">pkg/mermaid/types.blood ↗</a></div>
+<div class="ref-item" id="mermaid-TextMeasure-measure_line" data-of="mermaid.TextMeasure"><a class="ref-name" href="#mermaid-TextMeasure-measure_line">mermaid.TextMeasure.measure_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L443" target="_blank" rel="noopener" title="mermaid.TextMeasure.measure_line on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
 ```blood sig
 fn mermaid.TextMeasure.measure_line(m: Self, text: str, font: FontSpec) -> TextBox
 ```
 
-<div class="ref-item" id="mermaid-TextMeasure-measure_wrap"><a class="ref-name" href="#mermaid-TextMeasure-measure_wrap">mermaid.TextMeasure.measure_wrap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L444" target="_blank" rel="noopener" title="mermaid.TextMeasure.measure_wrap on GitHub">pkg/mermaid/types.blood ↗</a></div>
+<div class="ref-item" id="mermaid-TextMeasure-measure_wrap" data-of="mermaid.TextMeasure"><a class="ref-name" href="#mermaid-TextMeasure-measure_wrap">mermaid.TextMeasure.measure_wrap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L444" target="_blank" rel="noopener" title="mermaid.TextMeasure.measure_wrap on GitHub">pkg/mermaid/types.blood ↗</a></div>
 
 ```blood sig
 fn mermaid.TextMeasure.measure_wrap(m: Self, text: str, font: FontSpec, max_w: f32) -> TextBox
 ```
+
+</div>
 
 
 ## Functions
@@ -841,215 +1092,6 @@ pub fn to_svg_bare(scene: Scene, style: Style) -> str
 ```
 
 Serializes `scene` as a bare static `<svg>` fragment without background rect or XML wrapper.
-
-
-## Methods
-
-<p class="ref-owner" id="of-mermaid-ClassId"><a href="#mermaid-ClassId">mermaid.ClassId</a></p>
-
-<div class="ref-item" id="mermaid-ClassId-index"><a class="ref-name" href="#mermaid-ClassId-index">mermaid.ClassId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L120" target="_blank" rel="noopener" title="mermaid.ClassId.index on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn ClassId.index(id: ClassId) -> u64
-```
-
-<div class="ref-item" id="mermaid-ClassId-of"><a class="ref-name" href="#mermaid-ClassId-of">mermaid.ClassId.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L116" target="_blank" rel="noopener" title="mermaid.ClassId.of on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn ClassId.of(value: u64) -> ClassId
-```
-
-<p class="ref-owner" id="of-mermaid-Diagram"><a href="#mermaid-Diagram">mermaid.Diagram</a></p>
-
-<div class="ref-item" id="mermaid-Diagram-kind"><a class="ref-name" href="#mermaid-Diagram-kind">mermaid.Diagram.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L274" target="_blank" rel="noopener" title="mermaid.Diagram.kind on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Diagram.kind(d: Diagram) -> DiagramKind
-```
-
-Returns the kind tag of a parsed `Diagram`.
-
-<p class="ref-owner" id="of-mermaid-EdgeId"><a href="#mermaid-EdgeId">mermaid.EdgeId</a></p>
-
-<div class="ref-item" id="mermaid-EdgeId-index"><a class="ref-name" href="#mermaid-EdgeId-index">mermaid.EdgeId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L82" target="_blank" rel="noopener" title="mermaid.EdgeId.index on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn EdgeId.index(id: EdgeId) -> u64
-```
-
-<div class="ref-item" id="mermaid-EdgeId-of"><a class="ref-name" href="#mermaid-EdgeId-of">mermaid.EdgeId.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L78" target="_blank" rel="noopener" title="mermaid.EdgeId.of on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn EdgeId.of(value: u64) -> EdgeId
-```
-
-<div class="ref-item" id="mermaid-EdgeId-raw_u32"><a class="ref-name" href="#mermaid-EdgeId-raw_u32">mermaid.EdgeId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L86" target="_blank" rel="noopener" title="mermaid.EdgeId.raw_u32 on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn EdgeId.raw_u32(id: EdgeId) -> u32
-```
-
-<p class="ref-owner" id="of-mermaid-Error"><a href="#mermaid-Error">mermaid.Error</a></p>
-
-<div class="ref-item" id="mermaid-Error-col"><a class="ref-name" href="#mermaid-Error-col">mermaid.Error.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L340" target="_blank" rel="noopener" title="mermaid.Error.col on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Error.col(e: Error) -> u32
-```
-
-Returns the 1-based source column associated with `e` (`1` for `Empty`).
-
-<div class="ref-item" id="mermaid-Error-is_recoverable"><a class="ref-name" href="#mermaid-Error-is_recoverable">mermaid.Error.is_recoverable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L350" target="_blank" rel="noopener" title="mermaid.Error.is_recoverable on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Error.is_recoverable(e: Error) -> bool
-```
-
-True when a streaming caller may hold the last good scene instead of showing raw source.
-
-<div class="ref-item" id="mermaid-Error-line"><a class="ref-name" href="#mermaid-Error-line">mermaid.Error.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L330" target="_blank" rel="noopener" title="mermaid.Error.line on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Error.line(e: Error) -> u32
-```
-
-Returns the 1-based source line associated with `e` (`1` for `Empty`).
-
-<p class="ref-owner" id="of-mermaid-Limits"><a href="#mermaid-Limits">mermaid.Limits</a></p>
-
-<div class="ref-item" id="mermaid-Limits-clamped"><a class="ref-name" href="#mermaid-Limits-clamped">mermaid.Limits.clamped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L296" target="_blank" rel="noopener" title="mermaid.Limits.clamped on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Limits.clamped(l: Limits) -> Limits
-```
-
-Clamps each caller-supplied limit into `1..=CEILING`.
-
-<p class="ref-owner" id="of-mermaid-NodeId"><a href="#mermaid-NodeId">mermaid.NodeId</a></p>
-
-<div class="ref-item" id="mermaid-NodeId-index"><a class="ref-name" href="#mermaid-NodeId-index">mermaid.NodeId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L63" target="_blank" rel="noopener" title="mermaid.NodeId.index on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn NodeId.index(id: NodeId) -> u64
-```
-
-<div class="ref-item" id="mermaid-NodeId-of"><a class="ref-name" href="#mermaid-NodeId-of">mermaid.NodeId.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L59" target="_blank" rel="noopener" title="mermaid.NodeId.of on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn NodeId.of(value: u64) -> NodeId
-```
-
-<div class="ref-item" id="mermaid-NodeId-raw_u32"><a class="ref-name" href="#mermaid-NodeId-raw_u32">mermaid.NodeId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L67" target="_blank" rel="noopener" title="mermaid.NodeId.raw_u32 on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn NodeId.raw_u32(id: NodeId) -> u32
-```
-
-<p class="ref-owner" id="of-mermaid-NodeStyle"><a href="#mermaid-NodeStyle">mermaid.NodeStyle</a></p>
-
-<div class="ref-item" id="mermaid-NodeStyle-merge"><a class="ref-name" href="#mermaid-NodeStyle-merge">mermaid.NodeStyle.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L193" target="_blank" rel="noopener" title="mermaid.NodeStyle.merge on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn NodeStyle.merge(base: NodeStyle, over: NodeStyle) -> NodeStyle
-```
-
-Returns `base` with any populated fields from `over` applied on top.
-
-<p class="ref-owner" id="of-mermaid-Pt"><a href="#mermaid-Pt">mermaid.Pt</a></p>
-
-<div class="ref-item" id="mermaid-Pt-new"><a class="ref-name" href="#mermaid-Pt-new">mermaid.Pt.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L364" target="_blank" rel="noopener" title="mermaid.Pt.new on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Pt.new(x: f32, y: f32) -> Pt
-```
-
-<p class="ref-owner" id="of-mermaid-Rect"><a href="#mermaid-Rect">mermaid.Rect</a></p>
-
-<div class="ref-item" id="mermaid-Rect-bottom"><a class="ref-name" href="#mermaid-Rect-bottom">mermaid.Rect.bottom</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L382" target="_blank" rel="noopener" title="mermaid.Rect.bottom on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Rect.bottom(r: Rect) -> f32
-```
-
-<div class="ref-item" id="mermaid-Rect-center"><a class="ref-name" href="#mermaid-Rect-center">mermaid.Rect.center</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L383" target="_blank" rel="noopener" title="mermaid.Rect.center on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Rect.center(r: Rect) -> Pt
-```
-
-<div class="ref-item" id="mermaid-Rect-contains_rect"><a class="ref-name" href="#mermaid-Rect-contains_rect">mermaid.Rect.contains_rect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L394" target="_blank" rel="noopener" title="mermaid.Rect.contains_rect on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Rect.contains_rect(outer: Rect, inner: Rect, eps: f32) -> bool
-```
-
-True when `outer` encloses `inner` within tolerance `eps`.
-
-<div class="ref-item" id="mermaid-Rect-expand"><a class="ref-name" href="#mermaid-Rect-expand">mermaid.Rect.expand</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L402" target="_blank" rel="noopener" title="mermaid.Rect.expand on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Rect.expand(r: Rect, dx: f32, dy: f32) -> Rect
-```
-
-Returns `r` expanded outward by `dx` horizontally and `dy` vertically.
-
-<div class="ref-item" id="mermaid-Rect-new"><a class="ref-name" href="#mermaid-Rect-new">mermaid.Rect.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L377" target="_blank" rel="noopener" title="mermaid.Rect.new on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Rect.new(x: f32, y: f32, w: f32, h: f32) -> Rect
-```
-
-<div class="ref-item" id="mermaid-Rect-overlaps"><a class="ref-name" href="#mermaid-Rect-overlaps">mermaid.Rect.overlaps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L386" target="_blank" rel="noopener" title="mermaid.Rect.overlaps on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Rect.overlaps(a: Rect, b: Rect, eps: f32) -> bool
-```
-
-True when the open interiors of `a` and `b` intersect by more than `eps`.
-
-<div class="ref-item" id="mermaid-Rect-right"><a class="ref-name" href="#mermaid-Rect-right">mermaid.Rect.right</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L381" target="_blank" rel="noopener" title="mermaid.Rect.right on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Rect.right(r: Rect) -> f32
-```
-
-<p class="ref-owner" id="of-mermaid-Style"><a href="#mermaid-Style">mermaid.Style</a></p>
-
-<div class="ref-item" id="mermaid-Style-dark"><a class="ref-name" href="#mermaid-Style-dark">mermaid.Style.dark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L491" target="_blank" rel="noopener" title="mermaid.Style.dark on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Style.dark() -> Style
-```
-
-Default dark palette in linear sRGB.
-
-<div class="ref-item" id="mermaid-Style-light"><a class="ref-name" href="#mermaid-Style-light">mermaid.Style.light</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L507" target="_blank" rel="noopener" title="mermaid.Style.light on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn Style.light() -> Style
-```
-
-Default light palette in linear sRGB.
-
-<p class="ref-owner" id="of-mermaid-SubgraphId"><a href="#mermaid-SubgraphId">mermaid.SubgraphId</a></p>
-
-<div class="ref-item" id="mermaid-SubgraphId-index"><a class="ref-name" href="#mermaid-SubgraphId-index">mermaid.SubgraphId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L101" target="_blank" rel="noopener" title="mermaid.SubgraphId.index on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn SubgraphId.index(id: SubgraphId) -> u64
-```
-
-<div class="ref-item" id="mermaid-SubgraphId-of"><a class="ref-name" href="#mermaid-SubgraphId-of">mermaid.SubgraphId.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L97" target="_blank" rel="noopener" title="mermaid.SubgraphId.of on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn SubgraphId.of(value: u64) -> SubgraphId
-```
-
-<div class="ref-item" id="mermaid-SubgraphId-raw_u32"><a class="ref-name" href="#mermaid-SubgraphId-raw_u32">mermaid.SubgraphId.raw_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L105" target="_blank" rel="noopener" title="mermaid.SubgraphId.raw_u32 on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub fn SubgraphId.raw_u32(id: SubgraphId) -> u32
-```
 
 
 ## Constants

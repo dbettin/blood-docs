@@ -24,6 +24,18 @@ pub struct BitWriter { acc: u64, nb: u64 }
 LSB-first bit writer. acc holds fewer than eight pending bits after every write, so a code of
 at most sixteen bits and a shift of at most seven never leave the 64-bit word.
 
+<div class="ref-members" id="of-std-compress-deflate-BitWriter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-deflate-BitWriter-new" data-of="std.compress.deflate.BitWriter"><a class="ref-name" href="#std-compress-deflate-BitWriter-new">std.compress.deflate.BitWriter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/encode/scratch.blood#L111" target="_blank" rel="noopener" title="std.compress.deflate.BitWriter.new on GitHub">std/compress/deflate/encode/scratch.blood ↗</a></div>
+
+```blood sig
+pub fn BitWriter.new() -> BitWriter
+```
+
+</div>
+
 <div class="ref-item" id="std-compress-deflate-CompressScratch"><a class="ref-name" href="#std-compress-deflate-CompressScratch">std.compress.deflate.CompressScratch</a><a class="ref-of" href="#of-std-compress-deflate-CompressScratch">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/encode/scratch.blood#L385" target="_blank" rel="noopener" title="std.compress.deflate.CompressScratch on GitHub">std/compress/deflate/encode/scratch.blood ↗</a></div>
 
 ```blood sig
@@ -35,6 +47,28 @@ Reusable compression tables and block workspace for `deflate_with_scratch_into`,
 Keeping one scratch across calls avoids reallocating the hash, link, token, and DP buffers;
 each call clears only the active hash-head slice in place via `memset` and produces output
 byte-identical to one-shot `deflate_level_into` across all levels and input sizes.
+
+<div class="ref-members" id="of-std-compress-deflate-CompressScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-deflate-CompressScratch-new" data-of="std.compress.deflate.CompressScratch"><a class="ref-name" href="#std-compress-deflate-CompressScratch-new">std.compress.deflate.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/encode/scratch.blood#L390" target="_blank" rel="noopener" title="std.compress.deflate.CompressScratch.new on GitHub">std/compress/deflate/encode/scratch.blood ↗</a></div>
+
+```blood sig
+pub fn CompressScratch.new() -> CompressScratch
+```
+
+Creates an empty compression scratch workspace whose internal buffers grow on demand.
+
+<div class="ref-item" id="std-compress-deflate-CompressScratch-reset" data-of="std.compress.deflate.CompressScratch"><a class="ref-name" href="#std-compress-deflate-CompressScratch-reset">std.compress.deflate.CompressScratch.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/encode/scratch.blood#L395" target="_blank" rel="noopener" title="std.compress.deflate.CompressScratch.reset on GitHub">std/compress/deflate/encode/scratch.blood ↗</a></div>
+
+```blood sig
+pub fn CompressScratch.reset(mut s: CompressScratch)
+```
+
+Invalidates cached table sentinels while retaining all allocated backing storage.
+
+</div>
 
 <div class="ref-item" id="std-compress-deflate-Inflated"><a class="ref-name" href="#std-compress-deflate-Inflated">std.compress.deflate.Inflated</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate.blood#L41" target="_blank" rel="noopener" title="std.compress.deflate.Inflated on GitHub">std/compress/deflate.blood ↗</a></div>
 
@@ -69,6 +103,28 @@ reuse, warm once on a stream exercising the block kind (dynamic and/or fixed) an
 has capacity for at least `out.len() + decoded_len` bytes (plus `FAST_OUT_SLACK` = 328 bytes
 of spare room so the fast loop runs without early fallback).
 
+<div class="ref-members" id="of-std-compress-deflate-InflateScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-deflate-InflateScratch-new" data-of="std.compress.deflate.InflateScratch"><a class="ref-name" href="#std-compress-deflate-InflateScratch-new">std.compress.deflate.InflateScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/inflate/compact.blood#L744" target="_blank" rel="noopener" title="std.compress.deflate.InflateScratch.new on GitHub">std/compress/deflate/inflate/compact.blood ↗</a></div>
+
+```blood sig
+pub fn InflateScratch.new() -> InflateScratch
+```
+
+Creates an empty inflate scratch workspace; its internal buffers allocate lazily on first use.
+
+<div class="ref-item" id="std-compress-deflate-InflateScratch-reset" data-of="std.compress.deflate.InflateScratch"><a class="ref-name" href="#std-compress-deflate-InflateScratch-reset">std.compress.deflate.InflateScratch.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/inflate/compact.blood#L760" target="_blank" rel="noopener" title="std.compress.deflate.InflateScratch.reset on GitHub">std/compress/deflate/inflate/compact.blood ↗</a></div>
+
+```blood sig
+pub fn InflateScratch.reset(mut s: InflateScratch)
+```
+
+Invalidates cached logical table state while keeping allocated backing buffers for reuse.
+
+</div>
+
 <div class="ref-item" id="std-compress-deflate-Options"><a class="ref-name" href="#std-compress-deflate-Options">std.compress.deflate.Options</a><a class="ref-of" href="#of-std-compress-deflate-Options">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate.blood#L33" target="_blank" rel="noopener" title="std.compress.deflate.Options on GitHub">std/compress/deflate.blood ↗</a></div>
 
 ```blood sig
@@ -79,6 +135,18 @@ pub struct Options { max_out: u64, max_blocks: u64, size_hint: u64 }
 result). `size_hint` is the first allocation for a stream whose size no
 header declares: a guess only, clamped to `max_out` and never trusted as a
 bound, so a crafted claim cannot become an allocation past the cap.
+
+<div class="ref-members" id="of-std-compress-deflate-Options">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-deflate-Options-default" data-of="std.compress.deflate.Options"><a class="ref-name" href="#std-compress-deflate-Options-default">std.compress.deflate.Options.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate.blood#L39" target="_blank" rel="noopener" title="std.compress.deflate.Options.default on GitHub">std/compress/deflate.blood ↗</a></div>
+
+```blood sig
+pub fn Options.default() -> Options
+```
+
+</div>
 
 <div class="ref-item" id="std-compress-gzip-Bits"><a class="ref-name" href="#std-compress-gzip-Bits">std.compress.gzip.Bits</a><a class="ref-of" href="#of-std-compress-gzip-Bits">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L78" target="_blank" rel="noopener" title="std.compress.gzip.Bits on GitHub">std/compress/gzip.blood ↗</a></div>
 
@@ -91,6 +159,18 @@ LSB-first bit reader state. at is the cursor in the chunk handed to the current 
 chunk boundary resumes without rewinding. Scalars may consume part of a value's bits when they
 run dry (the accumulator keeps them); composite units save and restore Bits instead.
 
+<div class="ref-members" id="of-std-compress-gzip-Bits">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-gzip-Bits-empty" data-of="std.compress.gzip.Bits"><a class="ref-name" href="#std-compress-gzip-Bits-empty">std.compress.gzip.Bits.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L80" target="_blank" rel="noopener" title="std.compress.gzip.Bits.empty on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Bits.empty() -> Bits
+```
+
+</div>
+
 <div class="ref-item" id="std-compress-gzip-Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder">std.compress.gzip.Decoder</a><a class="ref-of" href="#of-std-compress-gzip-Decoder">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L149" target="_blank" rel="noopener" title="std.compress.gzip.Decoder on GitHub">std/compress/gzip.blood ↗</a></div>
 
 ```blood sig
@@ -101,6 +181,89 @@ The streaming RFC 1952 decoder. Input chunks are staged in `feed` so a Huffman c
 header may straddle a chunk boundary and retry once more bytes arrive; output is staged in
 `win` (history plus pending bytes) and handed over in bounded steps. Live memory is therefore a
 fixed window plus one 64 KiB input stage, never the decoded size.
+
+<div class="ref-members" id="of-std-compress-gzip-Decoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-gzip-Decoder-bytes_out" data-of="std.compress.gzip.Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder-bytes_out">std.compress.gzip.Decoder.bytes_out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L219" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.bytes_out on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.bytes_out(d: Decoder) -> u64
+```
+
+Total bytes decoded so far, across every member.
+
+<div class="ref-item" id="std-compress-gzip-Decoder-finish" data-of="std.compress.gzip.Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder-finish">std.compress.gzip.Decoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L634" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.finish on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.finish(mut d: Decoder, mut out: Vec<u8>) -> u64 fails { Error }
+```
+
+Completes the stream: decodes what the staged feed still holds, emits everything staged, then
+refuses unless the stream ended cleanly. Returns the total decoded byte count.
+
+<div class="ref-item" id="std-compress-gzip-Decoder-finish_bounded" data-of="std.compress.gzip.Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder-finish_bounded">std.compress.gzip.Decoder.finish_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L624" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.finish_bounded on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.finish_bounded(mut d: Decoder, max_step: u64, mut out: Vec<u8>) -> u64 fails { Error }
+```
+
+Emits up to `max_step` bytes (`0` means every byte) of the tail at end of input, resuming
+across calls, and records `is_finished` once the stream ended cleanly. Unlike `finish`, the
+cap is the caller's step, so any remaining staged bytes are decoded and drained under that
+same step instead of being expanded past it.
+
+<div class="ref-item" id="std-compress-gzip-Decoder-is_finished" data-of="std.compress.gzip.Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder-is_finished">std.compress.gzip.Decoder.is_finished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L222" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.is_finished on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.is_finished(d: Decoder) -> bool
+```
+
+True once the stream reached a clean end (every member checksummed, nothing left to decode).
+
+<div class="ref-item" id="std-compress-gzip-Decoder-members" data-of="std.compress.gzip.Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder-members">std.compress.gzip.Decoder.members</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L232" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.members on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.members(d: Decoder) -> u64
+```
+
+Complete gzip members decoded so far.
+
+<div class="ref-item" id="std-compress-gzip-Decoder-new" data-of="std.compress.gzip.Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder-new">std.compress.gzip.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L181" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.new on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.new() -> Decoder
+```
+
+<div class="ref-item" id="std-compress-gzip-Decoder-push_bounded" data-of="std.compress.gzip.Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder-push_bounded">std.compress.gzip.Decoder.push_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L529" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.push_bounded on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.push_bounded(mut d: Decoder, chunk: [u8], max_step_out: u64, mut out: Vec<u8>) -> (u64, u64) fails { Error }
+```
+
+Returns (input bytes taken, output bytes appended). A successful call takes the entire
+chunk, even if output reaches `max_step_out`. Advance by the input count. To drain pending
+output without supplying more input, pass an empty chunk. Repeating a chunk adds it again.
+
+<div class="ref-item" id="std-compress-gzip-Decoder-staged_input" data-of="std.compress.gzip.Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder-staged_input">std.compress.gzip.Decoder.staged_input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L226" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.staged_input on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.staged_input(d: Decoder) -> u64
+```
+
+Compressed bytes staged inside the decoder and not yet turned into output. A streaming caller
+keeps this bounded by draining staged bytes before it reads another chunk.
+
+<div class="ref-item" id="std-compress-gzip-Decoder-with_options" data-of="std.compress.gzip.Decoder"><a class="ref-name" href="#std-compress-gzip-Decoder-with_options">std.compress.gzip.Decoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L186" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.with_options on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.with_options(opts: Options) -> Decoder
+```
+
+A decoder with explicit options; its window allocates lazily on the first decoded byte.
+
+</div>
 
 <div class="ref-item" id="std-compress-gzip-Huffman"><a class="ref-name" href="#std-compress-gzip-Huffman">std.compress.gzip.Huffman</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip/huffman.blood#L15" target="_blank" rel="noopener" title="std.compress.gzip.Huffman on GitHub">std/compress/gzip/huffman.blood ↗</a></div>
 
@@ -130,6 +293,18 @@ Per-stream decompression knobs. max_out is a hard bound on a stream's total deco
 so refuses a zip bomb before it fills memory): `0` admits only an empty stream, and a streaming
 caller that wants no lifetime cap passes `std.u64.MAX`.
 
+<div class="ref-members" id="of-std-compress-gzip-Options">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-gzip-Options-standard" data-of="std.compress.gzip.Options"><a class="ref-name" href="#std-compress-gzip-Options-standard">std.compress.gzip.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L50" target="_blank" rel="noopener" title="std.compress.gzip.Options.standard on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Options.standard() -> Options
+```
+
+</div>
+
 <div class="ref-item" id="std-compress-gzip-Reader"><a class="ref-name" href="#std-compress-gzip-Reader">std.compress.gzip.Reader</a><a class="ref-of" href="#of-std-compress-gzip-Reader">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L743" target="_blank" rel="noopener" title="std.compress.gzip.Reader on GitHub">std/compress/gzip.blood ↗</a></div>
 
 ```blood sig
@@ -140,6 +315,39 @@ A bounded reader over a borrowed descriptor: each next call fills the caller's b
 most max_step decoded bytes (64 KiB is a sensible step), reading compressed input only as the
 decoder needs it. Returns .None once the stream is complete; the descriptor stays the caller's.
 
+<div class="ref-members" id="of-std-compress-gzip-Reader">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-gzip-Reader-bytes_out" data-of="std.compress.gzip.Reader"><a class="ref-name" href="#std-compress-gzip-Reader-bytes_out">std.compress.gzip.Reader.bytes_out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L807" target="_blank" rel="noopener" title="std.compress.gzip.Reader.bytes_out on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.bytes_out(r: Reader) -> u64
+```
+
+<div class="ref-item" id="std-compress-gzip-Reader-next" data-of="std.compress.gzip.Reader"><a class="ref-name" href="#std-compress-gzip-Reader-next">std.compress.gzip.Reader.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L771" target="_blank" rel="noopener" title="std.compress.gzip.Reader.next on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.next(mut r: Reader, mut out: Vec<u8>, max_step: u64) -> Option<u64> needs { std.os.Libc } fails { std.os.Errno, Error }
+```
+
+Appends up to max_step decoded bytes to out (`0` means a whole 64 KiB step) and returns how
+many, or .None at the end of the stream.
+
+<div class="ref-item" id="std-compress-gzip-Reader-open" data-of="std.compress.gzip.Reader"><a class="ref-name" href="#std-compress-gzip-Reader-open">std.compress.gzip.Reader.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L753" target="_blank" rel="noopener" title="std.compress.gzip.Reader.open on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.open(move fd: std.os.BorrowedFd) -> Reader
+```
+
+<div class="ref-item" id="std-compress-gzip-Reader-with_options" data-of="std.compress.gzip.Reader"><a class="ref-name" href="#std-compress-gzip-Reader-with_options">std.compress.gzip.Reader.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L757" target="_blank" rel="noopener" title="std.compress.gzip.Reader.with_options on GitHub">std/compress/gzip.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.with_options(move fd: std.os.BorrowedFd, opts: Options) -> Reader
+```
+
+</div>
+
 <div class="ref-item" id="std-compress-zstd-BlockHeader"><a class="ref-name" href="#std-compress-zstd-BlockHeader">std.compress.zstd.BlockHeader</a><a class="ref-of" href="#of-std-compress-zstd-BlockHeader">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L105" target="_blank" rel="noopener" title="std.compress.zstd.BlockHeader on GitHub">std/compress/zstd.blood ↗</a></div>
 
 ```blood sig
@@ -147,6 +355,20 @@ pub struct BlockHeader { last: bool, kind: BlockKind, size: u64 }
 ```
 
 Decoded 3-byte RFC 8878 block header (`Last_Block`, `Block_Type`, `Block_Size`).
+
+<div class="ref-members" id="of-std-compress-zstd-BlockHeader">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-zstd-BlockHeader-wire_len" data-of="std.compress.zstd.BlockHeader"><a class="ref-name" href="#std-compress-zstd-BlockHeader-wire_len">std.compress.zstd.BlockHeader.wire_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L113" target="_blank" rel="noopener" title="std.compress.zstd.BlockHeader.wire_len on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn BlockHeader.wire_len(h: BlockHeader) -> u64
+```
+
+Wire payload bytes following this block header (`1` for RLE, `size` otherwise).
+
+</div>
 
 <div class="ref-item" id="std-compress-zstd-CompressScratch"><a class="ref-name" href="#std-compress-zstd-CompressScratch">std.compress.zstd.CompressScratch</a><a class="ref-of" href="#of-std-compress-zstd-CompressScratch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L290" target="_blank" rel="noopener" title="std.compress.zstd.CompressScratch on GitHub">std/compress/zstd.blood ↗</a></div>
 
@@ -159,6 +381,20 @@ Reusable compression tables and block workspace for `compress_with_scratch_into`
 literal, sequence and entropy buffers. Per-frame state is invalidated before every call so
 nothing leaks across frames.
 
+<div class="ref-members" id="of-std-compress-zstd-CompressScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-zstd-CompressScratch-new" data-of="std.compress.zstd.CompressScratch"><a class="ref-name" href="#std-compress-zstd-CompressScratch-new">std.compress.zstd.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L295" target="_blank" rel="noopener" title="std.compress.zstd.CompressScratch.new on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn CompressScratch.new() -> CompressScratch
+```
+
+Creates an empty compression scratch workspace; its internal buffers grow on demand.
+
+</div>
+
 <div class="ref-item" id="std-compress-zstd-DecodeOptions"><a class="ref-name" href="#std-compress-zstd-DecodeOptions">std.compress.zstd.DecodeOptions</a><a class="ref-of" href="#of-std-compress-zstd-DecodeOptions">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L70" target="_blank" rel="noopener" title="std.compress.zstd.DecodeOptions on GitHub">std/compress/zstd.blood ↗</a></div>
 
 ```blood sig
@@ -169,6 +405,29 @@ Per-stream decompression knobs: the aggregate output cap (a hard bound, exactly 
 `decompress`'s `max_out`: pass `std.u64.MAX` for a stream whose size is already bounded
 elsewhere, never `0`) and the largest accepted window. Live window memory is bounded by
 `<= 2 * min(declared_window, max_window) + 128 KiB`.
+
+<div class="ref-members" id="of-std-compress-zstd-DecodeOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-zstd-DecodeOptions-standard" data-of="std.compress.zstd.DecodeOptions"><a class="ref-name" href="#std-compress-zstd-DecodeOptions-standard">std.compress.zstd.DecodeOptions.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L77" target="_blank" rel="noopener" title="std.compress.zstd.DecodeOptions.standard on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn DecodeOptions.standard() -> DecodeOptions
+```
+
+The default cap (`DEFAULT_MAX_OUT`) and an 8 MiB window ceiling.
+
+<div class="ref-item" id="std-compress-zstd-DecodeOptions-strict_window" data-of="std.compress.zstd.DecodeOptions"><a class="ref-name" href="#std-compress-zstd-DecodeOptions-strict_window">std.compress.zstd.DecodeOptions.strict_window</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L81" target="_blank" rel="noopener" title="std.compress.zstd.DecodeOptions.strict_window on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn DecodeOptions.strict_window(max_out: u64, max_window: u64) -> DecodeOptions
+```
+
+Strict options that fail a frame whose declared window exceeds `max_window` instead of
+clamping its history window silently.
+
+</div>
 
 <div class="ref-item" id="std-compress-zstd-Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder">std.compress.zstd.Decoder</a><a class="ref-of" href="#of-std-compress-zstd-Decoder">18 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L14" target="_blank" rel="noopener" title="std.compress.zstd.Decoder on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
 
@@ -183,6 +442,176 @@ never pre-allocates from an untrusted window or content size, bounds live window
 `push_bounded` stages one decoded block in the window and emits it in budget-sized pieces, so a
 bounded step resumes at an exact byte of that block without re-decoding or losing history.
 
+<div class="ref-members" id="of-std-compress-zstd-Decoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-zstd-Decoder-bytes_out" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-bytes_out">std.compress.zstd.Decoder.bytes_out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L770" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.bytes_out on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.bytes_out(d: Decoder) -> u64
+```
+
+Total bytes decoded so far.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-consume_pending" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-consume_pending">std.compress.zstd.Decoder.consume_pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L578" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.consume_pending on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.consume_pending(mut d: Decoder, n: u64) -> u64 fails { Error }
+```
+
+Marks `n` staged output bytes from `Decoder.pending` as consumed, updating the frame checksum
+and total output counter and advancing frame/block state once the staged block drains.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-drain_with" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-drain_with">std.compress.zstd.Decoder.drain_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L534" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.drain_with on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.drain_with(mut d: Decoder, chunk: [u8], max_step_out: u64, sink: |[u8]| -> () from { sink }) -> (u64, u64) fails { Error }
+```
+
+Feeds `chunk` while lending at most `max_step_out` decoded bytes (`0` means no step cap) in
+place from the bounded window to `sink`, avoiding an intermediate `Vec<u8>` copy.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-finish" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-finish">std.compress.zstd.Decoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L756" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.finish on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.finish(move d: Decoder, mut out: Vec<u8>) -> u64 fails { Error }
+```
+
+Completes the stream: emits any staged step output to `out`, then fails `Truncated` unless the
+decoder stops between frames having seen at least one. Returns the total decoded byte count.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-finish_reuse" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-finish_reuse">std.compress.zstd.Decoder.finish_reuse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L726" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.finish_reuse on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.finish_reuse(mut d: Decoder, mut out: Vec<u8>) -> u64 fails { Error }
+```
+
+Completes the stream without consuming `d` so the caller can invoke `Decoder.reset` and
+reuse its window and entropy buffers. Emits any staged output to `out` and returns the total
+decoded byte count.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-finish_with" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-finish_with">std.compress.zstd.Decoder.finish_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L762" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.finish_with on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.finish_with(move d: Decoder, sink: |[u8]| -> () from { sink }) -> u64 fails { Error }
+```
+
+Completes the stream without materializing an intermediate `Vec<u8>`, lending any remaining
+staged output directly from `d.win` to `sink`. Returns the total decoded byte count.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-finish_with_reuse" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-finish_with_reuse">std.compress.zstd.Decoder.finish_with_reuse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L734" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.finish_with_reuse on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.finish_with_reuse(mut d: Decoder, sink: |[u8]| -> () from { sink }) -> u64 fails { Error }
+```
+
+Completes the stream without consuming `d` or materializing an intermediate `Vec<u8>`, lending
+any remaining staged output directly from `d.win` to `sink`. Call `Decoder.reset` before
+feeding another stream. Returns the total decoded byte count.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-frames" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-frames">std.compress.zstd.Decoder.frames</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L775" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.frames on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.frames(d: Decoder) -> u64
+```
+
+Complete standard frames decoded so far.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-new" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-new">std.compress.zstd.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L356" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.new on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.new() -> Decoder
+```
+
+A streaming decoder with `DecodeOptions.standard()`.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-pending" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-pending">std.compress.zstd.Decoder.pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L569" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.pending on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.pending(d: view Decoder, max_len: u64) -> [u8] from { d }
+```
+
+Returns up to `max_len` staged output bytes (`0` means all staged bytes) directly from the
+decoder's internal sliding window without copying. Call `Decoder.consume_pending` after the
+caller finishes writing or inspecting the slice.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-push" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-push">std.compress.zstd.Decoder.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L513" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.push on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.push(mut d: Decoder, chunk: [u8], mut out: Vec<u8>) fails { Error }
+```
+
+Feeds the next chunk (any size, including empty), appending every byte that becomes decodable.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-push_bounded" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-push_bounded">std.compress.zstd.Decoder.push_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L528" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.push_bounded on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.push_bounded(mut d: Decoder, chunk: [u8], max_step_out: u64, mut out: Vec<u8>) -> (u64, u64) fails { Error }
+```
+
+Feeds `chunk` while appending at most `max_step_out` decoded bytes to `out` (`0` means no step
+cap, unlike `max_out`) and returns `(consumed, produced)`. A step that reaches the cap stops at
+the exact byte of the block being emitted: drain `out`, resume with `chunk[consumed..]`, and
+once the chunk is spent keep calling with an empty chunk until `produced == 0`. A dense chunk
+therefore never expands past `max_step_out` in one call, however many blocks it holds.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-reset" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-reset">std.compress.zstd.Decoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L786" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.reset on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.reset(mut d: Decoder)
+```
+
+Clears stream state for a fresh stream while reusing the allocated window, header, body and
+frame-table buffers, keeping options and any dictionary configuration with zero reallocation.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-step" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-step">std.compress.zstd.Decoder.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L663" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.step on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.step(mut d: Decoder, chunk: [u8]) -> u64 fails { Error }
+```
+
+Advances the decoder over `chunk` until either staged output bytes are ready in
+`Decoder.pending` (`d.emit_from < d.emit_to`) or all of `chunk` has been consumed, returning
+the number of input bytes consumed from `chunk`.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-take_pending" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-take_pending">std.compress.zstd.Decoder.take_pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L557" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.take_pending on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.take_pending(mut d: Decoder, max_len: u64) -> [u8] from { d } fails { Error }
+```
+
+Drains up to `max_len` staged output bytes (`0` means all staged bytes) in place, updating
+the frame checksum and output total, advancing block/frame end state, and returning a zero-copy
+view directly into the decoder's sliding window (valid until the next `Decoder.step` call).
+
+<div class="ref-item" id="std-compress-zstd-Decoder-window_slides" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-window_slides">std.compress.zstd.Decoder.window_slides</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L780" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.window_slides on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.window_slides(d: Decoder) -> u64
+```
+
+Number of window-compaction slides performed so far (amortized <= 1 per `eff_window` bytes).
+
+<div class="ref-item" id="std-compress-zstd-Decoder-with_dict" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-with_dict">std.compress.zstd.Decoder.with_dict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L362" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.with_dict on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.with_dict(opts: DecodeOptions, dict: Dict) -> Decoder
+```
+
+A streaming decoder that preloads `dict` history, entropy tables and repeat offsets at the
+start of every matching frame, rejecting a nonzero Dictionary_ID that differs from `dict.id()`.
+
+<div class="ref-item" id="std-compress-zstd-Decoder-with_options" data-of="std.compress.zstd.Decoder"><a class="ref-name" href="#std-compress-zstd-Decoder-with_options">std.compress.zstd.Decoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L370" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.with_options on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.with_options(opts: DecodeOptions) -> Decoder
+```
+
+A streaming decoder with explicit options; no window or output buffer is allocated eagerly.
+
+</div>
+
 <div class="ref-item" id="std-compress-zstd-DecompressScratch"><a class="ref-name" href="#std-compress-zstd-DecompressScratch">std.compress.zstd.DecompressScratch</a><a class="ref-of" href="#of-std-compress-zstd-DecompressScratch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L277" target="_blank" rel="noopener" title="std.compress.zstd.DecompressScratch on GitHub">std/compress/zstd.blood ↗</a></div>
 
 ```blood sig
@@ -192,6 +621,20 @@ pub struct DecompressScratch
 Reusable decode tables and literal workspace for `decompress_with_scratch_into`.
 Keeping one scratch across frames avoids reallocating the Huffman, FSE and literal buffers.
 Per-frame state is reset before every frame and after every error so nothing leaks across calls.
+
+<div class="ref-members" id="of-std-compress-zstd-DecompressScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-zstd-DecompressScratch-new" data-of="std.compress.zstd.DecompressScratch"><a class="ref-name" href="#std-compress-zstd-DecompressScratch-new">std.compress.zstd.DecompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L282" target="_blank" rel="noopener" title="std.compress.zstd.DecompressScratch.new on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn DecompressScratch.new() -> DecompressScratch
+```
+
+Creates an empty scratch workspace; its internal buffers grow on demand on the first frame.
+
+</div>
 
 <div class="ref-item" id="std-compress-zstd-Dict"><a class="ref-name" href="#std-compress-zstd-Dict">std.compress.zstd.Dict</a><a class="ref-of" href="#of-std-compress-zstd-Dict">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L123" target="_blank" rel="noopener" title="std.compress.zstd.Dict on GitHub">std/compress/zstd.blood ↗</a></div>
 
@@ -203,6 +646,49 @@ An RFC 8878 dictionary: either a formatted zstd dictionary (magic `0xEC30A437`, 
 tables, repeat offsets, content) or raw content treated as the history suffix. Owns a copy of
 its bytes so it may outlive the slice passed to `Dict.parse` or `Dict.raw_content`.
 
+<div class="ref-members" id="of-std-compress-zstd-Dict">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-zstd-Dict-content" data-of="std.compress.zstd.Dict"><a class="ref-name" href="#std-compress-zstd-Dict-content">std.compress.zstd.Dict.content</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L241" target="_blank" rel="noopener" title="std.compress.zstd.Dict.content on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn Dict.content(d: view Dict) -> [u8] from { d }
+```
+
+The content suffix of `d` as a view; the raw dictionary bytes stay alive in `d.raw`.
+
+<div class="ref-item" id="std-compress-zstd-Dict-id" data-of="std.compress.zstd.Dict"><a class="ref-name" href="#std-compress-zstd-Dict-id">std.compress.zstd.Dict.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L141" target="_blank" rel="noopener" title="std.compress.zstd.Dict.id on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn Dict.id(d: Dict) -> u32
+```
+
+The RFC 8878 Dictionary_ID of `d`, or `0` when it has none (raw content or a formatted
+dictionary whose Dictionary_ID is 0).
+
+<div class="ref-item" id="std-compress-zstd-Dict-parse" data-of="std.compress.zstd.Dict"><a class="ref-name" href="#std-compress-zstd-Dict-parse">std.compress.zstd.Dict.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L155" target="_blank" rel="noopener" title="std.compress.zstd.Dict.parse on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn Dict.parse(raw: [u8]) -> Dict fails { Error }
+```
+
+Parses a formatted RFC 8878 §5 dictionary or wraps `raw` as raw-content dictionary. RFC 8878
+§5 reserves Dictionary_ID 0 for "no Dictionary_ID"; like zstd 1.6.0, this parser accepts it as
+an unidentified dictionary. A formatted dictionary must have a valid Huffman table, valid OF, ML
+and LL FSE tables in that order, three repeat offsets in `1..=content.len`, and nonzero content.
+
+<div class="ref-item" id="std-compress-zstd-Dict-raw_content" data-of="std.compress.zstd.Dict"><a class="ref-name" href="#std-compress-zstd-Dict-raw_content">std.compress.zstd.Dict.raw_content</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L145" target="_blank" rel="noopener" title="std.compress.zstd.Dict.raw_content on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn Dict.raw_content(content: [u8]) -> Dict
+```
+
+A raw-content dictionary: `content` is copied as the past history suffix and frames carry
+Dictionary_ID `0`, repeat offsets `[1, 4, 8]`, and no preloaded entropy tables.
+
+</div>
+
 <div class="ref-item" id="std-compress-zstd-EncodeOptions"><a class="ref-name" href="#std-compress-zstd-EncodeOptions">std.compress.zstd.EncodeOptions</a><a class="ref-of" href="#of-std-compress-zstd-EncodeOptions">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L47" target="_blank" rel="noopener" title="std.compress.zstd.EncodeOptions on GitHub">std/compress/zstd.blood ↗</a></div>
 
 ```blood sig
@@ -211,6 +697,28 @@ pub struct EncodeOptions { window_log: u64, checksum: bool, content_size: std.Op
 
 Per-stream compression knobs. `Encoder.with_options` clamps `window_log` to `10..=23`, so any
 value here selects a valid RFC 8878 window.
+
+<div class="ref-members" id="of-std-compress-zstd-EncodeOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-zstd-EncodeOptions-small" data-of="std.compress.zstd.EncodeOptions"><a class="ref-name" href="#std-compress-zstd-EncodeOptions-small">std.compress.zstd.EncodeOptions.small</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L57" target="_blank" rel="noopener" title="std.compress.zstd.EncodeOptions.small on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn EncodeOptions.small() -> EncodeOptions
+```
+
+A 4 KiB window for small payloads, where history heavier than the data buys nothing.
+
+<div class="ref-item" id="std-compress-zstd-EncodeOptions-standard" data-of="std.compress.zstd.EncodeOptions"><a class="ref-name" href="#std-compress-zstd-EncodeOptions-standard">std.compress.zstd.EncodeOptions.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L54" target="_blank" rel="noopener" title="std.compress.zstd.EncodeOptions.standard on GitHub">std/compress/zstd.blood ↗</a></div>
+
+```blood sig
+pub fn EncodeOptions.standard() -> EncodeOptions
+```
+
+The default 128 KiB window with a per-frame content checksum.
+
+</div>
 
 <div class="ref-item" id="std-compress-zstd-Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder">std.compress.zstd.Encoder</a><a class="ref-of" href="#of-std-compress-zstd-Encoder">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L279" target="_blank" rel="noopener" title="std.compress.zstd.Encoder on GitHub">std/compress/zstd/encode.blood ↗</a></div>
 
@@ -222,6 +730,91 @@ Streaming RFC 8878 frame encoder with constant bounded memory (`window + max(win
 of history plus scratch), LZ77 matches across retained history, and an optional content checksum.
 `push` emits each full block eagerly, `flush` closes the current block early, and `finish`
 writes the last block and checksum.
+
+<div class="ref-members" id="of-std-compress-zstd-Encoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-compress-zstd-Encoder-bytes_in" data-of="std.compress.zstd.Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder-bytes_in">std.compress.zstd.Encoder.bytes_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L542" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.bytes_in on GitHub">std/compress/zstd/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.bytes_in(e: Encoder) -> u64
+```
+
+Total bytes accepted by `push` since construction.
+
+<div class="ref-item" id="std-compress-zstd-Encoder-finish" data-of="std.compress.zstd.Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder-finish">std.compress.zstd.Encoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L537" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.finish on GitHub">std/compress/zstd/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.finish(move e: Encoder, mut out: Vec<u8>) fails { EncodeError }
+```
+
+Writes the final block and optional checksum, consuming `e`. See `Encoder.finish_reuse`.
+
+<div class="ref-item" id="std-compress-zstd-Encoder-finish_reuse" data-of="std.compress.zstd.Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder-finish_reuse">std.compress.zstd.Encoder.finish_reuse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L520" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.finish_reuse on GitHub">std/compress/zstd/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.finish_reuse(mut e: Encoder, mut out: Vec<u8>) fails { EncodeError }
+```
+
+Writes the frame header if needed, the remaining bytes as the last block (a valid empty raw
+block when nothing is pending), and the 4-byte content checksum when enabled, without consuming
+`e`. Call `Encoder.reset` before starting the next frame to reuse the encoder's window and
+scratch buffers without reallocating. A declared `content_size` must equal the bytes `push`
+delivered.
+
+<div class="ref-item" id="std-compress-zstd-Encoder-flush" data-of="std.compress.zstd.Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder-flush">std.compress.zstd.Encoder.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L503" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.flush on GitHub">std/compress/zstd/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.flush(mut e: Encoder, mut out: Vec<u8>)
+```
+
+Closes the current block early (as `.More`, never `.Last`) so its bytes leave the encoder now.
+
+<div class="ref-item" id="std-compress-zstd-Encoder-new" data-of="std.compress.zstd.Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder-new">std.compress.zstd.Encoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L299" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.new on GitHub">std/compress/zstd/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.new() -> Encoder
+```
+
+A streaming encoder with `EncodeOptions.standard()`.
+
+<div class="ref-item" id="std-compress-zstd-Encoder-push" data-of="std.compress.zstd.Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder-push">std.compress.zstd.Encoder.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L478" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.push on GitHub">std/compress/zstd/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.push(mut e: Encoder, chunk: [u8], mut out: Vec<u8>)
+```
+
+Absorbs `chunk`, emitting a non-last block each time `block_max` pending bytes accumulate. The
+retained history is at most one window, capped at `ORIGIN_MAX_TAG - 2` bytes for dictionary-free encoders (and `window + 2 * block_max` with a dictionary).
+
+<div class="ref-item" id="std-compress-zstd-Encoder-reset" data-of="std.compress.zstd.Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder-reset">std.compress.zstd.Encoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L548" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.reset on GitHub">std/compress/zstd/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.reset(mut e: Encoder)
+```
+
+Clears stream state for a fresh frame while reusing the allocated window, chain and scratch
+buffers, keeping options and any dictionary prefix in place with zero reallocation.
+
+<div class="ref-item" id="std-compress-zstd-Encoder-with_dict" data-of="std.compress.zstd.Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder-with_dict">std.compress.zstd.Encoder.with_dict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L311" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.with_dict on GitHub">std/compress/zstd/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.with_dict(opts: EncodeOptions, dict: Dict) -> Encoder
+```
+
+A streaming encoder that seeds its LZ77 history with `dict` content, emits the dictionary's
+Dictionary_ID when nonzero, and starts repeat offsets at the dictionary's values.
+
+<div class="ref-item" id="std-compress-zstd-Encoder-with_options" data-of="std.compress.zstd.Encoder"><a class="ref-name" href="#std-compress-zstd-Encoder-with_options">std.compress.zstd.Encoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L304" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.with_options on GitHub">std/compress/zstd/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.with_options(opts: EncodeOptions) -> Encoder
+```
+
+A streaming encoder whose window is clamped to `10..=23` so every declared window is valid.
+
+</div>
 
 <div class="ref-item" id="std-compress-zstd-FrameHeaderInfo"><a class="ref-name" href="#std-compress-zstd-FrameHeaderInfo">std.compress.zstd.FrameHeaderInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L90" target="_blank" rel="noopener" title="std.compress.zstd.FrameHeaderInfo on GitHub">std/compress/zstd.blood ↗</a></div>
 
@@ -933,538 +1526,6 @@ When `compact` is true, sets `Single_Segment_Flag` whenever `content_size <= 1 <
 (callers must then keep back-references bounded by `content_size`) and picks the shortest legal
 `Frame_Content_Size` width (1, 2 with `+256` bias, 4, or 8 bytes). When `compact` is false,
 always emits a `Window_Descriptor` and uses a 4- or 8-byte `Frame_Content_Size` when declared.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-compress-deflate-BitWriter"><a href="#std-compress-deflate-BitWriter">std.compress.deflate.BitWriter</a></p>
-
-<div class="ref-item" id="std-compress-deflate-BitWriter-new"><a class="ref-name" href="#std-compress-deflate-BitWriter-new">std.compress.deflate.BitWriter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/encode/scratch.blood#L111" target="_blank" rel="noopener" title="std.compress.deflate.BitWriter.new on GitHub">std/compress/deflate/encode/scratch.blood ↗</a></div>
-
-```blood sig
-pub fn BitWriter.new() -> BitWriter
-```
-
-<p class="ref-owner" id="of-std-compress-deflate-CompressScratch"><a href="#std-compress-deflate-CompressScratch">std.compress.deflate.CompressScratch</a></p>
-
-<div class="ref-item" id="std-compress-deflate-CompressScratch-new"><a class="ref-name" href="#std-compress-deflate-CompressScratch-new">std.compress.deflate.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/encode/scratch.blood#L390" target="_blank" rel="noopener" title="std.compress.deflate.CompressScratch.new on GitHub">std/compress/deflate/encode/scratch.blood ↗</a></div>
-
-```blood sig
-pub fn CompressScratch.new() -> CompressScratch
-```
-
-Creates an empty compression scratch workspace whose internal buffers grow on demand.
-
-<div class="ref-item" id="std-compress-deflate-CompressScratch-reset"><a class="ref-name" href="#std-compress-deflate-CompressScratch-reset">std.compress.deflate.CompressScratch.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/encode/scratch.blood#L395" target="_blank" rel="noopener" title="std.compress.deflate.CompressScratch.reset on GitHub">std/compress/deflate/encode/scratch.blood ↗</a></div>
-
-```blood sig
-pub fn CompressScratch.reset(mut s: CompressScratch)
-```
-
-Invalidates cached table sentinels while retaining all allocated backing storage.
-
-<p class="ref-owner" id="of-std-compress-deflate-InflateScratch"><a href="#std-compress-deflate-InflateScratch">std.compress.deflate.InflateScratch</a></p>
-
-<div class="ref-item" id="std-compress-deflate-InflateScratch-new"><a class="ref-name" href="#std-compress-deflate-InflateScratch-new">std.compress.deflate.InflateScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/inflate/compact.blood#L744" target="_blank" rel="noopener" title="std.compress.deflate.InflateScratch.new on GitHub">std/compress/deflate/inflate/compact.blood ↗</a></div>
-
-```blood sig
-pub fn InflateScratch.new() -> InflateScratch
-```
-
-Creates an empty inflate scratch workspace; its internal buffers allocate lazily on first use.
-
-<div class="ref-item" id="std-compress-deflate-InflateScratch-reset"><a class="ref-name" href="#std-compress-deflate-InflateScratch-reset">std.compress.deflate.InflateScratch.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate/inflate/compact.blood#L760" target="_blank" rel="noopener" title="std.compress.deflate.InflateScratch.reset on GitHub">std/compress/deflate/inflate/compact.blood ↗</a></div>
-
-```blood sig
-pub fn InflateScratch.reset(mut s: InflateScratch)
-```
-
-Invalidates cached logical table state while keeping allocated backing buffers for reuse.
-
-<p class="ref-owner" id="of-std-compress-deflate-Options"><a href="#std-compress-deflate-Options">std.compress.deflate.Options</a></p>
-
-<div class="ref-item" id="std-compress-deflate-Options-default"><a class="ref-name" href="#std-compress-deflate-Options-default">std.compress.deflate.Options.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/deflate.blood#L39" target="_blank" rel="noopener" title="std.compress.deflate.Options.default on GitHub">std/compress/deflate.blood ↗</a></div>
-
-```blood sig
-pub fn Options.default() -> Options
-```
-
-<p class="ref-owner" id="of-std-compress-gzip-Bits"><a href="#std-compress-gzip-Bits">std.compress.gzip.Bits</a></p>
-
-<div class="ref-item" id="std-compress-gzip-Bits-empty"><a class="ref-name" href="#std-compress-gzip-Bits-empty">std.compress.gzip.Bits.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L80" target="_blank" rel="noopener" title="std.compress.gzip.Bits.empty on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Bits.empty() -> Bits
-```
-
-<p class="ref-owner" id="of-std-compress-gzip-Decoder"><a href="#std-compress-gzip-Decoder">std.compress.gzip.Decoder</a></p>
-
-<div class="ref-item" id="std-compress-gzip-Decoder-bytes_out"><a class="ref-name" href="#std-compress-gzip-Decoder-bytes_out">std.compress.gzip.Decoder.bytes_out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L219" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.bytes_out on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.bytes_out(d: Decoder) -> u64
-```
-
-Total bytes decoded so far, across every member.
-
-<div class="ref-item" id="std-compress-gzip-Decoder-finish"><a class="ref-name" href="#std-compress-gzip-Decoder-finish">std.compress.gzip.Decoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L634" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.finish on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.finish(mut d: Decoder, mut out: Vec<u8>) -> u64 fails { Error }
-```
-
-Completes the stream: decodes what the staged feed still holds, emits everything staged, then
-refuses unless the stream ended cleanly. Returns the total decoded byte count.
-
-<div class="ref-item" id="std-compress-gzip-Decoder-finish_bounded"><a class="ref-name" href="#std-compress-gzip-Decoder-finish_bounded">std.compress.gzip.Decoder.finish_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L624" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.finish_bounded on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.finish_bounded(mut d: Decoder, max_step: u64, mut out: Vec<u8>) -> u64 fails { Error }
-```
-
-Emits up to `max_step` bytes (`0` means every byte) of the tail at end of input, resuming
-across calls, and records `is_finished` once the stream ended cleanly. Unlike `finish`, the
-cap is the caller's step, so any remaining staged bytes are decoded and drained under that
-same step instead of being expanded past it.
-
-<div class="ref-item" id="std-compress-gzip-Decoder-is_finished"><a class="ref-name" href="#std-compress-gzip-Decoder-is_finished">std.compress.gzip.Decoder.is_finished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L222" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.is_finished on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.is_finished(d: Decoder) -> bool
-```
-
-True once the stream reached a clean end (every member checksummed, nothing left to decode).
-
-<div class="ref-item" id="std-compress-gzip-Decoder-members"><a class="ref-name" href="#std-compress-gzip-Decoder-members">std.compress.gzip.Decoder.members</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L232" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.members on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.members(d: Decoder) -> u64
-```
-
-Complete gzip members decoded so far.
-
-<div class="ref-item" id="std-compress-gzip-Decoder-new"><a class="ref-name" href="#std-compress-gzip-Decoder-new">std.compress.gzip.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L181" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.new on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.new() -> Decoder
-```
-
-<div class="ref-item" id="std-compress-gzip-Decoder-push_bounded"><a class="ref-name" href="#std-compress-gzip-Decoder-push_bounded">std.compress.gzip.Decoder.push_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L529" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.push_bounded on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.push_bounded(mut d: Decoder, chunk: [u8], max_step_out: u64, mut out: Vec<u8>) -> (u64, u64) fails { Error }
-```
-
-Returns (input bytes taken, output bytes appended). A successful call takes the entire
-chunk, even if output reaches `max_step_out`. Advance by the input count. To drain pending
-output without supplying more input, pass an empty chunk. Repeating a chunk adds it again.
-
-<div class="ref-item" id="std-compress-gzip-Decoder-staged_input"><a class="ref-name" href="#std-compress-gzip-Decoder-staged_input">std.compress.gzip.Decoder.staged_input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L226" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.staged_input on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.staged_input(d: Decoder) -> u64
-```
-
-Compressed bytes staged inside the decoder and not yet turned into output. A streaming caller
-keeps this bounded by draining staged bytes before it reads another chunk.
-
-<div class="ref-item" id="std-compress-gzip-Decoder-with_options"><a class="ref-name" href="#std-compress-gzip-Decoder-with_options">std.compress.gzip.Decoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L186" target="_blank" rel="noopener" title="std.compress.gzip.Decoder.with_options on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.with_options(opts: Options) -> Decoder
-```
-
-A decoder with explicit options; its window allocates lazily on the first decoded byte.
-
-<p class="ref-owner" id="of-std-compress-gzip-Options"><a href="#std-compress-gzip-Options">std.compress.gzip.Options</a></p>
-
-<div class="ref-item" id="std-compress-gzip-Options-standard"><a class="ref-name" href="#std-compress-gzip-Options-standard">std.compress.gzip.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L50" target="_blank" rel="noopener" title="std.compress.gzip.Options.standard on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Options.standard() -> Options
-```
-
-<p class="ref-owner" id="of-std-compress-gzip-Reader"><a href="#std-compress-gzip-Reader">std.compress.gzip.Reader</a></p>
-
-<div class="ref-item" id="std-compress-gzip-Reader-bytes_out"><a class="ref-name" href="#std-compress-gzip-Reader-bytes_out">std.compress.gzip.Reader.bytes_out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L807" target="_blank" rel="noopener" title="std.compress.gzip.Reader.bytes_out on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.bytes_out(r: Reader) -> u64
-```
-
-<div class="ref-item" id="std-compress-gzip-Reader-next"><a class="ref-name" href="#std-compress-gzip-Reader-next">std.compress.gzip.Reader.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L771" target="_blank" rel="noopener" title="std.compress.gzip.Reader.next on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.next(mut r: Reader, mut out: Vec<u8>, max_step: u64) -> Option<u64> needs { std.os.Libc } fails { std.os.Errno, Error }
-```
-
-Appends up to max_step decoded bytes to out (`0` means a whole 64 KiB step) and returns how
-many, or .None at the end of the stream.
-
-<div class="ref-item" id="std-compress-gzip-Reader-open"><a class="ref-name" href="#std-compress-gzip-Reader-open">std.compress.gzip.Reader.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L753" target="_blank" rel="noopener" title="std.compress.gzip.Reader.open on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.open(move fd: std.os.BorrowedFd) -> Reader
-```
-
-<div class="ref-item" id="std-compress-gzip-Reader-with_options"><a class="ref-name" href="#std-compress-gzip-Reader-with_options">std.compress.gzip.Reader.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/gzip.blood#L757" target="_blank" rel="noopener" title="std.compress.gzip.Reader.with_options on GitHub">std/compress/gzip.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.with_options(move fd: std.os.BorrowedFd, opts: Options) -> Reader
-```
-
-<p class="ref-owner" id="of-std-compress-zstd-BlockHeader"><a href="#std-compress-zstd-BlockHeader">std.compress.zstd.BlockHeader</a></p>
-
-<div class="ref-item" id="std-compress-zstd-BlockHeader-wire_len"><a class="ref-name" href="#std-compress-zstd-BlockHeader-wire_len">std.compress.zstd.BlockHeader.wire_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L113" target="_blank" rel="noopener" title="std.compress.zstd.BlockHeader.wire_len on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn BlockHeader.wire_len(h: BlockHeader) -> u64
-```
-
-Wire payload bytes following this block header (`1` for RLE, `size` otherwise).
-
-<p class="ref-owner" id="of-std-compress-zstd-CompressScratch"><a href="#std-compress-zstd-CompressScratch">std.compress.zstd.CompressScratch</a></p>
-
-<div class="ref-item" id="std-compress-zstd-CompressScratch-new"><a class="ref-name" href="#std-compress-zstd-CompressScratch-new">std.compress.zstd.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L295" target="_blank" rel="noopener" title="std.compress.zstd.CompressScratch.new on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn CompressScratch.new() -> CompressScratch
-```
-
-Creates an empty compression scratch workspace; its internal buffers grow on demand.
-
-<p class="ref-owner" id="of-std-compress-zstd-DecodeOptions"><a href="#std-compress-zstd-DecodeOptions">std.compress.zstd.DecodeOptions</a></p>
-
-<div class="ref-item" id="std-compress-zstd-DecodeOptions-standard"><a class="ref-name" href="#std-compress-zstd-DecodeOptions-standard">std.compress.zstd.DecodeOptions.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L77" target="_blank" rel="noopener" title="std.compress.zstd.DecodeOptions.standard on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn DecodeOptions.standard() -> DecodeOptions
-```
-
-The default cap (`DEFAULT_MAX_OUT`) and an 8 MiB window ceiling.
-
-<div class="ref-item" id="std-compress-zstd-DecodeOptions-strict_window"><a class="ref-name" href="#std-compress-zstd-DecodeOptions-strict_window">std.compress.zstd.DecodeOptions.strict_window</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L81" target="_blank" rel="noopener" title="std.compress.zstd.DecodeOptions.strict_window on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn DecodeOptions.strict_window(max_out: u64, max_window: u64) -> DecodeOptions
-```
-
-Strict options that fail a frame whose declared window exceeds `max_window` instead of
-clamping its history window silently.
-
-<p class="ref-owner" id="of-std-compress-zstd-Decoder"><a href="#std-compress-zstd-Decoder">std.compress.zstd.Decoder</a></p>
-
-<div class="ref-item" id="std-compress-zstd-Decoder-bytes_out"><a class="ref-name" href="#std-compress-zstd-Decoder-bytes_out">std.compress.zstd.Decoder.bytes_out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L770" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.bytes_out on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.bytes_out(d: Decoder) -> u64
-```
-
-Total bytes decoded so far.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-consume_pending"><a class="ref-name" href="#std-compress-zstd-Decoder-consume_pending">std.compress.zstd.Decoder.consume_pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L578" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.consume_pending on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.consume_pending(mut d: Decoder, n: u64) -> u64 fails { Error }
-```
-
-Marks `n` staged output bytes from `Decoder.pending` as consumed, updating the frame checksum
-and total output counter and advancing frame/block state once the staged block drains.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-drain_with"><a class="ref-name" href="#std-compress-zstd-Decoder-drain_with">std.compress.zstd.Decoder.drain_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L534" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.drain_with on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.drain_with(mut d: Decoder, chunk: [u8], max_step_out: u64, sink: |[u8]| -> () from { sink }) -> (u64, u64) fails { Error }
-```
-
-Feeds `chunk` while lending at most `max_step_out` decoded bytes (`0` means no step cap) in
-place from the bounded window to `sink`, avoiding an intermediate `Vec<u8>` copy.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-finish"><a class="ref-name" href="#std-compress-zstd-Decoder-finish">std.compress.zstd.Decoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L756" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.finish on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.finish(move d: Decoder, mut out: Vec<u8>) -> u64 fails { Error }
-```
-
-Completes the stream: emits any staged step output to `out`, then fails `Truncated` unless the
-decoder stops between frames having seen at least one. Returns the total decoded byte count.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-finish_reuse"><a class="ref-name" href="#std-compress-zstd-Decoder-finish_reuse">std.compress.zstd.Decoder.finish_reuse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L726" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.finish_reuse on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.finish_reuse(mut d: Decoder, mut out: Vec<u8>) -> u64 fails { Error }
-```
-
-Completes the stream without consuming `d` so the caller can invoke `Decoder.reset` and
-reuse its window and entropy buffers. Emits any staged output to `out` and returns the total
-decoded byte count.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-finish_with"><a class="ref-name" href="#std-compress-zstd-Decoder-finish_with">std.compress.zstd.Decoder.finish_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L762" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.finish_with on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.finish_with(move d: Decoder, sink: |[u8]| -> () from { sink }) -> u64 fails { Error }
-```
-
-Completes the stream without materializing an intermediate `Vec<u8>`, lending any remaining
-staged output directly from `d.win` to `sink`. Returns the total decoded byte count.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-finish_with_reuse"><a class="ref-name" href="#std-compress-zstd-Decoder-finish_with_reuse">std.compress.zstd.Decoder.finish_with_reuse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L734" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.finish_with_reuse on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.finish_with_reuse(mut d: Decoder, sink: |[u8]| -> () from { sink }) -> u64 fails { Error }
-```
-
-Completes the stream without consuming `d` or materializing an intermediate `Vec<u8>`, lending
-any remaining staged output directly from `d.win` to `sink`. Call `Decoder.reset` before
-feeding another stream. Returns the total decoded byte count.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-frames"><a class="ref-name" href="#std-compress-zstd-Decoder-frames">std.compress.zstd.Decoder.frames</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L775" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.frames on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.frames(d: Decoder) -> u64
-```
-
-Complete standard frames decoded so far.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-new"><a class="ref-name" href="#std-compress-zstd-Decoder-new">std.compress.zstd.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L356" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.new on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.new() -> Decoder
-```
-
-A streaming decoder with `DecodeOptions.standard()`.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-pending"><a class="ref-name" href="#std-compress-zstd-Decoder-pending">std.compress.zstd.Decoder.pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L569" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.pending on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.pending(d: view Decoder, max_len: u64) -> [u8] from { d }
-```
-
-Returns up to `max_len` staged output bytes (`0` means all staged bytes) directly from the
-decoder's internal sliding window without copying. Call `Decoder.consume_pending` after the
-caller finishes writing or inspecting the slice.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-push"><a class="ref-name" href="#std-compress-zstd-Decoder-push">std.compress.zstd.Decoder.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L513" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.push on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.push(mut d: Decoder, chunk: [u8], mut out: Vec<u8>) fails { Error }
-```
-
-Feeds the next chunk (any size, including empty), appending every byte that becomes decodable.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-push_bounded"><a class="ref-name" href="#std-compress-zstd-Decoder-push_bounded">std.compress.zstd.Decoder.push_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L528" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.push_bounded on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.push_bounded(mut d: Decoder, chunk: [u8], max_step_out: u64, mut out: Vec<u8>) -> (u64, u64) fails { Error }
-```
-
-Feeds `chunk` while appending at most `max_step_out` decoded bytes to `out` (`0` means no step
-cap, unlike `max_out`) and returns `(consumed, produced)`. A step that reaches the cap stops at
-the exact byte of the block being emitted: drain `out`, resume with `chunk[consumed..]`, and
-once the chunk is spent keep calling with an empty chunk until `produced == 0`. A dense chunk
-therefore never expands past `max_step_out` in one call, however many blocks it holds.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-reset"><a class="ref-name" href="#std-compress-zstd-Decoder-reset">std.compress.zstd.Decoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L786" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.reset on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.reset(mut d: Decoder)
-```
-
-Clears stream state for a fresh stream while reusing the allocated window, header, body and
-frame-table buffers, keeping options and any dictionary configuration with zero reallocation.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-step"><a class="ref-name" href="#std-compress-zstd-Decoder-step">std.compress.zstd.Decoder.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L663" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.step on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.step(mut d: Decoder, chunk: [u8]) -> u64 fails { Error }
-```
-
-Advances the decoder over `chunk` until either staged output bytes are ready in
-`Decoder.pending` (`d.emit_from < d.emit_to`) or all of `chunk` has been consumed, returning
-the number of input bytes consumed from `chunk`.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-take_pending"><a class="ref-name" href="#std-compress-zstd-Decoder-take_pending">std.compress.zstd.Decoder.take_pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L557" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.take_pending on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.take_pending(mut d: Decoder, max_len: u64) -> [u8] from { d } fails { Error }
-```
-
-Drains up to `max_len` staged output bytes (`0` means all staged bytes) in place, updating
-the frame checksum and output total, advancing block/frame end state, and returning a zero-copy
-view directly into the decoder's sliding window (valid until the next `Decoder.step` call).
-
-<div class="ref-item" id="std-compress-zstd-Decoder-window_slides"><a class="ref-name" href="#std-compress-zstd-Decoder-window_slides">std.compress.zstd.Decoder.window_slides</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L780" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.window_slides on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.window_slides(d: Decoder) -> u64
-```
-
-Number of window-compaction slides performed so far (amortized <= 1 per `eff_window` bytes).
-
-<div class="ref-item" id="std-compress-zstd-Decoder-with_dict"><a class="ref-name" href="#std-compress-zstd-Decoder-with_dict">std.compress.zstd.Decoder.with_dict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L362" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.with_dict on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.with_dict(opts: DecodeOptions, dict: Dict) -> Decoder
-```
-
-A streaming decoder that preloads `dict` history, entropy tables and repeat offsets at the
-start of every matching frame, rejecting a nonzero Dictionary_ID that differs from `dict.id()`.
-
-<div class="ref-item" id="std-compress-zstd-Decoder-with_options"><a class="ref-name" href="#std-compress-zstd-Decoder-with_options">std.compress.zstd.Decoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/decode/stream.blood#L370" target="_blank" rel="noopener" title="std.compress.zstd.Decoder.with_options on GitHub">std/compress/zstd/decode/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.with_options(opts: DecodeOptions) -> Decoder
-```
-
-A streaming decoder with explicit options; no window or output buffer is allocated eagerly.
-
-<p class="ref-owner" id="of-std-compress-zstd-DecompressScratch"><a href="#std-compress-zstd-DecompressScratch">std.compress.zstd.DecompressScratch</a></p>
-
-<div class="ref-item" id="std-compress-zstd-DecompressScratch-new"><a class="ref-name" href="#std-compress-zstd-DecompressScratch-new">std.compress.zstd.DecompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L282" target="_blank" rel="noopener" title="std.compress.zstd.DecompressScratch.new on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn DecompressScratch.new() -> DecompressScratch
-```
-
-Creates an empty scratch workspace; its internal buffers grow on demand on the first frame.
-
-<p class="ref-owner" id="of-std-compress-zstd-Dict"><a href="#std-compress-zstd-Dict">std.compress.zstd.Dict</a></p>
-
-<div class="ref-item" id="std-compress-zstd-Dict-content"><a class="ref-name" href="#std-compress-zstd-Dict-content">std.compress.zstd.Dict.content</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L241" target="_blank" rel="noopener" title="std.compress.zstd.Dict.content on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn Dict.content(d: view Dict) -> [u8] from { d }
-```
-
-The content suffix of `d` as a view; the raw dictionary bytes stay alive in `d.raw`.
-
-<div class="ref-item" id="std-compress-zstd-Dict-id"><a class="ref-name" href="#std-compress-zstd-Dict-id">std.compress.zstd.Dict.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L141" target="_blank" rel="noopener" title="std.compress.zstd.Dict.id on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn Dict.id(d: Dict) -> u32
-```
-
-The RFC 8878 Dictionary_ID of `d`, or `0` when it has none (raw content or a formatted
-dictionary whose Dictionary_ID is 0).
-
-<div class="ref-item" id="std-compress-zstd-Dict-parse"><a class="ref-name" href="#std-compress-zstd-Dict-parse">std.compress.zstd.Dict.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L155" target="_blank" rel="noopener" title="std.compress.zstd.Dict.parse on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn Dict.parse(raw: [u8]) -> Dict fails { Error }
-```
-
-Parses a formatted RFC 8878 §5 dictionary or wraps `raw` as raw-content dictionary. RFC 8878
-§5 reserves Dictionary_ID 0 for "no Dictionary_ID"; like zstd 1.6.0, this parser accepts it as
-an unidentified dictionary. A formatted dictionary must have a valid Huffman table, valid OF, ML
-and LL FSE tables in that order, three repeat offsets in `1..=content.len`, and nonzero content.
-
-<div class="ref-item" id="std-compress-zstd-Dict-raw_content"><a class="ref-name" href="#std-compress-zstd-Dict-raw_content">std.compress.zstd.Dict.raw_content</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L145" target="_blank" rel="noopener" title="std.compress.zstd.Dict.raw_content on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn Dict.raw_content(content: [u8]) -> Dict
-```
-
-A raw-content dictionary: `content` is copied as the past history suffix and frames carry
-Dictionary_ID `0`, repeat offsets `[1, 4, 8]`, and no preloaded entropy tables.
-
-<p class="ref-owner" id="of-std-compress-zstd-EncodeOptions"><a href="#std-compress-zstd-EncodeOptions">std.compress.zstd.EncodeOptions</a></p>
-
-<div class="ref-item" id="std-compress-zstd-EncodeOptions-small"><a class="ref-name" href="#std-compress-zstd-EncodeOptions-small">std.compress.zstd.EncodeOptions.small</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L57" target="_blank" rel="noopener" title="std.compress.zstd.EncodeOptions.small on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn EncodeOptions.small() -> EncodeOptions
-```
-
-A 4 KiB window for small payloads, where history heavier than the data buys nothing.
-
-<div class="ref-item" id="std-compress-zstd-EncodeOptions-standard"><a class="ref-name" href="#std-compress-zstd-EncodeOptions-standard">std.compress.zstd.EncodeOptions.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd.blood#L54" target="_blank" rel="noopener" title="std.compress.zstd.EncodeOptions.standard on GitHub">std/compress/zstd.blood ↗</a></div>
-
-```blood sig
-pub fn EncodeOptions.standard() -> EncodeOptions
-```
-
-The default 128 KiB window with a per-frame content checksum.
-
-<p class="ref-owner" id="of-std-compress-zstd-Encoder"><a href="#std-compress-zstd-Encoder">std.compress.zstd.Encoder</a></p>
-
-<div class="ref-item" id="std-compress-zstd-Encoder-bytes_in"><a class="ref-name" href="#std-compress-zstd-Encoder-bytes_in">std.compress.zstd.Encoder.bytes_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L542" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.bytes_in on GitHub">std/compress/zstd/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.bytes_in(e: Encoder) -> u64
-```
-
-Total bytes accepted by `push` since construction.
-
-<div class="ref-item" id="std-compress-zstd-Encoder-finish"><a class="ref-name" href="#std-compress-zstd-Encoder-finish">std.compress.zstd.Encoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L537" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.finish on GitHub">std/compress/zstd/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.finish(move e: Encoder, mut out: Vec<u8>) fails { EncodeError }
-```
-
-Writes the final block and optional checksum, consuming `e`. See `Encoder.finish_reuse`.
-
-<div class="ref-item" id="std-compress-zstd-Encoder-finish_reuse"><a class="ref-name" href="#std-compress-zstd-Encoder-finish_reuse">std.compress.zstd.Encoder.finish_reuse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L520" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.finish_reuse on GitHub">std/compress/zstd/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.finish_reuse(mut e: Encoder, mut out: Vec<u8>) fails { EncodeError }
-```
-
-Writes the frame header if needed, the remaining bytes as the last block (a valid empty raw
-block when nothing is pending), and the 4-byte content checksum when enabled, without consuming
-`e`. Call `Encoder.reset` before starting the next frame to reuse the encoder's window and
-scratch buffers without reallocating. A declared `content_size` must equal the bytes `push`
-delivered.
-
-<div class="ref-item" id="std-compress-zstd-Encoder-flush"><a class="ref-name" href="#std-compress-zstd-Encoder-flush">std.compress.zstd.Encoder.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L503" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.flush on GitHub">std/compress/zstd/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.flush(mut e: Encoder, mut out: Vec<u8>)
-```
-
-Closes the current block early (as `.More`, never `.Last`) so its bytes leave the encoder now.
-
-<div class="ref-item" id="std-compress-zstd-Encoder-new"><a class="ref-name" href="#std-compress-zstd-Encoder-new">std.compress.zstd.Encoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L299" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.new on GitHub">std/compress/zstd/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.new() -> Encoder
-```
-
-A streaming encoder with `EncodeOptions.standard()`.
-
-<div class="ref-item" id="std-compress-zstd-Encoder-push"><a class="ref-name" href="#std-compress-zstd-Encoder-push">std.compress.zstd.Encoder.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L478" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.push on GitHub">std/compress/zstd/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.push(mut e: Encoder, chunk: [u8], mut out: Vec<u8>)
-```
-
-Absorbs `chunk`, emitting a non-last block each time `block_max` pending bytes accumulate. The
-retained history is at most one window, capped at `ORIGIN_MAX_TAG - 2` bytes for dictionary-free encoders (and `window + 2 * block_max` with a dictionary).
-
-<div class="ref-item" id="std-compress-zstd-Encoder-reset"><a class="ref-name" href="#std-compress-zstd-Encoder-reset">std.compress.zstd.Encoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L548" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.reset on GitHub">std/compress/zstd/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.reset(mut e: Encoder)
-```
-
-Clears stream state for a fresh frame while reusing the allocated window, chain and scratch
-buffers, keeping options and any dictionary prefix in place with zero reallocation.
-
-<div class="ref-item" id="std-compress-zstd-Encoder-with_dict"><a class="ref-name" href="#std-compress-zstd-Encoder-with_dict">std.compress.zstd.Encoder.with_dict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L311" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.with_dict on GitHub">std/compress/zstd/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.with_dict(opts: EncodeOptions, dict: Dict) -> Encoder
-```
-
-A streaming encoder that seeds its LZ77 history with `dict` content, emits the dictionary's
-Dictionary_ID when nonzero, and starts repeat offsets at the dictionary's values.
-
-<div class="ref-item" id="std-compress-zstd-Encoder-with_options"><a class="ref-name" href="#std-compress-zstd-Encoder-with_options">std.compress.zstd.Encoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/compress/zstd/encode.blood#L304" target="_blank" rel="noopener" title="std.compress.zstd.Encoder.with_options on GitHub">std/compress/zstd/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.with_options(opts: EncodeOptions) -> Encoder
-```
-
-A streaming encoder whose window is clamped to `10..=23` so every declared window is valid.
 
 
 ## Constants

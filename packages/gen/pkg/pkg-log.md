@@ -183,6 +183,54 @@ pub struct Filter.Spec { default_level: std.log.Level, rules: std.Vec<Rule> }
 
 Level filter with a default threshold and optional longest-prefix target rules.
 
+<div class="ref-members" id="of-log-Filter-Spec">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="log-Filter-Spec-from_env" data-of="log.Filter.Spec"><a class="ref-name" href="#log-Filter-Spec-from_env">log.Filter.Spec.from_env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L32" target="_blank" rel="noopener" title="log.Filter.Spec.from_env on GitHub">pkg/log/filter.blood ↗</a></div>
+
+```blood sig
+pub fn Filter.Spec.from_env(name: str = "BLOOD_LOG") -> Filter.Spec needs { std.sys.Env }
+```
+
+Builds a `Filter.Spec` from environment variable `name` (default `"BLOOD_LOG"`): a present
+value parses via `Filter.Spec.parse`; an unset variable defaults to `Info`.
+
+<div class="ref-item" id="log-Filter-Spec-level" data-of="log.Filter.Spec"><a class="ref-name" href="#log-Filter-Spec-level">log.Filter.Spec.level</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L19" target="_blank" rel="noopener" title="log.Filter.Spec.level on GitHub">pkg/log/filter.blood ↗</a></div>
+
+```blood sig
+pub fn Filter.Spec.level(min: std.log.Level) -> Filter.Spec
+```
+
+Constructs a `Filter.Spec` matching all targets at or above `min`.
+
+<div class="ref-item" id="log-Filter-Spec-matches" data-of="log.Filter.Spec"><a class="ref-name" href="#log-Filter-Spec-matches">log.Filter.Spec.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L56" target="_blank" rel="noopener" title="log.Filter.Spec.matches on GitHub">pkg/log/filter.blood ↗</a></div>
+
+```blood sig
+pub fn Filter.Spec.matches(spec: Filter.Spec, level: std.log.Level, target: str) -> bool
+```
+
+Returns whether `level` for `target` passes `spec` using longest-prefix matching.
+
+<div class="ref-item" id="log-Filter-Spec-parse" data-of="log.Filter.Spec"><a class="ref-name" href="#log-Filter-Spec-parse">log.Filter.Spec.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L41" target="_blank" rel="noopener" title="log.Filter.Spec.parse on GitHub">pkg/log/filter.blood ↗</a></div>
+
+```blood sig
+pub fn Filter.Spec.parse(raw: str) -> Filter.Spec
+```
+
+Parses a comma-separated directive such as `"info,http=warn,db.sql=debug"`.
+Unrecognized directives are ignored; defaults to `Info` when no bare level is given.
+
+<div class="ref-item" id="log-Filter-Spec-with_rule" data-of="log.Filter.Spec"><a class="ref-name" href="#log-Filter-Spec-with_rule">log.Filter.Spec.with_rule</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L24" target="_blank" rel="noopener" title="log.Filter.Spec.with_rule on GitHub">pkg/log/filter.blood ↗</a></div>
+
+```blood sig
+pub fn Filter.Spec.with_rule(move spec: Filter.Spec, prefix: str, level: std.log.Level) -> Filter.Spec
+```
+
+Returns `spec` with a target-prefix rule appended, for fluent chaining.
+
+</div>
+
 <div class="ref-item" id="log-internal-ActiveSpan"><a class="ref-name" href="#log-internal-ActiveSpan">log.internal.ActiveSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/internal/span.blood#L53" target="_blank" rel="noopener" title="log.internal.ActiveSpan on GitHub">pkg/log/internal/span.blood ↗</a></div>
 
 ```blood sig
@@ -227,6 +275,31 @@ pub struct Config { endpoint: str, service_name: str, headers: std.Vec<Header>, 
 
 Exporter settings. Header values are always redacted; `Config` derives `Show` safely.
 
+<div class="ref-members" id="of-log-otlp-Config">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="log-otlp-Config-from_env" data-of="log.otlp.Config"><a class="ref-name" href="#log-otlp-Config-from_env">log.otlp.Config.from_env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/config.blood#L87" target="_blank" rel="noopener" title="log.otlp.Config.from_env on GitHub">pkg/log/otlp/config.blood ↗</a></div>
+
+```blood sig
+pub fn Config.from_env(default_service: str = "blood") -> Config needs { std.sys.Env }
+```
+
+Loads `Config` from standard `OTEL_EXPORTER_OTLP_*` environment variables.
+Non-empty endpoint/service values override defaults; compression accepts `"gzip"` or
+`"none"`; headers are comma-separated `name=value` pairs whose values are percent-decoded
+(`%XX`, keeping `+` literal).
+
+<div class="ref-item" id="log-otlp-Config-validate" data-of="log.otlp.Config"><a class="ref-name" href="#log-otlp-Config-validate">log.otlp.Config.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/config.blood#L137" target="_blank" rel="noopener" title="log.otlp.Config.validate on GitHub">pkg/log/otlp/config.blood ↗</a></div>
+
+```blood sig
+pub fn Config.validate(config: Config) fails { ConfigError }
+```
+
+Validates endpoint URL, queue/batch sizes, and all header names/values without leaking values.
+
+</div>
+
 <div class="ref-item" id="log-otlp-Header"><a class="ref-name" href="#log-otlp-Header">log.otlp.Header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/config.blood#L6" target="_blank" rel="noopener" title="log.otlp.Header on GitHub">pkg/log/otlp/config.blood ↗</a></div>
 
 ```blood sig
@@ -243,6 +316,84 @@ pub struct Queue
 
 Shared bounded export queue handle (structurally linear via `Channel` and `Shared`; consume with `close`).
 
+<div class="ref-members" id="of-log-otlp-Queue">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="log-otlp-Queue-cap" data-of="log.otlp.Queue"><a class="ref-name" href="#log-otlp-Queue-cap">log.otlp.Queue.cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L39" target="_blank" rel="noopener" title="log.otlp.Queue.cap on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
+
+```blood sig
+pub fn Queue.cap(q: Queue) -> u64
+```
+
+Configured queue capacity.
+
+<div class="ref-item" id="log-otlp-Queue-close" data-of="log.otlp.Queue"><a class="ref-name" href="#log-otlp-Queue-close">log.otlp.Queue.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L66" target="_blank" rel="noopener" title="log.otlp.Queue.close on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
+
+```blood sig
+pub fn Queue.close(move q: Queue)
+```
+
+Closes and releases the queue, draining its linear channel payload.
+
+<div class="ref-item" id="log-otlp-Queue-dropped" data-of="log.otlp.Queue"><a class="ref-name" href="#log-otlp-Queue-dropped">log.otlp.Queue.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L45" target="_blank" rel="noopener" title="log.otlp.Queue.dropped on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
+
+```blood sig
+pub fn Queue.dropped(q: Queue) -> u64
+```
+
+Records dropped at enqueue because the queue was full or closed.
+
+<div class="ref-item" id="log-otlp-Queue-failed" data-of="log.otlp.Queue"><a class="ref-name" href="#log-otlp-Queue-failed">log.otlp.Queue.failed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L49" target="_blank" rel="noopener" title="log.otlp.Queue.failed on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
+
+```blood sig
+pub fn Queue.failed(q: Queue) -> u64
+```
+
+Records whose HTTP export failed after retries or on an invalid header.
+
+<div class="ref-item" id="log-otlp-Queue-is_closed" data-of="log.otlp.Queue"><a class="ref-name" href="#log-otlp-Queue-is_closed">log.otlp.Queue.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L43" target="_blank" rel="noopener" title="log.otlp.Queue.is_closed on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
+
+```blood sig
+pub fn Queue.is_closed(q: Queue) -> bool
+```
+
+Whether the queue is closed to new enqueues.
+
+<div class="ref-item" id="log-otlp-Queue-last_error" data-of="log.otlp.Queue"><a class="ref-name" href="#log-otlp-Queue-last_error">log.otlp.Queue.last_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L54" target="_blank" rel="noopener" title="log.otlp.Queue.last_error on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
+
+```blood sig
+pub fn Queue.last_error(q: Queue) -> Option<str>
+```
+
+Last concise export failure message, or `None`. Never contains header values.
+
+<div class="ref-item" id="log-otlp-Queue-len" data-of="log.otlp.Queue"><a class="ref-name" href="#log-otlp-Queue-len">log.otlp.Queue.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L41" target="_blank" rel="noopener" title="log.otlp.Queue.len on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
+
+```blood sig
+pub fn Queue.len(q: Queue) -> u64
+```
+
+Number of items currently queued.
+
+<div class="ref-item" id="log-otlp-Queue-new" data-of="log.otlp.Queue"><a class="ref-name" href="#log-otlp-Queue-new">log.otlp.Queue.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L29" target="_blank" rel="noopener" title="log.otlp.Queue.new on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
+
+```blood sig
+pub fn Queue.new(capacity: u64 = 4096u64) -> Queue
+```
+
+Creates a bounded queue; capacity `0` is clamped to `1` so the channel stays bounded.
+
+<div class="ref-item" id="log-otlp-Queue-shutdown" data-of="log.otlp.Queue"><a class="ref-name" href="#log-otlp-Queue-shutdown">log.otlp.Queue.shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L61" target="_blank" rel="noopener" title="log.otlp.Queue.shutdown on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
+
+```blood sig
+pub fn Queue.shutdown(q: Queue)
+```
+
+Closes the queue without consuming the handle so callers can still inspect counters.
+
+</div>
+
 <div class="ref-item" id="log-OwnedField"><a class="ref-name" href="#log-OwnedField">log.OwnedField</a><a class="ref-of" href="#of-log-OwnedField">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L20" target="_blank" rel="noopener" title="log.OwnedField on GitHub">pkg/log/record.blood ↗</a></div>
 
 ```blood sig
@@ -250,6 +401,60 @@ pub struct OwnedField { key: str, value: OwnedValue }
 ```
 
 Owned copy of a `std.log.Field`.
+
+<div class="ref-members" id="of-log-OwnedField">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="log-OwnedField-bool" data-of="log.OwnedField"><a class="ref-name" href="#log-OwnedField-bool">log.OwnedField.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L34" target="_blank" rel="noopener" title="log.OwnedField.bool on GitHub">pkg/log/record.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedField.bool(key: str, value: bool) -> OwnedField
+```
+
+Builds an owned boolean field.
+
+<div class="ref-item" id="log-OwnedField-float" data-of="log.OwnedField"><a class="ref-name" href="#log-OwnedField-float">log.OwnedField.float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L32" target="_blank" rel="noopener" title="log.OwnedField.float on GitHub">pkg/log/record.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedField.float(key: str, value: f64) -> OwnedField
+```
+
+Builds an owned floating-point field.
+
+<div class="ref-item" id="log-OwnedField-from_field" data-of="log.OwnedField"><a class="ref-name" href="#log-OwnedField-from_field">log.OwnedField.from_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L37" target="_blank" rel="noopener" title="log.OwnedField.from_field on GitHub">pkg/log/record.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedField.from_field(f: std.log.Field) -> OwnedField
+```
+
+Copies a borrowed `std.log.Field` into an `OwnedField`.
+
+<div class="ref-item" id="log-OwnedField-int" data-of="log.OwnedField"><a class="ref-name" href="#log-OwnedField-int">log.OwnedField.int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L28" target="_blank" rel="noopener" title="log.OwnedField.int on GitHub">pkg/log/record.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedField.int(key: str, value: i64) -> OwnedField
+```
+
+Builds an owned signed-integer field.
+
+<div class="ref-item" id="log-OwnedField-str" data-of="log.OwnedField"><a class="ref-name" href="#log-OwnedField-str">log.OwnedField.str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L26" target="_blank" rel="noopener" title="log.OwnedField.str on GitHub">pkg/log/record.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedField.str(key: str, value: str) -> OwnedField
+```
+
+Builds an owned string field.
+
+<div class="ref-item" id="log-OwnedField-uint" data-of="log.OwnedField"><a class="ref-name" href="#log-OwnedField-uint">log.OwnedField.uint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L30" target="_blank" rel="noopener" title="log.OwnedField.uint on GitHub">pkg/log/record.blood ↗</a></div>
+
+```blood sig
+pub fn OwnedField.uint(key: str, value: u64) -> OwnedField
+```
+
+Builds an owned unsigned-integer field.
+
+</div>
 
 <div class="ref-item" id="log-OwnedRecord"><a class="ref-name" href="#log-OwnedRecord">log.OwnedRecord</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L56" target="_blank" rel="noopener" title="log.OwnedRecord on GitHub">pkg/log/record.blood ↗</a></div>
 
@@ -270,6 +475,85 @@ Evicts the oldest record once full; tracks at most 1,024 concurrent active spans
 spans return `.None` without emitting `SpanBegin`); consume via `Ring.Buffer.close`.
 This non-`linear` wrapper struct remains structurally linear via `Shared<Mutex<RingState>>`,
 so it can be embedded in non-`linear` application structs and released with `close`.
+
+<div class="ref-members" id="of-log-Ring-Buffer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="log-Ring-Buffer-cap" data-of="log.Ring.Buffer"><a class="ref-name" href="#log-Ring-Buffer-cap">log.Ring.Buffer.cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L49" target="_blank" rel="noopener" title="log.Ring.Buffer.cap on GitHub">pkg/log/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.Buffer.cap(buf: Ring.Buffer) -> u64
+```
+
+Maximum number of records `buf` retains before evicting the oldest.
+
+<div class="ref-item" id="log-Ring-Buffer-clear" data-of="log.Ring.Buffer"><a class="ref-name" href="#log-Ring-Buffer-clear">log.Ring.Buffer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L59" target="_blank" rel="noopener" title="log.Ring.Buffer.clear on GitHub">pkg/log/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.Buffer.clear(buf: Ring.Buffer)
+```
+
+Removes all stored records from `buf` without resetting `dropped`.
+
+<div class="ref-item" id="log-Ring-Buffer-close" data-of="log.Ring.Buffer"><a class="ref-name" href="#log-Ring-Buffer-close">log.Ring.Buffer.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L85" target="_blank" rel="noopener" title="log.Ring.Buffer.close on GitHub">pkg/log/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.Buffer.close(move buf: Ring.Buffer)
+```
+
+Releases a `Ring.Buffer`.
+
+<div class="ref-item" id="log-Ring-Buffer-drain" data-of="log.Ring.Buffer"><a class="ref-name" href="#log-Ring-Buffer-drain">log.Ring.Buffer.drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L76" target="_blank" rel="noopener" title="log.Ring.Buffer.drain on GitHub">pkg/log/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.Buffer.drain(buf: Ring.Buffer) -> Vec<OwnedRecord>
+```
+
+Moves all currently buffered records out in FIFO order, leaving `buf` empty.
+
+<div class="ref-item" id="log-Ring-Buffer-dropped" data-of="log.Ring.Buffer"><a class="ref-name" href="#log-Ring-Buffer-dropped">log.Ring.Buffer.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L54" target="_blank" rel="noopener" title="log.Ring.Buffer.dropped on GitHub">pkg/log/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.Buffer.dropped(buf: Ring.Buffer) -> u64
+```
+
+Total number of records evicted or dropped due to reaching `cap`.
+
+<div class="ref-item" id="log-Ring-Buffer-len" data-of="log.Ring.Buffer"><a class="ref-name" href="#log-Ring-Buffer-len">log.Ring.Buffer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L44" target="_blank" rel="noopener" title="log.Ring.Buffer.len on GitHub">pkg/log/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.Buffer.len(buf: Ring.Buffer) -> u64
+```
+
+Number of records currently stored in `buf`.
+
+<div class="ref-item" id="log-Ring-Buffer-new" data-of="log.Ring.Buffer"><a class="ref-name" href="#log-Ring-Buffer-new">log.Ring.Buffer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L23" target="_blank" rel="noopener" title="log.Ring.Buffer.new on GitHub">pkg/log/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.Buffer.new(capacity: u64) -> Ring.Buffer
+```
+
+Creates a `Ring.Buffer` holding at most `capacity` records (accepting all levels from `Trace`).
+
+<div class="ref-item" id="log-Ring-Buffer-snapshot" data-of="log.Ring.Buffer"><a class="ref-name" href="#log-Ring-Buffer-snapshot">log.Ring.Buffer.snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L64" target="_blank" rel="noopener" title="log.Ring.Buffer.snapshot on GitHub">pkg/log/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.Buffer.snapshot(buf: Ring.Buffer) -> Vec<OwnedRecord>
+```
+
+Returns a cloned FIFO snapshot of all currently buffered records.
+
+<div class="ref-item" id="log-Ring-Buffer-with_min_level" data-of="log.Ring.Buffer"><a class="ref-name" href="#log-Ring-Buffer-with_min_level">log.Ring.Buffer.with_min_level</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L30" target="_blank" rel="noopener" title="log.Ring.Buffer.with_min_level on GitHub">pkg/log/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.Buffer.with_min_level(capacity: u64, min_level: std.log.Level) -> Ring.Buffer
+```
+
+Creates a `Ring.Buffer` holding at most `capacity` records (clamped to `MAX_RING_CAPACITY`)
+at or above `min_level`. Storage grows lazily on insert.
+
+</div>
 
 <div class="ref-item" id="log-Stderr-Config"><a class="ref-name" href="#log-Stderr-Config">log.Stderr.Config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/stderr.blood#L19" target="_blank" rel="noopener" title="log.Stderr.Config on GitHub">pkg/log/stderr.blood ↗</a></div>
 
@@ -338,20 +622,11 @@ pub shareable service File.Control
 
 Cooperative control surface for an active `log.File` layer.
 
-<div class="ref-item" id="log-Stderr-Control"><a class="ref-name" href="#log-Stderr-Control">log.Stderr.Control</a><a class="ref-of" href="#of-log-Stderr-Control">1 operation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/stderr.blood#L25" target="_blank" rel="noopener" title="log.Stderr.Control on GitHub">pkg/log/stderr.blood ↗</a></div>
+<div class="ref-members" id="of-log-File-Control">
 
-```blood sig
-pub shareable service Stderr.Control
-```
+<p class="ref-sub">Operations</p>
 
-Cooperative control surface for an active `log.Stderr` layer.
-
-
-## Service operations
-
-<p class="ref-owner" id="of-log-File-Control"><a href="#log-File-Control">log.File.Control</a></p>
-
-<div class="ref-item" id="log-File-Control-clear"><a class="ref-name" href="#log-File-Control-clear">log.File.Control.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/file.blood#L855" target="_blank" rel="noopener" title="log.File.Control.clear on GitHub">pkg/log/file.blood ↗</a></div>
+<div class="ref-item" id="log-File-Control-clear" data-of="log.File.Control"><a class="ref-name" href="#log-File-Control-clear">log.File.Control.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/file.blood#L855" target="_blank" rel="noopener" title="log.File.Control.clear on GitHub">pkg/log/file.blood ↗</a></div>
 
 ```blood sig
 fn log.File.Control.clear() fails { std.sys.IoError }
@@ -364,7 +639,7 @@ recoverable `@export` trap inside a custom `std.sys.Fs` poisons the guard and wa
 `clear` callers instead of hanging. The file reopens lazily on the next write; readers
 tailing by inode must reopen by path.
 
-<div class="ref-item" id="log-File-Control-dropped"><a class="ref-name" href="#log-File-Control-dropped">log.File.Control.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/file.blood#L848" target="_blank" rel="noopener" title="log.File.Control.dropped on GitHub">pkg/log/file.blood ↗</a></div>
+<div class="ref-item" id="log-File-Control-dropped" data-of="log.File.Control"><a class="ref-name" href="#log-File-Control-dropped">log.File.Control.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/file.blood#L848" target="_blank" rel="noopener" title="log.File.Control.dropped on GitHub">pkg/log/file.blood ↗</a></div>
 
 ```blood sig
 fn log.File.Control.dropped() -> u64
@@ -372,15 +647,29 @@ fn log.File.Control.dropped() -> u64
 
 Total number of records dropped by this sink.
 
-<p class="ref-owner" id="of-log-Stderr-Control"><a href="#log-Stderr-Control">log.Stderr.Control</a></p>
+</div>
 
-<div class="ref-item" id="log-Stderr-Control-dropped"><a class="ref-name" href="#log-Stderr-Control-dropped">log.Stderr.Control.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/stderr.blood#L27" target="_blank" rel="noopener" title="log.Stderr.Control.dropped on GitHub">pkg/log/stderr.blood ↗</a></div>
+<div class="ref-item" id="log-Stderr-Control"><a class="ref-name" href="#log-Stderr-Control">log.Stderr.Control</a><a class="ref-of" href="#of-log-Stderr-Control">1 operation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/stderr.blood#L25" target="_blank" rel="noopener" title="log.Stderr.Control on GitHub">pkg/log/stderr.blood ↗</a></div>
+
+```blood sig
+pub shareable service Stderr.Control
+```
+
+Cooperative control surface for an active `log.Stderr` layer.
+
+<div class="ref-members" id="of-log-Stderr-Control">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="log-Stderr-Control-dropped" data-of="log.Stderr.Control"><a class="ref-name" href="#log-Stderr-Control-dropped">log.Stderr.Control.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/stderr.blood#L27" target="_blank" rel="noopener" title="log.Stderr.Control.dropped on GitHub">pkg/log/stderr.blood ↗</a></div>
 
 ```blood sig
 fn log.Stderr.Control.dropped() -> u64
 ```
 
 Total number of formatted lines dropped because writing to stderr failed.
+
+</div>
 
 
 ## Layers
@@ -415,6 +704,33 @@ determine their own behavior unless they forward to `SystemFs`, and `File` stays
 rotation, and `File.clear` are synchronized per `File` layer instance within a process only:
 use one shared `File` layer per path even within a single process, and coordinate with a
 single writer or an external lockfile across processes.
+
+<div class="ref-members" id="of-log-File">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="log-File-clear" data-of="log.File"><a class="ref-name" href="#log-File-clear">log.File.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/file.blood#L951" target="_blank" rel="noopener" title="log.File.clear on GitHub">pkg/log/file.blood ↗</a></div>
+
+```blood sig
+pub fn File.clear() needs { File.Control } fails { std.sys.IoError }
+```
+
+Removes the active `log.File` file and `.1`..`.<keep>` backups without changing `dropped`.
+Already-queued unflushed lines are discarded without changing `dropped`. I/O ownership is
+guarded by `std.sync.Semaphore.with_permit`/`try_with_permit`, so a recoverable `@export` trap
+inside a custom `std.sys.Fs` poisons the guard and wakes waiting `clear` callers instead of
+hanging. The file reopens lazily on the next write; readers tailing by inode must reopen by
+path.
+
+<div class="ref-item" id="log-File-dropped" data-of="log.File"><a class="ref-name" href="#log-File-dropped">log.File.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/file.blood#L943" target="_blank" rel="noopener" title="log.File.dropped on GitHub">pkg/log/file.blood ↗</a></div>
+
+```blood sig
+pub fn File.dropped() -> u64 needs { File.Control }
+```
+
+Returns the number of records dropped by the active `log.File` layer.
+
+</div>
 
 <div class="ref-item" id="log-Filter"><a class="ref-name" href="#log-Filter">log.Filter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L116" target="_blank" rel="noopener" title="log.Filter on GitHub">pkg/log/filter.blood ↗</a></div>
 
@@ -470,6 +786,20 @@ terminating the process with `SIGPIPE`).
 Total and infallible at log time (write failures are counted in `Stderr.dropped` and dropped).
 Tracks at most 1,024 concurrent active spans (additional spans return `.None` without
 emitting `SpanBegin`).
+
+<div class="ref-members" id="of-log-Stderr">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="log-Stderr-dropped" data-of="log.Stderr"><a class="ref-name" href="#log-Stderr-dropped">log.Stderr.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/stderr.blood#L31" target="_blank" rel="noopener" title="log.Stderr.dropped on GitHub">pkg/log/stderr.blood ↗</a></div>
+
+```blood sig
+pub fn Stderr.dropped() -> u64 needs { Stderr.Control }
+```
+
+Returns the number of lines dropped by the active `log.Stderr` layer.
+
+</div>
 
 <div class="ref-item" id="log-With"><a class="ref-name" href="#log-With">log.With</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/with.blood#L36" target="_blank" rel="noopener" title="log.With on GitHub">pkg/log/with.blood ↗</a></div>
 
@@ -745,306 +1075,6 @@ pub fn push_text(mut out: std.bytes.Bytes, r: OwnedRecord, color: bool)
 
 Appends one human-readable log line (terminated by `\n`) into `out`.
 When `color` is true, wraps the level tag in an ANSI SGR color escape.
-
-
-## Methods
-
-<p class="ref-owner" id="of-log-File"><a href="#log-File">log.File</a></p>
-
-<div class="ref-item" id="log-File-clear"><a class="ref-name" href="#log-File-clear">log.File.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/file.blood#L951" target="_blank" rel="noopener" title="log.File.clear on GitHub">pkg/log/file.blood ↗</a></div>
-
-```blood sig
-pub fn File.clear() needs { File.Control } fails { std.sys.IoError }
-```
-
-Removes the active `log.File` file and `.1`..`.<keep>` backups without changing `dropped`.
-Already-queued unflushed lines are discarded without changing `dropped`. I/O ownership is
-guarded by `std.sync.Semaphore.with_permit`/`try_with_permit`, so a recoverable `@export` trap
-inside a custom `std.sys.Fs` poisons the guard and wakes waiting `clear` callers instead of
-hanging. The file reopens lazily on the next write; readers tailing by inode must reopen by
-path.
-
-<div class="ref-item" id="log-File-dropped"><a class="ref-name" href="#log-File-dropped">log.File.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/file.blood#L943" target="_blank" rel="noopener" title="log.File.dropped on GitHub">pkg/log/file.blood ↗</a></div>
-
-```blood sig
-pub fn File.dropped() -> u64 needs { File.Control }
-```
-
-Returns the number of records dropped by the active `log.File` layer.
-
-<p class="ref-owner" id="of-log-Filter-Spec"><a href="#log-Filter-Spec">log.Filter.Spec</a></p>
-
-<div class="ref-item" id="log-Filter-Spec-from_env"><a class="ref-name" href="#log-Filter-Spec-from_env">log.Filter.Spec.from_env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L32" target="_blank" rel="noopener" title="log.Filter.Spec.from_env on GitHub">pkg/log/filter.blood ↗</a></div>
-
-```blood sig
-pub fn Filter.Spec.from_env(name: str = "BLOOD_LOG") -> Filter.Spec needs { std.sys.Env }
-```
-
-Builds a `Filter.Spec` from environment variable `name` (default `"BLOOD_LOG"`): a present
-value parses via `Filter.Spec.parse`; an unset variable defaults to `Info`.
-
-<div class="ref-item" id="log-Filter-Spec-level"><a class="ref-name" href="#log-Filter-Spec-level">log.Filter.Spec.level</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L19" target="_blank" rel="noopener" title="log.Filter.Spec.level on GitHub">pkg/log/filter.blood ↗</a></div>
-
-```blood sig
-pub fn Filter.Spec.level(min: std.log.Level) -> Filter.Spec
-```
-
-Constructs a `Filter.Spec` matching all targets at or above `min`.
-
-<div class="ref-item" id="log-Filter-Spec-matches"><a class="ref-name" href="#log-Filter-Spec-matches">log.Filter.Spec.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L56" target="_blank" rel="noopener" title="log.Filter.Spec.matches on GitHub">pkg/log/filter.blood ↗</a></div>
-
-```blood sig
-pub fn Filter.Spec.matches(spec: Filter.Spec, level: std.log.Level, target: str) -> bool
-```
-
-Returns whether `level` for `target` passes `spec` using longest-prefix matching.
-
-<div class="ref-item" id="log-Filter-Spec-parse"><a class="ref-name" href="#log-Filter-Spec-parse">log.Filter.Spec.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L41" target="_blank" rel="noopener" title="log.Filter.Spec.parse on GitHub">pkg/log/filter.blood ↗</a></div>
-
-```blood sig
-pub fn Filter.Spec.parse(raw: str) -> Filter.Spec
-```
-
-Parses a comma-separated directive such as `"info,http=warn,db.sql=debug"`.
-Unrecognized directives are ignored; defaults to `Info` when no bare level is given.
-
-<div class="ref-item" id="log-Filter-Spec-with_rule"><a class="ref-name" href="#log-Filter-Spec-with_rule">log.Filter.Spec.with_rule</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/filter.blood#L24" target="_blank" rel="noopener" title="log.Filter.Spec.with_rule on GitHub">pkg/log/filter.blood ↗</a></div>
-
-```blood sig
-pub fn Filter.Spec.with_rule(move spec: Filter.Spec, prefix: str, level: std.log.Level) -> Filter.Spec
-```
-
-Returns `spec` with a target-prefix rule appended, for fluent chaining.
-
-<p class="ref-owner" id="of-log-otlp-Config"><a href="#log-otlp-Config">log.otlp.Config</a></p>
-
-<div class="ref-item" id="log-otlp-Config-from_env"><a class="ref-name" href="#log-otlp-Config-from_env">log.otlp.Config.from_env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/config.blood#L87" target="_blank" rel="noopener" title="log.otlp.Config.from_env on GitHub">pkg/log/otlp/config.blood ↗</a></div>
-
-```blood sig
-pub fn Config.from_env(default_service: str = "blood") -> Config needs { std.sys.Env }
-```
-
-Loads `Config` from standard `OTEL_EXPORTER_OTLP_*` environment variables.
-Non-empty endpoint/service values override defaults; compression accepts `"gzip"` or
-`"none"`; headers are comma-separated `name=value` pairs whose values are percent-decoded
-(`%XX`, keeping `+` literal).
-
-<div class="ref-item" id="log-otlp-Config-validate"><a class="ref-name" href="#log-otlp-Config-validate">log.otlp.Config.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/config.blood#L137" target="_blank" rel="noopener" title="log.otlp.Config.validate on GitHub">pkg/log/otlp/config.blood ↗</a></div>
-
-```blood sig
-pub fn Config.validate(config: Config) fails { ConfigError }
-```
-
-Validates endpoint URL, queue/batch sizes, and all header names/values without leaking values.
-
-<p class="ref-owner" id="of-log-otlp-Queue"><a href="#log-otlp-Queue">log.otlp.Queue</a></p>
-
-<div class="ref-item" id="log-otlp-Queue-cap"><a class="ref-name" href="#log-otlp-Queue-cap">log.otlp.Queue.cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L39" target="_blank" rel="noopener" title="log.otlp.Queue.cap on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
-
-```blood sig
-pub fn Queue.cap(q: Queue) -> u64
-```
-
-Configured queue capacity.
-
-<div class="ref-item" id="log-otlp-Queue-close"><a class="ref-name" href="#log-otlp-Queue-close">log.otlp.Queue.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L66" target="_blank" rel="noopener" title="log.otlp.Queue.close on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
-
-```blood sig
-pub fn Queue.close(move q: Queue)
-```
-
-Closes and releases the queue, draining its linear channel payload.
-
-<div class="ref-item" id="log-otlp-Queue-dropped"><a class="ref-name" href="#log-otlp-Queue-dropped">log.otlp.Queue.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L45" target="_blank" rel="noopener" title="log.otlp.Queue.dropped on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
-
-```blood sig
-pub fn Queue.dropped(q: Queue) -> u64
-```
-
-Records dropped at enqueue because the queue was full or closed.
-
-<div class="ref-item" id="log-otlp-Queue-failed"><a class="ref-name" href="#log-otlp-Queue-failed">log.otlp.Queue.failed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L49" target="_blank" rel="noopener" title="log.otlp.Queue.failed on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
-
-```blood sig
-pub fn Queue.failed(q: Queue) -> u64
-```
-
-Records whose HTTP export failed after retries or on an invalid header.
-
-<div class="ref-item" id="log-otlp-Queue-is_closed"><a class="ref-name" href="#log-otlp-Queue-is_closed">log.otlp.Queue.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L43" target="_blank" rel="noopener" title="log.otlp.Queue.is_closed on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
-
-```blood sig
-pub fn Queue.is_closed(q: Queue) -> bool
-```
-
-Whether the queue is closed to new enqueues.
-
-<div class="ref-item" id="log-otlp-Queue-last_error"><a class="ref-name" href="#log-otlp-Queue-last_error">log.otlp.Queue.last_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L54" target="_blank" rel="noopener" title="log.otlp.Queue.last_error on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
-
-```blood sig
-pub fn Queue.last_error(q: Queue) -> Option<str>
-```
-
-Last concise export failure message, or `None`. Never contains header values.
-
-<div class="ref-item" id="log-otlp-Queue-len"><a class="ref-name" href="#log-otlp-Queue-len">log.otlp.Queue.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L41" target="_blank" rel="noopener" title="log.otlp.Queue.len on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
-
-```blood sig
-pub fn Queue.len(q: Queue) -> u64
-```
-
-Number of items currently queued.
-
-<div class="ref-item" id="log-otlp-Queue-new"><a class="ref-name" href="#log-otlp-Queue-new">log.otlp.Queue.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L29" target="_blank" rel="noopener" title="log.otlp.Queue.new on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
-
-```blood sig
-pub fn Queue.new(capacity: u64 = 4096u64) -> Queue
-```
-
-Creates a bounded queue; capacity `0` is clamped to `1` so the channel stays bounded.
-
-<div class="ref-item" id="log-otlp-Queue-shutdown"><a class="ref-name" href="#log-otlp-Queue-shutdown">log.otlp.Queue.shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/otlp/exporter.blood#L61" target="_blank" rel="noopener" title="log.otlp.Queue.shutdown on GitHub">pkg/log/otlp/exporter.blood ↗</a></div>
-
-```blood sig
-pub fn Queue.shutdown(q: Queue)
-```
-
-Closes the queue without consuming the handle so callers can still inspect counters.
-
-<p class="ref-owner" id="of-log-OwnedField"><a href="#log-OwnedField">log.OwnedField</a></p>
-
-<div class="ref-item" id="log-OwnedField-bool"><a class="ref-name" href="#log-OwnedField-bool">log.OwnedField.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L34" target="_blank" rel="noopener" title="log.OwnedField.bool on GitHub">pkg/log/record.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedField.bool(key: str, value: bool) -> OwnedField
-```
-
-Builds an owned boolean field.
-
-<div class="ref-item" id="log-OwnedField-float"><a class="ref-name" href="#log-OwnedField-float">log.OwnedField.float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L32" target="_blank" rel="noopener" title="log.OwnedField.float on GitHub">pkg/log/record.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedField.float(key: str, value: f64) -> OwnedField
-```
-
-Builds an owned floating-point field.
-
-<div class="ref-item" id="log-OwnedField-from_field"><a class="ref-name" href="#log-OwnedField-from_field">log.OwnedField.from_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L37" target="_blank" rel="noopener" title="log.OwnedField.from_field on GitHub">pkg/log/record.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedField.from_field(f: std.log.Field) -> OwnedField
-```
-
-Copies a borrowed `std.log.Field` into an `OwnedField`.
-
-<div class="ref-item" id="log-OwnedField-int"><a class="ref-name" href="#log-OwnedField-int">log.OwnedField.int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L28" target="_blank" rel="noopener" title="log.OwnedField.int on GitHub">pkg/log/record.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedField.int(key: str, value: i64) -> OwnedField
-```
-
-Builds an owned signed-integer field.
-
-<div class="ref-item" id="log-OwnedField-str"><a class="ref-name" href="#log-OwnedField-str">log.OwnedField.str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L26" target="_blank" rel="noopener" title="log.OwnedField.str on GitHub">pkg/log/record.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedField.str(key: str, value: str) -> OwnedField
-```
-
-Builds an owned string field.
-
-<div class="ref-item" id="log-OwnedField-uint"><a class="ref-name" href="#log-OwnedField-uint">log.OwnedField.uint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/record.blood#L30" target="_blank" rel="noopener" title="log.OwnedField.uint on GitHub">pkg/log/record.blood ↗</a></div>
-
-```blood sig
-pub fn OwnedField.uint(key: str, value: u64) -> OwnedField
-```
-
-Builds an owned unsigned-integer field.
-
-<p class="ref-owner" id="of-log-Ring-Buffer"><a href="#log-Ring-Buffer">log.Ring.Buffer</a></p>
-
-<div class="ref-item" id="log-Ring-Buffer-cap"><a class="ref-name" href="#log-Ring-Buffer-cap">log.Ring.Buffer.cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L49" target="_blank" rel="noopener" title="log.Ring.Buffer.cap on GitHub">pkg/log/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.Buffer.cap(buf: Ring.Buffer) -> u64
-```
-
-Maximum number of records `buf` retains before evicting the oldest.
-
-<div class="ref-item" id="log-Ring-Buffer-clear"><a class="ref-name" href="#log-Ring-Buffer-clear">log.Ring.Buffer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L59" target="_blank" rel="noopener" title="log.Ring.Buffer.clear on GitHub">pkg/log/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.Buffer.clear(buf: Ring.Buffer)
-```
-
-Removes all stored records from `buf` without resetting `dropped`.
-
-<div class="ref-item" id="log-Ring-Buffer-close"><a class="ref-name" href="#log-Ring-Buffer-close">log.Ring.Buffer.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L85" target="_blank" rel="noopener" title="log.Ring.Buffer.close on GitHub">pkg/log/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.Buffer.close(move buf: Ring.Buffer)
-```
-
-Releases a `Ring.Buffer`.
-
-<div class="ref-item" id="log-Ring-Buffer-drain"><a class="ref-name" href="#log-Ring-Buffer-drain">log.Ring.Buffer.drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L76" target="_blank" rel="noopener" title="log.Ring.Buffer.drain on GitHub">pkg/log/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.Buffer.drain(buf: Ring.Buffer) -> Vec<OwnedRecord>
-```
-
-Moves all currently buffered records out in FIFO order, leaving `buf` empty.
-
-<div class="ref-item" id="log-Ring-Buffer-dropped"><a class="ref-name" href="#log-Ring-Buffer-dropped">log.Ring.Buffer.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L54" target="_blank" rel="noopener" title="log.Ring.Buffer.dropped on GitHub">pkg/log/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.Buffer.dropped(buf: Ring.Buffer) -> u64
-```
-
-Total number of records evicted or dropped due to reaching `cap`.
-
-<div class="ref-item" id="log-Ring-Buffer-len"><a class="ref-name" href="#log-Ring-Buffer-len">log.Ring.Buffer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L44" target="_blank" rel="noopener" title="log.Ring.Buffer.len on GitHub">pkg/log/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.Buffer.len(buf: Ring.Buffer) -> u64
-```
-
-Number of records currently stored in `buf`.
-
-<div class="ref-item" id="log-Ring-Buffer-new"><a class="ref-name" href="#log-Ring-Buffer-new">log.Ring.Buffer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L23" target="_blank" rel="noopener" title="log.Ring.Buffer.new on GitHub">pkg/log/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.Buffer.new(capacity: u64) -> Ring.Buffer
-```
-
-Creates a `Ring.Buffer` holding at most `capacity` records (accepting all levels from `Trace`).
-
-<div class="ref-item" id="log-Ring-Buffer-snapshot"><a class="ref-name" href="#log-Ring-Buffer-snapshot">log.Ring.Buffer.snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L64" target="_blank" rel="noopener" title="log.Ring.Buffer.snapshot on GitHub">pkg/log/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.Buffer.snapshot(buf: Ring.Buffer) -> Vec<OwnedRecord>
-```
-
-Returns a cloned FIFO snapshot of all currently buffered records.
-
-<div class="ref-item" id="log-Ring-Buffer-with_min_level"><a class="ref-name" href="#log-Ring-Buffer-with_min_level">log.Ring.Buffer.with_min_level</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/ring.blood#L30" target="_blank" rel="noopener" title="log.Ring.Buffer.with_min_level on GitHub">pkg/log/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.Buffer.with_min_level(capacity: u64, min_level: std.log.Level) -> Ring.Buffer
-```
-
-Creates a `Ring.Buffer` holding at most `capacity` records (clamped to `MAX_RING_CAPACITY`)
-at or above `min_level`. Storage grows lazily on insert.
-
-<p class="ref-owner" id="of-log-Stderr"><a href="#log-Stderr">log.Stderr</a></p>
-
-<div class="ref-item" id="log-Stderr-dropped"><a class="ref-name" href="#log-Stderr-dropped">log.Stderr.dropped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/log/stderr.blood#L31" target="_blank" rel="noopener" title="log.Stderr.dropped on GitHub">pkg/log/stderr.blood ↗</a></div>
-
-```blood sig
-pub fn Stderr.dropped() -> u64 needs { Stderr.Control }
-```
-
-Returns the number of lines dropped by the active `log.Stderr` layer.
 
 
 ## Constants

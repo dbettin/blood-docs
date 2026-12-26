@@ -124,6 +124,132 @@ Terminal capability snapshot. Owns `term_name` and `term_version` strings (not `
 - `probed_scaled_text: bool`: Measured OSC 66 scaled-text result from a CPR probe pair (valid when `explicit_width_probed`).
 - `probed_notify: NotifyProto`: Measured notification protocol from an OSC 99 / 1337 reply (valid when `notify_queried`).
 
+<div class="ref-members" id="of-terminal-Caps">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-Caps-apply_decoded" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-apply_decoded">terminal.Caps.apply_decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/caps_replies.blood#L905" target="_blank" rel="noopener" title="terminal.Caps.apply_decoded on GitHub">pkg/terminal/caps_replies.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.apply_decoded(mut c: Caps, d: Decoder, ev: Event, input: [u8]) -> bool
+```
+
+Applies one complete, non-overflowed terminal reply event produced by `Decoder` / `InputStream`
+to `c`; returns `true` when any field changed (same contract as `Caps.apply_reply_raw`).
+`input` must be the same uncompacted (or `decoder_compact`-rebased) slice `ev` came from, before
+compaction drops `d.last_span`.
+
+Returns `false` without modifying `c` for `Event.None`, non-reply events (including `Event.Key`
+such as modified F3 `CSI 1;2R`, and `Event.Paste`), events with `d.last_overflow` set,
+out-of-bounds or empty `d.last_span`, `d.last_raw_protocol` outside `Csi`/`Osc`/`Dcs`/`Apc` or
+mismatching the frame introducer byte, and non-private `CSI ... R` frames without
+`d.last_is_cpr`.
+
+<div class="ref-item" id="terminal-Caps-apply_event" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-apply_event">terminal.Caps.apply_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/caps_replies.blood#L426" target="_blank" rel="noopener" title="terminal.Caps.apply_event on GitHub">pkg/terminal/caps_replies.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.apply_event(mut c: Caps, ev: Event) -> bool
+```
+
+Updates `c` in place from an inbound terminal capability event (XTVERSION, DECRPM, KittyFlags,
+Truecolor, or DA1). Returns `true` when a visible rendering capability (`color`, `glyphs`,
+`osc8`, `bce`, `rep`, `width_method`, `explicit_cursor_pos`, `explicit_width`, or `scaled_text`)
+changed. Use `apply_reply_raw` on decoder-framed XTVERSION replies when raw build strings such
+as WezTerm dates, prerelease suffixes, or bare-integer VTE versions < 100 (which decode to
+`(major, 0, 0)` identically to `major.0.0`) are available; `apply_event(.TermVersion)` preserves
+an already-settled raw XTVERSION identity when `(kind, major, minor, patch)` matches.
+
+<div class="ref-item" id="terminal-Caps-apply_explicit_width_cpr" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-apply_explicit_width_cpr">terminal.Caps.apply_explicit_width_cpr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L564" target="_blank" rel="noopener" title="terminal.Caps.apply_explicit_width_cpr on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.apply_explicit_width_cpr(mut c: Caps, first_col: u16, second_col: u16) -> bool
+```
+
+Records the result of the two-probe OSC 66 CPR pair; returns true when either flag changed.
+Positive `(2, 2|3)` enables explicit width (and scaled text at `3`); conclusive negative
+`(1, 1)` clears inferred support. Reconciles both flags against `force_explicit_width`
+(`.Some(false)` clears both; `.Some(true)` forces `explicit_width = true`).
+
+<div class="ref-item" id="terminal-Caps-apply_reply_raw" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-apply_reply_raw">terminal.Caps.apply_reply_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/caps_replies.blood#L807" target="_blank" rel="noopener" title="terminal.Caps.apply_reply_raw on GitHub">pkg/terminal/caps_replies.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.apply_reply_raw(mut c: Caps, frame: [u8]) -> bool
+```
+
+Applies one complete, decoder-delimited terminal reply frame (`XTVERSION`, `DA1`/Sixel,
+`XTSMGRAPHICS`, `DECRPM`, `XTGETTCAP`, `CPR` explicit-width probes, Kitty graphics `APC`,
+`OSC 99`/`1337`/`7501`, or Kitty keyboard flags) to `c`; returns `true` when any field changed.
+`frame` must start at byte 0 with `ESC` and end cleanly at its terminator with no leading,
+trailing, or concatenated bytes. Prefer `Caps.apply_decoded` when consuming `Decoder` /
+`InputStream` output: callers invoking `apply_reply_raw` directly must gate on reply/`.Unknown`
+events (excluding `.Key` and `.Paste`), `!d.last_overflow`, matching `d.last_raw_protocol`, and
+`d.last_is_cpr` for non-private `CSI ... R`, and raise `Decoder.Options.max_string_bytes` (for
+example to `4096`) to retain control-string replies longer than the 128-byte default.
+
+<div class="ref-item" id="terminal-Caps-apply_term_width" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-apply_term_width">terminal.Caps.apply_term_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L584" target="_blank" rel="noopener" title="terminal.Caps.apply_term_width on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.apply_term_width(mut c: Caps, name: str, version: str) -> bool
+```
+
+Applies version-based explicit-width inference for `name` / `version`.
+Requires `mux is .None && !in_screen` and respects `force_explicit_width == .Some(false)`
+as well as measured CPR results (`explicit_width_probed`).
+
+<div class="ref-item" id="terminal-Caps-can_write_clipboard" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-can_write_clipboard">terminal.Caps.can_write_clipboard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L723" target="_blank" rel="noopener" title="terminal.Caps.can_write_clipboard on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.can_write_clipboard(c: Caps) -> bool
+```
+
+Missing or inconclusive clipboard replies stay optimistic; only Unsupported blocks OSC 52 writes.
+
+<div class="ref-item" id="terminal-Caps-has_notifications" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-has_notifications">terminal.Caps.has_notifications</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L606" target="_blank" rel="noopener" title="terminal.Caps.has_notifications on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.has_notifications(c: Caps) -> bool
+```
+
+Whether desktop notifications are enabled (`notify` is not `.None`).
+
+<div class="ref-item" id="terminal-Caps-infer_explicit_width" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-infer_explicit_width">terminal.Caps.infer_explicit_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L601" target="_blank" rel="noopener" title="terminal.Caps.infer_explicit_width on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.infer_explicit_width(mut c: Caps) -> bool
+```
+
+Applies version-based explicit-width inference from `term_name` / `term_version`.
+
+<div class="ref-item" id="terminal-Caps-resolve_image_protocol" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-resolve_image_protocol">terminal.Caps.resolve_image_protocol</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L697" target="_blank" rel="noopener" title="terminal.Caps.resolve_image_protocol on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.resolve_image_protocol(c: Caps) -> ImageProtocol
+```
+
+Resolves `image_protocol` against terminal capabilities, overrides, and multiplexer policy.
+GNU Screen and Zellij block both Kitty and Sixel graphics; tmux blocks Kitty and Auto while
+permitting an explicit `.Sixel` override (which uses tmux DCS passthrough).
+
+<div class="ref-item" id="terminal-Caps-select_width_method" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-select_width_method">terminal.Caps.select_width_method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L651" target="_blank" rel="noopener" title="terminal.Caps.select_width_method on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.select_width_method(c: Caps) -> ui.tokens.WidthMethod
+```
+
+Computes the active `WidthMethod` from overrides, multiplexer, DECRPM 2027, and terminal identity.
+
+<div class="ref-item" id="terminal-Caps-should_sync_output" data-of="terminal.Caps"><a class="ref-name" href="#terminal-Caps-should_sync_output">terminal.Caps.should_sync_output</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L679" target="_blank" rel="noopener" title="terminal.Caps.should_sync_output on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.should_sync_output(c: Caps, frame: SyncFrame) -> bool
+```
+
+Whether a frame should be bracketed in DEC mode 2026 according to the synchronized-output policy.
+In `.Auto` mode, local sessions stay optimistic (returning `true` even when `reply_settled && !sync`,
+except tmux + `.Sixel`), while settled remote sessions require `!in_screen`, `mux is .None`, and `sync`.
+
+</div>
+
 <div class="ref-item" id="terminal-Cell"><a class="ref-name" href="#terminal-Cell">terminal.Cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/cell.blood#L104" target="_blank" rel="noopener" title="terminal.Cell on GitHub">pkg/terminal/cell.blood ↗</a></div>
 
 ```blood sig
@@ -154,6 +280,53 @@ live in the caller's buffer (packed down to at most 5 bytes by `decoder_compact`
 - `discarded_count: u64`: Overlong CSI or oversized/malformed SS3 drain entries, overflowing control strings/pastes, or ETX-aborted bounded pastes discarded (cumulative).
 - `paste_flags: u8`: Paste chunk flags (`PASTE_START` / `PASTE_END`) for the most recently decoded streaming paste event (`0` otherwise).
 - `last_text: std.bytes.Span`: Span of unvalidated raw ASCII decimal/colon bytes from field 2 of a Kitty key sequence when `preserve_kitty_code` is enabled and the text field is contiguous; empty when no text field exists or when a reply interrupted the text field (in which case scalars are queued as `Event.Key` events with `key == 0`).
+
+<div class="ref-members" id="of-terminal-Decoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-Decoder-needs_compact" data-of="terminal.Decoder"><a class="ref-name" href="#terminal-Decoder-needs_compact">terminal.Decoder.needs_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input.blood#L329" target="_blank" rel="noopener" title="terminal.Decoder.needs_compact on GitHub">pkg/terminal/input.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.needs_compact(d: Decoder) -> bool
+```
+
+Whether `d`'s live cursor offsets are too close to or past `std.u32.MAX` to represent a
+`std.bytes.Span`, so decoding returns `Event.None` until the caller compacts with
+`decoder_compact` / `compact_input` and retries.
+
+<div class="ref-item" id="terminal-Decoder-reset" data-of="terminal.Decoder"><a class="ref-name" href="#terminal-Decoder-reset">terminal.Decoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input.blood#L349" target="_blank" rel="noopener" title="terminal.Decoder.reset on GitHub">pkg/terminal/input.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.reset(mut d: Decoder, mode: ResetMode)
+```
+
+Drops pending input and held mouse state; keeps `options`, `form` (except `held_buttons`),
+`pixels_source`, and cumulative `discarded_count`.
+
+Buffer-retention contract:
+- `ResetMode.ClearAll`: resets `at = 0`, `scan = 0`, and `mode = InputMode.Key`. The caller
+  must discard all buffered pending bytes (dropping only through the prior `d.at` is not
+  enough when held streaming-paste fragments precede already-delivered out-of-band host
+  reports, as those intervening reports would otherwise be reinterpreted as fresh input).
+- `ResetMode.KeepPendingReply`: when `d.mode` is `InputMode.String { .. }` or
+  `InputMode.CsiDrain { .. }`, retains `mode`, `at`, `scan`, `overflow`, and `reply_esc` so
+  the in-progress reply can finish; the caller must keep `0..d.at` and unread bytes intact
+  (so `d.at`/`d.scan` remain valid offsets) or rebase via `decoder_compact` / `compact_input`
+  until the reply completes or expires. In `InputMode.Key` and `InputMode.Paste`, resets
+  `at = 0` and behaves like `ResetMode.ClearAll`, so callers using `KeepPendingReply` must
+  inspect `d.mode` afterward (`d.mode is .Key`) to know whether to discard their buffer or
+  retain it for the pending reply.
+
+<div class="ref-item" id="terminal-Decoder-with_options" data-of="terminal.Decoder"><a class="ref-name" href="#terminal-Decoder-with_options">terminal.Decoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input.blood#L322" target="_blank" rel="noopener" title="terminal.Decoder.with_options on GitHub">pkg/terminal/input.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.with_options(options: Decoder.Options) -> Decoder
+```
+
+A fresh decoder configured with `options`.
+
+</div>
 
 <div class="ref-item" id="terminal-Decoder-Options"><a class="ref-name" href="#terminal-Decoder-Options">terminal.Decoder.Options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input.blood#L208" target="_blank" rel="noopener" title="terminal.Decoder.Options on GitHub">pkg/terminal/input.blood ↗</a></div>
 
@@ -210,6 +383,22 @@ What the terminal can do is set by the caller, from the look and the probe's rep
 - `pal_pending_to: u64`: Exclusive upper slot bound of palette entries whose OSC 4/104 state is unconfirmed.
 - `pal_gen: u64`: Monotonic counter bumped on every successful `Host.set_palette` wire write.
 - `inline: bool`: Inline mode (`encoder_inline`): the frame is the `rows` under the shell's prompt, its row 0 where the cursor stood, so every move is relative (never CUP or a scroll band, which are screen rows), and a hidden cursor is parked at its top left between frames. `area`, when not 0, is how many rows the next frame erases and reserves first (after a resize).
+
+<div class="ref-members" id="of-terminal-Encoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-Encoder-note_resume" data-of="terminal.Encoder"><a class="ref-name" href="#terminal-Encoder-note_resume">terminal.Encoder.note_resume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/encode.blood#L173" target="_blank" rel="noopener" title="terminal.Encoder.note_resume on GitHub">pkg/terminal/encode.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.note_resume(mut e: Encoder)
+```
+
+Forgets terminal tracking after `SIGTSTP`/`SIGCONT` resume and resets the tracked inline
+cursor row to `0`, because `std/rt/term_exit/` replays the inline reservation (`on_bytes`) ending at
+row 0 (so `td_area` does not emit `CSI <row> A` upward into scrollback).
+
+</div>
 
 <div class="ref-item" id="terminal-EncoderStats"><a class="ref-name" href="#terminal-EncoderStats">terminal.EncoderStats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/encode.blood#L2044" target="_blank" rel="noopener" title="terminal.EncoderStats on GitHub">pkg/terminal/encode.blood ↗</a></div>
 
@@ -287,6 +476,20 @@ pub struct Ground { follow: bool, rgb: std.Option<u32>, tones: [u32; 5], c256: [
 - `rgb: std.Option<u32>`: The terminal's background, once it has said.
 - `tones: [u32; 5]`: With `rgb`: each surface by its `ui.Tone.slot`, as sRGB bytes and as an xterm index.
 
+<div class="ref-members" id="of-terminal-Ground">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-Ground-heard" data-of="terminal.Ground"><a class="ref-name" href="#terminal-Ground-heard">terminal.Ground.heard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L1358" target="_blank" rel="noopener" title="terminal.Ground.heard on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Ground.heard(g: Ground, rgb: u32, th: ui.tokens.Theme, p: CapPalette) -> Ground
+```
+
+`g` once the terminal has said its background is `rgb`, with the surfaces of theme `th`.
+
+</div>
+
 <div class="ref-item" id="terminal-Host"><a class="ref-name" href="#terminal-Host">terminal.Host</a><a class="ref-of" href="#of-terminal-Host">23 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L38" target="_blank" rel="noopener" title="terminal.Host on GitHub">pkg/terminal/host.blood ↗</a></div>
 
 ```blood sig
@@ -295,6 +498,224 @@ pub struct Host
 
 Linear via `guard`: entered hosts own raw entry and teardown; borrowed hosts only
 interact with a non-raw `std.os.ExitCleanup` registration matching `out_fd`.
+
+<div class="ref-members" id="of-terminal-Host">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-Host-apply" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-apply">terminal.Host.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1219" target="_blank" rel="noopener" title="terminal.Host.apply on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.apply(mut h: Host, mut m: Modes) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Writes what `m` wants (filtered by `h.opts` and excluding preexisting mode bits), each mode with
+its inverse registered first in line for every exit. Returns `true` when nothing is wanted,
+`false` when inactive or a write fails (stopping an entered/slot-owning host with the failing
+errno); nothing is asked twice either way.
+
+<div class="ref-item" id="terminal-Host-close" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-close">terminal.Host.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L693" target="_blank" rel="noopener" title="terminal.Host.close on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.close(move h: Host) -> i32 needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+<div class="ref-item" id="terminal-Host-from_fds" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-from_fds">terminal.Host.from_fds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L368" target="_blank" rel="noopener" title="terminal.Host.from_fds on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.from_fds(in_fd: i32, out_fd: i32) -> Host
+```
+
+Pipe-backed host borrowing caller-owned `in_fd`/`out_fd` (no raw-mode enter; unsupported on
+Windows and WASM, where it returns an inactive host with status `std.os.ENOSYS`). Reversible
+mode and property transactions (`apply`, `set_cursor_shape`, `set_cursor_color`, `set_palette`)
+only succeed against an existing non-raw `std.os.ExitCleanup` registration targeting `out_fd`,
+and `Host.close` only flushes that matching slot without touching other descriptors or a live
+`SIGWINCH` watcher.
+
+<div class="ref-item" id="terminal-Host-inline_rows" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-inline_rows">terminal.Host.inline_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L551" target="_blank" rel="noopener" title="terminal.Host.inline_rows on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.inline_rows(h: Host) -> u16
+```
+
+Active inline region height (rows) recorded in this host's teardown snapshot (`0` for alt-screen).
+
+<div class="ref-item" id="terminal-Host-is_tty" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-is_tty">terminal.Host.is_tty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L586" target="_blank" rel="noopener" title="terminal.Host.is_tty on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.is_tty(h: Host) -> bool
+```
+
+<div class="ref-item" id="terminal-Host-last_read_was_report" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-last_read_was_report">terminal.Host.last_read_was_report</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L834" target="_blank" rel="noopener" title="terminal.Host.last_read_was_report on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.last_read_was_report(h: Host) -> bool
+```
+
+Whether the most recent `Host.read` or `Host.read_from` call returned a host-synthesized
+resize (`CSI = 48 ; ... t`) or resume (`CSI = 49 ; ... t`) report rather than raw terminal
+bytes, a timeout (`0`), or an error/short-buffer status (`< 0`).
+
+<div class="ref-item" id="terminal-Host-now" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-now">terminal.Host.now</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L620" target="_blank" rel="noopener" title="terminal.Host.now on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.now(h: Host) -> u64
+```
+
+<div class="ref-item" id="terminal-Host-open" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-open">terminal.Host.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L379" target="_blank" rel="noopener" title="terminal.Host.open on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.open() -> Host needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+<div class="ref-item" id="terminal-Host-open_options" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-open_options">terminal.Host.open_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L382" target="_blank" rel="noopener" title="terminal.Host.open_options on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.open_options(opts: HostOptions) -> Host needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+`Host.open` with the entry options said aloud.
+
+<div class="ref-item" id="terminal-Host-options" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-options">terminal.Host.options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L589" target="_blank" rel="noopener" title="terminal.Host.options on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.options(h: Host) -> HostOptions
+```
+
+Entry options this host was opened with.
+
+<div class="ref-item" id="terminal-Host-read" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-read">terminal.Host.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L827" target="_blank" rel="noopener" title="terminal.Host.read on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.read(mut h: Host, deadline: u64, mut dest: [u8]) -> i64 needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Wait until an absolute monotonic deadline; zero means wait for input forever.
+A positive return is a byte count; zero a timer; -1 EOF or error (already restored).
+A new window size is a positive return too: the host's size report alone, with any input
+left for the next read. Call `Screen.keys_from_host` (or check `Host.last_read_was_report`
+and call `decode_host_report`) when feeding bytes from `Host.read` so synthesized reports
+stay distinct from raw terminal payload.
+
+<div class="ref-item" id="terminal-Host-read_from" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-read_from">terminal.Host.read_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L925" target="_blank" rel="noopener" title="terminal.Host.read_from on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.read_from(mut h: Host, fd: i32, deadline: u64, mut dest: [u8]) -> i64 needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Same as `Host.read`, reading from `fd` while keeping `h`'s original tty descriptor for teardown.
+Returns `HOST_READ_SHORT_BUF` (-2) without stopping `h` when a resize is ready (with no paste
+open and no immediate input bytes) and `dest.len < HOST_MIN_READ_BUF`; `dest.len == 0` stops `h`.
+Synthetic resize reports are deferred while bracketed paste framing is open.
+
+<div class="ref-item" id="terminal-Host-set_cursor_color" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-set_cursor_color">terminal.Host.set_cursor_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1305" target="_blank" rel="noopener" title="terminal.Host.set_cursor_color on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.set_cursor_color(mut h: Host, r: u8, g: u8, b: u8) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Sets OSC 12 cursor color on `h`, registering `OSC 112 BEL` restoration once and updating the `SIGCONT` replay slot.
+
+<div class="ref-item" id="terminal-Host-set_cursor_shape" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-set_cursor_shape">terminal.Host.set_cursor_shape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1296" target="_blank" rel="noopener" title="terminal.Host.set_cursor_shape on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.set_cursor_shape(mut h: Host, shape: CursorShape) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Sets DECSCUSR cursor shape on `h`, registering `CSI 0 SP q` restoration once and updating the `SIGCONT` replay slot.
+
+<div class="ref-item" id="terminal-Host-set_in_paste" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-set_in_paste">terminal.Host.set_in_paste</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L311" target="_blank" rel="noopener" title="terminal.Host.set_in_paste on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.set_in_paste(mut h: Host, active: bool)
+```
+
+Synchronizes the host's bracketed-paste framing flag when a caller enters or expires paste.
+
+<div class="ref-item" id="terminal-Host-set_inline_rows" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-set_inline_rows">terminal.Host.set_inline_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L558" target="_blank" rel="noopener" title="terminal.Host.set_inline_rows on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.set_inline_rows(mut h: Host, rows: u16) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Updates the registered inline teardown height (and on POSIX, the `SIGCONT` resume reservation in
+`std/rt/term_exit/` `on_bytes`) clamped to `[1, h.opts.inline]` in place without writing bytes to the
+terminal, so exits and resumes after a resize match the new height. Returns `true` for
+alternate-screen hosts and unchanged heights; `false` when inactive, borrowed, or when updating
+the crash-safe cleanup snapshot fails.
+
+<div class="ref-item" id="terminal-Host-set_palette" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-set_palette">terminal.Host.set_palette</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L1644" target="_blank" rel="noopener" title="terminal.Host.set_palette on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
+
+```blood sig
+pub fn Host.set_palette(mut h: Host, mut e: Encoder) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Sets the terminal's palette slots to `e`'s palette (resetting any retired slots when shrinking
+before the tail query so both the wire and `SIGCONT` replay stay consistent) and asks the last
+slot back, with each slot it sets reset on every exit, registered before the write. An empty
+palette after a previous send retires all live slots via OSC 104, replaces the `SIGCONT` replay
+body, resets the quantizer, cache, and `pal_pending_to`, and marks `pal_dirty`. Leaves C256
+quantization untouched until `palette_heard` confirms OSC 4 for non-empty palettes. Returns
+false when `h` is inactive or the terminal rejects the bytes, latching state only on success.
+
+<div class="ref-item" id="terminal-Host-set_progress" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-set_progress">terminal.Host.set_progress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1315" target="_blank" rel="noopener" title="terminal.Host.set_progress on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.set_progress(mut h: Host, p: ProgressState) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Sets OSC 9;4 progress state on `h`, registering `OSC 9;4;0;0 ST` restoration once and updating
+the `SIGCONT` replay slot so abnormal exit, suspend, or close clears the terminal indicator.
+
+<div class="ref-item" id="terminal-Host-show" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-show">terminal.Host.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L351" target="_blank" rel="noopener" title="terminal.Host.show on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Host.show(mut h: Host, mut u: Screen, bytes: u64) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Sets the modes the terminal's answers allow, then writes the frame `present` made: `bytes` of
+`u.out`, none for 0. Call it every turn, frame or not, so a late answer is acted on at once.
+Returns false when the terminal is gone or an inline-row shrink update fails (after any already-written frame bytes).
+
+<div class="ref-item" id="terminal-Host-size" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-size">terminal.Host.size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L629" target="_blank" rel="noopener" title="terminal.Host.size on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.size(h: Host) -> Winsize needs { HostSys, std.os.Libc }
+```
+
+Current terminal size in cells (defaulting zero axes to 80x24) and pixels (zero where unknown).
+
+<div class="ref-item" id="terminal-Host-status" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-status">terminal.Host.status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L618" target="_blank" rel="noopener" title="terminal.Host.status on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.status(h: Host) -> i32
+```
+
+Non-negative host status (`0` = ok, `> 0` = POSIX errno) from entry, inline setup, I/O, or teardown.
+
+<div class="ref-item" id="terminal-Host-sync_input_deadline" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-sync_input_deadline">terminal.Host.sync_input_deadline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L338" target="_blank" rel="noopener" title="terminal.Host.sync_input_deadline on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.sync_input_deadline(mut h: Host, due: u64)
+```
+
+Extends the active paste or framing deferral deadline to at least `due` (monotonic
+nanoseconds). Callers performing delayed decoding pass the decoder's current wait deadline
+(`Screen.wait_deadline(0)` / `InputStream.deadline`) before calling `read_from`. Leaves `h`
+untouched when `due == 0` or `h` is not actively deferring.
+
+<div class="ref-item" id="terminal-Host-write" data-of="terminal.Host"><a class="ref-name" href="#terminal-Host-write">terminal.Host.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1053" target="_blank" rel="noopener" title="terminal.Host.write on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Host.write(mut h: Host, frame: [u8]) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
+```
+
+Frames keep the native Libc slice ABI on POSIX and `WriteConsoleW`/`WriteFile` on Windows. The C
+loop on POSIX is reserved for mode transactions and signal cleanup, where a pending signal must
+bound the wait.
+
+</div>
 
 <div class="ref-item" id="terminal-HostOptions"><a class="ref-name" href="#terminal-HostOptions">terminal.HostOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L66" target="_blank" rel="noopener" title="terminal.HostOptions on GitHub">pkg/terminal/host.blood ↗</a></div>
 
@@ -327,6 +748,49 @@ base-layout key sits where a US keyboard has it.
 pub struct InputStream { cursor: Decoder, observed: u64, deadline: u64 }
 ```
 
+<div class="ref-members" id="of-terminal-InputStream">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-InputStream-reset" data-of="terminal.InputStream"><a class="ref-name" href="#terminal-InputStream-reset">terminal.InputStream.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/stream.blood#L625" target="_blank" rel="noopener" title="terminal.InputStream.reset on GitHub">pkg/terminal/input/stream.blood ↗</a></div>
+
+```blood sig
+pub fn InputStream.reset(mut s: InputStream, mode: ResetMode)
+```
+
+Drops pending input in the stream cursor and resets its observed clock/deadline state.
+
+Follows `Decoder.reset`'s buffer-retention contract:
+- `ResetMode.ClearAll`: resets `cursor`, `observed`, and `deadline`; the caller must discard
+  the entire buffered pending frame (including any intervening already-delivered host reports
+  following held streaming-paste fragments).
+- `ResetMode.KeepPendingReply`: preserves an unfinished `InputMode.String` or
+  `InputMode.CsiDrain` along with `observed` and its active `deadline`, so the caller must
+  keep `0..s.cursor.at` and unread reply bytes intact (or rebase via `compact_input`) until
+  the reply completes or expires (any subsequent `decode_host_report` still finds the prior
+  buffer boundary). In `InputMode.Key` and `InputMode.Paste`, resets to `.Key` with
+  `observed = 0` and `deadline = 0`; inspect `s.cursor.mode is .Key` to determine whether to
+  discard or retain the buffer.
+
+<div class="ref-item" id="terminal-InputStream-wait_deadline" data-of="terminal.InputStream"><a class="ref-name" href="#terminal-InputStream-wait_deadline">terminal.InputStream.wait_deadline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/stream.blood#L637" target="_blank" rel="noopener" title="terminal.InputStream.wait_deadline on GitHub">pkg/terminal/input/stream.blood ↗</a></div>
+
+```blood sig
+pub fn InputStream.wait_deadline(s: InputStream, deadline: u64) -> u64
+```
+
+Caps an event loop's poll deadline (`0` = wait forever) to any pending escape/reply/paste
+deadline so a lone `Esc` flushes promptly within `Decoder.Options.esc_timeout_ns` (default 25 ms).
+
+<div class="ref-item" id="terminal-InputStream-with_options" data-of="terminal.InputStream"><a class="ref-name" href="#terminal-InputStream-with_options">terminal.InputStream.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/stream.blood#L608" target="_blank" rel="noopener" title="terminal.InputStream.with_options on GitHub">pkg/terminal/input/stream.blood ↗</a></div>
+
+```blood sig
+pub fn InputStream.with_options(options: Decoder.Options) -> InputStream
+```
+
+A fresh clock-free input stream configured with `options`.
+
+</div>
+
 <div class="ref-item" id="terminal-KittyApcReply"><a class="ref-name" href="#terminal-KittyApcReply">terminal.KittyApcReply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/caps_replies.blood#L11" target="_blank" rel="noopener" title="terminal.KittyApcReply on GitHub">pkg/terminal/caps_replies.blood ↗</a></div>
 
 ```blood sig
@@ -358,6 +822,22 @@ set (1 or 3, kept active without installing a reset); `tried` is what `Host.appl
 attempted to write (never retried on failure).
 `kitty` is the Kitty keyboard flags pushed (31; 7, without 8 and 16, in inline mode unless the
 app sets it), and `mouse` whether the mouse is on, without which pixels are never asked for.
+
+<div class="ref-members" id="of-terminal-Modes">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-Modes-hear" data-of="terminal.Modes"><a class="ref-name" href="#terminal-Modes-hear">terminal.Modes.hear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1172" target="_blank" rel="noopener" title="terminal.Modes.hear on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+pub fn Modes.hear(mut m: Modes, ev: Event, form: InputForm)
+```
+
+Notes what `ev`, something the terminal said, allows. `form` is how the decoder counts the
+mouse now: pixel-mouse support is remembered if `1016` arrives before cell dimensions and
+requested on the first resize that supplies positive cell width and height.
+
+</div>
 
 <div class="ref-item" id="terminal-Pen"><a class="ref-name" href="#terminal-Pen">terminal.Pen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L539" target="_blank" rel="noopener" title="terminal.Pen on GitHub">pkg/terminal/screen.blood ↗</a></div>
 
@@ -400,6 +880,104 @@ pub struct Screen { dirty: bool, grid: Grid, enc: Encoder, look: Look, caps: Cap
 - `modes: Modes`: The modes the terminal's answers allow (`Host.show` writes them), and whether it has the focus (DEC mode 1004; `Event.Focus`), true until it says otherwise.
 - `inline: u16`: The rows of an inline screen (`HostOptions.inline`), 0 for the alternate screen, and the terminal's own rows, which an inline screen may have fewer of.
 
+<div class="ref-members" id="of-terminal-Screen">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-Screen-fit" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-fit">terminal.Screen.fit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L221" target="_blank" rel="noopener" title="terminal.Screen.fit on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.fit(mut u: Screen, cols: u16, rows: u16)
+```
+
+Follows the terminal to `cols` by `rows`; the next frame lays out at the new size and repaints
+every cell (clamping grid height to `u.inline` and reserving `inline_area` when inline).
+
+<div class="ref-item" id="terminal-Screen-from_caps" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-from_caps">terminal.Screen.from_caps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L166" target="_blank" rel="noopener" title="terminal.Screen.from_caps on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.from_caps(caps: Caps, theme: ui.tokens.Theme, cols: u16, rows: u16) -> Screen
+```
+
+Builds a `Screen` retaining full `Caps` (multiplexer, remote isolation, version, and width/color overrides).
+
+<div class="ref-item" id="terminal-Screen-keys_from_host" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-keys_from_host">terminal.Screen.keys_from_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L300" target="_blank" rel="noopener" title="terminal.Screen.keys_from_host on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.keys_from_host(mut u: Screen, h: Host)
+```
+
+Starts a read returned by `h.read`, preserving whether `h` synthesized a host report so
+an in-band resize/resume emitted after `Host` expired a string cannot be swallowed by
+clock skew, while raw terminal bytes containing the same escape stay untrusted.
+
+<div class="ref-item" id="terminal-Screen-keys_from_start" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-keys_from_start">terminal.Screen.keys_from_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L292" target="_blank" rel="noopener" title="terminal.Screen.keys_from_start on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.keys_from_start(mut u: Screen)
+```
+
+Starts a read: the next `read_event` takes its `input` as newly arrived. For bytes returned
+by `Host.read` or `Host.read_from`, call `Screen.keys_from_host` instead so synthesized
+host reports stay distinct from raw terminal payload.
+
+<div class="ref-item" id="terminal-Screen-new" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-new">terminal.Screen.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L146" target="_blank" rel="noopener" title="terminal.Screen.new on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.new(look: Look, cols: u16, rows: u16) -> Screen
+```
+
+<div class="ref-item" id="terminal-Screen-present" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-present">terminal.Screen.present</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L230" target="_blank" rel="noopener" title="terminal.Screen.present on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.present(mut u: Screen, rev: u64) -> u64
+```
+
+Encodes `u.grid` into `u.out` when stale (revision, look, capability, resize, `dirty`, or
+palette/depth invalidation), returning the bytes written (`0` when unchanged).
+
+<div class="ref-item" id="terminal-Screen-read_event" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-read_event">terminal.Screen.read_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L285" target="_blank" rel="noopener" title="terminal.Screen.read_event on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.read_event(mut u: Screen, input: [u8]) -> Event
+```
+
+Same as `Screen.read_event_at` using the monotonic clock (`std.perf.now_ns()`).
+
+<div class="ref-item" id="terminal-Screen-read_event_at" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-read_event_at">terminal.Screen.read_event_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L265" target="_blank" rel="noopener" title="terminal.Screen.read_event_at on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.read_event_at(mut u: Screen, input: [u8], now: u64) -> Event
+```
+
+The next key, click or report in what has arrived, `input` being the bytes of this read;
+`None` when it is used up. Call `keys_from_start` before each read's first call (or
+`Screen.keys_from_host` when `input` came from `Host.read`).
+
+What the terminal says about itself is acted on here before the event is returned (a new
+size, its colours, what it can do), so an app that ignores those events
+still follows the terminal. A sequence cut short by the end of a read waits for its rest,
+and is taken as it stands when its deadline passes.
+
+<div class="ref-item" id="terminal-Screen-stale" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-stale">terminal.Screen.stale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L179" target="_blank" rel="noopener" title="terminal.Screen.stale on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.stale(u: Screen, rev: u64) -> bool
+```
+
+Whether the frame stamp changed or the screen or encoder needs a repaint.
+
+<div class="ref-item" id="terminal-Screen-wait_deadline" data-of="terminal.Screen"><a class="ref-name" href="#terminal-Screen-wait_deadline">terminal.Screen.wait_deadline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L253" target="_blank" rel="noopener" title="terminal.Screen.wait_deadline on GitHub">pkg/terminal/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.wait_deadline(u: Screen, deadline: u64) -> u64
+```
+
+Earliest deadline the event loop's poll wait must wake by: the earlier of `deadline`
+(`0` = wait forever) and any pending ambiguous-escape, reply, or paste deadline (`u.esc_due`).
+
+</div>
+
 <div class="ref-item" id="terminal-SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback">terminal.SplitScrollback</a><a class="ref-of" href="#of-terminal-SplitScrollback">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L22" target="_blank" rel="noopener" title="terminal.SplitScrollback on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
 
 ```blood sig
@@ -413,6 +991,97 @@ an explicit newline or viewport scroll.
 
 - `published_rows: u32`: Rows published into scrollback above the footer, including rows seeded by `reset`.
 - `tail_column: u32`: Occupied cells on the last published row, `0` when the tail is at a line start.
+
+<div class="ref-members" id="of-terminal-SplitScrollback">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-SplitScrollback-new" data-of="terminal.SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback-new">terminal.SplitScrollback.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L30" target="_blank" rel="noopener" title="terminal.SplitScrollback.new on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
+
+```blood sig
+pub fn SplitScrollback.new() -> SplitScrollback
+```
+
+Returns empty split scrollback state with no published rows and no tail column.
+
+<div class="ref-item" id="terminal-SplitScrollback-note_newline" data-of="terminal.SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback-note_newline">terminal.SplitScrollback.note_newline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L69" target="_blank" rel="noopener" title="terminal.SplitScrollback.note_newline on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
+
+```blood sig
+pub fn SplitScrollback.note_newline(mut s: SplitScrollback)
+```
+
+Advances to a new line. Starting from empty first seeds one published row and then adds the new
+row, yielding two published rows with a clear tail column. Saturates at `std.u32.MAX`.
+
+<div class="ref-item" id="terminal-SplitScrollback-note_viewport_scroll" data-of="terminal.SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback-note_viewport_scroll">terminal.SplitScrollback.note_viewport_scroll</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L60" target="_blank" rel="noopener" title="terminal.SplitScrollback.note_viewport_scroll on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
+
+```blood sig
+pub fn SplitScrollback.note_viewport_scroll(mut s: SplitScrollback, lines: u32)
+```
+
+Removes up to `lines` published rows after a viewport scroll and clears the tail column when
+no published rows remain.
+
+<div class="ref-item" id="terminal-SplitScrollback-publish_columns" data-of="terminal.SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback-publish_columns">terminal.SplitScrollback.publish_columns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L131" target="_blank" rel="noopener" title="terminal.SplitScrollback.publish_columns on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
+
+```blood sig
+pub fn SplitScrollback.publish_columns(mut s: SplitScrollback, columns: u32, width: u32)
+```
+
+Publishes `columns` cells against `width`, wrapping to the next row only when another cell
+still needs publishing. Starting from empty seeds `published_rows` from `0` to `1`; if a prior
+width shrink left `tail_column >= max(width, 1)`, this performs one non-reflowing entry wrap
+before placing the new cells. A zero `width` is treated as `1`, and zero `columns` does
+nothing. `published_rows` saturates at `std.u32.MAX`.
+
+<div class="ref-item" id="terminal-SplitScrollback-publish_row" data-of="terminal.SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback-publish_row">terminal.SplitScrollback.publish_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L113" target="_blank" rel="noopener" title="terminal.SplitScrollback.publish_row on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
+
+```blood sig
+pub fn SplitScrollback.publish_row(mut s: SplitScrollback, columns: u32, width: u32, ending: SplitScrollback.RowEnd)
+```
+
+Publishes one row of `columns` cells against `width`, then emits a newline when `ending` is
+`.Newline`. `published_rows` saturates at `std.u32.MAX`.
+
+<div class="ref-item" id="terminal-SplitScrollback-publish_snapshot_rows" data-of="terminal.SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback-publish_snapshot_rows">terminal.SplitScrollback.publish_snapshot_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L77" target="_blank" rel="noopener" title="terminal.SplitScrollback.publish_snapshot_rows on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
+
+```blood sig
+pub fn SplitScrollback.publish_snapshot_rows(mut s: SplitScrollback, row_count: u32, columns: u32, width: u32, ending: SplitScrollback.RowEnd)
+```
+
+Publishes `row_count` snapshot rows of `columns` cells against `width`. Every row except the
+last ends in a newline; the last row ends in a newline only when `ending` is `.Newline`. A zero
+`row_count` does nothing. `published_rows` saturates at `std.u32.MAX`.
+
+<div class="ref-item" id="terminal-SplitScrollback-render_offset" data-of="terminal.SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback-render_offset">terminal.SplitScrollback.render_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L43" target="_blank" rel="noopener" title="terminal.SplitScrollback.render_offset on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
+
+```blood sig
+pub fn SplitScrollback.render_offset(s: SplitScrollback, surface_offset: u32) -> u32
+```
+
+Returns the split output offset for `surface_offset`: the lesser of `published_rows` and
+`surface_offset` (`0` when `surface_offset` is `0`). A gap created by growth is preserved until
+output fills it.
+
+<div class="ref-item" id="terminal-SplitScrollback-render_offset_for_viewport" data-of="terminal.SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback-render_offset_for_viewport">terminal.SplitScrollback.render_offset_for_viewport</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L50" target="_blank" rel="noopener" title="terminal.SplitScrollback.render_offset_for_viewport on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
+
+```blood sig
+pub fn SplitScrollback.render_offset_for_viewport(s: SplitScrollback, viewport_height: u32, footer_height: u32) -> u32
+```
+
+Returns the split output offset for a terminal of `viewport_height` rows with a footer of
+`footer_height` rows. Subtracts `footer_height` from `viewport_height` (saturating at `0`)
+before clamping `published_rows`.
+
+<div class="ref-item" id="terminal-SplitScrollback-reset" data-of="terminal.SplitScrollback"><a class="ref-name" href="#terminal-SplitScrollback-reset">terminal.SplitScrollback.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L35" target="_blank" rel="noopener" title="terminal.SplitScrollback.reset on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
+
+```blood sig
+pub fn SplitScrollback.reset(mut s: SplitScrollback, seed_rows: u32)
+```
+
+Resets the state to `seed_rows` published rows and a clear tail column.
+
+</div>
 
 <div class="ref-item" id="terminal-Spot"><a class="ref-name" href="#terminal-Spot">terminal.Spot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L528" target="_blank" rel="noopener" title="terminal.Spot on GitHub">pkg/terminal/screen.blood ↗</a></div>
 
@@ -449,6 +1118,89 @@ pub struct WakeChannel
 Single-owner wake channel isolated from `SIGWINCH`. Always consume via
 `WakeChannel.close(move ch)`.
 
+<div class="ref-members" id="of-terminal-WakeChannel">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-WakeChannel-close" data-of="terminal.WakeChannel"><a class="ref-name" href="#terminal-WakeChannel-close">terminal.WakeChannel.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L618" target="_blank" rel="noopener" title="terminal.WakeChannel.close on GitHub">pkg/terminal/wake.blood ↗</a></div>
+
+```blood sig
+pub fn WakeChannel.close(move ch: WakeChannel) needs { TermWakeCtlSys, std.os.Libc }
+```
+
+Closes the wake channel after waiting for any in-flight `Waker.wake()` calls to finish.
+
+<div class="ref-item" id="terminal-WakeChannel-is_open" data-of="terminal.WakeChannel"><a class="ref-name" href="#terminal-WakeChannel-is_open">terminal.WakeChannel.is_open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L486" target="_blank" rel="noopener" title="terminal.WakeChannel.is_open on GitHub">pkg/terminal/wake.blood ↗</a></div>
+
+```blood sig
+pub fn WakeChannel.is_open(ch: WakeChannel) -> bool
+```
+
+Whether this channel opened cleanly and has not been closed.
+
+<div class="ref-item" id="terminal-WakeChannel-open" data-of="terminal.WakeChannel"><a class="ref-name" href="#terminal-WakeChannel-open">terminal.WakeChannel.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L470" target="_blank" rel="noopener" title="terminal.WakeChannel.open on GitHub">pkg/terminal/wake.blood ↗</a></div>
+
+```blood sig
+pub fn WakeChannel.open() -> WakeChannel needs { TermWakeCtlSys, std.os.Libc }
+```
+
+Opens the process's user-wake channel. Returns an inactive channel (`!is_open()`) if one is
+already open (`-EBUSY`) or on unsupported targets (`-ENOSYS` on Wasm).
+
+<div class="ref-item" id="terminal-WakeChannel-status" data-of="terminal.WakeChannel"><a class="ref-name" href="#terminal-WakeChannel-status">terminal.WakeChannel.status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L494" target="_blank" rel="noopener" title="terminal.WakeChannel.status on GitHub">pkg/terminal/wake.blood ↗</a></div>
+
+```blood sig
+pub fn WakeChannel.status(ch: WakeChannel) -> i32
+```
+
+Zero on open, or `-errno` (for example `-EBUSY` when another channel is already open or
+`-ENOSYS` on unsupported targets). Unlike `Host.status()`, which returns `0` or positive
+`+errno`, `WakeChannel` consistently reports negative `-errno` across `status`, `wait`, and
+`wait_host`.
+
+<div class="ref-item" id="terminal-WakeChannel-wait" data-of="terminal.WakeChannel"><a class="ref-name" href="#terminal-WakeChannel-wait">terminal.WakeChannel.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L511" target="_blank" rel="noopener" title="terminal.WakeChannel.wait on GitHub">pkg/terminal/wake.blood ↗</a></div>
+
+```blood sig
+pub fn WakeChannel.wait(ch: WakeChannel, fd: i32, extra_fd: i32, ns: i64) -> i32 needs { TermWakeCtlSys, std.os.Libc }
+```
+
+Waits up to `ns` nanoseconds (`< 0` forever, `0` poll once) for input on `fd` (pass `-1` to
+omit; on Windows only `-1` or console `0` is accepted), `SIGWINCH`, a `Waker.wake()`, or
+`extra_fd` (pass `-1` to omit; POSIX-only). When a terminal host owns the active TTY cleanup
+slot on POSIX, `SIGWINCH`/`WAIT_RESUMED` are watched only when `fd` or `extra_fd` matches that
+terminal, or both are `-1`; use `WakeChannel.wait_host` for an owned `Host`. Retries `-EINTR`
+internally against the remaining monotonic deadline. Returns a bitmask of `WAIT_*`, `0` on
+timeout, `-EBADF` when closed/unopened, `-ENOSYS` on unsupported targets/descriptors, or
+another negative `-errno`.
+
+Each `std.os.target()` check stands in its own `if` so target pruning removes foreign OS externs.
+
+<div class="ref-item" id="terminal-WakeChannel-wait_host" data-of="terminal.WakeChannel"><a class="ref-name" href="#terminal-WakeChannel-wait_host">terminal.WakeChannel.wait_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L535" target="_blank" rel="noopener" title="terminal.WakeChannel.wait_host on GitHub">pkg/terminal/wake.blood ↗</a></div>
+
+```blood sig
+pub fn WakeChannel.wait_host(ch: WakeChannel, mut h: Host, extra_fd: i32, ns: i64) -> i32 needs { TermWakeCtlSys, std.os.Libc }
+```
+
+Waits on `h`'s terminal input descriptor/handle, window resize (plus `WAIT_RESUMED` on POSIX
+`SIGCONT`), this wake channel, and optional POSIX `extra_fd`. Buffered resize/resume flags are
+held back while `h` is deferring a synthetic report (open paste, control string, or incomplete
+escape); when ready, they are combined with a non-blocking poll so already-ready input, wake,
+extra, or resume bits are never masked. Note: when `WAIT_RESIZE` is returned, the resize signal
+or console record has already been drained, so the caller must query `h.size()` directly rather
+than expecting `Host.read` to rediscover it. Retries `-EINTR` internally against the remaining
+monotonic deadline. Returns a bitmask of `WAIT_*`, `0` on timeout, `-EBADF` when
+closed/unopened, `-ENOSYS` on unsupported targets, or another negative `-errno`.
+
+<div class="ref-item" id="terminal-WakeChannel-waker" data-of="terminal.WakeChannel"><a class="ref-name" href="#terminal-WakeChannel-waker">terminal.WakeChannel.waker</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L497" target="_blank" rel="noopener" title="terminal.WakeChannel.waker on GitHub">pkg/terminal/wake.blood ↗</a></div>
+
+```blood sig
+pub fn WakeChannel.waker(ch: WakeChannel) -> Waker
+```
+
+Returns a copyable `Waker` bound to this channel's generation (inert when `!is_open()`).
+
+</div>
+
 <div class="ref-item" id="terminal-Waker"><a class="ref-name" href="#terminal-Waker">terminal.Waker</a><a class="ref-of" href="#of-terminal-Waker">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L115" target="_blank" rel="noopener" title="terminal.Waker on GitHub">pkg/terminal/wake.blood ↗</a></div>
 
 ```blood sig
@@ -457,6 +1209,21 @@ pub struct Waker
 
 Copyable handle given to background workers to interrupt `WakeChannel.wait` or `WakeChannel.wait_host`.
 Bound to a single channel generation; stale or inert handles are no-ops.
+
+<div class="ref-members" id="of-terminal-Waker">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-Waker-wake" data-of="terminal.Waker"><a class="ref-name" href="#terminal-Waker-wake">terminal.Waker.wake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L126" target="_blank" rel="noopener" title="terminal.Waker.wake on GitHub">pkg/terminal/wake.blood ↗</a></div>
+
+```blood sig
+pub fn Waker.wake(w: Waker) -> i32 needs { TermWakeSys }
+```
+
+Wakes the matching `WakeChannel.wait` or `WakeChannel.wait_host` (or records one pending wake
+for the next wait). Returns 0 on POSIX, Windows, and inert/stale handles; coalesces redundant wakes.
+
+</div>
 
 <div class="ref-item" id="terminal-WinInputBatch"><a class="ref-name" href="#terminal-WinInputBatch">terminal.WinInputBatch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L84" target="_blank" rel="noopener" title="terminal.WinInputBatch on GitHub">pkg/terminal/win_console.blood ↗</a></div>
 
@@ -490,6 +1257,48 @@ Terminal dimensions in cells and pixels (zero where unknown).
 pub struct WinTestConsole
 ```
 
+<div class="ref-members" id="of-terminal-WinTestConsole">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-WinTestConsole-close" data-of="terminal.WinTestConsole"><a class="ref-name" href="#terminal-WinTestConsole-close">terminal.WinTestConsole.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1278" target="_blank" rel="noopener" title="terminal.WinTestConsole.close on GitHub">pkg/terminal/win_console.blood ↗</a></div>
+
+```blood sig
+pub fn WinTestConsole.close(move tc: WinTestConsole) needs { HostSys }
+```
+
+Restores the original `STD_INPUT_HANDLE`, `STD_OUTPUT_HANDLE`, and `STD_ERROR_HANDLE`,
+flushes and closes the test handles, and detaches the console if `WinTestConsole.open`
+allocated one.
+
+<div class="ref-item" id="terminal-WinTestConsole-input" data-of="terminal.WinTestConsole"><a class="ref-name" href="#terminal-WinTestConsole-input">terminal.WinTestConsole.input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1271" target="_blank" rel="noopener" title="terminal.WinTestConsole.input on GitHub">pkg/terminal/win_console.blood ↗</a></div>
+
+```blood sig
+pub fn WinTestConsole.input(tc: WinTestConsole) -> WinTestInput
+```
+
+Returns a copyable `WinTestInput` handle for injecting console events from worker tasks.
+
+<div class="ref-item" id="terminal-WinTestConsole-is_open" data-of="terminal.WinTestConsole"><a class="ref-name" href="#terminal-WinTestConsole-is_open">terminal.WinTestConsole.is_open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1266" target="_blank" rel="noopener" title="terminal.WinTestConsole.is_open on GitHub">pkg/terminal/win_console.blood ↗</a></div>
+
+```blood sig
+pub fn WinTestConsole.is_open(tc: WinTestConsole) -> bool
+```
+
+Whether this test console opened and bound `STD_INPUT_HANDLE` / `STD_OUTPUT_HANDLE` cleanly.
+
+<div class="ref-item" id="terminal-WinTestConsole-open" data-of="terminal.WinTestConsole"><a class="ref-name" href="#terminal-WinTestConsole-open">terminal.WinTestConsole.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1199" target="_blank" rel="noopener" title="terminal.WinTestConsole.open on GitHub">pkg/terminal/win_console.blood ↗</a></div>
+
+```blood sig
+pub fn WinTestConsole.open() -> WinTestConsole needs { HostSys }
+```
+
+Opens an isolated off-screen Win32 test console and binds `STD_INPUT_HANDLE` / `STD_OUTPUT_HANDLE`
+(also saving `STD_ERROR_HANDLE` because `AllocConsole` may overwrite all three handles).
+Returns an inactive handle (`!is_open()`) on non-Windows targets or when console creation fails.
+
+</div>
+
 <div class="ref-item" id="terminal-WinTestInput"><a class="ref-name" href="#terminal-WinTestInput">terminal.WinTestInput</a><a class="ref-of" href="#of-terminal-WinTestInput">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1093" target="_blank" rel="noopener" title="terminal.WinTestInput on GitHub">pkg/terminal/win_console.blood ↗</a></div>
 
 ```blood sig
@@ -498,6 +1307,37 @@ pub struct WinTestInput
 
 Copyable handle for injecting synthetic Win32 console input records into an open
 `WinTestConsole` from background worker tasks.
+
+<div class="ref-members" id="of-terminal-WinTestInput">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-WinTestInput-write_ascii" data-of="terminal.WinTestInput"><a class="ref-name" href="#terminal-WinTestInput-write_ascii">terminal.WinTestInput.write_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1099" target="_blank" rel="noopener" title="terminal.WinTestInput.write_ascii on GitHub">pkg/terminal/win_console.blood ↗</a></div>
+
+```blood sig
+pub fn WinTestInput.write_ascii(inp: WinTestInput, bytes: [u8]) -> bool needs { WinTestConsoleSys }
+```
+
+Writes each ASCII byte in `bytes` as a paired key-down + key-up `KEY_EVENT` into the test
+console's input buffer. Returns `false` on non-Windows targets or when `inp` is inactive.
+
+<div class="ref-item" id="terminal-WinTestInput-write_key_up" data-of="terminal.WinTestInput"><a class="ref-name" href="#terminal-WinTestInput-write_key_up">terminal.WinTestInput.write_key_up</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1122" target="_blank" rel="noopener" title="terminal.WinTestInput.write_key_up on GitHub">pkg/terminal/win_console.blood ↗</a></div>
+
+```blood sig
+pub fn WinTestInput.write_key_up(inp: WinTestInput) -> bool needs { WinTestConsoleSys }
+```
+
+Writes a single key-up `KEY_EVENT` record (ignored by `win_decode_input_records`) into `inp`.
+
+<div class="ref-item" id="terminal-WinTestInput-write_resize" data-of="terminal.WinTestInput"><a class="ref-name" href="#terminal-WinTestInput-write_resize">terminal.WinTestInput.write_resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1132" target="_blank" rel="noopener" title="terminal.WinTestInput.write_resize on GitHub">pkg/terminal/win_console.blood ↗</a></div>
+
+```blood sig
+pub fn WinTestInput.write_resize(inp: WinTestInput, cols: i16, rows: i16) -> bool needs { WinTestConsoleSys }
+```
+
+Writes a `WINDOW_BUFFER_SIZE_EVENT` record into `inp`.
+
+</div>
 
 
 ## Enums
@@ -564,6 +1404,45 @@ the caller drops those bytes (`decoder_compact`).
 - `Unknown { span: std.bytes.Span }`: A sequence or byte the decoder does not know, skipped whole.
 - `Resize { cols: u32, rows: u32, width: u32, height: u32, inband: bool }`: The text area is now `cols` by `rows` cells, `width` by `height` pixels (0 when unknown). `inband` when the terminal reported it in the input stream itself (DEC mode 2048), which puts it in order with the keys around it; else the host read it at the window-size signal.
 - `Frames { n: u32, mark: u32 }`: `CSI = n ; mark w`: under the step clock (`host.blood`), run `n` frames before decoding the rest of the input; a nonzero `mark` names the input so far in the next idle report.
+
+<div class="ref-members" id="of-terminal-Event">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="terminal-Event-at_us_key" data-of="terminal.Event"><a class="ref-name" href="#terminal-Event-at_us_key">terminal.Event.at_us_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/escape.blood#L261" target="_blank" rel="noopener" title="terminal.Event.at_us_key on GitHub">pkg/terminal/input/escape.blood ↗</a></div>
+
+```blood sig
+pub fn Event.at_us_key(ev: Event, at: u32) -> bool
+```
+
+Whether `ev` is the key at the place `at` has on a US layout, whatever the active layout types
+there (`w` for forward also on Dvorak, where that key types `,`). `at` is the unshifted key:
+a small letter, a digit, `;` and so on, or a `KEY_*` code. Where the terminal does not say
+where keys are (`InputForm.us_keys` false), the key's own unshifted character stands in.
+
+<div class="ref-item" id="terminal-Event-binding" data-of="terminal.Event"><a class="ref-name" href="#terminal-Event-binding">terminal.Event.binding</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/escape.blood#L275" target="_blank" rel="noopener" title="terminal.Event.binding on GitHub">pkg/terminal/input/escape.blood ↗</a></div>
+
+```blood sig
+pub fn Event.binding(ev: Event, binds: Vec<KeyBind>) -> Option<u64>
+```
+
+The index of the binding in `binds` that `ev` takes, `None` for none. Bindings by place come
+first, and a key one of them takes is never also its character: on Dvorak the key at US `d`
+types `e`, so where `d` is bound by place it strafes and never counts as `e`.
+
+<div class="ref-item" id="terminal-Event-types" data-of="terminal.Event"><a class="ref-name" href="#terminal-Event-types">terminal.Event.types</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/escape.blood#L248" target="_blank" rel="noopener" title="terminal.Event.types on GitHub">pkg/terminal/input/escape.blood ↗</a></div>
+
+```blood sig
+pub fn Event.types(ev: Event, c: u32) -> bool
+```
+
+Whether `ev` is a key that types `c` in the active layout (`q` for quit): a press or repeat
+typing it, or the release of the key that does (a release types nothing, so its key, without
+shift, is matched). Any modifiers; check `mods` for a chord. With
+`Decoder.Options.preserve_kitty_code`, `Event.Key.code` holds the raw Kitty codepoint rather
+than associated text, so inspect `Decoder.last_text` (or queued `key == 0` events) for typed text.
+
+</div>
 
 <div class="ref-item" id="terminal-Glyphs"><a class="ref-name" href="#terminal-Glyphs">terminal.Glyphs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/subcell.blood#L13" target="_blank" rel="noopener" title="terminal.Glyphs on GitHub">pkg/terminal/subcell.blood ↗</a></div>
 
@@ -735,6 +1614,152 @@ Synchronized output (DEC mode 2026) bracketing policy.
 pub extern service HostSys
 ```
 
+<div class="ref-members" id="of-terminal-HostSys">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="terminal-HostSys-win_alloc_console" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_alloc_console">terminal.HostSys.win_alloc_console</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L107" target="_blank" rel="noopener" title="terminal.HostSys.win_alloc_console on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_alloc_console() -> i32 = "AllocConsole"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_close_handle" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_close_handle">terminal.HostSys.win_close_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L115" target="_blank" rel="noopener" title="terminal.HostSys.win_close_handle on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_close_handle(handle: u64) -> i32 = "CloseHandle"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_create_console_screen_buffer" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_create_console_screen_buffer">terminal.HostSys.win_create_console_screen_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L113" target="_blank" rel="noopener" title="terminal.HostSys.win_create_console_screen_buffer on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_create_console_screen_buffer(desired_access: u32, share_mode: u32, sec_attrs: std.Option<TermWinHandle>, flags: u32, reserved: std.Option<TermWinHandle>) -> u64 = "CreateConsoleScreenBuffer"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_create_event_a" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_create_event_a">terminal.HostSys.win_create_event_a</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L103" target="_blank" rel="noopener" title="terminal.HostSys.win_create_event_a on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_create_event_a(sec: std.Option<TermWinHandle>, manual_reset: i32, initial_state: i32, mut name: WinLockName) -> u64 = "CreateEventA"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_create_file_w" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_create_file_w">terminal.HostSys.win_create_file_w</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L111" target="_blank" rel="noopener" title="terminal.HostSys.win_create_file_w on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_create_file_w(mut path: WinWideName8, desired_access: u32, share_mode: u32, sec_attrs: std.Option<TermWinHandle>, creation_disp: u32, flags_and_attrs: u32, template_file: u64) -> u64 = "CreateFileW"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_flush_console_input_buffer" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_flush_console_input_buffer">terminal.HostSys.win_flush_console_input_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L95" target="_blank" rel="noopener" title="terminal.HostSys.win_flush_console_input_buffer on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_flush_console_input_buffer(handle: u64) -> i32 = "FlushConsoleInputBuffer"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_free_console" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_free_console">terminal.HostSys.win_free_console</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L109" target="_blank" rel="noopener" title="terminal.HostSys.win_free_console on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_free_console() -> i32 = "FreeConsole"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_get_console_cp" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_get_console_cp">terminal.HostSys.win_get_console_cp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L79" target="_blank" rel="noopener" title="terminal.HostSys.win_get_console_cp on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_get_console_cp() -> u32 = "GetConsoleCP"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_get_console_mode" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_get_console_mode">terminal.HostSys.win_get_console_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L75" target="_blank" rel="noopener" title="terminal.HostSys.win_get_console_mode on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_get_console_mode(handle: u64, mut mode: u32) -> i32 = "GetConsoleMode"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_get_console_output_cp" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_get_console_output_cp">terminal.HostSys.win_get_console_output_cp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L83" target="_blank" rel="noopener" title="terminal.HostSys.win_get_console_output_cp on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_get_console_output_cp() -> u32 = "GetConsoleOutputCP"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_get_console_screen_buffer_info" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_get_console_screen_buffer_info">terminal.HostSys.win_get_console_screen_buffer_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L87" target="_blank" rel="noopener" title="terminal.HostSys.win_get_console_screen_buffer_info on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_get_console_screen_buffer_info(handle: u64, mut info: std.sys.WinConsoleScreenBufferInfo) -> i32 = "GetConsoleScreenBufferInfo"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_get_current_process_id" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_get_current_process_id">terminal.HostSys.win_get_current_process_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L101" target="_blank" rel="noopener" title="terminal.HostSys.win_get_current_process_id on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_get_current_process_id() -> u32 = "GetCurrentProcessId"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_get_file_type" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_get_file_type">terminal.HostSys.win_get_file_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L73" target="_blank" rel="noopener" title="terminal.HostSys.win_get_file_type on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_get_file_type(handle: u64) -> u32 = "GetFileType"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_get_last_error" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_get_last_error">terminal.HostSys.win_get_last_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L97" target="_blank" rel="noopener" title="terminal.HostSys.win_get_last_error on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_get_last_error() -> u32 = "GetLastError"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_get_number_of_console_input_events" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_get_number_of_console_input_events">terminal.HostSys.win_get_number_of_console_input_events</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L91" target="_blank" rel="noopener" title="terminal.HostSys.win_get_number_of_console_input_events on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_get_number_of_console_input_events(handle: u64, mut count: u32) -> i32 = "GetNumberOfConsoleInputEvents"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_get_std_handle" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_get_std_handle">terminal.HostSys.win_get_std_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L71" target="_blank" rel="noopener" title="terminal.HostSys.win_get_std_handle on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_get_std_handle(std_handle: i32) -> std.Option<TermWinHandle> = "GetStdHandle"
+```
+
+Windows console ops (`kernel32.dll`), infallible (`GetLastError` translates on failure).
+
+<div class="ref-item" id="terminal-HostSys-win_read_console_input_w" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_read_console_input_w">terminal.HostSys.win_read_console_input_w</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L93" target="_blank" rel="noopener" title="terminal.HostSys.win_read_console_input_w on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_read_console_input_w(handle: u64, mut buf: WinInputBatch, len: u32, mut read: u32) -> i32 = "ReadConsoleInputW"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_set_console_cp" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_set_console_cp">terminal.HostSys.win_set_console_cp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L81" target="_blank" rel="noopener" title="terminal.HostSys.win_set_console_cp on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_set_console_cp(cp: u32) -> i32 = "SetConsoleCP"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_set_console_mode" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_set_console_mode">terminal.HostSys.win_set_console_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L77" target="_blank" rel="noopener" title="terminal.HostSys.win_set_console_mode on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_set_console_mode(handle: u64, mode: u32) -> i32 = "SetConsoleMode"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_set_console_output_cp" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_set_console_output_cp">terminal.HostSys.win_set_console_output_cp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L85" target="_blank" rel="noopener" title="terminal.HostSys.win_set_console_output_cp on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_set_console_output_cp(cp: u32) -> i32 = "SetConsoleOutputCP"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_set_last_error" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_set_last_error">terminal.HostSys.win_set_last_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L99" target="_blank" rel="noopener" title="terminal.HostSys.win_set_last_error on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_set_last_error(code: u32) = "SetLastError"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_set_std_handle" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_set_std_handle">terminal.HostSys.win_set_std_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L105" target="_blank" rel="noopener" title="terminal.HostSys.win_set_std_handle on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_set_std_handle(std_handle: i32, handle: std.Option<TermWinHandle>) -> i32 = "SetStdHandle"
+```
+
+<div class="ref-item" id="terminal-HostSys-win_wait_for_single_object" data-of="terminal.HostSys"><a class="ref-name" href="#terminal-HostSys-win_wait_for_single_object">terminal.HostSys.win_wait_for_single_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L89" target="_blank" rel="noopener" title="terminal.HostSys.win_wait_for_single_object on GitHub">pkg/terminal/host.blood ↗</a></div>
+
+```blood sig
+fn terminal.HostSys.win_wait_for_single_object(handle: u64, timeout_ms: u32) -> u32 = "WaitForSingleObject"
+```
+
+</div>
+
 <div class="ref-item" id="terminal-TermWakeCtlSys"><a class="ref-name" href="#terminal-TermWakeCtlSys">terminal.TermWakeCtlSys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L64" target="_blank" rel="noopener" title="terminal.TermWakeCtlSys on GitHub">pkg/terminal/wake.blood ↗</a></div>
 
 ```blood sig
@@ -767,151 +1792,6 @@ pub shareable extern service WinTestConsoleSys
 Shareable console-input injection service for `WinTestInput` so background worker tasks in
 Windows host and `tui.run` integration tests can synthesize `INPUT_RECORD` events without
 holding non-shareable `HostSys` or widening `TermWakeSys`.
-
-
-## Service operations
-
-<p class="ref-owner" id="of-terminal-HostSys"><a href="#terminal-HostSys">terminal.HostSys</a></p>
-
-<div class="ref-item" id="terminal-HostSys-win_alloc_console"><a class="ref-name" href="#terminal-HostSys-win_alloc_console">terminal.HostSys.win_alloc_console</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L107" target="_blank" rel="noopener" title="terminal.HostSys.win_alloc_console on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_alloc_console() -> i32 = "AllocConsole"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_close_handle"><a class="ref-name" href="#terminal-HostSys-win_close_handle">terminal.HostSys.win_close_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L115" target="_blank" rel="noopener" title="terminal.HostSys.win_close_handle on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_close_handle(handle: u64) -> i32 = "CloseHandle"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_create_console_screen_buffer"><a class="ref-name" href="#terminal-HostSys-win_create_console_screen_buffer">terminal.HostSys.win_create_console_screen_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L113" target="_blank" rel="noopener" title="terminal.HostSys.win_create_console_screen_buffer on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_create_console_screen_buffer(desired_access: u32, share_mode: u32, sec_attrs: std.Option<TermWinHandle>, flags: u32, reserved: std.Option<TermWinHandle>) -> u64 = "CreateConsoleScreenBuffer"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_create_event_a"><a class="ref-name" href="#terminal-HostSys-win_create_event_a">terminal.HostSys.win_create_event_a</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L103" target="_blank" rel="noopener" title="terminal.HostSys.win_create_event_a on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_create_event_a(sec: std.Option<TermWinHandle>, manual_reset: i32, initial_state: i32, mut name: WinLockName) -> u64 = "CreateEventA"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_create_file_w"><a class="ref-name" href="#terminal-HostSys-win_create_file_w">terminal.HostSys.win_create_file_w</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L111" target="_blank" rel="noopener" title="terminal.HostSys.win_create_file_w on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_create_file_w(mut path: WinWideName8, desired_access: u32, share_mode: u32, sec_attrs: std.Option<TermWinHandle>, creation_disp: u32, flags_and_attrs: u32, template_file: u64) -> u64 = "CreateFileW"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_flush_console_input_buffer"><a class="ref-name" href="#terminal-HostSys-win_flush_console_input_buffer">terminal.HostSys.win_flush_console_input_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L95" target="_blank" rel="noopener" title="terminal.HostSys.win_flush_console_input_buffer on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_flush_console_input_buffer(handle: u64) -> i32 = "FlushConsoleInputBuffer"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_free_console"><a class="ref-name" href="#terminal-HostSys-win_free_console">terminal.HostSys.win_free_console</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L109" target="_blank" rel="noopener" title="terminal.HostSys.win_free_console on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_free_console() -> i32 = "FreeConsole"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_get_console_cp"><a class="ref-name" href="#terminal-HostSys-win_get_console_cp">terminal.HostSys.win_get_console_cp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L79" target="_blank" rel="noopener" title="terminal.HostSys.win_get_console_cp on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_get_console_cp() -> u32 = "GetConsoleCP"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_get_console_mode"><a class="ref-name" href="#terminal-HostSys-win_get_console_mode">terminal.HostSys.win_get_console_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L75" target="_blank" rel="noopener" title="terminal.HostSys.win_get_console_mode on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_get_console_mode(handle: u64, mut mode: u32) -> i32 = "GetConsoleMode"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_get_console_output_cp"><a class="ref-name" href="#terminal-HostSys-win_get_console_output_cp">terminal.HostSys.win_get_console_output_cp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L83" target="_blank" rel="noopener" title="terminal.HostSys.win_get_console_output_cp on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_get_console_output_cp() -> u32 = "GetConsoleOutputCP"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_get_console_screen_buffer_info"><a class="ref-name" href="#terminal-HostSys-win_get_console_screen_buffer_info">terminal.HostSys.win_get_console_screen_buffer_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L87" target="_blank" rel="noopener" title="terminal.HostSys.win_get_console_screen_buffer_info on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_get_console_screen_buffer_info(handle: u64, mut info: std.sys.WinConsoleScreenBufferInfo) -> i32 = "GetConsoleScreenBufferInfo"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_get_current_process_id"><a class="ref-name" href="#terminal-HostSys-win_get_current_process_id">terminal.HostSys.win_get_current_process_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L101" target="_blank" rel="noopener" title="terminal.HostSys.win_get_current_process_id on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_get_current_process_id() -> u32 = "GetCurrentProcessId"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_get_file_type"><a class="ref-name" href="#terminal-HostSys-win_get_file_type">terminal.HostSys.win_get_file_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L73" target="_blank" rel="noopener" title="terminal.HostSys.win_get_file_type on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_get_file_type(handle: u64) -> u32 = "GetFileType"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_get_last_error"><a class="ref-name" href="#terminal-HostSys-win_get_last_error">terminal.HostSys.win_get_last_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L97" target="_blank" rel="noopener" title="terminal.HostSys.win_get_last_error on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_get_last_error() -> u32 = "GetLastError"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_get_number_of_console_input_events"><a class="ref-name" href="#terminal-HostSys-win_get_number_of_console_input_events">terminal.HostSys.win_get_number_of_console_input_events</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L91" target="_blank" rel="noopener" title="terminal.HostSys.win_get_number_of_console_input_events on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_get_number_of_console_input_events(handle: u64, mut count: u32) -> i32 = "GetNumberOfConsoleInputEvents"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_get_std_handle"><a class="ref-name" href="#terminal-HostSys-win_get_std_handle">terminal.HostSys.win_get_std_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L71" target="_blank" rel="noopener" title="terminal.HostSys.win_get_std_handle on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_get_std_handle(std_handle: i32) -> std.Option<TermWinHandle> = "GetStdHandle"
-```
-
-Windows console ops (`kernel32.dll`), infallible (`GetLastError` translates on failure).
-
-<div class="ref-item" id="terminal-HostSys-win_read_console_input_w"><a class="ref-name" href="#terminal-HostSys-win_read_console_input_w">terminal.HostSys.win_read_console_input_w</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L93" target="_blank" rel="noopener" title="terminal.HostSys.win_read_console_input_w on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_read_console_input_w(handle: u64, mut buf: WinInputBatch, len: u32, mut read: u32) -> i32 = "ReadConsoleInputW"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_set_console_cp"><a class="ref-name" href="#terminal-HostSys-win_set_console_cp">terminal.HostSys.win_set_console_cp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L81" target="_blank" rel="noopener" title="terminal.HostSys.win_set_console_cp on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_set_console_cp(cp: u32) -> i32 = "SetConsoleCP"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_set_console_mode"><a class="ref-name" href="#terminal-HostSys-win_set_console_mode">terminal.HostSys.win_set_console_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L77" target="_blank" rel="noopener" title="terminal.HostSys.win_set_console_mode on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_set_console_mode(handle: u64, mode: u32) -> i32 = "SetConsoleMode"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_set_console_output_cp"><a class="ref-name" href="#terminal-HostSys-win_set_console_output_cp">terminal.HostSys.win_set_console_output_cp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L85" target="_blank" rel="noopener" title="terminal.HostSys.win_set_console_output_cp on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_set_console_output_cp(cp: u32) -> i32 = "SetConsoleOutputCP"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_set_last_error"><a class="ref-name" href="#terminal-HostSys-win_set_last_error">terminal.HostSys.win_set_last_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L99" target="_blank" rel="noopener" title="terminal.HostSys.win_set_last_error on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_set_last_error(code: u32) = "SetLastError"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_set_std_handle"><a class="ref-name" href="#terminal-HostSys-win_set_std_handle">terminal.HostSys.win_set_std_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L105" target="_blank" rel="noopener" title="terminal.HostSys.win_set_std_handle on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_set_std_handle(std_handle: i32, handle: std.Option<TermWinHandle>) -> i32 = "SetStdHandle"
-```
-
-<div class="ref-item" id="terminal-HostSys-win_wait_for_single_object"><a class="ref-name" href="#terminal-HostSys-win_wait_for_single_object">terminal.HostSys.win_wait_for_single_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L89" target="_blank" rel="noopener" title="terminal.HostSys.win_wait_for_single_object on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-fn terminal.HostSys.win_wait_for_single_object(handle: u64, timeout_ms: u32) -> u32 = "WaitForSingleObject"
-```
 
 
 ## Functions
@@ -2558,832 +3438,6 @@ pub fn write_title_osc0(mut out: std.bytes.Bytes, title: str)
 Appends sanitized OSC 0 window title terminated by BEL (`title` sanitized through
 `push_sanitized`, matching `write_title`; for direct terminal output rather than GNU Screen
 DCS passthrough).
-
-
-## Methods
-
-<p class="ref-owner" id="of-terminal-Caps"><a href="#terminal-Caps">terminal.Caps</a></p>
-
-<div class="ref-item" id="terminal-Caps-apply_decoded"><a class="ref-name" href="#terminal-Caps-apply_decoded">terminal.Caps.apply_decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/caps_replies.blood#L905" target="_blank" rel="noopener" title="terminal.Caps.apply_decoded on GitHub">pkg/terminal/caps_replies.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.apply_decoded(mut c: Caps, d: Decoder, ev: Event, input: [u8]) -> bool
-```
-
-Applies one complete, non-overflowed terminal reply event produced by `Decoder` / `InputStream`
-to `c`; returns `true` when any field changed (same contract as `Caps.apply_reply_raw`).
-`input` must be the same uncompacted (or `decoder_compact`-rebased) slice `ev` came from, before
-compaction drops `d.last_span`.
-
-Returns `false` without modifying `c` for `Event.None`, non-reply events (including `Event.Key`
-such as modified F3 `CSI 1;2R`, and `Event.Paste`), events with `d.last_overflow` set,
-out-of-bounds or empty `d.last_span`, `d.last_raw_protocol` outside `Csi`/`Osc`/`Dcs`/`Apc` or
-mismatching the frame introducer byte, and non-private `CSI ... R` frames without
-`d.last_is_cpr`.
-
-<div class="ref-item" id="terminal-Caps-apply_event"><a class="ref-name" href="#terminal-Caps-apply_event">terminal.Caps.apply_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/caps_replies.blood#L426" target="_blank" rel="noopener" title="terminal.Caps.apply_event on GitHub">pkg/terminal/caps_replies.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.apply_event(mut c: Caps, ev: Event) -> bool
-```
-
-Updates `c` in place from an inbound terminal capability event (XTVERSION, DECRPM, KittyFlags,
-Truecolor, or DA1). Returns `true` when a visible rendering capability (`color`, `glyphs`,
-`osc8`, `bce`, `rep`, `width_method`, `explicit_cursor_pos`, `explicit_width`, or `scaled_text`)
-changed. Use `apply_reply_raw` on decoder-framed XTVERSION replies when raw build strings such
-as WezTerm dates, prerelease suffixes, or bare-integer VTE versions < 100 (which decode to
-`(major, 0, 0)` identically to `major.0.0`) are available; `apply_event(.TermVersion)` preserves
-an already-settled raw XTVERSION identity when `(kind, major, minor, patch)` matches.
-
-<div class="ref-item" id="terminal-Caps-apply_explicit_width_cpr"><a class="ref-name" href="#terminal-Caps-apply_explicit_width_cpr">terminal.Caps.apply_explicit_width_cpr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L564" target="_blank" rel="noopener" title="terminal.Caps.apply_explicit_width_cpr on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.apply_explicit_width_cpr(mut c: Caps, first_col: u16, second_col: u16) -> bool
-```
-
-Records the result of the two-probe OSC 66 CPR pair; returns true when either flag changed.
-Positive `(2, 2|3)` enables explicit width (and scaled text at `3`); conclusive negative
-`(1, 1)` clears inferred support. Reconciles both flags against `force_explicit_width`
-(`.Some(false)` clears both; `.Some(true)` forces `explicit_width = true`).
-
-<div class="ref-item" id="terminal-Caps-apply_reply_raw"><a class="ref-name" href="#terminal-Caps-apply_reply_raw">terminal.Caps.apply_reply_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/caps_replies.blood#L807" target="_blank" rel="noopener" title="terminal.Caps.apply_reply_raw on GitHub">pkg/terminal/caps_replies.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.apply_reply_raw(mut c: Caps, frame: [u8]) -> bool
-```
-
-Applies one complete, decoder-delimited terminal reply frame (`XTVERSION`, `DA1`/Sixel,
-`XTSMGRAPHICS`, `DECRPM`, `XTGETTCAP`, `CPR` explicit-width probes, Kitty graphics `APC`,
-`OSC 99`/`1337`/`7501`, or Kitty keyboard flags) to `c`; returns `true` when any field changed.
-`frame` must start at byte 0 with `ESC` and end cleanly at its terminator with no leading,
-trailing, or concatenated bytes. Prefer `Caps.apply_decoded` when consuming `Decoder` /
-`InputStream` output: callers invoking `apply_reply_raw` directly must gate on reply/`.Unknown`
-events (excluding `.Key` and `.Paste`), `!d.last_overflow`, matching `d.last_raw_protocol`, and
-`d.last_is_cpr` for non-private `CSI ... R`, and raise `Decoder.Options.max_string_bytes` (for
-example to `4096`) to retain control-string replies longer than the 128-byte default.
-
-<div class="ref-item" id="terminal-Caps-apply_term_width"><a class="ref-name" href="#terminal-Caps-apply_term_width">terminal.Caps.apply_term_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L584" target="_blank" rel="noopener" title="terminal.Caps.apply_term_width on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.apply_term_width(mut c: Caps, name: str, version: str) -> bool
-```
-
-Applies version-based explicit-width inference for `name` / `version`.
-Requires `mux is .None && !in_screen` and respects `force_explicit_width == .Some(false)`
-as well as measured CPR results (`explicit_width_probed`).
-
-<div class="ref-item" id="terminal-Caps-can_write_clipboard"><a class="ref-name" href="#terminal-Caps-can_write_clipboard">terminal.Caps.can_write_clipboard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L723" target="_blank" rel="noopener" title="terminal.Caps.can_write_clipboard on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.can_write_clipboard(c: Caps) -> bool
-```
-
-Missing or inconclusive clipboard replies stay optimistic; only Unsupported blocks OSC 52 writes.
-
-<div class="ref-item" id="terminal-Caps-has_notifications"><a class="ref-name" href="#terminal-Caps-has_notifications">terminal.Caps.has_notifications</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L606" target="_blank" rel="noopener" title="terminal.Caps.has_notifications on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.has_notifications(c: Caps) -> bool
-```
-
-Whether desktop notifications are enabled (`notify` is not `.None`).
-
-<div class="ref-item" id="terminal-Caps-infer_explicit_width"><a class="ref-name" href="#terminal-Caps-infer_explicit_width">terminal.Caps.infer_explicit_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L601" target="_blank" rel="noopener" title="terminal.Caps.infer_explicit_width on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.infer_explicit_width(mut c: Caps) -> bool
-```
-
-Applies version-based explicit-width inference from `term_name` / `term_version`.
-
-<div class="ref-item" id="terminal-Caps-resolve_image_protocol"><a class="ref-name" href="#terminal-Caps-resolve_image_protocol">terminal.Caps.resolve_image_protocol</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L697" target="_blank" rel="noopener" title="terminal.Caps.resolve_image_protocol on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.resolve_image_protocol(c: Caps) -> ImageProtocol
-```
-
-Resolves `image_protocol` against terminal capabilities, overrides, and multiplexer policy.
-GNU Screen and Zellij block both Kitty and Sixel graphics; tmux blocks Kitty and Auto while
-permitting an explicit `.Sixel` override (which uses tmux DCS passthrough).
-
-<div class="ref-item" id="terminal-Caps-select_width_method"><a class="ref-name" href="#terminal-Caps-select_width_method">terminal.Caps.select_width_method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L651" target="_blank" rel="noopener" title="terminal.Caps.select_width_method on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.select_width_method(c: Caps) -> ui.tokens.WidthMethod
-```
-
-Computes the active `WidthMethod` from overrides, multiplexer, DECRPM 2027, and terminal identity.
-
-<div class="ref-item" id="terminal-Caps-should_sync_output"><a class="ref-name" href="#terminal-Caps-should_sync_output">terminal.Caps.should_sync_output</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L679" target="_blank" rel="noopener" title="terminal.Caps.should_sync_output on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.should_sync_output(c: Caps, frame: SyncFrame) -> bool
-```
-
-Whether a frame should be bracketed in DEC mode 2026 according to the synchronized-output policy.
-In `.Auto` mode, local sessions stay optimistic (returning `true` even when `reply_settled && !sync`,
-except tmux + `.Sixel`), while settled remote sessions require `!in_screen`, `mux is .None`, and `sync`.
-
-<p class="ref-owner" id="of-terminal-Decoder"><a href="#terminal-Decoder">terminal.Decoder</a></p>
-
-<div class="ref-item" id="terminal-Decoder-needs_compact"><a class="ref-name" href="#terminal-Decoder-needs_compact">terminal.Decoder.needs_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input.blood#L329" target="_blank" rel="noopener" title="terminal.Decoder.needs_compact on GitHub">pkg/terminal/input.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.needs_compact(d: Decoder) -> bool
-```
-
-Whether `d`'s live cursor offsets are too close to or past `std.u32.MAX` to represent a
-`std.bytes.Span`, so decoding returns `Event.None` until the caller compacts with
-`decoder_compact` / `compact_input` and retries.
-
-<div class="ref-item" id="terminal-Decoder-reset"><a class="ref-name" href="#terminal-Decoder-reset">terminal.Decoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input.blood#L349" target="_blank" rel="noopener" title="terminal.Decoder.reset on GitHub">pkg/terminal/input.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.reset(mut d: Decoder, mode: ResetMode)
-```
-
-Drops pending input and held mouse state; keeps `options`, `form` (except `held_buttons`),
-`pixels_source`, and cumulative `discarded_count`.
-
-Buffer-retention contract:
-- `ResetMode.ClearAll`: resets `at = 0`, `scan = 0`, and `mode = InputMode.Key`. The caller
-  must discard all buffered pending bytes (dropping only through the prior `d.at` is not
-  enough when held streaming-paste fragments precede already-delivered out-of-band host
-  reports, as those intervening reports would otherwise be reinterpreted as fresh input).
-- `ResetMode.KeepPendingReply`: when `d.mode` is `InputMode.String { .. }` or
-  `InputMode.CsiDrain { .. }`, retains `mode`, `at`, `scan`, `overflow`, and `reply_esc` so
-  the in-progress reply can finish; the caller must keep `0..d.at` and unread bytes intact
-  (so `d.at`/`d.scan` remain valid offsets) or rebase via `decoder_compact` / `compact_input`
-  until the reply completes or expires. In `InputMode.Key` and `InputMode.Paste`, resets
-  `at = 0` and behaves like `ResetMode.ClearAll`, so callers using `KeepPendingReply` must
-  inspect `d.mode` afterward (`d.mode is .Key`) to know whether to discard their buffer or
-  retain it for the pending reply.
-
-<div class="ref-item" id="terminal-Decoder-with_options"><a class="ref-name" href="#terminal-Decoder-with_options">terminal.Decoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input.blood#L322" target="_blank" rel="noopener" title="terminal.Decoder.with_options on GitHub">pkg/terminal/input.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.with_options(options: Decoder.Options) -> Decoder
-```
-
-A fresh decoder configured with `options`.
-
-<p class="ref-owner" id="of-terminal-Encoder"><a href="#terminal-Encoder">terminal.Encoder</a></p>
-
-<div class="ref-item" id="terminal-Encoder-note_resume"><a class="ref-name" href="#terminal-Encoder-note_resume">terminal.Encoder.note_resume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/encode.blood#L173" target="_blank" rel="noopener" title="terminal.Encoder.note_resume on GitHub">pkg/terminal/encode.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.note_resume(mut e: Encoder)
-```
-
-Forgets terminal tracking after `SIGTSTP`/`SIGCONT` resume and resets the tracked inline
-cursor row to `0`, because `std/rt/term_exit/` replays the inline reservation (`on_bytes`) ending at
-row 0 (so `td_area` does not emit `CSI <row> A` upward into scrollback).
-
-<p class="ref-owner" id="of-terminal-Event"><a href="#terminal-Event">terminal.Event</a></p>
-
-<div class="ref-item" id="terminal-Event-at_us_key"><a class="ref-name" href="#terminal-Event-at_us_key">terminal.Event.at_us_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/escape.blood#L261" target="_blank" rel="noopener" title="terminal.Event.at_us_key on GitHub">pkg/terminal/input/escape.blood ↗</a></div>
-
-```blood sig
-pub fn Event.at_us_key(ev: Event, at: u32) -> bool
-```
-
-Whether `ev` is the key at the place `at` has on a US layout, whatever the active layout types
-there (`w` for forward also on Dvorak, where that key types `,`). `at` is the unshifted key:
-a small letter, a digit, `;` and so on, or a `KEY_*` code. Where the terminal does not say
-where keys are (`InputForm.us_keys` false), the key's own unshifted character stands in.
-
-<div class="ref-item" id="terminal-Event-binding"><a class="ref-name" href="#terminal-Event-binding">terminal.Event.binding</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/escape.blood#L275" target="_blank" rel="noopener" title="terminal.Event.binding on GitHub">pkg/terminal/input/escape.blood ↗</a></div>
-
-```blood sig
-pub fn Event.binding(ev: Event, binds: Vec<KeyBind>) -> Option<u64>
-```
-
-The index of the binding in `binds` that `ev` takes, `None` for none. Bindings by place come
-first, and a key one of them takes is never also its character: on Dvorak the key at US `d`
-types `e`, so where `d` is bound by place it strafes and never counts as `e`.
-
-<div class="ref-item" id="terminal-Event-types"><a class="ref-name" href="#terminal-Event-types">terminal.Event.types</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/escape.blood#L248" target="_blank" rel="noopener" title="terminal.Event.types on GitHub">pkg/terminal/input/escape.blood ↗</a></div>
-
-```blood sig
-pub fn Event.types(ev: Event, c: u32) -> bool
-```
-
-Whether `ev` is a key that types `c` in the active layout (`q` for quit): a press or repeat
-typing it, or the release of the key that does (a release types nothing, so its key, without
-shift, is matched). Any modifiers; check `mods` for a chord. With
-`Decoder.Options.preserve_kitty_code`, `Event.Key.code` holds the raw Kitty codepoint rather
-than associated text, so inspect `Decoder.last_text` (or queued `key == 0` events) for typed text.
-
-<p class="ref-owner" id="of-terminal-Ground"><a href="#terminal-Ground">terminal.Ground</a></p>
-
-<div class="ref-item" id="terminal-Ground-heard"><a class="ref-name" href="#terminal-Ground-heard">terminal.Ground.heard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L1358" target="_blank" rel="noopener" title="terminal.Ground.heard on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Ground.heard(g: Ground, rgb: u32, th: ui.tokens.Theme, p: CapPalette) -> Ground
-```
-
-`g` once the terminal has said its background is `rgb`, with the surfaces of theme `th`.
-
-<p class="ref-owner" id="of-terminal-Host"><a href="#terminal-Host">terminal.Host</a></p>
-
-<div class="ref-item" id="terminal-Host-apply"><a class="ref-name" href="#terminal-Host-apply">terminal.Host.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1219" target="_blank" rel="noopener" title="terminal.Host.apply on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.apply(mut h: Host, mut m: Modes) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Writes what `m` wants (filtered by `h.opts` and excluding preexisting mode bits), each mode with
-its inverse registered first in line for every exit. Returns `true` when nothing is wanted,
-`false` when inactive or a write fails (stopping an entered/slot-owning host with the failing
-errno); nothing is asked twice either way.
-
-<div class="ref-item" id="terminal-Host-close"><a class="ref-name" href="#terminal-Host-close">terminal.Host.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L693" target="_blank" rel="noopener" title="terminal.Host.close on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.close(move h: Host) -> i32 needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-<div class="ref-item" id="terminal-Host-from_fds"><a class="ref-name" href="#terminal-Host-from_fds">terminal.Host.from_fds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L368" target="_blank" rel="noopener" title="terminal.Host.from_fds on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.from_fds(in_fd: i32, out_fd: i32) -> Host
-```
-
-Pipe-backed host borrowing caller-owned `in_fd`/`out_fd` (no raw-mode enter; unsupported on
-Windows and WASM, where it returns an inactive host with status `std.os.ENOSYS`). Reversible
-mode and property transactions (`apply`, `set_cursor_shape`, `set_cursor_color`, `set_palette`)
-only succeed against an existing non-raw `std.os.ExitCleanup` registration targeting `out_fd`,
-and `Host.close` only flushes that matching slot without touching other descriptors or a live
-`SIGWINCH` watcher.
-
-<div class="ref-item" id="terminal-Host-inline_rows"><a class="ref-name" href="#terminal-Host-inline_rows">terminal.Host.inline_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L551" target="_blank" rel="noopener" title="terminal.Host.inline_rows on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.inline_rows(h: Host) -> u16
-```
-
-Active inline region height (rows) recorded in this host's teardown snapshot (`0` for alt-screen).
-
-<div class="ref-item" id="terminal-Host-is_tty"><a class="ref-name" href="#terminal-Host-is_tty">terminal.Host.is_tty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L586" target="_blank" rel="noopener" title="terminal.Host.is_tty on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.is_tty(h: Host) -> bool
-```
-
-<div class="ref-item" id="terminal-Host-last_read_was_report"><a class="ref-name" href="#terminal-Host-last_read_was_report">terminal.Host.last_read_was_report</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L834" target="_blank" rel="noopener" title="terminal.Host.last_read_was_report on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.last_read_was_report(h: Host) -> bool
-```
-
-Whether the most recent `Host.read` or `Host.read_from` call returned a host-synthesized
-resize (`CSI = 48 ; ... t`) or resume (`CSI = 49 ; ... t`) report rather than raw terminal
-bytes, a timeout (`0`), or an error/short-buffer status (`< 0`).
-
-<div class="ref-item" id="terminal-Host-now"><a class="ref-name" href="#terminal-Host-now">terminal.Host.now</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L620" target="_blank" rel="noopener" title="terminal.Host.now on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.now(h: Host) -> u64
-```
-
-<div class="ref-item" id="terminal-Host-open"><a class="ref-name" href="#terminal-Host-open">terminal.Host.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L379" target="_blank" rel="noopener" title="terminal.Host.open on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.open() -> Host needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-<div class="ref-item" id="terminal-Host-open_options"><a class="ref-name" href="#terminal-Host-open_options">terminal.Host.open_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L382" target="_blank" rel="noopener" title="terminal.Host.open_options on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.open_options(opts: HostOptions) -> Host needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-`Host.open` with the entry options said aloud.
-
-<div class="ref-item" id="terminal-Host-options"><a class="ref-name" href="#terminal-Host-options">terminal.Host.options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L589" target="_blank" rel="noopener" title="terminal.Host.options on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.options(h: Host) -> HostOptions
-```
-
-Entry options this host was opened with.
-
-<div class="ref-item" id="terminal-Host-read"><a class="ref-name" href="#terminal-Host-read">terminal.Host.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L827" target="_blank" rel="noopener" title="terminal.Host.read on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.read(mut h: Host, deadline: u64, mut dest: [u8]) -> i64 needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Wait until an absolute monotonic deadline; zero means wait for input forever.
-A positive return is a byte count; zero a timer; -1 EOF or error (already restored).
-A new window size is a positive return too: the host's size report alone, with any input
-left for the next read. Call `Screen.keys_from_host` (or check `Host.last_read_was_report`
-and call `decode_host_report`) when feeding bytes from `Host.read` so synthesized reports
-stay distinct from raw terminal payload.
-
-<div class="ref-item" id="terminal-Host-read_from"><a class="ref-name" href="#terminal-Host-read_from">terminal.Host.read_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L925" target="_blank" rel="noopener" title="terminal.Host.read_from on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.read_from(mut h: Host, fd: i32, deadline: u64, mut dest: [u8]) -> i64 needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Same as `Host.read`, reading from `fd` while keeping `h`'s original tty descriptor for teardown.
-Returns `HOST_READ_SHORT_BUF` (-2) without stopping `h` when a resize is ready (with no paste
-open and no immediate input bytes) and `dest.len < HOST_MIN_READ_BUF`; `dest.len == 0` stops `h`.
-Synthetic resize reports are deferred while bracketed paste framing is open.
-
-<div class="ref-item" id="terminal-Host-set_cursor_color"><a class="ref-name" href="#terminal-Host-set_cursor_color">terminal.Host.set_cursor_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1305" target="_blank" rel="noopener" title="terminal.Host.set_cursor_color on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.set_cursor_color(mut h: Host, r: u8, g: u8, b: u8) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Sets OSC 12 cursor color on `h`, registering `OSC 112 BEL` restoration once and updating the `SIGCONT` replay slot.
-
-<div class="ref-item" id="terminal-Host-set_cursor_shape"><a class="ref-name" href="#terminal-Host-set_cursor_shape">terminal.Host.set_cursor_shape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1296" target="_blank" rel="noopener" title="terminal.Host.set_cursor_shape on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.set_cursor_shape(mut h: Host, shape: CursorShape) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Sets DECSCUSR cursor shape on `h`, registering `CSI 0 SP q` restoration once and updating the `SIGCONT` replay slot.
-
-<div class="ref-item" id="terminal-Host-set_in_paste"><a class="ref-name" href="#terminal-Host-set_in_paste">terminal.Host.set_in_paste</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L311" target="_blank" rel="noopener" title="terminal.Host.set_in_paste on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.set_in_paste(mut h: Host, active: bool)
-```
-
-Synchronizes the host's bracketed-paste framing flag when a caller enters or expires paste.
-
-<div class="ref-item" id="terminal-Host-set_inline_rows"><a class="ref-name" href="#terminal-Host-set_inline_rows">terminal.Host.set_inline_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L558" target="_blank" rel="noopener" title="terminal.Host.set_inline_rows on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.set_inline_rows(mut h: Host, rows: u16) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Updates the registered inline teardown height (and on POSIX, the `SIGCONT` resume reservation in
-`std/rt/term_exit/` `on_bytes`) clamped to `[1, h.opts.inline]` in place without writing bytes to the
-terminal, so exits and resumes after a resize match the new height. Returns `true` for
-alternate-screen hosts and unchanged heights; `false` when inactive, borrowed, or when updating
-the crash-safe cleanup snapshot fails.
-
-<div class="ref-item" id="terminal-Host-set_palette"><a class="ref-name" href="#terminal-Host-set_palette">terminal.Host.set_palette</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/color_caps.blood#L1644" target="_blank" rel="noopener" title="terminal.Host.set_palette on GitHub">pkg/terminal/color_caps.blood ↗</a></div>
-
-```blood sig
-pub fn Host.set_palette(mut h: Host, mut e: Encoder) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Sets the terminal's palette slots to `e`'s palette (resetting any retired slots when shrinking
-before the tail query so both the wire and `SIGCONT` replay stay consistent) and asks the last
-slot back, with each slot it sets reset on every exit, registered before the write. An empty
-palette after a previous send retires all live slots via OSC 104, replaces the `SIGCONT` replay
-body, resets the quantizer, cache, and `pal_pending_to`, and marks `pal_dirty`. Leaves C256
-quantization untouched until `palette_heard` confirms OSC 4 for non-empty palettes. Returns
-false when `h` is inactive or the terminal rejects the bytes, latching state only on success.
-
-<div class="ref-item" id="terminal-Host-set_progress"><a class="ref-name" href="#terminal-Host-set_progress">terminal.Host.set_progress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1315" target="_blank" rel="noopener" title="terminal.Host.set_progress on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.set_progress(mut h: Host, p: ProgressState) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Sets OSC 9;4 progress state on `h`, registering `OSC 9;4;0;0 ST` restoration once and updating
-the `SIGCONT` replay slot so abnormal exit, suspend, or close clears the terminal indicator.
-
-<div class="ref-item" id="terminal-Host-show"><a class="ref-name" href="#terminal-Host-show">terminal.Host.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L351" target="_blank" rel="noopener" title="terminal.Host.show on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Host.show(mut h: Host, mut u: Screen, bytes: u64) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Sets the modes the terminal's answers allow, then writes the frame `present` made: `bytes` of
-`u.out`, none for 0. Call it every turn, frame or not, so a late answer is acted on at once.
-Returns false when the terminal is gone or an inline-row shrink update fails (after any already-written frame bytes).
-
-<div class="ref-item" id="terminal-Host-size"><a class="ref-name" href="#terminal-Host-size">terminal.Host.size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L629" target="_blank" rel="noopener" title="terminal.Host.size on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.size(h: Host) -> Winsize needs { HostSys, std.os.Libc }
-```
-
-Current terminal size in cells (defaulting zero axes to 80x24) and pixels (zero where unknown).
-
-<div class="ref-item" id="terminal-Host-status"><a class="ref-name" href="#terminal-Host-status">terminal.Host.status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L618" target="_blank" rel="noopener" title="terminal.Host.status on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.status(h: Host) -> i32
-```
-
-Non-negative host status (`0` = ok, `> 0` = POSIX errno) from entry, inline setup, I/O, or teardown.
-
-<div class="ref-item" id="terminal-Host-sync_input_deadline"><a class="ref-name" href="#terminal-Host-sync_input_deadline">terminal.Host.sync_input_deadline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L338" target="_blank" rel="noopener" title="terminal.Host.sync_input_deadline on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.sync_input_deadline(mut h: Host, due: u64)
-```
-
-Extends the active paste or framing deferral deadline to at least `due` (monotonic
-nanoseconds). Callers performing delayed decoding pass the decoder's current wait deadline
-(`Screen.wait_deadline(0)` / `InputStream.deadline`) before calling `read_from`. Leaves `h`
-untouched when `due == 0` or `h` is not actively deferring.
-
-<div class="ref-item" id="terminal-Host-write"><a class="ref-name" href="#terminal-Host-write">terminal.Host.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1053" target="_blank" rel="noopener" title="terminal.Host.write on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Host.write(mut h: Host, frame: [u8]) -> bool needs { HostSys, std.os.Libc, std.os.ExitCleanup }
-```
-
-Frames keep the native Libc slice ABI on POSIX and `WriteConsoleW`/`WriteFile` on Windows. The C
-loop on POSIX is reserved for mode transactions and signal cleanup, where a pending signal must
-bound the wait.
-
-<p class="ref-owner" id="of-terminal-InputStream"><a href="#terminal-InputStream">terminal.InputStream</a></p>
-
-<div class="ref-item" id="terminal-InputStream-reset"><a class="ref-name" href="#terminal-InputStream-reset">terminal.InputStream.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/stream.blood#L625" target="_blank" rel="noopener" title="terminal.InputStream.reset on GitHub">pkg/terminal/input/stream.blood ↗</a></div>
-
-```blood sig
-pub fn InputStream.reset(mut s: InputStream, mode: ResetMode)
-```
-
-Drops pending input in the stream cursor and resets its observed clock/deadline state.
-
-Follows `Decoder.reset`'s buffer-retention contract:
-- `ResetMode.ClearAll`: resets `cursor`, `observed`, and `deadline`; the caller must discard
-  the entire buffered pending frame (including any intervening already-delivered host reports
-  following held streaming-paste fragments).
-- `ResetMode.KeepPendingReply`: preserves an unfinished `InputMode.String` or
-  `InputMode.CsiDrain` along with `observed` and its active `deadline`, so the caller must
-  keep `0..s.cursor.at` and unread reply bytes intact (or rebase via `compact_input`) until
-  the reply completes or expires (any subsequent `decode_host_report` still finds the prior
-  buffer boundary). In `InputMode.Key` and `InputMode.Paste`, resets to `.Key` with
-  `observed = 0` and `deadline = 0`; inspect `s.cursor.mode is .Key` to determine whether to
-  discard or retain the buffer.
-
-<div class="ref-item" id="terminal-InputStream-wait_deadline"><a class="ref-name" href="#terminal-InputStream-wait_deadline">terminal.InputStream.wait_deadline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/stream.blood#L637" target="_blank" rel="noopener" title="terminal.InputStream.wait_deadline on GitHub">pkg/terminal/input/stream.blood ↗</a></div>
-
-```blood sig
-pub fn InputStream.wait_deadline(s: InputStream, deadline: u64) -> u64
-```
-
-Caps an event loop's poll deadline (`0` = wait forever) to any pending escape/reply/paste
-deadline so a lone `Esc` flushes promptly within `Decoder.Options.esc_timeout_ns` (default 25 ms).
-
-<div class="ref-item" id="terminal-InputStream-with_options"><a class="ref-name" href="#terminal-InputStream-with_options">terminal.InputStream.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/input/stream.blood#L608" target="_blank" rel="noopener" title="terminal.InputStream.with_options on GitHub">pkg/terminal/input/stream.blood ↗</a></div>
-
-```blood sig
-pub fn InputStream.with_options(options: Decoder.Options) -> InputStream
-```
-
-A fresh clock-free input stream configured with `options`.
-
-<p class="ref-owner" id="of-terminal-Modes"><a href="#terminal-Modes">terminal.Modes</a></p>
-
-<div class="ref-item" id="terminal-Modes-hear"><a class="ref-name" href="#terminal-Modes-hear">terminal.Modes.hear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/host.blood#L1172" target="_blank" rel="noopener" title="terminal.Modes.hear on GitHub">pkg/terminal/host.blood ↗</a></div>
-
-```blood sig
-pub fn Modes.hear(mut m: Modes, ev: Event, form: InputForm)
-```
-
-Notes what `ev`, something the terminal said, allows. `form` is how the decoder counts the
-mouse now: pixel-mouse support is remembered if `1016` arrives before cell dimensions and
-requested on the first resize that supplies positive cell width and height.
-
-<p class="ref-owner" id="of-terminal-Screen"><a href="#terminal-Screen">terminal.Screen</a></p>
-
-<div class="ref-item" id="terminal-Screen-fit"><a class="ref-name" href="#terminal-Screen-fit">terminal.Screen.fit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L221" target="_blank" rel="noopener" title="terminal.Screen.fit on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.fit(mut u: Screen, cols: u16, rows: u16)
-```
-
-Follows the terminal to `cols` by `rows`; the next frame lays out at the new size and repaints
-every cell (clamping grid height to `u.inline` and reserving `inline_area` when inline).
-
-<div class="ref-item" id="terminal-Screen-from_caps"><a class="ref-name" href="#terminal-Screen-from_caps">terminal.Screen.from_caps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L166" target="_blank" rel="noopener" title="terminal.Screen.from_caps on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.from_caps(caps: Caps, theme: ui.tokens.Theme, cols: u16, rows: u16) -> Screen
-```
-
-Builds a `Screen` retaining full `Caps` (multiplexer, remote isolation, version, and width/color overrides).
-
-<div class="ref-item" id="terminal-Screen-keys_from_host"><a class="ref-name" href="#terminal-Screen-keys_from_host">terminal.Screen.keys_from_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L300" target="_blank" rel="noopener" title="terminal.Screen.keys_from_host on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.keys_from_host(mut u: Screen, h: Host)
-```
-
-Starts a read returned by `h.read`, preserving whether `h` synthesized a host report so
-an in-band resize/resume emitted after `Host` expired a string cannot be swallowed by
-clock skew, while raw terminal bytes containing the same escape stay untrusted.
-
-<div class="ref-item" id="terminal-Screen-keys_from_start"><a class="ref-name" href="#terminal-Screen-keys_from_start">terminal.Screen.keys_from_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L292" target="_blank" rel="noopener" title="terminal.Screen.keys_from_start on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.keys_from_start(mut u: Screen)
-```
-
-Starts a read: the next `read_event` takes its `input` as newly arrived. For bytes returned
-by `Host.read` or `Host.read_from`, call `Screen.keys_from_host` instead so synthesized
-host reports stay distinct from raw terminal payload.
-
-<div class="ref-item" id="terminal-Screen-new"><a class="ref-name" href="#terminal-Screen-new">terminal.Screen.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L146" target="_blank" rel="noopener" title="terminal.Screen.new on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.new(look: Look, cols: u16, rows: u16) -> Screen
-```
-
-<div class="ref-item" id="terminal-Screen-present"><a class="ref-name" href="#terminal-Screen-present">terminal.Screen.present</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L230" target="_blank" rel="noopener" title="terminal.Screen.present on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.present(mut u: Screen, rev: u64) -> u64
-```
-
-Encodes `u.grid` into `u.out` when stale (revision, look, capability, resize, `dirty`, or
-palette/depth invalidation), returning the bytes written (`0` when unchanged).
-
-<div class="ref-item" id="terminal-Screen-read_event"><a class="ref-name" href="#terminal-Screen-read_event">terminal.Screen.read_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L285" target="_blank" rel="noopener" title="terminal.Screen.read_event on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.read_event(mut u: Screen, input: [u8]) -> Event
-```
-
-Same as `Screen.read_event_at` using the monotonic clock (`std.perf.now_ns()`).
-
-<div class="ref-item" id="terminal-Screen-read_event_at"><a class="ref-name" href="#terminal-Screen-read_event_at">terminal.Screen.read_event_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L265" target="_blank" rel="noopener" title="terminal.Screen.read_event_at on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.read_event_at(mut u: Screen, input: [u8], now: u64) -> Event
-```
-
-The next key, click or report in what has arrived, `input` being the bytes of this read;
-`None` when it is used up. Call `keys_from_start` before each read's first call (or
-`Screen.keys_from_host` when `input` came from `Host.read`).
-
-What the terminal says about itself is acted on here before the event is returned (a new
-size, its colours, what it can do), so an app that ignores those events
-still follows the terminal. A sequence cut short by the end of a read waits for its rest,
-and is taken as it stands when its deadline passes.
-
-<div class="ref-item" id="terminal-Screen-stale"><a class="ref-name" href="#terminal-Screen-stale">terminal.Screen.stale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L179" target="_blank" rel="noopener" title="terminal.Screen.stale on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.stale(u: Screen, rev: u64) -> bool
-```
-
-Whether the frame stamp changed or the screen or encoder needs a repaint.
-
-<div class="ref-item" id="terminal-Screen-wait_deadline"><a class="ref-name" href="#terminal-Screen-wait_deadline">terminal.Screen.wait_deadline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/screen.blood#L253" target="_blank" rel="noopener" title="terminal.Screen.wait_deadline on GitHub">pkg/terminal/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.wait_deadline(u: Screen, deadline: u64) -> u64
-```
-
-Earliest deadline the event loop's poll wait must wake by: the earlier of `deadline`
-(`0` = wait forever) and any pending ambiguous-escape, reply, or paste deadline (`u.esc_due`).
-
-<p class="ref-owner" id="of-terminal-SplitScrollback"><a href="#terminal-SplitScrollback">terminal.SplitScrollback</a></p>
-
-<div class="ref-item" id="terminal-SplitScrollback-new"><a class="ref-name" href="#terminal-SplitScrollback-new">terminal.SplitScrollback.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L30" target="_blank" rel="noopener" title="terminal.SplitScrollback.new on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
-
-```blood sig
-pub fn SplitScrollback.new() -> SplitScrollback
-```
-
-Returns empty split scrollback state with no published rows and no tail column.
-
-<div class="ref-item" id="terminal-SplitScrollback-note_newline"><a class="ref-name" href="#terminal-SplitScrollback-note_newline">terminal.SplitScrollback.note_newline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L69" target="_blank" rel="noopener" title="terminal.SplitScrollback.note_newline on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
-
-```blood sig
-pub fn SplitScrollback.note_newline(mut s: SplitScrollback)
-```
-
-Advances to a new line. Starting from empty first seeds one published row and then adds the new
-row, yielding two published rows with a clear tail column. Saturates at `std.u32.MAX`.
-
-<div class="ref-item" id="terminal-SplitScrollback-note_viewport_scroll"><a class="ref-name" href="#terminal-SplitScrollback-note_viewport_scroll">terminal.SplitScrollback.note_viewport_scroll</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L60" target="_blank" rel="noopener" title="terminal.SplitScrollback.note_viewport_scroll on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
-
-```blood sig
-pub fn SplitScrollback.note_viewport_scroll(mut s: SplitScrollback, lines: u32)
-```
-
-Removes up to `lines` published rows after a viewport scroll and clears the tail column when
-no published rows remain.
-
-<div class="ref-item" id="terminal-SplitScrollback-publish_columns"><a class="ref-name" href="#terminal-SplitScrollback-publish_columns">terminal.SplitScrollback.publish_columns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L131" target="_blank" rel="noopener" title="terminal.SplitScrollback.publish_columns on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
-
-```blood sig
-pub fn SplitScrollback.publish_columns(mut s: SplitScrollback, columns: u32, width: u32)
-```
-
-Publishes `columns` cells against `width`, wrapping to the next row only when another cell
-still needs publishing. Starting from empty seeds `published_rows` from `0` to `1`; if a prior
-width shrink left `tail_column >= max(width, 1)`, this performs one non-reflowing entry wrap
-before placing the new cells. A zero `width` is treated as `1`, and zero `columns` does
-nothing. `published_rows` saturates at `std.u32.MAX`.
-
-<div class="ref-item" id="terminal-SplitScrollback-publish_row"><a class="ref-name" href="#terminal-SplitScrollback-publish_row">terminal.SplitScrollback.publish_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L113" target="_blank" rel="noopener" title="terminal.SplitScrollback.publish_row on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
-
-```blood sig
-pub fn SplitScrollback.publish_row(mut s: SplitScrollback, columns: u32, width: u32, ending: SplitScrollback.RowEnd)
-```
-
-Publishes one row of `columns` cells against `width`, then emits a newline when `ending` is
-`.Newline`. `published_rows` saturates at `std.u32.MAX`.
-
-<div class="ref-item" id="terminal-SplitScrollback-publish_snapshot_rows"><a class="ref-name" href="#terminal-SplitScrollback-publish_snapshot_rows">terminal.SplitScrollback.publish_snapshot_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L77" target="_blank" rel="noopener" title="terminal.SplitScrollback.publish_snapshot_rows on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
-
-```blood sig
-pub fn SplitScrollback.publish_snapshot_rows(mut s: SplitScrollback, row_count: u32, columns: u32, width: u32, ending: SplitScrollback.RowEnd)
-```
-
-Publishes `row_count` snapshot rows of `columns` cells against `width`. Every row except the
-last ends in a newline; the last row ends in a newline only when `ending` is `.Newline`. A zero
-`row_count` does nothing. `published_rows` saturates at `std.u32.MAX`.
-
-<div class="ref-item" id="terminal-SplitScrollback-render_offset"><a class="ref-name" href="#terminal-SplitScrollback-render_offset">terminal.SplitScrollback.render_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L43" target="_blank" rel="noopener" title="terminal.SplitScrollback.render_offset on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
-
-```blood sig
-pub fn SplitScrollback.render_offset(s: SplitScrollback, surface_offset: u32) -> u32
-```
-
-Returns the split output offset for `surface_offset`: the lesser of `published_rows` and
-`surface_offset` (`0` when `surface_offset` is `0`). A gap created by growth is preserved until
-output fills it.
-
-<div class="ref-item" id="terminal-SplitScrollback-render_offset_for_viewport"><a class="ref-name" href="#terminal-SplitScrollback-render_offset_for_viewport">terminal.SplitScrollback.render_offset_for_viewport</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L50" target="_blank" rel="noopener" title="terminal.SplitScrollback.render_offset_for_viewport on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
-
-```blood sig
-pub fn SplitScrollback.render_offset_for_viewport(s: SplitScrollback, viewport_height: u32, footer_height: u32) -> u32
-```
-
-Returns the split output offset for a terminal of `viewport_height` rows with a footer of
-`footer_height` rows. Subtracts `footer_height` from `viewport_height` (saturating at `0`)
-before clamping `published_rows`.
-
-<div class="ref-item" id="terminal-SplitScrollback-reset"><a class="ref-name" href="#terminal-SplitScrollback-reset">terminal.SplitScrollback.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/split_scrollback.blood#L35" target="_blank" rel="noopener" title="terminal.SplitScrollback.reset on GitHub">pkg/terminal/split_scrollback.blood ↗</a></div>
-
-```blood sig
-pub fn SplitScrollback.reset(mut s: SplitScrollback, seed_rows: u32)
-```
-
-Resets the state to `seed_rows` published rows and a clear tail column.
-
-<p class="ref-owner" id="of-terminal-WakeChannel"><a href="#terminal-WakeChannel">terminal.WakeChannel</a></p>
-
-<div class="ref-item" id="terminal-WakeChannel-close"><a class="ref-name" href="#terminal-WakeChannel-close">terminal.WakeChannel.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L618" target="_blank" rel="noopener" title="terminal.WakeChannel.close on GitHub">pkg/terminal/wake.blood ↗</a></div>
-
-```blood sig
-pub fn WakeChannel.close(move ch: WakeChannel) needs { TermWakeCtlSys, std.os.Libc }
-```
-
-Closes the wake channel after waiting for any in-flight `Waker.wake()` calls to finish.
-
-<div class="ref-item" id="terminal-WakeChannel-is_open"><a class="ref-name" href="#terminal-WakeChannel-is_open">terminal.WakeChannel.is_open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L486" target="_blank" rel="noopener" title="terminal.WakeChannel.is_open on GitHub">pkg/terminal/wake.blood ↗</a></div>
-
-```blood sig
-pub fn WakeChannel.is_open(ch: WakeChannel) -> bool
-```
-
-Whether this channel opened cleanly and has not been closed.
-
-<div class="ref-item" id="terminal-WakeChannel-open"><a class="ref-name" href="#terminal-WakeChannel-open">terminal.WakeChannel.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L470" target="_blank" rel="noopener" title="terminal.WakeChannel.open on GitHub">pkg/terminal/wake.blood ↗</a></div>
-
-```blood sig
-pub fn WakeChannel.open() -> WakeChannel needs { TermWakeCtlSys, std.os.Libc }
-```
-
-Opens the process's user-wake channel. Returns an inactive channel (`!is_open()`) if one is
-already open (`-EBUSY`) or on unsupported targets (`-ENOSYS` on Wasm).
-
-<div class="ref-item" id="terminal-WakeChannel-status"><a class="ref-name" href="#terminal-WakeChannel-status">terminal.WakeChannel.status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L494" target="_blank" rel="noopener" title="terminal.WakeChannel.status on GitHub">pkg/terminal/wake.blood ↗</a></div>
-
-```blood sig
-pub fn WakeChannel.status(ch: WakeChannel) -> i32
-```
-
-Zero on open, or `-errno` (for example `-EBUSY` when another channel is already open or
-`-ENOSYS` on unsupported targets). Unlike `Host.status()`, which returns `0` or positive
-`+errno`, `WakeChannel` consistently reports negative `-errno` across `status`, `wait`, and
-`wait_host`.
-
-<div class="ref-item" id="terminal-WakeChannel-wait"><a class="ref-name" href="#terminal-WakeChannel-wait">terminal.WakeChannel.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L511" target="_blank" rel="noopener" title="terminal.WakeChannel.wait on GitHub">pkg/terminal/wake.blood ↗</a></div>
-
-```blood sig
-pub fn WakeChannel.wait(ch: WakeChannel, fd: i32, extra_fd: i32, ns: i64) -> i32 needs { TermWakeCtlSys, std.os.Libc }
-```
-
-Waits up to `ns` nanoseconds (`< 0` forever, `0` poll once) for input on `fd` (pass `-1` to
-omit; on Windows only `-1` or console `0` is accepted), `SIGWINCH`, a `Waker.wake()`, or
-`extra_fd` (pass `-1` to omit; POSIX-only). When a terminal host owns the active TTY cleanup
-slot on POSIX, `SIGWINCH`/`WAIT_RESUMED` are watched only when `fd` or `extra_fd` matches that
-terminal, or both are `-1`; use `WakeChannel.wait_host` for an owned `Host`. Retries `-EINTR`
-internally against the remaining monotonic deadline. Returns a bitmask of `WAIT_*`, `0` on
-timeout, `-EBADF` when closed/unopened, `-ENOSYS` on unsupported targets/descriptors, or
-another negative `-errno`.
-
-Each `std.os.target()` check stands in its own `if` so target pruning removes foreign OS externs.
-
-<div class="ref-item" id="terminal-WakeChannel-wait_host"><a class="ref-name" href="#terminal-WakeChannel-wait_host">terminal.WakeChannel.wait_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L535" target="_blank" rel="noopener" title="terminal.WakeChannel.wait_host on GitHub">pkg/terminal/wake.blood ↗</a></div>
-
-```blood sig
-pub fn WakeChannel.wait_host(ch: WakeChannel, mut h: Host, extra_fd: i32, ns: i64) -> i32 needs { TermWakeCtlSys, std.os.Libc }
-```
-
-Waits on `h`'s terminal input descriptor/handle, window resize (plus `WAIT_RESUMED` on POSIX
-`SIGCONT`), this wake channel, and optional POSIX `extra_fd`. Buffered resize/resume flags are
-held back while `h` is deferring a synthetic report (open paste, control string, or incomplete
-escape); when ready, they are combined with a non-blocking poll so already-ready input, wake,
-extra, or resume bits are never masked. Note: when `WAIT_RESIZE` is returned, the resize signal
-or console record has already been drained, so the caller must query `h.size()` directly rather
-than expecting `Host.read` to rediscover it. Retries `-EINTR` internally against the remaining
-monotonic deadline. Returns a bitmask of `WAIT_*`, `0` on timeout, `-EBADF` when
-closed/unopened, `-ENOSYS` on unsupported targets, or another negative `-errno`.
-
-<div class="ref-item" id="terminal-WakeChannel-waker"><a class="ref-name" href="#terminal-WakeChannel-waker">terminal.WakeChannel.waker</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L497" target="_blank" rel="noopener" title="terminal.WakeChannel.waker on GitHub">pkg/terminal/wake.blood ↗</a></div>
-
-```blood sig
-pub fn WakeChannel.waker(ch: WakeChannel) -> Waker
-```
-
-Returns a copyable `Waker` bound to this channel's generation (inert when `!is_open()`).
-
-<p class="ref-owner" id="of-terminal-Waker"><a href="#terminal-Waker">terminal.Waker</a></p>
-
-<div class="ref-item" id="terminal-Waker-wake"><a class="ref-name" href="#terminal-Waker-wake">terminal.Waker.wake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/wake.blood#L126" target="_blank" rel="noopener" title="terminal.Waker.wake on GitHub">pkg/terminal/wake.blood ↗</a></div>
-
-```blood sig
-pub fn Waker.wake(w: Waker) -> i32 needs { TermWakeSys }
-```
-
-Wakes the matching `WakeChannel.wait` or `WakeChannel.wait_host` (or records one pending wake
-for the next wait). Returns 0 on POSIX, Windows, and inert/stale handles; coalesces redundant wakes.
-
-<p class="ref-owner" id="of-terminal-WinTestConsole"><a href="#terminal-WinTestConsole">terminal.WinTestConsole</a></p>
-
-<div class="ref-item" id="terminal-WinTestConsole-close"><a class="ref-name" href="#terminal-WinTestConsole-close">terminal.WinTestConsole.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1278" target="_blank" rel="noopener" title="terminal.WinTestConsole.close on GitHub">pkg/terminal/win_console.blood ↗</a></div>
-
-```blood sig
-pub fn WinTestConsole.close(move tc: WinTestConsole) needs { HostSys }
-```
-
-Restores the original `STD_INPUT_HANDLE`, `STD_OUTPUT_HANDLE`, and `STD_ERROR_HANDLE`,
-flushes and closes the test handles, and detaches the console if `WinTestConsole.open`
-allocated one.
-
-<div class="ref-item" id="terminal-WinTestConsole-input"><a class="ref-name" href="#terminal-WinTestConsole-input">terminal.WinTestConsole.input</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1271" target="_blank" rel="noopener" title="terminal.WinTestConsole.input on GitHub">pkg/terminal/win_console.blood ↗</a></div>
-
-```blood sig
-pub fn WinTestConsole.input(tc: WinTestConsole) -> WinTestInput
-```
-
-Returns a copyable `WinTestInput` handle for injecting console events from worker tasks.
-
-<div class="ref-item" id="terminal-WinTestConsole-is_open"><a class="ref-name" href="#terminal-WinTestConsole-is_open">terminal.WinTestConsole.is_open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1266" target="_blank" rel="noopener" title="terminal.WinTestConsole.is_open on GitHub">pkg/terminal/win_console.blood ↗</a></div>
-
-```blood sig
-pub fn WinTestConsole.is_open(tc: WinTestConsole) -> bool
-```
-
-Whether this test console opened and bound `STD_INPUT_HANDLE` / `STD_OUTPUT_HANDLE` cleanly.
-
-<div class="ref-item" id="terminal-WinTestConsole-open"><a class="ref-name" href="#terminal-WinTestConsole-open">terminal.WinTestConsole.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1199" target="_blank" rel="noopener" title="terminal.WinTestConsole.open on GitHub">pkg/terminal/win_console.blood ↗</a></div>
-
-```blood sig
-pub fn WinTestConsole.open() -> WinTestConsole needs { HostSys }
-```
-
-Opens an isolated off-screen Win32 test console and binds `STD_INPUT_HANDLE` / `STD_OUTPUT_HANDLE`
-(also saving `STD_ERROR_HANDLE` because `AllocConsole` may overwrite all three handles).
-Returns an inactive handle (`!is_open()`) on non-Windows targets or when console creation fails.
-
-<p class="ref-owner" id="of-terminal-WinTestInput"><a href="#terminal-WinTestInput">terminal.WinTestInput</a></p>
-
-<div class="ref-item" id="terminal-WinTestInput-write_ascii"><a class="ref-name" href="#terminal-WinTestInput-write_ascii">terminal.WinTestInput.write_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1099" target="_blank" rel="noopener" title="terminal.WinTestInput.write_ascii on GitHub">pkg/terminal/win_console.blood ↗</a></div>
-
-```blood sig
-pub fn WinTestInput.write_ascii(inp: WinTestInput, bytes: [u8]) -> bool needs { WinTestConsoleSys }
-```
-
-Writes each ASCII byte in `bytes` as a paired key-down + key-up `KEY_EVENT` into the test
-console's input buffer. Returns `false` on non-Windows targets or when `inp` is inactive.
-
-<div class="ref-item" id="terminal-WinTestInput-write_key_up"><a class="ref-name" href="#terminal-WinTestInput-write_key_up">terminal.WinTestInput.write_key_up</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1122" target="_blank" rel="noopener" title="terminal.WinTestInput.write_key_up on GitHub">pkg/terminal/win_console.blood ↗</a></div>
-
-```blood sig
-pub fn WinTestInput.write_key_up(inp: WinTestInput) -> bool needs { WinTestConsoleSys }
-```
-
-Writes a single key-up `KEY_EVENT` record (ignored by `win_decode_input_records`) into `inp`.
-
-<div class="ref-item" id="terminal-WinTestInput-write_resize"><a class="ref-name" href="#terminal-WinTestInput-write_resize">terminal.WinTestInput.write_resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/terminal/win_console.blood#L1132" target="_blank" rel="noopener" title="terminal.WinTestInput.write_resize on GitHub">pkg/terminal/win_console.blood ↗</a></div>
-
-```blood sig
-pub fn WinTestInput.write_resize(inp: WinTestInput, cols: i16, rows: i16) -> bool needs { WinTestConsoleSys }
-```
-
-Writes a `WINDOW_BUFFER_SIZE_EVENT` record into `inp`.
 
 
 ## Constants

@@ -72,6 +72,20 @@ pub struct Info { status: Status, version: u32, file_type: std.Option<u32>, tens
 
 Zero-copy summary of an inspected GGUF header (`arch` and `name` index directly into `buf`).
 
+<div class="ref-members" id="of-gguf-Info">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="gguf-Info-is_ok" data-of="gguf.Info"><a class="ref-name" href="#gguf-Info-is_ok">gguf.Info.is_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L187" target="_blank" rel="noopener" title="gguf.Info.is_ok on GitHub">pkg/gguf/gguf.blood ↗</a></div>
+
+```blood sig
+pub fn Info.is_ok(info: Info) -> bool
+```
+
+True iff `info.status` is `Status.Ok`.
+
+</div>
+
 <div class="ref-item" id="gguf-KvEntry"><a class="ref-name" href="#gguf-KvEntry">gguf.KvEntry</a><a class="ref-of" href="#of-gguf-KvEntry">14 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L10" target="_blank" rel="noopener" title="gguf.KvEntry on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
 
 ```blood sig
@@ -80,6 +94,125 @@ pub struct KvEntry { key: Span, value_type: ValueType, value_offset: u64 }
 
 Located GGUF KV metadata entry: its key byte span, decoded wire type, and starting byte
 offset of the value payload in `buf`.
+
+<div class="ref-members" id="of-gguf-KvEntry">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="gguf-KvEntry-as_array_info" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_array_info">gguf.KvEntry.as_array_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L294" target="_blank" rel="noopener" title="gguf.KvEntry.as_array_info on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_array_info(entry: KvEntry, buf: [u8]) -> Option<ArrayInfo>
+```
+
+Reads the header of an `Array` entry in O(1), returning `None` if wrong type,
+truncated, unknown element type, or `count > MAX_ARRAY_LEN`.
+
+<div class="ref-item" id="gguf-KvEntry-as_bool" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_bool">gguf.KvEntry.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L269" target="_blank" rel="noopener" title="gguf.KvEntry.as_bool on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_bool(entry: KvEntry, buf: [u8]) -> Option<bool>
+```
+
+Decodes a `Bool` value from `entry` (`0` = `false`, `1` = `true`; any other byte returns `None`).
+
+<div class="ref-item" id="gguf-KvEntry-as_f32" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_f32">gguf.KvEntry.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L251" target="_blank" rel="noopener" title="gguf.KvEntry.as_f32 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_f32(entry: KvEntry, buf: [u8]) -> Option<f32>
+```
+
+Decodes a `Float32` value from `entry` as an IEEE-754 `f32` (preserving bit patterns).
+
+<div class="ref-item" id="gguf-KvEntry-as_f64" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_f64">gguf.KvEntry.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L260" target="_blank" rel="noopener" title="gguf.KvEntry.as_f64 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_f64(entry: KvEntry, buf: [u8]) -> Option<f64>
+```
+
+Decodes a `Float64` value from `entry` as an IEEE-754 `f64` (preserving bit patterns).
+
+<div class="ref-item" id="gguf-KvEntry-as_i16" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_i16">gguf.KvEntry.as_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L182" target="_blank" rel="noopener" title="gguf.KvEntry.as_i16 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_i16(entry: KvEntry, buf: [u8]) -> Option<i16>
+```
+
+Decodes an `i16` value from `entry` (accepting `Int16`, or `Uint16` when `<= 0x7FFF`).
+
+<div class="ref-item" id="gguf-KvEntry-as_i32" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_i32">gguf.KvEntry.as_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L209" target="_blank" rel="noopener" title="gguf.KvEntry.as_i32 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_i32(entry: KvEntry, buf: [u8]) -> Option<i32>
+```
+
+Decodes an `i32` value from `entry` (accepting `Int32`, or `Uint32` when `<= 0x7FFF_FFFF`).
+
+<div class="ref-item" id="gguf-KvEntry-as_i64" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_i64">gguf.KvEntry.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L236" target="_blank" rel="noopener" title="gguf.KvEntry.as_i64 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_i64(entry: KvEntry, buf: [u8]) -> Option<i64>
+```
+
+Decodes an `i64` value from `entry` (accepting `Int64`, or `Uint64` when `<= 0x7FFF_FFFF_FFFF_FFFF`).
+
+<div class="ref-item" id="gguf-KvEntry-as_i8" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_i8">gguf.KvEntry.as_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L155" target="_blank" rel="noopener" title="gguf.KvEntry.as_i8 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_i8(entry: KvEntry, buf: [u8]) -> Option<i8>
+```
+
+Decodes an `i8` value from `entry` (accepting `Int8`, or `Uint8` when `<= 0x7F`).
+
+<div class="ref-item" id="gguf-KvEntry-as_str_span" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_str_span">gguf.KvEntry.as_str_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L278" target="_blank" rel="noopener" title="gguf.KvEntry.as_str_span on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_str_span(entry: KvEntry, buf: [u8]) -> Option<Span>
+```
+
+Returns the byte `Span` of a `String` entry without allocating or validating UTF-8.
+
+<div class="ref-item" id="gguf-KvEntry-as_u16" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_u16">gguf.KvEntry.as_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L170" target="_blank" rel="noopener" title="gguf.KvEntry.as_u16 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_u16(entry: KvEntry, buf: [u8]) -> Option<u16>
+```
+
+Decodes a `u16` value from `entry` (accepting `Uint16`, or `Int16` when non-negative).
+
+<div class="ref-item" id="gguf-KvEntry-as_u32" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_u32">gguf.KvEntry.as_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L197" target="_blank" rel="noopener" title="gguf.KvEntry.as_u32 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_u32(entry: KvEntry, buf: [u8]) -> Option<u32>
+```
+
+Decodes a `u32` value from `entry` (accepting `Uint32`, or `Int32` when non-negative).
+
+<div class="ref-item" id="gguf-KvEntry-as_u64" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_u64">gguf.KvEntry.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L224" target="_blank" rel="noopener" title="gguf.KvEntry.as_u64 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_u64(entry: KvEntry, buf: [u8]) -> Option<u64>
+```
+
+Decodes a `u64` value from `entry` (accepting `Uint64`, or `Int64` when non-negative).
+
+<div class="ref-item" id="gguf-KvEntry-as_u8" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-as_u8">gguf.KvEntry.as_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L143" target="_blank" rel="noopener" title="gguf.KvEntry.as_u8 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.as_u8(entry: KvEntry, buf: [u8]) -> Option<u8>
+```
+
+Decodes a `u8` value from `entry` (accepting `Uint8`, or `Int8` when non-negative).
+
+<div class="ref-item" id="gguf-KvEntry-to_str" data-of="gguf.KvEntry"><a class="ref-name" href="#gguf-KvEntry-to_str">gguf.KvEntry.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L287" target="_blank" rel="noopener" title="gguf.KvEntry.to_str on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvEntry.to_str(entry: KvEntry, buf: [u8]) -> Option<str>
+```
+
+Reads and UTF-8-validates a `String` entry into an owned `str`.
+
+</div>
 
 <div class="ref-item" id="gguf-KvIter"><a class="ref-name" href="#gguf-KvIter">gguf.KvIter</a><a class="ref-of" href="#of-gguf-KvIter">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L39" target="_blank" rel="noopener" title="gguf.KvIter on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
 
@@ -94,6 +227,42 @@ and yields the next `KvEntry` in wire order in a single `O(header)` pass. The pr
 entry's value payload is skipped lazily on the next call so stopping early on a match (such as
 in `find_kv_bytes`) does not scan a large matched array.
 
+<div class="ref-members" id="of-gguf-KvIter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="gguf-KvIter-new" data-of="gguf.KvIter"><a class="ref-name" href="#gguf-KvIter-new">gguf.KvIter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L52" target="_blank" rel="noopener" title="gguf.KvIter.new on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvIter.new(info: Info) -> KvIter
+```
+
+Creates a `KvIter` positioned at the first KV entry (byte offset 24).
+
+Returns an empty iterator if `info.status != Status.Ok` or `info.kv_count > MAX_KV`.
+
+<div class="ref-item" id="gguf-KvIter-next" data-of="gguf.KvIter"><a class="ref-name" href="#gguf-KvIter-next">gguf.KvIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L69" target="_blank" rel="noopener" title="gguf.KvIter.next on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvIter.next(mut it: KvIter, buf: [u8]) -> Option<KvEntry>
+```
+
+Advances to and returns the next KV entry header from `buf`.
+
+Skips the previous entry's value payload lazily before decoding the next key and value tag.
+Returns `None` and fuses `it` to empty when exhausted or if `buf` is truncated or malformed
+before the next entry.
+
+<div class="ref-item" id="gguf-KvIter-remaining" data-of="gguf.KvIter"><a class="ref-name" href="#gguf-KvIter-remaining">gguf.KvIter.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L60" target="_blank" rel="noopener" title="gguf.KvIter.remaining on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
+
+```blood sig
+pub fn KvIter.remaining(it: KvIter) -> u64
+```
+
+Returns how many KV entries remain unread (drops to `0` on exhaustion or error).
+
+</div>
+
 <div class="ref-item" id="gguf-Span"><a class="ref-name" href="#gguf-Span">gguf.Span</a><a class="ref-of" href="#of-gguf-Span">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L139" target="_blank" rel="noopener" title="gguf.Span on GitHub">pkg/gguf/gguf.blood ↗</a></div>
 
 ```blood sig
@@ -101,6 +270,28 @@ pub struct Span { offset: u64, len: u64 }
 ```
 
 Half-open byte span `[offset, offset + len)` indexing into a caller-supplied GGUF buffer.
+
+<div class="ref-members" id="of-gguf-Span">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="gguf-Span-slice" data-of="gguf.Span"><a class="ref-name" href="#gguf-Span-slice">gguf.Span.slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L145" target="_blank" rel="noopener" title="gguf.Span.slice on GitHub">pkg/gguf/gguf.blood ↗</a></div>
+
+```blood sig
+pub fn Span.slice(sp: Span, buf: [u8]) -> Option<[u8]>
+```
+
+Borrows `buf[sp.offset .. sp.offset + sp.len]`, or returns `None` if out of bounds.
+
+<div class="ref-item" id="gguf-Span-to_str" data-of="gguf.Span"><a class="ref-name" href="#gguf-Span-to_str">gguf.Span.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L153" target="_blank" rel="noopener" title="gguf.Span.to_str on GitHub">pkg/gguf/gguf.blood ↗</a></div>
+
+```blood sig
+pub fn Span.to_str(sp: Span, buf: [u8]) -> Option<str>
+```
+
+Decodes `sp` inside `buf` as an owned UTF-8 `str`, or returns `None` if out of bounds or invalid UTF-8.
+
+</div>
 
 <div class="ref-item" id="gguf-StrRead"><a class="ref-name" href="#gguf-StrRead">gguf.StrRead</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L27" target="_blank" rel="noopener" title="gguf.StrRead on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
 
@@ -135,6 +326,42 @@ Constructed with `TensorIter.new`; each call to `TensorIter.next` borrows the GG
 buffer slice and yields the next `TensorInfo`. Fuses to `None` after the final tensor
 or on any truncated/malformed descriptor.
 
+<div class="ref-members" id="of-gguf-TensorIter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="gguf-TensorIter-new" data-of="gguf.TensorIter"><a class="ref-name" href="#gguf-TensorIter-new">gguf.TensorIter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L861" target="_blank" rel="noopener" title="gguf.TensorIter.new on GitHub">pkg/gguf/gguf.blood ↗</a></div>
+
+```blood sig
+pub fn TensorIter.new(info: Info) -> TensorIter
+```
+
+Creates a `TensorIter` positioned at `info.tensor_table_offset`.
+
+Returns an empty iterator if `info.status != Status.Ok` or `info` carries an invalid
+alignment, tensor count, or tensor-table offset.
+
+<div class="ref-item" id="gguf-TensorIter-next" data-of="gguf.TensorIter"><a class="ref-name" href="#gguf-TensorIter-next">gguf.TensorIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L883" target="_blank" rel="noopener" title="gguf.TensorIter.next on GitHub">pkg/gguf/gguf.blood ↗</a></div>
+
+```blood sig
+pub fn TensorIter.next(mut it: TensorIter, buf: [u8]) -> Option<TensorInfo>
+```
+
+Decodes and returns the next tensor descriptor from `buf`, advancing `it`.
+
+Returns `None` and fuses `it` to empty when exhausted or if `buf` is truncated or contains a
+malformed descriptor at the current offset.
+
+<div class="ref-item" id="gguf-TensorIter-remaining" data-of="gguf.TensorIter"><a class="ref-name" href="#gguf-TensorIter-remaining">gguf.TensorIter.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L875" target="_blank" rel="noopener" title="gguf.TensorIter.remaining on GitHub">pkg/gguf/gguf.blood ↗</a></div>
+
+```blood sig
+pub fn TensorIter.remaining(it: TensorIter) -> u64
+```
+
+Returns how many tensor descriptors remain unread (drops to `0` on exhaustion or error).
+
+</div>
+
 
 ## Enums
 
@@ -163,6 +390,36 @@ pub enum ValueType { Uint8, Int8, Uint16, Int16, Uint32, Int32, Float32, Bool, S
 ```
 
 GGUF metadata value type tags (`enum gguf_type`).
+
+<div class="ref-members" id="of-gguf-ValueType">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="gguf-ValueType-from_u32" data-of="gguf.ValueType"><a class="ref-name" href="#gguf-ValueType-from_u32">gguf.ValueType.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L88" target="_blank" rel="noopener" title="gguf.ValueType.from_u32 on GitHub">pkg/gguf/gguf.blood ↗</a></div>
+
+```blood sig
+pub fn ValueType.from_u32(tag: u32) -> Option<ValueType>
+```
+
+Decodes a raw little-endian `gguf_type` wire tag, or `None` for unknown tags.
+
+<div class="ref-item" id="gguf-ValueType-scalar_size" data-of="gguf.ValueType"><a class="ref-name" href="#gguf-ValueType-scalar_size">gguf.ValueType.scalar_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L127" target="_blank" rel="noopener" title="gguf.ValueType.scalar_size on GitHub">pkg/gguf/gguf.blood ↗</a></div>
+
+```blood sig
+pub fn ValueType.scalar_size(ty: ValueType) -> u64
+```
+
+Fixed wire width in bytes for scalar value types, or `0` for `String` and `Array`.
+
+<div class="ref-item" id="gguf-ValueType-to_u32" data-of="gguf.ValueType"><a class="ref-name" href="#gguf-ValueType-to_u32">gguf.ValueType.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L108" target="_blank" rel="noopener" title="gguf.ValueType.to_u32 on GitHub">pkg/gguf/gguf.blood ↗</a></div>
+
+```blood sig
+pub fn ValueType.to_u32(ty: ValueType) -> u32
+```
+
+Encodes `ty` back to its `gguf_type` wire tag (`0..=12`).
+
+</div>
 
 
 ## Functions
@@ -390,242 +647,6 @@ or `None` if `info.status != Status.Ok` or `info.data_offset + t.offset + t.byte
 overflows `u64`.
 
 Pass the returned `Span` to `Span.slice` to bounds-check against a concrete `[u8]` slice.
-
-
-## Methods
-
-<p class="ref-owner" id="of-gguf-Info"><a href="#gguf-Info">gguf.Info</a></p>
-
-<div class="ref-item" id="gguf-Info-is_ok"><a class="ref-name" href="#gguf-Info-is_ok">gguf.Info.is_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L187" target="_blank" rel="noopener" title="gguf.Info.is_ok on GitHub">pkg/gguf/gguf.blood ↗</a></div>
-
-```blood sig
-pub fn Info.is_ok(info: Info) -> bool
-```
-
-True iff `info.status` is `Status.Ok`.
-
-<p class="ref-owner" id="of-gguf-KvEntry"><a href="#gguf-KvEntry">gguf.KvEntry</a></p>
-
-<div class="ref-item" id="gguf-KvEntry-as_array_info"><a class="ref-name" href="#gguf-KvEntry-as_array_info">gguf.KvEntry.as_array_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L294" target="_blank" rel="noopener" title="gguf.KvEntry.as_array_info on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_array_info(entry: KvEntry, buf: [u8]) -> Option<ArrayInfo>
-```
-
-Reads the header of an `Array` entry in O(1), returning `None` if wrong type,
-truncated, unknown element type, or `count > MAX_ARRAY_LEN`.
-
-<div class="ref-item" id="gguf-KvEntry-as_bool"><a class="ref-name" href="#gguf-KvEntry-as_bool">gguf.KvEntry.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L269" target="_blank" rel="noopener" title="gguf.KvEntry.as_bool on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_bool(entry: KvEntry, buf: [u8]) -> Option<bool>
-```
-
-Decodes a `Bool` value from `entry` (`0` = `false`, `1` = `true`; any other byte returns `None`).
-
-<div class="ref-item" id="gguf-KvEntry-as_f32"><a class="ref-name" href="#gguf-KvEntry-as_f32">gguf.KvEntry.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L251" target="_blank" rel="noopener" title="gguf.KvEntry.as_f32 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_f32(entry: KvEntry, buf: [u8]) -> Option<f32>
-```
-
-Decodes a `Float32` value from `entry` as an IEEE-754 `f32` (preserving bit patterns).
-
-<div class="ref-item" id="gguf-KvEntry-as_f64"><a class="ref-name" href="#gguf-KvEntry-as_f64">gguf.KvEntry.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L260" target="_blank" rel="noopener" title="gguf.KvEntry.as_f64 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_f64(entry: KvEntry, buf: [u8]) -> Option<f64>
-```
-
-Decodes a `Float64` value from `entry` as an IEEE-754 `f64` (preserving bit patterns).
-
-<div class="ref-item" id="gguf-KvEntry-as_i16"><a class="ref-name" href="#gguf-KvEntry-as_i16">gguf.KvEntry.as_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L182" target="_blank" rel="noopener" title="gguf.KvEntry.as_i16 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_i16(entry: KvEntry, buf: [u8]) -> Option<i16>
-```
-
-Decodes an `i16` value from `entry` (accepting `Int16`, or `Uint16` when `<= 0x7FFF`).
-
-<div class="ref-item" id="gguf-KvEntry-as_i32"><a class="ref-name" href="#gguf-KvEntry-as_i32">gguf.KvEntry.as_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L209" target="_blank" rel="noopener" title="gguf.KvEntry.as_i32 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_i32(entry: KvEntry, buf: [u8]) -> Option<i32>
-```
-
-Decodes an `i32` value from `entry` (accepting `Int32`, or `Uint32` when `<= 0x7FFF_FFFF`).
-
-<div class="ref-item" id="gguf-KvEntry-as_i64"><a class="ref-name" href="#gguf-KvEntry-as_i64">gguf.KvEntry.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L236" target="_blank" rel="noopener" title="gguf.KvEntry.as_i64 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_i64(entry: KvEntry, buf: [u8]) -> Option<i64>
-```
-
-Decodes an `i64` value from `entry` (accepting `Int64`, or `Uint64` when `<= 0x7FFF_FFFF_FFFF_FFFF`).
-
-<div class="ref-item" id="gguf-KvEntry-as_i8"><a class="ref-name" href="#gguf-KvEntry-as_i8">gguf.KvEntry.as_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L155" target="_blank" rel="noopener" title="gguf.KvEntry.as_i8 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_i8(entry: KvEntry, buf: [u8]) -> Option<i8>
-```
-
-Decodes an `i8` value from `entry` (accepting `Int8`, or `Uint8` when `<= 0x7F`).
-
-<div class="ref-item" id="gguf-KvEntry-as_str_span"><a class="ref-name" href="#gguf-KvEntry-as_str_span">gguf.KvEntry.as_str_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L278" target="_blank" rel="noopener" title="gguf.KvEntry.as_str_span on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_str_span(entry: KvEntry, buf: [u8]) -> Option<Span>
-```
-
-Returns the byte `Span` of a `String` entry without allocating or validating UTF-8.
-
-<div class="ref-item" id="gguf-KvEntry-as_u16"><a class="ref-name" href="#gguf-KvEntry-as_u16">gguf.KvEntry.as_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L170" target="_blank" rel="noopener" title="gguf.KvEntry.as_u16 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_u16(entry: KvEntry, buf: [u8]) -> Option<u16>
-```
-
-Decodes a `u16` value from `entry` (accepting `Uint16`, or `Int16` when non-negative).
-
-<div class="ref-item" id="gguf-KvEntry-as_u32"><a class="ref-name" href="#gguf-KvEntry-as_u32">gguf.KvEntry.as_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L197" target="_blank" rel="noopener" title="gguf.KvEntry.as_u32 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_u32(entry: KvEntry, buf: [u8]) -> Option<u32>
-```
-
-Decodes a `u32` value from `entry` (accepting `Uint32`, or `Int32` when non-negative).
-
-<div class="ref-item" id="gguf-KvEntry-as_u64"><a class="ref-name" href="#gguf-KvEntry-as_u64">gguf.KvEntry.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L224" target="_blank" rel="noopener" title="gguf.KvEntry.as_u64 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_u64(entry: KvEntry, buf: [u8]) -> Option<u64>
-```
-
-Decodes a `u64` value from `entry` (accepting `Uint64`, or `Int64` when non-negative).
-
-<div class="ref-item" id="gguf-KvEntry-as_u8"><a class="ref-name" href="#gguf-KvEntry-as_u8">gguf.KvEntry.as_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L143" target="_blank" rel="noopener" title="gguf.KvEntry.as_u8 on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.as_u8(entry: KvEntry, buf: [u8]) -> Option<u8>
-```
-
-Decodes a `u8` value from `entry` (accepting `Uint8`, or `Int8` when non-negative).
-
-<div class="ref-item" id="gguf-KvEntry-to_str"><a class="ref-name" href="#gguf-KvEntry-to_str">gguf.KvEntry.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L287" target="_blank" rel="noopener" title="gguf.KvEntry.to_str on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvEntry.to_str(entry: KvEntry, buf: [u8]) -> Option<str>
-```
-
-Reads and UTF-8-validates a `String` entry into an owned `str`.
-
-<p class="ref-owner" id="of-gguf-KvIter"><a href="#gguf-KvIter">gguf.KvIter</a></p>
-
-<div class="ref-item" id="gguf-KvIter-new"><a class="ref-name" href="#gguf-KvIter-new">gguf.KvIter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L52" target="_blank" rel="noopener" title="gguf.KvIter.new on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvIter.new(info: Info) -> KvIter
-```
-
-Creates a `KvIter` positioned at the first KV entry (byte offset 24).
-
-Returns an empty iterator if `info.status != Status.Ok` or `info.kv_count > MAX_KV`.
-
-<div class="ref-item" id="gguf-KvIter-next"><a class="ref-name" href="#gguf-KvIter-next">gguf.KvIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L69" target="_blank" rel="noopener" title="gguf.KvIter.next on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvIter.next(mut it: KvIter, buf: [u8]) -> Option<KvEntry>
-```
-
-Advances to and returns the next KV entry header from `buf`.
-
-Skips the previous entry's value payload lazily before decoding the next key and value tag.
-Returns `None` and fuses `it` to empty when exhausted or if `buf` is truncated or malformed
-before the next entry.
-
-<div class="ref-item" id="gguf-KvIter-remaining"><a class="ref-name" href="#gguf-KvIter-remaining">gguf.KvIter.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf_kv.blood#L60" target="_blank" rel="noopener" title="gguf.KvIter.remaining on GitHub">pkg/gguf/gguf_kv.blood ↗</a></div>
-
-```blood sig
-pub fn KvIter.remaining(it: KvIter) -> u64
-```
-
-Returns how many KV entries remain unread (drops to `0` on exhaustion or error).
-
-<p class="ref-owner" id="of-gguf-Span"><a href="#gguf-Span">gguf.Span</a></p>
-
-<div class="ref-item" id="gguf-Span-slice"><a class="ref-name" href="#gguf-Span-slice">gguf.Span.slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L145" target="_blank" rel="noopener" title="gguf.Span.slice on GitHub">pkg/gguf/gguf.blood ↗</a></div>
-
-```blood sig
-pub fn Span.slice(sp: Span, buf: [u8]) -> Option<[u8]>
-```
-
-Borrows `buf[sp.offset .. sp.offset + sp.len]`, or returns `None` if out of bounds.
-
-<div class="ref-item" id="gguf-Span-to_str"><a class="ref-name" href="#gguf-Span-to_str">gguf.Span.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L153" target="_blank" rel="noopener" title="gguf.Span.to_str on GitHub">pkg/gguf/gguf.blood ↗</a></div>
-
-```blood sig
-pub fn Span.to_str(sp: Span, buf: [u8]) -> Option<str>
-```
-
-Decodes `sp` inside `buf` as an owned UTF-8 `str`, or returns `None` if out of bounds or invalid UTF-8.
-
-<p class="ref-owner" id="of-gguf-TensorIter"><a href="#gguf-TensorIter">gguf.TensorIter</a></p>
-
-<div class="ref-item" id="gguf-TensorIter-new"><a class="ref-name" href="#gguf-TensorIter-new">gguf.TensorIter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L861" target="_blank" rel="noopener" title="gguf.TensorIter.new on GitHub">pkg/gguf/gguf.blood ↗</a></div>
-
-```blood sig
-pub fn TensorIter.new(info: Info) -> TensorIter
-```
-
-Creates a `TensorIter` positioned at `info.tensor_table_offset`.
-
-Returns an empty iterator if `info.status != Status.Ok` or `info` carries an invalid
-alignment, tensor count, or tensor-table offset.
-
-<div class="ref-item" id="gguf-TensorIter-next"><a class="ref-name" href="#gguf-TensorIter-next">gguf.TensorIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L883" target="_blank" rel="noopener" title="gguf.TensorIter.next on GitHub">pkg/gguf/gguf.blood ↗</a></div>
-
-```blood sig
-pub fn TensorIter.next(mut it: TensorIter, buf: [u8]) -> Option<TensorInfo>
-```
-
-Decodes and returns the next tensor descriptor from `buf`, advancing `it`.
-
-Returns `None` and fuses `it` to empty when exhausted or if `buf` is truncated or contains a
-malformed descriptor at the current offset.
-
-<div class="ref-item" id="gguf-TensorIter-remaining"><a class="ref-name" href="#gguf-TensorIter-remaining">gguf.TensorIter.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L875" target="_blank" rel="noopener" title="gguf.TensorIter.remaining on GitHub">pkg/gguf/gguf.blood ↗</a></div>
-
-```blood sig
-pub fn TensorIter.remaining(it: TensorIter) -> u64
-```
-
-Returns how many tensor descriptors remain unread (drops to `0` on exhaustion or error).
-
-<p class="ref-owner" id="of-gguf-ValueType"><a href="#gguf-ValueType">gguf.ValueType</a></p>
-
-<div class="ref-item" id="gguf-ValueType-from_u32"><a class="ref-name" href="#gguf-ValueType-from_u32">gguf.ValueType.from_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L88" target="_blank" rel="noopener" title="gguf.ValueType.from_u32 on GitHub">pkg/gguf/gguf.blood ↗</a></div>
-
-```blood sig
-pub fn ValueType.from_u32(tag: u32) -> Option<ValueType>
-```
-
-Decodes a raw little-endian `gguf_type` wire tag, or `None` for unknown tags.
-
-<div class="ref-item" id="gguf-ValueType-scalar_size"><a class="ref-name" href="#gguf-ValueType-scalar_size">gguf.ValueType.scalar_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L127" target="_blank" rel="noopener" title="gguf.ValueType.scalar_size on GitHub">pkg/gguf/gguf.blood ↗</a></div>
-
-```blood sig
-pub fn ValueType.scalar_size(ty: ValueType) -> u64
-```
-
-Fixed wire width in bytes for scalar value types, or `0` for `String` and `Array`.
-
-<div class="ref-item" id="gguf-ValueType-to_u32"><a class="ref-name" href="#gguf-ValueType-to_u32">gguf.ValueType.to_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/gguf/gguf.blood#L108" target="_blank" rel="noopener" title="gguf.ValueType.to_u32 on GitHub">pkg/gguf/gguf.blood ↗</a></div>
-
-```blood sig
-pub fn ValueType.to_u32(ty: ValueType) -> u32
-```
-
-Encodes `ty` back to its `gguf_type` wire tag (`0..=12`).
 
 
 ## Constants

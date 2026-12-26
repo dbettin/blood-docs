@@ -418,6 +418,41 @@ A single sealed HTML attribute, validated on construction.
 A refused attribute produced by `attr` (or `Attr.raw_trusted` with an invalid name) is
 empty (`Attr.is_empty`) and exposes its reason through `Attr.error`.
 
+<div class="ref-members" id="of-html-Attr">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Attr-error" data-of="html.Attr"><a class="ref-name" href="#html-Attr-error">html.Attr.error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L137" target="_blank" rel="noopener" title="html.Attr.error on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attr.error(a: Attr) -> Option<Error>
+```
+
+Returns the validation error when `a` was refused, or `.None` when valid.
+
+<div class="ref-item" id="html-Attr-is_empty" data-of="html.Attr"><a class="ref-name" href="#html-Attr-is_empty">html.Attr.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L132" target="_blank" rel="noopener" title="html.Attr.is_empty on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attr.is_empty(a: Attr) -> bool
+```
+
+Returns true when `a` was refused and holds no attribute.
+
+<div class="ref-item" id="html-Attr-raw_trusted" data-of="html.Attr"><a class="ref-name" href="#html-Attr-raw_trusted">html.Attr.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L124" target="_blank" rel="noopener" title="html.Attr.raw_trusted on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attr.raw_trusted(name: str, value: str) -> Attr
+```
+
+Wraps a program-controlled `name="value"` attribute, bypassing the blocked-name and URL-scheme
+policy (for example, trusted `style` or framework event attributes).
+
+`name` must still satisfy `is_valid_attr_name` to preserve tag framing (otherwise returns an
+omitted `Attr` carrying `Error.InvalidAttr`), and `value` is still HTML-attribute-escaped
+when rendered. Never pass untrusted `name` or `value`.
+
+</div>
+
 <div class="ref-item" id="html-Attrs"><a class="ref-name" href="#html-Attrs">html.Attrs</a><a class="ref-of" href="#of-html-Attrs">19 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L164" target="_blank" rel="noopener" title="html.Attrs on GitHub">pkg/html/attr.blood ↗</a></div>
 
 ```blood sig
@@ -430,6 +465,187 @@ A validated, mergeable bag of HTML attributes with deduplicated `class` tokens, 
 An empty `Attrs` allocates zero heap bytes. No attribute name is emitted more than once
 (matched ASCII case-insensitively). Ordinary stored attributes preserve caller casing (such as
 SVG `viewBox`), while `class` and typed `style` are emitted under canonical lowercase names.
+
+<div class="ref-members" id="of-html-Attrs">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Attrs-aria" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-aria">html.Attrs.aria</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L283" target="_blank" rel="noopener" title="html.Attrs.aria on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.aria(move a: Attrs, key: str, value: str) -> Attrs
+```
+
+Sets `aria-<key>="value"`. Rejects empty `key` and invalid attribute names, latching
+`Error.InvalidAttr`.
+
+<div class="ref-item" id="html-Attrs-class" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-class">html.Attrs.class</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L237" target="_blank" rel="noopener" title="html.Attrs.class on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.class(move a: Attrs, name: str) -> Attrs
+```
+
+Splits `name` on ASCII whitespace and appends any class tokens not already present.
+
+<div class="ref-item" id="html-Attrs-class_if" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-class_if">html.Attrs.class_if</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L243" target="_blank" rel="noopener" title="html.Attrs.class_if on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.class_if(move a: Attrs, name: str, on: bool) -> Attrs
+```
+
+Calls `Attrs.class` when `on` is true, or returns `a` unchanged when `on` is false.
+
+<div class="ref-item" id="html-Attrs-css_var" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-css_var">html.Attrs.css_var</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L260" target="_blank" rel="noopener" title="html.Attrs.css_var on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.css_var(move a: Attrs, name: str, value: Css.Value) -> Attrs
+```
+
+Sets a CSS custom property (`^--[a-zA-Z0-9_-]+$`) on `a`'s inline `style` attribute,
+replacing any prior `style` added via `Attrs.raw_trusted`. Latches `Error.InvalidCss` and
+leaves `a`'s styles unchanged when `name` is invalid or `value` is empty.
+
+<div class="ref-item" id="html-Attrs-data" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-data">html.Attrs.data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L277" target="_blank" rel="noopener" title="html.Attrs.data on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.data(move a: Attrs, key: str, value: str) -> Attrs
+```
+
+Sets `data-<key>="value"`. Rejects empty `key`, invalid attribute names, and `data-on-*`,
+`data-on:*`, `data-hx-on:*`, and `data-hx-on-*` (ASCII case-insensitive), latching
+`Error.InvalidAttr`.
+
+<div class="ref-item" id="html-Attrs-error" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-error">html.Attrs.error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L389" target="_blank" rel="noopener" title="html.Attrs.error on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.error(a: Attrs) -> Option<Error>
+```
+
+Returns the first validation error latched on `a`, or `.None`.
+
+<div class="ref-item" id="html-Attrs-flag" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-flag">html.Attrs.flag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L226" target="_blank" rel="noopener" title="html.Attrs.flag on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.flag(move a: Attrs, name: str, on: bool = true) -> Attrs
+```
+
+Adds a boolean attribute (such as `disabled`) when `on` is true; leaves `a` unchanged when
+`on` is false. Rejects blocked/invalid names and `class`, latching `Error.InvalidAttr`.
+
+<div class="ref-item" id="html-Attrs-is_empty" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-is_empty">html.Attrs.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L395" target="_blank" rel="noopener" title="html.Attrs.is_empty on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.is_empty(a: Attrs) -> bool
+```
+
+Returns true when `a` has no attributes, classes, or styles to emit.
+Does not reflect a latched error; inspect `Attrs.error` separately.
+
+<div class="ref-item" id="html-Attrs-json" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-json">html.Attrs.json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L335" target="_blank" rel="noopener" title="html.Attrs.json on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.json<T: std.Json>(move a: Attrs, name: str, value: T) -> Attrs
+```
+
+Encodes `value` with [`std.json.encode`](std-json.html#std-json-encode) into `name`, HTML-attribute-escaped when written.
+Rejects blocked/invalid names, URL-bearing names, and `class`, latching `Error.InvalidAttr`.
+
+<div class="ref-item" id="html-Attrs-merge" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-merge">html.Attrs.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L368" target="_blank" rel="noopener" title="html.Attrs.merge on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.merge(move base: Attrs, other: Attrs) -> Attrs
+```
+
+Merges `other` onto `base`: combines `class` tokens (deduplicated) and typed `style`
+declarations, and lets `other` win on duplicate attribute names (ASCII case-insensitive).
+Preserves the first latched error (`base`'s if present, else `other`'s).
+
+<div class="ref-item" id="html-Attrs-new" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-new">html.Attrs.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L173" target="_blank" rel="noopener" title="html.Attrs.new on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.new() -> Attrs
+```
+
+Returns an empty attribute bag with zero heap allocations.
+
+<div class="ref-item" id="html-Attrs-raw_trusted" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-raw_trusted">html.Attrs.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L349" target="_blank" rel="noopener" title="html.Attrs.raw_trusted on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.raw_trusted(move a: Attrs, name: str, value: str) -> Attrs
+```
+
+Sets a program-controlled `name="value"` attribute, bypassing the blocked-name and URL-scheme
+policy (see `Attr.raw_trusted`). `name` must still pass `is_valid_attr_name` (otherwise
+latches `Error.InvalidAttr`), and `value` is HTML-attribute-escaped when rendered.
+`class` replaces the stored class token list; `style` clears any typed `Style` declarations
+so neither attribute is duplicated.
+
+<div class="ref-item" id="html-Attrs-set" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-set">html.Attrs.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L188" target="_blank" rel="noopener" title="html.Attrs.set on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.set(move a: Attrs, name: str, value: str) -> Attrs
+```
+
+Sets `name="value"` under the `attr` policy, replacing any prior attribute of the same name
+(ASCII case-insensitive). Setting `class` (any ASCII case) replaces the stored class token
+list (splitting on ASCII whitespace, deduplicating, and emitting canonical `class`). Raw
+`style` is blocked; use `Attrs.style` instead.
+Refused inputs are skipped and latch the first `Error` on `a`.
+
+<div class="ref-item" id="html-Attrs-set_if_some" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-set_if_some">html.Attrs.set_if_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L220" target="_blank" rel="noopener" title="html.Attrs.set_if_some on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.set_if_some(move a: Attrs, name: str, value: Option<str>) -> Attrs
+```
+
+Calls `Attrs.set` when `value` is `.Some(v)`, or returns `a` unchanged on `.None`.
+
+<div class="ref-item" id="html-Attrs-set_strict" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-set_strict">html.Attrs.set_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L199" target="_blank" rel="noopener" title="html.Attrs.set_strict on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.set_strict(move a: Attrs, name: str, value: str) -> Attrs fails { Error }
+```
+
+Strict twin of `Attrs.set`: fails with `Error.InvalidAttr` or `Error.UnsafeUrl` on refused
+inputs instead of latching an error.
+
+<div class="ref-item" id="html-Attrs-srcdoc" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-srcdoc">html.Attrs.srcdoc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L328" target="_blank" rel="noopener" title="html.Attrs.srcdoc on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.srcdoc(move a: Attrs, doc: Html) -> Attrs
+```
+
+Sets `srcdoc` from sealed `Html`; its markup is entity-escaped when written as `srcdoc="..."`.
+
+<div class="ref-item" id="html-Attrs-srcset" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-srcset">html.Attrs.srcset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L314" target="_blank" rel="noopener" title="html.Attrs.srcset on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.srcset(move a: Attrs, srcset: Srcset, name: str = "srcset") -> Attrs
+```
+
+Sets `srcset` or `imagesrcset` (ASCII case-insensitive) from a validated `Srcset`.
+Other names latch `Error.InvalidAttr`. An empty `srcset` clears any prior entry for `name`.
+
+<div class="ref-item" id="html-Attrs-style" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-style">html.Attrs.style</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L250" target="_blank" rel="noopener" title="html.Attrs.style on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.style(move a: Attrs, style: Style) -> Attrs
+```
+
+Merges `style`'s declarations into `a`'s inline `style` attribute. When `style` is non-empty,
+it replaces any prior `style` added via `Attrs.raw_trusted` so `style` is never duplicated.
+
+<div class="ref-item" id="html-Attrs-url" data-of="html.Attrs"><a class="ref-name" href="#html-Attrs-url">html.Attrs.url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L302" target="_blank" rel="noopener" title="html.Attrs.url on GitHub">pkg/html/attr.blood ↗</a></div>
+
+```blood sig
+pub fn Attrs.url(move a: Attrs, name: str, url: Url) -> Attrs
+```
+
+Sets `name` to a sealed `Url` (including `data:`, `cid:`, and `about:invalid` URLs).
+Rejects blocked/invalid names and `class` (`Error.InvalidAttr`), and rejects `ping` values
+containing ASCII whitespace (`Error.UnsafeUrl`) so one URL cannot split into two.
+
+</div>
 
 <div class="ref-item" id="html-Buffer"><a class="ref-name" href="#html-Buffer">html.Buffer</a><a class="ref-of" href="#of-html-Buffer">37 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L153" target="_blank" rel="noopener" title="html.Buffer on GitHub">pkg/html/buffer.blood ↗</a></div>
 
@@ -446,6 +662,504 @@ until 64-bit wraparound; `Buffer.new` and hole-free templates leave it `0`) to d
 a callback's `mut` builder with a distinct builder. Because `std.Clone` is structural in Blood
 0.0.22, cloning a builder duplicates its ID; this guards against swapping in a distinct builder,
 not adversarial cloning (callbacks are trusted code with `Buffer.raw_trusted` in scope).
+
+<div class="ref-members" id="of-html-Buffer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Buffer-as_bytes" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-as_bytes">html.Buffer.as_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L277" target="_blank" rel="noopener" title="html.Buffer.as_bytes on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.as_bytes(b: Buffer) -> [u8]
+```
+
+Borrows the written UTF-8 bytes without copying.
+
+<div class="ref-item" id="html-Buffer-attr" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-attr">html.Buffer.attr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L588" target="_blank" rel="noopener" title="html.Buffer.attr on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.attr(mut b: Buffer, name: str, value: str) -> bool
+```
+
+Appends ` name="value"` with `value` escaped via `escape_attr_into` (intended for inside a
+start tag opened via `Buffer.raw_trusted` in unrestricted HTML), returning whether it wrote.
+Refused inside text-only elements and `<svg>`/`<math>`/`<select>`/`<template>` subtrees (use
+`Tag` there). Also refuses any `name` that fails `is_valid_attr_name`, `on*` handlers,
+JS-expression attributes (`data-on-*`, `data-on:*`, `hx-on:*`, `hx-on-*`, `data-hx-on:*`,
+`data-hx-on-*`, `x-on:*`, `@*`), typed-only attributes (`srcdoc`, `srcset`, `imagesrcset`,
+`style`), and URL-bearing local names (`href`, `src`, `action`, `formaction`, `poster`, `cite`,
+`data`, `background`, `ping`, including `xlink:href`) whose `value` fails `is_safe_url` (every
+ASCII-whitespace-separated token for `ping`), all matched ASCII case-insensitively. On refusal,
+leaves written bytes unchanged, latches the first `Error`, and returns `false`.
+
+<div class="ref-item" id="html-Buffer-attr_url" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-attr_url">html.Buffer.attr_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L597" target="_blank" rel="noopener" title="html.Buffer.attr_url on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.attr_url(mut b: Buffer, name: str, value: str) -> bool
+```
+
+Appends ` name="value"` with `value` checked by `is_safe_url` regardless of `name` (allowing
+relative URLs with no `:` before `/`, `?`, or `#`, plus `http:`, `https:`, `mailto:`, and
+`tel:`; every ASCII-whitespace-separated token for `ping`), enforcing the same context and
+attribute-name rules as `Buffer.attr`. On refusal, leaves written bytes unchanged, latches
+the first `Error`, and returns `false`.
+
+<div class="ref-item" id="html-Buffer-clear" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-clear">html.Buffer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L257" target="_blank" rel="noopener" title="html.Buffer.clear on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.clear(mut b: Buffer)
+```
+
+Clears written bytes, markup context, text-only state, and any latched error while retaining
+capacity, and invalidates all previously captured `Buffer.Mark` values.
+
+<div class="ref-item" id="html-Buffer-close" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-close">html.Buffer.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L427" target="_blank" rel="noopener" title="html.Buffer.close on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.close(mut b: Buffer, tag: str)
+```
+
+Appends `</tag>` when `tag` is allowed, and writes nothing (latching `Error.InvalidTag`)
+otherwise. Refuses `svg`, `math`, `select`, and `template`, and any call inside their subtrees
+(matching `Buffer.open`). Inside a text-only element opened via `Buffer.open`, only the
+matching closing tag is accepted; inside one opened via `Buffer.element_with`, manual closes
+are refused.
+
+<div class="ref-item" id="html-Buffer-comment" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-comment">html.Buffer.comment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L672" target="_blank" rel="noopener" title="html.Buffer.comment on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.comment(mut b: Buffer, text: str)
+```
+
+Appends a safe HTML comment `<!--...-->` obeying WHATWG HTML §13.1.6: replaces NUL with
+`U+FFFD`, inserts a space to break `<!--`, `-->`, and `--!>`, prefixes a space before leading
+`>` or `->`, and suffixes a space after a trailing `-` (which also prevents trailing `<!-`).
+Refused inside text-only elements (where `<!--` is not parsed as a comment), writing nothing and
+latching `Error.InvalidTag` with the enclosing element name.
+
+<div class="ref-item" id="html-Buffer-css_string" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-css_string">html.Buffer.css_string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L394" target="_blank" rel="noopener" title="html.Buffer.css_string on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.css_string(mut b: Buffer, s: str)
+```
+
+Appends `s` escaped for inside a quoted CSS `'...'` or `"..."` string via
+`escape_css_string_into` (does not emit surrounding quotes). Intended for `<style>` content;
+for `url('...')`, filter with `escape_url` first, and inside an HTML `style` attribute value,
+also HTML-attribute-escape the result with `escape_attr`.
+
+<div class="ref-item" id="html-Buffer-doctype" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-doctype">html.Buffer.doctype</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L351" target="_blank" rel="noopener" title="html.Buffer.doctype on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.doctype(mut b: Buffer)
+```
+
+Appends the HTML5 doctype `<!DOCTYPE html>`. Refused inside text-only elements and
+`<svg>`/`<math>`/`<select>`/`<template>` subtrees (writes nothing, latches `Error.InvalidTag`).
+
+<div class="ref-item" id="html-Buffer-element" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-element">html.Buffer.element</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L477" target="_blank" rel="noopener" title="html.Buffer.element on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.element(mut b: Buffer, tag: str, attrs: [(str, str)], text: str)
+```
+
+Appends `<tag ...>` with `attrs`, `text` escaped by `Buffer.text`, and `</tag>` when `tag` is
+allowed in the current context (same tag policy as `Buffer.element_with`, including refusing
+void tags inside SVG/MathML integration points); writes nothing and latches `Error.InvalidTag`
+otherwise.
+
+<div class="ref-item" id="html-Buffer-element_with" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-element_with">html.Buffer.element_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L537" target="_blank" rel="noopener" title="html.Buffer.element_with on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.element_with(mut b: Buffer, tag: str, head: (mut Tag) -> (), body: (mut Buffer) -> () fails E) fails E
+```
+
+Appends `<tag ...>`, runs `body`, and appends `</tag>`, writing attributes through a scoped
+`Tag` writer (via [`std.mem.take`](std-mem.html#std-mem-take)).
+
+Preserves camelCase tag names (such as `linearGradient`) and blocks `script`, `style`,
+`plaintext`, and `frameset` (writing nothing, skipping `head` and `body`, and latching
+`Error.InvalidTag`). Conservatively tracks SVG/MathML namespaces, integration points, and
+restricted HTML insertion contexts (not a full HTML5 tree builder): from HTML dispatch
+(unrestricted HTML and integration points), `svg`/`math` enter SVG/MathML, while HTML
+`<select>`/`<template>` subtrees refuse `svg`/`math` (in foreign content, `svg`, `math`,
+`select`, and `template` stay in the enclosing foreign namespace, except `svg` directly inside
+non-HTML MathML `annotation-xml`, which enters SVG while other children stay in MathML); foreign
+content refuses WHATWG §13.2.6.5 breakout start tags (including `font`) and `animate`/`set`
+(since `attributeName` can target `href`/`xlink:href`/`style`).
+
+Inside SVG/MathML integration points (SVG `foreignObject`/`desc`, plus `title` which is further
+restricted to escaped text below; MathML `mi`/`mo`/`mn`/`ms`/`mtext`; and MathML
+`annotation-xml` whose first `encoding` is `text/html` or `application/xhtml+xml`, ASCII
+case-insensitive), only a stack-balanced HTML subset plus nested `svg`/`math` is accepted so
+descendants cannot pop enclosing foreign elements (for
+example via table insertion modes, `form`, implicit `p`/heading closes, or stray void end tags):
+flow containers (`address`, `article`, `aside`, `blockquote`, `details`, `div`, `figcaption`,
+`figure`, `footer`, `header`, `hgroup`, `main`, `nav`, `pre`, `section`, `summary`),
+phrasing-only blocks (`p`, `h1`..`h6`, whose descendants are limited to phrasing tags and
+`svg`/`math`), non-formatting phrasing tags (`abbr`, `bdi`, `bdo`, `cite`, `data`, `del`, `dfn`,
+`ins`, `kbd`, `mark`, `q`, `samp`, `span`, `sub`, `sup`, `time`, `var`), and void tags only via
+`Buffer.void_element` / `Buffer.void_element_with` (`br`, `img`, `wbr`, plus `hr` outside
+`p`/`h1`..`h6`). Table, form, `select`, `template`, list/ruby auto-closing, scoping, document,
+text-only, `mglyph`/`malignmark`, and active-formatting tags (such as `a`, `b`, `em`, `strong`,
+`code`) are refused there.
+
+Anywhere inside `<svg>`, `<math>`, `<select>`, or `<template>` subtrees (including integration
+points), `open`, `close`, `attr`, `attr_url`, `doctype`, `style`, `script`, `script_src`, and
+`json_script` are refused. Unclassified `Buffer.html` fragments are also refused there, except
+inside text-only elements (such as `svg` -> `title`), where text-only escaping takes precedence
+without latching an error.
+
+In all contexts where allowed (including SVG/MathML, such as SVG `title`), text-only elements
+(`title`, `textarea`, `iframe`, `noscript`, `noembed`, `noframes`, `xmp`) restrict `body` to
+escaped text: nested tags, comments, `attr`, `attr_url`, `doctype`, `style`, and script helpers
+are refused, and `Buffer.html` is escaped via `escape_text_into` (RAWTEXT elements do not
+decode entities; `Buffer.raw_trusted` remains unchecked).
+
+Runs `body` in a nested mark scope (marks cannot cross into or out of `body`). If `body` fails,
+discards this element's partial bytes and restores markup context, text-only state, and latched
+error before propagating `E` (if `body` called `Buffer.clear`, `b` is left empty in top-level
+HTML context with the saved error, as in `Buffer.with_rollback`). If `body` returns after
+calling `Buffer.clear` or leaving a `Buffer.open` text-only element unclosed, the current
+state stays active and `</tag>` is omitted (latching `Error.InvalidTag`). Replacing `head`'s
+`mut Tag` or `body`'s `mut Buffer` with a distinct builder (directly or in a nested callback)
+discards the swapped-in bytes and any error recorded during `element_with`, omits `</tag>`,
+leaves `b` empty in top-level HTML context, rotates `b`'s ID, restores any error latched before
+`element_with`, and otherwise latches `Error.MalformedTemplate(0)`.
+
+<div class="ref-item" id="html-Buffer-error" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-error">html.Buffer.error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L288" target="_blank" rel="noopener" title="html.Buffer.error on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.error(b: Buffer) -> Option<Error>
+```
+
+Returns the first validation error latched on `b`, or `.None`.
+
+<div class="ref-item" id="html-Buffer-f64" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-f64">html.Buffer.f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L656" target="_blank" rel="noopener" title="html.Buffer.f64 on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.f64(mut b: Buffer, n: f64, decimals: Option<u8> = .None)
+```
+
+Appends `n` formatted with `decimals` fixed fractional digits (via `format_f64`, clamped to
+18) when `.Some`, or shortest compact decimal (via [`std.text.push_f64_shortest_compact`](std-text.html#std-text-push_f64_shortest_compact)) when
+`.None`. Non-finite values print `NaN`, `inf`, or `-inf`.
+
+<div class="ref-item" id="html-Buffer-finish" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-finish">html.Buffer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L766" target="_blank" rel="noopener" title="html.Buffer.finish on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.finish(move b: Buffer) -> Html
+```
+
+Ends the document, returning its bytes as one `Html` without copying valid UTF-8 again.
+Ignores any latched error (refused inputs were already omitted fail-closed), and appends the
+matching closing tag if a text-only element opened via `Buffer.open` was left unclosed so the
+returned fragment cannot swallow following markup.
+
+<div class="ref-item" id="html-Buffer-finish_strict" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-finish_strict">html.Buffer.finish_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L777" target="_blank" rel="noopener" title="html.Buffer.finish_strict on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.finish_strict(move b: Buffer) -> Html fails { Error }
+```
+
+Strict twin of `Buffer.finish`: fails with the first latched `Error` if any write was
+refused, or `Error.InvalidTag` if a text-only element opened via `Buffer.open` was left
+unclosed; otherwise returns the sealed `Html` without copying valid UTF-8 again.
+
+<div class="ref-item" id="html-Buffer-html" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-html">html.Buffer.html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L611" target="_blank" rel="noopener" title="html.Buffer.html on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.html(mut b: Buffer, h: Html)
+```
+
+Appends `h`'s markup without double-escaping in unrestricted HTML (assuming `h` is a balanced
+HTML fragment; `Buffer` does not scan `h`). Text-only escaping takes precedence over
+restricted-subtree refusal: inside text-only elements (`title`, `textarea`, `iframe`,
+`noscript`, `noembed`, `noframes`, `xmp`), even within `<svg>`, `<math>`, `<select>`, or
+`<template>` (such as `svg` -> `title`), `h` is escaped via `escape_text_into` without
+latching an error so it cannot close the enclosing element. Otherwise, inside `<svg>`, `<math>`,
+`<select>`, and `<template>` subtrees (including integration points), unclassified `Html`
+fragments are refused, writing nothing and latching `Error.InvalidTag("html")`, because
+HTML-balanced fragments (such as `<script>` or `<style>`) can parse differently or be ignored
+in those insertion modes.
+
+<div class="ref-item" id="html-Buffer-i64" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-i64">html.Buffer.i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L649" target="_blank" rel="noopener" title="html.Buffer.i64 on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.i64(mut b: Buffer, n: i64)
+```
+
+Appends `n` in decimal with its sign, straight into the buffer.
+
+<div class="ref-item" id="html-Buffer-is_empty" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-is_empty">html.Buffer.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L272" target="_blank" rel="noopener" title="html.Buffer.is_empty on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.is_empty(b: Buffer) -> bool
+```
+
+Returns true when no bytes have been written. Does not reflect a latched `Buffer.error`.
+
+<div class="ref-item" id="html-Buffer-js_string" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-js_string">html.Buffer.js_string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L371" target="_blank" rel="noopener" title="html.Buffer.js_string on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.js_string(mut b: Buffer, s: str)
+```
+
+Appends `s` escaped for inside an existing JS `'...'`, `"..."`, or `` `...` `` literal via
+`escape_js_string_into` (does not emit surrounding quotes). Intended for inline `<script>`
+content; inside an HTML attribute value, also HTML-attribute-escape the result with
+`escape_attr`.
+
+<div class="ref-item" id="html-Buffer-js_value" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-js_value">html.Buffer.js_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L386" target="_blank" rel="noopener" title="html.Buffer.js_value on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.js_value<T: std.Json>(mut b: Buffer, v: T)
+```
+
+Appends script-safe JSON text for `v` via `escape_js_value_into`, escaping `<`, `>`, `&`,
+`U+2028`, and `U+2029` as `\uXXXX` to prevent `<script>` breakouts and JS line-separator
+hazards.
+
+Assumes `T`'s `std.Json` impl produces valid JSON; does not validate arbitrary serializer
+output. Object keys such as `"__proto__"` are preserved as JSON text rather than rewritten
+for an executable JS object literal (where `"__proto__"` sets the prototype and duplicate
+`"__proto__"` keys are a syntax error). For arbitrary or untrusted keys, place the output in
+`<script type="application/json">` (see `Buffer.json_script`) and read it with `JSON.parse`,
+or escape it with `escape_js_string` inside `JSON.parse('...')`. Wrap with `escape_attr`
+when placing the JSON text inside a quoted HTML attribute (such as `data-*`).
+
+<div class="ref-item" id="html-Buffer-json_script" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-json_script">html.Buffer.json_script</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L743" target="_blank" rel="noopener" title="html.Buffer.json_script on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.json_script<T: std.Json>(mut b: Buffer, media_type: str, value: T, attrs: Attrs = Attrs.new())
+```
+
+Appends a JSON HTML `<script type="...">...</script>` block encoded via
+`escape_js_value_into`.
+
+Refused inside `<svg>`/`<math>`/`<select>`/`<template>` subtrees (including integration points)
+and text-only elements, writing nothing and latching `Error.InvalidTag("script")`. `media_type`
+(ASCII case-insensitive, no whitespace or parameters) must be `application/json`, `importmap`,
+`speculationrules`, or `application/<subtype>+json` where `<subtype>` matches
+`[a-zA-Z0-9][a-zA-Z0-9._-]*` (such as `application/ld+json`). Other types (such as
+`text/javascript` or `module`) write nothing and latch `Error.InvalidMediaType`. Note that
+`importmap` and `speculationrules` are interpreted by the browser, so pass only trusted values
+for them. Conflicting `type`, `src`, `href`, and `xlink:href` attributes in `attrs` are
+stripped and latch `Error.InvalidAttr`.
+
+<div class="ref-item" id="html-Buffer-len" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-len">html.Buffer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L267" target="_blank" rel="noopener" title="html.Buffer.len on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.len(b: Buffer) -> u64
+```
+
+Returns the number of UTF-8 bytes written so far.
+
+<div class="ref-item" id="html-Buffer-mark" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-mark">html.Buffer.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L293" target="_blank" rel="noopener" title="html.Buffer.mark on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.mark(b: Buffer) -> Buffer.Mark
+```
+
+Captures a zero-allocation checkpoint for a later `Buffer.rollback` in the same scope.
+
+<div class="ref-item" id="html-Buffer-new" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-new">html.Buffer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L246" target="_blank" rel="noopener" title="html.Buffer.new on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.new() -> Buffer
+```
+
+An empty document, with no allocation until the first write.
+
+<div class="ref-item" id="html-Buffer-open" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-open">html.Buffer.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L409" target="_blank" rel="noopener" title="html.Buffer.open on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.open(mut b: Buffer, tag: str, attrs: [(str, str)])
+```
+
+Appends `<tag ...>` with `attrs` in unrestricted HTML when `tag` is allowed, and writes nothing
+(latching `Error.InvalidTag`) otherwise. `tag` is an ASCII letter followed by letters, digits,
+or `-`, never `script`, `style`, `plaintext`, or `frameset` (case-insensitive; use
+`Buffer.script` or `Buffer.style`). Each attribute follows the `Buffer.attr` policy.
+
+Unpaired `open` and `close` refuse `svg`, `math`, `select`, and `template`, and are refused
+anywhere inside their subtrees (including integration points) so context tracking stays
+consistent without allocating an open-element stack; use `Buffer.element_with` there. Keep
+`open`/`close` calls balanced. Opening a text-only element (`title`, `textarea`, `iframe`,
+`noscript`, `noembed`, `noframes`, `xmp`) restricts subsequent writes to escaped text until the
+matching `Buffer.close`.
+
+<div class="ref-item" id="html-Buffer-raw_trusted" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-raw_trusted">html.Buffer.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L357" target="_blank" rel="noopener" title="html.Buffer.raw_trusted on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.raw_trusted(mut b: Buffer, s: str)
+```
+
+Appends `s` as markup, unescaped: static tags and fragments, never untrusted input.
+
+<div class="ref-item" id="html-Buffer-render" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-render">html.Buffer.render</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L632" target="_blank" rel="noopener" title="html.Buffer.render on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.render<T: Render>(mut b: Buffer, value: T)
+```
+
+Renders `value` straight into `b` via `Render` in `b`'s current context, preserving `b`'s
+latched `Error`, text-only guard, and `Buffer.Mark` / `Buffer.with_rollback` semantics.
+
+Inside a text-only element (`TEXT_ONLY_TAGS`), `value` renders in RCDATA/text-only context
+(escaping `Html` without latching an error and refusing `Attr`, `Attrs`, and
+`Interpolator.with_buffer`). Otherwise `value` renders in data context with `b`'s current
+markup context, so `Html` is refused inside `<svg>`, `<math>`, `<select>`, and `<template>`
+subtrees (latching `Error.InvalidTag("html")`, matching `Buffer.html`) and
+`Interpolator.with_buffer` inherits the same guards in a nested mark scope (with any prior
+latched error held outside the callback without cloning and restored on return unless
+`Buffer.clear` was called without replacing the builder, including inside a failing inner
+rollback). Raw NUL bytes emitted by `value` are replaced with `U+FFFD`.
+
+<div class="ref-item" id="html-Buffer-rollback" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-rollback">html.Buffer.rollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L313" target="_blank" rel="noopener" title="html.Buffer.rollback on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.rollback(mut b: Buffer, mark: Buffer.Mark) -> bool
+```
+
+Rewinds `b` to `mark` without freeing capacity, restoring the saved text-only guard and clearing
+any error latched after `mark`, and returns `true`.
+
+Returns `false` and leaves `b` unchanged when `mark` belongs to a different callback scope
+(such as an outer scope or a completed `Buffer.element_with` / `Buffer.with_rollback`), was
+invalidated by `Buffer.clear`, callback replacement, or an earlier state-changing
+`Buffer.rollback` in this scope, or lies past `Buffer.len`. `mark` must come from
+`Buffer.mark` on this same `Buffer` (UTF-8 truncation is still clamped to a scalar boundary).
+Any rollback that truncates bytes or clears a latched error invalidates marks in the current
+scope; use `Buffer.with_rollback` for nested checkpoints.
+
+<div class="ref-item" id="html-Buffer-script" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-script">html.Buffer.script</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L708" target="_blank" rel="noopener" title="html.Buffer.script on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.script(mut b: Buffer, js: Js, attrs: Attrs = Attrs.new())
+```
+
+Appends an inline HTML `<script ...>...</script>` for sealed `Js`, rewriting `</` before
+ASCII case-insensitive `script` (when followed by ASCII whitespace, `/`, `>`, or end of input)
+to `<\/` and `<!--` to `<\!--` so the element cannot close early or enter script-data-escaped
+state. Longer names such as `</scripture` stay untouched. These escapes preserve meaning only
+inside ordinary cooked JS string literals and `//` or `/* ... */` comments; they do not preserve
+bare code tokens (such as `0</script/` or `a<!--b`), regex literals (such as `/<!--/u`),
+Annex B HTML-like comments (`<!-- ...`), or tagged-template raw contents (such as
+``String.raw`</script>` ``).
+
+Refused inside `<svg>`/`<math>`/`<select>`/`<template>` subtrees (including integration points)
+and text-only elements, writing nothing and latching `Error.InvalidTag("script")`. Strips
+conflicting `src`, `href`, and `xlink:href` attributes from `attrs` and latches
+`Error.InvalidAttr`.
+
+<div class="ref-item" id="html-Buffer-script_src" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-script_src">html.Buffer.script_src</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L723" target="_blank" rel="noopener" title="html.Buffer.script_src on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.script_src(mut b: Buffer, src: Url, attrs: Attrs = Attrs.new())
+```
+
+Appends an external HTML `<script src="..."></script>` for a sealed `Url`. Refused inside
+`<svg>`/`<math>`/`<select>`/`<template>` subtrees (including integration points; SVG uses
+`href`/`xlink:href` rather than `src`) and text-only elements, writing nothing and latching
+`Error.InvalidTag("script")`. Strips conflicting `src`, `href`, and `xlink:href` attributes
+from `attrs` and latches `Error.InvalidAttr`. `Url` checks only the scheme allowlist, not
+origin trust: pass only trusted script URLs.
+
+<div class="ref-item" id="html-Buffer-style" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-style">html.Buffer.style</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L686" target="_blank" rel="noopener" title="html.Buffer.style on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.style(mut b: Buffer, css: Css, attrs: Attrs = Attrs.new())
+```
+
+Appends an HTML `<style ...>...</style>` for sealed `Css`, rewriting `</` before ASCII
+case-insensitive `style` (when followed by ASCII whitespace, `/`, `>`, or end of input) to
+`<\2f ` (preserving the tag letters' case) to prevent closing the element early. Refused inside
+text-only elements and `<svg>`/`<math>`/`<select>`/`<template>` subtrees (including integration
+points, since `<style>` can parse in data state or be ignored there), writing nothing and
+latching `Error.InvalidTag("style")`.
+
+<div class="ref-item" id="html-Buffer-text" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-text">html.Buffer.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L363" target="_blank" rel="noopener" title="html.Buffer.text on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.text(mut b: Buffer, s: str)
+```
+
+Appends `s` as text via `escape_text_into`: `& < > " '` become
+`&amp; &lt; &gt; &quot; &#39;`, leaving every other byte unchanged.
+
+<div class="ref-item" id="html-Buffer-to_str" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-to_str">html.Buffer.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L283" target="_blank" rel="noopener" title="html.Buffer.to_str on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.to_str(b: Buffer) -> str
+```
+
+Copies the written bytes into an owned `str` without consuming `b` (matching
+[`std.text.Builder.to_str`](std-text.html#std-text-Builder-to_str); `std.bytes.Bytes` cannot borrow a `view str` without copying).
+
+<div class="ref-item" id="html-Buffer-u64" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-u64">html.Buffer.u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L644" target="_blank" rel="noopener" title="html.Buffer.u64 on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.u64(mut b: Buffer, n: u64)
+```
+
+Appends `n` in decimal, straight into the buffer.
+
+<div class="ref-item" id="html-Buffer-void_element" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-void_element">html.Buffer.void_element</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L455" target="_blank" rel="noopener" title="html.Buffer.void_element on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.void_element(mut b: Buffer, tag: str, attrs: [(str, str)])
+```
+
+Appends a void element `<tag ...>`, self-closing (`/>`) for foreign elements (inside SVG/MathML
+and empty `svg`/`math` roots) so the browser stays in the parent namespace. In HTML outside
+integration points, accepts only the 13 WHATWG HTML §13.1.2 void elements (`area`, `base`,
+`br`, `col`, `embed`, `hr`, `img`, `input`, `link`, `meta`, `source`, `track`, `wbr`) plus empty
+`svg`/`math` roots (outside `select`/`template`). Inside SVG/MathML integration points, accepts
+only `br`, `img`, `wbr`, empty `svg`/`math` roots, and (outside `p`/`h1`..`h6`) `hr`. In
+foreign content, refuses text-only elements (`title`, `textarea`, `iframe`, `noscript`,
+`noembed`, `noframes`, `xmp`), `animate`/`set`, WHATWG §13.2.6.5 breakout tags (including
+`font`), and invalid/blocked tags. On refusal, writes nothing and latches `Error.InvalidTag`.
+Does not change markup context.
+
+<div class="ref-item" id="html-Buffer-void_element_with" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-void_element_with">html.Buffer.void_element_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L467" target="_blank" rel="noopener" title="html.Buffer.void_element_with on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.void_element_with(mut b: Buffer, tag: str, head: (mut Tag) -> ())
+```
+
+Appends a void element whose attributes are written through a scoped `Tag` writer,
+following the same self-closing and tag rules as `Buffer.void_element`. Writes nothing, skips
+`head`, and latches `Error.InvalidTag` when refused. Replacing `head`'s `mut Tag` with a
+distinct builder discards the swapped-in bytes and any forged error, leaves `b` empty in
+top-level HTML context, rotates `b`'s ID, restores any prior latched error, and otherwise
+latches `Error.MalformedTemplate(0)`.
+
+<div class="ref-item" id="html-Buffer-with_capacity" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-with_capacity">html.Buffer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L251" target="_blank" rel="noopener" title="html.Buffer.with_capacity on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.with_capacity(capacity: u64) -> Buffer
+```
+
+An empty document that starts with room for `capacity` bytes.
+
+<div class="ref-item" id="html-Buffer-with_rollback" data-of="html.Buffer"><a class="ref-name" href="#html-Buffer-with_rollback">html.Buffer.with_rollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L338" target="_blank" rel="noopener" title="html.Buffer.with_rollback on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.with_rollback(mut b: Buffer, body: (mut Buffer) -> () fails E) fails E
+```
+
+Runs `body` in a nested mark scope; if `body` fails, restores `b`'s byte length, markup context,
+text-only state, and latched error before propagating `E`. Outer `Buffer.Mark` values cannot
+be rolled back from inside `body`. If `body` calls `Buffer.clear` and then fails, the cleared
+prefix cannot be regrown: `b` is left empty in top-level HTML context with the saved error.
+Replacing `body`'s `mut Buffer` with a distinct builder (directly or in a nested callback)
+discards the swapped-in bytes and any error recorded during `body`, leaves `b` empty in
+top-level HTML context, rotates `b`'s ID (invalidating outer marks and notifying enclosing
+scopes), restores any error latched before `with_rollback`, and otherwise latches
+`Error.MalformedTemplate(0)`.
+
+</div>
 
 <div class="ref-item" id="html-Buffer-Mark"><a class="ref-name" href="#html-Buffer-Mark">html.Buffer.Mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L118" target="_blank" rel="noopener" title="html.Buffer.Mark on GitHub">pkg/html/buffer.blood ↗</a></div>
 
@@ -470,6 +1184,102 @@ Text trusted as CSS stylesheet or declaration content, consumed by `Buffer.style
 Build from validated values via `Css.vars`, `Css.layer`, `Css.layer_order`,
 `Css.from_style`, and `Css.join`, or wrap program-controlled CSS with `Css.raw_trusted`.
 
+<div class="ref-members" id="of-html-Css">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Css-as_str" data-of="html.Css"><a class="ref-name" href="#html-Css-as_str">html.Css.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L152" target="_blank" rel="noopener" title="html.Css.as_str on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.as_str(v: Css) -> view str
+```
+
+Borrows `v`'s underlying CSS text without copying.
+
+<div class="ref-item" id="html-Css-empty" data-of="html.Css"><a class="ref-name" href="#html-Css-empty">html.Css.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L34" target="_blank" rel="noopener" title="html.Css.empty on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.empty() -> Css
+```
+
+Returns empty CSS with zero heap allocations.
+
+<div class="ref-item" id="html-Css-from_style" data-of="html.Css"><a class="ref-name" href="#html-Css-from_style">html.Css.from_style</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L138" target="_blank" rel="noopener" title="html.Css.from_style on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.from_style(s: Style) -> Css
+```
+
+Serializes `s` as semicolon-separated CSS declarations (`prop: value; prop2: value2`).
+
+<div class="ref-item" id="html-Css-into_str" data-of="html.Css"><a class="ref-name" href="#html-Css-into_str">html.Css.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L157" target="_blank" rel="noopener" title="html.Css.into_str on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.into_str(move v: Css) -> str
+```
+
+Consumes `v` and returns its underlying CSS text.
+
+<div class="ref-item" id="html-Css-is_empty" data-of="html.Css"><a class="ref-name" href="#html-Css-is_empty">html.Css.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L163" target="_blank" rel="noopener" title="html.Css.is_empty on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.is_empty(v: Css) -> bool
+```
+
+Returns true when `v`'s underlying CSS text is empty.
+
+<div class="ref-item" id="html-Css-join" data-of="html.Css"><a class="ref-name" href="#html-Css-join">html.Css.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L127" target="_blank" rel="noopener" title="html.Css.join on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.join(parts: [Css]) -> Css
+```
+
+Joins non-empty `parts` with a single newline (`\n`).
+
+<div class="ref-item" id="html-Css-layer" data-of="html.Css"><a class="ref-name" href="#html-Css-layer">html.Css.layer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L83" target="_blank" rel="noopener" title="html.Css.layer on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.layer(name: str, css: Css) -> Css fails { Error }
+```
+
+Wraps `css` in `@layer <name> { ... }`.
+
+`name` must be one or more `.`-separated ASCII CSS identifiers, none of which is a CSS-wide
+keyword (`initial`, `inherit`, `unset`, `revert`, `revert-layer`).
+
+<div class="ref-item" id="html-Css-layer_order" data-of="html.Css"><a class="ref-name" href="#html-Css-layer_order">html.Css.layer_order</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L106" target="_blank" rel="noopener" title="html.Css.layer_order on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.layer_order(names: [str]) -> Css fails { Error }
+```
+
+Builds a cascade-layer order statement `@layer a, b, c;`.
+Returns `Css.empty` when `names` is empty. Validates each name as `Css.layer` does.
+
+<div class="ref-item" id="html-Css-raw_trusted" data-of="html.Css"><a class="ref-name" href="#html-Css-raw_trusted">html.Css.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L39" target="_blank" rel="noopener" title="html.Css.raw_trusted on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.raw_trusted(move s: str) -> Css
+```
+
+Wraps `s` as trusted CSS without validation or escaping.
+
+<div class="ref-item" id="html-Css-vars" data-of="html.Css"><a class="ref-name" href="#html-Css-vars">html.Css.vars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L50" target="_blank" rel="noopener" title="html.Css.vars on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.vars(selector: str, vars: [(str, Css.Value)]) -> Css fails { Error }
+```
+
+Builds a rule assigning CSS custom properties (`--[a-zA-Z0-9_-]+`) under a simple `selector`.
+
+`selector` must be `:root`, `.ident`, `#ident` (ASCII CSS identifier), or
+`[data-<name>="<value>"]` where `<name>` matches `[a-zA-Z0-9_-]+` and `<value>` matches
+`[a-zA-Z0-9_.-]+`. Fails with `Error.InvalidCss` on any other selector, any invalid custom
+property name, or an empty `Css.Value`. Returns `Css.empty` when `vars` is empty (after
+validating `selector`).
+
+</div>
+
 <div class="ref-item" id="html-Css-Value"><a class="ref-name" href="#html-Css-Value">html.Css.Value</a><a class="ref-of" href="#of-html-Css-Value">23 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L22" target="_blank" rel="noopener" title="html.Css.Value on GitHub">pkg/html/css.blood ↗</a></div>
 
 ```blood sig
@@ -477,6 +1287,201 @@ pub struct Css.Value
 ```
 
 A single validated CSS declaration value for `Style` and `Css.vars`.
+
+<div class="ref-members" id="of-html-Css-Value">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Css-Value-as_str" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-as_str">html.Css.Value.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L306" target="_blank" rel="noopener" title="html.Css.Value.as_str on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.as_str(v: Css.Value) -> view str
+```
+
+Borrows `v`'s underlying CSS value text without copying.
+
+<div class="ref-item" id="html-Css-Value-deg" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-deg">html.Css.Value.deg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L237" target="_blank" rel="noopener" title="html.Css.Value.deg on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.deg(n: f32) -> Css.Value
+```
+
+Formats a `deg` angle; non-finite values and `-0.0` become `0deg`.
+
+<div class="ref-item" id="html-Css-Value-em" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-em">html.Css.Value.em</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L222" target="_blank" rel="noopener" title="html.Css.Value.em on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.em(n: f32) -> Css.Value
+```
+
+Formats an `em` length; non-finite values and `-0.0` become `0em`.
+
+<div class="ref-item" id="html-Css-Value-hex" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-hex">html.Css.Value.hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L174" target="_blank" rel="noopener" title="html.Css.Value.hex on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.hex(s: str) -> Css.Value fails { Error }
+```
+
+Validates a `#rgb`, `#rgba`, `#rrggbb`, or `#rrggbbaa` hex color.
+
+<div class="ref-item" id="html-Css-Value-in" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-in">html.Css.Value.in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L249" target="_blank" rel="noopener" title="html.Css.Value.in on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.in(n: f32) -> Css.Value
+```
+
+Formats an `in` length; non-finite values and `-0.0` become `0in`.
+
+<div class="ref-item" id="html-Css-Value-into_str" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-into_str">html.Css.Value.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L311" target="_blank" rel="noopener" title="html.Css.Value.into_str on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.into_str(move v: Css.Value) -> str
+```
+
+Consumes `v` and returns its underlying CSS value text.
+
+<div class="ref-item" id="html-Css-Value-is_empty" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-is_empty">html.Css.Value.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L317" target="_blank" rel="noopener" title="html.Css.Value.is_empty on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.is_empty(v: Css.Value) -> bool
+```
+
+Returns true when `v`'s underlying CSS value text is empty.
+
+<div class="ref-item" id="html-Css-Value-keyword" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-keyword">html.Css.Value.keyword</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L263" target="_blank" rel="noopener" title="html.Css.Value.keyword on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.keyword(s: str) -> Css.Value fails { Error }
+```
+
+Validates a bare CSS keyword or simple token matching `^[a-zA-Z0-9_-]+$`.
+
+<div class="ref-item" id="html-Css-Value-list" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-list">html.Css.Value.list</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L252" target="_blank" rel="noopener" title="html.Css.Value.list on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.list(items: [Css.Value]) -> Css.Value
+```
+
+Joins non-empty `items` with a single ASCII space for shorthands such as `1px solid #ddd`.
+
+<div class="ref-item" id="html-Css-Value-mm" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-mm">html.Css.Value.mm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L243" target="_blank" rel="noopener" title="html.Css.Value.mm on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.mm(n: f32) -> Css.Value
+```
+
+Formats an `mm` length; non-finite values and `-0.0` become `0mm`.
+
+<div class="ref-item" id="html-Css-Value-ms" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-ms">html.Css.Value.ms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L234" target="_blank" rel="noopener" title="html.Css.Value.ms on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.ms(n: f32) -> Css.Value
+```
+
+Formats an `ms` duration; non-finite values and `-0.0` become `0ms`.
+
+<div class="ref-item" id="html-Css-Value-number" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-number">html.Css.Value.number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L240" target="_blank" rel="noopener" title="html.Css.Value.number on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.number(n: f32) -> Css.Value
+```
+
+Formats a unitless CSS number; non-finite values and `-0.0` become `0`.
+
+<div class="ref-item" id="html-Css-Value-oklch" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-oklch">html.Css.Value.oklch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L200" target="_blank" rel="noopener" title="html.Css.Value.oklch on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.oklch(l: f32, c: f32, h: f32, a: f32 = 1.0) -> Css.Value
+```
+
+Formats a CSS Color 4 `oklch(l c h)` or `oklch(l c h / a)` value.
+Clamps `l` and `a` to `0.0..=1.0` (`NaN` becomes `0.0`), normalizes negative or non-finite `c`
+to `0`, and normalizes non-finite `h` to `0`. Omits `/ a` when the clamped alpha is `1.0`.
+
+<div class="ref-item" id="html-Css-Value-percent" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-percent">html.Css.Value.percent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L225" target="_blank" rel="noopener" title="html.Css.Value.percent on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.percent(n: f32) -> Css.Value
+```
+
+Formats a percentage (`%`); non-finite values and `-0.0` become `0%`.
+
+<div class="ref-item" id="html-Css-Value-pt" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-pt">html.Css.Value.pt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L246" target="_blank" rel="noopener" title="html.Css.Value.pt on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.pt(n: f32) -> Css.Value
+```
+
+Formats a `pt` length; non-finite values and `-0.0` become `0pt`.
+
+<div class="ref-item" id="html-Css-Value-px" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-px">html.Css.Value.px</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L216" target="_blank" rel="noopener" title="html.Css.Value.px on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.px(n: f32) -> Css.Value
+```
+
+Formats a `px` length; non-finite values and `-0.0` become `0px`.
+
+<div class="ref-item" id="html-Css-Value-rem" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-rem">html.Css.Value.rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L219" target="_blank" rel="noopener" title="html.Css.Value.rem on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.rem(n: f32) -> Css.Value
+```
+
+Formats a `rem` length; non-finite values and `-0.0` become `0rem`.
+
+<div class="ref-item" id="html-Css-Value-rgb" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-rgb">html.Css.Value.rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L184" target="_blank" rel="noopener" title="html.Css.Value.rgb on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.rgb(r: u8, g: u8, b: u8, a: f32 = 1.0) -> Css.Value
+```
+
+Formats a CSS Color 4 `rgb(r g b)` or `rgb(r g b / a)` value.
+Clamps `a` to `0.0..=1.0` (`NaN` becomes `0.0`); omits `/ a` when the clamped alpha is `1.0`.
+
+<div class="ref-item" id="html-Css-Value-str" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-str">html.Css.Value.str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L272" target="_blank" rel="noopener" title="html.Css.Value.str on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.str(s: str) -> Css.Value
+```
+
+Formats `s` as a double-quoted CSS string literal escaped via `escape_css_string_into`.
+
+<div class="ref-item" id="html-Css-Value-url" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-url">html.Css.Value.url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L296" target="_blank" rel="noopener" title="html.Css.Value.url on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.url(url: Url) -> Css.Value
+```
+
+Formats a quoted CSS `url("...")` from a sealed `Url`, escaping the interior via
+`escape_css_string_into`.
+
+<div class="ref-item" id="html-Css-Value-var_ref" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-var_ref">html.Css.Value.var_ref</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L282" target="_blank" rel="noopener" title="html.Css.Value.var_ref on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.var_ref(name: str) -> Css.Value fails { Error }
+```
+
+Formats a custom-property reference `var(--...)` after validating `name` against
+`^--[a-zA-Z0-9_-]+$`.
+
+<div class="ref-item" id="html-Css-Value-vh" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-vh">html.Css.Value.vh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L231" target="_blank" rel="noopener" title="html.Css.Value.vh on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.vh(n: f32) -> Css.Value
+```
+
+Formats a `vh` length; non-finite values and `-0.0` become `0vh`.
+
+<div class="ref-item" id="html-Css-Value-vw" data-of="html.Css.Value"><a class="ref-name" href="#html-Css-Value-vw">html.Css.Value.vw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L228" target="_blank" rel="noopener" title="html.Css.Value.vw on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Css.Value.vw(n: f32) -> Css.Value
+```
+
+Formats a `vw` length; non-finite values and `-0.0` become `0vw`.
+
+</div>
 
 <div class="ref-item" id="html-Html"><a class="ref-name" href="#html-Html">html.Html</a><a class="ref-of" href="#of-html-Html">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L30" target="_blank" rel="noopener" title="html.Html on GitHub">pkg/html/types.blood ↗</a></div>
 
@@ -487,6 +1492,60 @@ pub struct Html
 Text trusted as raw HTML markup.
 Construct via `html"..."`, `html.strict"..."`, `Buffer`, the combinators, or
 `Html.raw_trusted` for program-controlled or already-escaped markup.
+
+<div class="ref-members" id="of-html-Html">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Html-as_str" data-of="html.Html"><a class="ref-name" href="#html-Html-as_str">html.Html.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L61" target="_blank" rel="noopener" title="html.Html.as_str on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Html.as_str(v: Html) -> view str
+```
+
+Borrows `v`'s underlying text without copying.
+
+<div class="ref-item" id="html-Html-concat" data-of="html.Html"><a class="ref-name" href="#html-Html-concat">html.Html.concat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L45" target="_blank" rel="noopener" title="html.Html.concat on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Html.concat(parts: [Html]) -> Html
+```
+
+Concatenates `parts` in order without escaping.
+
+<div class="ref-item" id="html-Html-empty" data-of="html.Html"><a class="ref-name" href="#html-Html-empty">html.Html.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L35" target="_blank" rel="noopener" title="html.Html.empty on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Html.empty() -> Html
+```
+
+Returns empty HTML markup with zero heap allocations.
+
+<div class="ref-item" id="html-Html-into_str" data-of="html.Html"><a class="ref-name" href="#html-Html-into_str">html.Html.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L66" target="_blank" rel="noopener" title="html.Html.into_str on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Html.into_str(move v: Html) -> str
+```
+
+Consumes `v` and returns its underlying text.
+
+<div class="ref-item" id="html-Html-is_empty" data-of="html.Html"><a class="ref-name" href="#html-Html-is_empty">html.Html.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L72" target="_blank" rel="noopener" title="html.Html.is_empty on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Html.is_empty(v: Html) -> bool
+```
+
+Returns true when `v`'s underlying text is empty.
+
+<div class="ref-item" id="html-Html-raw_trusted" data-of="html.Html"><a class="ref-name" href="#html-Html-raw_trusted">html.Html.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L40" target="_blank" rel="noopener" title="html.Html.raw_trusted on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Html.raw_trusted(move s: str) -> Html
+```
+
+Wraps `s` as trusted HTML without escaping.
+
+</div>
 
 <div class="ref-item" id="html-Interpolator"><a class="ref-name" href="#html-Interpolator">html.Interpolator</a><a class="ref-of" href="#of-html-Interpolator">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L195" target="_blank" rel="noopener" title="html.Interpolator on GitHub">pkg/html/interpolator.blood ↗</a></div>
 
@@ -504,6 +1563,109 @@ be empty), and malformed templates or incomplete tracked constructs return `Html
 (ordinary HTML elements such as `<p>` are not tracked for matching end tags). Use
 `html.strict"..."?` or `Interpolator.finish_strict` to surface the first latched `Error`.
 
+<div class="ref-members" id="of-html-Interpolator">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Interpolator-finish" data-of="html.Interpolator"><a class="ref-name" href="#html-Interpolator-finish">html.Interpolator.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L318" target="_blank" rel="noopener" title="html.Interpolator.finish on GitHub">pkg/html/interpolator.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.finish(move b: Interpolator) -> Html
+```
+
+Finishes the template infallibly, returning `Html.empty` if the template was malformed or
+ended inside incomplete tag syntax (such as `<div` or an unclosed attribute), a comment, a
+CDATA section, or an unclosed text-only element, `<style>`, `<script>`, `<svg>`, `<math>`,
+`<select>`, or `<template>`. Ordinary HTML elements such as `<p>` do not require end tags.
+
+<div class="ref-item" id="html-Interpolator-finish_strict" data-of="html.Interpolator"><a class="ref-name" href="#html-Interpolator-finish_strict">html.Interpolator.finish_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L327" target="_blank" rel="noopener" title="html.Interpolator.finish_strict on GitHub">pkg/html/interpolator.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.finish_strict(move b: Interpolator) -> Html fails { Error }
+```
+
+Strict twin of `Interpolator.finish`: fails with the first latched `Error`, including
+`Error.MalformedTemplate` when the template ended inside an unclosed construct.
+
+<div class="ref-item" id="html-Interpolator-html" data-of="html.Interpolator"><a class="ref-name" href="#html-Interpolator-html">html.Interpolator.html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L282" target="_blank" rel="noopener" title="html.Interpolator.html on GitHub">pkg/html/interpolator.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.html(mut b: Interpolator, h: Html)
+```
+
+Appends sealed `h` under the active context: verbatim in unrestricted HTML data context
+(refused inside `<svg>`, `<math>`, `<select>`, and `<template>` subtrees with
+`Error.InvalidTag("html")`, matching `Buffer.html`), text-escaped in RCDATA/RAWTEXT,
+attribute-escaped in quoted plain attributes and whole-value `srcdoc`, and disallowed
+elsewhere. Raw NUL bytes become `U+FFFD`.
+
+<div class="ref-item" id="html-Interpolator-lit" data-of="html.Interpolator"><a class="ref-name" href="#html-Interpolator-lit">html.Interpolator.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L247" target="_blank" rel="noopener" title="html.Interpolator.lit on GitHub">pkg/html/interpolator.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.lit(mut b: Interpolator, chunk: str)
+```
+
+Appends and scans one trusted static literal template chunk. Empty chunks are accepted as a
+no-op (matching `@interpolator` lowering). Refused when called from inside
+`Render.render_into` (latching `Error.DisallowedHole("literal")`).
+
+<div class="ref-item" id="html-Interpolator-record_error" data-of="html.Interpolator"><a class="ref-name" href="#html-Interpolator-record_error">html.Interpolator.record_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L287" target="_blank" rel="noopener" title="html.Interpolator.record_error on GitHub">pkg/html/interpolator.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.record_error(mut b: Interpolator, move err: Error)
+```
+
+Records `err` as the first latched `Error` on `b` if none has been recorded yet.
+
+<div class="ref-item" id="html-Interpolator-text" data-of="html.Interpolator"><a class="ref-name" href="#html-Interpolator-text">html.Interpolator.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L273" target="_blank" rel="noopener" title="html.Interpolator.text on GitHub">pkg/html/interpolator.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.text(mut b: Interpolator, s: str)
+```
+
+Appends `s` as an interpolated plain-text value under the active context (same rules as
+interpolating a `str`, including `Url.parse` validation in URL attributes, JS/CSS string
+escaping inside quoted `<script>`/`<style>` strings, and NUL to `U+FFFD` replacement).
+
+<div class="ref-item" id="html-Interpolator-val" data-of="html.Interpolator"><a class="ref-name" href="#html-Interpolator-val">html.Interpolator.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L257" target="_blank" rel="noopener" title="html.Interpolator.val on GitHub">pkg/html/interpolator.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.val<T: Render>(mut b: Interpolator, value: T)
+```
+
+Appends one interpolated `value` via its `Render` implementation under the active context.
+Runs the same context preflight as an outer template hole (including for nested calls and empty
+values such as `()` or `Option.None`). Replacing `b` (or its `Buffer` inside
+`Interpolator.with_buffer`) with a distinct builder discards the swapped-in output and any
+error recorded during `render_into`, restores any error recorded before `val`, and marks `b`
+malformed (`Error.MalformedTemplate`).
+
+<div class="ref-item" id="html-Interpolator-with_buffer" data-of="html.Interpolator"><a class="ref-name" href="#html-Interpolator-with_buffer">html.Interpolator.with_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L310" target="_blank" rel="noopener" title="html.Interpolator.with_buffer on GitHub">pkg/html/interpolator.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.with_buffer(mut b: Interpolator, body: (mut Buffer) -> ())
+```
+
+Runs `body` directly against `b`'s underlying `Buffer` in a nested mark scope when `b` is in
+HTML/foreign/restricted data context, preserving `Buffer`'s current subtree guards.
+
+Outside data context (including RCDATA/RAWTEXT, attributes, `<style>`, `<script>`, and
+comments), skips `body` and latches `Error.DisallowedHole`. Any error recorded before
+`with_buffer` is held outside `body` without cloning, so `Buffer.error` inside `body` reports
+only errors recorded during `body`; the prior error is restored on return (except inside
+`Buffer.render` when `Buffer.clear` was called without replacing the builder, including
+inside a failing inner rollback). Any unpaired text-only element left open by `Buffer.open` is
+closed and latches `Error.InvalidTag`. Calling `Buffer.clear` inside a template marks it
+malformed, discards errors recorded during `body`, restores any error recorded before
+`with_buffer`, and otherwise latches `Error.MalformedTemplate`. Replacing `body`'s `mut Buffer`
+(or a nested `mut Buffer` / `mut Tag`) with a distinct builder resets the buffer to empty
+top-level HTML, rotates its ID (so enclosing scopes also observe the mismatch), discards
+swapped-in bytes and errors recorded during `body`, restores any error recorded before
+`with_buffer`, and marks `b` malformed (`Error.MalformedTemplate`). Raw NUL bytes written by
+`body` are replaced with `U+FFFD`.
+
+</div>
+
 <div class="ref-item" id="html-Js"><a class="ref-name" href="#html-Js">html.Js</a><a class="ref-of" href="#of-html-Js">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L85" target="_blank" rel="noopener" title="html.Js on GitHub">pkg/html/types.blood ↗</a></div>
 
 ```blood sig
@@ -512,6 +1674,44 @@ pub struct Js
 
 Text trusted as inline JavaScript source, consumed by `Buffer.script` and `html"..."`.
 Construct via `Js.raw_trusted` only for program-controlled script code, never untrusted input.
+
+<div class="ref-members" id="of-html-Js">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Js-as_str" data-of="html.Js"><a class="ref-name" href="#html-Js-as_str">html.Js.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L95" target="_blank" rel="noopener" title="html.Js.as_str on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Js.as_str(v: Js) -> view str
+```
+
+Borrows `v`'s underlying text without copying.
+
+<div class="ref-item" id="html-Js-into_str" data-of="html.Js"><a class="ref-name" href="#html-Js-into_str">html.Js.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L100" target="_blank" rel="noopener" title="html.Js.into_str on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Js.into_str(move v: Js) -> str
+```
+
+Consumes `v` and returns its underlying text.
+
+<div class="ref-item" id="html-Js-is_empty" data-of="html.Js"><a class="ref-name" href="#html-Js-is_empty">html.Js.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L106" target="_blank" rel="noopener" title="html.Js.is_empty on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Js.is_empty(v: Js) -> bool
+```
+
+Returns true when `v`'s underlying text is empty.
+
+<div class="ref-item" id="html-Js-raw_trusted" data-of="html.Js"><a class="ref-name" href="#html-Js-raw_trusted">html.Js.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L90" target="_blank" rel="noopener" title="html.Js.raw_trusted on GitHub">pkg/html/types.blood ↗</a></div>
+
+```blood sig
+pub fn Js.raw_trusted(move s: str) -> Js
+```
+
+Wraps `s` as trusted JavaScript source without escaping.
+
+</div>
 
 <div class="ref-item" id="html-Json"><a class="ref-name" href="#html-Json">html.Json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/render.blood#L34" target="_blank" rel="noopener" title="html.Json on GitHub">pkg/html/render.blood ↗</a></div>
 
@@ -544,6 +1744,64 @@ Candidate URLs have ASCII whitespace and control bytes plus leading and trailing
 percent-encoded so one `Url` cannot split into multiple candidates under WHATWG HTML
 §4.8.4.2.1; interior commas (such as in `data:` URLs) are kept intact.
 
+<div class="ref-members" id="of-html-Srcset">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Srcset-as_str" data-of="html.Srcset"><a class="ref-name" href="#html-Srcset-as_str">html.Srcset.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L237" target="_blank" rel="noopener" title="html.Srcset.as_str on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Srcset.as_str(s: Srcset) -> view str
+```
+
+Borrows `s`'s serialized `srcset` text without copying.
+
+<div class="ref-item" id="html-Srcset-density" data-of="html.Srcset"><a class="ref-name" href="#html-Srcset-density">html.Srcset.density</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L227" target="_blank" rel="noopener" title="html.Srcset.density on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Srcset.density(move s: Srcset, url: Url, density: f32) -> Srcset
+```
+
+Appends `url` with a pixel-density descriptor (`<density>x`, such as `1x`, `1.5x`, `2x`).
+Ignores the entry when `density` is non-finite or `<= 0.0`, `url` is empty, or `url` is a
+`data:` URL whose mandatory `,` delimiter is missing or trailing.
+
+<div class="ref-item" id="html-Srcset-into_str" data-of="html.Srcset"><a class="ref-name" href="#html-Srcset-into_str">html.Srcset.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L242" target="_blank" rel="noopener" title="html.Srcset.into_str on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Srcset.into_str(move s: Srcset) -> str
+```
+
+Consumes `s` and returns its serialized `srcset` text.
+
+<div class="ref-item" id="html-Srcset-is_empty" data-of="html.Srcset"><a class="ref-name" href="#html-Srcset-is_empty">html.Srcset.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L248" target="_blank" rel="noopener" title="html.Srcset.is_empty on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Srcset.is_empty(s: Srcset) -> bool
+```
+
+Returns true when `s` contains no candidates.
+
+<div class="ref-item" id="html-Srcset-new" data-of="html.Srcset"><a class="ref-name" href="#html-Srcset-new">html.Srcset.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L209" target="_blank" rel="noopener" title="html.Srcset.new on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Srcset.new() -> Srcset
+```
+
+Returns an empty candidate list with zero heap allocations.
+
+<div class="ref-item" id="html-Srcset-width" data-of="html.Srcset"><a class="ref-name" href="#html-Srcset-width">html.Srcset.width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L216" target="_blank" rel="noopener" title="html.Srcset.width on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Srcset.width(move s: Srcset, url: Url, width_px: u32) -> Srcset
+```
+
+Appends `url` with a width descriptor (`<width_px>w`).
+Ignores the entry when `width_px == 0`, `url` is empty, or `url` is a `data:` URL whose
+mandatory `,` delimiter is missing or trailing (which `srcset` cannot preserve literally).
+
+</div>
+
 <div class="ref-item" id="html-strict-Interpolator"><a class="ref-name" href="#html-strict-Interpolator">html.strict.Interpolator</a><a class="ref-of" href="#of-html-strict-Interpolator">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/strict.blood#L6" target="_blank" rel="noopener" title="html.strict.Interpolator on GitHub">pkg/html/strict.blood ↗</a></div>
 
 ```blood sig
@@ -553,6 +1811,37 @@ pub struct Interpolator
 Context-aware HTML template builder that surfaces the first latched [`html.Error`](pkg-html.html#html-Error) in
 `Interpolator.finish` instead of returning fail-closed output.
 
+<div class="ref-members" id="of-html-strict-Interpolator">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-strict-Interpolator-finish" data-of="html.strict.Interpolator"><a class="ref-name" href="#html-strict-Interpolator-finish">html.strict.Interpolator.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/strict.blood#L34" target="_blank" rel="noopener" title="html.strict.Interpolator.finish on GitHub">pkg/html/strict.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.finish(move b: Interpolator) -> html.Html fails { html.Error }
+```
+
+Finishes the template, failing with the first latched [`html.Error`](pkg-html.html#html-Error) (including
+`Error.MalformedTemplate` for incomplete tracked constructs or ambiguous markup).
+
+<div class="ref-item" id="html-strict-Interpolator-lit" data-of="html.strict.Interpolator"><a class="ref-name" href="#html-strict-Interpolator-lit">html.strict.Interpolator.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/strict.blood#L21" target="_blank" rel="noopener" title="html.strict.Interpolator.lit on GitHub">pkg/html/strict.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.lit(mut b: Interpolator, chunk: str)
+```
+
+Appends and scans one static literal template chunk via [`html.Interpolator.lit`](pkg-html.html#html-Interpolator-lit).
+
+<div class="ref-item" id="html-strict-Interpolator-val" data-of="html.strict.Interpolator"><a class="ref-name" href="#html-strict-Interpolator-val">html.strict.Interpolator.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/strict.blood#L27" target="_blank" rel="noopener" title="html.strict.Interpolator.val on GitHub">pkg/html/strict.blood ↗</a></div>
+
+```blood sig
+pub fn Interpolator.val<T: html.Render>(mut b: Interpolator, value: T)
+```
+
+Appends one interpolated value via [`html.Interpolator.val`](pkg-html.html#html-Interpolator-val).
+
+</div>
+
 <div class="ref-item" id="html-Style"><a class="ref-name" href="#html-Style">html.Style</a><a class="ref-of" href="#of-html-Style">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L29" target="_blank" rel="noopener" title="html.Style on GitHub">pkg/html/css.blood ↗</a></div>
 
 ```blood sig
@@ -561,6 +1850,58 @@ pub struct Style
 
 An ordered, deduplicated list of inline CSS declarations (`property: value`).
 An empty `Style` allocates zero heap bytes.
+
+<div class="ref-members" id="of-html-Style">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Style-is_empty" data-of="html.Style"><a class="ref-name" href="#html-Style-is_empty">html.Style.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L360" target="_blank" rel="noopener" title="html.Style.is_empty on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Style.is_empty(s: Style) -> bool
+```
+
+Returns true when `s` holds no declarations.
+
+<div class="ref-item" id="html-Style-merge" data-of="html.Style"><a class="ref-name" href="#html-Style-merge">html.Style.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L352" target="_blank" rel="noopener" title="html.Style.merge on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Style.merge(move s: Style, other: Style) -> Style
+```
+
+Merges `other`'s declarations into `s`; `other` overrides matching properties in place.
+
+<div class="ref-item" id="html-Style-new" data-of="html.Style"><a class="ref-name" href="#html-Style-new">html.Style.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L322" target="_blank" rel="noopener" title="html.Style.new on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Style.new() -> Style
+```
+
+Returns an empty declaration list with zero heap allocations.
+
+<div class="ref-item" id="html-Style-set" data-of="html.Style"><a class="ref-name" href="#html-Style-set">html.Style.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L332" target="_blank" rel="noopener" title="html.Style.set on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Style.set(move s: Style, property: str, value: Css.Value) -> Style
+```
+
+Sets `property` to `value`, replacing any earlier declaration for the same property in place.
+
+Accepts standard properties matching `^[a-zA-Z-]+$` (with at least one ASCII letter, normalized
+to ASCII lowercase and matched case-insensitively) and custom properties matching
+`^--[a-zA-Z0-9_-]+$` (matched case-sensitively). Invalid property names and empty `value`s are
+ignored without recording an error, leaving `s` unchanged.
+
+<div class="ref-item" id="html-Style-var" data-of="html.Style"><a class="ref-name" href="#html-Style-var">html.Style.var</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L345" target="_blank" rel="noopener" title="html.Style.var on GitHub">pkg/html/css.blood ↗</a></div>
+
+```blood sig
+pub fn Style.var(move s: Style, name: str, value: Css.Value) -> Style
+```
+
+Sets a CSS custom property `name` (must match `^--[a-zA-Z0-9_-]+$`, including the leading `--`)
+to `value`. Invalid names and empty `value`s are ignored without recording an error.
+
+</div>
 
 <div class="ref-item" id="html-Tag"><a class="ref-name" href="#html-Tag">html.Tag</a><a class="ref-of" href="#of-html-Tag">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L168" target="_blank" rel="noopener" title="html.Tag on GitHub">pkg/html/buffer.blood ↗</a></div>
 
@@ -572,6 +1913,48 @@ A scoped start-tag attribute writer passed to `Buffer.element_with` and
 `Buffer.void_element_with`. Writes straight into the parent `Buffer`'s backing storage with
 zero heap allocations on valid writes when the buffer already has capacity, even for strings
 longer than 23 B (a refused write may allocate to clone the latched `Error`).
+
+<div class="ref-members" id="of-html-Tag">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Tag-attr" data-of="html.Tag"><a class="ref-name" href="#html-Tag-attr">html.Tag.attr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L177" target="_blank" rel="noopener" title="html.Tag.attr on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Tag.attr(mut t: Tag, name: str, value: str)
+```
+
+Appends ` name="value"` under the same policy as `Buffer.attr`, latching the first `Error`
+on refusal and writing nothing.
+
+<div class="ref-item" id="html-Tag-attrs" data-of="html.Tag"><a class="ref-name" href="#html-Tag-attrs">html.Tag.attrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L205" target="_blank" rel="noopener" title="html.Tag.attrs on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Tag.attrs(mut t: Tag, attrs: Attrs)
+```
+
+Appends all attributes in `attrs` and propagates any latched error from `attrs`.
+
+<div class="ref-item" id="html-Tag-flag" data-of="html.Tag"><a class="ref-name" href="#html-Tag-flag">html.Tag.flag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L185" target="_blank" rel="noopener" title="html.Tag.flag on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Tag.flag(mut t: Tag, name: str, on: bool = true)
+```
+
+Appends a boolean attribute ` name` when `on` is true and `name` passes the attribute-name
+policy; latches `Error.InvalidAttr` on refusal.
+
+<div class="ref-item" id="html-Tag-url" data-of="html.Tag"><a class="ref-name" href="#html-Tag-url">html.Tag.url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L198" target="_blank" rel="noopener" title="html.Tag.url on GitHub">pkg/html/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Tag.url(mut t: Tag, name: str, url: Url)
+```
+
+Appends ` name="url"` from a sealed `Url` (including `data:`, `cid:`, and `about:invalid`).
+Rejects blocked/invalid names (`Error.InvalidAttr`) and `ping` URLs containing ASCII whitespace
+(`Error.UnsafeUrl`).
+
+</div>
 
 <div class="ref-item" id="html-Url"><a class="ref-name" href="#html-Url">html.Url</a><a class="ref-of" href="#of-html-Url">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L28" target="_blank" rel="noopener" title="html.Url on GitHub">pkg/html/url.blood ↗</a></div>
 
@@ -588,6 +1971,123 @@ schemes such as `javascript:` or `file:`, `html.Url` holds a scheme-allowlisted 
 for HTML attributes and `Css.Value.url`. Scheme filtering does not establish resource trust or
 same-origin policy: use `Url.parse_local` for same-origin redirects, and pass only trusted
 origins to `Buffer.script_src`.
+
+<div class="ref-members" id="of-html-Url">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Url-as_str" data-of="html.Url"><a class="ref-name" href="#html-Url-as_str">html.Url.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L183" target="_blank" rel="noopener" title="html.Url.as_str on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.as_str(v: Url) -> view str
+```
+
+Borrows `v`'s underlying URL text without copying.
+
+<div class="ref-item" id="html-Url-from_cid" data-of="html.Url"><a class="ref-name" href="#html-Url-from_cid">html.Url.from_cid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L142" target="_blank" rel="noopener" title="html.Url.from_cid on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.from_cid(id: str) -> Url fails { Error }
+```
+
+Builds a `cid:` URL (RFC 2392) from a bare MIME content ID (without `cid:` or `<...>`).
+
+Validates both the URL spelling and the single-pass percent-decoded identifier (via
+[`std.url.decode_segment`](std-url.html#std-url-decode_segment), keeping literal `+`). Allows non-empty ASCII identifiers whose
+decoded bytes are letters, digits, `- . _ ~ ! $ * + =`, literal `%` (written `%25`), and at
+most one interior `@`. Rejects malformed `%` escapes, whitespace, controls, non-ASCII bytes,
+`<`, `>`, `"`, `'`, `:`, `/`, `?`, `#`, and other delimiters (raw or percent-encoded) with
+`Error.UnsafeUrl`.
+
+<div class="ref-item" id="html-Url-from_data" data-of="html.Url"><a class="ref-name" href="#html-Url-from_data">html.Url.from_data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L120" target="_blank" rel="noopener" title="html.Url.from_data on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.from_data(media_type: str, bytes: [u8]) -> Url fails { Error }
+```
+
+Builds a base64-encoded `data:` URL for an allowlisted non-active media type.
+
+Accepts (ASCII case-insensitive, exact match with no whitespace or parameters):
+`image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/avif`, `image/x-icon`,
+`font/woff2`, `application/wasm`, `audio/mpeg`, `audio/ogg`, and `audio/wav`.
+Rejects active or parameterized types such as `text/html` and `image/svg+xml` with
+`Error.InvalidMediaType`. Emits the canonical lowercase media type.
+
+<div class="ref-item" id="html-Url-into_str" data-of="html.Url"><a class="ref-name" href="#html-Url-into_str">html.Url.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L188" target="_blank" rel="noopener" title="html.Url.into_str on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.into_str(move v: Url) -> str
+```
+
+Consumes `v` and returns its underlying URL text.
+
+<div class="ref-item" id="html-Url-invalid" data-of="html.Url"><a class="ref-name" href="#html-Url-invalid">html.Url.invalid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L38" target="_blank" rel="noopener" title="html.Url.invalid on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.invalid() -> Url
+```
+
+Returns the inert fallback URL `about:invalid` with zero heap allocations.
+
+<div class="ref-item" id="html-Url-is_empty" data-of="html.Url"><a class="ref-name" href="#html-Url-is_empty">html.Url.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L194" target="_blank" rel="noopener" title="html.Url.is_empty on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.is_empty(v: Url) -> bool
+```
+
+Returns true when `v`'s underlying URL text is empty.
+
+<div class="ref-item" id="html-Url-parse" data-of="html.Url"><a class="ref-name" href="#html-Url-parse">html.Url.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L49" target="_blank" rel="noopener" title="html.Url.parse on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.parse(s: str) -> Url fails { Error }
+```
+
+Parses and normalizes a URL reference for HTML sinks.
+
+Trims leading and trailing ASCII C0 controls and space (`<= 0x20`) and strips embedded TAB,
+LF, and CR per WHATWG URL §4.3. Rejects any remaining ASCII control byte (`< 0x20` or `0x7F`).
+Allows relative references (no `:` before `/`, `?`, or `#`, including `//` and `""`) plus the
+shared `is_safe_url` schemes (`http:`, `https:`, `mailto:`, and `tel:`, ASCII
+case-insensitive). Fails with `Error.UnsafeUrl` otherwise.
+
+<div class="ref-item" id="html-Url-parse_local" data-of="html.Url"><a class="ref-name" href="#html-Url-parse_local">html.Url.parse_local</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L96" target="_blank" rel="noopener" title="html.Url.parse_local on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.parse_local(s: str) -> Url fails { Error }
+```
+
+Validates a same-origin path-absolute URL reference to prevent open redirects.
+
+Requires `s` to start with a single `/` (rejecting `//`, `/\`, and leading whitespace) and
+rejects every ASCII control byte (`< 0x20`, including NUL, TAB, LF, and CR, plus `0x7F` DEL)
+anywhere in `s` without stripping them first.
+
+<div class="ref-item" id="html-Url-raw_trusted" data-of="html.Url"><a class="ref-name" href="#html-Url-raw_trusted">html.Url.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L33" target="_blank" rel="noopener" title="html.Url.raw_trusted on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.raw_trusted(move s: str) -> Url
+```
+
+Wraps `s` as a trusted URL without scheme or character validation.
+
+<div class="ref-item" id="html-Url-with_query" data-of="html.Url"><a class="ref-name" href="#html-Url-with_query">html.Url.with_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L162" target="_blank" rel="noopener" title="html.Url.with_query on GitHub">pkg/html/url.blood ↗</a></div>
+
+```blood sig
+pub fn Url.with_query(move base: Url, query: [(str, str)]) -> Url
+```
+
+Appends `query` as RFC 3986 §2.3 percent-encoded `key=value` pairs before any `#fragment`,
+preserving any existing query string and returning `base` unchanged when `query` is empty.
+
+Uses `std.url.QueryEncoding.Percent` (`%20` for spaces and `%2A` for `*`, not `+`) via
+[`std.url.push_with_query`](std-url.html#std-url-push_with_query) and [`std.url.push_query`](std-url.html#std-url-push_query), so it is safe for `mailto:` as well as
+`http:`, `https:`, and relative references, and cannot introduce a scheme, `//` authority,
+whitespace, or ASCII control byte. Insertion is syntactic before the first `#`: opaque schemes
+such as `data:`, `cid:`, and `about:invalid` are not special-cased (their scheme and `data:`
+media type stay fixed before `?`).
+
+</div>
 
 
 ## Enums
@@ -640,16 +2140,17 @@ Built-in implementations cover `()`, `str`, `bool`, `u8`..`u64`, `i8`..`i64`, `f
 `view str` values in template holes, pass `slice.to_owned()` (or call `Interpolator.text`
 directly inside `render_into`); for fixed-size arrays `[T; N]`, pass a slice `arr[0..N]`.
 
+<div class="ref-members" id="of-html-Render">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-html-Render"><a href="#html-Render">html.Render</a></p>
-
-<div class="ref-item" id="html-Render-render_into"><a class="ref-name" href="#html-Render-render_into">html.Render.render_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/render.blood#L18" target="_blank" rel="noopener" title="html.Render.render_into on GitHub">pkg/html/render.blood ↗</a></div>
+<div class="ref-item" id="html-Render-render_into" data-of="html.Render"><a class="ref-name" href="#html-Render-render_into">html.Render.render_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/render.blood#L18" target="_blank" rel="noopener" title="html.Render.render_into on GitHub">pkg/html/render.blood ↗</a></div>
 
 ```blood sig
 fn html.Render.render_into(v: Self, mut b: Interpolator)
 ```
+
+</div>
 
 
 ## Functions
@@ -1052,1457 +2553,6 @@ pub fn when(condition: bool, f: () -> Html fails E) -> Html fails E
 ```
 
 Evaluates `f` when `condition` is true, or returns `Html.empty` without calling `f`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-html-Attr"><a href="#html-Attr">html.Attr</a></p>
-
-<div class="ref-item" id="html-Attr-error"><a class="ref-name" href="#html-Attr-error">html.Attr.error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L137" target="_blank" rel="noopener" title="html.Attr.error on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attr.error(a: Attr) -> Option<Error>
-```
-
-Returns the validation error when `a` was refused, or `.None` when valid.
-
-<div class="ref-item" id="html-Attr-is_empty"><a class="ref-name" href="#html-Attr-is_empty">html.Attr.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L132" target="_blank" rel="noopener" title="html.Attr.is_empty on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attr.is_empty(a: Attr) -> bool
-```
-
-Returns true when `a` was refused and holds no attribute.
-
-<div class="ref-item" id="html-Attr-raw_trusted"><a class="ref-name" href="#html-Attr-raw_trusted">html.Attr.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L124" target="_blank" rel="noopener" title="html.Attr.raw_trusted on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attr.raw_trusted(name: str, value: str) -> Attr
-```
-
-Wraps a program-controlled `name="value"` attribute, bypassing the blocked-name and URL-scheme
-policy (for example, trusted `style` or framework event attributes).
-
-`name` must still satisfy `is_valid_attr_name` to preserve tag framing (otherwise returns an
-omitted `Attr` carrying `Error.InvalidAttr`), and `value` is still HTML-attribute-escaped
-when rendered. Never pass untrusted `name` or `value`.
-
-<p class="ref-owner" id="of-html-Attrs"><a href="#html-Attrs">html.Attrs</a></p>
-
-<div class="ref-item" id="html-Attrs-aria"><a class="ref-name" href="#html-Attrs-aria">html.Attrs.aria</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L283" target="_blank" rel="noopener" title="html.Attrs.aria on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.aria(move a: Attrs, key: str, value: str) -> Attrs
-```
-
-Sets `aria-<key>="value"`. Rejects empty `key` and invalid attribute names, latching
-`Error.InvalidAttr`.
-
-<div class="ref-item" id="html-Attrs-class"><a class="ref-name" href="#html-Attrs-class">html.Attrs.class</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L237" target="_blank" rel="noopener" title="html.Attrs.class on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.class(move a: Attrs, name: str) -> Attrs
-```
-
-Splits `name` on ASCII whitespace and appends any class tokens not already present.
-
-<div class="ref-item" id="html-Attrs-class_if"><a class="ref-name" href="#html-Attrs-class_if">html.Attrs.class_if</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L243" target="_blank" rel="noopener" title="html.Attrs.class_if on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.class_if(move a: Attrs, name: str, on: bool) -> Attrs
-```
-
-Calls `Attrs.class` when `on` is true, or returns `a` unchanged when `on` is false.
-
-<div class="ref-item" id="html-Attrs-css_var"><a class="ref-name" href="#html-Attrs-css_var">html.Attrs.css_var</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L260" target="_blank" rel="noopener" title="html.Attrs.css_var on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.css_var(move a: Attrs, name: str, value: Css.Value) -> Attrs
-```
-
-Sets a CSS custom property (`^--[a-zA-Z0-9_-]+$`) on `a`'s inline `style` attribute,
-replacing any prior `style` added via `Attrs.raw_trusted`. Latches `Error.InvalidCss` and
-leaves `a`'s styles unchanged when `name` is invalid or `value` is empty.
-
-<div class="ref-item" id="html-Attrs-data"><a class="ref-name" href="#html-Attrs-data">html.Attrs.data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L277" target="_blank" rel="noopener" title="html.Attrs.data on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.data(move a: Attrs, key: str, value: str) -> Attrs
-```
-
-Sets `data-<key>="value"`. Rejects empty `key`, invalid attribute names, and `data-on-*`,
-`data-on:*`, `data-hx-on:*`, and `data-hx-on-*` (ASCII case-insensitive), latching
-`Error.InvalidAttr`.
-
-<div class="ref-item" id="html-Attrs-error"><a class="ref-name" href="#html-Attrs-error">html.Attrs.error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L389" target="_blank" rel="noopener" title="html.Attrs.error on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.error(a: Attrs) -> Option<Error>
-```
-
-Returns the first validation error latched on `a`, or `.None`.
-
-<div class="ref-item" id="html-Attrs-flag"><a class="ref-name" href="#html-Attrs-flag">html.Attrs.flag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L226" target="_blank" rel="noopener" title="html.Attrs.flag on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.flag(move a: Attrs, name: str, on: bool = true) -> Attrs
-```
-
-Adds a boolean attribute (such as `disabled`) when `on` is true; leaves `a` unchanged when
-`on` is false. Rejects blocked/invalid names and `class`, latching `Error.InvalidAttr`.
-
-<div class="ref-item" id="html-Attrs-is_empty"><a class="ref-name" href="#html-Attrs-is_empty">html.Attrs.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L395" target="_blank" rel="noopener" title="html.Attrs.is_empty on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.is_empty(a: Attrs) -> bool
-```
-
-Returns true when `a` has no attributes, classes, or styles to emit.
-Does not reflect a latched error; inspect `Attrs.error` separately.
-
-<div class="ref-item" id="html-Attrs-json"><a class="ref-name" href="#html-Attrs-json">html.Attrs.json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L335" target="_blank" rel="noopener" title="html.Attrs.json on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.json<T: std.Json>(move a: Attrs, name: str, value: T) -> Attrs
-```
-
-Encodes `value` with [`std.json.encode`](std-json.html#std-json-encode) into `name`, HTML-attribute-escaped when written.
-Rejects blocked/invalid names, URL-bearing names, and `class`, latching `Error.InvalidAttr`.
-
-<div class="ref-item" id="html-Attrs-merge"><a class="ref-name" href="#html-Attrs-merge">html.Attrs.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L368" target="_blank" rel="noopener" title="html.Attrs.merge on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.merge(move base: Attrs, other: Attrs) -> Attrs
-```
-
-Merges `other` onto `base`: combines `class` tokens (deduplicated) and typed `style`
-declarations, and lets `other` win on duplicate attribute names (ASCII case-insensitive).
-Preserves the first latched error (`base`'s if present, else `other`'s).
-
-<div class="ref-item" id="html-Attrs-new"><a class="ref-name" href="#html-Attrs-new">html.Attrs.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L173" target="_blank" rel="noopener" title="html.Attrs.new on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.new() -> Attrs
-```
-
-Returns an empty attribute bag with zero heap allocations.
-
-<div class="ref-item" id="html-Attrs-raw_trusted"><a class="ref-name" href="#html-Attrs-raw_trusted">html.Attrs.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L349" target="_blank" rel="noopener" title="html.Attrs.raw_trusted on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.raw_trusted(move a: Attrs, name: str, value: str) -> Attrs
-```
-
-Sets a program-controlled `name="value"` attribute, bypassing the blocked-name and URL-scheme
-policy (see `Attr.raw_trusted`). `name` must still pass `is_valid_attr_name` (otherwise
-latches `Error.InvalidAttr`), and `value` is HTML-attribute-escaped when rendered.
-`class` replaces the stored class token list; `style` clears any typed `Style` declarations
-so neither attribute is duplicated.
-
-<div class="ref-item" id="html-Attrs-set"><a class="ref-name" href="#html-Attrs-set">html.Attrs.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L188" target="_blank" rel="noopener" title="html.Attrs.set on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.set(move a: Attrs, name: str, value: str) -> Attrs
-```
-
-Sets `name="value"` under the `attr` policy, replacing any prior attribute of the same name
-(ASCII case-insensitive). Setting `class` (any ASCII case) replaces the stored class token
-list (splitting on ASCII whitespace, deduplicating, and emitting canonical `class`). Raw
-`style` is blocked; use `Attrs.style` instead.
-Refused inputs are skipped and latch the first `Error` on `a`.
-
-<div class="ref-item" id="html-Attrs-set_if_some"><a class="ref-name" href="#html-Attrs-set_if_some">html.Attrs.set_if_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L220" target="_blank" rel="noopener" title="html.Attrs.set_if_some on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.set_if_some(move a: Attrs, name: str, value: Option<str>) -> Attrs
-```
-
-Calls `Attrs.set` when `value` is `.Some(v)`, or returns `a` unchanged on `.None`.
-
-<div class="ref-item" id="html-Attrs-set_strict"><a class="ref-name" href="#html-Attrs-set_strict">html.Attrs.set_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L199" target="_blank" rel="noopener" title="html.Attrs.set_strict on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.set_strict(move a: Attrs, name: str, value: str) -> Attrs fails { Error }
-```
-
-Strict twin of `Attrs.set`: fails with `Error.InvalidAttr` or `Error.UnsafeUrl` on refused
-inputs instead of latching an error.
-
-<div class="ref-item" id="html-Attrs-srcdoc"><a class="ref-name" href="#html-Attrs-srcdoc">html.Attrs.srcdoc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L328" target="_blank" rel="noopener" title="html.Attrs.srcdoc on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.srcdoc(move a: Attrs, doc: Html) -> Attrs
-```
-
-Sets `srcdoc` from sealed `Html`; its markup is entity-escaped when written as `srcdoc="..."`.
-
-<div class="ref-item" id="html-Attrs-srcset"><a class="ref-name" href="#html-Attrs-srcset">html.Attrs.srcset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L314" target="_blank" rel="noopener" title="html.Attrs.srcset on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.srcset(move a: Attrs, srcset: Srcset, name: str = "srcset") -> Attrs
-```
-
-Sets `srcset` or `imagesrcset` (ASCII case-insensitive) from a validated `Srcset`.
-Other names latch `Error.InvalidAttr`. An empty `srcset` clears any prior entry for `name`.
-
-<div class="ref-item" id="html-Attrs-style"><a class="ref-name" href="#html-Attrs-style">html.Attrs.style</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L250" target="_blank" rel="noopener" title="html.Attrs.style on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.style(move a: Attrs, style: Style) -> Attrs
-```
-
-Merges `style`'s declarations into `a`'s inline `style` attribute. When `style` is non-empty,
-it replaces any prior `style` added via `Attrs.raw_trusted` so `style` is never duplicated.
-
-<div class="ref-item" id="html-Attrs-url"><a class="ref-name" href="#html-Attrs-url">html.Attrs.url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/attr.blood#L302" target="_blank" rel="noopener" title="html.Attrs.url on GitHub">pkg/html/attr.blood ↗</a></div>
-
-```blood sig
-pub fn Attrs.url(move a: Attrs, name: str, url: Url) -> Attrs
-```
-
-Sets `name` to a sealed `Url` (including `data:`, `cid:`, and `about:invalid` URLs).
-Rejects blocked/invalid names and `class` (`Error.InvalidAttr`), and rejects `ping` values
-containing ASCII whitespace (`Error.UnsafeUrl`) so one URL cannot split into two.
-
-<p class="ref-owner" id="of-html-Buffer"><a href="#html-Buffer">html.Buffer</a></p>
-
-<div class="ref-item" id="html-Buffer-as_bytes"><a class="ref-name" href="#html-Buffer-as_bytes">html.Buffer.as_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L277" target="_blank" rel="noopener" title="html.Buffer.as_bytes on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.as_bytes(b: Buffer) -> [u8]
-```
-
-Borrows the written UTF-8 bytes without copying.
-
-<div class="ref-item" id="html-Buffer-attr"><a class="ref-name" href="#html-Buffer-attr">html.Buffer.attr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L588" target="_blank" rel="noopener" title="html.Buffer.attr on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.attr(mut b: Buffer, name: str, value: str) -> bool
-```
-
-Appends ` name="value"` with `value` escaped via `escape_attr_into` (intended for inside a
-start tag opened via `Buffer.raw_trusted` in unrestricted HTML), returning whether it wrote.
-Refused inside text-only elements and `<svg>`/`<math>`/`<select>`/`<template>` subtrees (use
-`Tag` there). Also refuses any `name` that fails `is_valid_attr_name`, `on*` handlers,
-JS-expression attributes (`data-on-*`, `data-on:*`, `hx-on:*`, `hx-on-*`, `data-hx-on:*`,
-`data-hx-on-*`, `x-on:*`, `@*`), typed-only attributes (`srcdoc`, `srcset`, `imagesrcset`,
-`style`), and URL-bearing local names (`href`, `src`, `action`, `formaction`, `poster`, `cite`,
-`data`, `background`, `ping`, including `xlink:href`) whose `value` fails `is_safe_url` (every
-ASCII-whitespace-separated token for `ping`), all matched ASCII case-insensitively. On refusal,
-leaves written bytes unchanged, latches the first `Error`, and returns `false`.
-
-<div class="ref-item" id="html-Buffer-attr_url"><a class="ref-name" href="#html-Buffer-attr_url">html.Buffer.attr_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L597" target="_blank" rel="noopener" title="html.Buffer.attr_url on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.attr_url(mut b: Buffer, name: str, value: str) -> bool
-```
-
-Appends ` name="value"` with `value` checked by `is_safe_url` regardless of `name` (allowing
-relative URLs with no `:` before `/`, `?`, or `#`, plus `http:`, `https:`, `mailto:`, and
-`tel:`; every ASCII-whitespace-separated token for `ping`), enforcing the same context and
-attribute-name rules as `Buffer.attr`. On refusal, leaves written bytes unchanged, latches
-the first `Error`, and returns `false`.
-
-<div class="ref-item" id="html-Buffer-clear"><a class="ref-name" href="#html-Buffer-clear">html.Buffer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L257" target="_blank" rel="noopener" title="html.Buffer.clear on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.clear(mut b: Buffer)
-```
-
-Clears written bytes, markup context, text-only state, and any latched error while retaining
-capacity, and invalidates all previously captured `Buffer.Mark` values.
-
-<div class="ref-item" id="html-Buffer-close"><a class="ref-name" href="#html-Buffer-close">html.Buffer.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L427" target="_blank" rel="noopener" title="html.Buffer.close on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.close(mut b: Buffer, tag: str)
-```
-
-Appends `</tag>` when `tag` is allowed, and writes nothing (latching `Error.InvalidTag`)
-otherwise. Refuses `svg`, `math`, `select`, and `template`, and any call inside their subtrees
-(matching `Buffer.open`). Inside a text-only element opened via `Buffer.open`, only the
-matching closing tag is accepted; inside one opened via `Buffer.element_with`, manual closes
-are refused.
-
-<div class="ref-item" id="html-Buffer-comment"><a class="ref-name" href="#html-Buffer-comment">html.Buffer.comment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L672" target="_blank" rel="noopener" title="html.Buffer.comment on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.comment(mut b: Buffer, text: str)
-```
-
-Appends a safe HTML comment `<!--...-->` obeying WHATWG HTML §13.1.6: replaces NUL with
-`U+FFFD`, inserts a space to break `<!--`, `-->`, and `--!>`, prefixes a space before leading
-`>` or `->`, and suffixes a space after a trailing `-` (which also prevents trailing `<!-`).
-Refused inside text-only elements (where `<!--` is not parsed as a comment), writing nothing and
-latching `Error.InvalidTag` with the enclosing element name.
-
-<div class="ref-item" id="html-Buffer-css_string"><a class="ref-name" href="#html-Buffer-css_string">html.Buffer.css_string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L394" target="_blank" rel="noopener" title="html.Buffer.css_string on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.css_string(mut b: Buffer, s: str)
-```
-
-Appends `s` escaped for inside a quoted CSS `'...'` or `"..."` string via
-`escape_css_string_into` (does not emit surrounding quotes). Intended for `<style>` content;
-for `url('...')`, filter with `escape_url` first, and inside an HTML `style` attribute value,
-also HTML-attribute-escape the result with `escape_attr`.
-
-<div class="ref-item" id="html-Buffer-doctype"><a class="ref-name" href="#html-Buffer-doctype">html.Buffer.doctype</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L351" target="_blank" rel="noopener" title="html.Buffer.doctype on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.doctype(mut b: Buffer)
-```
-
-Appends the HTML5 doctype `<!DOCTYPE html>`. Refused inside text-only elements and
-`<svg>`/`<math>`/`<select>`/`<template>` subtrees (writes nothing, latches `Error.InvalidTag`).
-
-<div class="ref-item" id="html-Buffer-element"><a class="ref-name" href="#html-Buffer-element">html.Buffer.element</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L477" target="_blank" rel="noopener" title="html.Buffer.element on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.element(mut b: Buffer, tag: str, attrs: [(str, str)], text: str)
-```
-
-Appends `<tag ...>` with `attrs`, `text` escaped by `Buffer.text`, and `</tag>` when `tag` is
-allowed in the current context (same tag policy as `Buffer.element_with`, including refusing
-void tags inside SVG/MathML integration points); writes nothing and latches `Error.InvalidTag`
-otherwise.
-
-<div class="ref-item" id="html-Buffer-element_with"><a class="ref-name" href="#html-Buffer-element_with">html.Buffer.element_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L537" target="_blank" rel="noopener" title="html.Buffer.element_with on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.element_with(mut b: Buffer, tag: str, head: (mut Tag) -> (), body: (mut Buffer) -> () fails E) fails E
-```
-
-Appends `<tag ...>`, runs `body`, and appends `</tag>`, writing attributes through a scoped
-`Tag` writer (via [`std.mem.take`](std-mem.html#std-mem-take)).
-
-Preserves camelCase tag names (such as `linearGradient`) and blocks `script`, `style`,
-`plaintext`, and `frameset` (writing nothing, skipping `head` and `body`, and latching
-`Error.InvalidTag`). Conservatively tracks SVG/MathML namespaces, integration points, and
-restricted HTML insertion contexts (not a full HTML5 tree builder): from HTML dispatch
-(unrestricted HTML and integration points), `svg`/`math` enter SVG/MathML, while HTML
-`<select>`/`<template>` subtrees refuse `svg`/`math` (in foreign content, `svg`, `math`,
-`select`, and `template` stay in the enclosing foreign namespace, except `svg` directly inside
-non-HTML MathML `annotation-xml`, which enters SVG while other children stay in MathML); foreign
-content refuses WHATWG §13.2.6.5 breakout start tags (including `font`) and `animate`/`set`
-(since `attributeName` can target `href`/`xlink:href`/`style`).
-
-Inside SVG/MathML integration points (SVG `foreignObject`/`desc`, plus `title` which is further
-restricted to escaped text below; MathML `mi`/`mo`/`mn`/`ms`/`mtext`; and MathML
-`annotation-xml` whose first `encoding` is `text/html` or `application/xhtml+xml`, ASCII
-case-insensitive), only a stack-balanced HTML subset plus nested `svg`/`math` is accepted so
-descendants cannot pop enclosing foreign elements (for
-example via table insertion modes, `form`, implicit `p`/heading closes, or stray void end tags):
-flow containers (`address`, `article`, `aside`, `blockquote`, `details`, `div`, `figcaption`,
-`figure`, `footer`, `header`, `hgroup`, `main`, `nav`, `pre`, `section`, `summary`),
-phrasing-only blocks (`p`, `h1`..`h6`, whose descendants are limited to phrasing tags and
-`svg`/`math`), non-formatting phrasing tags (`abbr`, `bdi`, `bdo`, `cite`, `data`, `del`, `dfn`,
-`ins`, `kbd`, `mark`, `q`, `samp`, `span`, `sub`, `sup`, `time`, `var`), and void tags only via
-`Buffer.void_element` / `Buffer.void_element_with` (`br`, `img`, `wbr`, plus `hr` outside
-`p`/`h1`..`h6`). Table, form, `select`, `template`, list/ruby auto-closing, scoping, document,
-text-only, `mglyph`/`malignmark`, and active-formatting tags (such as `a`, `b`, `em`, `strong`,
-`code`) are refused there.
-
-Anywhere inside `<svg>`, `<math>`, `<select>`, or `<template>` subtrees (including integration
-points), `open`, `close`, `attr`, `attr_url`, `doctype`, `style`, `script`, `script_src`, and
-`json_script` are refused. Unclassified `Buffer.html` fragments are also refused there, except
-inside text-only elements (such as `svg` -> `title`), where text-only escaping takes precedence
-without latching an error.
-
-In all contexts where allowed (including SVG/MathML, such as SVG `title`), text-only elements
-(`title`, `textarea`, `iframe`, `noscript`, `noembed`, `noframes`, `xmp`) restrict `body` to
-escaped text: nested tags, comments, `attr`, `attr_url`, `doctype`, `style`, and script helpers
-are refused, and `Buffer.html` is escaped via `escape_text_into` (RAWTEXT elements do not
-decode entities; `Buffer.raw_trusted` remains unchecked).
-
-Runs `body` in a nested mark scope (marks cannot cross into or out of `body`). If `body` fails,
-discards this element's partial bytes and restores markup context, text-only state, and latched
-error before propagating `E` (if `body` called `Buffer.clear`, `b` is left empty in top-level
-HTML context with the saved error, as in `Buffer.with_rollback`). If `body` returns after
-calling `Buffer.clear` or leaving a `Buffer.open` text-only element unclosed, the current
-state stays active and `</tag>` is omitted (latching `Error.InvalidTag`). Replacing `head`'s
-`mut Tag` or `body`'s `mut Buffer` with a distinct builder (directly or in a nested callback)
-discards the swapped-in bytes and any error recorded during `element_with`, omits `</tag>`,
-leaves `b` empty in top-level HTML context, rotates `b`'s ID, restores any error latched before
-`element_with`, and otherwise latches `Error.MalformedTemplate(0)`.
-
-<div class="ref-item" id="html-Buffer-error"><a class="ref-name" href="#html-Buffer-error">html.Buffer.error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L288" target="_blank" rel="noopener" title="html.Buffer.error on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.error(b: Buffer) -> Option<Error>
-```
-
-Returns the first validation error latched on `b`, or `.None`.
-
-<div class="ref-item" id="html-Buffer-f64"><a class="ref-name" href="#html-Buffer-f64">html.Buffer.f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L656" target="_blank" rel="noopener" title="html.Buffer.f64 on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.f64(mut b: Buffer, n: f64, decimals: Option<u8> = .None)
-```
-
-Appends `n` formatted with `decimals` fixed fractional digits (via `format_f64`, clamped to
-18) when `.Some`, or shortest compact decimal (via [`std.text.push_f64_shortest_compact`](std-text.html#std-text-push_f64_shortest_compact)) when
-`.None`. Non-finite values print `NaN`, `inf`, or `-inf`.
-
-<div class="ref-item" id="html-Buffer-finish"><a class="ref-name" href="#html-Buffer-finish">html.Buffer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L766" target="_blank" rel="noopener" title="html.Buffer.finish on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.finish(move b: Buffer) -> Html
-```
-
-Ends the document, returning its bytes as one `Html` without copying valid UTF-8 again.
-Ignores any latched error (refused inputs were already omitted fail-closed), and appends the
-matching closing tag if a text-only element opened via `Buffer.open` was left unclosed so the
-returned fragment cannot swallow following markup.
-
-<div class="ref-item" id="html-Buffer-finish_strict"><a class="ref-name" href="#html-Buffer-finish_strict">html.Buffer.finish_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L777" target="_blank" rel="noopener" title="html.Buffer.finish_strict on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.finish_strict(move b: Buffer) -> Html fails { Error }
-```
-
-Strict twin of `Buffer.finish`: fails with the first latched `Error` if any write was
-refused, or `Error.InvalidTag` if a text-only element opened via `Buffer.open` was left
-unclosed; otherwise returns the sealed `Html` without copying valid UTF-8 again.
-
-<div class="ref-item" id="html-Buffer-html"><a class="ref-name" href="#html-Buffer-html">html.Buffer.html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L611" target="_blank" rel="noopener" title="html.Buffer.html on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.html(mut b: Buffer, h: Html)
-```
-
-Appends `h`'s markup without double-escaping in unrestricted HTML (assuming `h` is a balanced
-HTML fragment; `Buffer` does not scan `h`). Text-only escaping takes precedence over
-restricted-subtree refusal: inside text-only elements (`title`, `textarea`, `iframe`,
-`noscript`, `noembed`, `noframes`, `xmp`), even within `<svg>`, `<math>`, `<select>`, or
-`<template>` (such as `svg` -> `title`), `h` is escaped via `escape_text_into` without
-latching an error so it cannot close the enclosing element. Otherwise, inside `<svg>`, `<math>`,
-`<select>`, and `<template>` subtrees (including integration points), unclassified `Html`
-fragments are refused, writing nothing and latching `Error.InvalidTag("html")`, because
-HTML-balanced fragments (such as `<script>` or `<style>`) can parse differently or be ignored
-in those insertion modes.
-
-<div class="ref-item" id="html-Buffer-i64"><a class="ref-name" href="#html-Buffer-i64">html.Buffer.i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L649" target="_blank" rel="noopener" title="html.Buffer.i64 on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.i64(mut b: Buffer, n: i64)
-```
-
-Appends `n` in decimal with its sign, straight into the buffer.
-
-<div class="ref-item" id="html-Buffer-is_empty"><a class="ref-name" href="#html-Buffer-is_empty">html.Buffer.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L272" target="_blank" rel="noopener" title="html.Buffer.is_empty on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.is_empty(b: Buffer) -> bool
-```
-
-Returns true when no bytes have been written. Does not reflect a latched `Buffer.error`.
-
-<div class="ref-item" id="html-Buffer-js_string"><a class="ref-name" href="#html-Buffer-js_string">html.Buffer.js_string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L371" target="_blank" rel="noopener" title="html.Buffer.js_string on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.js_string(mut b: Buffer, s: str)
-```
-
-Appends `s` escaped for inside an existing JS `'...'`, `"..."`, or `` `...` `` literal via
-`escape_js_string_into` (does not emit surrounding quotes). Intended for inline `<script>`
-content; inside an HTML attribute value, also HTML-attribute-escape the result with
-`escape_attr`.
-
-<div class="ref-item" id="html-Buffer-js_value"><a class="ref-name" href="#html-Buffer-js_value">html.Buffer.js_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L386" target="_blank" rel="noopener" title="html.Buffer.js_value on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.js_value<T: std.Json>(mut b: Buffer, v: T)
-```
-
-Appends script-safe JSON text for `v` via `escape_js_value_into`, escaping `<`, `>`, `&`,
-`U+2028`, and `U+2029` as `\uXXXX` to prevent `<script>` breakouts and JS line-separator
-hazards.
-
-Assumes `T`'s `std.Json` impl produces valid JSON; does not validate arbitrary serializer
-output. Object keys such as `"__proto__"` are preserved as JSON text rather than rewritten
-for an executable JS object literal (where `"__proto__"` sets the prototype and duplicate
-`"__proto__"` keys are a syntax error). For arbitrary or untrusted keys, place the output in
-`<script type="application/json">` (see `Buffer.json_script`) and read it with `JSON.parse`,
-or escape it with `escape_js_string` inside `JSON.parse('...')`. Wrap with `escape_attr`
-when placing the JSON text inside a quoted HTML attribute (such as `data-*`).
-
-<div class="ref-item" id="html-Buffer-json_script"><a class="ref-name" href="#html-Buffer-json_script">html.Buffer.json_script</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L743" target="_blank" rel="noopener" title="html.Buffer.json_script on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.json_script<T: std.Json>(mut b: Buffer, media_type: str, value: T, attrs: Attrs = Attrs.new())
-```
-
-Appends a JSON HTML `<script type="...">...</script>` block encoded via
-`escape_js_value_into`.
-
-Refused inside `<svg>`/`<math>`/`<select>`/`<template>` subtrees (including integration points)
-and text-only elements, writing nothing and latching `Error.InvalidTag("script")`. `media_type`
-(ASCII case-insensitive, no whitespace or parameters) must be `application/json`, `importmap`,
-`speculationrules`, or `application/<subtype>+json` where `<subtype>` matches
-`[a-zA-Z0-9][a-zA-Z0-9._-]*` (such as `application/ld+json`). Other types (such as
-`text/javascript` or `module`) write nothing and latch `Error.InvalidMediaType`. Note that
-`importmap` and `speculationrules` are interpreted by the browser, so pass only trusted values
-for them. Conflicting `type`, `src`, `href`, and `xlink:href` attributes in `attrs` are
-stripped and latch `Error.InvalidAttr`.
-
-<div class="ref-item" id="html-Buffer-len"><a class="ref-name" href="#html-Buffer-len">html.Buffer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L267" target="_blank" rel="noopener" title="html.Buffer.len on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.len(b: Buffer) -> u64
-```
-
-Returns the number of UTF-8 bytes written so far.
-
-<div class="ref-item" id="html-Buffer-mark"><a class="ref-name" href="#html-Buffer-mark">html.Buffer.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L293" target="_blank" rel="noopener" title="html.Buffer.mark on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.mark(b: Buffer) -> Buffer.Mark
-```
-
-Captures a zero-allocation checkpoint for a later `Buffer.rollback` in the same scope.
-
-<div class="ref-item" id="html-Buffer-new"><a class="ref-name" href="#html-Buffer-new">html.Buffer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L246" target="_blank" rel="noopener" title="html.Buffer.new on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.new() -> Buffer
-```
-
-An empty document, with no allocation until the first write.
-
-<div class="ref-item" id="html-Buffer-open"><a class="ref-name" href="#html-Buffer-open">html.Buffer.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L409" target="_blank" rel="noopener" title="html.Buffer.open on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.open(mut b: Buffer, tag: str, attrs: [(str, str)])
-```
-
-Appends `<tag ...>` with `attrs` in unrestricted HTML when `tag` is allowed, and writes nothing
-(latching `Error.InvalidTag`) otherwise. `tag` is an ASCII letter followed by letters, digits,
-or `-`, never `script`, `style`, `plaintext`, or `frameset` (case-insensitive; use
-`Buffer.script` or `Buffer.style`). Each attribute follows the `Buffer.attr` policy.
-
-Unpaired `open` and `close` refuse `svg`, `math`, `select`, and `template`, and are refused
-anywhere inside their subtrees (including integration points) so context tracking stays
-consistent without allocating an open-element stack; use `Buffer.element_with` there. Keep
-`open`/`close` calls balanced. Opening a text-only element (`title`, `textarea`, `iframe`,
-`noscript`, `noembed`, `noframes`, `xmp`) restricts subsequent writes to escaped text until the
-matching `Buffer.close`.
-
-<div class="ref-item" id="html-Buffer-raw_trusted"><a class="ref-name" href="#html-Buffer-raw_trusted">html.Buffer.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L357" target="_blank" rel="noopener" title="html.Buffer.raw_trusted on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.raw_trusted(mut b: Buffer, s: str)
-```
-
-Appends `s` as markup, unescaped: static tags and fragments, never untrusted input.
-
-<div class="ref-item" id="html-Buffer-render"><a class="ref-name" href="#html-Buffer-render">html.Buffer.render</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L632" target="_blank" rel="noopener" title="html.Buffer.render on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.render<T: Render>(mut b: Buffer, value: T)
-```
-
-Renders `value` straight into `b` via `Render` in `b`'s current context, preserving `b`'s
-latched `Error`, text-only guard, and `Buffer.Mark` / `Buffer.with_rollback` semantics.
-
-Inside a text-only element (`TEXT_ONLY_TAGS`), `value` renders in RCDATA/text-only context
-(escaping `Html` without latching an error and refusing `Attr`, `Attrs`, and
-`Interpolator.with_buffer`). Otherwise `value` renders in data context with `b`'s current
-markup context, so `Html` is refused inside `<svg>`, `<math>`, `<select>`, and `<template>`
-subtrees (latching `Error.InvalidTag("html")`, matching `Buffer.html`) and
-`Interpolator.with_buffer` inherits the same guards in a nested mark scope (with any prior
-latched error held outside the callback without cloning and restored on return unless
-`Buffer.clear` was called without replacing the builder, including inside a failing inner
-rollback). Raw NUL bytes emitted by `value` are replaced with `U+FFFD`.
-
-<div class="ref-item" id="html-Buffer-rollback"><a class="ref-name" href="#html-Buffer-rollback">html.Buffer.rollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L313" target="_blank" rel="noopener" title="html.Buffer.rollback on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.rollback(mut b: Buffer, mark: Buffer.Mark) -> bool
-```
-
-Rewinds `b` to `mark` without freeing capacity, restoring the saved text-only guard and clearing
-any error latched after `mark`, and returns `true`.
-
-Returns `false` and leaves `b` unchanged when `mark` belongs to a different callback scope
-(such as an outer scope or a completed `Buffer.element_with` / `Buffer.with_rollback`), was
-invalidated by `Buffer.clear`, callback replacement, or an earlier state-changing
-`Buffer.rollback` in this scope, or lies past `Buffer.len`. `mark` must come from
-`Buffer.mark` on this same `Buffer` (UTF-8 truncation is still clamped to a scalar boundary).
-Any rollback that truncates bytes or clears a latched error invalidates marks in the current
-scope; use `Buffer.with_rollback` for nested checkpoints.
-
-<div class="ref-item" id="html-Buffer-script"><a class="ref-name" href="#html-Buffer-script">html.Buffer.script</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L708" target="_blank" rel="noopener" title="html.Buffer.script on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.script(mut b: Buffer, js: Js, attrs: Attrs = Attrs.new())
-```
-
-Appends an inline HTML `<script ...>...</script>` for sealed `Js`, rewriting `</` before
-ASCII case-insensitive `script` (when followed by ASCII whitespace, `/`, `>`, or end of input)
-to `<\/` and `<!--` to `<\!--` so the element cannot close early or enter script-data-escaped
-state. Longer names such as `</scripture` stay untouched. These escapes preserve meaning only
-inside ordinary cooked JS string literals and `//` or `/* ... */` comments; they do not preserve
-bare code tokens (such as `0</script/` or `a<!--b`), regex literals (such as `/<!--/u`),
-Annex B HTML-like comments (`<!-- ...`), or tagged-template raw contents (such as
-``String.raw`</script>` ``).
-
-Refused inside `<svg>`/`<math>`/`<select>`/`<template>` subtrees (including integration points)
-and text-only elements, writing nothing and latching `Error.InvalidTag("script")`. Strips
-conflicting `src`, `href`, and `xlink:href` attributes from `attrs` and latches
-`Error.InvalidAttr`.
-
-<div class="ref-item" id="html-Buffer-script_src"><a class="ref-name" href="#html-Buffer-script_src">html.Buffer.script_src</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L723" target="_blank" rel="noopener" title="html.Buffer.script_src on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.script_src(mut b: Buffer, src: Url, attrs: Attrs = Attrs.new())
-```
-
-Appends an external HTML `<script src="..."></script>` for a sealed `Url`. Refused inside
-`<svg>`/`<math>`/`<select>`/`<template>` subtrees (including integration points; SVG uses
-`href`/`xlink:href` rather than `src`) and text-only elements, writing nothing and latching
-`Error.InvalidTag("script")`. Strips conflicting `src`, `href`, and `xlink:href` attributes
-from `attrs` and latches `Error.InvalidAttr`. `Url` checks only the scheme allowlist, not
-origin trust: pass only trusted script URLs.
-
-<div class="ref-item" id="html-Buffer-style"><a class="ref-name" href="#html-Buffer-style">html.Buffer.style</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L686" target="_blank" rel="noopener" title="html.Buffer.style on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.style(mut b: Buffer, css: Css, attrs: Attrs = Attrs.new())
-```
-
-Appends an HTML `<style ...>...</style>` for sealed `Css`, rewriting `</` before ASCII
-case-insensitive `style` (when followed by ASCII whitespace, `/`, `>`, or end of input) to
-`<\2f ` (preserving the tag letters' case) to prevent closing the element early. Refused inside
-text-only elements and `<svg>`/`<math>`/`<select>`/`<template>` subtrees (including integration
-points, since `<style>` can parse in data state or be ignored there), writing nothing and
-latching `Error.InvalidTag("style")`.
-
-<div class="ref-item" id="html-Buffer-text"><a class="ref-name" href="#html-Buffer-text">html.Buffer.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L363" target="_blank" rel="noopener" title="html.Buffer.text on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.text(mut b: Buffer, s: str)
-```
-
-Appends `s` as text via `escape_text_into`: `& < > " '` become
-`&amp; &lt; &gt; &quot; &#39;`, leaving every other byte unchanged.
-
-<div class="ref-item" id="html-Buffer-to_str"><a class="ref-name" href="#html-Buffer-to_str">html.Buffer.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L283" target="_blank" rel="noopener" title="html.Buffer.to_str on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.to_str(b: Buffer) -> str
-```
-
-Copies the written bytes into an owned `str` without consuming `b` (matching
-[`std.text.Builder.to_str`](std-text.html#std-text-Builder-to_str); `std.bytes.Bytes` cannot borrow a `view str` without copying).
-
-<div class="ref-item" id="html-Buffer-u64"><a class="ref-name" href="#html-Buffer-u64">html.Buffer.u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L644" target="_blank" rel="noopener" title="html.Buffer.u64 on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.u64(mut b: Buffer, n: u64)
-```
-
-Appends `n` in decimal, straight into the buffer.
-
-<div class="ref-item" id="html-Buffer-void_element"><a class="ref-name" href="#html-Buffer-void_element">html.Buffer.void_element</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L455" target="_blank" rel="noopener" title="html.Buffer.void_element on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.void_element(mut b: Buffer, tag: str, attrs: [(str, str)])
-```
-
-Appends a void element `<tag ...>`, self-closing (`/>`) for foreign elements (inside SVG/MathML
-and empty `svg`/`math` roots) so the browser stays in the parent namespace. In HTML outside
-integration points, accepts only the 13 WHATWG HTML §13.1.2 void elements (`area`, `base`,
-`br`, `col`, `embed`, `hr`, `img`, `input`, `link`, `meta`, `source`, `track`, `wbr`) plus empty
-`svg`/`math` roots (outside `select`/`template`). Inside SVG/MathML integration points, accepts
-only `br`, `img`, `wbr`, empty `svg`/`math` roots, and (outside `p`/`h1`..`h6`) `hr`. In
-foreign content, refuses text-only elements (`title`, `textarea`, `iframe`, `noscript`,
-`noembed`, `noframes`, `xmp`), `animate`/`set`, WHATWG §13.2.6.5 breakout tags (including
-`font`), and invalid/blocked tags. On refusal, writes nothing and latches `Error.InvalidTag`.
-Does not change markup context.
-
-<div class="ref-item" id="html-Buffer-void_element_with"><a class="ref-name" href="#html-Buffer-void_element_with">html.Buffer.void_element_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L467" target="_blank" rel="noopener" title="html.Buffer.void_element_with on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.void_element_with(mut b: Buffer, tag: str, head: (mut Tag) -> ())
-```
-
-Appends a void element whose attributes are written through a scoped `Tag` writer,
-following the same self-closing and tag rules as `Buffer.void_element`. Writes nothing, skips
-`head`, and latches `Error.InvalidTag` when refused. Replacing `head`'s `mut Tag` with a
-distinct builder discards the swapped-in bytes and any forged error, leaves `b` empty in
-top-level HTML context, rotates `b`'s ID, restores any prior latched error, and otherwise
-latches `Error.MalformedTemplate(0)`.
-
-<div class="ref-item" id="html-Buffer-with_capacity"><a class="ref-name" href="#html-Buffer-with_capacity">html.Buffer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L251" target="_blank" rel="noopener" title="html.Buffer.with_capacity on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.with_capacity(capacity: u64) -> Buffer
-```
-
-An empty document that starts with room for `capacity` bytes.
-
-<div class="ref-item" id="html-Buffer-with_rollback"><a class="ref-name" href="#html-Buffer-with_rollback">html.Buffer.with_rollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L338" target="_blank" rel="noopener" title="html.Buffer.with_rollback on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.with_rollback(mut b: Buffer, body: (mut Buffer) -> () fails E) fails E
-```
-
-Runs `body` in a nested mark scope; if `body` fails, restores `b`'s byte length, markup context,
-text-only state, and latched error before propagating `E`. Outer `Buffer.Mark` values cannot
-be rolled back from inside `body`. If `body` calls `Buffer.clear` and then fails, the cleared
-prefix cannot be regrown: `b` is left empty in top-level HTML context with the saved error.
-Replacing `body`'s `mut Buffer` with a distinct builder (directly or in a nested callback)
-discards the swapped-in bytes and any error recorded during `body`, leaves `b` empty in
-top-level HTML context, rotates `b`'s ID (invalidating outer marks and notifying enclosing
-scopes), restores any error latched before `with_rollback`, and otherwise latches
-`Error.MalformedTemplate(0)`.
-
-<p class="ref-owner" id="of-html-Css"><a href="#html-Css">html.Css</a></p>
-
-<div class="ref-item" id="html-Css-as_str"><a class="ref-name" href="#html-Css-as_str">html.Css.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L152" target="_blank" rel="noopener" title="html.Css.as_str on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.as_str(v: Css) -> view str
-```
-
-Borrows `v`'s underlying CSS text without copying.
-
-<div class="ref-item" id="html-Css-empty"><a class="ref-name" href="#html-Css-empty">html.Css.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L34" target="_blank" rel="noopener" title="html.Css.empty on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.empty() -> Css
-```
-
-Returns empty CSS with zero heap allocations.
-
-<div class="ref-item" id="html-Css-from_style"><a class="ref-name" href="#html-Css-from_style">html.Css.from_style</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L138" target="_blank" rel="noopener" title="html.Css.from_style on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.from_style(s: Style) -> Css
-```
-
-Serializes `s` as semicolon-separated CSS declarations (`prop: value; prop2: value2`).
-
-<div class="ref-item" id="html-Css-into_str"><a class="ref-name" href="#html-Css-into_str">html.Css.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L157" target="_blank" rel="noopener" title="html.Css.into_str on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.into_str(move v: Css) -> str
-```
-
-Consumes `v` and returns its underlying CSS text.
-
-<div class="ref-item" id="html-Css-is_empty"><a class="ref-name" href="#html-Css-is_empty">html.Css.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L163" target="_blank" rel="noopener" title="html.Css.is_empty on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.is_empty(v: Css) -> bool
-```
-
-Returns true when `v`'s underlying CSS text is empty.
-
-<div class="ref-item" id="html-Css-join"><a class="ref-name" href="#html-Css-join">html.Css.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L127" target="_blank" rel="noopener" title="html.Css.join on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.join(parts: [Css]) -> Css
-```
-
-Joins non-empty `parts` with a single newline (`\n`).
-
-<div class="ref-item" id="html-Css-layer"><a class="ref-name" href="#html-Css-layer">html.Css.layer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L83" target="_blank" rel="noopener" title="html.Css.layer on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.layer(name: str, css: Css) -> Css fails { Error }
-```
-
-Wraps `css` in `@layer <name> { ... }`.
-
-`name` must be one or more `.`-separated ASCII CSS identifiers, none of which is a CSS-wide
-keyword (`initial`, `inherit`, `unset`, `revert`, `revert-layer`).
-
-<div class="ref-item" id="html-Css-layer_order"><a class="ref-name" href="#html-Css-layer_order">html.Css.layer_order</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L106" target="_blank" rel="noopener" title="html.Css.layer_order on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.layer_order(names: [str]) -> Css fails { Error }
-```
-
-Builds a cascade-layer order statement `@layer a, b, c;`.
-Returns `Css.empty` when `names` is empty. Validates each name as `Css.layer` does.
-
-<div class="ref-item" id="html-Css-raw_trusted"><a class="ref-name" href="#html-Css-raw_trusted">html.Css.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L39" target="_blank" rel="noopener" title="html.Css.raw_trusted on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.raw_trusted(move s: str) -> Css
-```
-
-Wraps `s` as trusted CSS without validation or escaping.
-
-<div class="ref-item" id="html-Css-vars"><a class="ref-name" href="#html-Css-vars">html.Css.vars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L50" target="_blank" rel="noopener" title="html.Css.vars on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.vars(selector: str, vars: [(str, Css.Value)]) -> Css fails { Error }
-```
-
-Builds a rule assigning CSS custom properties (`--[a-zA-Z0-9_-]+`) under a simple `selector`.
-
-`selector` must be `:root`, `.ident`, `#ident` (ASCII CSS identifier), or
-`[data-<name>="<value>"]` where `<name>` matches `[a-zA-Z0-9_-]+` and `<value>` matches
-`[a-zA-Z0-9_.-]+`. Fails with `Error.InvalidCss` on any other selector, any invalid custom
-property name, or an empty `Css.Value`. Returns `Css.empty` when `vars` is empty (after
-validating `selector`).
-
-<p class="ref-owner" id="of-html-Css-Value"><a href="#html-Css-Value">html.Css.Value</a></p>
-
-<div class="ref-item" id="html-Css-Value-as_str"><a class="ref-name" href="#html-Css-Value-as_str">html.Css.Value.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L306" target="_blank" rel="noopener" title="html.Css.Value.as_str on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.as_str(v: Css.Value) -> view str
-```
-
-Borrows `v`'s underlying CSS value text without copying.
-
-<div class="ref-item" id="html-Css-Value-deg"><a class="ref-name" href="#html-Css-Value-deg">html.Css.Value.deg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L237" target="_blank" rel="noopener" title="html.Css.Value.deg on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.deg(n: f32) -> Css.Value
-```
-
-Formats a `deg` angle; non-finite values and `-0.0` become `0deg`.
-
-<div class="ref-item" id="html-Css-Value-em"><a class="ref-name" href="#html-Css-Value-em">html.Css.Value.em</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L222" target="_blank" rel="noopener" title="html.Css.Value.em on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.em(n: f32) -> Css.Value
-```
-
-Formats an `em` length; non-finite values and `-0.0` become `0em`.
-
-<div class="ref-item" id="html-Css-Value-hex"><a class="ref-name" href="#html-Css-Value-hex">html.Css.Value.hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L174" target="_blank" rel="noopener" title="html.Css.Value.hex on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.hex(s: str) -> Css.Value fails { Error }
-```
-
-Validates a `#rgb`, `#rgba`, `#rrggbb`, or `#rrggbbaa` hex color.
-
-<div class="ref-item" id="html-Css-Value-in"><a class="ref-name" href="#html-Css-Value-in">html.Css.Value.in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L249" target="_blank" rel="noopener" title="html.Css.Value.in on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.in(n: f32) -> Css.Value
-```
-
-Formats an `in` length; non-finite values and `-0.0` become `0in`.
-
-<div class="ref-item" id="html-Css-Value-into_str"><a class="ref-name" href="#html-Css-Value-into_str">html.Css.Value.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L311" target="_blank" rel="noopener" title="html.Css.Value.into_str on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.into_str(move v: Css.Value) -> str
-```
-
-Consumes `v` and returns its underlying CSS value text.
-
-<div class="ref-item" id="html-Css-Value-is_empty"><a class="ref-name" href="#html-Css-Value-is_empty">html.Css.Value.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L317" target="_blank" rel="noopener" title="html.Css.Value.is_empty on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.is_empty(v: Css.Value) -> bool
-```
-
-Returns true when `v`'s underlying CSS value text is empty.
-
-<div class="ref-item" id="html-Css-Value-keyword"><a class="ref-name" href="#html-Css-Value-keyword">html.Css.Value.keyword</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L263" target="_blank" rel="noopener" title="html.Css.Value.keyword on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.keyword(s: str) -> Css.Value fails { Error }
-```
-
-Validates a bare CSS keyword or simple token matching `^[a-zA-Z0-9_-]+$`.
-
-<div class="ref-item" id="html-Css-Value-list"><a class="ref-name" href="#html-Css-Value-list">html.Css.Value.list</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L252" target="_blank" rel="noopener" title="html.Css.Value.list on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.list(items: [Css.Value]) -> Css.Value
-```
-
-Joins non-empty `items` with a single ASCII space for shorthands such as `1px solid #ddd`.
-
-<div class="ref-item" id="html-Css-Value-mm"><a class="ref-name" href="#html-Css-Value-mm">html.Css.Value.mm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L243" target="_blank" rel="noopener" title="html.Css.Value.mm on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.mm(n: f32) -> Css.Value
-```
-
-Formats an `mm` length; non-finite values and `-0.0` become `0mm`.
-
-<div class="ref-item" id="html-Css-Value-ms"><a class="ref-name" href="#html-Css-Value-ms">html.Css.Value.ms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L234" target="_blank" rel="noopener" title="html.Css.Value.ms on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.ms(n: f32) -> Css.Value
-```
-
-Formats an `ms` duration; non-finite values and `-0.0` become `0ms`.
-
-<div class="ref-item" id="html-Css-Value-number"><a class="ref-name" href="#html-Css-Value-number">html.Css.Value.number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L240" target="_blank" rel="noopener" title="html.Css.Value.number on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.number(n: f32) -> Css.Value
-```
-
-Formats a unitless CSS number; non-finite values and `-0.0` become `0`.
-
-<div class="ref-item" id="html-Css-Value-oklch"><a class="ref-name" href="#html-Css-Value-oklch">html.Css.Value.oklch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L200" target="_blank" rel="noopener" title="html.Css.Value.oklch on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.oklch(l: f32, c: f32, h: f32, a: f32 = 1.0) -> Css.Value
-```
-
-Formats a CSS Color 4 `oklch(l c h)` or `oklch(l c h / a)` value.
-Clamps `l` and `a` to `0.0..=1.0` (`NaN` becomes `0.0`), normalizes negative or non-finite `c`
-to `0`, and normalizes non-finite `h` to `0`. Omits `/ a` when the clamped alpha is `1.0`.
-
-<div class="ref-item" id="html-Css-Value-percent"><a class="ref-name" href="#html-Css-Value-percent">html.Css.Value.percent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L225" target="_blank" rel="noopener" title="html.Css.Value.percent on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.percent(n: f32) -> Css.Value
-```
-
-Formats a percentage (`%`); non-finite values and `-0.0` become `0%`.
-
-<div class="ref-item" id="html-Css-Value-pt"><a class="ref-name" href="#html-Css-Value-pt">html.Css.Value.pt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L246" target="_blank" rel="noopener" title="html.Css.Value.pt on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.pt(n: f32) -> Css.Value
-```
-
-Formats a `pt` length; non-finite values and `-0.0` become `0pt`.
-
-<div class="ref-item" id="html-Css-Value-px"><a class="ref-name" href="#html-Css-Value-px">html.Css.Value.px</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L216" target="_blank" rel="noopener" title="html.Css.Value.px on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.px(n: f32) -> Css.Value
-```
-
-Formats a `px` length; non-finite values and `-0.0` become `0px`.
-
-<div class="ref-item" id="html-Css-Value-rem"><a class="ref-name" href="#html-Css-Value-rem">html.Css.Value.rem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L219" target="_blank" rel="noopener" title="html.Css.Value.rem on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.rem(n: f32) -> Css.Value
-```
-
-Formats a `rem` length; non-finite values and `-0.0` become `0rem`.
-
-<div class="ref-item" id="html-Css-Value-rgb"><a class="ref-name" href="#html-Css-Value-rgb">html.Css.Value.rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L184" target="_blank" rel="noopener" title="html.Css.Value.rgb on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.rgb(r: u8, g: u8, b: u8, a: f32 = 1.0) -> Css.Value
-```
-
-Formats a CSS Color 4 `rgb(r g b)` or `rgb(r g b / a)` value.
-Clamps `a` to `0.0..=1.0` (`NaN` becomes `0.0`); omits `/ a` when the clamped alpha is `1.0`.
-
-<div class="ref-item" id="html-Css-Value-str"><a class="ref-name" href="#html-Css-Value-str">html.Css.Value.str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L272" target="_blank" rel="noopener" title="html.Css.Value.str on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.str(s: str) -> Css.Value
-```
-
-Formats `s` as a double-quoted CSS string literal escaped via `escape_css_string_into`.
-
-<div class="ref-item" id="html-Css-Value-url"><a class="ref-name" href="#html-Css-Value-url">html.Css.Value.url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L296" target="_blank" rel="noopener" title="html.Css.Value.url on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.url(url: Url) -> Css.Value
-```
-
-Formats a quoted CSS `url("...")` from a sealed `Url`, escaping the interior via
-`escape_css_string_into`.
-
-<div class="ref-item" id="html-Css-Value-var_ref"><a class="ref-name" href="#html-Css-Value-var_ref">html.Css.Value.var_ref</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L282" target="_blank" rel="noopener" title="html.Css.Value.var_ref on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.var_ref(name: str) -> Css.Value fails { Error }
-```
-
-Formats a custom-property reference `var(--...)` after validating `name` against
-`^--[a-zA-Z0-9_-]+$`.
-
-<div class="ref-item" id="html-Css-Value-vh"><a class="ref-name" href="#html-Css-Value-vh">html.Css.Value.vh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L231" target="_blank" rel="noopener" title="html.Css.Value.vh on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.vh(n: f32) -> Css.Value
-```
-
-Formats a `vh` length; non-finite values and `-0.0` become `0vh`.
-
-<div class="ref-item" id="html-Css-Value-vw"><a class="ref-name" href="#html-Css-Value-vw">html.Css.Value.vw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L228" target="_blank" rel="noopener" title="html.Css.Value.vw on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Css.Value.vw(n: f32) -> Css.Value
-```
-
-Formats a `vw` length; non-finite values and `-0.0` become `0vw`.
-
-<p class="ref-owner" id="of-html-Html"><a href="#html-Html">html.Html</a></p>
-
-<div class="ref-item" id="html-Html-as_str"><a class="ref-name" href="#html-Html-as_str">html.Html.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L61" target="_blank" rel="noopener" title="html.Html.as_str on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Html.as_str(v: Html) -> view str
-```
-
-Borrows `v`'s underlying text without copying.
-
-<div class="ref-item" id="html-Html-concat"><a class="ref-name" href="#html-Html-concat">html.Html.concat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L45" target="_blank" rel="noopener" title="html.Html.concat on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Html.concat(parts: [Html]) -> Html
-```
-
-Concatenates `parts` in order without escaping.
-
-<div class="ref-item" id="html-Html-empty"><a class="ref-name" href="#html-Html-empty">html.Html.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L35" target="_blank" rel="noopener" title="html.Html.empty on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Html.empty() -> Html
-```
-
-Returns empty HTML markup with zero heap allocations.
-
-<div class="ref-item" id="html-Html-into_str"><a class="ref-name" href="#html-Html-into_str">html.Html.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L66" target="_blank" rel="noopener" title="html.Html.into_str on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Html.into_str(move v: Html) -> str
-```
-
-Consumes `v` and returns its underlying text.
-
-<div class="ref-item" id="html-Html-is_empty"><a class="ref-name" href="#html-Html-is_empty">html.Html.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L72" target="_blank" rel="noopener" title="html.Html.is_empty on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Html.is_empty(v: Html) -> bool
-```
-
-Returns true when `v`'s underlying text is empty.
-
-<div class="ref-item" id="html-Html-raw_trusted"><a class="ref-name" href="#html-Html-raw_trusted">html.Html.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L40" target="_blank" rel="noopener" title="html.Html.raw_trusted on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Html.raw_trusted(move s: str) -> Html
-```
-
-Wraps `s` as trusted HTML without escaping.
-
-<p class="ref-owner" id="of-html-Interpolator"><a href="#html-Interpolator">html.Interpolator</a></p>
-
-<div class="ref-item" id="html-Interpolator-finish"><a class="ref-name" href="#html-Interpolator-finish">html.Interpolator.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L318" target="_blank" rel="noopener" title="html.Interpolator.finish on GitHub">pkg/html/interpolator.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.finish(move b: Interpolator) -> Html
-```
-
-Finishes the template infallibly, returning `Html.empty` if the template was malformed or
-ended inside incomplete tag syntax (such as `<div` or an unclosed attribute), a comment, a
-CDATA section, or an unclosed text-only element, `<style>`, `<script>`, `<svg>`, `<math>`,
-`<select>`, or `<template>`. Ordinary HTML elements such as `<p>` do not require end tags.
-
-<div class="ref-item" id="html-Interpolator-finish_strict"><a class="ref-name" href="#html-Interpolator-finish_strict">html.Interpolator.finish_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L327" target="_blank" rel="noopener" title="html.Interpolator.finish_strict on GitHub">pkg/html/interpolator.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.finish_strict(move b: Interpolator) -> Html fails { Error }
-```
-
-Strict twin of `Interpolator.finish`: fails with the first latched `Error`, including
-`Error.MalformedTemplate` when the template ended inside an unclosed construct.
-
-<div class="ref-item" id="html-Interpolator-html"><a class="ref-name" href="#html-Interpolator-html">html.Interpolator.html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L282" target="_blank" rel="noopener" title="html.Interpolator.html on GitHub">pkg/html/interpolator.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.html(mut b: Interpolator, h: Html)
-```
-
-Appends sealed `h` under the active context: verbatim in unrestricted HTML data context
-(refused inside `<svg>`, `<math>`, `<select>`, and `<template>` subtrees with
-`Error.InvalidTag("html")`, matching `Buffer.html`), text-escaped in RCDATA/RAWTEXT,
-attribute-escaped in quoted plain attributes and whole-value `srcdoc`, and disallowed
-elsewhere. Raw NUL bytes become `U+FFFD`.
-
-<div class="ref-item" id="html-Interpolator-lit"><a class="ref-name" href="#html-Interpolator-lit">html.Interpolator.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L247" target="_blank" rel="noopener" title="html.Interpolator.lit on GitHub">pkg/html/interpolator.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.lit(mut b: Interpolator, chunk: str)
-```
-
-Appends and scans one trusted static literal template chunk. Empty chunks are accepted as a
-no-op (matching `@interpolator` lowering). Refused when called from inside
-`Render.render_into` (latching `Error.DisallowedHole("literal")`).
-
-<div class="ref-item" id="html-Interpolator-record_error"><a class="ref-name" href="#html-Interpolator-record_error">html.Interpolator.record_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L287" target="_blank" rel="noopener" title="html.Interpolator.record_error on GitHub">pkg/html/interpolator.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.record_error(mut b: Interpolator, move err: Error)
-```
-
-Records `err` as the first latched `Error` on `b` if none has been recorded yet.
-
-<div class="ref-item" id="html-Interpolator-text"><a class="ref-name" href="#html-Interpolator-text">html.Interpolator.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L273" target="_blank" rel="noopener" title="html.Interpolator.text on GitHub">pkg/html/interpolator.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.text(mut b: Interpolator, s: str)
-```
-
-Appends `s` as an interpolated plain-text value under the active context (same rules as
-interpolating a `str`, including `Url.parse` validation in URL attributes, JS/CSS string
-escaping inside quoted `<script>`/`<style>` strings, and NUL to `U+FFFD` replacement).
-
-<div class="ref-item" id="html-Interpolator-val"><a class="ref-name" href="#html-Interpolator-val">html.Interpolator.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L257" target="_blank" rel="noopener" title="html.Interpolator.val on GitHub">pkg/html/interpolator.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.val<T: Render>(mut b: Interpolator, value: T)
-```
-
-Appends one interpolated `value` via its `Render` implementation under the active context.
-Runs the same context preflight as an outer template hole (including for nested calls and empty
-values such as `()` or `Option.None`). Replacing `b` (or its `Buffer` inside
-`Interpolator.with_buffer`) with a distinct builder discards the swapped-in output and any
-error recorded during `render_into`, restores any error recorded before `val`, and marks `b`
-malformed (`Error.MalformedTemplate`).
-
-<div class="ref-item" id="html-Interpolator-with_buffer"><a class="ref-name" href="#html-Interpolator-with_buffer">html.Interpolator.with_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/interpolator.blood#L310" target="_blank" rel="noopener" title="html.Interpolator.with_buffer on GitHub">pkg/html/interpolator.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.with_buffer(mut b: Interpolator, body: (mut Buffer) -> ())
-```
-
-Runs `body` directly against `b`'s underlying `Buffer` in a nested mark scope when `b` is in
-HTML/foreign/restricted data context, preserving `Buffer`'s current subtree guards.
-
-Outside data context (including RCDATA/RAWTEXT, attributes, `<style>`, `<script>`, and
-comments), skips `body` and latches `Error.DisallowedHole`. Any error recorded before
-`with_buffer` is held outside `body` without cloning, so `Buffer.error` inside `body` reports
-only errors recorded during `body`; the prior error is restored on return (except inside
-`Buffer.render` when `Buffer.clear` was called without replacing the builder, including
-inside a failing inner rollback). Any unpaired text-only element left open by `Buffer.open` is
-closed and latches `Error.InvalidTag`. Calling `Buffer.clear` inside a template marks it
-malformed, discards errors recorded during `body`, restores any error recorded before
-`with_buffer`, and otherwise latches `Error.MalformedTemplate`. Replacing `body`'s `mut Buffer`
-(or a nested `mut Buffer` / `mut Tag`) with a distinct builder resets the buffer to empty
-top-level HTML, rotates its ID (so enclosing scopes also observe the mismatch), discards
-swapped-in bytes and errors recorded during `body`, restores any error recorded before
-`with_buffer`, and marks `b` malformed (`Error.MalformedTemplate`). Raw NUL bytes written by
-`body` are replaced with `U+FFFD`.
-
-<p class="ref-owner" id="of-html-Js"><a href="#html-Js">html.Js</a></p>
-
-<div class="ref-item" id="html-Js-as_str"><a class="ref-name" href="#html-Js-as_str">html.Js.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L95" target="_blank" rel="noopener" title="html.Js.as_str on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Js.as_str(v: Js) -> view str
-```
-
-Borrows `v`'s underlying text without copying.
-
-<div class="ref-item" id="html-Js-into_str"><a class="ref-name" href="#html-Js-into_str">html.Js.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L100" target="_blank" rel="noopener" title="html.Js.into_str on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Js.into_str(move v: Js) -> str
-```
-
-Consumes `v` and returns its underlying text.
-
-<div class="ref-item" id="html-Js-is_empty"><a class="ref-name" href="#html-Js-is_empty">html.Js.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L106" target="_blank" rel="noopener" title="html.Js.is_empty on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Js.is_empty(v: Js) -> bool
-```
-
-Returns true when `v`'s underlying text is empty.
-
-<div class="ref-item" id="html-Js-raw_trusted"><a class="ref-name" href="#html-Js-raw_trusted">html.Js.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/types.blood#L90" target="_blank" rel="noopener" title="html.Js.raw_trusted on GitHub">pkg/html/types.blood ↗</a></div>
-
-```blood sig
-pub fn Js.raw_trusted(move s: str) -> Js
-```
-
-Wraps `s` as trusted JavaScript source without escaping.
-
-<p class="ref-owner" id="of-html-Srcset"><a href="#html-Srcset">html.Srcset</a></p>
-
-<div class="ref-item" id="html-Srcset-as_str"><a class="ref-name" href="#html-Srcset-as_str">html.Srcset.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L237" target="_blank" rel="noopener" title="html.Srcset.as_str on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Srcset.as_str(s: Srcset) -> view str
-```
-
-Borrows `s`'s serialized `srcset` text without copying.
-
-<div class="ref-item" id="html-Srcset-density"><a class="ref-name" href="#html-Srcset-density">html.Srcset.density</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L227" target="_blank" rel="noopener" title="html.Srcset.density on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Srcset.density(move s: Srcset, url: Url, density: f32) -> Srcset
-```
-
-Appends `url` with a pixel-density descriptor (`<density>x`, such as `1x`, `1.5x`, `2x`).
-Ignores the entry when `density` is non-finite or `<= 0.0`, `url` is empty, or `url` is a
-`data:` URL whose mandatory `,` delimiter is missing or trailing.
-
-<div class="ref-item" id="html-Srcset-into_str"><a class="ref-name" href="#html-Srcset-into_str">html.Srcset.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L242" target="_blank" rel="noopener" title="html.Srcset.into_str on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Srcset.into_str(move s: Srcset) -> str
-```
-
-Consumes `s` and returns its serialized `srcset` text.
-
-<div class="ref-item" id="html-Srcset-is_empty"><a class="ref-name" href="#html-Srcset-is_empty">html.Srcset.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L248" target="_blank" rel="noopener" title="html.Srcset.is_empty on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Srcset.is_empty(s: Srcset) -> bool
-```
-
-Returns true when `s` contains no candidates.
-
-<div class="ref-item" id="html-Srcset-new"><a class="ref-name" href="#html-Srcset-new">html.Srcset.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L209" target="_blank" rel="noopener" title="html.Srcset.new on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Srcset.new() -> Srcset
-```
-
-Returns an empty candidate list with zero heap allocations.
-
-<div class="ref-item" id="html-Srcset-width"><a class="ref-name" href="#html-Srcset-width">html.Srcset.width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L216" target="_blank" rel="noopener" title="html.Srcset.width on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Srcset.width(move s: Srcset, url: Url, width_px: u32) -> Srcset
-```
-
-Appends `url` with a width descriptor (`<width_px>w`).
-Ignores the entry when `width_px == 0`, `url` is empty, or `url` is a `data:` URL whose
-mandatory `,` delimiter is missing or trailing (which `srcset` cannot preserve literally).
-
-<p class="ref-owner" id="of-html-strict-Interpolator"><a href="#html-strict-Interpolator">html.strict.Interpolator</a></p>
-
-<div class="ref-item" id="html-strict-Interpolator-finish"><a class="ref-name" href="#html-strict-Interpolator-finish">html.strict.Interpolator.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/strict.blood#L34" target="_blank" rel="noopener" title="html.strict.Interpolator.finish on GitHub">pkg/html/strict.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.finish(move b: Interpolator) -> html.Html fails { html.Error }
-```
-
-Finishes the template, failing with the first latched [`html.Error`](pkg-html.html#html-Error) (including
-`Error.MalformedTemplate` for incomplete tracked constructs or ambiguous markup).
-
-<div class="ref-item" id="html-strict-Interpolator-lit"><a class="ref-name" href="#html-strict-Interpolator-lit">html.strict.Interpolator.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/strict.blood#L21" target="_blank" rel="noopener" title="html.strict.Interpolator.lit on GitHub">pkg/html/strict.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.lit(mut b: Interpolator, chunk: str)
-```
-
-Appends and scans one static literal template chunk via [`html.Interpolator.lit`](pkg-html.html#html-Interpolator-lit).
-
-<div class="ref-item" id="html-strict-Interpolator-val"><a class="ref-name" href="#html-strict-Interpolator-val">html.strict.Interpolator.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/strict.blood#L27" target="_blank" rel="noopener" title="html.strict.Interpolator.val on GitHub">pkg/html/strict.blood ↗</a></div>
-
-```blood sig
-pub fn Interpolator.val<T: html.Render>(mut b: Interpolator, value: T)
-```
-
-Appends one interpolated value via [`html.Interpolator.val`](pkg-html.html#html-Interpolator-val).
-
-<p class="ref-owner" id="of-html-Style"><a href="#html-Style">html.Style</a></p>
-
-<div class="ref-item" id="html-Style-is_empty"><a class="ref-name" href="#html-Style-is_empty">html.Style.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L360" target="_blank" rel="noopener" title="html.Style.is_empty on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Style.is_empty(s: Style) -> bool
-```
-
-Returns true when `s` holds no declarations.
-
-<div class="ref-item" id="html-Style-merge"><a class="ref-name" href="#html-Style-merge">html.Style.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L352" target="_blank" rel="noopener" title="html.Style.merge on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Style.merge(move s: Style, other: Style) -> Style
-```
-
-Merges `other`'s declarations into `s`; `other` overrides matching properties in place.
-
-<div class="ref-item" id="html-Style-new"><a class="ref-name" href="#html-Style-new">html.Style.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L322" target="_blank" rel="noopener" title="html.Style.new on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Style.new() -> Style
-```
-
-Returns an empty declaration list with zero heap allocations.
-
-<div class="ref-item" id="html-Style-set"><a class="ref-name" href="#html-Style-set">html.Style.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L332" target="_blank" rel="noopener" title="html.Style.set on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Style.set(move s: Style, property: str, value: Css.Value) -> Style
-```
-
-Sets `property` to `value`, replacing any earlier declaration for the same property in place.
-
-Accepts standard properties matching `^[a-zA-Z-]+$` (with at least one ASCII letter, normalized
-to ASCII lowercase and matched case-insensitively) and custom properties matching
-`^--[a-zA-Z0-9_-]+$` (matched case-sensitively). Invalid property names and empty `value`s are
-ignored without recording an error, leaving `s` unchanged.
-
-<div class="ref-item" id="html-Style-var"><a class="ref-name" href="#html-Style-var">html.Style.var</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/css.blood#L345" target="_blank" rel="noopener" title="html.Style.var on GitHub">pkg/html/css.blood ↗</a></div>
-
-```blood sig
-pub fn Style.var(move s: Style, name: str, value: Css.Value) -> Style
-```
-
-Sets a CSS custom property `name` (must match `^--[a-zA-Z0-9_-]+$`, including the leading `--`)
-to `value`. Invalid names and empty `value`s are ignored without recording an error.
-
-<p class="ref-owner" id="of-html-Tag"><a href="#html-Tag">html.Tag</a></p>
-
-<div class="ref-item" id="html-Tag-attr"><a class="ref-name" href="#html-Tag-attr">html.Tag.attr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L177" target="_blank" rel="noopener" title="html.Tag.attr on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Tag.attr(mut t: Tag, name: str, value: str)
-```
-
-Appends ` name="value"` under the same policy as `Buffer.attr`, latching the first `Error`
-on refusal and writing nothing.
-
-<div class="ref-item" id="html-Tag-attrs"><a class="ref-name" href="#html-Tag-attrs">html.Tag.attrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L205" target="_blank" rel="noopener" title="html.Tag.attrs on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Tag.attrs(mut t: Tag, attrs: Attrs)
-```
-
-Appends all attributes in `attrs` and propagates any latched error from `attrs`.
-
-<div class="ref-item" id="html-Tag-flag"><a class="ref-name" href="#html-Tag-flag">html.Tag.flag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L185" target="_blank" rel="noopener" title="html.Tag.flag on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Tag.flag(mut t: Tag, name: str, on: bool = true)
-```
-
-Appends a boolean attribute ` name` when `on` is true and `name` passes the attribute-name
-policy; latches `Error.InvalidAttr` on refusal.
-
-<div class="ref-item" id="html-Tag-url"><a class="ref-name" href="#html-Tag-url">html.Tag.url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/buffer.blood#L198" target="_blank" rel="noopener" title="html.Tag.url on GitHub">pkg/html/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Tag.url(mut t: Tag, name: str, url: Url)
-```
-
-Appends ` name="url"` from a sealed `Url` (including `data:`, `cid:`, and `about:invalid`).
-Rejects blocked/invalid names (`Error.InvalidAttr`) and `ping` URLs containing ASCII whitespace
-(`Error.UnsafeUrl`).
-
-<p class="ref-owner" id="of-html-Url"><a href="#html-Url">html.Url</a></p>
-
-<div class="ref-item" id="html-Url-as_str"><a class="ref-name" href="#html-Url-as_str">html.Url.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L183" target="_blank" rel="noopener" title="html.Url.as_str on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.as_str(v: Url) -> view str
-```
-
-Borrows `v`'s underlying URL text without copying.
-
-<div class="ref-item" id="html-Url-from_cid"><a class="ref-name" href="#html-Url-from_cid">html.Url.from_cid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L142" target="_blank" rel="noopener" title="html.Url.from_cid on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.from_cid(id: str) -> Url fails { Error }
-```
-
-Builds a `cid:` URL (RFC 2392) from a bare MIME content ID (without `cid:` or `<...>`).
-
-Validates both the URL spelling and the single-pass percent-decoded identifier (via
-[`std.url.decode_segment`](std-url.html#std-url-decode_segment), keeping literal `+`). Allows non-empty ASCII identifiers whose
-decoded bytes are letters, digits, `- . _ ~ ! $ * + =`, literal `%` (written `%25`), and at
-most one interior `@`. Rejects malformed `%` escapes, whitespace, controls, non-ASCII bytes,
-`<`, `>`, `"`, `'`, `:`, `/`, `?`, `#`, and other delimiters (raw or percent-encoded) with
-`Error.UnsafeUrl`.
-
-<div class="ref-item" id="html-Url-from_data"><a class="ref-name" href="#html-Url-from_data">html.Url.from_data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L120" target="_blank" rel="noopener" title="html.Url.from_data on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.from_data(media_type: str, bytes: [u8]) -> Url fails { Error }
-```
-
-Builds a base64-encoded `data:` URL for an allowlisted non-active media type.
-
-Accepts (ASCII case-insensitive, exact match with no whitespace or parameters):
-`image/png`, `image/jpeg`, `image/webp`, `image/gif`, `image/avif`, `image/x-icon`,
-`font/woff2`, `application/wasm`, `audio/mpeg`, `audio/ogg`, and `audio/wav`.
-Rejects active or parameterized types such as `text/html` and `image/svg+xml` with
-`Error.InvalidMediaType`. Emits the canonical lowercase media type.
-
-<div class="ref-item" id="html-Url-into_str"><a class="ref-name" href="#html-Url-into_str">html.Url.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L188" target="_blank" rel="noopener" title="html.Url.into_str on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.into_str(move v: Url) -> str
-```
-
-Consumes `v` and returns its underlying URL text.
-
-<div class="ref-item" id="html-Url-invalid"><a class="ref-name" href="#html-Url-invalid">html.Url.invalid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L38" target="_blank" rel="noopener" title="html.Url.invalid on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.invalid() -> Url
-```
-
-Returns the inert fallback URL `about:invalid` with zero heap allocations.
-
-<div class="ref-item" id="html-Url-is_empty"><a class="ref-name" href="#html-Url-is_empty">html.Url.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L194" target="_blank" rel="noopener" title="html.Url.is_empty on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.is_empty(v: Url) -> bool
-```
-
-Returns true when `v`'s underlying URL text is empty.
-
-<div class="ref-item" id="html-Url-parse"><a class="ref-name" href="#html-Url-parse">html.Url.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L49" target="_blank" rel="noopener" title="html.Url.parse on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.parse(s: str) -> Url fails { Error }
-```
-
-Parses and normalizes a URL reference for HTML sinks.
-
-Trims leading and trailing ASCII C0 controls and space (`<= 0x20`) and strips embedded TAB,
-LF, and CR per WHATWG URL §4.3. Rejects any remaining ASCII control byte (`< 0x20` or `0x7F`).
-Allows relative references (no `:` before `/`, `?`, or `#`, including `//` and `""`) plus the
-shared `is_safe_url` schemes (`http:`, `https:`, `mailto:`, and `tel:`, ASCII
-case-insensitive). Fails with `Error.UnsafeUrl` otherwise.
-
-<div class="ref-item" id="html-Url-parse_local"><a class="ref-name" href="#html-Url-parse_local">html.Url.parse_local</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L96" target="_blank" rel="noopener" title="html.Url.parse_local on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.parse_local(s: str) -> Url fails { Error }
-```
-
-Validates a same-origin path-absolute URL reference to prevent open redirects.
-
-Requires `s` to start with a single `/` (rejecting `//`, `/\`, and leading whitespace) and
-rejects every ASCII control byte (`< 0x20`, including NUL, TAB, LF, and CR, plus `0x7F` DEL)
-anywhere in `s` without stripping them first.
-
-<div class="ref-item" id="html-Url-raw_trusted"><a class="ref-name" href="#html-Url-raw_trusted">html.Url.raw_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L33" target="_blank" rel="noopener" title="html.Url.raw_trusted on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.raw_trusted(move s: str) -> Url
-```
-
-Wraps `s` as a trusted URL without scheme or character validation.
-
-<div class="ref-item" id="html-Url-with_query"><a class="ref-name" href="#html-Url-with_query">html.Url.with_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/url.blood#L162" target="_blank" rel="noopener" title="html.Url.with_query on GitHub">pkg/html/url.blood ↗</a></div>
-
-```blood sig
-pub fn Url.with_query(move base: Url, query: [(str, str)]) -> Url
-```
-
-Appends `query` as RFC 3986 §2.3 percent-encoded `key=value` pairs before any `#fragment`,
-preserving any existing query string and returning `base` unchanged when `query` is empty.
-
-Uses `std.url.QueryEncoding.Percent` (`%20` for spaces and `%2A` for `*`, not `+`) via
-[`std.url.push_with_query`](std-url.html#std-url-push_with_query) and [`std.url.push_query`](std-url.html#std-url-push_query), so it is safe for `mailto:` as well as
-`http:`, `https:`, and relative references, and cannot introduce a scheme, `//` authority,
-whitespace, or ASCII control byte. Insertion is syntactic before the first `#`: opaque schemes
-such as `data:`, `cid:`, and `about:invalid` are not special-cased (their scheme and `data:`
-media type stay fixed before `?`).
 
 
 ## Constants

@@ -22,6 +22,40 @@ tables with another key or aggregation width. Zero heap allocations; intentional
 (about 8 KiB), so keep one in place, fill it with `AesGcmKey.prepare_hoisted`, and wipe it
 with `AesGcmHoisted.zeroize`. Sealing from a zeroized state traps.
 
+<div class="ref-members" id="of-std-crypto-AesGcmHoisted">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-AesGcmHoisted-new" data-of="std.crypto.AesGcmHoisted"><a class="ref-name" href="#std-crypto-AesGcmHoisted-new">std.crypto.AesGcmHoisted.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1441" target="_blank" rel="noopener" title="std.crypto.AesGcmHoisted.new on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmHoisted.new() -> AesGcmHoisted
+```
+
+A zeroized `AesGcmHoisted` ready for `AesGcmKey.prepare_hoisted`.
+
+<div class="ref-item" id="std-crypto-AesGcmHoisted-seal_spans" data-of="std.crypto.AesGcmHoisted"><a class="ref-name" href="#std-crypto-AesGcmHoisted-seal_spans">std.crypto.AesGcmHoisted.seal_spans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1485" target="_blank" rel="noopener" title="std.crypto.AesGcmHoisted.seal_spans on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmHoisted.seal_spans(h: AesGcmHoisted, nonce: [u8; 12], aad: [u8], s0: [u8], s1: [u8], s2: [u8], mut out: std.bytes.Bytes) fails { AeadError } requires (h.key.rounds == 10u8 || h.key.rounds == 14u8) && (h.powers == 1 || h.powers == 4 || h.powers == 8)
+```
+
+Seals three logical plaintext spans `(s0, s1, s2)` under the key `h` was prepared from; on
+targets with AES instructions it seals from `h`'s compact round keys in hardware and leaves its
+bit-planes and GHASH tables unread. Appends ciphertext followed by the 16-byte tag. Fails
+`AeadError.InputTooLong` if plaintext exceeds `AES_GCM_MAX_LEN` or AAD exceeds
+`AES_GCM_MAX_AAD`, leaving `out` untouched.
+
+<div class="ref-item" id="std-crypto-AesGcmHoisted-zeroize" data-of="std.crypto.AesGcmHoisted"><a class="ref-name" href="#std-crypto-AesGcmHoisted-zeroize">std.crypto.AesGcmHoisted.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1446" target="_blank" rel="noopener" title="std.crypto.AesGcmHoisted.zeroize on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmHoisted.zeroize(mut h: AesGcmHoisted)
+```
+
+Volatile-zeroes `h`'s active bit-plane and GHASH table prefixes and its key copy in place.
+
+</div>
+
 <div class="ref-item" id="std-crypto-AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey">std.crypto.AesGcmKey</a><a class="ref-of" href="#of-std-crypto-AesGcmKey">12 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1354" target="_blank" rel="noopener" title="std.crypto.AesGcmKey on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
 
 ```blood sig
@@ -37,6 +71,134 @@ Call `AesGcmKey.wipe` when finished, or wrap in a linear wipe guard / `Secret` (
 `Wipe` impl). Opening with a wiped key fails closed with `AeadError.BadTag`; sealing or
 hoisting from a wiped key traps.
 
+<div class="ref-members" id="of-std-crypto-AesGcmKey">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-AesGcmKey-has_hw" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-has_hw">std.crypto.AesGcmKey.has_hw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1420" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.has_hw on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.has_hw(k: AesGcmKey) -> bool requires k.rounds == 10u8 || k.rounds == 14u8
+```
+
+Whether this target executes AES-CTR for `k` in hardware (so callers such as TLS may call
+`AesGcmKey.seal_spans` directly without allocating or zeroing hoisted software bit-plane and
+GHASH tables). Dispatch is invariant for a given process and target.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-init_in_place" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-init_in_place">std.crypto.AesGcmKey.init_in_place</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1379" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.init_in_place on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.init_in_place(mut k: AesGcmKey, key: [u8]) fails { AeadError }
+```
+
+Wipes `k`'s previous round keys and GHASH table in place, then expands `key` (16 or 32 bytes)
+directly into `k` with zero heap allocation and no return copy. Fails
+`AeadError.InvalidKeyLength` (leaving `k` wiped) for any other key length.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-is_wiped" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-is_wiped">std.crypto.AesGcmKey.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1399" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.is_wiped on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.is_wiped(k: AesGcmKey) -> bool
+```
+
+Whether `k` is wiped: `rounds`, `ghash_ready`, and every byte of the round keys and GHASH table
+are zero, so clearing `rounds` alone never reads as wiped while key material remains.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-new" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-new">std.crypto.AesGcmKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1368" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.new on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.new(key: [u8]) -> AesGcmKey fails { AeadError }
+```
+
+Expands a 16-byte (AES-128) or 32-byte (AES-256) `key` into a new `AesGcmKey`.
+Fails `AeadError.InvalidKeyLength` for any other length.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-open" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-open">std.crypto.AesGcmKey.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1581" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.open on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.open(k: AesGcmKey, nonce: [u8], aad: [u8], sealed: [u8], mut out: std.bytes.Bytes) fails { AeadError }
+```
+
+Opens `sealed` (ciphertext then 16-byte tag) under `k`, appending plaintext to `out`.
+Verifies the tag in constant time before writing any plaintext. Fails
+`AeadError.InvalidNonceLength` when `nonce.len != 12`, `AeadError.InputTooLong` past
+NIST SP 800-38D limits, or `AeadError.BadTag` on mismatch, truncation, or a wiped key,
+leaving `out` untouched.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-planes_len" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-planes_len">std.crypto.AesGcmKey.planes_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1413" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.planes_len on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.planes_len(k: AesGcmKey) -> u64
+```
+
+Active prefix length in bytes of `AesGcmHoisted`'s 3840-byte bit-plane buffer filled by
+`AesGcmKey.prepare_hoisted` (`2816` for AES-128, `3840` for AES-256, or `0` when wiped).
+
+<div class="ref-item" id="std-crypto-AesGcmKey-prepare_hoisted" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-prepare_hoisted">std.crypto.AesGcmKey.prepare_hoisted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1460" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.prepare_hoisted on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.prepare_hoisted(k: AesGcmKey, mut h: AesGcmHoisted, powers: u64) requires (k.rounds == 10u8 || k.rounds == 14u8) && (powers == 1 || powers == 4 || powers == 8)
+```
+
+Zeroizes `h`, then fills it in place from `k`: a copy of `k`'s compact round keys, GHASH
+subkey, and any cached hardware GHASH powers, and (when `AesGcmKey.has_hw` is false) their 16-block bit-planes and GHASH nibble
+tables for `powers` (`1`, `4`, or `8`), once before sealing multiple messages with
+`AesGcmHoisted.seal_spans`. On targets where `AesGcmKey.has_hw` is true, leaves `planes`
+and `tbl` zeroed because `AesGcmHoisted.seal_spans` takes the hardware path directly.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-rounds" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-rounds">std.crypto.AesGcmKey.rounds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1408" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.rounds on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.rounds(k: AesGcmKey) -> u8
+```
+
+Number of AES rounds (`10` for AES-128, `14` for AES-256, or `0` when wiped).
+
+<div class="ref-item" id="std-crypto-AesGcmKey-seal" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-seal">std.crypto.AesGcmKey.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1522" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.seal on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.seal(k: AesGcmKey, nonce: [u8], aad: [u8], plain: [u8], mut out: std.bytes.Bytes) fails { AeadError } requires k.rounds == 10u8 || k.rounds == 14u8
+```
+
+Seals `plain` under `k`, appending ciphertext followed by the 16-byte tag.
+Fails `AeadError.InvalidNonceLength` when `nonce.len != 12` or `AeadError.InputTooLong`
+when `plain.len > AES_GCM_MAX_LEN` or `aad.len > AES_GCM_MAX_AAD`, leaving `out` untouched.
+Never use a nonce twice with the same key: one repeat breaks the encryption.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-seal_into" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-seal_into">std.crypto.AesGcmKey.seal_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1544" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.seal_into on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.seal_into(k: AesGcmKey, nonce: [u8; 12], aad: [u8], plain: [u8], mut out: [u8]) fails { AeadError } requires (k.rounds == 10u8 || k.rounds == 14u8) && out.len >= 16 && out.len - 16 == plain.len
+```
+
+Seals `plain` under `k` into the caller-provided buffer `out` with zero heap allocation:
+writes the ciphertext into `out[0..plain.len]` and the 16-byte tag into
+`out[plain.len..plain.len + 16]`. Fails `AeadError.InputTooLong` when `plain.len` exceeds
+`AES_GCM_MAX_LEN` or `aad.len` exceeds `AES_GCM_MAX_AAD`, leaving `out` untouched.
+Uses hardware AES-CTR when present, otherwise the bit-sliced AES-CTR and GHASH paths.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-seal_spans" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-seal_spans">std.crypto.AesGcmKey.seal_spans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1505" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.seal_spans on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.seal_spans(k: AesGcmKey, nonce: [u8; 12], aad: [u8], s0: [u8], s1: [u8], s2: [u8], mut out: std.bytes.Bytes) fails { AeadError } requires k.rounds == 10u8 || k.rounds == 14u8
+```
+
+Seals three logical plaintext spans `(s0, s1, s2)` under `k` without staging a contiguous
+plaintext copy. Appends ciphertext followed by the 16-byte tag. Fails
+`AeadError.InputTooLong` if plaintext exceeds `AES_GCM_MAX_LEN` or AAD exceeds
+`AES_GCM_MAX_AAD`, leaving `out` untouched.
+
+<div class="ref-item" id="std-crypto-AesGcmKey-wipe" data-of="std.crypto.AesGcmKey"><a class="ref-name" href="#std-crypto-AesGcmKey-wipe">std.crypto.AesGcmKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1389" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.wipe on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
+
+```blood sig
+pub fn AesGcmKey.wipe(mut k: AesGcmKey)
+```
+
+Overwrites `k`'s round keys, GHASH subkey, and cached GHASH powers in place via
+`std.mem.volatile_zero` and marks `k` as wiped.
+
+</div>
+
 <div class="ref-item" id="std-crypto-Argon2Params"><a class="ref-name" href="#std-crypto-Argon2Params">std.crypto.Argon2Params</a><a class="ref-of" href="#of-std-crypto-Argon2Params">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/argon2.blood#L119" target="_blank" rel="noopener" title="std.crypto.Argon2Params on GitHub">std/crypto/argon2.blood ↗</a></div>
 
 ```blood sig
@@ -49,6 +211,40 @@ Cost and variant parameters for RFC 9106 Argon2.
 - `iterations: u32`: Number of passes over memory (`t`, `1..=2^32 - 1`).
 - `parallelism: u32`: Degree of parallelism / lane count (`p`, `1..=16_777_215`).
 - `variant: Argon2Variant`: Argon2 variant (`Argon2id` by default).
+
+<div class="ref-members" id="of-std-crypto-Argon2Params">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Argon2Params-rfc9106_first" data-of="std.crypto.Argon2Params"><a class="ref-name" href="#std-crypto-Argon2Params-rfc9106_first">std.crypto.Argon2Params.rfc9106_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/argon2.blood#L139" target="_blank" rel="noopener" title="std.crypto.Argon2Params.rfc9106_first on GitHub">std/crypto/argon2.blood ↗</a></div>
+
+```blood sig
+pub fn Argon2Params.rfc9106_first() -> Argon2Params
+```
+
+RFC 9106 §4 first recommended option (uniformly safe): `Argon2id`, `2 GiB` (`2_097_152` KiB),
+`1` iteration, `4` lanes. Pair with a 16-byte random salt and 32-byte tag. Exceeds the
+usable linear-memory limit on 32-bit targets such as `wasm32`.
+
+<div class="ref-item" id="std-crypto-Argon2Params-rfc9106_second" data-of="std.crypto.Argon2Params"><a class="ref-name" href="#std-crypto-Argon2Params-rfc9106_second">std.crypto.Argon2Params.rfc9106_second</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/argon2.blood#L151" target="_blank" rel="noopener" title="std.crypto.Argon2Params.rfc9106_second on GitHub">std/crypto/argon2.blood ↗</a></div>
+
+```blood sig
+pub fn Argon2Params.rfc9106_second() -> Argon2Params
+```
+
+RFC 9106 §4 second recommended option (memory-constrained environments): `Argon2id`, `64 MiB`
+(`65_536` KiB), `3` iterations, `4` lanes. Pair with a 16-byte random salt and 32-byte tag.
+
+<div class="ref-item" id="std-crypto-Argon2Params-validate" data-of="std.crypto.Argon2Params"><a class="ref-name" href="#std-crypto-Argon2Params-validate">std.crypto.Argon2Params.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/argon2.blood#L162" target="_blank" rel="noopener" title="std.crypto.Argon2Params.validate on GitHub">std/crypto/argon2.blood ↗</a></div>
+
+```blood sig
+pub fn Argon2Params.validate(params: Argon2Params) fails { Argon2Error }
+```
+
+Validates `params` against RFC 9106 §3.1 bounds (`parallelism`, `iterations`, then `mem_kib`).
+Does not enforce an application-level upper cap on `mem_kib` or `iterations`.
+
+</div>
 
 <div class="ref-item" id="std-crypto-Blake2b"><a class="ref-name" href="#std-crypto-Blake2b">std.crypto.Blake2b</a><a class="ref-of" href="#of-std-crypto-Blake2b">11 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L236" target="_blank" rel="noopener" title="std.crypto.Blake2b on GitHub">std/crypto/blake2b.blood ↗</a></div>
 
@@ -64,6 +260,112 @@ without consuming the hasher. Wiped in place by `Blake2b.finish`, `Blake2b.finis
 or `Blake2b.wipe`. Callers that want linear non-discardable enforcement can wrap it in
 `Secret` via its `Wipe` implementation.
 
+<div class="ref-members" id="of-std-crypto-Blake2b">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Blake2b-finish" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-finish">std.crypto.Blake2b.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L409" target="_blank" rel="noopener" title="std.crypto.Blake2b.finish on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.finish(mut h: Blake2b) -> [u8; 64] requires !h.wiped && h.out_len == BLAKE2B_OUT_LEN
+```
+
+Finishes a 64-byte `Blake2b` in place, wipes `h`, and returns the 64-byte digest.
+For digest lengths other than `64`, call `Blake2b.finish_into` or `Blake2b.finish_into_wipe`.
+
+<div class="ref-item" id="std-crypto-Blake2b-finish_into" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-finish_into">std.crypto.Blake2b.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L395" target="_blank" rel="noopener" title="std.crypto.Blake2b.finish_into on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.finish_into(h: Blake2b, mut out: [u8]) requires !h.wiped && out.len == h.out_len
+```
+
+Writes the digest of everything absorbed so far into `out` (`out.len() == h.out_len()`), leaving
+`h` usable and wiping temporary stack copies before returning.
+
+<div class="ref-item" id="std-crypto-Blake2b-finish_into_wipe" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-finish_into_wipe">std.crypto.Blake2b.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L384" target="_blank" rel="noopener" title="std.crypto.Blake2b.finish_into_wipe on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.finish_into_wipe(mut h: Blake2b, mut out: [u8]) requires !h.wiped && out.len >= h.out_len
+```
+
+Finalizes `h` in place, writes `h.out_len()` bytes into `out[0..h.out_len()]` (leaving any
+trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Blake2b-fork" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-fork">std.crypto.Blake2b.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L370" target="_blank" rel="noopener" title="std.crypto.Blake2b.fork on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.fork(h: Blake2b) -> Blake2b
+```
+
+Explicitly copies a running `Blake2b` state; callers should wipe both copies when keyed or
+processing sensitive input.
+
+<div class="ref-item" id="std-crypto-Blake2b-is_wiped" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-is_wiped">std.crypto.Blake2b.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L307" target="_blank" rel="noopener" title="std.crypto.Blake2b.is_wiped on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.is_wiped(h: Blake2b) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Blake2b-new" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-new">std.crypto.Blake2b.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L248" target="_blank" rel="noopener" title="std.crypto.Blake2b.new on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.new() -> Blake2b
+```
+
+Starts an empty unkeyed BLAKE2b-512 digest (`64`-byte output).
+
+<div class="ref-item" id="std-crypto-Blake2b-new_keyed" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-new_keyed">std.crypto.Blake2b.new_keyed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L279" target="_blank" rel="noopener" title="std.crypto.Blake2b.new_keyed on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.new_keyed(key: [u8], out_len: u64) -> Blake2b fails { Blake2bError }
+```
+
+Starts an empty keyed BLAKE2b digest using `key` (`0..=64` bytes) and producing `out_len` bytes
+(`1..=64`). An empty `key` produces the unkeyed BLAKE2b parameter block (RFC 7693 §2.5).
+Fails `Blake2bError.InvalidKeyLength` when `key.len() > 64`, then
+`Blake2bError.InvalidOutputLength` when `out_len` is `0` or exceeds `64`.
+
+<div class="ref-item" id="std-crypto-Blake2b-new_with_len" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-new_with_len">std.crypto.Blake2b.new_with_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L262" target="_blank" rel="noopener" title="std.crypto.Blake2b.new_with_len on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.new_with_len(out_len: u64) -> Blake2b fails { Blake2bError }
+```
+
+Starts an empty unkeyed BLAKE2b digest producing `out_len` bytes (`1..=64`).
+Fails `Blake2bError.InvalidOutputLength` when `out_len` is `0` or exceeds `64`.
+
+<div class="ref-item" id="std-crypto-Blake2b-out_len" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-out_len">std.crypto.Blake2b.out_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L301" target="_blank" rel="noopener" title="std.crypto.Blake2b.out_len on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.out_len(h: Blake2b) -> u64
+```
+
+Configured digest length in bytes (`1..=64`), or `0` after `h` has been wiped.
+
+<div class="ref-item" id="std-crypto-Blake2b-update" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-update">std.crypto.Blake2b.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L315" target="_blank" rel="noopener" title="std.crypto.Blake2b.update on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.update(mut h: Blake2b, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length into `h`. A full 128-byte block remains buffered until at least one
+more byte arrives so finalization can set the RFC 7693 §3.2 final-block flag. Refuses a wiped
+state and traps if total compressed bytes (including the 128-byte padded key block in keyed mode)
+would exceed `2^128 - 1`.
+
+<div class="ref-item" id="std-crypto-Blake2b-wipe" data-of="std.crypto.Blake2b"><a class="ref-name" href="#std-crypto-Blake2b-wipe">std.crypto.Blake2b.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L357" target="_blank" rel="noopener" title="std.crypto.Blake2b.wipe on GitHub">std/crypto/blake2b.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2b.wipe(mut h: Blake2b)
+```
+
+Overwrites the chaining state and partial block of `h` in place, clears counters and `out_len`,
+and marks `h` wiped. Idempotent: wiping an already wiped state is safe.
+
+</div>
+
 <div class="ref-item" id="std-crypto-Blake2s"><a class="ref-name" href="#std-crypto-Blake2s">std.crypto.Blake2s</a><a class="ref-of" href="#of-std-crypto-Blake2s">11 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L254" target="_blank" rel="noopener" title="std.crypto.Blake2s on GitHub">std/crypto/blake2s.blood ↗</a></div>
 
 ```blood sig
@@ -77,6 +379,112 @@ Intentionally non-`Copy` so keyed or intermediate state is never copied implicit
 without consuming the hasher. Wiped in place by `Blake2s.finish`, `Blake2s.finish_into_wipe`,
 or `Blake2s.wipe`. Callers that want linear non-discardable enforcement can wrap it in
 `Secret` via its `Wipe` implementation.
+
+<div class="ref-members" id="of-std-crypto-Blake2s">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Blake2s-finish" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-finish">std.crypto.Blake2s.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L432" target="_blank" rel="noopener" title="std.crypto.Blake2s.finish on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.finish(mut h: Blake2s) -> [u8; 32] requires !h.wiped && h.out_len == BLAKE2S_OUT_LEN
+```
+
+Finishes a 32-byte `Blake2s` in place, wipes `h`, and returns the 32-byte digest.
+For digest lengths other than `32`, call `Blake2s.finish_into` or `Blake2s.finish_into_wipe`.
+
+<div class="ref-item" id="std-crypto-Blake2s-finish_into" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-finish_into">std.crypto.Blake2s.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L413" target="_blank" rel="noopener" title="std.crypto.Blake2s.finish_into on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.finish_into(h: Blake2s, mut out: [u8]) requires !h.wiped && out.len == h.out_len
+```
+
+Writes the digest of everything absorbed so far into `out` (`out.len() == h.out_len()`), leaving
+`h` usable and wiping temporary stack copies before returning.
+
+<div class="ref-item" id="std-crypto-Blake2s-finish_into_wipe" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-finish_into_wipe">std.crypto.Blake2s.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L403" target="_blank" rel="noopener" title="std.crypto.Blake2s.finish_into_wipe on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.finish_into_wipe(mut h: Blake2s, mut out: [u8]) requires !h.wiped && out.len >= h.out_len
+```
+
+Finalizes `h` in place, writes `h.out_len()` bytes into `out[0..h.out_len()]` (leaving any
+trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Blake2s-fork" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-fork">std.crypto.Blake2s.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L390" target="_blank" rel="noopener" title="std.crypto.Blake2s.fork on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.fork(h: Blake2s) -> Blake2s
+```
+
+Explicitly copies a running `Blake2s` state; callers should wipe both copies when keyed or
+processing sensitive input.
+
+<div class="ref-item" id="std-crypto-Blake2s-is_wiped" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-is_wiped">std.crypto.Blake2s.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L321" target="_blank" rel="noopener" title="std.crypto.Blake2s.is_wiped on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.is_wiped(h: Blake2s) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Blake2s-new" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-new">std.crypto.Blake2s.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L265" target="_blank" rel="noopener" title="std.crypto.Blake2s.new on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.new() -> Blake2s
+```
+
+Starts an empty unkeyed BLAKE2s-256 digest (`32`-byte output).
+
+<div class="ref-item" id="std-crypto-Blake2s-new_keyed" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-new_keyed">std.crypto.Blake2s.new_keyed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L294" target="_blank" rel="noopener" title="std.crypto.Blake2s.new_keyed on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.new_keyed(key: [u8], out_len: u64) -> Blake2s fails { Blake2sError }
+```
+
+Starts an empty keyed BLAKE2s digest using `key` (`0..=32` bytes) and producing `out_len` bytes
+(`1..=32`). An empty `key` produces the unkeyed BLAKE2s parameter block (RFC 7693 §2.5).
+Fails `Blake2sError.InvalidKeyLength` when `key.len() > 32`, then
+`Blake2sError.InvalidOutputLength` when `out_len` is `0` or exceeds `32`.
+
+<div class="ref-item" id="std-crypto-Blake2s-new_with_len" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-new_with_len">std.crypto.Blake2s.new_with_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L278" target="_blank" rel="noopener" title="std.crypto.Blake2s.new_with_len on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.new_with_len(out_len: u64) -> Blake2s fails { Blake2sError }
+```
+
+Starts an empty unkeyed BLAKE2s digest producing `out_len` bytes (`1..=32`).
+Fails `Blake2sError.InvalidOutputLength` when `out_len` is `0` or exceeds `32`.
+
+<div class="ref-item" id="std-crypto-Blake2s-out_len" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-out_len">std.crypto.Blake2s.out_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L315" target="_blank" rel="noopener" title="std.crypto.Blake2s.out_len on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.out_len(h: Blake2s) -> u64
+```
+
+Configured digest length in bytes (`1..=32`), or `0` after `h` has been wiped.
+
+<div class="ref-item" id="std-crypto-Blake2s-update" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-update">std.crypto.Blake2s.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L362" target="_blank" rel="noopener" title="std.crypto.Blake2s.update on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.update(mut h: Blake2s, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length into `h`. A full 64-byte block remains buffered until at least one
+more byte arrives so finalization can set the RFC 7693 §3.2 final-block flag. Refuses a wiped
+state and traps if total compressed bytes (including the 64-byte padded key block in keyed mode)
+would exceed `std.u64.MAX`.
+
+<div class="ref-item" id="std-crypto-Blake2s-wipe" data-of="std.crypto.Blake2s"><a class="ref-name" href="#std-crypto-Blake2s-wipe">std.crypto.Blake2s.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L378" target="_blank" rel="noopener" title="std.crypto.Blake2s.wipe on GitHub">std/crypto/blake2s.blood ↗</a></div>
+
+```blood sig
+pub fn Blake2s.wipe(mut h: Blake2s)
+```
+
+Overwrites the chaining state and partial block of `h` in place, clears counters and `out_len`,
+and marks `h` wiped. Idempotent: wiping an already wiped state is safe.
+
+</div>
 
 <div class="ref-item" id="std-crypto-HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256">std.crypto.HmacSha256</a><a class="ref-of" href="#of-std-crypto-HmacSha256">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L182" target="_blank" rel="noopener" title="std.crypto.HmacSha256 on GitHub">std/crypto/hmac.blood ↗</a></div>
 
@@ -92,6 +500,79 @@ tag. Wiped in place by `HmacSha256.finish`, `HmacSha256.finish_into_wipe`, or
 `HmacSha256.wipe`. Callers that want linear non-discardable enforcement can wrap it in a
 linear wipe guard or `Secret` (via its `Wipe` impl).
 
+<div class="ref-members" id="of-std-crypto-HmacSha256">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-HmacSha256-finish" data-of="std.crypto.HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256-finish">std.crypto.HmacSha256.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L258" target="_blank" rel="noopener" title="std.crypto.HmacSha256.finish on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha256.finish(mut m: HmacSha256) -> [u8; 32] requires !m.inner.is_wiped() && !m.outer.is_wiped()
+```
+
+Finishes `m` in place, wipes `m`, and returns the 32-byte MAC.
+
+<div class="ref-item" id="std-crypto-HmacSha256-finish_into" data-of="std.crypto.HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256-finish_into">std.crypto.HmacSha256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L245" target="_blank" rel="noopener" title="std.crypto.HmacSha256.finish_into on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha256.finish_into(m: HmacSha256, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len == HMAC_SHA256_LEN
+```
+
+Writes the 32-byte MAC of everything absorbed so far into `out`, leaving `m` usable and wiping
+its temporary forked states.
+
+<div class="ref-item" id="std-crypto-HmacSha256-finish_into_wipe" data-of="std.crypto.HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256-finish_into_wipe">std.crypto.HmacSha256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L227" target="_blank" rel="noopener" title="std.crypto.HmacSha256.finish_into_wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha256.finish_into_wipe(mut m: HmacSha256, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len >= HMAC_SHA256_LEN
+```
+
+Writes the 32-byte MAC into `out[0..32]` and wipes `m` in place; any bytes at `out[32..]` are
+left untouched so callers may reuse a larger scratch buffer.
+
+<div class="ref-item" id="std-crypto-HmacSha256-fork" data-of="std.crypto.HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256-fork">std.crypto.HmacSha256.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L239" target="_blank" rel="noopener" title="std.crypto.HmacSha256.fork on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha256.fork(m: HmacSha256) -> HmacSha256
+```
+
+Explicitly copies a running HMAC-SHA-256 state; the caller should wipe both copies.
+
+<div class="ref-item" id="std-crypto-HmacSha256-is_wiped" data-of="std.crypto.HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256-is_wiped">std.crypto.HmacSha256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L221" target="_blank" rel="noopener" title="std.crypto.HmacSha256.is_wiped on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha256.is_wiped(m: HmacSha256) -> bool
+```
+
+Whether both key-derived states of `m` have been wiped.
+
+<div class="ref-item" id="std-crypto-HmacSha256-new" data-of="std.crypto.HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256-new">std.crypto.HmacSha256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L189" target="_blank" rel="noopener" title="std.crypto.HmacSha256.new on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha256.new(key: [u8]) -> HmacSha256
+```
+
+Starts a streaming HMAC-SHA-256 keyed with `key` (empty keys are zero-padded; keys longer than
+64 bytes are hashed first).
+
+<div class="ref-item" id="std-crypto-HmacSha256-update" data-of="std.crypto.HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256-update">std.crypto.HmacSha256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L208" target="_blank" rel="noopener" title="std.crypto.HmacSha256.update on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha256.update(mut m: HmacSha256, data: [u8]) requires !m.inner.is_wiped()
+```
+
+Absorbs `data` into the running HMAC-SHA-256 state. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-HmacSha256-wipe" data-of="std.crypto.HmacSha256"><a class="ref-name" href="#std-crypto-HmacSha256-wipe">std.crypto.HmacSha256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L214" target="_blank" rel="noopener" title="std.crypto.HmacSha256.wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha256.wipe(mut m: HmacSha256)
+```
+
+Overwrites both key-derived SHA-256 states of `m` in place.
+
+</div>
+
 <div class="ref-item" id="std-crypto-HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384">std.crypto.HmacSha384</a><a class="ref-of" href="#of-std-crypto-HmacSha384">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L321" target="_blank" rel="noopener" title="std.crypto.HmacSha384 on GitHub">std/crypto/hmac.blood ↗</a></div>
 
 ```blood sig
@@ -100,6 +581,77 @@ pub struct HmacSha384
 
 A running RFC 2104 HMAC-SHA-384 state (48-byte tag, 128-byte key block); non-`Copy`, see `HmacSha256`.
 
+<div class="ref-members" id="of-std-crypto-HmacSha384">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-HmacSha384-finish" data-of="std.crypto.HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384-finish">std.crypto.HmacSha384.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L377" target="_blank" rel="noopener" title="std.crypto.HmacSha384.finish on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha384.finish(mut m: HmacSha384) -> [u8; 48] requires !m.inner.is_wiped() && !m.outer.is_wiped()
+```
+
+Finishes `m` in place, wipes `m`, and returns the 48-byte MAC.
+
+<div class="ref-item" id="std-crypto-HmacSha384-finish_into" data-of="std.crypto.HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384-finish_into">std.crypto.HmacSha384.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L370" target="_blank" rel="noopener" title="std.crypto.HmacSha384.finish_into on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha384.finish_into(m: HmacSha384, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len == HMAC_SHA384_LEN
+```
+
+Writes the 48-byte MAC of everything absorbed so far into `out`, leaving `m` usable.
+
+<div class="ref-item" id="std-crypto-HmacSha384-finish_into_wipe" data-of="std.crypto.HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384-finish_into_wipe">std.crypto.HmacSha384.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L358" target="_blank" rel="noopener" title="std.crypto.HmacSha384.finish_into_wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha384.finish_into_wipe(mut m: HmacSha384, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len >= HMAC_SHA384_LEN
+```
+
+Writes the 48-byte MAC into `out[0..48]` and wipes `m` in place; bytes at `out[48..]` stay intact.
+
+<div class="ref-item" id="std-crypto-HmacSha384-fork" data-of="std.crypto.HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384-fork">std.crypto.HmacSha384.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L365" target="_blank" rel="noopener" title="std.crypto.HmacSha384.fork on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha384.fork(m: HmacSha384) -> HmacSha384
+```
+
+Explicitly copies a running HMAC-SHA-384 state; the caller should wipe both copies.
+
+<div class="ref-item" id="std-crypto-HmacSha384-is_wiped" data-of="std.crypto.HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384-is_wiped">std.crypto.HmacSha384.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L353" target="_blank" rel="noopener" title="std.crypto.HmacSha384.is_wiped on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha384.is_wiped(m: HmacSha384) -> bool
+```
+
+Whether both key-derived states of `m` have been wiped.
+
+<div class="ref-item" id="std-crypto-HmacSha384-new" data-of="std.crypto.HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384-new">std.crypto.HmacSha384.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L328" target="_blank" rel="noopener" title="std.crypto.HmacSha384.new on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha384.new(key: [u8]) -> HmacSha384
+```
+
+Starts a streaming HMAC-SHA-384 keyed with `key` (empty keys are zero-padded; keys longer than
+128 bytes are hashed first).
+
+<div class="ref-item" id="std-crypto-HmacSha384-update" data-of="std.crypto.HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384-update">std.crypto.HmacSha384.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L340" target="_blank" rel="noopener" title="std.crypto.HmacSha384.update on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha384.update(mut m: HmacSha384, data: [u8]) requires !m.inner.is_wiped()
+```
+
+Absorbs `data` into the running HMAC-SHA-384 state. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-HmacSha384-wipe" data-of="std.crypto.HmacSha384"><a class="ref-name" href="#std-crypto-HmacSha384-wipe">std.crypto.HmacSha384.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L346" target="_blank" rel="noopener" title="std.crypto.HmacSha384.wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha384.wipe(mut m: HmacSha384)
+```
+
+Overwrites both key-derived SHA-384 states of `m` in place.
+
+</div>
+
 <div class="ref-item" id="std-crypto-HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512">std.crypto.HmacSha512</a><a class="ref-of" href="#of-std-crypto-HmacSha512">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L399" target="_blank" rel="noopener" title="std.crypto.HmacSha512 on GitHub">std/crypto/hmac.blood ↗</a></div>
 
 ```blood sig
@@ -107,6 +659,77 @@ pub struct HmacSha512
 ```
 
 A running RFC 2104 HMAC-SHA-512 state (64-byte tag, 128-byte key block); non-`Copy`, see `HmacSha256`.
+
+<div class="ref-members" id="of-std-crypto-HmacSha512">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-HmacSha512-finish" data-of="std.crypto.HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512-finish">std.crypto.HmacSha512.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L455" target="_blank" rel="noopener" title="std.crypto.HmacSha512.finish on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha512.finish(mut m: HmacSha512) -> [u8; 64] requires !m.inner.is_wiped() && !m.outer.is_wiped()
+```
+
+Finishes `m` in place, wipes `m`, and returns the 64-byte MAC.
+
+<div class="ref-item" id="std-crypto-HmacSha512-finish_into" data-of="std.crypto.HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512-finish_into">std.crypto.HmacSha512.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L448" target="_blank" rel="noopener" title="std.crypto.HmacSha512.finish_into on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha512.finish_into(m: HmacSha512, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len == HMAC_SHA512_LEN
+```
+
+Writes the 64-byte MAC of everything absorbed so far into `out`, leaving `m` usable.
+
+<div class="ref-item" id="std-crypto-HmacSha512-finish_into_wipe" data-of="std.crypto.HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512-finish_into_wipe">std.crypto.HmacSha512.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L436" target="_blank" rel="noopener" title="std.crypto.HmacSha512.finish_into_wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha512.finish_into_wipe(mut m: HmacSha512, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len >= HMAC_SHA512_LEN
+```
+
+Writes the 64-byte MAC into `out[0..64]` and wipes `m` in place; bytes at `out[64..]` stay intact.
+
+<div class="ref-item" id="std-crypto-HmacSha512-fork" data-of="std.crypto.HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512-fork">std.crypto.HmacSha512.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L443" target="_blank" rel="noopener" title="std.crypto.HmacSha512.fork on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha512.fork(m: HmacSha512) -> HmacSha512
+```
+
+Explicitly copies a running HMAC-SHA-512 state; the caller should wipe both copies.
+
+<div class="ref-item" id="std-crypto-HmacSha512-is_wiped" data-of="std.crypto.HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512-is_wiped">std.crypto.HmacSha512.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L431" target="_blank" rel="noopener" title="std.crypto.HmacSha512.is_wiped on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha512.is_wiped(m: HmacSha512) -> bool
+```
+
+Whether both key-derived states of `m` have been wiped.
+
+<div class="ref-item" id="std-crypto-HmacSha512-new" data-of="std.crypto.HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512-new">std.crypto.HmacSha512.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L406" target="_blank" rel="noopener" title="std.crypto.HmacSha512.new on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha512.new(key: [u8]) -> HmacSha512
+```
+
+Starts a streaming HMAC-SHA-512 keyed with `key` (empty keys are zero-padded; keys longer than
+128 bytes are hashed first).
+
+<div class="ref-item" id="std-crypto-HmacSha512-update" data-of="std.crypto.HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512-update">std.crypto.HmacSha512.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L418" target="_blank" rel="noopener" title="std.crypto.HmacSha512.update on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha512.update(mut m: HmacSha512, data: [u8]) requires !m.inner.is_wiped()
+```
+
+Absorbs `data` into the running HMAC-SHA-512 state. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-HmacSha512-wipe" data-of="std.crypto.HmacSha512"><a class="ref-name" href="#std-crypto-HmacSha512-wipe">std.crypto.HmacSha512.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L424" target="_blank" rel="noopener" title="std.crypto.HmacSha512.wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
+
+```blood sig
+pub fn HmacSha512.wipe(mut m: HmacSha512)
+```
+
+Overwrites both key-derived SHA-512 states of `m` in place.
+
+</div>
 
 <div class="ref-item" id="std-crypto-Keccak256"><a class="ref-name" href="#std-crypto-Keccak256">std.crypto.Keccak256</a><a class="ref-of" href="#of-std-crypto-Keccak256">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L887" target="_blank" rel="noopener" title="std.crypto.Keccak256 on GitHub">std/crypto/sha3.blood ↗</a></div>
 
@@ -121,6 +744,76 @@ Intentionally non-`Copy` so intermediate sponge state is never copied implicitly
 `Keccak256.fork` to clone explicitly or `Keccak256.finish_into` to snapshot without
 consuming the hasher. Wrap in `Secret` via `Wipe` for linear non-discardable enforcement.
 
+<div class="ref-members" id="of-std-crypto-Keccak256">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Keccak256-finish" data-of="std.crypto.Keccak256"><a class="ref-name" href="#std-crypto-Keccak256-finish">std.crypto.Keccak256.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L922" target="_blank" rel="noopener" title="std.crypto.Keccak256.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Keccak256.finish(mut h: Keccak256) -> [u8; 32] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 32-byte legacy Keccak-256 digest.
+
+<div class="ref-item" id="std-crypto-Keccak256-finish_into" data-of="std.crypto.Keccak256"><a class="ref-name" href="#std-crypto-Keccak256-finish_into">std.crypto.Keccak256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L911" target="_blank" rel="noopener" title="std.crypto.Keccak256.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Keccak256.finish_into(h: Keccak256, mut out: [u8]) requires !h.inner.wiped && out.len == KECCAK256_LEN
+```
+
+Writes the 32-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Keccak256-finish_into_wipe" data-of="std.crypto.Keccak256"><a class="ref-name" href="#std-crypto-Keccak256-finish_into_wipe">std.crypto.Keccak256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L917" target="_blank" rel="noopener" title="std.crypto.Keccak256.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Keccak256.finish_into_wipe(mut h: Keccak256, mut out: [u8]) requires !h.inner.wiped && out.len >= KECCAK256_LEN
+```
+
+Finalizes `h` in place, writes 32 bytes into `out[0..32]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Keccak256-fork" data-of="std.crypto.Keccak256"><a class="ref-name" href="#std-crypto-Keccak256-fork">std.crypto.Keccak256.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L903" target="_blank" rel="noopener" title="std.crypto.Keccak256.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Keccak256.fork(h: Keccak256) -> Keccak256 requires !h.inner.wiped
+```
+
+Explicitly copies a running legacy Keccak-256 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Keccak256-is_wiped" data-of="std.crypto.Keccak256"><a class="ref-name" href="#std-crypto-Keccak256-is_wiped">std.crypto.Keccak256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L895" target="_blank" rel="noopener" title="std.crypto.Keccak256.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Keccak256.is_wiped(h: Keccak256) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Keccak256-new" data-of="std.crypto.Keccak256"><a class="ref-name" href="#std-crypto-Keccak256-new">std.crypto.Keccak256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L891" target="_blank" rel="noopener" title="std.crypto.Keccak256.new on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Keccak256.new() -> Keccak256
+```
+
+Starts an empty legacy Keccak-256 digest.
+
+<div class="ref-item" id="std-crypto-Keccak256-update" data-of="std.crypto.Keccak256"><a class="ref-name" href="#std-crypto-Keccak256-update">std.crypto.Keccak256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L899" target="_blank" rel="noopener" title="std.crypto.Keccak256.update on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Keccak256.update(mut h: Keccak256, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-Keccak256-wipe" data-of="std.crypto.Keccak256"><a class="ref-name" href="#std-crypto-Keccak256-wipe">std.crypto.Keccak256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L907" target="_blank" rel="noopener" title="std.crypto.Keccak256.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Keccak256.wipe(mut h: Keccak256)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
+
+</div>
+
 <div class="ref-item" id="std-crypto-ScryptParams"><a class="ref-name" href="#std-crypto-ScryptParams">std.crypto.ScryptParams</a><a class="ref-of" href="#of-std-crypto-ScryptParams">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L92" target="_blank" rel="noopener" title="std.crypto.ScryptParams on GitHub">std/crypto/scrypt.blood ↗</a></div>
 
 ```blood sig
@@ -133,6 +826,81 @@ Fields are private so every instance is guaranteed to satisfy `1 <= log_n <= 22`
 `log_n < 16 * r` (RFC 7914 §6 `N < 2^(128 * r / 8)`), `p >= 1`, `r * p < 2^30`, and the
 `max_mem` cap passed to `ScryptParams.new`.
 
+<div class="ref-members" id="of-std-crypto-ScryptParams">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-ScryptParams-interactive" data-of="std.crypto.ScryptParams"><a class="ref-name" href="#std-crypto-ScryptParams-interactive">std.crypto.ScryptParams.interactive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L152" target="_blank" rel="noopener" title="std.crypto.ScryptParams.interactive on GitHub">std/crypto/scrypt.blood ↗</a></div>
+
+```blood sig
+pub fn ScryptParams.interactive() -> ScryptParams
+```
+
+Interactive scrypt preset (`log_n = 15`, `r = 8`, `p = 1`; `N = 32_768`, ~32 MiB working memory).
+
+<div class="ref-item" id="std-crypto-ScryptParams-log_n" data-of="std.crypto.ScryptParams"><a class="ref-name" href="#std-crypto-ScryptParams-log_n">std.crypto.ScryptParams.log_n</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L165" target="_blank" rel="noopener" title="std.crypto.ScryptParams.log_n on GitHub">std/crypto/scrypt.blood ↗</a></div>
+
+```blood sig
+pub fn ScryptParams.log_n(params: ScryptParams) -> u8
+```
+
+Returns `log_n`, where `N = 2^log_n`.
+
+<div class="ref-item" id="std-crypto-ScryptParams-memory_bytes" data-of="std.crypto.ScryptParams"><a class="ref-name" href="#std-crypto-ScryptParams-memory_bytes">std.crypto.ScryptParams.memory_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L179" target="_blank" rel="noopener" title="std.crypto.ScryptParams.memory_bytes on GitHub">std/crypto/scrypt.blood ↗</a></div>
+
+```blood sig
+pub fn ScryptParams.memory_bytes(params: ScryptParams) -> u64
+```
+
+Returns the logical payload size in bytes of the `B`, `V`, and `XY` working buffers:
+`128 * r * ((1 << log_n) + p + 2)` (excluding output, stack, allocator overhead, and spare
+vector capacity).
+
+<div class="ref-item" id="std-crypto-ScryptParams-new" data-of="std.crypto.ScryptParams"><a class="ref-name" href="#std-crypto-ScryptParams-new">std.crypto.ScryptParams.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L139" target="_blank" rel="noopener" title="std.crypto.ScryptParams.new on GitHub">std/crypto/scrypt.blood ↗</a></div>
+
+```blood sig
+pub fn ScryptParams.new(log_n: u8, r: u32, p: u32, max_mem: u64 = SCRYPT_DEFAULT_MAX_MEM) -> ScryptParams fails { ScryptError }
+```
+
+Validates `(log_n, r, p)` against RFC 7914 §6 and ensures the logical `B`/`V`/`XY` payload size
+`128 * r * ((1 << log_n) + p + 2)` does not exceed `max_mem` (default: 128 MiB).
+
+Validation runs in order: `InvalidLogN` (global `1..=22` range), `InvalidBlockSize` (`r == 0`),
+`InvalidLogN` (`log_n >= 16 * r`), `InvalidParallelism` (`p == 0` or `r * p >= 2^30`), then
+`MemoryLimitExceeded`.
+
+For untrusted inputs, `max_mem` alone does not prevent excessive CPU work (sequential cost
+scales as `4 * N * r * p` Salsa20/8 calls, where `N = 1 << log_n`, even within the default
+`max_mem`); see the module-level doc and enforce separate upper bounds on `log_n`, `r`, `p`,
+and `N * r * p` (plus `out_len` when calling `scrypt`).
+
+<div class="ref-item" id="std-crypto-ScryptParams-owasp" data-of="std.crypto.ScryptParams"><a class="ref-name" href="#std-crypto-ScryptParams-owasp">std.crypto.ScryptParams.owasp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L159" target="_blank" rel="noopener" title="std.crypto.ScryptParams.owasp on GitHub">std/crypto/scrypt.blood ↗</a></div>
+
+```blood sig
+pub fn ScryptParams.owasp() -> ScryptParams
+```
+
+OWASP-recommended scrypt preset (`log_n = 15`, `r = 8`, `p = 3`; `N = 32_768`, ~32 MiB working
+memory).
+
+<div class="ref-item" id="std-crypto-ScryptParams-p" data-of="std.crypto.ScryptParams"><a class="ref-name" href="#std-crypto-ScryptParams-p">std.crypto.ScryptParams.p</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L173" target="_blank" rel="noopener" title="std.crypto.ScryptParams.p on GitHub">std/crypto/scrypt.blood ↗</a></div>
+
+```blood sig
+pub fn ScryptParams.p(params: ScryptParams) -> u32
+```
+
+Returns the parallelization parameter `p`.
+
+<div class="ref-item" id="std-crypto-ScryptParams-r" data-of="std.crypto.ScryptParams"><a class="ref-name" href="#std-crypto-ScryptParams-r">std.crypto.ScryptParams.r</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L169" target="_blank" rel="noopener" title="std.crypto.ScryptParams.r on GitHub">std/crypto/scrypt.blood ↗</a></div>
+
+```blood sig
+pub fn ScryptParams.r(params: ScryptParams) -> u32
+```
+
+Returns the block-size parameter `r`.
+
+</div>
+
 <div class="ref-item" id="std-crypto-Secret"><a class="ref-name" href="#std-crypto-Secret">std.crypto.Secret</a><a class="ref-of" href="#of-std-crypto-Secret">17 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L51" target="_blank" rel="noopener" title="std.crypto.Secret on GitHub">std/crypto/secret.blood ↗</a></div>
 
 ```blood sig
@@ -140,6 +908,165 @@ pub linear struct Secret<T>
 ```
 
 Linear wrapper guarding heap-boxed secret material until it is explicitly wiped and consumed.
+
+<div class="ref-members" id="of-std-crypto-Secret">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Secret-ed25519_keygen" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-ed25519_keygen">std.crypto.Secret.ed25519_keygen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L151" target="_blank" rel="noopener" title="std.crypto.Secret.ed25519_keygen on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.ed25519_keygen() -> Secret<[u8; 32]> needs { std.sys.Random } fails { std.os.Errno }
+```
+
+Generate a fresh 32-byte Ed25519 seed from OS entropy directly into a heap-boxed
+`Secret<[u8; 32]>`, wiping the temporary entropy buffer.
+
+<div class="ref-item" id="std-crypto-Secret-ed25519_public" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-ed25519_public">std.crypto.Secret.ed25519_public</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L162" target="_blank" rel="noopener" title="std.crypto.Secret.ed25519_public on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.ed25519_public(s: Secret<[u8; 32]>) -> [u8; 32]
+```
+
+Derive the Ed25519 public key from a `Secret<[u8; 32]>` seed without copying the seed out.
+
+<div class="ref-item" id="std-crypto-Secret-ed25519_sign_bytes" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-ed25519_sign_bytes">std.crypto.Secret.ed25519_sign_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L168" target="_blank" rel="noopener" title="std.crypto.Secret.ed25519_sign_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.ed25519_sign_bytes(s: Secret<[u8; 32]>, message: [u8]) -> [u8; 64]
+```
+
+Deterministically sign `message` with a `Secret<[u8; 32]>` Ed25519 seed without copying the
+seed out.
+
+<div class="ref-item" id="std-crypto-Secret-expose_bytes" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-expose_bytes">std.crypto.Secret.expose_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L94" target="_blank" rel="noopener" title="std.crypto.Secret.expose_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.expose_bytes<T: SecretBytes>(s: Secret<T>) -> [u8] from { s }
+```
+
+Borrow byte-backed secret material as a read-only `[u8]` slice tied to `s`. Because `[u8]` does
+not implicitly convert to `[u8; N]`, callers cannot silently copy a fixed-size key array out.
+
+<div class="ref-item" id="std-crypto-Secret-from_mut" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-from_mut">std.crypto.Secret.from_mut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L84" target="_blank" rel="noopener" title="std.crypto.Secret.from_mut on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.from_mut<T: Wipe>(mut src: T) -> Secret<T>
+```
+
+Move a stack or owned secret into a heap-boxed `Secret<T>`, leaving `src` wiped or empty.
+
+The heap slot starts as `Wipe.wipe_blank` and `Wipe.wipe_transfer` fills it straight from
+`src`: fixed-size values are copied field by field or byte by byte into the slot and `src` is
+zeroed in place, and owned buffers hand their allocation over. This removes the whole-value
+stack copy and the heap clone; individual scalar register or frame spills (notably in
+unoptimized or `--dev` codegen) remain backend-controlled. `T` needs no `std.Clone`.
+
+<div class="ref-item" id="std-crypto-Secret-init_with" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-init_with">std.crypto.Secret.init_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L70" target="_blank" rel="noopener" title="std.crypto.Secret.init_with on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.init_with<T: Wipe>(move initial: T, init: |mut T| -> () from { init }) -> Secret<T>
+```
+
+Allocate the secret's heap slot with `initial` (typically zeros) and populate it directly in
+place via `init`, so secret bytes never touch the caller's stack frame. Pass zeros: a secret
+given as `initial` can leave a copy on the stack.
+
+<div class="ref-item" id="std-crypto-Secret-new" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-new">std.crypto.Secret.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L63" target="_blank" rel="noopener" title="std.crypto.Secret.new on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.new<T: Wipe>(move value: T) -> Secret<T>
+```
+
+Wrap `value` in a heap-boxed linear `Secret<T>`. Prefer `Secret.init_with` or
+`Secret.from_mut` for stack-allocated `copy` secrets so no unzeroed copy remains on the
+caller's stack.
+
+<div class="ref-item" id="std-crypto-Secret-sip_hash13" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-sip_hash13">std.crypto.Secret.sip_hash13</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L130" target="_blank" rel="noopener" title="std.crypto.Secret.sip_hash13 on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.sip_hash13(s: Secret<SipKey>, data: [u8]) -> u64
+```
+
+Compute SipHash-1-3 directly from a `Secret<SipKey>` without copying the key out.
+
+<div class="ref-item" id="std-crypto-Secret-sip_hash13_le" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-sip_hash13_le">std.crypto.Secret.sip_hash13_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L137" target="_blank" rel="noopener" title="std.crypto.Secret.sip_hash13_le on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.sip_hash13_le(s: Secret<SipKey>, v: u64, n: u64) -> u64 requires n <= 8
+```
+
+Compute SipHash-1-3 over the low `n` (`0..=8`) little-endian bytes of `v` using `Secret<SipKey>`.
+
+<div class="ref-item" id="std-crypto-Secret-sip_hash24" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-sip_hash24">std.crypto.Secret.sip_hash24</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L144" target="_blank" rel="noopener" title="std.crypto.Secret.sip_hash24 on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.sip_hash24(s: Secret<SipKey>, data: [u8]) -> u64
+```
+
+Compute SipHash-2-4 directly from a `Secret<SipKey>` without copying the key out.
+
+<div class="ref-item" id="std-crypto-Secret-wipe" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-wipe">std.crypto.Secret.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L183" target="_blank" rel="noopener" title="std.crypto.Secret.wipe on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.wipe<T: Wipe>(move s: Secret<T>)
+```
+
+Overwrite the heap-boxed secret payload directly in place, free its slot, and consume the
+linear `Secret<T>`.
+
+<div class="ref-item" id="std-crypto-Secret-wipe_with" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-wipe_with">std.crypto.Secret.wipe_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L193" target="_blank" rel="noopener" title="std.crypto.Secret.wipe_with on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.wipe_with<T: Wipe>(move s: Secret<T>, f: |mut T| -> () from { f })
+```
+
+Run custom cleanup `f` on the heap-boxed secret payload in place, then unconditionally call
+`Wipe.wipe_in_place` before freeing the slot and consuming the linear `Secret<T>`.
+Requiring `T: Wipe` ensures a no-op closure cannot discharge linearity without wiping.
+
+<div class="ref-item" id="std-crypto-Secret-with_bytes" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-with_bytes">std.crypto.Secret.with_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L101" target="_blank" rel="noopener" title="std.crypto.Secret.with_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.with_bytes<T: SecretBytes, R: ?Discard>(s: Secret<T>, f: |[u8]| -> R from { f }) -> R
+```
+
+Run `f` with a borrowed `[u8]` slice of `s` without copying or disarming linearity.
+
+<div class="ref-item" id="std-crypto-Secret-with_bytes_try" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-with_bytes_try">std.crypto.Secret.with_bytes_try</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L108" target="_blank" rel="noopener" title="std.crypto.Secret.with_bytes_try on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.with_bytes_try<T: SecretBytes, R: ?Discard>(s: Secret<T>, f: |[u8]| -> R from { f } fails E) -> R fails E
+```
+
+Fallible variant of `Secret.with_bytes`.
+
+<div class="ref-item" id="std-crypto-Secret-with_secret" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-with_secret">std.crypto.Secret.with_secret</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L116" target="_blank" rel="noopener" title="std.crypto.Secret.with_secret on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.with_secret<T: SecretStruct, R: ?Discard>(s: Secret<T>, f: |view T| -> R from { f }) -> R
+```
+
+Run `f` with a borrowed `view T` of a non-byte secret struct without disarming linearity.
+`T` must opt into `SecretStruct`, whose contract keeps `view T` from being copied out.
+
+<div class="ref-item" id="std-crypto-Secret-with_secret_try" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-with_secret_try">std.crypto.Secret.with_secret_try</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L123" target="_blank" rel="noopener" title="std.crypto.Secret.with_secret_try on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.with_secret_try<T: SecretStruct, R: ?Discard>(s: Secret<T>, f: |view T| -> R from { f } fails E) -> R fails E
+```
+
+Fallible variant of `Secret.with_secret`.
+
+<div class="ref-item" id="std-crypto-Secret-zeroize" data-of="std.crypto.Secret"><a class="ref-name" href="#std-crypto-Secret-zeroize">std.crypto.Secret.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L174" target="_blank" rel="noopener" title="std.crypto.Secret.zeroize on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub fn Secret.zeroize<T: Wipe>(mut s: Secret<T>)
+```
+
+Overwrite the heap-boxed secret payload in place without consuming the linear wrapper.
+
+</div>
 
 <div class="ref-item" id="std-crypto-Sha1"><a class="ref-name" href="#std-crypto-Sha1">std.crypto.Sha1</a><a class="ref-of" href="#of-std-crypto-Sha1">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L337" target="_blank" rel="noopener" title="std.crypto.Sha1 on GitHub">std/crypto/sha1.blood ↗</a></div>
 
@@ -151,6 +1078,81 @@ A running FIPS 180-4 SHA-1 digest keeping native 32-bit chaining words and a 64-
 block. Legacy formats only: SHA-1 is broken for collision resistance; use `Sha256` for
 authentication or integrity against an attacker.
 
+<div class="ref-members" id="of-std-crypto-Sha1">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Sha1-finish" data-of="std.crypto.Sha1"><a class="ref-name" href="#std-crypto-Sha1-finish">std.crypto.Sha1.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L483" target="_blank" rel="noopener" title="std.crypto.Sha1.finish on GitHub">std/crypto/sha1.blood ↗</a></div>
+
+```blood sig
+pub fn Sha1.finish(mut h: Sha1) -> [u8; 20] requires !h.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 20-byte digest.
+
+<div class="ref-item" id="std-crypto-Sha1-finish_into" data-of="std.crypto.Sha1"><a class="ref-name" href="#std-crypto-Sha1-finish_into">std.crypto.Sha1.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L477" target="_blank" rel="noopener" title="std.crypto.Sha1.finish_into on GitHub">std/crypto/sha1.blood ↗</a></div>
+
+```blood sig
+pub fn Sha1.finish_into(h: Sha1, mut out: [u8]) requires !h.wiped && out.len == 20
+```
+
+Writes the digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha1-finish_into_wipe" data-of="std.crypto.Sha1"><a class="ref-name" href="#std-crypto-Sha1-finish_into_wipe">std.crypto.Sha1.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L461" target="_blank" rel="noopener" title="std.crypto.Sha1.finish_into_wipe on GitHub">std/crypto/sha1.blood ↗</a></div>
+
+```blood sig
+pub fn Sha1.finish_into_wipe(mut h: Sha1, mut out: [u8]) requires !h.wiped && out.len >= 20
+```
+
+Pads `h` in place (FIPS 180-4 §5.1.1), writes the 20-byte big-endian digest into `out`,
+and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha1-is_wiped" data-of="std.crypto.Sha1"><a class="ref-name" href="#std-crypto-Sha1-is_wiped">std.crypto.Sha1.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L438" target="_blank" rel="noopener" title="std.crypto.Sha1.is_wiped on GitHub">std/crypto/sha1.blood ↗</a></div>
+
+```blood sig
+pub fn Sha1.is_wiped(h: Sha1) -> bool
+```
+
+Whether `h` has been finished or wiped and requires `Sha1.reset` before reuse.
+
+<div class="ref-item" id="std-crypto-Sha1-new" data-of="std.crypto.Sha1"><a class="ref-name" href="#std-crypto-Sha1-new">std.crypto.Sha1.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L370" target="_blank" rel="noopener" title="std.crypto.Sha1.new on GitHub">std/crypto/sha1.blood ↗</a></div>
+
+```blood sig
+pub fn Sha1.new() -> Sha1
+```
+
+Starts an empty SHA-1 digest.
+
+<div class="ref-item" id="std-crypto-Sha1-reset" data-of="std.crypto.Sha1"><a class="ref-name" href="#std-crypto-Sha1-reset">std.crypto.Sha1.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L430" target="_blank" rel="noopener" title="std.crypto.Sha1.reset on GitHub">std/crypto/sha1.blood ↗</a></div>
+
+```blood sig
+pub fn Sha1.reset(mut h: Sha1)
+```
+
+Restarts `h` from the FIPS 180-4 initial hash value after wiping its old state, so a digest
+that was finished or wiped can absorb a new message.
+
+<div class="ref-item" id="std-crypto-Sha1-update" data-of="std.crypto.Sha1"><a class="ref-name" href="#std-crypto-Sha1-update">std.crypto.Sha1.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L403" target="_blank" rel="noopener" title="std.crypto.Sha1.update on GitHub">std/crypto/sha1.blood ↗</a></div>
+
+```blood sig
+pub fn Sha1.update(mut h: Sha1, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length, compressing full 64-byte blocks directly (using the 2-block SIMD
+schedule whenever 128 or more aligned bytes remain) and wiping any temporary message schedule.
+Refuses a wiped state: call `Sha1.reset` first to start a new message.
+
+<div class="ref-item" id="std-crypto-Sha1-wipe" data-of="std.crypto.Sha1"><a class="ref-name" href="#std-crypto-Sha1-wipe">std.crypto.Sha1.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L420" target="_blank" rel="noopener" title="std.crypto.Sha1.wipe on GitHub">std/crypto/sha1.blood ↗</a></div>
+
+```blood sig
+pub fn Sha1.wipe(mut h: Sha1)
+```
+
+Overwrites the chaining state and partial block of `h` in place, resets counters, and marks
+`h` wiped. Idempotent: wiping an already wiped state is always safe.
+
+</div>
+
 <div class="ref-item" id="std-crypto-Sha256"><a class="ref-name" href="#std-crypto-Sha256">std.crypto.Sha256</a><a class="ref-of" href="#of-std-crypto-Sha256">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L39" target="_blank" rel="noopener" title="std.crypto.Sha256 on GitHub">std/crypto/sha256.blood ↗</a></div>
 
 ```blood sig
@@ -159,6 +1161,80 @@ pub struct Sha256
 
 A running FIPS 180-4 SHA-256 digest keeping native 32-bit chaining words so
 `sha256_blocks` compresses directly in place.
+
+<div class="ref-members" id="of-std-crypto-Sha256">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Sha256-finish" data-of="std.crypto.Sha256"><a class="ref-name" href="#std-crypto-Sha256-finish">std.crypto.Sha256.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L165" target="_blank" rel="noopener" title="std.crypto.Sha256.finish on GitHub">std/crypto/sha256.blood ↗</a></div>
+
+```blood sig
+pub fn Sha256.finish(mut h: Sha256) -> [u8; 32] requires !h.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 32-byte digest.
+
+<div class="ref-item" id="std-crypto-Sha256-finish_into" data-of="std.crypto.Sha256"><a class="ref-name" href="#std-crypto-Sha256-finish_into">std.crypto.Sha256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L159" target="_blank" rel="noopener" title="std.crypto.Sha256.finish_into on GitHub">std/crypto/sha256.blood ↗</a></div>
+
+```blood sig
+pub fn Sha256.finish_into(h: Sha256, mut out: [u8]) requires !h.wiped && out.len == 32
+```
+
+Writes the digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha256-finish_into_wipe" data-of="std.crypto.Sha256"><a class="ref-name" href="#std-crypto-Sha256-finish_into_wipe">std.crypto.Sha256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L141" target="_blank" rel="noopener" title="std.crypto.Sha256.finish_into_wipe on GitHub">std/crypto/sha256.blood ↗</a></div>
+
+```blood sig
+pub fn Sha256.finish_into_wipe(mut h: Sha256, mut out: [u8]) requires !h.wiped && out.len >= 32
+```
+
+Pads `h` in place (FIPS 180-4 §5.1.1), writes the 32-byte big-endian digest into `out`,
+and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha256-is_wiped" data-of="std.crypto.Sha256"><a class="ref-name" href="#std-crypto-Sha256-is_wiped">std.crypto.Sha256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L134" target="_blank" rel="noopener" title="std.crypto.Sha256.is_wiped on GitHub">std/crypto/sha256.blood ↗</a></div>
+
+```blood sig
+pub fn Sha256.is_wiped(h: Sha256) -> bool
+```
+
+Whether `h` has been finished or wiped and requires `Sha256.reset` before reuse.
+
+<div class="ref-item" id="std-crypto-Sha256-new" data-of="std.crypto.Sha256"><a class="ref-name" href="#std-crypto-Sha256-new">std.crypto.Sha256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L67" target="_blank" rel="noopener" title="std.crypto.Sha256.new on GitHub">std/crypto/sha256.blood ↗</a></div>
+
+```blood sig
+pub fn Sha256.new() -> Sha256
+```
+
+Starts an empty SHA-256 digest.
+
+<div class="ref-item" id="std-crypto-Sha256-reset" data-of="std.crypto.Sha256"><a class="ref-name" href="#std-crypto-Sha256-reset">std.crypto.Sha256.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L126" target="_blank" rel="noopener" title="std.crypto.Sha256.reset on GitHub">std/crypto/sha256.blood ↗</a></div>
+
+```blood sig
+pub fn Sha256.reset(mut h: Sha256)
+```
+
+Restarts `h` from the FIPS 180-4 initial hash value after wiping its old state, so a digest
+that was finished or wiped can absorb a new message.
+
+<div class="ref-item" id="std-crypto-Sha256-update" data-of="std.crypto.Sha256"><a class="ref-name" href="#std-crypto-Sha256-update">std.crypto.Sha256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L99" target="_blank" rel="noopener" title="std.crypto.Sha256.update on GitHub">std/crypto/sha256.blood ↗</a></div>
+
+```blood sig
+pub fn Sha256.update(mut h: Sha256, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length, routing full 64-byte blocks directly to `sha256_blocks`.
+Refuses a wiped state: call `Sha256.reset` first to start a new message.
+
+<div class="ref-item" id="std-crypto-Sha256-wipe" data-of="std.crypto.Sha256"><a class="ref-name" href="#std-crypto-Sha256-wipe">std.crypto.Sha256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L116" target="_blank" rel="noopener" title="std.crypto.Sha256.wipe on GitHub">std/crypto/sha256.blood ↗</a></div>
+
+```blood sig
+pub fn Sha256.wipe(mut h: Sha256)
+```
+
+Overwrites the chaining state and partial block of `h` in place, resets counters, and marks
+`h` wiped. Idempotent: wiping an already wiped state is always safe.
+
+</div>
 
 <div class="ref-item" id="std-crypto-Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224">std.crypto.Sha3_224</a><a class="ref-of" href="#of-std-crypto-Sha3_224">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L554" target="_blank" rel="noopener" title="std.crypto.Sha3_224 on GitHub">std/crypto/sha3.blood ↗</a></div>
 
@@ -172,6 +1248,76 @@ Intentionally non-`Copy` so intermediate sponge state is never copied implicitly
 `Sha3_224.fork` to clone explicitly or `Sha3_224.finish_into` to snapshot without consuming
 the hasher. Wrap in `Secret` via `Wipe` for linear non-discardable enforcement.
 
+<div class="ref-members" id="of-std-crypto-Sha3_224">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Sha3_224-finish" data-of="std.crypto.Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224-finish">std.crypto.Sha3_224.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L589" target="_blank" rel="noopener" title="std.crypto.Sha3_224.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_224.finish(mut h: Sha3_224) -> [u8; 28] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 28-byte SHA3-224 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_224-finish_into" data-of="std.crypto.Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224-finish_into">std.crypto.Sha3_224.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L578" target="_blank" rel="noopener" title="std.crypto.Sha3_224.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_224.finish_into(h: Sha3_224, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_224_LEN
+```
+
+Writes the 28-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha3_224-finish_into_wipe" data-of="std.crypto.Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224-finish_into_wipe">std.crypto.Sha3_224.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L584" target="_blank" rel="noopener" title="std.crypto.Sha3_224.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_224.finish_into_wipe(mut h: Sha3_224, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_224_LEN
+```
+
+Finalizes `h` in place, writes 28 bytes into `out[0..28]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_224-fork" data-of="std.crypto.Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224-fork">std.crypto.Sha3_224.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L570" target="_blank" rel="noopener" title="std.crypto.Sha3_224.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_224.fork(h: Sha3_224) -> Sha3_224 requires !h.inner.wiped
+```
+
+Explicitly copies a running SHA3-224 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Sha3_224-is_wiped" data-of="std.crypto.Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224-is_wiped">std.crypto.Sha3_224.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L562" target="_blank" rel="noopener" title="std.crypto.Sha3_224.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_224.is_wiped(h: Sha3_224) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Sha3_224-new" data-of="std.crypto.Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224-new">std.crypto.Sha3_224.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L558" target="_blank" rel="noopener" title="std.crypto.Sha3_224.new on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_224.new() -> Sha3_224
+```
+
+Starts an empty SHA3-224 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_224-update" data-of="std.crypto.Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224-update">std.crypto.Sha3_224.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L566" target="_blank" rel="noopener" title="std.crypto.Sha3_224.update on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_224.update(mut h: Sha3_224, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-Sha3_224-wipe" data-of="std.crypto.Sha3_224"><a class="ref-name" href="#std-crypto-Sha3_224-wipe">std.crypto.Sha3_224.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L574" target="_blank" rel="noopener" title="std.crypto.Sha3_224.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_224.wipe(mut h: Sha3_224)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
+
+</div>
+
 <div class="ref-item" id="std-crypto-Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256">std.crypto.Sha3_256</a><a class="ref-of" href="#of-std-crypto-Sha3_256">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L606" target="_blank" rel="noopener" title="std.crypto.Sha3_256 on GitHub">std/crypto/sha3.blood ↗</a></div>
 
 ```blood sig
@@ -183,6 +1329,76 @@ A running FIPS 202 SHA3-256 digest (`32`-byte output, `136`-byte rate).
 Intentionally non-`Copy` so intermediate sponge state is never copied implicitly; call
 `Sha3_256.fork` to clone explicitly or `Sha3_256.finish_into` to snapshot without consuming
 the hasher. Wrap in `Secret` via `Wipe` for linear non-discardable enforcement.
+
+<div class="ref-members" id="of-std-crypto-Sha3_256">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Sha3_256-finish" data-of="std.crypto.Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256-finish">std.crypto.Sha3_256.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L641" target="_blank" rel="noopener" title="std.crypto.Sha3_256.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_256.finish(mut h: Sha3_256) -> [u8; 32] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 32-byte SHA3-256 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_256-finish_into" data-of="std.crypto.Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256-finish_into">std.crypto.Sha3_256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L630" target="_blank" rel="noopener" title="std.crypto.Sha3_256.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_256.finish_into(h: Sha3_256, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_256_LEN
+```
+
+Writes the 32-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha3_256-finish_into_wipe" data-of="std.crypto.Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256-finish_into_wipe">std.crypto.Sha3_256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L636" target="_blank" rel="noopener" title="std.crypto.Sha3_256.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_256.finish_into_wipe(mut h: Sha3_256, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_256_LEN
+```
+
+Finalizes `h` in place, writes 32 bytes into `out[0..32]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_256-fork" data-of="std.crypto.Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256-fork">std.crypto.Sha3_256.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L622" target="_blank" rel="noopener" title="std.crypto.Sha3_256.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_256.fork(h: Sha3_256) -> Sha3_256 requires !h.inner.wiped
+```
+
+Explicitly copies a running SHA3-256 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Sha3_256-is_wiped" data-of="std.crypto.Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256-is_wiped">std.crypto.Sha3_256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L614" target="_blank" rel="noopener" title="std.crypto.Sha3_256.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_256.is_wiped(h: Sha3_256) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Sha3_256-new" data-of="std.crypto.Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256-new">std.crypto.Sha3_256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L610" target="_blank" rel="noopener" title="std.crypto.Sha3_256.new on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_256.new() -> Sha3_256
+```
+
+Starts an empty SHA3-256 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_256-update" data-of="std.crypto.Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256-update">std.crypto.Sha3_256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L618" target="_blank" rel="noopener" title="std.crypto.Sha3_256.update on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_256.update(mut h: Sha3_256, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-Sha3_256-wipe" data-of="std.crypto.Sha3_256"><a class="ref-name" href="#std-crypto-Sha3_256-wipe">std.crypto.Sha3_256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L626" target="_blank" rel="noopener" title="std.crypto.Sha3_256.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_256.wipe(mut h: Sha3_256)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
+
+</div>
 
 <div class="ref-item" id="std-crypto-Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384">std.crypto.Sha3_384</a><a class="ref-of" href="#of-std-crypto-Sha3_384">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L658" target="_blank" rel="noopener" title="std.crypto.Sha3_384 on GitHub">std/crypto/sha3.blood ↗</a></div>
 
@@ -196,6 +1412,76 @@ Intentionally non-`Copy` so intermediate sponge state is never copied implicitly
 `Sha3_384.fork` to clone explicitly or `Sha3_384.finish_into` to snapshot without consuming
 the hasher. Wrap in `Secret` via `Wipe` for linear non-discardable enforcement.
 
+<div class="ref-members" id="of-std-crypto-Sha3_384">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Sha3_384-finish" data-of="std.crypto.Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384-finish">std.crypto.Sha3_384.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L693" target="_blank" rel="noopener" title="std.crypto.Sha3_384.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_384.finish(mut h: Sha3_384) -> [u8; 48] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 48-byte SHA3-384 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_384-finish_into" data-of="std.crypto.Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384-finish_into">std.crypto.Sha3_384.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L682" target="_blank" rel="noopener" title="std.crypto.Sha3_384.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_384.finish_into(h: Sha3_384, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_384_LEN
+```
+
+Writes the 48-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha3_384-finish_into_wipe" data-of="std.crypto.Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384-finish_into_wipe">std.crypto.Sha3_384.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L688" target="_blank" rel="noopener" title="std.crypto.Sha3_384.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_384.finish_into_wipe(mut h: Sha3_384, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_384_LEN
+```
+
+Finalizes `h` in place, writes 48 bytes into `out[0..48]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_384-fork" data-of="std.crypto.Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384-fork">std.crypto.Sha3_384.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L674" target="_blank" rel="noopener" title="std.crypto.Sha3_384.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_384.fork(h: Sha3_384) -> Sha3_384 requires !h.inner.wiped
+```
+
+Explicitly copies a running SHA3-384 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Sha3_384-is_wiped" data-of="std.crypto.Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384-is_wiped">std.crypto.Sha3_384.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L666" target="_blank" rel="noopener" title="std.crypto.Sha3_384.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_384.is_wiped(h: Sha3_384) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Sha3_384-new" data-of="std.crypto.Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384-new">std.crypto.Sha3_384.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L662" target="_blank" rel="noopener" title="std.crypto.Sha3_384.new on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_384.new() -> Sha3_384
+```
+
+Starts an empty SHA3-384 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_384-update" data-of="std.crypto.Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384-update">std.crypto.Sha3_384.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L670" target="_blank" rel="noopener" title="std.crypto.Sha3_384.update on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_384.update(mut h: Sha3_384, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-Sha3_384-wipe" data-of="std.crypto.Sha3_384"><a class="ref-name" href="#std-crypto-Sha3_384-wipe">std.crypto.Sha3_384.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L678" target="_blank" rel="noopener" title="std.crypto.Sha3_384.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_384.wipe(mut h: Sha3_384)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
+
+</div>
+
 <div class="ref-item" id="std-crypto-Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512">std.crypto.Sha3_512</a><a class="ref-of" href="#of-std-crypto-Sha3_512">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L710" target="_blank" rel="noopener" title="std.crypto.Sha3_512 on GitHub">std/crypto/sha3.blood ↗</a></div>
 
 ```blood sig
@@ -208,6 +1494,76 @@ Intentionally non-`Copy` so intermediate sponge state is never copied implicitly
 `Sha3_512.fork` to clone explicitly or `Sha3_512.finish_into` to snapshot without consuming
 the hasher. Wrap in `Secret` via `Wipe` for linear non-discardable enforcement.
 
+<div class="ref-members" id="of-std-crypto-Sha3_512">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Sha3_512-finish" data-of="std.crypto.Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512-finish">std.crypto.Sha3_512.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L745" target="_blank" rel="noopener" title="std.crypto.Sha3_512.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_512.finish(mut h: Sha3_512) -> [u8; 64] requires !h.inner.wiped
+```
+
+Finishes `h` in place, wipes `h`, and returns the 64-byte SHA3-512 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_512-finish_into" data-of="std.crypto.Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512-finish_into">std.crypto.Sha3_512.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L734" target="_blank" rel="noopener" title="std.crypto.Sha3_512.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_512.finish_into(h: Sha3_512, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_512_LEN
+```
+
+Writes the 64-byte digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha3_512-finish_into_wipe" data-of="std.crypto.Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512-finish_into_wipe">std.crypto.Sha3_512.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L740" target="_blank" rel="noopener" title="std.crypto.Sha3_512.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_512.finish_into_wipe(mut h: Sha3_512, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_512_LEN
+```
+
+Finalizes `h` in place, writes 64 bytes into `out[0..64]` (leaving trailing bytes untouched), and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha3_512-fork" data-of="std.crypto.Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512-fork">std.crypto.Sha3_512.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L726" target="_blank" rel="noopener" title="std.crypto.Sha3_512.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_512.fork(h: Sha3_512) -> Sha3_512 requires !h.inner.wiped
+```
+
+Explicitly copies a running SHA3-512 state; wipe both copies when hashing sensitive input.
+
+<div class="ref-item" id="std-crypto-Sha3_512-is_wiped" data-of="std.crypto.Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512-is_wiped">std.crypto.Sha3_512.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L718" target="_blank" rel="noopener" title="std.crypto.Sha3_512.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_512.is_wiped(h: Sha3_512) -> bool
+```
+
+Whether `h` has been finished or wiped.
+
+<div class="ref-item" id="std-crypto-Sha3_512-new" data-of="std.crypto.Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512-new">std.crypto.Sha3_512.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L714" target="_blank" rel="noopener" title="std.crypto.Sha3_512.new on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_512.new() -> Sha3_512
+```
+
+Starts an empty SHA3-512 digest.
+
+<div class="ref-item" id="std-crypto-Sha3_512-update" data-of="std.crypto.Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512-update">std.crypto.Sha3_512.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L722" target="_blank" rel="noopener" title="std.crypto.Sha3_512.update on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_512.update(mut h: Sha3_512, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length into `h`. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-Sha3_512-wipe" data-of="std.crypto.Sha3_512"><a class="ref-name" href="#std-crypto-Sha3_512-wipe">std.crypto.Sha3_512.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L730" target="_blank" rel="noopener" title="std.crypto.Sha3_512.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Sha3_512.wipe(mut h: Sha3_512)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
+
+</div>
+
 <div class="ref-item" id="std-crypto-Sha384"><a class="ref-name" href="#std-crypto-Sha384">std.crypto.Sha384</a><a class="ref-of" href="#of-std-crypto-Sha384">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L83" target="_blank" rel="noopener" title="std.crypto.Sha384 on GitHub">std/crypto/sha512.blood ↗</a></div>
 
 ```blood sig
@@ -217,6 +1573,79 @@ pub struct Sha384
 A running FIPS 180-4 SHA-384 digest (48-byte output), distinct from `Sha512` so SHA-384 and
 SHA-512 IVs and output widths cannot be cross-called.
 
+<div class="ref-members" id="of-std-crypto-Sha384">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Sha384-finish" data-of="std.crypto.Sha384"><a class="ref-name" href="#std-crypto-Sha384-finish">std.crypto.Sha384.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L615" target="_blank" rel="noopener" title="std.crypto.Sha384.finish on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha384.finish(mut h: Sha384) -> [u8; 48] requires !h.inner.wiped
+```
+
+Finishes a SHA-384 state in place, wipes `h`, and returns the 48-byte digest.
+
+<div class="ref-item" id="std-crypto-Sha384-finish_into" data-of="std.crypto.Sha384"><a class="ref-name" href="#std-crypto-Sha384-finish_into">std.crypto.Sha384.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L602" target="_blank" rel="noopener" title="std.crypto.Sha384.finish_into on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha384.finish_into(h: Sha384, mut out: [u8]) requires !h.inner.wiped && out.len == 48
+```
+
+Writes the SHA-384 digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha384-finish_into_wipe" data-of="std.crypto.Sha384"><a class="ref-name" href="#std-crypto-Sha384-finish_into_wipe">std.crypto.Sha384.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L591" target="_blank" rel="noopener" title="std.crypto.Sha384.finish_into_wipe on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha384.finish_into_wipe(mut h: Sha384, mut out: [u8]) requires !h.inner.wiped && out.len >= 48
+```
+
+Finishes a SHA-384 state in place into `out` and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha384-is_wiped" data-of="std.crypto.Sha384"><a class="ref-name" href="#std-crypto-Sha384-is_wiped">std.crypto.Sha384.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L472" target="_blank" rel="noopener" title="std.crypto.Sha384.is_wiped on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha384.is_wiped(h: Sha384) -> bool
+```
+
+Whether `h` has been finished or wiped and requires `Sha384.reset` before reuse.
+
+<div class="ref-item" id="std-crypto-Sha384-new" data-of="std.crypto.Sha384"><a class="ref-name" href="#std-crypto-Sha384-new">std.crypto.Sha384.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L446" target="_blank" rel="noopener" title="std.crypto.Sha384.new on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha384.new() -> Sha384
+```
+
+Starts an empty SHA-384 digest (SHA-512 compression with FIPS 180-4 §5.3.4 IV).
+
+<div class="ref-item" id="std-crypto-Sha384-reset" data-of="std.crypto.Sha384"><a class="ref-name" href="#std-crypto-Sha384-reset">std.crypto.Sha384.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L466" target="_blank" rel="noopener" title="std.crypto.Sha384.reset on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha384.reset(mut h: Sha384)
+```
+
+Restarts `h` from the FIPS 180-4 SHA-384 initial hash value after wiping its old state, so a
+digest that was finished or wiped can absorb a new message.
+
+<div class="ref-item" id="std-crypto-Sha384-update" data-of="std.crypto.Sha384"><a class="ref-name" href="#std-crypto-Sha384-update">std.crypto.Sha384.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L453" target="_blank" rel="noopener" title="std.crypto.Sha384.update on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha384.update(mut h: Sha384, data: [u8]) requires !h.inner.wiped
+```
+
+Absorbs `data` of any length in 128-byte blocks. Refuses a wiped state: call
+`Sha384.reset` first to start a new message.
+
+<div class="ref-item" id="std-crypto-Sha384-wipe" data-of="std.crypto.Sha384"><a class="ref-name" href="#std-crypto-Sha384-wipe">std.crypto.Sha384.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L460" target="_blank" rel="noopener" title="std.crypto.Sha384.wipe on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha384.wipe(mut h: Sha384)
+```
+
+Overwrites the chaining state and partial block of `h` in place, resets counters, and marks
+`h` wiped. Idempotent: wiping an already wiped state is always safe.
+
+</div>
+
 <div class="ref-item" id="std-crypto-Sha512"><a class="ref-name" href="#std-crypto-Sha512">std.crypto.Sha512</a><a class="ref-of" href="#of-std-crypto-Sha512">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L72" target="_blank" rel="noopener" title="std.crypto.Sha512 on GitHub">std/crypto/sha512.blood ↗</a></div>
 
 ```blood sig
@@ -224,6 +1653,79 @@ pub struct Sha512
 ```
 
 A running FIPS 180-4 SHA-512 digest (64-byte output).
+
+<div class="ref-members" id="of-std-crypto-Sha512">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Sha512-finish" data-of="std.crypto.Sha512"><a class="ref-name" href="#std-crypto-Sha512-finish">std.crypto.Sha512.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L608" target="_blank" rel="noopener" title="std.crypto.Sha512.finish on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha512.finish(mut h: Sha512) -> [u8; 64] requires !h.wiped
+```
+
+Finishes a SHA-512 state in place, wipes `h`, and returns the 64-byte digest.
+
+<div class="ref-item" id="std-crypto-Sha512-finish_into" data-of="std.crypto.Sha512"><a class="ref-name" href="#std-crypto-Sha512-finish_into">std.crypto.Sha512.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L596" target="_blank" rel="noopener" title="std.crypto.Sha512.finish_into on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha512.finish_into(h: Sha512, mut out: [u8]) requires !h.wiped && out.len == 64
+```
+
+Writes the SHA-512 digest of everything absorbed so far into `out`, leaving `h` usable.
+
+<div class="ref-item" id="std-crypto-Sha512-finish_into_wipe" data-of="std.crypto.Sha512"><a class="ref-name" href="#std-crypto-Sha512-finish_into_wipe">std.crypto.Sha512.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L586" target="_blank" rel="noopener" title="std.crypto.Sha512.finish_into_wipe on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha512.finish_into_wipe(mut h: Sha512, mut out: [u8]) requires !h.wiped && out.len >= 64
+```
+
+Finishes a SHA-512 state in place into `out` and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Sha512-is_wiped" data-of="std.crypto.Sha512"><a class="ref-name" href="#std-crypto-Sha512-is_wiped">std.crypto.Sha512.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L544" target="_blank" rel="noopener" title="std.crypto.Sha512.is_wiped on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha512.is_wiped(h: Sha512) -> bool
+```
+
+Whether `h` has been finished or wiped and requires `Sha512.reset` before reuse.
+
+<div class="ref-item" id="std-crypto-Sha512-new" data-of="std.crypto.Sha512"><a class="ref-name" href="#std-crypto-Sha512-new">std.crypto.Sha512.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L440" target="_blank" rel="noopener" title="std.crypto.Sha512.new on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha512.new() -> Sha512
+```
+
+Starts an empty SHA-512 digest.
+
+<div class="ref-item" id="std-crypto-Sha512-reset" data-of="std.crypto.Sha512"><a class="ref-name" href="#std-crypto-Sha512-reset">std.crypto.Sha512.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L538" target="_blank" rel="noopener" title="std.crypto.Sha512.reset on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha512.reset(mut h: Sha512)
+```
+
+Restarts `h` from the FIPS 180-4 SHA-512 initial hash value after wiping its old state, so a
+digest that was finished or wiped can absorb a new message.
+
+<div class="ref-item" id="std-crypto-Sha512-update" data-of="std.crypto.Sha512"><a class="ref-name" href="#std-crypto-Sha512-update">std.crypto.Sha512.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L506" target="_blank" rel="noopener" title="std.crypto.Sha512.update on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha512.update(mut h: Sha512, data: [u8]) requires !h.wiped
+```
+
+Absorbs `data` of any length in 128-byte blocks. Refuses a wiped state: call
+`Sha512.reset` first to start a new message.
+
+<div class="ref-item" id="std-crypto-Sha512-wipe" data-of="std.crypto.Sha512"><a class="ref-name" href="#std-crypto-Sha512-wipe">std.crypto.Sha512.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L521" target="_blank" rel="noopener" title="std.crypto.Sha512.wipe on GitHub">std/crypto/sha512.blood ↗</a></div>
+
+```blood sig
+pub fn Sha512.wipe(mut h: Sha512)
+```
+
+Overwrites the chaining state and partial block of `h` in place, resets counters, and marks
+`h` wiped. Idempotent: wiping an already wiped state is always safe.
+
+</div>
 
 <div class="ref-item" id="std-crypto-Shake128"><a class="ref-name" href="#std-crypto-Shake128">std.crypto.Shake128</a><a class="ref-of" href="#of-std-crypto-Shake128">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L764" target="_blank" rel="noopener" title="std.crypto.Shake128 on GitHub">std/crypto/sha3.blood ↗</a></div>
 
@@ -239,6 +1741,87 @@ empty slice), further `Shake128.update` calls trap `requires_violation`. Call
 `Shake128.finish_into` to snapshot without advancing or consuming `h`, or
 `Shake128.finish_into_wipe` / `Shake128.wipe` to zeroize the sponge state.
 
+<div class="ref-members" id="of-std-crypto-Shake128">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Shake128-finish_into" data-of="std.crypto.Shake128"><a class="ref-name" href="#std-crypto-Shake128-finish_into">std.crypto.Shake128.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L803" target="_blank" rel="noopener" title="std.crypto.Shake128.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake128.finish_into(h: Shake128, mut out: [u8]) requires !h.inner.wiped
+```
+
+Writes `out.len()` bytes from a forked copy of `h` into `out`, leaving `h` unchanged (still
+absorbing if it was absorbing, or at the same squeeze offset if already squeezing).
+
+<div class="ref-item" id="std-crypto-Shake128-finish_into_wipe" data-of="std.crypto.Shake128"><a class="ref-name" href="#std-crypto-Shake128-finish_into_wipe">std.crypto.Shake128.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L809" target="_blank" rel="noopener" title="std.crypto.Shake128.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake128.finish_into_wipe(mut h: Shake128, mut out: [u8]) requires !h.inner.wiped
+```
+
+Squeezes `out.len()` bytes into `out` (finalizing absorption if needed) and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Shake128-fork" data-of="std.crypto.Shake128"><a class="ref-name" href="#std-crypto-Shake128-fork">std.crypto.Shake128.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L794" target="_blank" rel="noopener" title="std.crypto.Shake128.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake128.fork(h: Shake128) -> Shake128 requires !h.inner.wiped
+```
+
+Explicitly copies `h` (whether absorbing or squeezing); wipe both copies on sensitive input.
+
+<div class="ref-item" id="std-crypto-Shake128-is_squeezing" data-of="std.crypto.Shake128"><a class="ref-name" href="#std-crypto-Shake128-is_squeezing">std.crypto.Shake128.is_squeezing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L776" target="_blank" rel="noopener" title="std.crypto.Shake128.is_squeezing on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake128.is_squeezing(h: Shake128) -> bool
+```
+
+Whether `h` has transitioned from absorbing to squeezing.
+
+<div class="ref-item" id="std-crypto-Shake128-is_wiped" data-of="std.crypto.Shake128"><a class="ref-name" href="#std-crypto-Shake128-is_wiped">std.crypto.Shake128.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L772" target="_blank" rel="noopener" title="std.crypto.Shake128.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake128.is_wiped(h: Shake128) -> bool
+```
+
+Whether `h` has been wiped.
+
+<div class="ref-item" id="std-crypto-Shake128-new" data-of="std.crypto.Shake128"><a class="ref-name" href="#std-crypto-Shake128-new">std.crypto.Shake128.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L768" target="_blank" rel="noopener" title="std.crypto.Shake128.new on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake128.new() -> Shake128
+```
+
+Starts an empty SHAKE128 sponge in the absorbing phase.
+
+<div class="ref-item" id="std-crypto-Shake128-squeeze" data-of="std.crypto.Shake128"><a class="ref-name" href="#std-crypto-Shake128-squeeze">std.crypto.Shake128.squeeze</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L788" target="_blank" rel="noopener" title="std.crypto.Shake128.squeeze on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake128.squeeze(mut h: Shake128, mut out: [u8]) requires !h.inner.wiped
+```
+
+Squeezes `out.len()` bytes of SHAKE128 output into `out`, transitioning from absorbing to
+squeezing on the first call (even when `out` is empty). Consecutive calls yield the same stream
+as a single call of combined length. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-Shake128-update" data-of="std.crypto.Shake128"><a class="ref-name" href="#std-crypto-Shake128-update">std.crypto.Shake128.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L780" target="_blank" rel="noopener" title="std.crypto.Shake128.update on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake128.update(mut h: Shake128, data: [u8]) requires !h.inner.wiped && !h.inner.squeezing
+```
+
+Absorbs `data` into `h`. Traps `requires_violation` if `h` is wiped or already squeezing.
+
+<div class="ref-item" id="std-crypto-Shake128-wipe" data-of="std.crypto.Shake128"><a class="ref-name" href="#std-crypto-Shake128-wipe">std.crypto.Shake128.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L798" target="_blank" rel="noopener" title="std.crypto.Shake128.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake128.wipe(mut h: Shake128)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
+
+</div>
+
 <div class="ref-item" id="std-crypto-Shake256"><a class="ref-name" href="#std-crypto-Shake256">std.crypto.Shake256</a><a class="ref-of" href="#of-std-crypto-Shake256">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L826" target="_blank" rel="noopener" title="std.crypto.Shake256 on GitHub">std/crypto/sha3.blood ↗</a></div>
 
 ```blood sig
@@ -253,6 +1836,87 @@ empty slice), further `Shake256.update` calls trap `requires_violation`. Call
 `Shake256.finish_into` to snapshot without advancing or consuming `h`, or
 `Shake256.finish_into_wipe` / `Shake256.wipe` to zeroize the sponge state.
 
+<div class="ref-members" id="of-std-crypto-Shake256">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Shake256-finish_into" data-of="std.crypto.Shake256"><a class="ref-name" href="#std-crypto-Shake256-finish_into">std.crypto.Shake256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L865" target="_blank" rel="noopener" title="std.crypto.Shake256.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake256.finish_into(h: Shake256, mut out: [u8]) requires !h.inner.wiped
+```
+
+Writes `out.len()` bytes from a forked copy of `h` into `out`, leaving `h` unchanged (still
+absorbing if it was absorbing, or at the same squeeze offset if already squeezing).
+
+<div class="ref-item" id="std-crypto-Shake256-finish_into_wipe" data-of="std.crypto.Shake256"><a class="ref-name" href="#std-crypto-Shake256-finish_into_wipe">std.crypto.Shake256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L871" target="_blank" rel="noopener" title="std.crypto.Shake256.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake256.finish_into_wipe(mut h: Shake256, mut out: [u8]) requires !h.inner.wiped
+```
+
+Squeezes `out.len()` bytes into `out` (finalizing absorption if needed) and wipes `h`.
+
+<div class="ref-item" id="std-crypto-Shake256-fork" data-of="std.crypto.Shake256"><a class="ref-name" href="#std-crypto-Shake256-fork">std.crypto.Shake256.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L856" target="_blank" rel="noopener" title="std.crypto.Shake256.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake256.fork(h: Shake256) -> Shake256 requires !h.inner.wiped
+```
+
+Explicitly copies `h` (whether absorbing or squeezing); wipe both copies on sensitive input.
+
+<div class="ref-item" id="std-crypto-Shake256-is_squeezing" data-of="std.crypto.Shake256"><a class="ref-name" href="#std-crypto-Shake256-is_squeezing">std.crypto.Shake256.is_squeezing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L838" target="_blank" rel="noopener" title="std.crypto.Shake256.is_squeezing on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake256.is_squeezing(h: Shake256) -> bool
+```
+
+Whether `h` has transitioned from absorbing to squeezing.
+
+<div class="ref-item" id="std-crypto-Shake256-is_wiped" data-of="std.crypto.Shake256"><a class="ref-name" href="#std-crypto-Shake256-is_wiped">std.crypto.Shake256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L834" target="_blank" rel="noopener" title="std.crypto.Shake256.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake256.is_wiped(h: Shake256) -> bool
+```
+
+Whether `h` has been wiped.
+
+<div class="ref-item" id="std-crypto-Shake256-new" data-of="std.crypto.Shake256"><a class="ref-name" href="#std-crypto-Shake256-new">std.crypto.Shake256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L830" target="_blank" rel="noopener" title="std.crypto.Shake256.new on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake256.new() -> Shake256
+```
+
+Starts an empty SHAKE256 sponge in the absorbing phase.
+
+<div class="ref-item" id="std-crypto-Shake256-squeeze" data-of="std.crypto.Shake256"><a class="ref-name" href="#std-crypto-Shake256-squeeze">std.crypto.Shake256.squeeze</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L850" target="_blank" rel="noopener" title="std.crypto.Shake256.squeeze on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake256.squeeze(mut h: Shake256, mut out: [u8]) requires !h.inner.wiped
+```
+
+Squeezes `out.len()` bytes of SHAKE256 output into `out`, transitioning from absorbing to
+squeezing on the first call (even when `out` is empty). Consecutive calls yield the same stream
+as a single call of combined length. Refuses a wiped state.
+
+<div class="ref-item" id="std-crypto-Shake256-update" data-of="std.crypto.Shake256"><a class="ref-name" href="#std-crypto-Shake256-update">std.crypto.Shake256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L842" target="_blank" rel="noopener" title="std.crypto.Shake256.update on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake256.update(mut h: Shake256, data: [u8]) requires !h.inner.wiped && !h.inner.squeezing
+```
+
+Absorbs `data` into `h`. Traps `requires_violation` if `h` is wiped or already squeezing.
+
+<div class="ref-item" id="std-crypto-Shake256-wipe" data-of="std.crypto.Shake256"><a class="ref-name" href="#std-crypto-Shake256-wipe">std.crypto.Shake256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L860" target="_blank" rel="noopener" title="std.crypto.Shake256.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
+
+```blood sig
+pub fn Shake256.wipe(mut h: Shake256)
+```
+
+Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
+
+</div>
+
 <div class="ref-item" id="std-crypto-SipKey"><a class="ref-name" href="#std-crypto-SipKey">std.crypto.SipKey</a><a class="ref-of" href="#of-std-crypto-SipKey">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L20" target="_blank" rel="noopener" title="std.crypto.SipKey on GitHub">std/crypto/siphash.blood ↗</a></div>
 
 ```blood sig
@@ -261,6 +1925,56 @@ pub struct SipKey
 
 A 128-bit secret key for keyed SipHash (`k0` low word, `k1` high word, little-endian).
 
+<div class="ref-members" id="of-std-crypto-SipKey">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-SipKey-from_bytes" data-of="std.crypto.SipKey"><a class="ref-name" href="#std-crypto-SipKey-from_bytes">std.crypto.SipKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L54" target="_blank" rel="noopener" title="std.crypto.SipKey.from_bytes on GitHub">std/crypto/siphash.blood ↗</a></div>
+
+```blood sig
+pub fn SipKey.from_bytes(key: [u8; 16]) -> SipKey
+```
+
+Construct a `SipKey` from 16 little-endian bytes (`key[0..8]` as `k0`, `key[8..16]` as `k1`).
+
+<div class="ref-item" id="std-crypto-SipKey-hash13" data-of="std.crypto.SipKey"><a class="ref-name" href="#std-crypto-SipKey-hash13">std.crypto.SipKey.hash13</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L75" target="_blank" rel="noopener" title="std.crypto.SipKey.hash13 on GitHub">std/crypto/siphash.blood ↗</a></div>
+
+```blood sig
+pub fn SipKey.hash13(k: SipKey, data: [u8]) -> u64
+```
+
+Compute the 64-bit SipHash-1-3 digest of `data` under key `k`.
+
+<div class="ref-item" id="std-crypto-SipKey-hash13_le" data-of="std.crypto.SipKey"><a class="ref-name" href="#std-crypto-SipKey-hash13_le">std.crypto.SipKey.hash13_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L86" target="_blank" rel="noopener" title="std.crypto.SipKey.hash13_le on GitHub">std/crypto/siphash.blood ↗</a></div>
+
+```blood sig
+pub fn SipKey.hash13_le(k: SipKey, v: u64, n: u64) -> u64 requires n <= 8
+```
+
+Compute the 64-bit SipHash-1-3 digest of the low `n` (`0..=8`) little-endian bytes of `v`.
+Expands the SipRound steps directly with no helper call (depth 1): under `BLOOD_LTO=off`, only
+direct `@inline(always)` callees bypass the cross-shard mirror budget, so a nested
+`sip_round(mut v0..v3)` call can be forced out-of-line once a shard's mirror budget fills,
+spilling `v0..v3` (`key ^ IV`) onto the caller's stack frame without wiping them.
+
+<div class="ref-item" id="std-crypto-SipKey-hash24" data-of="std.crypto.SipKey"><a class="ref-name" href="#std-crypto-SipKey-hash24">std.crypto.SipKey.hash24</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L127" target="_blank" rel="noopener" title="std.crypto.SipKey.hash24 on GitHub">std/crypto/siphash.blood ↗</a></div>
+
+```blood sig
+pub fn SipKey.hash24(k: SipKey, data: [u8]) -> u64
+```
+
+Compute the 64-bit SipHash-2-4 digest of `data` under key `k`.
+
+<div class="ref-item" id="std-crypto-SipKey-random" data-of="std.crypto.SipKey"><a class="ref-name" href="#std-crypto-SipKey-random">std.crypto.SipKey.random</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L62" target="_blank" rel="noopener" title="std.crypto.SipKey.random on GitHub">std/crypto/siphash.blood ↗</a></div>
+
+```blood sig
+pub fn SipKey.random() -> SipKey needs { std.sys.Random } fails { std.os.Errno }
+```
+
+Draw a fresh 128-bit `SipKey` from OS entropy (`std.sys.Random`) and wipe the scratch buffer.
+
+</div>
+
 <div class="ref-item" id="std-Redacted"><a class="ref-name" href="#std-Redacted">std.Redacted</a><a class="ref-of" href="#of-std-Redacted">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L21" target="_blank" rel="noopener" title="std.Redacted on GitHub">std/crypto/redacted.blood ↗</a></div>
 
 ```blood sig
@@ -268,6 +1982,60 @@ pub struct std.Redacted<T>
 ```
 
 Wrapper holding a sensitive `T` whose [`std.Show`](std-core.html#std-Show) output is always `"<REDACTED>"`.
+
+<div class="ref-members" id="of-std-Redacted">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Redacted-eq_bytes" data-of="std.Redacted"><a class="ref-name" href="#std-Redacted-eq_bytes">std.Redacted.eq_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L48" target="_blank" rel="noopener" title="std.Redacted.eq_bytes on GitHub">std/crypto/redacted.blood ↗</a></div>
+
+```blood sig
+pub fn std.Redacted.eq_bytes<T: std.crypto.SecretBytes>(r: std.Redacted<T>, candidate: [u8]) -> bool
+```
+
+Whether the wrapped bytes equal `candidate` without early exit on content or length mismatch.
+
+Passes `candidate` first to [`std.crypto.ct_eq`](std-crypto.html#std-crypto-ct_eq) so the loop runs `candidate.len()` times and
+does not reveal the secret's length through iteration count. Inherits the empty-secret,
+cache-line, and unbounded-`candidate` bounds documented on [`std.crypto.ct_eq`](std-crypto.html#std-crypto-ct_eq).
+
+<div class="ref-item" id="std-Redacted-eq_str" data-of="std.Redacted"><a class="ref-name" href="#std-Redacted-eq_str">std.Redacted.eq_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L58" target="_blank" rel="noopener" title="std.Redacted.eq_str on GitHub">std/crypto/redacted.blood ↗</a></div>
+
+```blood sig
+pub fn std.Redacted.eq_str(r: std.Redacted<str>, candidate: str) -> bool
+```
+
+Whether the wrapped text equals `candidate` without early exit on content or length mismatch.
+
+Passes `candidate` first to [`std.crypto.ct_eq`](std-crypto.html#std-crypto-ct_eq) so the loop runs `candidate.len()` times and
+does not reveal the secret's length through iteration count. Inherits the empty-secret,
+cache-line, and unbounded-`candidate` bounds documented on [`std.crypto.ct_eq`](std-crypto.html#std-crypto-ct_eq).
+
+<div class="ref-item" id="std-Redacted-expose" data-of="std.Redacted"><a class="ref-name" href="#std-Redacted-expose">std.Redacted.expose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L32" target="_blank" rel="noopener" title="std.Redacted.expose on GitHub">std/crypto/redacted.blood ↗</a></div>
+
+```blood sig
+pub fn std.Redacted.expose<T>(r: std.Redacted<T>) -> view T from { r }
+```
+
+Borrows the wrapped value in place without copying or removing the wrapper.
+
+<div class="ref-item" id="std-Redacted-into_inner" data-of="std.Redacted"><a class="ref-name" href="#std-Redacted-into_inner">std.Redacted.into_inner</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L37" target="_blank" rel="noopener" title="std.Redacted.into_inner on GitHub">std/crypto/redacted.blood ↗</a></div>
+
+```blood sig
+pub fn std.Redacted.into_inner<T>(move r: std.Redacted<T>) -> T
+```
+
+Consumes `r` and returns the wrapped value.
+
+<div class="ref-item" id="std-Redacted-new" data-of="std.Redacted"><a class="ref-name" href="#std-Redacted-new">std.Redacted.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L27" target="_blank" rel="noopener" title="std.Redacted.new on GitHub">std/crypto/redacted.blood ↗</a></div>
+
+```blood sig
+pub fn std.Redacted.new<T>(move value: T) -> std.Redacted<T>
+```
+
+Wraps `value` in a `std.Redacted<T>` with no heap allocation.
+
+</div>
 
 
 ## Enums
@@ -338,6 +2106,21 @@ Argon2 variant identifier `y` (RFC 9106 §3.1, §3.2).
 - `Argon2d`: Data-dependent memory indexing (`y = 0`); maximizes GPU/ASIC cracking resistance.
 - `Argon2i`: Data-independent memory indexing (`y = 1`); resists trade-off side-channel attacks.
 - `Argon2id`: Hybrid indexing (`y = 2`): data-independent for the first two slices of the first pass, data-dependent thereafter. Recommended default for password hashing (RFC 9106 §4).
+
+<div class="ref-members" id="of-std-crypto-Argon2Variant">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Argon2Variant-type_id" data-of="std.crypto.Argon2Variant"><a class="ref-name" href="#std-crypto-Argon2Variant-type_id">std.crypto.Argon2Variant.type_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/argon2.blood#L83" target="_blank" rel="noopener" title="std.crypto.Argon2Variant.type_id on GitHub">std/crypto/argon2.blood ↗</a></div>
+
+```blood sig
+pub fn Argon2Variant.type_id(variant: Argon2Variant) -> u32
+```
+
+Returns the RFC 9106 §3.2 numeric type identifier `y` (`0` = Argon2d, `1` = Argon2i,
+`2` = Argon2id).
+
+</div>
 
 <div class="ref-item" id="std-crypto-Blake2bError"><a class="ref-name" href="#std-crypto-Blake2bError">std.crypto.Blake2bError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L31" target="_blank" rel="noopener" title="std.crypto.Blake2bError on GitHub">std/crypto/blake2b.blood ↗</a></div>
 
@@ -425,6 +2208,18 @@ pub trait SecretBytes
 
 Borrows secret byte material as a read-only `[u8]` slice without copying.
 
+<div class="ref-members" id="of-std-crypto-SecretBytes">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-SecretBytes-as_secret_bytes" data-of="std.crypto.SecretBytes"><a class="ref-name" href="#std-crypto-SecretBytes-as_secret_bytes">std.crypto.SecretBytes.as_secret_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L37" target="_blank" rel="noopener" title="std.crypto.SecretBytes.as_secret_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+fn std.crypto.SecretBytes.as_secret_bytes(x: Self) -> [u8] from x
+```
+
+</div>
+
 <div class="ref-item" id="std-crypto-SecretStruct"><a class="ref-name" href="#std-crypto-SecretStruct">std.crypto.SecretStruct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L48" target="_blank" rel="noopener" title="std.crypto.SecretStruct on GitHub">std/crypto/secret.blood ↗</a></div>
 
 ```blood sig
@@ -450,20 +2245,11 @@ Overwrites secret storage in place using DSE-proof volatile or opaque-barrier st
 optimizer cannot eliminate as dead stores. `str` isn't `Wipe`: keep secret text in a
 `Secret<Vec<u8>>`.
 
+<div class="ref-members" id="of-std-crypto-Wipe">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-std-crypto-SecretBytes"><a href="#std-crypto-SecretBytes">std.crypto.SecretBytes</a></p>
-
-<div class="ref-item" id="std-crypto-SecretBytes-as_secret_bytes"><a class="ref-name" href="#std-crypto-SecretBytes-as_secret_bytes">std.crypto.SecretBytes.as_secret_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L37" target="_blank" rel="noopener" title="std.crypto.SecretBytes.as_secret_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-fn std.crypto.SecretBytes.as_secret_bytes(x: Self) -> [u8] from x
-```
-
-<p class="ref-owner" id="of-std-crypto-Wipe"><a href="#std-crypto-Wipe">std.crypto.Wipe</a></p>
-
-<div class="ref-item" id="std-crypto-Wipe-wipe_blank"><a class="ref-name" href="#std-crypto-Wipe-wipe_blank">std.crypto.Wipe.wipe_blank</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L27" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_blank on GitHub">std/crypto/secret.blood ↗</a></div>
+<div class="ref-item" id="std-crypto-Wipe-wipe_blank" data-of="std.crypto.Wipe"><a class="ref-name" href="#std-crypto-Wipe-wipe_blank">std.crypto.Wipe.wipe_blank</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L27" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_blank on GitHub">std/crypto/secret.blood ↗</a></div>
 
 ```blood sig
 fn std.crypto.Wipe.wipe_blank() -> Self
@@ -472,13 +2258,13 @@ fn std.crypto.Wipe.wipe_blank() -> Self
 The cleared value (zeroed bytes, an empty buffer) a fresh `Secret` slot starts as
 before `Wipe.wipe_transfer` fills it.
 
-<div class="ref-item" id="std-crypto-Wipe-wipe_in_place"><a class="ref-name" href="#std-crypto-Wipe-wipe_in_place">std.crypto.Wipe.wipe_in_place</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L24" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_in_place on GitHub">std/crypto/secret.blood ↗</a></div>
+<div class="ref-item" id="std-crypto-Wipe-wipe_in_place" data-of="std.crypto.Wipe"><a class="ref-name" href="#std-crypto-Wipe-wipe_in_place">std.crypto.Wipe.wipe_in_place</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L24" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_in_place on GitHub">std/crypto/secret.blood ↗</a></div>
 
 ```blood sig
 fn std.crypto.Wipe.wipe_in_place(mut x: Self)
 ```
 
-<div class="ref-item" id="std-crypto-Wipe-wipe_transfer"><a class="ref-name" href="#std-crypto-Wipe-wipe_transfer">std.crypto.Wipe.wipe_transfer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L32" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_transfer on GitHub">std/crypto/secret.blood ↗</a></div>
+<div class="ref-item" id="std-crypto-Wipe-wipe_transfer" data-of="std.crypto.Wipe"><a class="ref-name" href="#std-crypto-Wipe-wipe_transfer">std.crypto.Wipe.wipe_transfer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L32" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_transfer on GitHub">std/crypto/secret.blood ↗</a></div>
 
 ```blood sig
 fn std.crypto.Wipe.wipe_transfer(mut src: Self, mut dst: Self)
@@ -488,6 +2274,8 @@ Moves the secret in `src` into `dst` without a whole-value stack copy or heap cl
 leaves `src` wiped (fixed-size values) or empty (owned buffers). An owned buffer `dst` is
 wiped before it is replaced, so prior secret capacity never drops unwiped. Individual
 scalars may still pass through registers or backend spill slots; that is up to codegen.
+
+</div>
 
 
 ## Functions
@@ -1610,1696 +3398,6 @@ and `heap_grow_bytes` zeroes any re-exposed capacity automatically, so the VM pa
 `[0..len)` via `std.mem.volatile_zero` and truncates to `0`. Natively `std.perf.steps()`
 emits constant `0`, so LLVM `-O3` folds the VM branch away completely and zeroes `[0..cap)`
 in place with zero heap allocations.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-crypto-AesGcmHoisted"><a href="#std-crypto-AesGcmHoisted">std.crypto.AesGcmHoisted</a></p>
-
-<div class="ref-item" id="std-crypto-AesGcmHoisted-new"><a class="ref-name" href="#std-crypto-AesGcmHoisted-new">std.crypto.AesGcmHoisted.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1441" target="_blank" rel="noopener" title="std.crypto.AesGcmHoisted.new on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmHoisted.new() -> AesGcmHoisted
-```
-
-A zeroized `AesGcmHoisted` ready for `AesGcmKey.prepare_hoisted`.
-
-<div class="ref-item" id="std-crypto-AesGcmHoisted-seal_spans"><a class="ref-name" href="#std-crypto-AesGcmHoisted-seal_spans">std.crypto.AesGcmHoisted.seal_spans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1485" target="_blank" rel="noopener" title="std.crypto.AesGcmHoisted.seal_spans on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmHoisted.seal_spans(h: AesGcmHoisted, nonce: [u8; 12], aad: [u8], s0: [u8], s1: [u8], s2: [u8], mut out: std.bytes.Bytes) fails { AeadError } requires (h.key.rounds == 10u8 || h.key.rounds == 14u8) && (h.powers == 1 || h.powers == 4 || h.powers == 8)
-```
-
-Seals three logical plaintext spans `(s0, s1, s2)` under the key `h` was prepared from; on
-targets with AES instructions it seals from `h`'s compact round keys in hardware and leaves its
-bit-planes and GHASH tables unread. Appends ciphertext followed by the 16-byte tag. Fails
-`AeadError.InputTooLong` if plaintext exceeds `AES_GCM_MAX_LEN` or AAD exceeds
-`AES_GCM_MAX_AAD`, leaving `out` untouched.
-
-<div class="ref-item" id="std-crypto-AesGcmHoisted-zeroize"><a class="ref-name" href="#std-crypto-AesGcmHoisted-zeroize">std.crypto.AesGcmHoisted.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1446" target="_blank" rel="noopener" title="std.crypto.AesGcmHoisted.zeroize on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmHoisted.zeroize(mut h: AesGcmHoisted)
-```
-
-Volatile-zeroes `h`'s active bit-plane and GHASH table prefixes and its key copy in place.
-
-<p class="ref-owner" id="of-std-crypto-AesGcmKey"><a href="#std-crypto-AesGcmKey">std.crypto.AesGcmKey</a></p>
-
-<div class="ref-item" id="std-crypto-AesGcmKey-has_hw"><a class="ref-name" href="#std-crypto-AesGcmKey-has_hw">std.crypto.AesGcmKey.has_hw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1420" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.has_hw on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.has_hw(k: AesGcmKey) -> bool requires k.rounds == 10u8 || k.rounds == 14u8
-```
-
-Whether this target executes AES-CTR for `k` in hardware (so callers such as TLS may call
-`AesGcmKey.seal_spans` directly without allocating or zeroing hoisted software bit-plane and
-GHASH tables). Dispatch is invariant for a given process and target.
-
-<div class="ref-item" id="std-crypto-AesGcmKey-init_in_place"><a class="ref-name" href="#std-crypto-AesGcmKey-init_in_place">std.crypto.AesGcmKey.init_in_place</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1379" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.init_in_place on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.init_in_place(mut k: AesGcmKey, key: [u8]) fails { AeadError }
-```
-
-Wipes `k`'s previous round keys and GHASH table in place, then expands `key` (16 or 32 bytes)
-directly into `k` with zero heap allocation and no return copy. Fails
-`AeadError.InvalidKeyLength` (leaving `k` wiped) for any other key length.
-
-<div class="ref-item" id="std-crypto-AesGcmKey-is_wiped"><a class="ref-name" href="#std-crypto-AesGcmKey-is_wiped">std.crypto.AesGcmKey.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1399" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.is_wiped on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.is_wiped(k: AesGcmKey) -> bool
-```
-
-Whether `k` is wiped: `rounds`, `ghash_ready`, and every byte of the round keys and GHASH table
-are zero, so clearing `rounds` alone never reads as wiped while key material remains.
-
-<div class="ref-item" id="std-crypto-AesGcmKey-new"><a class="ref-name" href="#std-crypto-AesGcmKey-new">std.crypto.AesGcmKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1368" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.new on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.new(key: [u8]) -> AesGcmKey fails { AeadError }
-```
-
-Expands a 16-byte (AES-128) or 32-byte (AES-256) `key` into a new `AesGcmKey`.
-Fails `AeadError.InvalidKeyLength` for any other length.
-
-<div class="ref-item" id="std-crypto-AesGcmKey-open"><a class="ref-name" href="#std-crypto-AesGcmKey-open">std.crypto.AesGcmKey.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1581" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.open on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.open(k: AesGcmKey, nonce: [u8], aad: [u8], sealed: [u8], mut out: std.bytes.Bytes) fails { AeadError }
-```
-
-Opens `sealed` (ciphertext then 16-byte tag) under `k`, appending plaintext to `out`.
-Verifies the tag in constant time before writing any plaintext. Fails
-`AeadError.InvalidNonceLength` when `nonce.len != 12`, `AeadError.InputTooLong` past
-NIST SP 800-38D limits, or `AeadError.BadTag` on mismatch, truncation, or a wiped key,
-leaving `out` untouched.
-
-<div class="ref-item" id="std-crypto-AesGcmKey-planes_len"><a class="ref-name" href="#std-crypto-AesGcmKey-planes_len">std.crypto.AesGcmKey.planes_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1413" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.planes_len on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.planes_len(k: AesGcmKey) -> u64
-```
-
-Active prefix length in bytes of `AesGcmHoisted`'s 3840-byte bit-plane buffer filled by
-`AesGcmKey.prepare_hoisted` (`2816` for AES-128, `3840` for AES-256, or `0` when wiped).
-
-<div class="ref-item" id="std-crypto-AesGcmKey-prepare_hoisted"><a class="ref-name" href="#std-crypto-AesGcmKey-prepare_hoisted">std.crypto.AesGcmKey.prepare_hoisted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1460" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.prepare_hoisted on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.prepare_hoisted(k: AesGcmKey, mut h: AesGcmHoisted, powers: u64) requires (k.rounds == 10u8 || k.rounds == 14u8) && (powers == 1 || powers == 4 || powers == 8)
-```
-
-Zeroizes `h`, then fills it in place from `k`: a copy of `k`'s compact round keys, GHASH
-subkey, and any cached hardware GHASH powers, and (when `AesGcmKey.has_hw` is false) their 16-block bit-planes and GHASH nibble
-tables for `powers` (`1`, `4`, or `8`), once before sealing multiple messages with
-`AesGcmHoisted.seal_spans`. On targets where `AesGcmKey.has_hw` is true, leaves `planes`
-and `tbl` zeroed because `AesGcmHoisted.seal_spans` takes the hardware path directly.
-
-<div class="ref-item" id="std-crypto-AesGcmKey-rounds"><a class="ref-name" href="#std-crypto-AesGcmKey-rounds">std.crypto.AesGcmKey.rounds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1408" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.rounds on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.rounds(k: AesGcmKey) -> u8
-```
-
-Number of AES rounds (`10` for AES-128, `14` for AES-256, or `0` when wiped).
-
-<div class="ref-item" id="std-crypto-AesGcmKey-seal"><a class="ref-name" href="#std-crypto-AesGcmKey-seal">std.crypto.AesGcmKey.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1522" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.seal on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.seal(k: AesGcmKey, nonce: [u8], aad: [u8], plain: [u8], mut out: std.bytes.Bytes) fails { AeadError } requires k.rounds == 10u8 || k.rounds == 14u8
-```
-
-Seals `plain` under `k`, appending ciphertext followed by the 16-byte tag.
-Fails `AeadError.InvalidNonceLength` when `nonce.len != 12` or `AeadError.InputTooLong`
-when `plain.len > AES_GCM_MAX_LEN` or `aad.len > AES_GCM_MAX_AAD`, leaving `out` untouched.
-Never use a nonce twice with the same key: one repeat breaks the encryption.
-
-<div class="ref-item" id="std-crypto-AesGcmKey-seal_into"><a class="ref-name" href="#std-crypto-AesGcmKey-seal_into">std.crypto.AesGcmKey.seal_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1544" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.seal_into on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.seal_into(k: AesGcmKey, nonce: [u8; 12], aad: [u8], plain: [u8], mut out: [u8]) fails { AeadError } requires (k.rounds == 10u8 || k.rounds == 14u8) && out.len >= 16 && out.len - 16 == plain.len
-```
-
-Seals `plain` under `k` into the caller-provided buffer `out` with zero heap allocation:
-writes the ciphertext into `out[0..plain.len]` and the 16-byte tag into
-`out[plain.len..plain.len + 16]`. Fails `AeadError.InputTooLong` when `plain.len` exceeds
-`AES_GCM_MAX_LEN` or `aad.len` exceeds `AES_GCM_MAX_AAD`, leaving `out` untouched.
-Uses hardware AES-CTR when present, otherwise the bit-sliced AES-CTR and GHASH paths.
-
-<div class="ref-item" id="std-crypto-AesGcmKey-seal_spans"><a class="ref-name" href="#std-crypto-AesGcmKey-seal_spans">std.crypto.AesGcmKey.seal_spans</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1505" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.seal_spans on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.seal_spans(k: AesGcmKey, nonce: [u8; 12], aad: [u8], s0: [u8], s1: [u8], s2: [u8], mut out: std.bytes.Bytes) fails { AeadError } requires k.rounds == 10u8 || k.rounds == 14u8
-```
-
-Seals three logical plaintext spans `(s0, s1, s2)` under `k` without staging a contiguous
-plaintext copy. Appends ciphertext followed by the 16-byte tag. Fails
-`AeadError.InputTooLong` if plaintext exceeds `AES_GCM_MAX_LEN` or AAD exceeds
-`AES_GCM_MAX_AAD`, leaving `out` untouched.
-
-<div class="ref-item" id="std-crypto-AesGcmKey-wipe"><a class="ref-name" href="#std-crypto-AesGcmKey-wipe">std.crypto.AesGcmKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1389" target="_blank" rel="noopener" title="std.crypto.AesGcmKey.wipe on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
-
-```blood sig
-pub fn AesGcmKey.wipe(mut k: AesGcmKey)
-```
-
-Overwrites `k`'s round keys, GHASH subkey, and cached GHASH powers in place via
-`std.mem.volatile_zero` and marks `k` as wiped.
-
-<p class="ref-owner" id="of-std-crypto-Argon2Params"><a href="#std-crypto-Argon2Params">std.crypto.Argon2Params</a></p>
-
-<div class="ref-item" id="std-crypto-Argon2Params-rfc9106_first"><a class="ref-name" href="#std-crypto-Argon2Params-rfc9106_first">std.crypto.Argon2Params.rfc9106_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/argon2.blood#L139" target="_blank" rel="noopener" title="std.crypto.Argon2Params.rfc9106_first on GitHub">std/crypto/argon2.blood ↗</a></div>
-
-```blood sig
-pub fn Argon2Params.rfc9106_first() -> Argon2Params
-```
-
-RFC 9106 §4 first recommended option (uniformly safe): `Argon2id`, `2 GiB` (`2_097_152` KiB),
-`1` iteration, `4` lanes. Pair with a 16-byte random salt and 32-byte tag. Exceeds the
-usable linear-memory limit on 32-bit targets such as `wasm32`.
-
-<div class="ref-item" id="std-crypto-Argon2Params-rfc9106_second"><a class="ref-name" href="#std-crypto-Argon2Params-rfc9106_second">std.crypto.Argon2Params.rfc9106_second</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/argon2.blood#L151" target="_blank" rel="noopener" title="std.crypto.Argon2Params.rfc9106_second on GitHub">std/crypto/argon2.blood ↗</a></div>
-
-```blood sig
-pub fn Argon2Params.rfc9106_second() -> Argon2Params
-```
-
-RFC 9106 §4 second recommended option (memory-constrained environments): `Argon2id`, `64 MiB`
-(`65_536` KiB), `3` iterations, `4` lanes. Pair with a 16-byte random salt and 32-byte tag.
-
-<div class="ref-item" id="std-crypto-Argon2Params-validate"><a class="ref-name" href="#std-crypto-Argon2Params-validate">std.crypto.Argon2Params.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/argon2.blood#L162" target="_blank" rel="noopener" title="std.crypto.Argon2Params.validate on GitHub">std/crypto/argon2.blood ↗</a></div>
-
-```blood sig
-pub fn Argon2Params.validate(params: Argon2Params) fails { Argon2Error }
-```
-
-Validates `params` against RFC 9106 §3.1 bounds (`parallelism`, `iterations`, then `mem_kib`).
-Does not enforce an application-level upper cap on `mem_kib` or `iterations`.
-
-<p class="ref-owner" id="of-std-crypto-Argon2Variant"><a href="#std-crypto-Argon2Variant">std.crypto.Argon2Variant</a></p>
-
-<div class="ref-item" id="std-crypto-Argon2Variant-type_id"><a class="ref-name" href="#std-crypto-Argon2Variant-type_id">std.crypto.Argon2Variant.type_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/argon2.blood#L83" target="_blank" rel="noopener" title="std.crypto.Argon2Variant.type_id on GitHub">std/crypto/argon2.blood ↗</a></div>
-
-```blood sig
-pub fn Argon2Variant.type_id(variant: Argon2Variant) -> u32
-```
-
-Returns the RFC 9106 §3.2 numeric type identifier `y` (`0` = Argon2d, `1` = Argon2i,
-`2` = Argon2id).
-
-<p class="ref-owner" id="of-std-crypto-Blake2b"><a href="#std-crypto-Blake2b">std.crypto.Blake2b</a></p>
-
-<div class="ref-item" id="std-crypto-Blake2b-finish"><a class="ref-name" href="#std-crypto-Blake2b-finish">std.crypto.Blake2b.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L409" target="_blank" rel="noopener" title="std.crypto.Blake2b.finish on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.finish(mut h: Blake2b) -> [u8; 64] requires !h.wiped && h.out_len == BLAKE2B_OUT_LEN
-```
-
-Finishes a 64-byte `Blake2b` in place, wipes `h`, and returns the 64-byte digest.
-For digest lengths other than `64`, call `Blake2b.finish_into` or `Blake2b.finish_into_wipe`.
-
-<div class="ref-item" id="std-crypto-Blake2b-finish_into"><a class="ref-name" href="#std-crypto-Blake2b-finish_into">std.crypto.Blake2b.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L395" target="_blank" rel="noopener" title="std.crypto.Blake2b.finish_into on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.finish_into(h: Blake2b, mut out: [u8]) requires !h.wiped && out.len == h.out_len
-```
-
-Writes the digest of everything absorbed so far into `out` (`out.len() == h.out_len()`), leaving
-`h` usable and wiping temporary stack copies before returning.
-
-<div class="ref-item" id="std-crypto-Blake2b-finish_into_wipe"><a class="ref-name" href="#std-crypto-Blake2b-finish_into_wipe">std.crypto.Blake2b.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L384" target="_blank" rel="noopener" title="std.crypto.Blake2b.finish_into_wipe on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.finish_into_wipe(mut h: Blake2b, mut out: [u8]) requires !h.wiped && out.len >= h.out_len
-```
-
-Finalizes `h` in place, writes `h.out_len()` bytes into `out[0..h.out_len()]` (leaving any
-trailing bytes untouched), and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Blake2b-fork"><a class="ref-name" href="#std-crypto-Blake2b-fork">std.crypto.Blake2b.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L370" target="_blank" rel="noopener" title="std.crypto.Blake2b.fork on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.fork(h: Blake2b) -> Blake2b
-```
-
-Explicitly copies a running `Blake2b` state; callers should wipe both copies when keyed or
-processing sensitive input.
-
-<div class="ref-item" id="std-crypto-Blake2b-is_wiped"><a class="ref-name" href="#std-crypto-Blake2b-is_wiped">std.crypto.Blake2b.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L307" target="_blank" rel="noopener" title="std.crypto.Blake2b.is_wiped on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.is_wiped(h: Blake2b) -> bool
-```
-
-Whether `h` has been finished or wiped.
-
-<div class="ref-item" id="std-crypto-Blake2b-new"><a class="ref-name" href="#std-crypto-Blake2b-new">std.crypto.Blake2b.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L248" target="_blank" rel="noopener" title="std.crypto.Blake2b.new on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.new() -> Blake2b
-```
-
-Starts an empty unkeyed BLAKE2b-512 digest (`64`-byte output).
-
-<div class="ref-item" id="std-crypto-Blake2b-new_keyed"><a class="ref-name" href="#std-crypto-Blake2b-new_keyed">std.crypto.Blake2b.new_keyed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L279" target="_blank" rel="noopener" title="std.crypto.Blake2b.new_keyed on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.new_keyed(key: [u8], out_len: u64) -> Blake2b fails { Blake2bError }
-```
-
-Starts an empty keyed BLAKE2b digest using `key` (`0..=64` bytes) and producing `out_len` bytes
-(`1..=64`). An empty `key` produces the unkeyed BLAKE2b parameter block (RFC 7693 §2.5).
-Fails `Blake2bError.InvalidKeyLength` when `key.len() > 64`, then
-`Blake2bError.InvalidOutputLength` when `out_len` is `0` or exceeds `64`.
-
-<div class="ref-item" id="std-crypto-Blake2b-new_with_len"><a class="ref-name" href="#std-crypto-Blake2b-new_with_len">std.crypto.Blake2b.new_with_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L262" target="_blank" rel="noopener" title="std.crypto.Blake2b.new_with_len on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.new_with_len(out_len: u64) -> Blake2b fails { Blake2bError }
-```
-
-Starts an empty unkeyed BLAKE2b digest producing `out_len` bytes (`1..=64`).
-Fails `Blake2bError.InvalidOutputLength` when `out_len` is `0` or exceeds `64`.
-
-<div class="ref-item" id="std-crypto-Blake2b-out_len"><a class="ref-name" href="#std-crypto-Blake2b-out_len">std.crypto.Blake2b.out_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L301" target="_blank" rel="noopener" title="std.crypto.Blake2b.out_len on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.out_len(h: Blake2b) -> u64
-```
-
-Configured digest length in bytes (`1..=64`), or `0` after `h` has been wiped.
-
-<div class="ref-item" id="std-crypto-Blake2b-update"><a class="ref-name" href="#std-crypto-Blake2b-update">std.crypto.Blake2b.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L315" target="_blank" rel="noopener" title="std.crypto.Blake2b.update on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.update(mut h: Blake2b, data: [u8]) requires !h.wiped
-```
-
-Absorbs `data` of any length into `h`. A full 128-byte block remains buffered until at least one
-more byte arrives so finalization can set the RFC 7693 §3.2 final-block flag. Refuses a wiped
-state and traps if total compressed bytes (including the 128-byte padded key block in keyed mode)
-would exceed `2^128 - 1`.
-
-<div class="ref-item" id="std-crypto-Blake2b-wipe"><a class="ref-name" href="#std-crypto-Blake2b-wipe">std.crypto.Blake2b.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2b.blood#L357" target="_blank" rel="noopener" title="std.crypto.Blake2b.wipe on GitHub">std/crypto/blake2b.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2b.wipe(mut h: Blake2b)
-```
-
-Overwrites the chaining state and partial block of `h` in place, clears counters and `out_len`,
-and marks `h` wiped. Idempotent: wiping an already wiped state is safe.
-
-<p class="ref-owner" id="of-std-crypto-Blake2s"><a href="#std-crypto-Blake2s">std.crypto.Blake2s</a></p>
-
-<div class="ref-item" id="std-crypto-Blake2s-finish"><a class="ref-name" href="#std-crypto-Blake2s-finish">std.crypto.Blake2s.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L432" target="_blank" rel="noopener" title="std.crypto.Blake2s.finish on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.finish(mut h: Blake2s) -> [u8; 32] requires !h.wiped && h.out_len == BLAKE2S_OUT_LEN
-```
-
-Finishes a 32-byte `Blake2s` in place, wipes `h`, and returns the 32-byte digest.
-For digest lengths other than `32`, call `Blake2s.finish_into` or `Blake2s.finish_into_wipe`.
-
-<div class="ref-item" id="std-crypto-Blake2s-finish_into"><a class="ref-name" href="#std-crypto-Blake2s-finish_into">std.crypto.Blake2s.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L413" target="_blank" rel="noopener" title="std.crypto.Blake2s.finish_into on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.finish_into(h: Blake2s, mut out: [u8]) requires !h.wiped && out.len == h.out_len
-```
-
-Writes the digest of everything absorbed so far into `out` (`out.len() == h.out_len()`), leaving
-`h` usable and wiping temporary stack copies before returning.
-
-<div class="ref-item" id="std-crypto-Blake2s-finish_into_wipe"><a class="ref-name" href="#std-crypto-Blake2s-finish_into_wipe">std.crypto.Blake2s.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L403" target="_blank" rel="noopener" title="std.crypto.Blake2s.finish_into_wipe on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.finish_into_wipe(mut h: Blake2s, mut out: [u8]) requires !h.wiped && out.len >= h.out_len
-```
-
-Finalizes `h` in place, writes `h.out_len()` bytes into `out[0..h.out_len()]` (leaving any
-trailing bytes untouched), and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Blake2s-fork"><a class="ref-name" href="#std-crypto-Blake2s-fork">std.crypto.Blake2s.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L390" target="_blank" rel="noopener" title="std.crypto.Blake2s.fork on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.fork(h: Blake2s) -> Blake2s
-```
-
-Explicitly copies a running `Blake2s` state; callers should wipe both copies when keyed or
-processing sensitive input.
-
-<div class="ref-item" id="std-crypto-Blake2s-is_wiped"><a class="ref-name" href="#std-crypto-Blake2s-is_wiped">std.crypto.Blake2s.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L321" target="_blank" rel="noopener" title="std.crypto.Blake2s.is_wiped on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.is_wiped(h: Blake2s) -> bool
-```
-
-Whether `h` has been finished or wiped.
-
-<div class="ref-item" id="std-crypto-Blake2s-new"><a class="ref-name" href="#std-crypto-Blake2s-new">std.crypto.Blake2s.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L265" target="_blank" rel="noopener" title="std.crypto.Blake2s.new on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.new() -> Blake2s
-```
-
-Starts an empty unkeyed BLAKE2s-256 digest (`32`-byte output).
-
-<div class="ref-item" id="std-crypto-Blake2s-new_keyed"><a class="ref-name" href="#std-crypto-Blake2s-new_keyed">std.crypto.Blake2s.new_keyed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L294" target="_blank" rel="noopener" title="std.crypto.Blake2s.new_keyed on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.new_keyed(key: [u8], out_len: u64) -> Blake2s fails { Blake2sError }
-```
-
-Starts an empty keyed BLAKE2s digest using `key` (`0..=32` bytes) and producing `out_len` bytes
-(`1..=32`). An empty `key` produces the unkeyed BLAKE2s parameter block (RFC 7693 §2.5).
-Fails `Blake2sError.InvalidKeyLength` when `key.len() > 32`, then
-`Blake2sError.InvalidOutputLength` when `out_len` is `0` or exceeds `32`.
-
-<div class="ref-item" id="std-crypto-Blake2s-new_with_len"><a class="ref-name" href="#std-crypto-Blake2s-new_with_len">std.crypto.Blake2s.new_with_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L278" target="_blank" rel="noopener" title="std.crypto.Blake2s.new_with_len on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.new_with_len(out_len: u64) -> Blake2s fails { Blake2sError }
-```
-
-Starts an empty unkeyed BLAKE2s digest producing `out_len` bytes (`1..=32`).
-Fails `Blake2sError.InvalidOutputLength` when `out_len` is `0` or exceeds `32`.
-
-<div class="ref-item" id="std-crypto-Blake2s-out_len"><a class="ref-name" href="#std-crypto-Blake2s-out_len">std.crypto.Blake2s.out_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L315" target="_blank" rel="noopener" title="std.crypto.Blake2s.out_len on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.out_len(h: Blake2s) -> u64
-```
-
-Configured digest length in bytes (`1..=32`), or `0` after `h` has been wiped.
-
-<div class="ref-item" id="std-crypto-Blake2s-update"><a class="ref-name" href="#std-crypto-Blake2s-update">std.crypto.Blake2s.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L362" target="_blank" rel="noopener" title="std.crypto.Blake2s.update on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.update(mut h: Blake2s, data: [u8]) requires !h.wiped
-```
-
-Absorbs `data` of any length into `h`. A full 64-byte block remains buffered until at least one
-more byte arrives so finalization can set the RFC 7693 §3.2 final-block flag. Refuses a wiped
-state and traps if total compressed bytes (including the 64-byte padded key block in keyed mode)
-would exceed `std.u64.MAX`.
-
-<div class="ref-item" id="std-crypto-Blake2s-wipe"><a class="ref-name" href="#std-crypto-Blake2s-wipe">std.crypto.Blake2s.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/blake2s.blood#L378" target="_blank" rel="noopener" title="std.crypto.Blake2s.wipe on GitHub">std/crypto/blake2s.blood ↗</a></div>
-
-```blood sig
-pub fn Blake2s.wipe(mut h: Blake2s)
-```
-
-Overwrites the chaining state and partial block of `h` in place, clears counters and `out_len`,
-and marks `h` wiped. Idempotent: wiping an already wiped state is safe.
-
-<p class="ref-owner" id="of-std-crypto-HmacSha256"><a href="#std-crypto-HmacSha256">std.crypto.HmacSha256</a></p>
-
-<div class="ref-item" id="std-crypto-HmacSha256-finish"><a class="ref-name" href="#std-crypto-HmacSha256-finish">std.crypto.HmacSha256.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L258" target="_blank" rel="noopener" title="std.crypto.HmacSha256.finish on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha256.finish(mut m: HmacSha256) -> [u8; 32] requires !m.inner.is_wiped() && !m.outer.is_wiped()
-```
-
-Finishes `m` in place, wipes `m`, and returns the 32-byte MAC.
-
-<div class="ref-item" id="std-crypto-HmacSha256-finish_into"><a class="ref-name" href="#std-crypto-HmacSha256-finish_into">std.crypto.HmacSha256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L245" target="_blank" rel="noopener" title="std.crypto.HmacSha256.finish_into on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha256.finish_into(m: HmacSha256, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len == HMAC_SHA256_LEN
-```
-
-Writes the 32-byte MAC of everything absorbed so far into `out`, leaving `m` usable and wiping
-its temporary forked states.
-
-<div class="ref-item" id="std-crypto-HmacSha256-finish_into_wipe"><a class="ref-name" href="#std-crypto-HmacSha256-finish_into_wipe">std.crypto.HmacSha256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L227" target="_blank" rel="noopener" title="std.crypto.HmacSha256.finish_into_wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha256.finish_into_wipe(mut m: HmacSha256, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len >= HMAC_SHA256_LEN
-```
-
-Writes the 32-byte MAC into `out[0..32]` and wipes `m` in place; any bytes at `out[32..]` are
-left untouched so callers may reuse a larger scratch buffer.
-
-<div class="ref-item" id="std-crypto-HmacSha256-fork"><a class="ref-name" href="#std-crypto-HmacSha256-fork">std.crypto.HmacSha256.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L239" target="_blank" rel="noopener" title="std.crypto.HmacSha256.fork on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha256.fork(m: HmacSha256) -> HmacSha256
-```
-
-Explicitly copies a running HMAC-SHA-256 state; the caller should wipe both copies.
-
-<div class="ref-item" id="std-crypto-HmacSha256-is_wiped"><a class="ref-name" href="#std-crypto-HmacSha256-is_wiped">std.crypto.HmacSha256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L221" target="_blank" rel="noopener" title="std.crypto.HmacSha256.is_wiped on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha256.is_wiped(m: HmacSha256) -> bool
-```
-
-Whether both key-derived states of `m` have been wiped.
-
-<div class="ref-item" id="std-crypto-HmacSha256-new"><a class="ref-name" href="#std-crypto-HmacSha256-new">std.crypto.HmacSha256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L189" target="_blank" rel="noopener" title="std.crypto.HmacSha256.new on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha256.new(key: [u8]) -> HmacSha256
-```
-
-Starts a streaming HMAC-SHA-256 keyed with `key` (empty keys are zero-padded; keys longer than
-64 bytes are hashed first).
-
-<div class="ref-item" id="std-crypto-HmacSha256-update"><a class="ref-name" href="#std-crypto-HmacSha256-update">std.crypto.HmacSha256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L208" target="_blank" rel="noopener" title="std.crypto.HmacSha256.update on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha256.update(mut m: HmacSha256, data: [u8]) requires !m.inner.is_wiped()
-```
-
-Absorbs `data` into the running HMAC-SHA-256 state. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-HmacSha256-wipe"><a class="ref-name" href="#std-crypto-HmacSha256-wipe">std.crypto.HmacSha256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L214" target="_blank" rel="noopener" title="std.crypto.HmacSha256.wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha256.wipe(mut m: HmacSha256)
-```
-
-Overwrites both key-derived SHA-256 states of `m` in place.
-
-<p class="ref-owner" id="of-std-crypto-HmacSha384"><a href="#std-crypto-HmacSha384">std.crypto.HmacSha384</a></p>
-
-<div class="ref-item" id="std-crypto-HmacSha384-finish"><a class="ref-name" href="#std-crypto-HmacSha384-finish">std.crypto.HmacSha384.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L377" target="_blank" rel="noopener" title="std.crypto.HmacSha384.finish on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha384.finish(mut m: HmacSha384) -> [u8; 48] requires !m.inner.is_wiped() && !m.outer.is_wiped()
-```
-
-Finishes `m` in place, wipes `m`, and returns the 48-byte MAC.
-
-<div class="ref-item" id="std-crypto-HmacSha384-finish_into"><a class="ref-name" href="#std-crypto-HmacSha384-finish_into">std.crypto.HmacSha384.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L370" target="_blank" rel="noopener" title="std.crypto.HmacSha384.finish_into on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha384.finish_into(m: HmacSha384, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len == HMAC_SHA384_LEN
-```
-
-Writes the 48-byte MAC of everything absorbed so far into `out`, leaving `m` usable.
-
-<div class="ref-item" id="std-crypto-HmacSha384-finish_into_wipe"><a class="ref-name" href="#std-crypto-HmacSha384-finish_into_wipe">std.crypto.HmacSha384.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L358" target="_blank" rel="noopener" title="std.crypto.HmacSha384.finish_into_wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha384.finish_into_wipe(mut m: HmacSha384, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len >= HMAC_SHA384_LEN
-```
-
-Writes the 48-byte MAC into `out[0..48]` and wipes `m` in place; bytes at `out[48..]` stay intact.
-
-<div class="ref-item" id="std-crypto-HmacSha384-fork"><a class="ref-name" href="#std-crypto-HmacSha384-fork">std.crypto.HmacSha384.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L365" target="_blank" rel="noopener" title="std.crypto.HmacSha384.fork on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha384.fork(m: HmacSha384) -> HmacSha384
-```
-
-Explicitly copies a running HMAC-SHA-384 state; the caller should wipe both copies.
-
-<div class="ref-item" id="std-crypto-HmacSha384-is_wiped"><a class="ref-name" href="#std-crypto-HmacSha384-is_wiped">std.crypto.HmacSha384.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L353" target="_blank" rel="noopener" title="std.crypto.HmacSha384.is_wiped on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha384.is_wiped(m: HmacSha384) -> bool
-```
-
-Whether both key-derived states of `m` have been wiped.
-
-<div class="ref-item" id="std-crypto-HmacSha384-new"><a class="ref-name" href="#std-crypto-HmacSha384-new">std.crypto.HmacSha384.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L328" target="_blank" rel="noopener" title="std.crypto.HmacSha384.new on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha384.new(key: [u8]) -> HmacSha384
-```
-
-Starts a streaming HMAC-SHA-384 keyed with `key` (empty keys are zero-padded; keys longer than
-128 bytes are hashed first).
-
-<div class="ref-item" id="std-crypto-HmacSha384-update"><a class="ref-name" href="#std-crypto-HmacSha384-update">std.crypto.HmacSha384.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L340" target="_blank" rel="noopener" title="std.crypto.HmacSha384.update on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha384.update(mut m: HmacSha384, data: [u8]) requires !m.inner.is_wiped()
-```
-
-Absorbs `data` into the running HMAC-SHA-384 state. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-HmacSha384-wipe"><a class="ref-name" href="#std-crypto-HmacSha384-wipe">std.crypto.HmacSha384.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L346" target="_blank" rel="noopener" title="std.crypto.HmacSha384.wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha384.wipe(mut m: HmacSha384)
-```
-
-Overwrites both key-derived SHA-384 states of `m` in place.
-
-<p class="ref-owner" id="of-std-crypto-HmacSha512"><a href="#std-crypto-HmacSha512">std.crypto.HmacSha512</a></p>
-
-<div class="ref-item" id="std-crypto-HmacSha512-finish"><a class="ref-name" href="#std-crypto-HmacSha512-finish">std.crypto.HmacSha512.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L455" target="_blank" rel="noopener" title="std.crypto.HmacSha512.finish on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha512.finish(mut m: HmacSha512) -> [u8; 64] requires !m.inner.is_wiped() && !m.outer.is_wiped()
-```
-
-Finishes `m` in place, wipes `m`, and returns the 64-byte MAC.
-
-<div class="ref-item" id="std-crypto-HmacSha512-finish_into"><a class="ref-name" href="#std-crypto-HmacSha512-finish_into">std.crypto.HmacSha512.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L448" target="_blank" rel="noopener" title="std.crypto.HmacSha512.finish_into on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha512.finish_into(m: HmacSha512, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len == HMAC_SHA512_LEN
-```
-
-Writes the 64-byte MAC of everything absorbed so far into `out`, leaving `m` usable.
-
-<div class="ref-item" id="std-crypto-HmacSha512-finish_into_wipe"><a class="ref-name" href="#std-crypto-HmacSha512-finish_into_wipe">std.crypto.HmacSha512.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L436" target="_blank" rel="noopener" title="std.crypto.HmacSha512.finish_into_wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha512.finish_into_wipe(mut m: HmacSha512, mut out: [u8]) requires !m.inner.is_wiped() && !m.outer.is_wiped() && out.len >= HMAC_SHA512_LEN
-```
-
-Writes the 64-byte MAC into `out[0..64]` and wipes `m` in place; bytes at `out[64..]` stay intact.
-
-<div class="ref-item" id="std-crypto-HmacSha512-fork"><a class="ref-name" href="#std-crypto-HmacSha512-fork">std.crypto.HmacSha512.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L443" target="_blank" rel="noopener" title="std.crypto.HmacSha512.fork on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha512.fork(m: HmacSha512) -> HmacSha512
-```
-
-Explicitly copies a running HMAC-SHA-512 state; the caller should wipe both copies.
-
-<div class="ref-item" id="std-crypto-HmacSha512-is_wiped"><a class="ref-name" href="#std-crypto-HmacSha512-is_wiped">std.crypto.HmacSha512.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L431" target="_blank" rel="noopener" title="std.crypto.HmacSha512.is_wiped on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha512.is_wiped(m: HmacSha512) -> bool
-```
-
-Whether both key-derived states of `m` have been wiped.
-
-<div class="ref-item" id="std-crypto-HmacSha512-new"><a class="ref-name" href="#std-crypto-HmacSha512-new">std.crypto.HmacSha512.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L406" target="_blank" rel="noopener" title="std.crypto.HmacSha512.new on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha512.new(key: [u8]) -> HmacSha512
-```
-
-Starts a streaming HMAC-SHA-512 keyed with `key` (empty keys are zero-padded; keys longer than
-128 bytes are hashed first).
-
-<div class="ref-item" id="std-crypto-HmacSha512-update"><a class="ref-name" href="#std-crypto-HmacSha512-update">std.crypto.HmacSha512.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L418" target="_blank" rel="noopener" title="std.crypto.HmacSha512.update on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha512.update(mut m: HmacSha512, data: [u8]) requires !m.inner.is_wiped()
-```
-
-Absorbs `data` into the running HMAC-SHA-512 state. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-HmacSha512-wipe"><a class="ref-name" href="#std-crypto-HmacSha512-wipe">std.crypto.HmacSha512.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/hmac.blood#L424" target="_blank" rel="noopener" title="std.crypto.HmacSha512.wipe on GitHub">std/crypto/hmac.blood ↗</a></div>
-
-```blood sig
-pub fn HmacSha512.wipe(mut m: HmacSha512)
-```
-
-Overwrites both key-derived SHA-512 states of `m` in place.
-
-<p class="ref-owner" id="of-std-crypto-Keccak256"><a href="#std-crypto-Keccak256">std.crypto.Keccak256</a></p>
-
-<div class="ref-item" id="std-crypto-Keccak256-finish"><a class="ref-name" href="#std-crypto-Keccak256-finish">std.crypto.Keccak256.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L922" target="_blank" rel="noopener" title="std.crypto.Keccak256.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Keccak256.finish(mut h: Keccak256) -> [u8; 32] requires !h.inner.wiped
-```
-
-Finishes `h` in place, wipes `h`, and returns the 32-byte legacy Keccak-256 digest.
-
-<div class="ref-item" id="std-crypto-Keccak256-finish_into"><a class="ref-name" href="#std-crypto-Keccak256-finish_into">std.crypto.Keccak256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L911" target="_blank" rel="noopener" title="std.crypto.Keccak256.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Keccak256.finish_into(h: Keccak256, mut out: [u8]) requires !h.inner.wiped && out.len == KECCAK256_LEN
-```
-
-Writes the 32-byte digest of everything absorbed so far into `out`, leaving `h` usable.
-
-<div class="ref-item" id="std-crypto-Keccak256-finish_into_wipe"><a class="ref-name" href="#std-crypto-Keccak256-finish_into_wipe">std.crypto.Keccak256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L917" target="_blank" rel="noopener" title="std.crypto.Keccak256.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Keccak256.finish_into_wipe(mut h: Keccak256, mut out: [u8]) requires !h.inner.wiped && out.len >= KECCAK256_LEN
-```
-
-Finalizes `h` in place, writes 32 bytes into `out[0..32]` (leaving trailing bytes untouched), and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Keccak256-fork"><a class="ref-name" href="#std-crypto-Keccak256-fork">std.crypto.Keccak256.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L903" target="_blank" rel="noopener" title="std.crypto.Keccak256.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Keccak256.fork(h: Keccak256) -> Keccak256 requires !h.inner.wiped
-```
-
-Explicitly copies a running legacy Keccak-256 state; wipe both copies when hashing sensitive input.
-
-<div class="ref-item" id="std-crypto-Keccak256-is_wiped"><a class="ref-name" href="#std-crypto-Keccak256-is_wiped">std.crypto.Keccak256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L895" target="_blank" rel="noopener" title="std.crypto.Keccak256.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Keccak256.is_wiped(h: Keccak256) -> bool
-```
-
-Whether `h` has been finished or wiped.
-
-<div class="ref-item" id="std-crypto-Keccak256-new"><a class="ref-name" href="#std-crypto-Keccak256-new">std.crypto.Keccak256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L891" target="_blank" rel="noopener" title="std.crypto.Keccak256.new on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Keccak256.new() -> Keccak256
-```
-
-Starts an empty legacy Keccak-256 digest.
-
-<div class="ref-item" id="std-crypto-Keccak256-update"><a class="ref-name" href="#std-crypto-Keccak256-update">std.crypto.Keccak256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L899" target="_blank" rel="noopener" title="std.crypto.Keccak256.update on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Keccak256.update(mut h: Keccak256, data: [u8]) requires !h.inner.wiped
-```
-
-Absorbs `data` of any length into `h`. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-Keccak256-wipe"><a class="ref-name" href="#std-crypto-Keccak256-wipe">std.crypto.Keccak256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L907" target="_blank" rel="noopener" title="std.crypto.Keccak256.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Keccak256.wipe(mut h: Keccak256)
-```
-
-Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
-
-<p class="ref-owner" id="of-std-crypto-ScryptParams"><a href="#std-crypto-ScryptParams">std.crypto.ScryptParams</a></p>
-
-<div class="ref-item" id="std-crypto-ScryptParams-interactive"><a class="ref-name" href="#std-crypto-ScryptParams-interactive">std.crypto.ScryptParams.interactive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L152" target="_blank" rel="noopener" title="std.crypto.ScryptParams.interactive on GitHub">std/crypto/scrypt.blood ↗</a></div>
-
-```blood sig
-pub fn ScryptParams.interactive() -> ScryptParams
-```
-
-Interactive scrypt preset (`log_n = 15`, `r = 8`, `p = 1`; `N = 32_768`, ~32 MiB working memory).
-
-<div class="ref-item" id="std-crypto-ScryptParams-log_n"><a class="ref-name" href="#std-crypto-ScryptParams-log_n">std.crypto.ScryptParams.log_n</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L165" target="_blank" rel="noopener" title="std.crypto.ScryptParams.log_n on GitHub">std/crypto/scrypt.blood ↗</a></div>
-
-```blood sig
-pub fn ScryptParams.log_n(params: ScryptParams) -> u8
-```
-
-Returns `log_n`, where `N = 2^log_n`.
-
-<div class="ref-item" id="std-crypto-ScryptParams-memory_bytes"><a class="ref-name" href="#std-crypto-ScryptParams-memory_bytes">std.crypto.ScryptParams.memory_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L179" target="_blank" rel="noopener" title="std.crypto.ScryptParams.memory_bytes on GitHub">std/crypto/scrypt.blood ↗</a></div>
-
-```blood sig
-pub fn ScryptParams.memory_bytes(params: ScryptParams) -> u64
-```
-
-Returns the logical payload size in bytes of the `B`, `V`, and `XY` working buffers:
-`128 * r * ((1 << log_n) + p + 2)` (excluding output, stack, allocator overhead, and spare
-vector capacity).
-
-<div class="ref-item" id="std-crypto-ScryptParams-new"><a class="ref-name" href="#std-crypto-ScryptParams-new">std.crypto.ScryptParams.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L139" target="_blank" rel="noopener" title="std.crypto.ScryptParams.new on GitHub">std/crypto/scrypt.blood ↗</a></div>
-
-```blood sig
-pub fn ScryptParams.new(log_n: u8, r: u32, p: u32, max_mem: u64 = SCRYPT_DEFAULT_MAX_MEM) -> ScryptParams fails { ScryptError }
-```
-
-Validates `(log_n, r, p)` against RFC 7914 §6 and ensures the logical `B`/`V`/`XY` payload size
-`128 * r * ((1 << log_n) + p + 2)` does not exceed `max_mem` (default: 128 MiB).
-
-Validation runs in order: `InvalidLogN` (global `1..=22` range), `InvalidBlockSize` (`r == 0`),
-`InvalidLogN` (`log_n >= 16 * r`), `InvalidParallelism` (`p == 0` or `r * p >= 2^30`), then
-`MemoryLimitExceeded`.
-
-For untrusted inputs, `max_mem` alone does not prevent excessive CPU work (sequential cost
-scales as `4 * N * r * p` Salsa20/8 calls, where `N = 1 << log_n`, even within the default
-`max_mem`); see the module-level doc and enforce separate upper bounds on `log_n`, `r`, `p`,
-and `N * r * p` (plus `out_len` when calling `scrypt`).
-
-<div class="ref-item" id="std-crypto-ScryptParams-owasp"><a class="ref-name" href="#std-crypto-ScryptParams-owasp">std.crypto.ScryptParams.owasp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L159" target="_blank" rel="noopener" title="std.crypto.ScryptParams.owasp on GitHub">std/crypto/scrypt.blood ↗</a></div>
-
-```blood sig
-pub fn ScryptParams.owasp() -> ScryptParams
-```
-
-OWASP-recommended scrypt preset (`log_n = 15`, `r = 8`, `p = 3`; `N = 32_768`, ~32 MiB working
-memory).
-
-<div class="ref-item" id="std-crypto-ScryptParams-p"><a class="ref-name" href="#std-crypto-ScryptParams-p">std.crypto.ScryptParams.p</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L173" target="_blank" rel="noopener" title="std.crypto.ScryptParams.p on GitHub">std/crypto/scrypt.blood ↗</a></div>
-
-```blood sig
-pub fn ScryptParams.p(params: ScryptParams) -> u32
-```
-
-Returns the parallelization parameter `p`.
-
-<div class="ref-item" id="std-crypto-ScryptParams-r"><a class="ref-name" href="#std-crypto-ScryptParams-r">std.crypto.ScryptParams.r</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/scrypt.blood#L169" target="_blank" rel="noopener" title="std.crypto.ScryptParams.r on GitHub">std/crypto/scrypt.blood ↗</a></div>
-
-```blood sig
-pub fn ScryptParams.r(params: ScryptParams) -> u32
-```
-
-Returns the block-size parameter `r`.
-
-<p class="ref-owner" id="of-std-crypto-Secret"><a href="#std-crypto-Secret">std.crypto.Secret</a></p>
-
-<div class="ref-item" id="std-crypto-Secret-ed25519_keygen"><a class="ref-name" href="#std-crypto-Secret-ed25519_keygen">std.crypto.Secret.ed25519_keygen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L151" target="_blank" rel="noopener" title="std.crypto.Secret.ed25519_keygen on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.ed25519_keygen() -> Secret<[u8; 32]> needs { std.sys.Random } fails { std.os.Errno }
-```
-
-Generate a fresh 32-byte Ed25519 seed from OS entropy directly into a heap-boxed
-`Secret<[u8; 32]>`, wiping the temporary entropy buffer.
-
-<div class="ref-item" id="std-crypto-Secret-ed25519_public"><a class="ref-name" href="#std-crypto-Secret-ed25519_public">std.crypto.Secret.ed25519_public</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L162" target="_blank" rel="noopener" title="std.crypto.Secret.ed25519_public on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.ed25519_public(s: Secret<[u8; 32]>) -> [u8; 32]
-```
-
-Derive the Ed25519 public key from a `Secret<[u8; 32]>` seed without copying the seed out.
-
-<div class="ref-item" id="std-crypto-Secret-ed25519_sign_bytes"><a class="ref-name" href="#std-crypto-Secret-ed25519_sign_bytes">std.crypto.Secret.ed25519_sign_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L168" target="_blank" rel="noopener" title="std.crypto.Secret.ed25519_sign_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.ed25519_sign_bytes(s: Secret<[u8; 32]>, message: [u8]) -> [u8; 64]
-```
-
-Deterministically sign `message` with a `Secret<[u8; 32]>` Ed25519 seed without copying the
-seed out.
-
-<div class="ref-item" id="std-crypto-Secret-expose_bytes"><a class="ref-name" href="#std-crypto-Secret-expose_bytes">std.crypto.Secret.expose_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L94" target="_blank" rel="noopener" title="std.crypto.Secret.expose_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.expose_bytes<T: SecretBytes>(s: Secret<T>) -> [u8] from { s }
-```
-
-Borrow byte-backed secret material as a read-only `[u8]` slice tied to `s`. Because `[u8]` does
-not implicitly convert to `[u8; N]`, callers cannot silently copy a fixed-size key array out.
-
-<div class="ref-item" id="std-crypto-Secret-from_mut"><a class="ref-name" href="#std-crypto-Secret-from_mut">std.crypto.Secret.from_mut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L84" target="_blank" rel="noopener" title="std.crypto.Secret.from_mut on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.from_mut<T: Wipe>(mut src: T) -> Secret<T>
-```
-
-Move a stack or owned secret into a heap-boxed `Secret<T>`, leaving `src` wiped or empty.
-
-The heap slot starts as `Wipe.wipe_blank` and `Wipe.wipe_transfer` fills it straight from
-`src`: fixed-size values are copied field by field or byte by byte into the slot and `src` is
-zeroed in place, and owned buffers hand their allocation over. This removes the whole-value
-stack copy and the heap clone; individual scalar register or frame spills (notably in
-unoptimized or `--dev` codegen) remain backend-controlled. `T` needs no `std.Clone`.
-
-<div class="ref-item" id="std-crypto-Secret-init_with"><a class="ref-name" href="#std-crypto-Secret-init_with">std.crypto.Secret.init_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L70" target="_blank" rel="noopener" title="std.crypto.Secret.init_with on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.init_with<T: Wipe>(move initial: T, init: |mut T| -> () from { init }) -> Secret<T>
-```
-
-Allocate the secret's heap slot with `initial` (typically zeros) and populate it directly in
-place via `init`, so secret bytes never touch the caller's stack frame. Pass zeros: a secret
-given as `initial` can leave a copy on the stack.
-
-<div class="ref-item" id="std-crypto-Secret-new"><a class="ref-name" href="#std-crypto-Secret-new">std.crypto.Secret.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L63" target="_blank" rel="noopener" title="std.crypto.Secret.new on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.new<T: Wipe>(move value: T) -> Secret<T>
-```
-
-Wrap `value` in a heap-boxed linear `Secret<T>`. Prefer `Secret.init_with` or
-`Secret.from_mut` for stack-allocated `copy` secrets so no unzeroed copy remains on the
-caller's stack.
-
-<div class="ref-item" id="std-crypto-Secret-sip_hash13"><a class="ref-name" href="#std-crypto-Secret-sip_hash13">std.crypto.Secret.sip_hash13</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L130" target="_blank" rel="noopener" title="std.crypto.Secret.sip_hash13 on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.sip_hash13(s: Secret<SipKey>, data: [u8]) -> u64
-```
-
-Compute SipHash-1-3 directly from a `Secret<SipKey>` without copying the key out.
-
-<div class="ref-item" id="std-crypto-Secret-sip_hash13_le"><a class="ref-name" href="#std-crypto-Secret-sip_hash13_le">std.crypto.Secret.sip_hash13_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L137" target="_blank" rel="noopener" title="std.crypto.Secret.sip_hash13_le on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.sip_hash13_le(s: Secret<SipKey>, v: u64, n: u64) -> u64 requires n <= 8
-```
-
-Compute SipHash-1-3 over the low `n` (`0..=8`) little-endian bytes of `v` using `Secret<SipKey>`.
-
-<div class="ref-item" id="std-crypto-Secret-sip_hash24"><a class="ref-name" href="#std-crypto-Secret-sip_hash24">std.crypto.Secret.sip_hash24</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L144" target="_blank" rel="noopener" title="std.crypto.Secret.sip_hash24 on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.sip_hash24(s: Secret<SipKey>, data: [u8]) -> u64
-```
-
-Compute SipHash-2-4 directly from a `Secret<SipKey>` without copying the key out.
-
-<div class="ref-item" id="std-crypto-Secret-wipe"><a class="ref-name" href="#std-crypto-Secret-wipe">std.crypto.Secret.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L183" target="_blank" rel="noopener" title="std.crypto.Secret.wipe on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.wipe<T: Wipe>(move s: Secret<T>)
-```
-
-Overwrite the heap-boxed secret payload directly in place, free its slot, and consume the
-linear `Secret<T>`.
-
-<div class="ref-item" id="std-crypto-Secret-wipe_with"><a class="ref-name" href="#std-crypto-Secret-wipe_with">std.crypto.Secret.wipe_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L193" target="_blank" rel="noopener" title="std.crypto.Secret.wipe_with on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.wipe_with<T: Wipe>(move s: Secret<T>, f: |mut T| -> () from { f })
-```
-
-Run custom cleanup `f` on the heap-boxed secret payload in place, then unconditionally call
-`Wipe.wipe_in_place` before freeing the slot and consuming the linear `Secret<T>`.
-Requiring `T: Wipe` ensures a no-op closure cannot discharge linearity without wiping.
-
-<div class="ref-item" id="std-crypto-Secret-with_bytes"><a class="ref-name" href="#std-crypto-Secret-with_bytes">std.crypto.Secret.with_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L101" target="_blank" rel="noopener" title="std.crypto.Secret.with_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.with_bytes<T: SecretBytes, R: ?Discard>(s: Secret<T>, f: |[u8]| -> R from { f }) -> R
-```
-
-Run `f` with a borrowed `[u8]` slice of `s` without copying or disarming linearity.
-
-<div class="ref-item" id="std-crypto-Secret-with_bytes_try"><a class="ref-name" href="#std-crypto-Secret-with_bytes_try">std.crypto.Secret.with_bytes_try</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L108" target="_blank" rel="noopener" title="std.crypto.Secret.with_bytes_try on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.with_bytes_try<T: SecretBytes, R: ?Discard>(s: Secret<T>, f: |[u8]| -> R from { f } fails E) -> R fails E
-```
-
-Fallible variant of `Secret.with_bytes`.
-
-<div class="ref-item" id="std-crypto-Secret-with_secret"><a class="ref-name" href="#std-crypto-Secret-with_secret">std.crypto.Secret.with_secret</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L116" target="_blank" rel="noopener" title="std.crypto.Secret.with_secret on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.with_secret<T: SecretStruct, R: ?Discard>(s: Secret<T>, f: |view T| -> R from { f }) -> R
-```
-
-Run `f` with a borrowed `view T` of a non-byte secret struct without disarming linearity.
-`T` must opt into `SecretStruct`, whose contract keeps `view T` from being copied out.
-
-<div class="ref-item" id="std-crypto-Secret-with_secret_try"><a class="ref-name" href="#std-crypto-Secret-with_secret_try">std.crypto.Secret.with_secret_try</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L123" target="_blank" rel="noopener" title="std.crypto.Secret.with_secret_try on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.with_secret_try<T: SecretStruct, R: ?Discard>(s: Secret<T>, f: |view T| -> R from { f } fails E) -> R fails E
-```
-
-Fallible variant of `Secret.with_secret`.
-
-<div class="ref-item" id="std-crypto-Secret-zeroize"><a class="ref-name" href="#std-crypto-Secret-zeroize">std.crypto.Secret.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L174" target="_blank" rel="noopener" title="std.crypto.Secret.zeroize on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn Secret.zeroize<T: Wipe>(mut s: Secret<T>)
-```
-
-Overwrite the heap-boxed secret payload in place without consuming the linear wrapper.
-
-<p class="ref-owner" id="of-std-crypto-Sha1"><a href="#std-crypto-Sha1">std.crypto.Sha1</a></p>
-
-<div class="ref-item" id="std-crypto-Sha1-finish"><a class="ref-name" href="#std-crypto-Sha1-finish">std.crypto.Sha1.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L483" target="_blank" rel="noopener" title="std.crypto.Sha1.finish on GitHub">std/crypto/sha1.blood ↗</a></div>
-
-```blood sig
-pub fn Sha1.finish(mut h: Sha1) -> [u8; 20] requires !h.wiped
-```
-
-Finishes `h` in place, wipes `h`, and returns the 20-byte digest.
-
-<div class="ref-item" id="std-crypto-Sha1-finish_into"><a class="ref-name" href="#std-crypto-Sha1-finish_into">std.crypto.Sha1.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L477" target="_blank" rel="noopener" title="std.crypto.Sha1.finish_into on GitHub">std/crypto/sha1.blood ↗</a></div>
-
-```blood sig
-pub fn Sha1.finish_into(h: Sha1, mut out: [u8]) requires !h.wiped && out.len == 20
-```
-
-Writes the digest of everything absorbed so far into `out`, leaving `h` usable.
-
-<div class="ref-item" id="std-crypto-Sha1-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha1-finish_into_wipe">std.crypto.Sha1.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L461" target="_blank" rel="noopener" title="std.crypto.Sha1.finish_into_wipe on GitHub">std/crypto/sha1.blood ↗</a></div>
-
-```blood sig
-pub fn Sha1.finish_into_wipe(mut h: Sha1, mut out: [u8]) requires !h.wiped && out.len >= 20
-```
-
-Pads `h` in place (FIPS 180-4 §5.1.1), writes the 20-byte big-endian digest into `out`,
-and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Sha1-is_wiped"><a class="ref-name" href="#std-crypto-Sha1-is_wiped">std.crypto.Sha1.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L438" target="_blank" rel="noopener" title="std.crypto.Sha1.is_wiped on GitHub">std/crypto/sha1.blood ↗</a></div>
-
-```blood sig
-pub fn Sha1.is_wiped(h: Sha1) -> bool
-```
-
-Whether `h` has been finished or wiped and requires `Sha1.reset` before reuse.
-
-<div class="ref-item" id="std-crypto-Sha1-new"><a class="ref-name" href="#std-crypto-Sha1-new">std.crypto.Sha1.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L370" target="_blank" rel="noopener" title="std.crypto.Sha1.new on GitHub">std/crypto/sha1.blood ↗</a></div>
-
-```blood sig
-pub fn Sha1.new() -> Sha1
-```
-
-Starts an empty SHA-1 digest.
-
-<div class="ref-item" id="std-crypto-Sha1-reset"><a class="ref-name" href="#std-crypto-Sha1-reset">std.crypto.Sha1.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L430" target="_blank" rel="noopener" title="std.crypto.Sha1.reset on GitHub">std/crypto/sha1.blood ↗</a></div>
-
-```blood sig
-pub fn Sha1.reset(mut h: Sha1)
-```
-
-Restarts `h` from the FIPS 180-4 initial hash value after wiping its old state, so a digest
-that was finished or wiped can absorb a new message.
-
-<div class="ref-item" id="std-crypto-Sha1-update"><a class="ref-name" href="#std-crypto-Sha1-update">std.crypto.Sha1.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L403" target="_blank" rel="noopener" title="std.crypto.Sha1.update on GitHub">std/crypto/sha1.blood ↗</a></div>
-
-```blood sig
-pub fn Sha1.update(mut h: Sha1, data: [u8]) requires !h.wiped
-```
-
-Absorbs `data` of any length, compressing full 64-byte blocks directly (using the 2-block SIMD
-schedule whenever 128 or more aligned bytes remain) and wiping any temporary message schedule.
-Refuses a wiped state: call `Sha1.reset` first to start a new message.
-
-<div class="ref-item" id="std-crypto-Sha1-wipe"><a class="ref-name" href="#std-crypto-Sha1-wipe">std.crypto.Sha1.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha1.blood#L420" target="_blank" rel="noopener" title="std.crypto.Sha1.wipe on GitHub">std/crypto/sha1.blood ↗</a></div>
-
-```blood sig
-pub fn Sha1.wipe(mut h: Sha1)
-```
-
-Overwrites the chaining state and partial block of `h` in place, resets counters, and marks
-`h` wiped. Idempotent: wiping an already wiped state is always safe.
-
-<p class="ref-owner" id="of-std-crypto-Sha256"><a href="#std-crypto-Sha256">std.crypto.Sha256</a></p>
-
-<div class="ref-item" id="std-crypto-Sha256-finish"><a class="ref-name" href="#std-crypto-Sha256-finish">std.crypto.Sha256.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L165" target="_blank" rel="noopener" title="std.crypto.Sha256.finish on GitHub">std/crypto/sha256.blood ↗</a></div>
-
-```blood sig
-pub fn Sha256.finish(mut h: Sha256) -> [u8; 32] requires !h.wiped
-```
-
-Finishes `h` in place, wipes `h`, and returns the 32-byte digest.
-
-<div class="ref-item" id="std-crypto-Sha256-finish_into"><a class="ref-name" href="#std-crypto-Sha256-finish_into">std.crypto.Sha256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L159" target="_blank" rel="noopener" title="std.crypto.Sha256.finish_into on GitHub">std/crypto/sha256.blood ↗</a></div>
-
-```blood sig
-pub fn Sha256.finish_into(h: Sha256, mut out: [u8]) requires !h.wiped && out.len == 32
-```
-
-Writes the digest of everything absorbed so far into `out`, leaving `h` usable.
-
-<div class="ref-item" id="std-crypto-Sha256-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha256-finish_into_wipe">std.crypto.Sha256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L141" target="_blank" rel="noopener" title="std.crypto.Sha256.finish_into_wipe on GitHub">std/crypto/sha256.blood ↗</a></div>
-
-```blood sig
-pub fn Sha256.finish_into_wipe(mut h: Sha256, mut out: [u8]) requires !h.wiped && out.len >= 32
-```
-
-Pads `h` in place (FIPS 180-4 §5.1.1), writes the 32-byte big-endian digest into `out`,
-and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Sha256-is_wiped"><a class="ref-name" href="#std-crypto-Sha256-is_wiped">std.crypto.Sha256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L134" target="_blank" rel="noopener" title="std.crypto.Sha256.is_wiped on GitHub">std/crypto/sha256.blood ↗</a></div>
-
-```blood sig
-pub fn Sha256.is_wiped(h: Sha256) -> bool
-```
-
-Whether `h` has been finished or wiped and requires `Sha256.reset` before reuse.
-
-<div class="ref-item" id="std-crypto-Sha256-new"><a class="ref-name" href="#std-crypto-Sha256-new">std.crypto.Sha256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L67" target="_blank" rel="noopener" title="std.crypto.Sha256.new on GitHub">std/crypto/sha256.blood ↗</a></div>
-
-```blood sig
-pub fn Sha256.new() -> Sha256
-```
-
-Starts an empty SHA-256 digest.
-
-<div class="ref-item" id="std-crypto-Sha256-reset"><a class="ref-name" href="#std-crypto-Sha256-reset">std.crypto.Sha256.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L126" target="_blank" rel="noopener" title="std.crypto.Sha256.reset on GitHub">std/crypto/sha256.blood ↗</a></div>
-
-```blood sig
-pub fn Sha256.reset(mut h: Sha256)
-```
-
-Restarts `h` from the FIPS 180-4 initial hash value after wiping its old state, so a digest
-that was finished or wiped can absorb a new message.
-
-<div class="ref-item" id="std-crypto-Sha256-update"><a class="ref-name" href="#std-crypto-Sha256-update">std.crypto.Sha256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L99" target="_blank" rel="noopener" title="std.crypto.Sha256.update on GitHub">std/crypto/sha256.blood ↗</a></div>
-
-```blood sig
-pub fn Sha256.update(mut h: Sha256, data: [u8]) requires !h.wiped
-```
-
-Absorbs `data` of any length, routing full 64-byte blocks directly to `sha256_blocks`.
-Refuses a wiped state: call `Sha256.reset` first to start a new message.
-
-<div class="ref-item" id="std-crypto-Sha256-wipe"><a class="ref-name" href="#std-crypto-Sha256-wipe">std.crypto.Sha256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha256.blood#L116" target="_blank" rel="noopener" title="std.crypto.Sha256.wipe on GitHub">std/crypto/sha256.blood ↗</a></div>
-
-```blood sig
-pub fn Sha256.wipe(mut h: Sha256)
-```
-
-Overwrites the chaining state and partial block of `h` in place, resets counters, and marks
-`h` wiped. Idempotent: wiping an already wiped state is always safe.
-
-<p class="ref-owner" id="of-std-crypto-Sha3_224"><a href="#std-crypto-Sha3_224">std.crypto.Sha3_224</a></p>
-
-<div class="ref-item" id="std-crypto-Sha3_224-finish"><a class="ref-name" href="#std-crypto-Sha3_224-finish">std.crypto.Sha3_224.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L589" target="_blank" rel="noopener" title="std.crypto.Sha3_224.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_224.finish(mut h: Sha3_224) -> [u8; 28] requires !h.inner.wiped
-```
-
-Finishes `h` in place, wipes `h`, and returns the 28-byte SHA3-224 digest.
-
-<div class="ref-item" id="std-crypto-Sha3_224-finish_into"><a class="ref-name" href="#std-crypto-Sha3_224-finish_into">std.crypto.Sha3_224.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L578" target="_blank" rel="noopener" title="std.crypto.Sha3_224.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_224.finish_into(h: Sha3_224, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_224_LEN
-```
-
-Writes the 28-byte digest of everything absorbed so far into `out`, leaving `h` usable.
-
-<div class="ref-item" id="std-crypto-Sha3_224-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha3_224-finish_into_wipe">std.crypto.Sha3_224.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L584" target="_blank" rel="noopener" title="std.crypto.Sha3_224.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_224.finish_into_wipe(mut h: Sha3_224, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_224_LEN
-```
-
-Finalizes `h` in place, writes 28 bytes into `out[0..28]` (leaving trailing bytes untouched), and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Sha3_224-fork"><a class="ref-name" href="#std-crypto-Sha3_224-fork">std.crypto.Sha3_224.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L570" target="_blank" rel="noopener" title="std.crypto.Sha3_224.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_224.fork(h: Sha3_224) -> Sha3_224 requires !h.inner.wiped
-```
-
-Explicitly copies a running SHA3-224 state; wipe both copies when hashing sensitive input.
-
-<div class="ref-item" id="std-crypto-Sha3_224-is_wiped"><a class="ref-name" href="#std-crypto-Sha3_224-is_wiped">std.crypto.Sha3_224.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L562" target="_blank" rel="noopener" title="std.crypto.Sha3_224.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_224.is_wiped(h: Sha3_224) -> bool
-```
-
-Whether `h` has been finished or wiped.
-
-<div class="ref-item" id="std-crypto-Sha3_224-new"><a class="ref-name" href="#std-crypto-Sha3_224-new">std.crypto.Sha3_224.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L558" target="_blank" rel="noopener" title="std.crypto.Sha3_224.new on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_224.new() -> Sha3_224
-```
-
-Starts an empty SHA3-224 digest.
-
-<div class="ref-item" id="std-crypto-Sha3_224-update"><a class="ref-name" href="#std-crypto-Sha3_224-update">std.crypto.Sha3_224.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L566" target="_blank" rel="noopener" title="std.crypto.Sha3_224.update on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_224.update(mut h: Sha3_224, data: [u8]) requires !h.inner.wiped
-```
-
-Absorbs `data` of any length into `h`. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-Sha3_224-wipe"><a class="ref-name" href="#std-crypto-Sha3_224-wipe">std.crypto.Sha3_224.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L574" target="_blank" rel="noopener" title="std.crypto.Sha3_224.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_224.wipe(mut h: Sha3_224)
-```
-
-Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
-
-<p class="ref-owner" id="of-std-crypto-Sha3_256"><a href="#std-crypto-Sha3_256">std.crypto.Sha3_256</a></p>
-
-<div class="ref-item" id="std-crypto-Sha3_256-finish"><a class="ref-name" href="#std-crypto-Sha3_256-finish">std.crypto.Sha3_256.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L641" target="_blank" rel="noopener" title="std.crypto.Sha3_256.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_256.finish(mut h: Sha3_256) -> [u8; 32] requires !h.inner.wiped
-```
-
-Finishes `h` in place, wipes `h`, and returns the 32-byte SHA3-256 digest.
-
-<div class="ref-item" id="std-crypto-Sha3_256-finish_into"><a class="ref-name" href="#std-crypto-Sha3_256-finish_into">std.crypto.Sha3_256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L630" target="_blank" rel="noopener" title="std.crypto.Sha3_256.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_256.finish_into(h: Sha3_256, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_256_LEN
-```
-
-Writes the 32-byte digest of everything absorbed so far into `out`, leaving `h` usable.
-
-<div class="ref-item" id="std-crypto-Sha3_256-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha3_256-finish_into_wipe">std.crypto.Sha3_256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L636" target="_blank" rel="noopener" title="std.crypto.Sha3_256.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_256.finish_into_wipe(mut h: Sha3_256, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_256_LEN
-```
-
-Finalizes `h` in place, writes 32 bytes into `out[0..32]` (leaving trailing bytes untouched), and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Sha3_256-fork"><a class="ref-name" href="#std-crypto-Sha3_256-fork">std.crypto.Sha3_256.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L622" target="_blank" rel="noopener" title="std.crypto.Sha3_256.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_256.fork(h: Sha3_256) -> Sha3_256 requires !h.inner.wiped
-```
-
-Explicitly copies a running SHA3-256 state; wipe both copies when hashing sensitive input.
-
-<div class="ref-item" id="std-crypto-Sha3_256-is_wiped"><a class="ref-name" href="#std-crypto-Sha3_256-is_wiped">std.crypto.Sha3_256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L614" target="_blank" rel="noopener" title="std.crypto.Sha3_256.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_256.is_wiped(h: Sha3_256) -> bool
-```
-
-Whether `h` has been finished or wiped.
-
-<div class="ref-item" id="std-crypto-Sha3_256-new"><a class="ref-name" href="#std-crypto-Sha3_256-new">std.crypto.Sha3_256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L610" target="_blank" rel="noopener" title="std.crypto.Sha3_256.new on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_256.new() -> Sha3_256
-```
-
-Starts an empty SHA3-256 digest.
-
-<div class="ref-item" id="std-crypto-Sha3_256-update"><a class="ref-name" href="#std-crypto-Sha3_256-update">std.crypto.Sha3_256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L618" target="_blank" rel="noopener" title="std.crypto.Sha3_256.update on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_256.update(mut h: Sha3_256, data: [u8]) requires !h.inner.wiped
-```
-
-Absorbs `data` of any length into `h`. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-Sha3_256-wipe"><a class="ref-name" href="#std-crypto-Sha3_256-wipe">std.crypto.Sha3_256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L626" target="_blank" rel="noopener" title="std.crypto.Sha3_256.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_256.wipe(mut h: Sha3_256)
-```
-
-Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
-
-<p class="ref-owner" id="of-std-crypto-Sha3_384"><a href="#std-crypto-Sha3_384">std.crypto.Sha3_384</a></p>
-
-<div class="ref-item" id="std-crypto-Sha3_384-finish"><a class="ref-name" href="#std-crypto-Sha3_384-finish">std.crypto.Sha3_384.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L693" target="_blank" rel="noopener" title="std.crypto.Sha3_384.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_384.finish(mut h: Sha3_384) -> [u8; 48] requires !h.inner.wiped
-```
-
-Finishes `h` in place, wipes `h`, and returns the 48-byte SHA3-384 digest.
-
-<div class="ref-item" id="std-crypto-Sha3_384-finish_into"><a class="ref-name" href="#std-crypto-Sha3_384-finish_into">std.crypto.Sha3_384.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L682" target="_blank" rel="noopener" title="std.crypto.Sha3_384.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_384.finish_into(h: Sha3_384, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_384_LEN
-```
-
-Writes the 48-byte digest of everything absorbed so far into `out`, leaving `h` usable.
-
-<div class="ref-item" id="std-crypto-Sha3_384-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha3_384-finish_into_wipe">std.crypto.Sha3_384.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L688" target="_blank" rel="noopener" title="std.crypto.Sha3_384.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_384.finish_into_wipe(mut h: Sha3_384, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_384_LEN
-```
-
-Finalizes `h` in place, writes 48 bytes into `out[0..48]` (leaving trailing bytes untouched), and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Sha3_384-fork"><a class="ref-name" href="#std-crypto-Sha3_384-fork">std.crypto.Sha3_384.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L674" target="_blank" rel="noopener" title="std.crypto.Sha3_384.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_384.fork(h: Sha3_384) -> Sha3_384 requires !h.inner.wiped
-```
-
-Explicitly copies a running SHA3-384 state; wipe both copies when hashing sensitive input.
-
-<div class="ref-item" id="std-crypto-Sha3_384-is_wiped"><a class="ref-name" href="#std-crypto-Sha3_384-is_wiped">std.crypto.Sha3_384.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L666" target="_blank" rel="noopener" title="std.crypto.Sha3_384.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_384.is_wiped(h: Sha3_384) -> bool
-```
-
-Whether `h` has been finished or wiped.
-
-<div class="ref-item" id="std-crypto-Sha3_384-new"><a class="ref-name" href="#std-crypto-Sha3_384-new">std.crypto.Sha3_384.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L662" target="_blank" rel="noopener" title="std.crypto.Sha3_384.new on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_384.new() -> Sha3_384
-```
-
-Starts an empty SHA3-384 digest.
-
-<div class="ref-item" id="std-crypto-Sha3_384-update"><a class="ref-name" href="#std-crypto-Sha3_384-update">std.crypto.Sha3_384.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L670" target="_blank" rel="noopener" title="std.crypto.Sha3_384.update on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_384.update(mut h: Sha3_384, data: [u8]) requires !h.inner.wiped
-```
-
-Absorbs `data` of any length into `h`. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-Sha3_384-wipe"><a class="ref-name" href="#std-crypto-Sha3_384-wipe">std.crypto.Sha3_384.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L678" target="_blank" rel="noopener" title="std.crypto.Sha3_384.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_384.wipe(mut h: Sha3_384)
-```
-
-Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
-
-<p class="ref-owner" id="of-std-crypto-Sha3_512"><a href="#std-crypto-Sha3_512">std.crypto.Sha3_512</a></p>
-
-<div class="ref-item" id="std-crypto-Sha3_512-finish"><a class="ref-name" href="#std-crypto-Sha3_512-finish">std.crypto.Sha3_512.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L745" target="_blank" rel="noopener" title="std.crypto.Sha3_512.finish on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_512.finish(mut h: Sha3_512) -> [u8; 64] requires !h.inner.wiped
-```
-
-Finishes `h` in place, wipes `h`, and returns the 64-byte SHA3-512 digest.
-
-<div class="ref-item" id="std-crypto-Sha3_512-finish_into"><a class="ref-name" href="#std-crypto-Sha3_512-finish_into">std.crypto.Sha3_512.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L734" target="_blank" rel="noopener" title="std.crypto.Sha3_512.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_512.finish_into(h: Sha3_512, mut out: [u8]) requires !h.inner.wiped && out.len == SHA3_512_LEN
-```
-
-Writes the 64-byte digest of everything absorbed so far into `out`, leaving `h` usable.
-
-<div class="ref-item" id="std-crypto-Sha3_512-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha3_512-finish_into_wipe">std.crypto.Sha3_512.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L740" target="_blank" rel="noopener" title="std.crypto.Sha3_512.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_512.finish_into_wipe(mut h: Sha3_512, mut out: [u8]) requires !h.inner.wiped && out.len >= SHA3_512_LEN
-```
-
-Finalizes `h` in place, writes 64 bytes into `out[0..64]` (leaving trailing bytes untouched), and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Sha3_512-fork"><a class="ref-name" href="#std-crypto-Sha3_512-fork">std.crypto.Sha3_512.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L726" target="_blank" rel="noopener" title="std.crypto.Sha3_512.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_512.fork(h: Sha3_512) -> Sha3_512 requires !h.inner.wiped
-```
-
-Explicitly copies a running SHA3-512 state; wipe both copies when hashing sensitive input.
-
-<div class="ref-item" id="std-crypto-Sha3_512-is_wiped"><a class="ref-name" href="#std-crypto-Sha3_512-is_wiped">std.crypto.Sha3_512.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L718" target="_blank" rel="noopener" title="std.crypto.Sha3_512.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_512.is_wiped(h: Sha3_512) -> bool
-```
-
-Whether `h` has been finished or wiped.
-
-<div class="ref-item" id="std-crypto-Sha3_512-new"><a class="ref-name" href="#std-crypto-Sha3_512-new">std.crypto.Sha3_512.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L714" target="_blank" rel="noopener" title="std.crypto.Sha3_512.new on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_512.new() -> Sha3_512
-```
-
-Starts an empty SHA3-512 digest.
-
-<div class="ref-item" id="std-crypto-Sha3_512-update"><a class="ref-name" href="#std-crypto-Sha3_512-update">std.crypto.Sha3_512.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L722" target="_blank" rel="noopener" title="std.crypto.Sha3_512.update on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_512.update(mut h: Sha3_512, data: [u8]) requires !h.inner.wiped
-```
-
-Absorbs `data` of any length into `h`. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-Sha3_512-wipe"><a class="ref-name" href="#std-crypto-Sha3_512-wipe">std.crypto.Sha3_512.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L730" target="_blank" rel="noopener" title="std.crypto.Sha3_512.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Sha3_512.wipe(mut h: Sha3_512)
-```
-
-Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
-
-<p class="ref-owner" id="of-std-crypto-Sha384"><a href="#std-crypto-Sha384">std.crypto.Sha384</a></p>
-
-<div class="ref-item" id="std-crypto-Sha384-finish"><a class="ref-name" href="#std-crypto-Sha384-finish">std.crypto.Sha384.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L615" target="_blank" rel="noopener" title="std.crypto.Sha384.finish on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha384.finish(mut h: Sha384) -> [u8; 48] requires !h.inner.wiped
-```
-
-Finishes a SHA-384 state in place, wipes `h`, and returns the 48-byte digest.
-
-<div class="ref-item" id="std-crypto-Sha384-finish_into"><a class="ref-name" href="#std-crypto-Sha384-finish_into">std.crypto.Sha384.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L602" target="_blank" rel="noopener" title="std.crypto.Sha384.finish_into on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha384.finish_into(h: Sha384, mut out: [u8]) requires !h.inner.wiped && out.len == 48
-```
-
-Writes the SHA-384 digest of everything absorbed so far into `out`, leaving `h` usable.
-
-<div class="ref-item" id="std-crypto-Sha384-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha384-finish_into_wipe">std.crypto.Sha384.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L591" target="_blank" rel="noopener" title="std.crypto.Sha384.finish_into_wipe on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha384.finish_into_wipe(mut h: Sha384, mut out: [u8]) requires !h.inner.wiped && out.len >= 48
-```
-
-Finishes a SHA-384 state in place into `out` and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Sha384-is_wiped"><a class="ref-name" href="#std-crypto-Sha384-is_wiped">std.crypto.Sha384.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L472" target="_blank" rel="noopener" title="std.crypto.Sha384.is_wiped on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha384.is_wiped(h: Sha384) -> bool
-```
-
-Whether `h` has been finished or wiped and requires `Sha384.reset` before reuse.
-
-<div class="ref-item" id="std-crypto-Sha384-new"><a class="ref-name" href="#std-crypto-Sha384-new">std.crypto.Sha384.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L446" target="_blank" rel="noopener" title="std.crypto.Sha384.new on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha384.new() -> Sha384
-```
-
-Starts an empty SHA-384 digest (SHA-512 compression with FIPS 180-4 §5.3.4 IV).
-
-<div class="ref-item" id="std-crypto-Sha384-reset"><a class="ref-name" href="#std-crypto-Sha384-reset">std.crypto.Sha384.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L466" target="_blank" rel="noopener" title="std.crypto.Sha384.reset on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha384.reset(mut h: Sha384)
-```
-
-Restarts `h` from the FIPS 180-4 SHA-384 initial hash value after wiping its old state, so a
-digest that was finished or wiped can absorb a new message.
-
-<div class="ref-item" id="std-crypto-Sha384-update"><a class="ref-name" href="#std-crypto-Sha384-update">std.crypto.Sha384.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L453" target="_blank" rel="noopener" title="std.crypto.Sha384.update on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha384.update(mut h: Sha384, data: [u8]) requires !h.inner.wiped
-```
-
-Absorbs `data` of any length in 128-byte blocks. Refuses a wiped state: call
-`Sha384.reset` first to start a new message.
-
-<div class="ref-item" id="std-crypto-Sha384-wipe"><a class="ref-name" href="#std-crypto-Sha384-wipe">std.crypto.Sha384.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L460" target="_blank" rel="noopener" title="std.crypto.Sha384.wipe on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha384.wipe(mut h: Sha384)
-```
-
-Overwrites the chaining state and partial block of `h` in place, resets counters, and marks
-`h` wiped. Idempotent: wiping an already wiped state is always safe.
-
-<p class="ref-owner" id="of-std-crypto-Sha512"><a href="#std-crypto-Sha512">std.crypto.Sha512</a></p>
-
-<div class="ref-item" id="std-crypto-Sha512-finish"><a class="ref-name" href="#std-crypto-Sha512-finish">std.crypto.Sha512.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L608" target="_blank" rel="noopener" title="std.crypto.Sha512.finish on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha512.finish(mut h: Sha512) -> [u8; 64] requires !h.wiped
-```
-
-Finishes a SHA-512 state in place, wipes `h`, and returns the 64-byte digest.
-
-<div class="ref-item" id="std-crypto-Sha512-finish_into"><a class="ref-name" href="#std-crypto-Sha512-finish_into">std.crypto.Sha512.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L596" target="_blank" rel="noopener" title="std.crypto.Sha512.finish_into on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha512.finish_into(h: Sha512, mut out: [u8]) requires !h.wiped && out.len == 64
-```
-
-Writes the SHA-512 digest of everything absorbed so far into `out`, leaving `h` usable.
-
-<div class="ref-item" id="std-crypto-Sha512-finish_into_wipe"><a class="ref-name" href="#std-crypto-Sha512-finish_into_wipe">std.crypto.Sha512.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L586" target="_blank" rel="noopener" title="std.crypto.Sha512.finish_into_wipe on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha512.finish_into_wipe(mut h: Sha512, mut out: [u8]) requires !h.wiped && out.len >= 64
-```
-
-Finishes a SHA-512 state in place into `out` and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Sha512-is_wiped"><a class="ref-name" href="#std-crypto-Sha512-is_wiped">std.crypto.Sha512.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L544" target="_blank" rel="noopener" title="std.crypto.Sha512.is_wiped on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha512.is_wiped(h: Sha512) -> bool
-```
-
-Whether `h` has been finished or wiped and requires `Sha512.reset` before reuse.
-
-<div class="ref-item" id="std-crypto-Sha512-new"><a class="ref-name" href="#std-crypto-Sha512-new">std.crypto.Sha512.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L440" target="_blank" rel="noopener" title="std.crypto.Sha512.new on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha512.new() -> Sha512
-```
-
-Starts an empty SHA-512 digest.
-
-<div class="ref-item" id="std-crypto-Sha512-reset"><a class="ref-name" href="#std-crypto-Sha512-reset">std.crypto.Sha512.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L538" target="_blank" rel="noopener" title="std.crypto.Sha512.reset on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha512.reset(mut h: Sha512)
-```
-
-Restarts `h` from the FIPS 180-4 SHA-512 initial hash value after wiping its old state, so a
-digest that was finished or wiped can absorb a new message.
-
-<div class="ref-item" id="std-crypto-Sha512-update"><a class="ref-name" href="#std-crypto-Sha512-update">std.crypto.Sha512.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L506" target="_blank" rel="noopener" title="std.crypto.Sha512.update on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha512.update(mut h: Sha512, data: [u8]) requires !h.wiped
-```
-
-Absorbs `data` of any length in 128-byte blocks. Refuses a wiped state: call
-`Sha512.reset` first to start a new message.
-
-<div class="ref-item" id="std-crypto-Sha512-wipe"><a class="ref-name" href="#std-crypto-Sha512-wipe">std.crypto.Sha512.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha512.blood#L521" target="_blank" rel="noopener" title="std.crypto.Sha512.wipe on GitHub">std/crypto/sha512.blood ↗</a></div>
-
-```blood sig
-pub fn Sha512.wipe(mut h: Sha512)
-```
-
-Overwrites the chaining state and partial block of `h` in place, resets counters, and marks
-`h` wiped. Idempotent: wiping an already wiped state is always safe.
-
-<p class="ref-owner" id="of-std-crypto-Shake128"><a href="#std-crypto-Shake128">std.crypto.Shake128</a></p>
-
-<div class="ref-item" id="std-crypto-Shake128-finish_into"><a class="ref-name" href="#std-crypto-Shake128-finish_into">std.crypto.Shake128.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L803" target="_blank" rel="noopener" title="std.crypto.Shake128.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake128.finish_into(h: Shake128, mut out: [u8]) requires !h.inner.wiped
-```
-
-Writes `out.len()` bytes from a forked copy of `h` into `out`, leaving `h` unchanged (still
-absorbing if it was absorbing, or at the same squeeze offset if already squeezing).
-
-<div class="ref-item" id="std-crypto-Shake128-finish_into_wipe"><a class="ref-name" href="#std-crypto-Shake128-finish_into_wipe">std.crypto.Shake128.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L809" target="_blank" rel="noopener" title="std.crypto.Shake128.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake128.finish_into_wipe(mut h: Shake128, mut out: [u8]) requires !h.inner.wiped
-```
-
-Squeezes `out.len()` bytes into `out` (finalizing absorption if needed) and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Shake128-fork"><a class="ref-name" href="#std-crypto-Shake128-fork">std.crypto.Shake128.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L794" target="_blank" rel="noopener" title="std.crypto.Shake128.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake128.fork(h: Shake128) -> Shake128 requires !h.inner.wiped
-```
-
-Explicitly copies `h` (whether absorbing or squeezing); wipe both copies on sensitive input.
-
-<div class="ref-item" id="std-crypto-Shake128-is_squeezing"><a class="ref-name" href="#std-crypto-Shake128-is_squeezing">std.crypto.Shake128.is_squeezing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L776" target="_blank" rel="noopener" title="std.crypto.Shake128.is_squeezing on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake128.is_squeezing(h: Shake128) -> bool
-```
-
-Whether `h` has transitioned from absorbing to squeezing.
-
-<div class="ref-item" id="std-crypto-Shake128-is_wiped"><a class="ref-name" href="#std-crypto-Shake128-is_wiped">std.crypto.Shake128.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L772" target="_blank" rel="noopener" title="std.crypto.Shake128.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake128.is_wiped(h: Shake128) -> bool
-```
-
-Whether `h` has been wiped.
-
-<div class="ref-item" id="std-crypto-Shake128-new"><a class="ref-name" href="#std-crypto-Shake128-new">std.crypto.Shake128.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L768" target="_blank" rel="noopener" title="std.crypto.Shake128.new on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake128.new() -> Shake128
-```
-
-Starts an empty SHAKE128 sponge in the absorbing phase.
-
-<div class="ref-item" id="std-crypto-Shake128-squeeze"><a class="ref-name" href="#std-crypto-Shake128-squeeze">std.crypto.Shake128.squeeze</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L788" target="_blank" rel="noopener" title="std.crypto.Shake128.squeeze on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake128.squeeze(mut h: Shake128, mut out: [u8]) requires !h.inner.wiped
-```
-
-Squeezes `out.len()` bytes of SHAKE128 output into `out`, transitioning from absorbing to
-squeezing on the first call (even when `out` is empty). Consecutive calls yield the same stream
-as a single call of combined length. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-Shake128-update"><a class="ref-name" href="#std-crypto-Shake128-update">std.crypto.Shake128.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L780" target="_blank" rel="noopener" title="std.crypto.Shake128.update on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake128.update(mut h: Shake128, data: [u8]) requires !h.inner.wiped && !h.inner.squeezing
-```
-
-Absorbs `data` into `h`. Traps `requires_violation` if `h` is wiped or already squeezing.
-
-<div class="ref-item" id="std-crypto-Shake128-wipe"><a class="ref-name" href="#std-crypto-Shake128-wipe">std.crypto.Shake128.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L798" target="_blank" rel="noopener" title="std.crypto.Shake128.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake128.wipe(mut h: Shake128)
-```
-
-Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
-
-<p class="ref-owner" id="of-std-crypto-Shake256"><a href="#std-crypto-Shake256">std.crypto.Shake256</a></p>
-
-<div class="ref-item" id="std-crypto-Shake256-finish_into"><a class="ref-name" href="#std-crypto-Shake256-finish_into">std.crypto.Shake256.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L865" target="_blank" rel="noopener" title="std.crypto.Shake256.finish_into on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake256.finish_into(h: Shake256, mut out: [u8]) requires !h.inner.wiped
-```
-
-Writes `out.len()` bytes from a forked copy of `h` into `out`, leaving `h` unchanged (still
-absorbing if it was absorbing, or at the same squeeze offset if already squeezing).
-
-<div class="ref-item" id="std-crypto-Shake256-finish_into_wipe"><a class="ref-name" href="#std-crypto-Shake256-finish_into_wipe">std.crypto.Shake256.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L871" target="_blank" rel="noopener" title="std.crypto.Shake256.finish_into_wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake256.finish_into_wipe(mut h: Shake256, mut out: [u8]) requires !h.inner.wiped
-```
-
-Squeezes `out.len()` bytes into `out` (finalizing absorption if needed) and wipes `h`.
-
-<div class="ref-item" id="std-crypto-Shake256-fork"><a class="ref-name" href="#std-crypto-Shake256-fork">std.crypto.Shake256.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L856" target="_blank" rel="noopener" title="std.crypto.Shake256.fork on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake256.fork(h: Shake256) -> Shake256 requires !h.inner.wiped
-```
-
-Explicitly copies `h` (whether absorbing or squeezing); wipe both copies on sensitive input.
-
-<div class="ref-item" id="std-crypto-Shake256-is_squeezing"><a class="ref-name" href="#std-crypto-Shake256-is_squeezing">std.crypto.Shake256.is_squeezing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L838" target="_blank" rel="noopener" title="std.crypto.Shake256.is_squeezing on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake256.is_squeezing(h: Shake256) -> bool
-```
-
-Whether `h` has transitioned from absorbing to squeezing.
-
-<div class="ref-item" id="std-crypto-Shake256-is_wiped"><a class="ref-name" href="#std-crypto-Shake256-is_wiped">std.crypto.Shake256.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L834" target="_blank" rel="noopener" title="std.crypto.Shake256.is_wiped on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake256.is_wiped(h: Shake256) -> bool
-```
-
-Whether `h` has been wiped.
-
-<div class="ref-item" id="std-crypto-Shake256-new"><a class="ref-name" href="#std-crypto-Shake256-new">std.crypto.Shake256.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L830" target="_blank" rel="noopener" title="std.crypto.Shake256.new on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake256.new() -> Shake256
-```
-
-Starts an empty SHAKE256 sponge in the absorbing phase.
-
-<div class="ref-item" id="std-crypto-Shake256-squeeze"><a class="ref-name" href="#std-crypto-Shake256-squeeze">std.crypto.Shake256.squeeze</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L850" target="_blank" rel="noopener" title="std.crypto.Shake256.squeeze on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake256.squeeze(mut h: Shake256, mut out: [u8]) requires !h.inner.wiped
-```
-
-Squeezes `out.len()` bytes of SHAKE256 output into `out`, transitioning from absorbing to
-squeezing on the first call (even when `out` is empty). Consecutive calls yield the same stream
-as a single call of combined length. Refuses a wiped state.
-
-<div class="ref-item" id="std-crypto-Shake256-update"><a class="ref-name" href="#std-crypto-Shake256-update">std.crypto.Shake256.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L842" target="_blank" rel="noopener" title="std.crypto.Shake256.update on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake256.update(mut h: Shake256, data: [u8]) requires !h.inner.wiped && !h.inner.squeezing
-```
-
-Absorbs `data` into `h`. Traps `requires_violation` if `h` is wiped or already squeezing.
-
-<div class="ref-item" id="std-crypto-Shake256-wipe"><a class="ref-name" href="#std-crypto-Shake256-wipe">std.crypto.Shake256.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/sha3.blood#L860" target="_blank" rel="noopener" title="std.crypto.Shake256.wipe on GitHub">std/crypto/sha3.blood ↗</a></div>
-
-```blood sig
-pub fn Shake256.wipe(mut h: Shake256)
-```
-
-Overwrites the sponge state of `h` in place and marks `h` wiped. Idempotent.
-
-<p class="ref-owner" id="of-std-crypto-SipKey"><a href="#std-crypto-SipKey">std.crypto.SipKey</a></p>
-
-<div class="ref-item" id="std-crypto-SipKey-from_bytes"><a class="ref-name" href="#std-crypto-SipKey-from_bytes">std.crypto.SipKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L54" target="_blank" rel="noopener" title="std.crypto.SipKey.from_bytes on GitHub">std/crypto/siphash.blood ↗</a></div>
-
-```blood sig
-pub fn SipKey.from_bytes(key: [u8; 16]) -> SipKey
-```
-
-Construct a `SipKey` from 16 little-endian bytes (`key[0..8]` as `k0`, `key[8..16]` as `k1`).
-
-<div class="ref-item" id="std-crypto-SipKey-hash13"><a class="ref-name" href="#std-crypto-SipKey-hash13">std.crypto.SipKey.hash13</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L75" target="_blank" rel="noopener" title="std.crypto.SipKey.hash13 on GitHub">std/crypto/siphash.blood ↗</a></div>
-
-```blood sig
-pub fn SipKey.hash13(k: SipKey, data: [u8]) -> u64
-```
-
-Compute the 64-bit SipHash-1-3 digest of `data` under key `k`.
-
-<div class="ref-item" id="std-crypto-SipKey-hash13_le"><a class="ref-name" href="#std-crypto-SipKey-hash13_le">std.crypto.SipKey.hash13_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L86" target="_blank" rel="noopener" title="std.crypto.SipKey.hash13_le on GitHub">std/crypto/siphash.blood ↗</a></div>
-
-```blood sig
-pub fn SipKey.hash13_le(k: SipKey, v: u64, n: u64) -> u64 requires n <= 8
-```
-
-Compute the 64-bit SipHash-1-3 digest of the low `n` (`0..=8`) little-endian bytes of `v`.
-Expands the SipRound steps directly with no helper call (depth 1): under `BLOOD_LTO=off`, only
-direct `@inline(always)` callees bypass the cross-shard mirror budget, so a nested
-`sip_round(mut v0..v3)` call can be forced out-of-line once a shard's mirror budget fills,
-spilling `v0..v3` (`key ^ IV`) onto the caller's stack frame without wiping them.
-
-<div class="ref-item" id="std-crypto-SipKey-hash24"><a class="ref-name" href="#std-crypto-SipKey-hash24">std.crypto.SipKey.hash24</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L127" target="_blank" rel="noopener" title="std.crypto.SipKey.hash24 on GitHub">std/crypto/siphash.blood ↗</a></div>
-
-```blood sig
-pub fn SipKey.hash24(k: SipKey, data: [u8]) -> u64
-```
-
-Compute the 64-bit SipHash-2-4 digest of `data` under key `k`.
-
-<div class="ref-item" id="std-crypto-SipKey-random"><a class="ref-name" href="#std-crypto-SipKey-random">std.crypto.SipKey.random</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/siphash.blood#L62" target="_blank" rel="noopener" title="std.crypto.SipKey.random on GitHub">std/crypto/siphash.blood ↗</a></div>
-
-```blood sig
-pub fn SipKey.random() -> SipKey needs { std.sys.Random } fails { std.os.Errno }
-```
-
-Draw a fresh 128-bit `SipKey` from OS entropy (`std.sys.Random`) and wipe the scratch buffer.
-
-<p class="ref-owner" id="of-std-Redacted"><a href="#std-Redacted">std.Redacted</a></p>
-
-<div class="ref-item" id="std-Redacted-eq_bytes"><a class="ref-name" href="#std-Redacted-eq_bytes">std.Redacted.eq_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L48" target="_blank" rel="noopener" title="std.Redacted.eq_bytes on GitHub">std/crypto/redacted.blood ↗</a></div>
-
-```blood sig
-pub fn std.Redacted.eq_bytes<T: std.crypto.SecretBytes>(r: std.Redacted<T>, candidate: [u8]) -> bool
-```
-
-Whether the wrapped bytes equal `candidate` without early exit on content or length mismatch.
-
-Passes `candidate` first to [`std.crypto.ct_eq`](std-crypto.html#std-crypto-ct_eq) so the loop runs `candidate.len()` times and
-does not reveal the secret's length through iteration count. Inherits the empty-secret,
-cache-line, and unbounded-`candidate` bounds documented on [`std.crypto.ct_eq`](std-crypto.html#std-crypto-ct_eq).
-
-<div class="ref-item" id="std-Redacted-eq_str"><a class="ref-name" href="#std-Redacted-eq_str">std.Redacted.eq_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L58" target="_blank" rel="noopener" title="std.Redacted.eq_str on GitHub">std/crypto/redacted.blood ↗</a></div>
-
-```blood sig
-pub fn std.Redacted.eq_str(r: std.Redacted<str>, candidate: str) -> bool
-```
-
-Whether the wrapped text equals `candidate` without early exit on content or length mismatch.
-
-Passes `candidate` first to [`std.crypto.ct_eq`](std-crypto.html#std-crypto-ct_eq) so the loop runs `candidate.len()` times and
-does not reveal the secret's length through iteration count. Inherits the empty-secret,
-cache-line, and unbounded-`candidate` bounds documented on [`std.crypto.ct_eq`](std-crypto.html#std-crypto-ct_eq).
-
-<div class="ref-item" id="std-Redacted-expose"><a class="ref-name" href="#std-Redacted-expose">std.Redacted.expose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L32" target="_blank" rel="noopener" title="std.Redacted.expose on GitHub">std/crypto/redacted.blood ↗</a></div>
-
-```blood sig
-pub fn std.Redacted.expose<T>(r: std.Redacted<T>) -> view T from { r }
-```
-
-Borrows the wrapped value in place without copying or removing the wrapper.
-
-<div class="ref-item" id="std-Redacted-into_inner"><a class="ref-name" href="#std-Redacted-into_inner">std.Redacted.into_inner</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L37" target="_blank" rel="noopener" title="std.Redacted.into_inner on GitHub">std/crypto/redacted.blood ↗</a></div>
-
-```blood sig
-pub fn std.Redacted.into_inner<T>(move r: std.Redacted<T>) -> T
-```
-
-Consumes `r` and returns the wrapped value.
-
-<div class="ref-item" id="std-Redacted-new"><a class="ref-name" href="#std-Redacted-new">std.Redacted.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/redacted.blood#L27" target="_blank" rel="noopener" title="std.Redacted.new on GitHub">std/crypto/redacted.blood ↗</a></div>
-
-```blood sig
-pub fn std.Redacted.new<T>(move value: T) -> std.Redacted<T>
-```
-
-Wraps `value` in a `std.Redacted<T>` with no heap allocation.
 
 
 ## Constants

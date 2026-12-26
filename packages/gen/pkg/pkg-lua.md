@@ -168,6 +168,20 @@ Error returned when compiling or running Lua 5.1 code fails.
 `ErrorKind.Limit` (which cannot be caught by Lua `pcall` or `xpcall`) when enforcing their
 own quotas; `Error.host` is a convenience helper for host failures.
 
+<div class="ref-members" id="of-lua-Error">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="lua-Error-host" data-of="lua.Error"><a class="ref-name" href="#lua-Error-host">lua.Error.host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L40" target="_blank" rel="noopener" title="lua.Error.host on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Error.host(message: str) -> Error
+```
+
+Construct a host-callback error (caught by Lua `pcall` / `xpcall`).
+
+</div>
+
 <div class="ref-item" id="lua-Limits"><a class="ref-name" href="#lua-Limits">lua.Limits</a><a class="ref-of" href="#of-lua-Limits">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L47" target="_blank" rel="noopener" title="lua.Limits on GitHub">pkg/lua/types.blood ↗</a></div>
 
 ```blood sig
@@ -177,6 +191,20 @@ pub struct Limits { max_steps: u64, max_depth: u64, max_tables: u64, max_mem_byt
 Resource limits enforced on a `Vm` and during `compile`. Omitted fields take their defaults
 from `Limits.standard()`.
 
+<div class="ref-members" id="of-lua-Limits">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="lua-Limits-standard" data-of="lua.Limits"><a class="ref-name" href="#lua-Limits-standard">lua.Limits.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L55" target="_blank" rel="noopener" title="lua.Limits.standard on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Limits.standard() -> Limits
+```
+
+Standard sandbox limits (single source of defaults for `Limits`).
+
+</div>
+
 <div class="ref-item" id="lua-Vm"><a class="ref-name" href="#lua-Vm">lua.Vm</a><a class="ref-of" href="#of-lua-Vm">18 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L226" target="_blank" rel="noopener" title="lua.Vm on GitHub">pkg/lua/types.blood ↗</a></div>
 
 ```blood sig
@@ -184,6 +212,159 @@ pub struct Vm
 ```
 
 Sandboxed Lua 5.1 virtual machine with isolated globals, captured `print` output, and limits.
+
+<div class="ref-members" id="of-lua-Vm">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="lua-Vm-call" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-call">lua.Vm.call</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2132" target="_blank" rel="noopener" title="lua.Vm.call on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.call(mut vm: Vm, name: str, args: [Value]) -> Value fails { Error }
+```
+
+Call a global Lua function `name` with `args` under `Host.Null`, returning its first result.
+
+<div class="ref-item" id="lua-Vm-call_with_host" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-call_with_host">lua.Vm.call_with_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2139" target="_blank" rel="noopener" title="lua.Vm.call_with_host on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.call_with_host(mut vm: Vm, name: str, args: [Value]) -> Value needs { Host } fails { Error }
+```
+
+Call a global Lua function `name` with `args` under the caller's `Host`.
+
+<div class="ref-item" id="lua-Vm-collect" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-collect">lua.Vm.collect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2156" target="_blank" rel="noopener" title="lua.Vm.collect on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.collect(mut vm: Vm)
+```
+
+Compact unreachable tables, closures, upvalues, strings, and prototypes, updating tracked
+memory usage.
+
+<div class="ref-item" id="lua-Vm-eval" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-eval">lua.Vm.eval</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2120" target="_blank" rel="noopener" title="lua.Vm.eval on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.eval(mut vm: Vm, src: [u8]) -> Value fails { Error }
+```
+
+Compile and execute `src` in `vm` under `Host.Null`.
+
+<div class="ref-item" id="lua-Vm-eval_with_host" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-eval_with_host">lua.Vm.eval_with_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2126" target="_blank" rel="noopener" title="lua.Vm.eval_with_host on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.eval_with_host(mut vm: Vm, src: [u8]) -> Value needs { Host } fails { Error }
+```
+
+Compile and execute `src` in `vm` under the caller's `Host`.
+
+<div class="ref-item" id="lua-Vm-get_global" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-get_global">lua.Vm.get_global</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2090" target="_blank" rel="noopener" title="lua.Vm.get_global on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.get_global(mut vm: Vm, name: str) -> Value fails { Error }
+```
+
+Read a global variable `name` from `_G`.
+
+<div class="ref-item" id="lua-Vm-new" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-new">lua.Vm.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2044" target="_blank" rel="noopener" title="lua.Vm.new on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.new() -> Vm fails { Error }
+```
+
+Create a new Lua 5.1 `Vm` with `Limits.standard()` and the deterministic default hash key.
+
+<div class="ref-item" id="lua-Vm-register_fn" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-register_fn">lua.Vm.register_fn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2080" target="_blank" rel="noopener" title="lua.Vm.register_fn on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.register_fn(mut vm: Vm, name: str) fails { Error }
+```
+
+Register a global function `name` that dispatches to `Host.call(name, args)`.
+
+<div class="ref-item" id="lua-Vm-run" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-run">lua.Vm.run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2102" target="_blank" rel="noopener" title="lua.Vm.run on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.run(mut vm: Vm, chunk: Chunk) -> Value fails { Error }
+```
+
+Execute a compiled `Chunk` under `Host.Null`, returning its first return value (or `Nil`).
+
+<div class="ref-item" id="lua-Vm-run_all" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-run_all">lua.Vm.run_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2095" target="_blank" rel="noopener" title="lua.Vm.run_all on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.run_all(mut vm: Vm, chunk: Chunk) -> Vec<Value> fails { Error }
+```
+
+Execute a compiled `Chunk` under `Host.Null`, returning all return values.
+
+<div class="ref-item" id="lua-Vm-run_all_with_host" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-run_all_with_host">lua.Vm.run_all_with_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2109" target="_blank" rel="noopener" title="lua.Vm.run_all_with_host on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.run_all_with_host(mut vm: Vm, chunk: Chunk) -> Vec<Value> needs { Host } fails { Error }
+```
+
+Execute a compiled `Chunk` under the caller's `Host`, returning all return values.
+
+<div class="ref-item" id="lua-Vm-run_with_host" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-run_with_host">lua.Vm.run_with_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2115" target="_blank" rel="noopener" title="lua.Vm.run_with_host on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.run_with_host(mut vm: Vm, chunk: Chunk) -> Value needs { Host } fails { Error }
+```
+
+Execute a compiled `Chunk` under the caller's `Host`, returning its first return value (or
+`Nil`).
+
+<div class="ref-item" id="lua-Vm-set_global" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-set_global">lua.Vm.set_global</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2085" target="_blank" rel="noopener" title="lua.Vm.set_global on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.set_global(mut vm: Vm, name: str, value: Value) fails { Error }
+```
+
+Bind a global variable `name` in `_G`.
+
+<div class="ref-item" id="lua-Vm-set_limits" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-set_limits">lua.Vm.set_limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2074" target="_blank" rel="noopener" title="lua.Vm.set_limits on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.set_limits(mut vm: Vm, limits: Limits)
+```
+
+Update the resource limits applied to subsequent runs on `vm`.
+
+<div class="ref-item" id="lua-Vm-set_seed" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-set_seed">lua.Vm.set_seed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2069" target="_blank" rel="noopener" title="lua.Vm.set_seed on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.set_seed(mut vm: Vm, seed: u64)
+```
+
+Seed the VM's `math.random` generator deterministically.
+
+<div class="ref-item" id="lua-Vm-take_output" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-take_output">lua.Vm.take_output</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2148" target="_blank" rel="noopener" title="lua.Vm.take_output on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.take_output(mut vm: Vm) -> Vec<str>
+```
+
+Return and clear all lines emitted by Lua `print(...)` calls since the last `take_output`.
+
+<div class="ref-item" id="lua-Vm-with_hash_key" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-with_hash_key">lua.Vm.with_hash_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2055" target="_blank" rel="noopener" title="lua.Vm.with_hash_key on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.with_hash_key(key: std.crypto.SipKey, limits: Limits = Limits.standard()) -> Vm fails { Error }
+```
+
+Create a new Lua 5.1 `Vm` keyed with a host-supplied `SipKey` (such as
+`std.crypto.SipKey.random()?`) for collision resistance against untrusted keys.
+
+<div class="ref-item" id="lua-Vm-with_limits" data-of="lua.Vm"><a class="ref-name" href="#lua-Vm-with_limits">lua.Vm.with_limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2049" target="_blank" rel="noopener" title="lua.Vm.with_limits on GitHub">pkg/lua/vm.blood ↗</a></div>
+
+```blood sig
+pub fn Vm.with_limits(limits: Limits) -> Vm fails { Error }
+```
+
+Create a new Lua 5.1 `Vm` with custom resource limits and the deterministic default hash key.
+
+</div>
 
 
 ## Enums
@@ -204,6 +385,94 @@ pub enum Value { Nil, Bool (bool), Num (f64), Str (std.Vec<u8>), Table (std.Vec<
 
 Owned Lua 5.1 value exchanged across the Blood embedding boundary.
 
+<div class="ref-members" id="of-lua-Value">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="lua-Value-as_bool" data-of="lua.Value"><a class="ref-name" href="#lua-Value-as_bool">lua.Value.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L124" target="_blank" rel="noopener" title="lua.Value.as_bool on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_bool(v: Value) -> Option<bool>
+```
+
+Extract a boolean payload, returning `.None` for other variants.
+
+<div class="ref-item" id="lua-Value-as_bytes_view" data-of="lua.Value"><a class="ref-name" href="#lua-Value-as_bytes_view">lua.Value.as_bytes_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L157" target="_blank" rel="noopener" title="lua.Value.as_bytes_view on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_bytes_view(v: Value) -> Option<[u8]>
+```
+
+Borrow raw bytes from `Value.Str` (Lua strings are 8-bit clean and may hold arbitrary bytes).
+
+<div class="ref-item" id="lua-Value-as_i64" data-of="lua.Value"><a class="ref-name" href="#lua-Value-as_i64">lua.Value.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L141" target="_blank" rel="noopener" title="lua.Value.as_i64 on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_i64(v: Value) -> Option<i64>
+```
+
+Extract an exact integer payload in the `i64` range, returning `.None` for fractional or
+non-finite numbers and non-numeric values.
+
+<div class="ref-item" id="lua-Value-as_num" data-of="lua.Value"><a class="ref-name" href="#lua-Value-as_num">lua.Value.as_num</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L132" target="_blank" rel="noopener" title="lua.Value.as_num on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_num(v: Value) -> Option<f64>
+```
+
+Extract a numeric payload, returning `.None` for other variants.
+
+<div class="ref-item" id="lua-Value-from_i64" data-of="lua.Value"><a class="ref-name" href="#lua-Value-from_i64">lua.Value.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L114" target="_blank" rel="noopener" title="lua.Value.from_i64 on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.from_i64(n: i64) -> Value
+```
+
+Construct a `Value.Num` from a signed 64-bit integer.
+
+<div class="ref-item" id="lua-Value-from_str" data-of="lua.Value"><a class="ref-name" href="#lua-Value-from_str">lua.Value.from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L109" target="_blank" rel="noopener" title="lua.Value.from_str on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.from_str(s: str) -> Value
+```
+
+Construct a `Value.Str` from UTF-8 text.
+
+<div class="ref-item" id="lua-Value-get_view" data-of="lua.Value"><a class="ref-name" href="#lua-Value-get_view">lua.Value.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L186" target="_blank" rel="noopener" title="lua.Value.get_view on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_view(v: Value, key: str) -> Option<view Value>
+```
+
+Look up a string key inside `Value.Table`, returning a borrowed view of its value.
+
+<div class="ref-item" id="lua-Value-is_nil" data-of="lua.Value"><a class="ref-name" href="#lua-Value-is_nil">lua.Value.is_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L119" target="_blank" rel="noopener" title="lua.Value.is_nil on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.is_nil(v: Value) -> bool
+```
+
+Return true if `v` is `Value.Nil`.
+
+<div class="ref-item" id="lua-Value-to_str" data-of="lua.Value"><a class="ref-name" href="#lua-Value-to_str">lua.Value.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L166" target="_blank" rel="noopener" title="lua.Value.to_str on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.to_str(v: Value) -> Option<str>
+```
+
+Decode `Value.Str` into an owned UTF-8 `str`, returning `.None` for invalid UTF-8 or other
+variants.
+
+<div class="ref-item" id="lua-Value-type_name" data-of="lua.Value"><a class="ref-name" href="#lua-Value-type_name">lua.Value.type_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L174" target="_blank" rel="noopener" title="lua.Value.type_name on GitHub">pkg/lua/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.type_name(v: Value) -> str
+```
+
+Return the Lua `type()` name for `v`.
+
+</div>
+
 
 ## Services
 
@@ -218,22 +487,23 @@ Embedding boundary for host-provided functions and `print` output.
 Register callable global names on a `Vm` with `Vm.register_fn`. Pure Lua calls (`eval`,
 `Vm.run`, `Vm.eval`, `Vm.call`) automatically run under `Host.Null`.
 
+<div class="ref-members" id="of-lua-Host">
 
-## Service operations
+<p class="ref-sub">Operations</p>
 
-<p class="ref-owner" id="of-lua-Host"><a href="#lua-Host">lua.Host</a></p>
-
-<div class="ref-item" id="lua-Host-call"><a class="ref-name" href="#lua-Host-call">lua.Host.call</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L207" target="_blank" rel="noopener" title="lua.Host.call on GitHub">pkg/lua/types.blood ↗</a></div>
+<div class="ref-item" id="lua-Host-call" data-of="lua.Host"><a class="ref-name" href="#lua-Host-call">lua.Host.call</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L207" target="_blank" rel="noopener" title="lua.Host.call on GitHub">pkg/lua/types.blood ↗</a></div>
 
 ```blood sig
 fn lua.Host.call(name: str, args: [Value]) -> std.Vec<Value> fails { Error }
 ```
 
-<div class="ref-item" id="lua-Host-print"><a class="ref-name" href="#lua-Host-print">lua.Host.print</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L208" target="_blank" rel="noopener" title="lua.Host.print on GitHub">pkg/lua/types.blood ↗</a></div>
+<div class="ref-item" id="lua-Host-print" data-of="lua.Host"><a class="ref-name" href="#lua-Host-print">lua.Host.print</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L208" target="_blank" rel="noopener" title="lua.Host.print on GitHub">pkg/lua/types.blood ↗</a></div>
 
 ```blood sig
 fn lua.Host.print(line: str)
 ```
+
+</div>
 
 
 ## Layers
@@ -274,262 +544,6 @@ pub fn eval_with_host(src: [u8], limits: Limits = Limits.standard()) -> Value ne
 
 Compile and run a Lua 5.1 snippet in a fresh `Vm` under the caller's `Host` (defaults to
 `Limits.standard()`).
-
-
-## Methods
-
-<p class="ref-owner" id="of-lua-Error"><a href="#lua-Error">lua.Error</a></p>
-
-<div class="ref-item" id="lua-Error-host"><a class="ref-name" href="#lua-Error-host">lua.Error.host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L40" target="_blank" rel="noopener" title="lua.Error.host on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Error.host(message: str) -> Error
-```
-
-Construct a host-callback error (caught by Lua `pcall` / `xpcall`).
-
-<p class="ref-owner" id="of-lua-Limits"><a href="#lua-Limits">lua.Limits</a></p>
-
-<div class="ref-item" id="lua-Limits-standard"><a class="ref-name" href="#lua-Limits-standard">lua.Limits.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L55" target="_blank" rel="noopener" title="lua.Limits.standard on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Limits.standard() -> Limits
-```
-
-Standard sandbox limits (single source of defaults for `Limits`).
-
-<p class="ref-owner" id="of-lua-Value"><a href="#lua-Value">lua.Value</a></p>
-
-<div class="ref-item" id="lua-Value-as_bool"><a class="ref-name" href="#lua-Value-as_bool">lua.Value.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L124" target="_blank" rel="noopener" title="lua.Value.as_bool on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_bool(v: Value) -> Option<bool>
-```
-
-Extract a boolean payload, returning `.None` for other variants.
-
-<div class="ref-item" id="lua-Value-as_bytes_view"><a class="ref-name" href="#lua-Value-as_bytes_view">lua.Value.as_bytes_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L157" target="_blank" rel="noopener" title="lua.Value.as_bytes_view on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_bytes_view(v: Value) -> Option<[u8]>
-```
-
-Borrow raw bytes from `Value.Str` (Lua strings are 8-bit clean and may hold arbitrary bytes).
-
-<div class="ref-item" id="lua-Value-as_i64"><a class="ref-name" href="#lua-Value-as_i64">lua.Value.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L141" target="_blank" rel="noopener" title="lua.Value.as_i64 on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_i64(v: Value) -> Option<i64>
-```
-
-Extract an exact integer payload in the `i64` range, returning `.None` for fractional or
-non-finite numbers and non-numeric values.
-
-<div class="ref-item" id="lua-Value-as_num"><a class="ref-name" href="#lua-Value-as_num">lua.Value.as_num</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L132" target="_blank" rel="noopener" title="lua.Value.as_num on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_num(v: Value) -> Option<f64>
-```
-
-Extract a numeric payload, returning `.None` for other variants.
-
-<div class="ref-item" id="lua-Value-from_i64"><a class="ref-name" href="#lua-Value-from_i64">lua.Value.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L114" target="_blank" rel="noopener" title="lua.Value.from_i64 on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.from_i64(n: i64) -> Value
-```
-
-Construct a `Value.Num` from a signed 64-bit integer.
-
-<div class="ref-item" id="lua-Value-from_str"><a class="ref-name" href="#lua-Value-from_str">lua.Value.from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L109" target="_blank" rel="noopener" title="lua.Value.from_str on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.from_str(s: str) -> Value
-```
-
-Construct a `Value.Str` from UTF-8 text.
-
-<div class="ref-item" id="lua-Value-get_view"><a class="ref-name" href="#lua-Value-get_view">lua.Value.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L186" target="_blank" rel="noopener" title="lua.Value.get_view on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_view(v: Value, key: str) -> Option<view Value>
-```
-
-Look up a string key inside `Value.Table`, returning a borrowed view of its value.
-
-<div class="ref-item" id="lua-Value-is_nil"><a class="ref-name" href="#lua-Value-is_nil">lua.Value.is_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L119" target="_blank" rel="noopener" title="lua.Value.is_nil on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.is_nil(v: Value) -> bool
-```
-
-Return true if `v` is `Value.Nil`.
-
-<div class="ref-item" id="lua-Value-to_str"><a class="ref-name" href="#lua-Value-to_str">lua.Value.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L166" target="_blank" rel="noopener" title="lua.Value.to_str on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.to_str(v: Value) -> Option<str>
-```
-
-Decode `Value.Str` into an owned UTF-8 `str`, returning `.None` for invalid UTF-8 or other
-variants.
-
-<div class="ref-item" id="lua-Value-type_name"><a class="ref-name" href="#lua-Value-type_name">lua.Value.type_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/types.blood#L174" target="_blank" rel="noopener" title="lua.Value.type_name on GitHub">pkg/lua/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.type_name(v: Value) -> str
-```
-
-Return the Lua `type()` name for `v`.
-
-<p class="ref-owner" id="of-lua-Vm"><a href="#lua-Vm">lua.Vm</a></p>
-
-<div class="ref-item" id="lua-Vm-call"><a class="ref-name" href="#lua-Vm-call">lua.Vm.call</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2132" target="_blank" rel="noopener" title="lua.Vm.call on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.call(mut vm: Vm, name: str, args: [Value]) -> Value fails { Error }
-```
-
-Call a global Lua function `name` with `args` under `Host.Null`, returning its first result.
-
-<div class="ref-item" id="lua-Vm-call_with_host"><a class="ref-name" href="#lua-Vm-call_with_host">lua.Vm.call_with_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2139" target="_blank" rel="noopener" title="lua.Vm.call_with_host on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.call_with_host(mut vm: Vm, name: str, args: [Value]) -> Value needs { Host } fails { Error }
-```
-
-Call a global Lua function `name` with `args` under the caller's `Host`.
-
-<div class="ref-item" id="lua-Vm-collect"><a class="ref-name" href="#lua-Vm-collect">lua.Vm.collect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2156" target="_blank" rel="noopener" title="lua.Vm.collect on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.collect(mut vm: Vm)
-```
-
-Compact unreachable tables, closures, upvalues, strings, and prototypes, updating tracked
-memory usage.
-
-<div class="ref-item" id="lua-Vm-eval"><a class="ref-name" href="#lua-Vm-eval">lua.Vm.eval</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2120" target="_blank" rel="noopener" title="lua.Vm.eval on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.eval(mut vm: Vm, src: [u8]) -> Value fails { Error }
-```
-
-Compile and execute `src` in `vm` under `Host.Null`.
-
-<div class="ref-item" id="lua-Vm-eval_with_host"><a class="ref-name" href="#lua-Vm-eval_with_host">lua.Vm.eval_with_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2126" target="_blank" rel="noopener" title="lua.Vm.eval_with_host on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.eval_with_host(mut vm: Vm, src: [u8]) -> Value needs { Host } fails { Error }
-```
-
-Compile and execute `src` in `vm` under the caller's `Host`.
-
-<div class="ref-item" id="lua-Vm-get_global"><a class="ref-name" href="#lua-Vm-get_global">lua.Vm.get_global</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2090" target="_blank" rel="noopener" title="lua.Vm.get_global on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.get_global(mut vm: Vm, name: str) -> Value fails { Error }
-```
-
-Read a global variable `name` from `_G`.
-
-<div class="ref-item" id="lua-Vm-new"><a class="ref-name" href="#lua-Vm-new">lua.Vm.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2044" target="_blank" rel="noopener" title="lua.Vm.new on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.new() -> Vm fails { Error }
-```
-
-Create a new Lua 5.1 `Vm` with `Limits.standard()` and the deterministic default hash key.
-
-<div class="ref-item" id="lua-Vm-register_fn"><a class="ref-name" href="#lua-Vm-register_fn">lua.Vm.register_fn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2080" target="_blank" rel="noopener" title="lua.Vm.register_fn on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.register_fn(mut vm: Vm, name: str) fails { Error }
-```
-
-Register a global function `name` that dispatches to `Host.call(name, args)`.
-
-<div class="ref-item" id="lua-Vm-run"><a class="ref-name" href="#lua-Vm-run">lua.Vm.run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2102" target="_blank" rel="noopener" title="lua.Vm.run on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.run(mut vm: Vm, chunk: Chunk) -> Value fails { Error }
-```
-
-Execute a compiled `Chunk` under `Host.Null`, returning its first return value (or `Nil`).
-
-<div class="ref-item" id="lua-Vm-run_all"><a class="ref-name" href="#lua-Vm-run_all">lua.Vm.run_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2095" target="_blank" rel="noopener" title="lua.Vm.run_all on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.run_all(mut vm: Vm, chunk: Chunk) -> Vec<Value> fails { Error }
-```
-
-Execute a compiled `Chunk` under `Host.Null`, returning all return values.
-
-<div class="ref-item" id="lua-Vm-run_all_with_host"><a class="ref-name" href="#lua-Vm-run_all_with_host">lua.Vm.run_all_with_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2109" target="_blank" rel="noopener" title="lua.Vm.run_all_with_host on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.run_all_with_host(mut vm: Vm, chunk: Chunk) -> Vec<Value> needs { Host } fails { Error }
-```
-
-Execute a compiled `Chunk` under the caller's `Host`, returning all return values.
-
-<div class="ref-item" id="lua-Vm-run_with_host"><a class="ref-name" href="#lua-Vm-run_with_host">lua.Vm.run_with_host</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2115" target="_blank" rel="noopener" title="lua.Vm.run_with_host on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.run_with_host(mut vm: Vm, chunk: Chunk) -> Value needs { Host } fails { Error }
-```
-
-Execute a compiled `Chunk` under the caller's `Host`, returning its first return value (or
-`Nil`).
-
-<div class="ref-item" id="lua-Vm-set_global"><a class="ref-name" href="#lua-Vm-set_global">lua.Vm.set_global</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2085" target="_blank" rel="noopener" title="lua.Vm.set_global on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.set_global(mut vm: Vm, name: str, value: Value) fails { Error }
-```
-
-Bind a global variable `name` in `_G`.
-
-<div class="ref-item" id="lua-Vm-set_limits"><a class="ref-name" href="#lua-Vm-set_limits">lua.Vm.set_limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2074" target="_blank" rel="noopener" title="lua.Vm.set_limits on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.set_limits(mut vm: Vm, limits: Limits)
-```
-
-Update the resource limits applied to subsequent runs on `vm`.
-
-<div class="ref-item" id="lua-Vm-set_seed"><a class="ref-name" href="#lua-Vm-set_seed">lua.Vm.set_seed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2069" target="_blank" rel="noopener" title="lua.Vm.set_seed on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.set_seed(mut vm: Vm, seed: u64)
-```
-
-Seed the VM's `math.random` generator deterministically.
-
-<div class="ref-item" id="lua-Vm-take_output"><a class="ref-name" href="#lua-Vm-take_output">lua.Vm.take_output</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2148" target="_blank" rel="noopener" title="lua.Vm.take_output on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.take_output(mut vm: Vm) -> Vec<str>
-```
-
-Return and clear all lines emitted by Lua `print(...)` calls since the last `take_output`.
-
-<div class="ref-item" id="lua-Vm-with_hash_key"><a class="ref-name" href="#lua-Vm-with_hash_key">lua.Vm.with_hash_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2055" target="_blank" rel="noopener" title="lua.Vm.with_hash_key on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.with_hash_key(key: std.crypto.SipKey, limits: Limits = Limits.standard()) -> Vm fails { Error }
-```
-
-Create a new Lua 5.1 `Vm` keyed with a host-supplied `SipKey` (such as
-`std.crypto.SipKey.random()?`) for collision resistance against untrusted keys.
-
-<div class="ref-item" id="lua-Vm-with_limits"><a class="ref-name" href="#lua-Vm-with_limits">lua.Vm.with_limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lua/vm.blood#L2049" target="_blank" rel="noopener" title="lua.Vm.with_limits on GitHub">pkg/lua/vm.blood ↗</a></div>
-
-```blood sig
-pub fn Vm.with_limits(limits: Limits) -> Vm fails { Error }
-```
-
-Create a new Lua 5.1 `Vm` with custom resource limits and the deterministic default hash key.
 
 
 ## Trait implementations

@@ -38,18 +38,17 @@ Mutable state owned by one `std.Gen.Memory` layer: the active tape and recorded 
 
 ## Services
 
-<div class="ref-item" id="std-Gen"><a class="ref-name" href="#std-Gen">std.Gen</a><a class="ref-of" href="#of-std-Gen">18 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L41" target="_blank" rel="noopener" title="std.Gen on GitHub">std/gen.blood ↗</a></div>
+<div class="ref-item" id="std-Gen"><a class="ref-name" href="#std-Gen">std.Gen</a><a class="ref-of" href="#of-std-Gen">3 operations, 15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L41" target="_blank" rel="noopener" title="std.Gen on GitHub">std/gen.blood ↗</a></div>
 
 ```blood sig
 pub service std.Gen
 ```
 
+<div class="ref-members" id="of-std-Gen">
 
-## Service operations
+<p class="ref-sub">Operations</p>
 
-<p class="ref-owner" id="of-std-Gen"><a href="#std-Gen">std.Gen</a></p>
-
-<div class="ref-item" id="std-Gen-put_tape"><a class="ref-name" href="#std-Gen-put_tape">std.Gen.put_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L48" target="_blank" rel="noopener" title="std.Gen.put_tape on GitHub">std/gen.blood ↗</a></div>
+<div class="ref-item" id="std-Gen-put_tape" data-of="std.Gen"><a class="ref-name" href="#std-Gen-put_tape">std.Gen.put_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L48" target="_blank" rel="noopener" title="std.Gen.put_tape on GitHub">std/gen.blood ↗</a></div>
 
 ```blood sig
 fn std.Gen.put_tape(move tape: Tape, token: u64)
@@ -58,7 +57,7 @@ fn std.Gen.put_tape(move tape: Tape, token: u64)
 Returns the trial's tape previously taken with `take_tape` and its matching `token`;
 implementations must trap unless `token` matches the active checkout.
 
-<div class="ref-item" id="std-Gen-sometimes"><a class="ref-name" href="#std-Gen-sometimes">std.Gen.sometimes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L50" target="_blank" rel="noopener" title="std.Gen.sometimes on GitHub">std/gen.blood ↗</a></div>
+<div class="ref-item" id="std-Gen-sometimes" data-of="std.Gen"><a class="ref-name" href="#std-Gen-sometimes">std.Gen.sometimes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L50" target="_blank" rel="noopener" title="std.Gen.sometimes on GitHub">std/gen.blood ↗</a></div>
 
 ```blood sig
 fn std.Gen.sometimes(label: str, cond: bool)
@@ -66,7 +65,7 @@ fn std.Gen.sometimes(label: str, cond: bool)
 
 Records a `sometimes` coverage observation (`label`, whether `cond` held in this call).
 
-<div class="ref-item" id="std-Gen-take_tape"><a class="ref-name" href="#std-Gen-take_tape">std.Gen.take_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L45" target="_blank" rel="noopener" title="std.Gen.take_tape on GitHub">std/gen.blood ↗</a></div>
+<div class="ref-item" id="std-Gen-take_tape" data-of="std.Gen"><a class="ref-name" href="#std-Gen-take_tape">std.Gen.take_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L45" target="_blank" rel="noopener" title="std.Gen.take_tape on GitHub">std/gen.blood ↗</a></div>
 
 ```blood sig
 fn std.Gen.take_tape() -> (Tape, u64)
@@ -75,6 +74,134 @@ fn std.Gen.take_tape() -> (Tape, u64)
 Moves the active trial's tape out for one atomic draw step and returns it with a unique
 non-zero checkout token; the caller must pass the same token to `put_tape` on the same
 `std.Gen` instance before calling any other `Gen` operation.
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Gen-any" data-of="std.Gen"><a class="ref-name" href="#std-Gen-any">std.Gen.any</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L156" target="_blank" rel="noopener" title="std.Gen.any on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.any<T: std.Draw>() -> T needs { std.Gen }
+```
+
+Draws any `std.Draw` value from the active trial's tape.
+
+<div class="ref-item" id="std-Gen-below" data-of="std.Gen"><a class="ref-name" href="#std-Gen-below">std.Gen.below</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L166" target="_blank" rel="noopener" title="std.Gen.below on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.below(n: u64) -> u64 needs { std.Gen } requires n >= 1
+```
+
+Draws one choice in `0..n`.
+
+<div class="ref-item" id="std-Gen-bool" data-of="std.Gen"><a class="ref-name" href="#std-Gen-bool">std.Gen.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L161" target="_blank" rel="noopener" title="std.Gen.bool on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.bool() -> bool needs { std.Gen }
+```
+
+Draws a boolean choice from the active trial's tape.
+
+<div class="ref-item" id="std-Gen-bytes" data-of="std.Gen"><a class="ref-name" href="#std-Gen-bytes">std.Gen.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L181" target="_blank" rel="noopener" title="std.Gen.bytes on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.bytes(max: u64) -> Vec<u8> needs { std.Gen }
+```
+
+Draws a byte vector of length `0..=max` from the active trial's tape.
+
+<div class="ref-item" id="std-Gen-cursor" data-of="std.Gen"><a class="ref-name" href="#std-Gen-cursor">std.Gen.cursor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L191" target="_blank" rel="noopener" title="std.Gen.cursor on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.cursor() -> u64 needs { std.Gen }
+```
+
+The active tape's current draw cursor.
+
+<div class="ref-item" id="std-Gen-from" data-of="std.Gen"><a class="ref-name" href="#std-Gen-from">std.Gen.from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L220" target="_blank" rel="noopener" title="std.Gen.from on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.from<T>(draw: |mut std.Tape| -> T from {} fails E) -> T needs { std.Gen } fails E
+```
+
+Runs `draw` directly against the active trial's tape; a `reject()` inside stays recorded.
+
+<div class="ref-item" id="std-Gen-is_rejected" data-of="std.Gen"><a class="ref-name" href="#std-Gen-is_rejected">std.Gen.is_rejected</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L207" target="_blank" rel="noopener" title="std.Gen.is_rejected on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.is_rejected() -> bool needs { std.Gen }
+```
+
+Whether the active trial has been marked rejected.
+
+<div class="ref-item" id="std-Gen-mark" data-of="std.Gen"><a class="ref-name" href="#std-Gen-mark">std.Gen.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L197" target="_blank" rel="noopener" title="std.Gen.mark on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.mark(len_slot: u64, start: u64) needs { std.Gen }
+```
+
+Marks slots `start..cursor` as one element of the collection whose length was drawn at
+`len_slot`.
+
+<div class="ref-item" id="std-Gen-one_of" data-of="std.Gen"><a class="ref-name" href="#std-Gen-one_of">std.Gen.one_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L186" target="_blank" rel="noopener" title="std.Gen.one_of on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.one_of<T>(xs: [T]) -> view T from { xs } needs { std.Gen } requires xs.len() >= 1
+```
+
+Picks one element of `xs` uniformly from the active trial's tape.
+
+<div class="ref-item" id="std-Gen-range" data-of="std.Gen"><a class="ref-name" href="#std-Gen-range">std.Gen.range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L171" target="_blank" rel="noopener" title="std.Gen.range on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.range(lo: u64, hi: u64) -> u64 needs { std.Gen } requires lo <= hi
+```
+
+Draws an inclusive `u64` in `lo..=hi`.
+
+<div class="ref-item" id="std-Gen-range_i64" data-of="std.Gen"><a class="ref-name" href="#std-Gen-range_i64">std.Gen.range_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L176" target="_blank" rel="noopener" title="std.Gen.range_i64 on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.range_i64(lo: i64, hi: i64) -> i64 needs { std.Gen } requires lo <= hi
+```
+
+Draws an inclusive `i64` in `lo..=hi`.
+
+<div class="ref-item" id="std-Gen-reject" data-of="std.Gen"><a class="ref-name" href="#std-Gen-reject">std.Gen.reject</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L202" target="_blank" rel="noopener" title="std.Gen.reject on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.reject() needs { std.Gen }
+```
+
+Marks the active trial as rejected so the runner treats it as not failing.
+
+<div class="ref-item" id="std-Gen-repeat" data-of="std.Gen"><a class="ref-name" href="#std-Gen-repeat">std.Gen.repeat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L242" target="_blank" rel="noopener" title="std.Gen.repeat on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.repeat(max: u64, each: |u64| -> () fails E) needs { std.Gen } fails E
+```
+
+Calls `each` for each index in `0..n` where `n` is drawn in `0..=max`, releasing the tape
+across each call and marking each iteration's draws as one span.
+
+<div class="ref-item" id="std-Gen-show" data-of="std.Gen"><a class="ref-name" href="#std-Gen-show">std.Gen.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L213" target="_blank" rel="noopener" title="std.Gen.show on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.show<T: std.Show>(name: str, value: T) needs { std.Gen }
+```
+
+Records `(name, value)` as a witness note when the active tape's `tracing` is enabled; does
+zero formatting or allocation when it is off.
+
+<div class="ref-item" id="std-Gen-vec" data-of="std.Gen"><a class="ref-name" href="#std-Gen-vec">std.Gen.vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L228" target="_blank" rel="noopener" title="std.Gen.vec on GitHub">std/gen.blood ↗</a></div>
+
+```blood sig
+pub fn std.Gen.vec<T>(max: u64, elem: || -> T fails E) -> Vec<T> needs { std.Gen } fails E
+```
+
+Draws a vector of `0..=max` elements using `elem`, releasing the tape across each element call
+and marking each element's draws as one span.
+
+</div>
 
 
 ## Layers
@@ -162,135 +289,6 @@ pub fn std.gen.utf8(max: u64) -> str needs { std.Gen }
 ```
 
 Draws a valid UTF-8 string of length `0..=max` Unicode scalars.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-Gen"><a href="#std-Gen">std.Gen</a></p>
-
-<div class="ref-item" id="std-Gen-any"><a class="ref-name" href="#std-Gen-any">std.Gen.any</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L156" target="_blank" rel="noopener" title="std.Gen.any on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.any<T: std.Draw>() -> T needs { std.Gen }
-```
-
-Draws any `std.Draw` value from the active trial's tape.
-
-<div class="ref-item" id="std-Gen-below"><a class="ref-name" href="#std-Gen-below">std.Gen.below</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L166" target="_blank" rel="noopener" title="std.Gen.below on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.below(n: u64) -> u64 needs { std.Gen } requires n >= 1
-```
-
-Draws one choice in `0..n`.
-
-<div class="ref-item" id="std-Gen-bool"><a class="ref-name" href="#std-Gen-bool">std.Gen.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L161" target="_blank" rel="noopener" title="std.Gen.bool on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.bool() -> bool needs { std.Gen }
-```
-
-Draws a boolean choice from the active trial's tape.
-
-<div class="ref-item" id="std-Gen-bytes"><a class="ref-name" href="#std-Gen-bytes">std.Gen.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L181" target="_blank" rel="noopener" title="std.Gen.bytes on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.bytes(max: u64) -> Vec<u8> needs { std.Gen }
-```
-
-Draws a byte vector of length `0..=max` from the active trial's tape.
-
-<div class="ref-item" id="std-Gen-cursor"><a class="ref-name" href="#std-Gen-cursor">std.Gen.cursor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L191" target="_blank" rel="noopener" title="std.Gen.cursor on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.cursor() -> u64 needs { std.Gen }
-```
-
-The active tape's current draw cursor.
-
-<div class="ref-item" id="std-Gen-from"><a class="ref-name" href="#std-Gen-from">std.Gen.from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L220" target="_blank" rel="noopener" title="std.Gen.from on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.from<T>(draw: |mut std.Tape| -> T from {} fails E) -> T needs { std.Gen } fails E
-```
-
-Runs `draw` directly against the active trial's tape; a `reject()` inside stays recorded.
-
-<div class="ref-item" id="std-Gen-is_rejected"><a class="ref-name" href="#std-Gen-is_rejected">std.Gen.is_rejected</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L207" target="_blank" rel="noopener" title="std.Gen.is_rejected on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.is_rejected() -> bool needs { std.Gen }
-```
-
-Whether the active trial has been marked rejected.
-
-<div class="ref-item" id="std-Gen-mark"><a class="ref-name" href="#std-Gen-mark">std.Gen.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L197" target="_blank" rel="noopener" title="std.Gen.mark on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.mark(len_slot: u64, start: u64) needs { std.Gen }
-```
-
-Marks slots `start..cursor` as one element of the collection whose length was drawn at
-`len_slot`.
-
-<div class="ref-item" id="std-Gen-one_of"><a class="ref-name" href="#std-Gen-one_of">std.Gen.one_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L186" target="_blank" rel="noopener" title="std.Gen.one_of on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.one_of<T>(xs: [T]) -> view T from { xs } needs { std.Gen } requires xs.len() >= 1
-```
-
-Picks one element of `xs` uniformly from the active trial's tape.
-
-<div class="ref-item" id="std-Gen-range"><a class="ref-name" href="#std-Gen-range">std.Gen.range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L171" target="_blank" rel="noopener" title="std.Gen.range on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.range(lo: u64, hi: u64) -> u64 needs { std.Gen } requires lo <= hi
-```
-
-Draws an inclusive `u64` in `lo..=hi`.
-
-<div class="ref-item" id="std-Gen-range_i64"><a class="ref-name" href="#std-Gen-range_i64">std.Gen.range_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L176" target="_blank" rel="noopener" title="std.Gen.range_i64 on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.range_i64(lo: i64, hi: i64) -> i64 needs { std.Gen } requires lo <= hi
-```
-
-Draws an inclusive `i64` in `lo..=hi`.
-
-<div class="ref-item" id="std-Gen-reject"><a class="ref-name" href="#std-Gen-reject">std.Gen.reject</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L202" target="_blank" rel="noopener" title="std.Gen.reject on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.reject() needs { std.Gen }
-```
-
-Marks the active trial as rejected so the runner treats it as not failing.
-
-<div class="ref-item" id="std-Gen-repeat"><a class="ref-name" href="#std-Gen-repeat">std.Gen.repeat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L242" target="_blank" rel="noopener" title="std.Gen.repeat on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.repeat(max: u64, each: |u64| -> () fails E) needs { std.Gen } fails E
-```
-
-Calls `each` for each index in `0..n` where `n` is drawn in `0..=max`, releasing the tape
-across each call and marking each iteration's draws as one span.
-
-<div class="ref-item" id="std-Gen-show"><a class="ref-name" href="#std-Gen-show">std.Gen.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L213" target="_blank" rel="noopener" title="std.Gen.show on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.show<T: std.Show>(name: str, value: T) needs { std.Gen }
-```
-
-Records `(name, value)` as a witness note when the active tape's `tracing` is enabled; does
-zero formatting or allocation when it is off.
-
-<div class="ref-item" id="std-Gen-vec"><a class="ref-name" href="#std-Gen-vec">std.Gen.vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/gen.blood#L228" target="_blank" rel="noopener" title="std.Gen.vec on GitHub">std/gen.blood ↗</a></div>
-
-```blood sig
-pub fn std.Gen.vec<T>(max: u64, elem: || -> T fails E) -> Vec<T> needs { std.Gen } fails E
-```
-
-Draws a vector of `0..=max` elements using `elem`, releasing the tape across each element call
-and marking each element's draws as one span.
 
 
 ## Trait implementations

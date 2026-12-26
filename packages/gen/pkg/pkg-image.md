@@ -183,6 +183,18 @@ pub struct CandidateSize { w: u32, h: u32 }
 pub struct Caps { max_pixels: u64, max_chunks: u64 }
 ```
 
+<div class="ref-members" id="of-image-Caps">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-Caps-default" data-of="image.Caps"><a class="ref-name" href="#image-Caps-default">image.Caps.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/types.blood#L41" target="_blank" rel="noopener" title="image.Caps.default on GitHub">pkg/image/types.blood ↗</a></div>
+
+```blood sig
+pub fn Caps.default() -> Caps
+```
+
+</div>
+
 <div class="ref-item" id="image-ContentDigest"><a class="ref-name" href="#image-ContentDigest">image.ContentDigest</a><a class="ref-of" href="#of-image-ContentDigest">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L46" target="_blank" rel="noopener" title="image.ContentDigest on GitHub">pkg/image/lod.blood ↗</a></div>
 
 ```blood sig
@@ -190,6 +202,18 @@ pub struct ContentDigest
 ```
 
 BLAKE3 of the encoded bytes in derive-key mode, as four little-endian words.
+
+<div class="ref-members" id="of-image-ContentDigest">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-ContentDigest-of" data-of="image.ContentDigest"><a class="ref-name" href="#image-ContentDigest-of">image.ContentDigest.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L48" target="_blank" rel="noopener" title="image.ContentDigest.of on GitHub">pkg/image/lod.blood ↗</a></div>
+
+```blood sig
+pub fn ContentDigest.of(bytes: [u8]) -> ContentDigest
+```
+
+</div>
 
 <div class="ref-item" id="image-DiffOptions"><a class="ref-name" href="#image-DiffOptions">image.DiffOptions</a><a class="ref-of" href="#of-image-DiffOptions">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L11" target="_blank" rel="noopener" title="image.DiffOptions on GitHub">pkg/image/diff.blood ↗</a></div>
 
@@ -201,6 +225,26 @@ A pixel's delta is its largest absolute channel difference. `DiffOptions.within(
 absorbs the ±1 LSB rounding that GPU and Metal blends commonly introduce; the
 comparison itself runs on the CPU.
 
+<div class="ref-members" id="of-image-DiffOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-DiffOptions-exact" data-of="image.DiffOptions"><a class="ref-name" href="#image-DiffOptions-exact">image.DiffOptions.exact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L13" target="_blank" rel="noopener" title="image.DiffOptions.exact on GitHub">pkg/image/diff.blood ↗</a></div>
+
+```blood sig
+pub fn DiffOptions.exact() -> DiffOptions
+```
+
+<div class="ref-item" id="image-DiffOptions-within" data-of="image.DiffOptions"><a class="ref-name" href="#image-DiffOptions-within">image.DiffOptions.within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L16" target="_blank" rel="noopener" title="image.DiffOptions.within on GitHub">pkg/image/diff.blood ↗</a></div>
+
+```blood sig
+pub fn DiffOptions.within(tolerance: u8) -> DiffOptions
+```
+
+Allow pixels whose largest absolute channel difference is at most `tolerance`.
+
+</div>
+
 <div class="ref-item" id="image-DiffReport"><a class="ref-name" href="#image-DiffReport">image.DiffReport</a><a class="ref-of" href="#of-image-DiffReport">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L22" target="_blank" rel="noopener" title="image.DiffReport on GitHub">pkg/image/diff.blood ↗</a></div>
 
 ```blood sig
@@ -210,6 +254,24 @@ pub struct DiffReport { w: u32, h: u32, tolerance: u8, exact: u64, within_tolera
 Frame-parity verdict. Each pixel counts once in `exact`, `within_tolerance` or
 `mismatched`; `histogram[d]` counts the pixels whose delta is `d`. `dirty` bounds
 the mismatched pixels.
+
+<div class="ref-members" id="of-image-DiffReport">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-DiffReport-passed" data-of="image.DiffReport"><a class="ref-name" href="#image-DiffReport-passed">image.DiffReport.passed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L36" target="_blank" rel="noopener" title="image.DiffReport.passed on GitHub">pkg/image/diff.blood ↗</a></div>
+
+```blood sig
+pub fn DiffReport.passed(r: DiffReport) -> bool
+```
+
+<div class="ref-item" id="image-DiffReport-total_pixels" data-of="image.DiffReport"><a class="ref-name" href="#image-DiffReport-total_pixels">image.DiffReport.total_pixels</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L34" target="_blank" rel="noopener" title="image.DiffReport.total_pixels on GitHub">pkg/image/diff.blood ↗</a></div>
+
+```blood sig
+pub fn DiffReport.total_pixels(r: DiffReport) -> u64
+```
+
+</div>
 
 <div class="ref-item" id="image-entropy-Codes"><a class="ref-name" href="#image-entropy-Codes">image.entropy.Codes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L7" target="_blank" rel="noopener" title="image.entropy.Codes on GitHub">pkg/image/entropy.blood ↗</a></div>
 
@@ -227,6 +289,67 @@ no bits per pixel. Otherwise the low nibble is the code's bit count.
 pub struct Writer
 ```
 
+<div class="ref-members" id="of-image-entropy-Writer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-entropy-Writer-code" data-of="image.entropy.Writer"><a class="ref-name" href="#image-entropy-Writer-code">image.entropy.Writer.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L210" target="_blank" rel="noopener" title="image.entropy.Writer.code on GitHub">pkg/image/entropy.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.code(mut w: Writer, packed: u32)
+```
+
+<div class="ref-item" id="image-entropy-Writer-finish" data-of="image.entropy.Writer"><a class="ref-name" href="#image-entropy-Writer-finish">image.entropy.Writer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L226" target="_blank" rel="noopener" title="image.entropy.Writer.finish on GitHub">pkg/image/entropy.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.finish(move w: Writer) -> Vec<u8>
+```
+
+<div class="ref-item" id="image-entropy-Writer-flush_parts" data-of="image.entropy.Writer"><a class="ref-name" href="#image-entropy-Writer-flush_parts">image.entropy.Writer.flush_parts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L164" target="_blank" rel="noopener" title="image.entropy.Writer.flush_parts on GitHub">pkg/image/entropy.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.flush_parts(move w: Writer) -> (Vec<u8>, u64, u64)
+```
+
+Flush whole pending bytes into the backing buffer and return `(bytes, acc, used)` with `used < 8`.
+
+<div class="ref-item" id="image-entropy-Writer-from_parts" data-of="image.entropy.Writer"><a class="ref-name" href="#image-entropy-Writer-from_parts">image.entropy.Writer.from_parts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L177" target="_blank" rel="noopener" title="image.entropy.Writer.from_parts on GitHub">pkg/image/entropy.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.from_parts(move bytes: Vec<u8>, acc: u64, used: u64) -> Writer requires used < 8
+```
+
+Reassemble a writer from a byte buffer and at most seven trailing bits.
+
+<div class="ref-item" id="image-entropy-Writer-new" data-of="image.entropy.Writer"><a class="ref-name" href="#image-entropy-Writer-new">image.entropy.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L153" target="_blank" rel="noopener" title="image.entropy.Writer.new on GitHub">pkg/image/entropy.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.new(capacity: u64) -> Writer
+```
+
+<div class="ref-item" id="image-entropy-Writer-push_bytes" data-of="image.entropy.Writer"><a class="ref-name" href="#image-entropy-Writer-push_bytes">image.entropy.Writer.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L157" target="_blank" rel="noopener" title="image.entropy.Writer.push_bytes on GitHub">pkg/image/entropy.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.push_bytes(mut w: Writer, data: [u8]) requires w.used == 0
+```
+
+<div class="ref-item" id="image-entropy-Writer-put" data-of="image.entropy.Writer"><a class="ref-name" href="#image-entropy-Writer-put">image.entropy.Writer.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L202" target="_blank" rel="noopener" title="image.entropy.Writer.put on GitHub">pkg/image/entropy.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.put(mut w: Writer, value: u32, width: u32) requires width <= 60
+```
+
+<div class="ref-item" id="image-entropy-Writer-quad" data-of="image.entropy.Writer"><a class="ref-name" href="#image-entropy-Writer-quad">image.entropy.Writer.quad</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L218" target="_blank" rel="noopener" title="image.entropy.Writer.quad on GitHub">pkg/image/entropy.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.quad(mut w: Writer, a: u32, b: u32, c: u32, d: u32)
+```
+
+Pack the two halves independently. Four codes of up to 15 bits
+share one reservoir update, for both PNG and lossless WebP.
+
+</div>
+
 <div class="ref-item" id="image-GifFrame"><a class="ref-name" href="#image-GifFrame">image.GifFrame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/gif.blood#L18" target="_blank" rel="noopener" title="image.GifFrame on GitHub">pkg/image/gif.blood ↗</a></div>
 
 ```blood sig
@@ -243,6 +366,29 @@ pub struct GifReader
 
 `gif_next` updates one canvas in place. A frame with Previous disposal
 saves just its affected rectangle, not a second full animation.
+
+<div class="ref-members" id="of-image-GifReader">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-GifReader-frame" data-of="image.GifReader"><a class="ref-name" href="#image-GifReader-frame">image.GifReader.frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/gif.blood#L55" target="_blank" rel="noopener" title="image.GifReader.frame on GitHub">pkg/image/gif.blood ↗</a></div>
+
+```blood sig
+pub fn GifReader.frame(r: GifReader) -> view Image from { r }
+```
+
+The composed canvas after the last `gif_next`, all zeros before the first. The next frame is
+drawn onto it.
+
+<div class="ref-item" id="image-GifReader-loop_count" data-of="image.GifReader"><a class="ref-name" href="#image-GifReader-loop_count">image.GifReader.loop_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/gif.blood#L59" target="_blank" rel="noopener" title="image.GifReader.loop_count on GitHub">pkg/image/gif.blood ↗</a></div>
+
+```blood sig
+pub fn GifReader.loop_count(r: GifReader) -> Option<u32>
+```
+
+NETSCAPE loop count once the stream has reached it; 0 means forever.
+
+</div>
 
 <div class="ref-item" id="image-Header"><a class="ref-name" href="#image-Header">image.Header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/types.blood#L27" target="_blank" rel="noopener" title="image.Header on GitHub">pkg/image/types.blood ↗</a></div>
 
@@ -298,6 +444,18 @@ Only a decoder that has consumed SOF can hand off a frame.
 ```blood sig
 pub struct Huffman { present: bool, counts: [u8; 17], symbols: std.Vec<u8>, prefix: [u32; 1024], secondary: [u32; 512], fast_ac_n: [u8; 2048], fast_ac: [u64; 2048], safe_k: u32, maxcode: [i32; 17], valoffset: [i32; 17], built: bool }
 ```
+
+<div class="ref-members" id="of-image-jpeg-Huffman">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-jpeg-Huffman-empty" data-of="image.jpeg.Huffman"><a class="ref-name" href="#image-jpeg-Huffman-empty">image.jpeg.Huffman.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/jpeg/types.blood#L75" target="_blank" rel="noopener" title="image.jpeg.Huffman.empty on GitHub">pkg/image/jpeg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Huffman.empty() -> Huffman
+```
+
+</div>
 
 <div class="ref-item" id="image-jpeg-Metadata"><a class="ref-name" href="#image-jpeg-Metadata">image.jpeg.Metadata</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/jpeg/types.blood#L35" target="_blank" rel="noopener" title="image.jpeg.Metadata on GitHub">pkg/image/jpeg/types.blood ↗</a></div>
 
@@ -357,6 +515,18 @@ exact Q28).
 pub struct Limits { max_width: u32, max_height: u32, max_base64_bytes: u64, auto_resize: bool, background: u32, max_pixels: u64, max_chunks: u64 }
 ```
 
+<div class="ref-members" id="of-image-Limits">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-Limits-default" data-of="image.Limits"><a class="ref-name" href="#image-Limits-default">image.Limits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/types.blood#L61" target="_blank" rel="noopener" title="image.Limits.default on GitHub">pkg/image/types.blood ↗</a></div>
+
+```blood sig
+pub fn Limits.default() -> Limits
+```
+
+</div>
+
 <div class="ref-item" id="image-LodCache"><a class="ref-name" href="#image-LodCache">image.LodCache</a><a class="ref-of" href="#of-image-LodCache">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L89" target="_blank" rel="noopener" title="image.LodCache on GitHub">pkg/image/lod.blood ↗</a></div>
 
 ```blood sig
@@ -366,6 +536,55 @@ pub struct LodCache
 Decoded LODs under a byte and entry budget, evicting the least recently loaded.
 `resident` is always the sum of the entries' pixel bytes.
 `head` is the least-recently-used index and `tail` is the most-recently-used index.
+
+<div class="ref-members" id="of-image-LodCache">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-LodCache-get_view" data-of="image.LodCache"><a class="ref-name" href="#image-LodCache-get_view">image.LodCache.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L108" target="_blank" rel="noopener" title="image.LodCache.get_view on GitHub">pkg/image/lod.blood ↗</a></div>
+
+```blood sig
+pub fn LodCache.get_view(c: LodCache, key: LodKey) -> Option<view Image>
+```
+
+Borrows the resident raster for `key` without changing its recency.
+
+<div class="ref-item" id="image-LodCache-len" data-of="image.LodCache"><a class="ref-name" href="#image-LodCache-len">image.LodCache.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L105" target="_blank" rel="noopener" title="image.LodCache.len on GitHub">pkg/image/lod.blood ↗</a></div>
+
+```blood sig
+pub fn LodCache.len(c: LodCache) -> u64
+```
+
+<div class="ref-item" id="image-LodCache-load" data-of="image.LodCache"><a class="ref-name" href="#image-LodCache-load">image.LodCache.load</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L136" target="_blank" rel="noopener" title="image.LodCache.load on GitHub">pkg/image/lod.blood ↗</a></div>
+
+```blood sig
+pub fn LodCache.load(mut c: LodCache, bytes: [u8], target_w: u32, target_h: u32, caps: Caps) -> LodKey fails { Error }
+```
+
+Make the LOD of `bytes` covering `target_w x target_h` resident and return its key.
+`caps` bounds the source header before any pixel is allocated, and a LOD larger
+than the whole budget fails `PixelLimit` before decoding. A hit becomes most
+recent; a miss decodes, downscales and evicts least recent entries until it fits.
+
+<div class="ref-item" id="image-LodCache-new" data-of="image.LodCache"><a class="ref-name" href="#image-LodCache-new">image.LodCache.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L99" target="_blank" rel="noopener" title="image.LodCache.new on GitHub">pkg/image/lod.blood ↗</a></div>
+
+```blood sig
+pub fn LodCache.new(limits: LodLimits) -> LodCache
+```
+
+<div class="ref-item" id="image-LodCache-stats" data-of="image.LodCache"><a class="ref-name" href="#image-LodCache-stats">image.LodCache.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L101" target="_blank" rel="noopener" title="image.LodCache.stats on GitHub">pkg/image/lod.blood ↗</a></div>
+
+```blood sig
+pub fn LodCache.stats(c: LodCache) -> LodStats
+```
+
+<div class="ref-item" id="image-LodCache-used_bytes" data-of="image.LodCache"><a class="ref-name" href="#image-LodCache-used_bytes">image.LodCache.used_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L103" target="_blank" rel="noopener" title="image.LodCache.used_bytes on GitHub">pkg/image/lod.blood ↗</a></div>
+
+```blood sig
+pub fn LodCache.used_bytes(c: LodCache) -> u64
+```
+
+</div>
 
 <div class="ref-item" id="image-LodKey"><a class="ref-name" href="#image-LodKey">image.LodKey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L58" target="_blank" rel="noopener" title="image.LodKey on GitHub">pkg/image/lod.blood ↗</a></div>
 
@@ -382,6 +601,18 @@ pub struct LodLimits { max_bytes: u64, max_entries: u64 }
 ```
 
 - `max_bytes: u64`: Resident RGBA bytes across every entry.
+
+<div class="ref-members" id="of-image-LodLimits">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-LodLimits-default" data-of="image.LodLimits"><a class="ref-name" href="#image-LodLimits-default">image.LodLimits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L67" target="_blank" rel="noopener" title="image.LodLimits.default on GitHub">pkg/image/lod.blood ↗</a></div>
+
+```blood sig
+pub fn LodLimits.default() -> LodLimits
+```
+
+</div>
 
 <div class="ref-item" id="image-LodStats"><a class="ref-name" href="#image-LodStats">image.LodStats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L70" target="_blank" rel="noopener" title="image.LodStats on GitHub">pkg/image/lod.blood ↗</a></div>
 
@@ -410,6 +641,18 @@ pub struct HuffScratch
 Reusable scratch state for per-block 10-bit canonical Huffman construction,
 avoiding per-block heap allocation and stack `memset` calls.
 
+<div class="ref-members" id="of-image-png-HuffScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-png-HuffScratch-new" data-of="image.png.HuffScratch"><a class="ref-name" href="#image-png-HuffScratch-new">image.png.HuffScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/png/zlib/encode.blood#L92" target="_blank" rel="noopener" title="image.png.HuffScratch.new on GitHub">pkg/image/png/zlib/encode.blood ↗</a></div>
+
+```blood sig
+pub fn HuffScratch.new() -> HuffScratch
+```
+
+</div>
+
 <div class="ref-item" id="image-png-ResidualSampler"><a class="ref-name" href="#image-png-ResidualSampler">image.png.ResidualSampler</a><a class="ref-of" href="#of-image-png-ResidualSampler">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/png/zlib/encode.blood#L607" target="_blank" rel="noopener" title="image.png.ResidualSampler on GitHub">pkg/image/png/zlib/encode.blood ↗</a></div>
 
 ```blood sig
@@ -419,6 +662,30 @@ pub struct ResidualSampler
 Incremental 3-byte repeat detector for sampling filtered rows without
 materializing the full raw filtered raster.
 
+<div class="ref-members" id="of-image-png-ResidualSampler">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-png-ResidualSampler-feed" data-of="image.png.ResidualSampler"><a class="ref-name" href="#image-png-ResidualSampler-feed">image.png.ResidualSampler.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/png/zlib/encode.blood#L618" target="_blank" rel="noopener" title="image.png.ResidualSampler.feed on GitHub">pkg/image/png/zlib/encode.blood ↗</a></div>
+
+```blood sig
+pub fn ResidualSampler.feed(mut r: ResidualSampler, data: [u8], max_samples: u64)
+```
+
+<div class="ref-item" id="image-png-ResidualSampler-is_photo" data-of="image.png.ResidualSampler"><a class="ref-name" href="#image-png-ResidualSampler-is_photo">image.png.ResidualSampler.is_photo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/png/zlib/encode.blood#L633" target="_blank" rel="noopener" title="image.png.ResidualSampler.is_photo on GitHub">pkg/image/png/zlib/encode.blood ↗</a></div>
+
+```blood sig
+pub fn ResidualSampler.is_photo(r: ResidualSampler) -> bool
+```
+
+<div class="ref-item" id="image-png-ResidualSampler-new" data-of="image.png.ResidualSampler"><a class="ref-name" href="#image-png-ResidualSampler-new">image.png.ResidualSampler.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/png/zlib/encode.blood#L613" target="_blank" rel="noopener" title="image.png.ResidualSampler.new on GitHub">pkg/image/png/zlib/encode.blood ↗</a></div>
+
+```blood sig
+pub fn ResidualSampler.new() -> ResidualSampler
+```
+
+</div>
+
 <div class="ref-item" id="image-PngChunk"><a class="ref-name" href="#image-PngChunk">image.PngChunk</a><a class="ref-of" href="#of-image-PngChunk">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/probe.blood#L125" target="_blank" rel="noopener" title="image.PngChunk on GitHub">pkg/image/probe.blood ↗</a></div>
 
 ```blood sig
@@ -427,6 +694,18 @@ pub struct PngChunk
 
 The probe validates the pre-IDAT chunks. Keep their byte ranges rather
 than copying a palette or asking decode to rediscover it.
+
+<div class="ref-members" id="of-image-PngChunk">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-PngChunk-check_crc" data-of="image.PngChunk"><a class="ref-name" href="#image-PngChunk-check_crc">image.PngChunk.check_crc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/probe.blood#L152" target="_blank" rel="noopener" title="image.PngChunk.check_crc on GitHub">pkg/image/probe.blood ↗</a></div>
+
+```blood sig
+pub fn PngChunk.check_crc(chunk: PngChunk, data: [u8]) fails { Error }
+```
+
+</div>
 
 <div class="ref-item" id="image-PngFrame"><a class="ref-name" href="#image-PngFrame">image.PngFrame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/probe.blood#L128" target="_blank" rel="noopener" title="image.PngFrame on GitHub">pkg/image/probe.blood ↗</a></div>
 
@@ -492,6 +771,18 @@ non-nearest filters round to premultiplied bytes between passes.
 ```blood sig
 pub enum Format { Png, Jpeg, Gif, Webp, Bmp, Qoi, Ppm }
 ```
+
+<div class="ref-members" id="of-image-Format">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="image-Format-mime" data-of="image.Format"><a class="ref-name" href="#image-Format-mime">image.Format.mime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/types.blood#L12" target="_blank" rel="noopener" title="image.Format.mime on GitHub">pkg/image/types.blood ↗</a></div>
+
+```blood sig
+pub fn Format.mime(f: Format) -> str
+```
+
+</div>
 
 <div class="ref-item" id="image-GifDisposal"><a class="ref-name" href="#image-GifDisposal">image.GifDisposal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/gif.blood#L5" target="_blank" rel="noopener" title="image.GifDisposal on GitHub">pkg/image/gif.blood ↗</a></div>
 
@@ -2721,244 +3012,6 @@ Lossless VP8L, including exact RGB beneath zero alpha. Images with up to
 that exceed half the pixel count or consist solely of constant-alpha
 grayscale or constant-RGB alpha masks; otherwise a single predictor grid
 and subtract-green with one set of five trees keep the working set bounded.
-
-
-## Methods
-
-<p class="ref-owner" id="of-image-Caps"><a href="#image-Caps">image.Caps</a></p>
-
-<div class="ref-item" id="image-Caps-default"><a class="ref-name" href="#image-Caps-default">image.Caps.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/types.blood#L41" target="_blank" rel="noopener" title="image.Caps.default on GitHub">pkg/image/types.blood ↗</a></div>
-
-```blood sig
-pub fn Caps.default() -> Caps
-```
-
-<p class="ref-owner" id="of-image-ContentDigest"><a href="#image-ContentDigest">image.ContentDigest</a></p>
-
-<div class="ref-item" id="image-ContentDigest-of"><a class="ref-name" href="#image-ContentDigest-of">image.ContentDigest.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L48" target="_blank" rel="noopener" title="image.ContentDigest.of on GitHub">pkg/image/lod.blood ↗</a></div>
-
-```blood sig
-pub fn ContentDigest.of(bytes: [u8]) -> ContentDigest
-```
-
-<p class="ref-owner" id="of-image-DiffOptions"><a href="#image-DiffOptions">image.DiffOptions</a></p>
-
-<div class="ref-item" id="image-DiffOptions-exact"><a class="ref-name" href="#image-DiffOptions-exact">image.DiffOptions.exact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L13" target="_blank" rel="noopener" title="image.DiffOptions.exact on GitHub">pkg/image/diff.blood ↗</a></div>
-
-```blood sig
-pub fn DiffOptions.exact() -> DiffOptions
-```
-
-<div class="ref-item" id="image-DiffOptions-within"><a class="ref-name" href="#image-DiffOptions-within">image.DiffOptions.within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L16" target="_blank" rel="noopener" title="image.DiffOptions.within on GitHub">pkg/image/diff.blood ↗</a></div>
-
-```blood sig
-pub fn DiffOptions.within(tolerance: u8) -> DiffOptions
-```
-
-Allow pixels whose largest absolute channel difference is at most `tolerance`.
-
-<p class="ref-owner" id="of-image-DiffReport"><a href="#image-DiffReport">image.DiffReport</a></p>
-
-<div class="ref-item" id="image-DiffReport-passed"><a class="ref-name" href="#image-DiffReport-passed">image.DiffReport.passed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L36" target="_blank" rel="noopener" title="image.DiffReport.passed on GitHub">pkg/image/diff.blood ↗</a></div>
-
-```blood sig
-pub fn DiffReport.passed(r: DiffReport) -> bool
-```
-
-<div class="ref-item" id="image-DiffReport-total_pixels"><a class="ref-name" href="#image-DiffReport-total_pixels">image.DiffReport.total_pixels</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/diff.blood#L34" target="_blank" rel="noopener" title="image.DiffReport.total_pixels on GitHub">pkg/image/diff.blood ↗</a></div>
-
-```blood sig
-pub fn DiffReport.total_pixels(r: DiffReport) -> u64
-```
-
-<p class="ref-owner" id="of-image-entropy-Writer"><a href="#image-entropy-Writer">image.entropy.Writer</a></p>
-
-<div class="ref-item" id="image-entropy-Writer-code"><a class="ref-name" href="#image-entropy-Writer-code">image.entropy.Writer.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L210" target="_blank" rel="noopener" title="image.entropy.Writer.code on GitHub">pkg/image/entropy.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.code(mut w: Writer, packed: u32)
-```
-
-<div class="ref-item" id="image-entropy-Writer-finish"><a class="ref-name" href="#image-entropy-Writer-finish">image.entropy.Writer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L226" target="_blank" rel="noopener" title="image.entropy.Writer.finish on GitHub">pkg/image/entropy.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.finish(move w: Writer) -> Vec<u8>
-```
-
-<div class="ref-item" id="image-entropy-Writer-flush_parts"><a class="ref-name" href="#image-entropy-Writer-flush_parts">image.entropy.Writer.flush_parts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L164" target="_blank" rel="noopener" title="image.entropy.Writer.flush_parts on GitHub">pkg/image/entropy.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.flush_parts(move w: Writer) -> (Vec<u8>, u64, u64)
-```
-
-Flush whole pending bytes into the backing buffer and return `(bytes, acc, used)` with `used < 8`.
-
-<div class="ref-item" id="image-entropy-Writer-from_parts"><a class="ref-name" href="#image-entropy-Writer-from_parts">image.entropy.Writer.from_parts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L177" target="_blank" rel="noopener" title="image.entropy.Writer.from_parts on GitHub">pkg/image/entropy.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.from_parts(move bytes: Vec<u8>, acc: u64, used: u64) -> Writer requires used < 8
-```
-
-Reassemble a writer from a byte buffer and at most seven trailing bits.
-
-<div class="ref-item" id="image-entropy-Writer-new"><a class="ref-name" href="#image-entropy-Writer-new">image.entropy.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L153" target="_blank" rel="noopener" title="image.entropy.Writer.new on GitHub">pkg/image/entropy.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.new(capacity: u64) -> Writer
-```
-
-<div class="ref-item" id="image-entropy-Writer-push_bytes"><a class="ref-name" href="#image-entropy-Writer-push_bytes">image.entropy.Writer.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L157" target="_blank" rel="noopener" title="image.entropy.Writer.push_bytes on GitHub">pkg/image/entropy.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.push_bytes(mut w: Writer, data: [u8]) requires w.used == 0
-```
-
-<div class="ref-item" id="image-entropy-Writer-put"><a class="ref-name" href="#image-entropy-Writer-put">image.entropy.Writer.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L202" target="_blank" rel="noopener" title="image.entropy.Writer.put on GitHub">pkg/image/entropy.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.put(mut w: Writer, value: u32, width: u32) requires width <= 60
-```
-
-<div class="ref-item" id="image-entropy-Writer-quad"><a class="ref-name" href="#image-entropy-Writer-quad">image.entropy.Writer.quad</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/entropy.blood#L218" target="_blank" rel="noopener" title="image.entropy.Writer.quad on GitHub">pkg/image/entropy.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.quad(mut w: Writer, a: u32, b: u32, c: u32, d: u32)
-```
-
-Pack the two halves independently. Four codes of up to 15 bits
-share one reservoir update, for both PNG and lossless WebP.
-
-<p class="ref-owner" id="of-image-Format"><a href="#image-Format">image.Format</a></p>
-
-<div class="ref-item" id="image-Format-mime"><a class="ref-name" href="#image-Format-mime">image.Format.mime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/types.blood#L12" target="_blank" rel="noopener" title="image.Format.mime on GitHub">pkg/image/types.blood ↗</a></div>
-
-```blood sig
-pub fn Format.mime(f: Format) -> str
-```
-
-<p class="ref-owner" id="of-image-GifReader"><a href="#image-GifReader">image.GifReader</a></p>
-
-<div class="ref-item" id="image-GifReader-frame"><a class="ref-name" href="#image-GifReader-frame">image.GifReader.frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/gif.blood#L55" target="_blank" rel="noopener" title="image.GifReader.frame on GitHub">pkg/image/gif.blood ↗</a></div>
-
-```blood sig
-pub fn GifReader.frame(r: GifReader) -> view Image from { r }
-```
-
-The composed canvas after the last `gif_next`, all zeros before the first. The next frame is
-drawn onto it.
-
-<div class="ref-item" id="image-GifReader-loop_count"><a class="ref-name" href="#image-GifReader-loop_count">image.GifReader.loop_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/gif.blood#L59" target="_blank" rel="noopener" title="image.GifReader.loop_count on GitHub">pkg/image/gif.blood ↗</a></div>
-
-```blood sig
-pub fn GifReader.loop_count(r: GifReader) -> Option<u32>
-```
-
-NETSCAPE loop count once the stream has reached it; 0 means forever.
-
-<p class="ref-owner" id="of-image-jpeg-Huffman"><a href="#image-jpeg-Huffman">image.jpeg.Huffman</a></p>
-
-<div class="ref-item" id="image-jpeg-Huffman-empty"><a class="ref-name" href="#image-jpeg-Huffman-empty">image.jpeg.Huffman.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/jpeg/types.blood#L75" target="_blank" rel="noopener" title="image.jpeg.Huffman.empty on GitHub">pkg/image/jpeg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Huffman.empty() -> Huffman
-```
-
-<p class="ref-owner" id="of-image-Limits"><a href="#image-Limits">image.Limits</a></p>
-
-<div class="ref-item" id="image-Limits-default"><a class="ref-name" href="#image-Limits-default">image.Limits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/types.blood#L61" target="_blank" rel="noopener" title="image.Limits.default on GitHub">pkg/image/types.blood ↗</a></div>
-
-```blood sig
-pub fn Limits.default() -> Limits
-```
-
-<p class="ref-owner" id="of-image-LodCache"><a href="#image-LodCache">image.LodCache</a></p>
-
-<div class="ref-item" id="image-LodCache-get_view"><a class="ref-name" href="#image-LodCache-get_view">image.LodCache.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L108" target="_blank" rel="noopener" title="image.LodCache.get_view on GitHub">pkg/image/lod.blood ↗</a></div>
-
-```blood sig
-pub fn LodCache.get_view(c: LodCache, key: LodKey) -> Option<view Image>
-```
-
-Borrows the resident raster for `key` without changing its recency.
-
-<div class="ref-item" id="image-LodCache-len"><a class="ref-name" href="#image-LodCache-len">image.LodCache.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L105" target="_blank" rel="noopener" title="image.LodCache.len on GitHub">pkg/image/lod.blood ↗</a></div>
-
-```blood sig
-pub fn LodCache.len(c: LodCache) -> u64
-```
-
-<div class="ref-item" id="image-LodCache-load"><a class="ref-name" href="#image-LodCache-load">image.LodCache.load</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L136" target="_blank" rel="noopener" title="image.LodCache.load on GitHub">pkg/image/lod.blood ↗</a></div>
-
-```blood sig
-pub fn LodCache.load(mut c: LodCache, bytes: [u8], target_w: u32, target_h: u32, caps: Caps) -> LodKey fails { Error }
-```
-
-Make the LOD of `bytes` covering `target_w x target_h` resident and return its key.
-`caps` bounds the source header before any pixel is allocated, and a LOD larger
-than the whole budget fails `PixelLimit` before decoding. A hit becomes most
-recent; a miss decodes, downscales and evicts least recent entries until it fits.
-
-<div class="ref-item" id="image-LodCache-new"><a class="ref-name" href="#image-LodCache-new">image.LodCache.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L99" target="_blank" rel="noopener" title="image.LodCache.new on GitHub">pkg/image/lod.blood ↗</a></div>
-
-```blood sig
-pub fn LodCache.new(limits: LodLimits) -> LodCache
-```
-
-<div class="ref-item" id="image-LodCache-stats"><a class="ref-name" href="#image-LodCache-stats">image.LodCache.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L101" target="_blank" rel="noopener" title="image.LodCache.stats on GitHub">pkg/image/lod.blood ↗</a></div>
-
-```blood sig
-pub fn LodCache.stats(c: LodCache) -> LodStats
-```
-
-<div class="ref-item" id="image-LodCache-used_bytes"><a class="ref-name" href="#image-LodCache-used_bytes">image.LodCache.used_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L103" target="_blank" rel="noopener" title="image.LodCache.used_bytes on GitHub">pkg/image/lod.blood ↗</a></div>
-
-```blood sig
-pub fn LodCache.used_bytes(c: LodCache) -> u64
-```
-
-<p class="ref-owner" id="of-image-LodLimits"><a href="#image-LodLimits">image.LodLimits</a></p>
-
-<div class="ref-item" id="image-LodLimits-default"><a class="ref-name" href="#image-LodLimits-default">image.LodLimits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/lod.blood#L67" target="_blank" rel="noopener" title="image.LodLimits.default on GitHub">pkg/image/lod.blood ↗</a></div>
-
-```blood sig
-pub fn LodLimits.default() -> LodLimits
-```
-
-<p class="ref-owner" id="of-image-png-HuffScratch"><a href="#image-png-HuffScratch">image.png.HuffScratch</a></p>
-
-<div class="ref-item" id="image-png-HuffScratch-new"><a class="ref-name" href="#image-png-HuffScratch-new">image.png.HuffScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/png/zlib/encode.blood#L92" target="_blank" rel="noopener" title="image.png.HuffScratch.new on GitHub">pkg/image/png/zlib/encode.blood ↗</a></div>
-
-```blood sig
-pub fn HuffScratch.new() -> HuffScratch
-```
-
-<p class="ref-owner" id="of-image-png-ResidualSampler"><a href="#image-png-ResidualSampler">image.png.ResidualSampler</a></p>
-
-<div class="ref-item" id="image-png-ResidualSampler-feed"><a class="ref-name" href="#image-png-ResidualSampler-feed">image.png.ResidualSampler.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/png/zlib/encode.blood#L618" target="_blank" rel="noopener" title="image.png.ResidualSampler.feed on GitHub">pkg/image/png/zlib/encode.blood ↗</a></div>
-
-```blood sig
-pub fn ResidualSampler.feed(mut r: ResidualSampler, data: [u8], max_samples: u64)
-```
-
-<div class="ref-item" id="image-png-ResidualSampler-is_photo"><a class="ref-name" href="#image-png-ResidualSampler-is_photo">image.png.ResidualSampler.is_photo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/png/zlib/encode.blood#L633" target="_blank" rel="noopener" title="image.png.ResidualSampler.is_photo on GitHub">pkg/image/png/zlib/encode.blood ↗</a></div>
-
-```blood sig
-pub fn ResidualSampler.is_photo(r: ResidualSampler) -> bool
-```
-
-<div class="ref-item" id="image-png-ResidualSampler-new"><a class="ref-name" href="#image-png-ResidualSampler-new">image.png.ResidualSampler.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/png/zlib/encode.blood#L613" target="_blank" rel="noopener" title="image.png.ResidualSampler.new on GitHub">pkg/image/png/zlib/encode.blood ↗</a></div>
-
-```blood sig
-pub fn ResidualSampler.new() -> ResidualSampler
-```
-
-<p class="ref-owner" id="of-image-PngChunk"><a href="#image-PngChunk">image.PngChunk</a></p>
-
-<div class="ref-item" id="image-PngChunk-check_crc"><a class="ref-name" href="#image-PngChunk-check_crc">image.PngChunk.check_crc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/image/probe.blood#L152" target="_blank" rel="noopener" title="image.PngChunk.check_crc on GitHub">pkg/image/probe.blood ↗</a></div>
-
-```blood sig
-pub fn PngChunk.check_crc(chunk: PngChunk, data: [u8]) fails { Error }
-```
 
 
 ## Constants

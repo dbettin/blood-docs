@@ -267,6 +267,60 @@ AES-128 uses `key[0..16]` with trailing zeros), and an inline `std.crypto.AesGcm
 AES round keys plus GHASH `H = E_K(0^128)`), behind TLS's linear `WipeGuard` so keys cannot
 be silently dropped or implicitly copied and are volatile-zeroed directly in place.
 
+<div class="ref-members" id="of-tls-AeadKey">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-AeadKey-alg" data-of="tls.AeadKey"><a class="ref-name" href="#tls-AeadKey-alg">tls.AeadKey.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L43" target="_blank" rel="noopener" title="tls.AeadKey.alg on GitHub">pkg/tls/aead.blood ↗</a></div>
+
+```blood sig
+pub fn AeadKey.alg(k: AeadKey) -> AeadAlg
+```
+
+<div class="ref-item" id="tls-AeadKey-new" data-of="tls.AeadKey"><a class="ref-name" href="#tls-AeadKey-new">tls.AeadKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L37" target="_blank" rel="noopener" title="tls.AeadKey.new on GitHub">pkg/tls/aead.blood ↗</a></div>
+
+```blood sig
+pub fn AeadKey.new(alg: AeadAlg, key: [u8]) -> AeadKey requires key.len == alg.key_len()
+```
+
+<div class="ref-item" id="tls-AeadKey-open" data-of="tls.AeadKey"><a class="ref-name" href="#tls-AeadKey-open">tls.AeadKey.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L211" target="_blank" rel="noopener" title="tls.AeadKey.open on GitHub">pkg/tls/aead.blood ↗</a></div>
+
+```blood sig
+pub fn AeadKey.open(k: AeadKey, nonce: [u8; 12], aad: [u8], sealed: [u8], mut out: std.bytes.Bytes) fails { BadTag }
+```
+
+`sealed` is ciphertext then tag (RFC 5116 §2.2). Appends the plaintext, or fails with `out`
+as it was: a wrong tag, a `sealed` under 16 bytes, or one over `AEAD_MAX_SEALED` (a
+`GCM_MAX_LEN` plaintext and its tag); the record layer holds a body to `RECORD_MAX_CIPHER`.
+
+<div class="ref-item" id="tls-AeadKey-seal" data-of="tls.AeadKey"><a class="ref-name" href="#tls-AeadKey-seal">tls.AeadKey.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L203" target="_blank" rel="noopener" title="tls.AeadKey.seal on GitHub">pkg/tls/aead.blood ↗</a></div>
+
+```blood sig
+pub fn AeadKey.seal(k: AeadKey, nonce: [u8; 12], aad: [u8], plain: [u8], mut out: std.bytes.Bytes) requires plain.len <= GCM_MAX_LEN
+```
+
+Appends the ciphertext, as long as `plain`, then the 16-byte tag (RFC 5116 §2.1).
+
+<div class="ref-item" id="tls-AeadKey-wipe" data-of="tls.AeadKey"><a class="ref-name" href="#tls-AeadKey-wipe">tls.AeadKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L83" target="_blank" rel="noopener" title="tls.AeadKey.wipe on GitHub">pkg/tls/aead.blood ↗</a></div>
+
+```blood sig
+pub fn AeadKey.wipe(move k: AeadKey)
+```
+
+Zeroes `k` in place via `zeroize` before consuming its linear guard. Callers that borrowed
+the local or hold an `owns_buf` wrapper should zeroize before moving (see `Secret32.wipe`).
+
+<div class="ref-item" id="tls-AeadKey-zeroize" data-of="tls.AeadKey"><a class="ref-name" href="#tls-AeadKey-zeroize">tls.AeadKey.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L64" target="_blank" rel="noopener" title="tls.AeadKey.zeroize on GitHub">pkg/tls/aead.blood ↗</a></div>
+
+```blood sig
+pub fn AeadKey.zeroize(mut k: AeadKey)
+```
+
+Overwrites `k`'s inline key bytes, compact round keys and GHASH subkey with zeros directly in
+the caller's storage via volatile memset.
+
+</div>
+
 <div class="ref-item" id="tls-BadDer"><a class="ref-name" href="#tls-BadDer">tls.BadDer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L504" target="_blank" rel="noopener" title="tls.BadDer on GitHub">pkg/tls/types.blood ↗</a></div>
 
 ```blood sig
@@ -328,6 +382,52 @@ One parsed certificate (§4.1): ranges of its DER, and the decoded fields the pa
 - `san: std.Option<std.bytes.Span>`: The contents of the subjectAltName GeneralNames (§4.2.1.6).
 - `name_constraints: std.Option<std.bytes.Span>`: The contents of the NameConstraints SEQUENCE (§4.2.1.10).
 
+<div class="ref-members" id="of-tls-Cert">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Cert-parse" data-of="tls.Cert"><a class="ref-name" href="#tls-Cert-parse">tls.Cert.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509.blood#L73" target="_blank" rel="noopener" title="tls.Cert.parse on GitHub">pkg/tls/x509.blood ↗</a></div>
+
+```blood sig
+pub fn Cert.parse(der: [u8]) -> Cert fails { CertRejected }
+```
+
+Parses one certificate, `der` being exactly its bytes. Every failure is at depth 0; a caller
+that knows the depth restates it. A SHA-1 signature is refused (`UnsupportedSignature`):
+`Cert.parse_anchor` is the one reader that takes one. In the order checked:
+`BadEncoding` for anything `DerReader` refuses, bytes left over, a grammar that is not
+§4.1's (a repeated extension, an empty extensions list, a BIT STRING signature with unused
+bits, an empty signature), or a profile rule the section that defines the field fixes (a
+keyUsage that is empty, over nine significant bits, not minimal, or has encipherOnly or
+decipherOnly without keyAgreement; a subject that is empty on a CA or without a critical
+subjectAltName; a peer leaf or intermediate with a non-empty subject and critical
+subjectAltName (webpki policy); a peer CA (`cA = TRUE`) with non-critical basicConstraints;
+a validity whose end precedes its start; an empty subjectAltName rfc822Name,
+dNSName or uniformResourceIdentifier; an Ed25519 signature of any length but 64 octets);
+`NotVersion3` unless version is 2, an absent version being 0; `UnsupportedSignature` for an algorithm that is not
+a `SigAlg` or whose two copies differ, where RSASSA-PSS is a `SigAlg` only with one hash for
+the digest and for MGF1, a salt as long as that digest and trailer field 1 (RFC 4055 §3.1);
+`UnsupportedKey` for a key that is not a `PublicKey`,
+that `rsa_key_ok` or `ec_point_valid` refuses, or an Ed25519 key that is not 32 bytes;
+`UnknownCriticalExtension` for a critical extension other than basicConstraints, keyUsage,
+extKeyUsage, subjectAltName and nameConstraints.
+
+<div class="ref-item" id="tls-Cert-parse_anchor" data-of="tls.Cert"><a class="ref-name" href="#tls-Cert-parse_anchor">tls.Cert.parse_anchor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509.blood#L82" target="_blank" rel="noopener" title="tls.Cert.parse_anchor on GitHub">pkg/tls/x509.blood ↗</a></div>
+
+```blood sig
+pub fn Cert.parse_anchor(der: [u8]) -> Cert fails { CertRejected }
+```
+
+Parses one certificate as a trust anchor (RFC 5280 §6.1.1 d): what `Cert.parse` takes, plus
+legacy trust-store accommodations permitted by RFC 5280 that never apply to peer certificates:
+a SHA-1 self-signature (§6.1 never verifies an anchor's own signature), a zero or negative
+canonical DER serial number (§4.1.2.2 note, e.g. EC-ACC; plus a local compatibility
+accommodation for serials over 20 octets), and an odd RSA public exponent `3 <= e < 2^33`
+on a 2048..=8192-bit modulus (e.g. Starfield/GoDaddy Class 2 and NetLock Arany). MD5 is still
+no `SigAlg`, and every leaf or intermediate still comes through strict `Cert.parse`.
+
+</div>
+
 <div class="ref-item" id="tls-CertAuthority"><a class="ref-name" href="#tls-CertAuthority">tls.CertAuthority</a><a class="ref-of" href="#of-tls-CertAuthority">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509/write.blood#L13" target="_blank" rel="noopener" title="tls.CertAuthority on GitHub">pkg/tls/x509/write.blood ↗</a></div>
 
 ```blood sig
@@ -335,6 +435,18 @@ pub struct CertAuthority { common_name: str, key: [u8; 32], serial: [u8; 16], va
 ```
 
 Caller-supplied inputs for a self-signed local authority.
+
+<div class="ref-members" id="of-tls-CertAuthority">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-CertAuthority-wipe" data-of="tls.CertAuthority"><a class="ref-name" href="#tls-CertAuthority-wipe">tls.CertAuthority.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509/write.blood#L15" target="_blank" rel="noopener" title="tls.CertAuthority.wipe on GitHub">pkg/tls/x509/write.blood ↗</a></div>
+
+```blood sig
+pub fn CertAuthority.wipe(mut a: CertAuthority)
+```
+
+</div>
 
 <div class="ref-item" id="tls-CertRejected"><a class="ref-name" href="#tls-CertRejected">tls.CertRejected</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L508" target="_blank" rel="noopener" title="tls.CertRejected on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -361,6 +473,46 @@ pub linear struct Client
 A reusable client configuration. Each handshake shares its trust store instead of copying
 every anchor. Close the client when no more handshakes are needed; in-flight handshakes keep
 the roots alive until they finish or abort.
+
+<div class="ref-members" id="of-tls-Client">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Client-close" data-of="tls.Client"><a class="ref-name" href="#tls-Client-close">tls.Client.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L845" target="_blank" rel="noopener" title="tls.Client.close on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn Client.close(move c: Client)
+```
+
+Releases this client's reference to its trust store. In-flight handshakes retain their own.
+
+<div class="ref-item" id="tls-Client-from_config" data-of="tls.Client"><a class="ref-name" href="#tls-Client-from_config">tls.Client.from_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L833" target="_blank" rel="noopener" title="tls.Client.from_config on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn Client.from_config(move config: ClientConfig) -> Client
+```
+
+Takes ownership of a reusable client configuration without cloning its trust store.
+
+<div class="ref-item" id="tls-Client-from_shared" data-of="tls.Client"><a class="ref-name" href="#tls-Client-from_shared">tls.Client.from_shared</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L823" target="_blank" rel="noopener" title="tls.Client.from_shared on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn Client.from_shared(move server_name: ServerName, move roots: std.sync.Shared<TrustStore>, move alpn: Vec<str>, move sig_schemes: Vec<SigScheme>) -> Client
+```
+
+Builds a reusable client around an existing shared trust store and one origin's connection
+settings. The client consumes this handle as its own reference; other handles stay valid.
+
+<div class="ref-item" id="tls-Client-handshake" data-of="tls.Client"><a class="ref-name" href="#tls-Client-handshake">tls.Client.handshake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L840" target="_blank" rel="noopener" title="tls.Client.handshake on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn Client.handshake(c: Client, seed: [u8; 32], now: std.time.Timestamp) -> TlsHandshake
+```
+
+Starts a handshake that shares this client's trust store. The client remains usable for more
+handshakes and must eventually be closed, independently of the handshakes it started.
+
+</div>
 
 <div class="ref-item" id="tls-ClientConfig"><a class="ref-name" href="#tls-ClientConfig">tls.ClientConfig</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L945" target="_blank" rel="noopener" title="tls.ClientConfig on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -401,6 +553,90 @@ pub struct DerReader
 A cursor over the values in one range of a buffer, `depth` constructed values deep. Its
 offsets are in the buffer each call passes, which must hold the whole range.
 
+<div class="ref-members" id="of-tls-DerReader">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-DerReader-done" data-of="tls.DerReader"><a class="ref-name" href="#tls-DerReader-done">tls.DerReader.done</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L84" target="_blank" rel="noopener" title="tls.DerReader.done on GitHub">pkg/tls/der.blood ↗</a></div>
+
+```blood sig
+pub fn DerReader.done(r: DerReader) -> bool
+```
+
+Whether every byte of the range has been read.
+
+<div class="ref-item" id="tls-DerReader-enter" data-of="tls.DerReader"><a class="ref-name" href="#tls-DerReader-enter">tls.DerReader.enter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L150" target="_blank" rel="noopener" title="tls.DerReader.enter on GitHub">pkg/tls/der.blood ↗</a></div>
+
+```blood sig
+pub fn DerReader.enter(r: DerReader, item: DerItem) -> DerReader fails { BadDer }
+```
+
+A cursor over the contents of `item`, one level deeper than `r`. Refused: a primitive `item`
+(bit 0x20 of its identifier clear), contents outside `item.whole`, a value outside `r`'s
+range, and a depth past `DER_MAX_DEPTH`.
+
+<div class="ref-item" id="tls-DerReader-expect" data-of="tls.DerReader"><a class="ref-name" href="#tls-DerReader-expect">tls.DerReader.expect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L136" target="_blank" rel="noopener" title="tls.DerReader.expect on GitHub">pkg/tls/der.blood ↗</a></div>
+
+```blood sig
+pub fn DerReader.expect(mut r: DerReader, src: [u8], tag: u8) -> DerItem fails { BadDer }
+```
+
+`next`, refusing any identifier but `tag`.
+
+<div class="ref-item" id="tls-DerReader-finish" data-of="tls.DerReader"><a class="ref-name" href="#tls-DerReader-finish">tls.DerReader.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L173" target="_blank" rel="noopener" title="tls.DerReader.finish on GitHub">pkg/tls/der.blood ↗</a></div>
+
+```blood sig
+pub fn DerReader.finish(r: DerReader) fails { BadDer }
+```
+
+Fails unless the range is spent, at the first byte not read: a constructed value holds
+nothing its grammar does not name.
+
+<div class="ref-item" id="tls-DerReader-new" data-of="tls.DerReader"><a class="ref-name" href="#tls-DerReader-new">tls.DerReader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L79" target="_blank" rel="noopener" title="tls.DerReader.new on GitHub">pkg/tls/der.blood ↗</a></div>
+
+```blood sig
+pub fn DerReader.new(src: [u8]) -> DerReader requires src.len <= 0xffffffff
+```
+
+A cursor over all of `src`, at depth 0.
+
+<div class="ref-item" id="tls-DerReader-next" data-of="tls.DerReader"><a class="ref-name" href="#tls-DerReader-next">tls.DerReader.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L101" target="_blank" rel="noopener" title="tls.DerReader.next on GitHub">pkg/tls/der.blood ↗</a></div>
+
+```blood sig
+pub fn DerReader.next(mut r: DerReader, src: [u8]) -> DerItem fails { BadDer }
+```
+
+Reads the next value's header and steps over the whole value. Refused: a high tag number
+(identifier & 0x1f == 0x1f, §8.1.2.4); a universal identifier no DER value has, that is EOC,
+reserved tag number 15, or a constructed/primitive form its type forbids (§8.1.2, §10.2);
+the indefinite length 0x80 and the reserved 0xff (§8.1.3); a length not in its shortest form,
+that is the long form for a length under 128 or a leading zero length octet (§10.1); more than
+four length octets; a header or contents that run past the range; and a `src` that does not
+hold the range at all. With nothing left to read, refused at the end of the range. A refusal
+leaves the cursor where it was.
+
+<div class="ref-item" id="tls-DerReader-over" data-of="tls.DerReader"><a class="ref-name" href="#tls-DerReader-over">tls.DerReader.over</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L163" target="_blank" rel="noopener" title="tls.DerReader.over on GitHub">pkg/tls/der.blood ↗</a></div>
+
+```blood sig
+pub fn DerReader.over(r: DerReader, body: std.bytes.Span) -> DerReader fails { BadDer }
+```
+
+A cursor over `body`, one level deeper than `r`: how the DER inside a primitive string is
+read, an extension's value in its OCTET STRING or an RSA key in its BIT STRING (RFC 5280
+§4.1). Refused, at the first byte of `body`, past `DER_MAX_DEPTH` or a `body` outside `r`'s
+range.
+
+<div class="ref-item" id="tls-DerReader-peek" data-of="tls.DerReader"><a class="ref-name" href="#tls-DerReader-peek">tls.DerReader.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L88" target="_blank" rel="noopener" title="tls.DerReader.peek on GitHub">pkg/tls/der.blood ↗</a></div>
+
+```blood sig
+pub fn DerReader.peek(r: DerReader, src: [u8]) -> Option<u8>
+```
+
+The identifier octet of the next value, or `None` at the end of the range or when `src`
+does not hold it: how an OPTIONAL or DEFAULT field is told from its successor.
+
+</div>
+
 <div class="ref-item" id="tls-Eku"><a class="ref-name" href="#tls-Eku">tls.Eku</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509.blood#L19" target="_blank" rel="noopener" title="tls.Eku on GitHub">pkg/tls/x509.blood ↗</a></div>
 
 ```blood sig
@@ -421,6 +657,100 @@ pub struct HalfConn
 One direction of a connection under one traffic secret (§7.3): its key, its IV, and the
 number of its next record (§5.3).
 
+<div class="ref-members" id="of-tls-HalfConn">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-HalfConn-from_secret" data-of="tls.HalfConn"><a class="ref-name" href="#tls-HalfConn-from_secret">tls.HalfConn.from_secret</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L68" target="_blank" rel="noopener" title="tls.HalfConn.from_secret on GitHub">pkg/tls/record.blood ↗</a></div>
+
+```blood sig
+pub fn HalfConn.from_secret(suite: CipherSuite, secret: [u8]) -> HalfConn requires secret.len == suite.hash().len()
+```
+
+The keys a traffic secret stands for (§7.3), at sequence number 0:
+key = HKDF-Expand-Label(secret, "key", "", key_length) and
+iv = HKDF-Expand-Label(secret, "iv", "", 12), under the suite's hash.
+
+<div class="ref-item" id="tls-HalfConn-is_spent" data-of="tls.HalfConn"><a class="ref-name" href="#tls-HalfConn-is_spent">tls.HalfConn.is_spent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L116" target="_blank" rel="noopener" title="tls.HalfConn.is_spent on GitHub">pkg/tls/record.blood ↗</a></div>
+
+```blood sig
+pub fn HalfConn.is_spent(h: HalfConn) -> bool
+```
+
+Whether this key has reached its soft record threshold for rotation (§5.5).
+
+<div class="ref-item" id="tls-HalfConn-nonce" data-of="tls.HalfConn"><a class="ref-name" href="#tls-HalfConn-nonce">tls.HalfConn.nonce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L121" target="_blank" rel="noopener" title="tls.HalfConn.nonce on GitHub">pkg/tls/record.blood ↗</a></div>
+
+```blood sig
+pub fn HalfConn.nonce(h: HalfConn) -> [u8; 12]
+```
+
+The nonce of the next record (§5.3): the sequence number as 8 big-endian bytes, left-padded
+with zeros to 12, XOR the IV.
+
+<div class="ref-item" id="tls-HalfConn-open" data-of="tls.HalfConn"><a class="ref-name" href="#tls-HalfConn-open">tls.HalfConn.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L223" target="_blank" rel="noopener" title="tls.HalfConn.open on GitHub">pkg/tls/record.blood ↗</a></div>
+
+```blood sig
+pub fn HalfConn.open(mut h: HalfConn, record: [u8], mut plain: std.bytes.Bytes) -> RecordKind fails { RuleBroken }
+```
+
+Opens `record`, exactly one record as `record_frame` measured it (header and body), appends
+its content to `plain`, answers the content's real type and advances the sequence number
+(§5.2). On any failure `plain` and the sequence number are as they were. In the order
+checked: `BadRecord` unless the outer type is application_data and the header's length is the
+body's; `SeqOverflow` when the sequence number reached `RECORD_READ_LIMIT` (or 2^64 - 1 once retired, §5.3, §5.5); `RecordOverflow` for a body over
+`RECORD_MAX_CIPHER`; `BadRecordMac` for a body shorter than its 16-byte tag or one the AEAD
+refuses; `RecordOverflow` when TLSInnerPlaintext, including padding, exceeds 2^14 + 1;
+`BadRecord` for empty or all-zero inner plaintext, an unknown or forbidden type, or a
+handshake or alert record with no content (§5.4).
+
+<div class="ref-item" id="tls-HalfConn-rekey" data-of="tls.HalfConn"><a class="ref-name" href="#tls-HalfConn-rekey">tls.HalfConn.rekey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L75" target="_blank" rel="noopener" title="tls.HalfConn.rekey on GitHub">pkg/tls/record.blood ↗</a></div>
+
+```blood sig
+pub fn HalfConn.rekey(mut h: HalfConn, suite: CipherSuite, secret: [u8]) requires secret.len == suite.hash().len() && suite.aead() == h.key.alg()
+```
+
+First installation and all key updates use the same labels and reset the nonce (§7.3).
+
+<div class="ref-item" id="tls-HalfConn-retire" data-of="tls.HalfConn"><a class="ref-name" href="#tls-HalfConn-retire">tls.HalfConn.retire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L88" target="_blank" rel="noopener" title="tls.HalfConn.retire on GitHub">pkg/tls/record.blood ↗</a></div>
+
+```blood sig
+pub fn HalfConn.retire(mut h: HalfConn)
+```
+
+Wipes `h`'s key and IV directly in place via volatile memset and exhausts its sequence number (§5.3).
+
+<div class="ref-item" id="tls-HalfConn-seal" data-of="tls.HalfConn"><a class="ref-name" href="#tls-HalfConn-seal">tls.HalfConn.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L209" target="_blank" rel="noopener" title="tls.HalfConn.seal on GitHub">pkg/tls/record.blood ↗</a></div>
+
+```blood sig
+pub fn HalfConn.seal(mut h: HalfConn, kind: RecordKind, content: [u8], mut out: std.bytes.Bytes) requires content.len <= RECORD_MAX_PLAIN && rec_seal_allowed(kind, content.len > 0)
+```
+
+Appends one protected record carrying `content` as `kind` (§5.2) and advances the sequence
+number: the header 0x17 0x03 0x03 and the length of what follows, then the AEAD of
+TLSInnerPlaintext = `content` || `kind.code()` with no padding, under `nonce()`, the header
+as additional data. Traps before a byte is written when `kind` is `ChangeCipherSpec`, when
+`Handshake` or `Alert` is empty (§5, §5.4), or when the sequence number is at 2^64 - 1
+(§5.3 forbids it from repeating).
+
+<div class="ref-item" id="tls-HalfConn-seq" data-of="tls.HalfConn"><a class="ref-name" href="#tls-HalfConn-seq">tls.HalfConn.seq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L113" target="_blank" rel="noopener" title="tls.HalfConn.seq on GitHub">pkg/tls/record.blood ↗</a></div>
+
+```blood sig
+pub fn HalfConn.seq(h: HalfConn) -> u64
+```
+
+<div class="ref-item" id="tls-HalfConn-wipe" data-of="tls.HalfConn"><a class="ref-name" href="#tls-HalfConn-wipe">tls.HalfConn.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L108" target="_blank" rel="noopener" title="tls.HalfConn.wipe on GitHub">pkg/tls/record.blood ↗</a></div>
+
+```blood sig
+pub fn HalfConn.wipe(move h: HalfConn)
+```
+
+Retires `h` in place (`retire`: wipes key and IV and exhausts the sequence number to
+2^64 - 1) before consuming its linear key guard. Callers that borrowed the local or hold an
+`owns_buf` wrapper should call `retire(mut h)` before moving (see `Secret32.wipe`).
+
+</div>
+
 <div class="ref-item" id="tls-Hmac"><a class="ref-name" href="#tls-Hmac">tls.Hmac</a><a class="ref-of" href="#of-tls-Hmac">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L130" target="_blank" rel="noopener" title="tls.Hmac on GitHub">pkg/tls/sha2.blood ↗</a></div>
 
 ```blood sig
@@ -431,6 +761,75 @@ A running HMAC (RFC 2104 §2) holding each `std.crypto.HmacSha*` state inline be
 linear `WipeGuard` (mirroring `Sha2`), so updates and wipes mutate the caller's storage in
 place and states cannot be silently dropped or implicitly copied.
 
+<div class="ref-members" id="of-tls-Hmac">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Hmac-alg" data-of="tls.Hmac"><a class="ref-name" href="#tls-Hmac-alg">tls.Hmac.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L166" target="_blank" rel="noopener" title="tls.Hmac.alg on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Hmac.alg(m: Hmac) -> HashAlg
+```
+
+<div class="ref-item" id="tls-Hmac-finish_into" data-of="tls.Hmac"><a class="ref-name" href="#tls-Hmac-finish_into">tls.Hmac.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L180" target="_blank" rel="noopener" title="tls.Hmac.finish_into on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Hmac.finish_into(m: Hmac, mut out: [u8]) requires out.len == m.alg().len()
+```
+
+Writes the MAC of everything absorbed so far to `out`, leaving `m` usable and wiping its
+temporary forked inner and outer states.
+
+<div class="ref-item" id="tls-Hmac-finish_into_wipe" data-of="tls.Hmac"><a class="ref-name" href="#tls-Hmac-finish_into_wipe">tls.Hmac.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L231" target="_blank" rel="noopener" title="tls.Hmac.finish_into_wipe on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Hmac.finish_into_wipe(mut m: Hmac, mut out: [u8]) requires out.len >= m.alg().len()
+```
+
+Commit a final MAC and wipe both key-derived hash states in place. As for Sha2, a caller
+may use a maximum-size buffer: only the first `alg.len()` bytes receive the MAC.
+
+<div class="ref-item" id="tls-Hmac-is_wiped" data-of="tls.Hmac"><a class="ref-name" href="#tls-Hmac-is_wiped">tls.Hmac.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L200" target="_blank" rel="noopener" title="tls.Hmac.is_wiped on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Hmac.is_wiped(m: Hmac) -> bool
+```
+
+Whether `m`'s active key-derived states have been wiped in place.
+
+<div class="ref-item" id="tls-Hmac-new" data-of="tls.Hmac"><a class="ref-name" href="#tls-Hmac-new">tls.Hmac.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L139" target="_blank" rel="noopener" title="tls.Hmac.new on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Hmac.new(alg: HashAlg, key: [u8]) -> Hmac
+```
+
+Starts a running HMAC-`alg` keyed with `key` (delegating to `std.crypto.HmacSha*`).
+
+<div class="ref-item" id="tls-Hmac-update" data-of="tls.Hmac"><a class="ref-name" href="#tls-Hmac-update">tls.Hmac.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L169" target="_blank" rel="noopener" title="tls.Hmac.update on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Hmac.update(mut m: Hmac, data: [u8])
+```
+
+<div class="ref-item" id="tls-Hmac-wipe" data-of="tls.Hmac"><a class="ref-name" href="#tls-Hmac-wipe">tls.Hmac.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L223" target="_blank" rel="noopener" title="tls.Hmac.wipe on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Hmac.wipe(move m: Hmac)
+```
+
+Zeroes `m` in place via `zeroize` before consuming its linear `WipeGuard`. Callers that
+borrowed the local or hold an `owns_buf` wrapper should zeroize before moving (see `Secret32.wipe`).
+
+<div class="ref-item" id="tls-Hmac-zeroize" data-of="tls.Hmac"><a class="ref-name" href="#tls-Hmac-zeroize">tls.Hmac.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L190" target="_blank" rel="noopener" title="tls.Hmac.zeroize on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Hmac.zeroize(mut m: Hmac)
+```
+
+Wipes both key-derived states of `m`'s active algorithm directly in the caller's storage.
+
+</div>
+
 <div class="ref-item" id="tls-io-Closing"><a class="ref-name" href="#tls-io-Closing">tls.io.Closing</a><a class="ref-of" href="#of-tls-io-Closing">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L393" target="_blank" rel="noopener" title="tls.io.Closing on GitHub">pkg/tls/io/stream.blood ↗</a></div>
 
 ```blood sig
@@ -440,11 +839,159 @@ pub struct Closing
 Linear owner of a socket whose TLS session is already wiped and `close_notify` queued,
 kept open on backpressure so the caller can poll for writability and call `Closing.finish`.
 
+<div class="ref-members" id="of-tls-io-Closing">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-io-Closing-borrow" data-of="tls.io.Closing"><a class="ref-name" href="#tls-io-Closing-borrow">tls.io.Closing.borrow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L406" target="_blank" rel="noopener" title="tls.io.Closing.borrow on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Closing.borrow(c: Closing) -> std.os.BorrowedFd from { c }
+```
+
+Borrows the socket for a poller while draining the queued `close_notify`.
+
+<div class="ref-item" id="tls-io-Closing-close" data-of="tls.io.Closing"><a class="ref-name" href="#tls-io-Closing-close">tls.io.Closing.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L412" target="_blank" rel="noopener" title="tls.io.Closing.close on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Closing.close(move c: Closing) needs { std.sys.Net }
+```
+
+Discards any remaining queued ciphertext and closes the socket without retrying.
+
+<div class="ref-item" id="tls-io-Closing-finish" data-of="tls.io.Closing"><a class="ref-name" href="#tls-io-Closing-finish">tls.io.Closing.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L423" target="_blank" rel="noopener" title="tls.io.Closing.finish on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Closing.finish(move c: Closing) -> Shutdown needs { std.sys.Net }
+```
+
+<div class="ref-item" id="tls-io-Closing-wants_write" data-of="tls.io.Closing"><a class="ref-name" href="#tls-io-Closing-wants_write">tls.io.Closing.wants_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L409" target="_blank" rel="noopener" title="tls.io.Closing.wants_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Closing.wants_write(c: Closing) -> bool
+```
+
+True while the transmit buffer still holds unsent `close_notify` bytes.
+
+</div>
+
 <div class="ref-item" id="tls-io-Handshake"><a class="ref-name" href="#tls-io-Handshake">tls.io.Handshake</a><a class="ref-of" href="#of-tls-io-Handshake">13 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L20" target="_blank" rel="noopener" title="tls.io.Handshake on GitHub">pkg/tls/io/stream.blood ↗</a></div>
 
 ```blood sig
 pub struct Handshake
 ```
+
+<div class="ref-members" id="of-tls-io-Handshake">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-io-Handshake-advance" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-advance">tls.io.Handshake.advance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L186" target="_blank" rel="noopener" title="tls.io.Handshake.advance on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.advance(move state: Handshake) -> Drive needs { std.sys.Net } fails { tls.Error }
+```
+
+Drive under an external deadline, retaining the exact TLS failure and peer ALPN.
+
+<div class="ref-item" id="tls-io-Handshake-borrow_fd" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-borrow_fd">tls.io.Handshake.borrow_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L105" target="_blank" rel="noopener" title="tls.io.Handshake.borrow_fd on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.borrow_fd(h: Handshake) -> std.os.BorrowedFd from { h }
+```
+
+<div class="ref-item" id="tls-io-Handshake-buffered_read" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-buffered_read">tls.io.Handshake.buffered_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L116" target="_blank" rel="noopener" title="tls.io.Handshake.buffered_read on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.buffered_read(h: Handshake) -> u64
+```
+
+Number of unread ciphertext bytes buffered for this handshake.
+
+<div class="ref-item" id="tls-io-Handshake-client" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-client">tls.io.Handshake.client</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L92" target="_blank" rel="noopener" title="tls.io.Handshake.client on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.client(move cfg: tls.ClientConfig, move fd: std.os.Fd, seed: [u8; 32], now: std.time.Timestamp, now_ms: u64, timeout_ms: u64) -> Handshake
+```
+
+One-shot constructor consuming `cfg`. Use `from_client` to reuse a `tls.Client`.
+
+<div class="ref-item" id="tls-io-Handshake-client_manual" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-client_manual">tls.io.Handshake.client_manual</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L75" target="_blank" rel="noopener" title="tls.io.Handshake.client_manual on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.client_manual(move cfg: tls.ClientConfig, move fd: std.os.Fd, seed: [u8; 32], now: std.time.Timestamp) -> Handshake
+```
+
+One-shot constructor consuming `cfg`. Use `from_client_manual` to reuse a `tls.Client`.
+The timestamp is for certificate validation, independent of the caller's deadline.
+
+<div class="ref-item" id="tls-io-Handshake-close" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-close">tls.io.Handshake.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L158" target="_blank" rel="noopener" title="tls.io.Handshake.close on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.close(move hs: Handshake) needs { std.sys.Net }
+```
+
+Aborts an incomplete handshake and closes its socket. Safe for either role and for a peer that
+never sent anything.
+
+<div class="ref-item" id="tls-io-Handshake-drive" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-drive">tls.io.Handshake.drive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L167" target="_blank" rel="noopener" title="tls.io.Handshake.drive on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.drive(move state: Handshake, now_ms: u64) -> Drive needs { std.sys.Net } fails { HandshakeError }
+```
+
+A missing (manual) or expired deadline closes the socket and fails with Timeout.
+EAGAIN returns the waiting state; EOF before establishment is an I/O failure.
+A TLS refusal is Protocol. Flush any alert best-effort before closing.
+
+<div class="ref-item" id="tls-io-Handshake-from_client" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-from_client">tls.io.Handshake.from_client</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L99" target="_blank" rel="noopener" title="tls.io.Handshake.from_client on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.from_client(client: tls.Client, move fd: std.os.Fd, seed: [u8; 32], now: std.time.Timestamp, now_ms: u64, timeout_ms: u64) -> Handshake
+```
+
+Deadline-enforcing counterpart to `from_client_manual`; borrows rather than consumes `client`.
+
+<div class="ref-item" id="tls-io-Handshake-from_client_manual" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-from_client_manual">tls.io.Handshake.from_client_manual</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L81" target="_blank" rel="noopener" title="tls.io.Handshake.from_client_manual on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.from_client_manual(client: tls.Client, move fd: std.os.Fd, seed: [u8; 32], now: std.time.Timestamp) -> Handshake
+```
+
+Borrows a reusable client configuration, sharing its trust store with the new handshake.
+The caller keeps the client and can start more handshakes before or after closing this one.
+
+<div class="ref-item" id="tls-io-Handshake-pending_write" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-pending_write">tls.io.Handshake.pending_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L113" target="_blank" rel="noopener" title="tls.io.Handshake.pending_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.pending_write(h: Handshake) -> u64
+```
+
+Number of unsent ciphertext bytes buffered for this handshake.
+
+<div class="ref-item" id="tls-io-Handshake-server" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-server">tls.io.Handshake.server</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L85" target="_blank" rel="noopener" title="tls.io.Handshake.server on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.server(server: tls.TlsServer, move fd: std.os.Fd, seed: [u8; 32], now_ms: u64, timeout_ms: u64) -> Handshake
+```
+
+<div class="ref-item" id="tls-io-Handshake-server_manual" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-server_manual">tls.io.Handshake.server_manual</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L69" target="_blank" rel="noopener" title="tls.io.Handshake.server_manual on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.server_manual(server: tls.TlsServer, move fd: std.os.Fd, seed: [u8; 32]) -> Handshake
+```
+
+For callers enforcing their own deadline with Handshake.advance.
+
+<div class="ref-item" id="tls-io-Handshake-wants_write" data-of="tls.io.Handshake"><a class="ref-name" href="#tls-io-Handshake-wants_write">tls.io.Handshake.wants_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L110" target="_blank" rel="noopener" title="tls.io.Handshake.wants_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Handshake.wants_write(h: Handshake) -> bool from { h }
+```
+
+Whether the handshake still has ciphertext to flush before it can read: a caller watching the
+socket asks for writable readiness exactly while this is true, and for readable readiness after.
+
+</div>
 
 <div class="ref-item" id="tls-io-Stream"><a class="ref-name" href="#tls-io-Stream">tls.io.Stream</a><a class="ref-of" href="#of-tls-io-Stream">20 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L26" target="_blank" rel="noopener" title="tls.io.Stream on GitHub">pkg/tls/io/stream.blood ↗</a></div>
 
@@ -452,11 +999,359 @@ pub struct Handshake
 pub struct Stream
 ```
 
+<div class="ref-members" id="of-tls-io-Stream">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-io-Stream-alpn" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-alpn">tls.io.Stream.alpn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L127" target="_blank" rel="noopener" title="tls.io.Stream.alpn on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.alpn(s: Stream) -> Option<str>
+```
+
+Negotiated ALPN protocol for the lifetime of this stream, or `None` if omitted.
+
+<div class="ref-item" id="tls-io-Stream-borrow_fd" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-borrow_fd">tls.io.Stream.borrow_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L106" target="_blank" rel="noopener" title="tls.io.Stream.borrow_fd on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.borrow_fd(s: Stream) -> std.os.BorrowedFd from { s }
+```
+
+<div class="ref-item" id="tls-io-Stream-buffered_read" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-buffered_read">tls.io.Stream.buffered_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L146" target="_blank" rel="noopener" title="tls.io.Stream.buffered_read on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.buffered_read(s: Stream) -> u64
+```
+
+Number of unread ciphertext bytes buffered for this stream.
+
+<div class="ref-item" id="tls-io-Stream-close" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-close">tls.io.Stream.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L502" target="_blank" rel="noopener" title="tls.io.Stream.close on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.close(move s: Stream) needs { std.sys.Net }
+```
+
+Aborts the session and closes the descriptor. It deliberately does not synthesize close_notify;
+callers that need a clean TLS close call shutdown_write first.
+
+<div class="ref-item" id="tls-io-Stream-close_notify" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-close_notify">tls.io.Stream.close_notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L474" target="_blank" rel="noopener" title="tls.io.Stream.close_notify on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.close_notify(move s: Stream) -> Wire
+```
+
+Queues `close_notify` when the session is alive, wipes and aborts the session, clears unread
+receive bytes, and returns the underlying `Wire` without shutting down or closing the socket.
+Use this when a caller must flush `close_notify` while keeping the socket open to read raw peer
+bytes; otherwise call `Stream.shutdown_write`.
+
+<div class="ref-item" id="tls-io-Stream-flush" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-flush">tls.io.Stream.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L385" target="_blank" rel="noopener" title="tls.io.Stream.flush on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.flush(mut s: Stream) -> Flush needs { std.sys.Net }
+```
+
+Drains ciphertext this stream queued without reading the socket. A send failure fails the
+session closed and drops buffered ciphertext, so its plaintext can never be sealed twice.
+
+<div class="ref-item" id="tls-io-Stream-from_session" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-from_session">tls.io.Stream.from_session</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L121" target="_blank" rel="noopener" title="tls.io.Stream.from_session on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.from_session(move wire: Wire, move session: tls.Session, alpn: Option<str>) -> Stream
+```
+
+Wraps an already-established TLS session and its buffered socket. The stream inherits
+`is_alive()` and `peer_closed()` from `session`; when `session.peer_closed()` is already true,
+any trailing buffered receive bytes are discarded (RFC 8446 §6.1).
+
+<div class="ref-item" id="tls-io-Stream-into_fd" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-into_fd">tls.io.Stream.into_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L493" target="_blank" rel="noopener" title="tls.io.Stream.into_fd on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.into_fd(move s: Stream) -> std.os.Fd
+```
+
+Aborts the session, wipes buffered bytes, and returns the underlying socket without closing it.
+
+<div class="ref-item" id="tls-io-Stream-is_alive" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-is_alive">tls.io.Stream.is_alive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L130" target="_blank" rel="noopener" title="tls.io.Stream.is_alive on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.is_alive(s: Stream) -> bool
+```
+
+True while the underlying TLS session has not failed closed.
+
+<div class="ref-item" id="tls-io-Stream-needs_recv" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-needs_recv">tls.io.Stream.needs_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L149" target="_blank" rel="noopener" title="tls.io.Stream.needs_recv on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.needs_recv(s: Stream) -> bool
+```
+
+True when no complete TLS record (or invalid header) is already buffered in the receive buffer.
+
+<div class="ref-item" id="tls-io-Stream-peer_closed" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-peer_closed">tls.io.Stream.peer_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L133" target="_blank" rel="noopener" title="tls.io.Stream.peer_closed on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.peer_closed(s: Stream) -> bool
+```
+
+True once the peer's `close_notify` alert has been received.
+
+<div class="ref-item" id="tls-io-Stream-pending_write" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-pending_write">tls.io.Stream.pending_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L139" target="_blank" rel="noopener" title="tls.io.Stream.pending_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.pending_write(s: Stream) -> u64
+```
+
+Number of unsent ciphertext bytes buffered for this stream.
+
+<div class="ref-item" id="tls-io-Stream-read" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-read">tls.io.Stream.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L276" target="_blank" rel="noopener" title="tls.io.Stream.read on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.read(move s: Stream, mut plain: std.bytes.Bytes) -> (Stream, Flow) needs { std.sys.Net }
+```
+
+Opens records until one yields application data, the peer closes, or the socket has nothing
+more to give. At most one non-empty application-data record is delivered per call: records
+already buffered behind it stay in `rx` for the next call. Partial records read on until the
+socket finishes them, and records that carry no data (a ticket, a KeyUpdate, an empty record)
+are absorbed and reading continues, so a quiet peer costs no extra call.
+
+Ciphertext this session queued for the socket drains first, but backpressure on it never hides
+a record that can still be opened: a reciprocal KeyUpdate waiting for a writable socket does
+not hold back the data behind it. Only a drain failure ends the read.
+
+TCP EOF without a prior close_notify is truncation and therefore Failed, never Ended, and it
+ends the session: it wipes both directions' keys and throws away buffered ciphertext, so every
+later read, write and shutdown_write fails closed rather than writing into a dead connection.
+
+Blocked means the socket has nothing more to give. A caller waiting for readiness asks for
+writable readiness for as long as `Stream.wants_write()` is true and readable readiness
+always: a session with a queued KeyUpdate needs a writable socket before its peer hears it,
+but reads must keep arriving.
+
+<div class="ref-item" id="tls-io-Stream-read_buffered" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-read_buffered">tls.io.Stream.read_buffered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L285" target="_blank" rel="noopener" title="tls.io.Stream.read_buffered on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.read_buffered(move s: Stream, mut plain: std.bytes.Bytes) -> (Stream, Flow) needs { std.sys.Net }
+```
+
+Opens only records already buffered in `wire.rx`, never reading the socket. Returns
+`Flow.Moved` when a buffered record delivered plaintext, `Flow.Blocked` when a complete record
+must still arrive, and `Flow.Failed` after a failed drain or a rejected record. A drain error
+fails the session closed, so a retry cannot reuse a dead session's keys. A caller uses this to
+decode coalesced traffic while earlier ciphertext is still flushing.
+
+<div class="ref-item" id="tls-io-Stream-readable" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-readable">tls.io.Stream.readable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L152" target="_blank" rel="noopener" title="tls.io.Stream.readable on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.readable(s: Stream) -> u64 needs { std.sys.Net } fails { std.sys.IoError }
+```
+
+Reports bytes immediately readable from the underlying socket.
+
+<div class="ref-item" id="tls-io-Stream-sent_bytes" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-sent_bytes">tls.io.Stream.sent_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L143" target="_blank" rel="noopener" title="tls.io.Stream.sent_bytes on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.sent_bytes(s: Stream) -> u64
+```
+
+Cumulative ciphertext bytes written since the last full drain (matches `Wire.sent_bytes`;
+may exceed the underlying transmit buffer length after compaction).
+
+<div class="ref-item" id="tls-io-Stream-shutdown_write" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-shutdown_write">tls.io.Stream.shutdown_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L481" target="_blank" rel="noopener" title="tls.io.Stream.shutdown_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.shutdown_write(move s: Stream) -> Shutdown needs { std.sys.Net }
+```
+
+<div class="ref-item" id="tls-io-Stream-wants_write" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-wants_write">tls.io.Stream.wants_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L136" target="_blank" rel="noopener" title="tls.io.Stream.wants_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.wants_write(s: Stream) -> bool from { s }
+```
+
+True while ciphertext remains to flush, even after a write accepted all plaintext.
+
+<div class="ref-item" id="tls-io-Stream-write" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-write">tls.io.Stream.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L350" target="_blank" rel="noopener" title="tls.io.Stream.write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.write(move s: Stream, plain: [u8]) -> (Stream, Flow) needs { std.sys.Net }
+```
+
+Accepts plaintext only when earlier ciphertext has drained. Receiving the peer's close_notify
+closes only its write side (RFC 8446 §6.1), so the local side keeps writing until it sends its
+own close_notify. Once close_notify is queued, no further application record can be written.
+
+<div class="ref-item" id="tls-io-Stream-write_pair" data-of="tls.io.Stream"><a class="ref-name" href="#tls-io-Stream-write_pair">tls.io.Stream.write_pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L356" target="_blank" rel="noopener" title="tls.io.Stream.write_pair on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Stream.write_pair(move s: Stream, head: [u8], body: [u8]) -> (Stream, Flow) needs { std.sys.Net }
+```
+
+Coalesces `head` and `body` into consecutive TLS records under one `wire.tx.reserve` and
+flushes them in a single `wire.drain()` `send`, preserving backpressure and error semantics.
+
+</div>
+
 <div class="ref-item" id="tls-io-Wire"><a class="ref-name" href="#tls-io-Wire">tls.io.Wire</a><a class="ref-of" href="#of-tls-io-Wire">19 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L19" target="_blank" rel="noopener" title="tls.io.Wire on GitHub">pkg/tls/io/wire.blood ↗</a></div>
 
 ```blood sig
 pub struct Wire
 ```
+
+<div class="ref-members" id="of-tls-io-Wire">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-io-Wire-borrow" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-borrow">tls.io.Wire.borrow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L32" target="_blank" rel="noopener" title="tls.io.Wire.borrow on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.borrow(w: Wire) -> std.os.BorrowedFd from { w }
+```
+
+Borrows the socket for a poller. The `Wire` owner remains responsible for closing it.
+
+<div class="ref-item" id="tls-io-Wire-buffered_read" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-buffered_read">tls.io.Wire.buffered_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L44" target="_blank" rel="noopener" title="tls.io.Wire.buffered_read on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.buffered_read(w: Wire) -> u64
+```
+
+Number of unread bytes currently buffered in the receive buffer.
+
+<div class="ref-item" id="tls-io-Wire-clear_read" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-clear_read">tls.io.Wire.clear_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L59" target="_blank" rel="noopener" title="tls.io.Wire.clear_read on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.clear_read(mut w: Wire)
+```
+
+Discards all buffered receive bytes.
+
+<div class="ref-item" id="tls-io-Wire-close" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-close">tls.io.Wire.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L162" target="_blank" rel="noopener" title="tls.io.Wire.close on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.close(move w: Wire) needs { std.sys.Net }
+```
+
+<div class="ref-item" id="tls-io-Wire-drain" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-drain">tls.io.Wire.drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L121" target="_blank" rel="noopener" title="tls.io.Wire.drain on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.drain(mut w: Wire) -> Result<bool, tls.Error> needs { std.sys.Net }
+```
+
+Drains queued bytes, preserving the socket error. False means wait for writable readiness.
+
+<div class="ref-item" id="tls-io-Wire-flush" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-flush">tls.io.Wire.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L125" target="_blank" rel="noopener" title="tls.io.Wire.flush on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.flush(mut w: Wire) -> Flush needs { std.sys.Net }
+```
+
+<div class="ref-item" id="tls-io-Wire-half_close" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-half_close">tls.io.Wire.half_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L74" target="_blank" rel="noopener" title="tls.io.Wire.half_close on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.half_close(w: Wire) needs { std.sys.Net } fails { std.sys.IoError }
+```
+
+Performs a bare TCP write-side FIN without sending a TLS `close_notify` alert; calling it on a
+TLS-wrapped socket yields truncation on the peer. Use `Stream.shutdown_write` for a clean TLS
+close.
+
+<div class="ref-item" id="tls-io-Wire-into_fd" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-into_fd">tls.io.Wire.into_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L155" target="_blank" rel="noopener" title="tls.io.Wire.into_fd on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.into_fd(move w: Wire) -> std.os.Fd
+```
+
+Zeroizes buffered bytes and releases ownership of the underlying socket without closing it.
+
+<div class="ref-item" id="tls-io-Wire-needs_recv" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-needs_recv">tls.io.Wire.needs_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L133" target="_blank" rel="noopener" title="tls.io.Wire.needs_recv on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.needs_recv(w: Wire) -> bool
+```
+
+A complete record or an invalid header can already be handled by TLS.
+
+<div class="ref-item" id="tls-io-Wire-new" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-new">tls.io.Wire.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L27" target="_blank" rel="noopener" title="tls.io.Wire.new on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.new(move fd: std.os.Fd) -> Wire
+```
+
+<div class="ref-item" id="tls-io-Wire-pending_write" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-pending_write">tls.io.Wire.pending_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L38" target="_blank" rel="noopener" title="tls.io.Wire.pending_write on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.pending_write(w: Wire) -> u64
+```
+
+Number of unsent bytes remaining in the transmit buffer.
+
+<div class="ref-item" id="tls-io-Wire-queue_read" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-queue_read">tls.io.Wire.queue_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L50" target="_blank" rel="noopener" title="tls.io.Wire.queue_read on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.queue_read(mut w: Wire, bytes: [u8])
+```
+
+Appends `bytes` to the receive buffer ahead of parsing or handshake stepping.
+
+<div class="ref-item" id="tls-io-Wire-queue_write" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-queue_write">tls.io.Wire.queue_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L47" target="_blank" rel="noopener" title="tls.io.Wire.queue_write on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.queue_write(mut w: Wire, bytes: [u8])
+```
+
+Appends `bytes` to the transmit buffer without disturbing an in-progress partial send.
+
+<div class="ref-item" id="tls-io-Wire-readable" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-readable">tls.io.Wire.readable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L67" target="_blank" rel="noopener" title="tls.io.Wire.readable on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.readable(w: Wire) -> u64 needs { std.sys.Net } fails { std.sys.IoError }
+```
+
+Reports bytes immediately readable from the underlying socket.
+
+<div class="ref-item" id="tls-io-Wire-receive" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-receive">tls.io.Wire.receive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L144" target="_blank" rel="noopener" title="tls.io.Wire.receive on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.receive(mut w: Wire) -> Flow needs { std.sys.Net }
+```
+
+Read ciphertext once. TLS decides whether TCP EOF follows a close_notify.
+
+<div class="ref-item" id="tls-io-Wire-sent_bytes" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-sent_bytes">tls.io.Wire.sent_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L41" target="_blank" rel="noopener" title="tls.io.Wire.sent_bytes on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.sent_bytes(w: Wire) -> u64
+```
+
+Cumulative bytes written since the last full drain (may exceed `tx.len()` after compaction).
+
+<div class="ref-item" id="tls-io-Wire-step_client_handshake" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-step_client_handshake">tls.io.Wire.step_client_handshake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L62" target="_blank" rel="noopener" title="tls.io.Wire.step_client_handshake on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.step_client_handshake(mut w: Wire, move hs: tls.TlsHandshake) -> tls.Progress fails { tls.Error }
+```
+
+Steps a sans-I/O client handshake directly against this wire's receive and transmit buffers.
+
+<div class="ref-item" id="tls-io-Wire-take_read" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-take_read">tls.io.Wire.take_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L53" target="_blank" rel="noopener" title="tls.io.Wire.take_read on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.take_read(mut w: Wire, mut dst: std.bytes.Bytes)
+```
+
+Appends all buffered receive bytes into `dst` and clears the receive buffer.
+
+<div class="ref-item" id="tls-io-Wire-wants_write" data-of="tls.io.Wire"><a class="ref-name" href="#tls-io-Wire-wants_write">tls.io.Wire.wants_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L35" target="_blank" rel="noopener" title="tls.io.Wire.wants_write on GitHub">pkg/tls/io/wire.blood ↗</a></div>
+
+```blood sig
+pub fn Wire.wants_write(w: Wire) -> bool
+```
+
+True while the transmit buffer holds unsent bytes.
+
+</div>
 
 <div class="ref-item" id="tls-KeySchedule"><a class="ref-name" href="#tls-KeySchedule">tls.KeySchedule</a><a class="ref-of" href="#of-tls-KeySchedule">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L584" target="_blank" rel="noopener" title="tls.KeySchedule on GitHub">pkg/tls/handshake.blood ↗</a></div>
 
@@ -466,6 +1361,68 @@ pub struct KeySchedule
 
 The key schedule of RFC 8446 §7.1 without a PSK: one secret, moving from Early to Handshake
 to Master, in the first `hash.len()` bytes (`Sha256` or `Sha384`).
+
+<div class="ref-members" id="of-tls-KeySchedule">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-KeySchedule-derive" data-of="tls.KeySchedule"><a class="ref-name" href="#tls-KeySchedule-derive">tls.KeySchedule.derive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L676" target="_blank" rel="noopener" title="tls.KeySchedule.derive on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn KeySchedule.derive(ks: KeySchedule, label: str, transcript_hash: [u8], mut out: [u8]) requires transcript_hash.len == ks.hash.len() && out.len == ks.hash.len()
+```
+
+Derive-Secret(current secret, `label`, Messages), `transcript_hash` being
+Transcript-Hash(Messages): from the Handshake Secret, `c hs traffic` and `s hs traffic` over
+ClientHello..ServerHello; from the Master Secret, `c ap traffic` and `s ap traffic` over
+ClientHello..server Finished.
+
+<div class="ref-item" id="tls-KeySchedule-early" data-of="tls.KeySchedule"><a class="ref-name" href="#tls-KeySchedule-early">tls.KeySchedule.early</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L615" target="_blank" rel="noopener" title="tls.KeySchedule.early on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn KeySchedule.early(hash: HashAlg) -> KeySchedule requires hash.len() <= 48
+```
+
+Early Secret = HKDF-Extract(salt 0, IKM `hash.len()` zero bytes): no PSK is ever offered.
+
+<div class="ref-item" id="tls-KeySchedule-enter_handshake" data-of="tls.KeySchedule"><a class="ref-name" href="#tls-KeySchedule-enter_handshake">tls.KeySchedule.enter_handshake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L659" target="_blank" rel="noopener" title="tls.KeySchedule.enter_handshake on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn KeySchedule.enter_handshake(mut ks: KeySchedule, move shared: Secret32)
+```
+
+Handshake Secret = HKDF-Extract(Derive-Secret(Early Secret, "derived", Transcript-Hash("")),
+shared). The (EC)DHE secret is wiped here, the one place it is used.
+
+<div class="ref-item" id="tls-KeySchedule-enter_master" data-of="tls.KeySchedule"><a class="ref-name" href="#tls-KeySchedule-enter_master">tls.KeySchedule.enter_master</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L666" target="_blank" rel="noopener" title="tls.KeySchedule.enter_master on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn KeySchedule.enter_master(mut ks: KeySchedule)
+```
+
+Master Secret = HKDF-Extract(Derive-Secret(Handshake Secret, "derived", Transcript-Hash("")),
+`hash.len()` zero bytes).
+
+<div class="ref-item" id="tls-KeySchedule-wipe" data-of="tls.KeySchedule"><a class="ref-name" href="#tls-KeySchedule-wipe">tls.KeySchedule.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L603" target="_blank" rel="noopener" title="tls.KeySchedule.wipe on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn KeySchedule.wipe(move ks: KeySchedule)
+```
+
+Wipes the schedule's secret in place before consuming its linear guard. Callers that
+borrowed the local or hold an `owns_buf` wrapper should call `ks.zeroize()` on the slot
+they hold before moving it here (see `Secret32.wipe`).
+
+<div class="ref-item" id="tls-KeySchedule-zeroize" data-of="tls.KeySchedule"><a class="ref-name" href="#tls-KeySchedule-zeroize">tls.KeySchedule.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L590" target="_blank" rel="noopener" title="tls.KeySchedule.zeroize on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn KeySchedule.zeroize(mut ks: KeySchedule)
+```
+
+Zeroes the schedule's secret in place. The schedule still holds its linear guard: end it with
+`KeySchedule.wipe`.
+
+</div>
 
 <div class="ref-item" id="tls-KeyUsage"><a class="ref-name" href="#tls-KeyUsage">tls.KeyUsage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509.blood#L12" target="_blank" rel="noopener" title="tls.KeyUsage on GitHub">pkg/tls/x509.blood ↗</a></div>
 
@@ -504,6 +1461,52 @@ pub linear struct Secret32
 32 secret bytes: an (EC)DHE shared secret on its way into the key schedule. Linear, so it is
 wiped by the one thing that consumes it and cannot be copied, printed or packed on the way.
 
+<div class="ref-members" id="of-tls-Secret32">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Secret32-expose" data-of="tls.Secret32"><a class="ref-name" href="#tls-Secret32-expose">tls.Secret32.expose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1010" target="_blank" rel="noopener" title="tls.Secret32.expose on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Secret32.expose(s: Secret32) -> [u8; 32]
+```
+
+The bytes, for the primitive that must compute on them. The copy is the caller's to wipe.
+
+<div class="ref-item" id="tls-Secret32-from_array" data-of="tls.Secret32"><a class="ref-name" href="#tls-Secret32-from_array">tls.Secret32.from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1007" target="_blank" rel="noopener" title="tls.Secret32.from_array on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Secret32.from_array(bytes: [u8; 32]) -> Secret32
+```
+
+<div class="ref-item" id="tls-Secret32-wipe" data-of="tls.Secret32"><a class="ref-name" href="#tls-Secret32-wipe">tls.Secret32.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1028" target="_blank" rel="noopener" title="tls.Secret32.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Secret32.wipe(move s: Secret32)
+```
+
+Zeroes `s` in place before disarming the linear handle.
+
+Compiler boundary: `CallStage.OwnedValue` (`compiler/llvm/llvm_calls.blood`) passes a
+movable `ParamConvention.Move` aggregate directly without copying when
+`can_move_owned_arg_direct` holds (`ParamAbi.AggregateByMovePtr` with unique operand
+identity, backed by its own `ScratchAlloca` or an unguarded, non-borrowed, non-`needs_zero`,
+interior-mut-free, disjoint `BorrowedPtr` slot), and still stages a copy of `owns_buf`
+arguments otherwise; cross-unit non-leaf borrows (`decoded_nocapture`) force a copy on a
+later move, and matching an enum by move copies the payload. When holding a local secret
+after a borrow (or inside an `owns_buf` / enum wrapper), zeroize in place before moving to
+consume the handle.
+
+<div class="ref-item" id="tls-Secret32-zeroize" data-of="tls.Secret32"><a class="ref-name" href="#tls-Secret32-zeroize">tls.Secret32.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1013" target="_blank" rel="noopener" title="tls.Secret32.zeroize on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Secret32.zeroize(mut s: Secret32)
+```
+
+Zeroes the 32-byte secret array in place.
+
+</div>
+
 <div class="ref-item" id="tls-Secret48"><a class="ref-name" href="#tls-Secret48">tls.Secret48</a><a class="ref-of" href="#of-tls-Secret48">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1035" target="_blank" rel="noopener" title="tls.Secret48 on GitHub">pkg/tls/types.blood ↗</a></div>
 
 ```blood sig
@@ -512,6 +1515,43 @@ pub linear struct Secret48
 
 48 secret bytes: a P-384 ECDH shared secret. Linear, so it is wiped by the one thing that
 consumes it and cannot be copied, printed or packed on the way.
+
+<div class="ref-members" id="of-tls-Secret48">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Secret48-expose" data-of="tls.Secret48"><a class="ref-name" href="#tls-Secret48-expose">tls.Secret48.expose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1044" target="_blank" rel="noopener" title="tls.Secret48.expose on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Secret48.expose(s: Secret48) -> [u8; 48]
+```
+
+The bytes, for the primitive that must compute on them. The copy is the caller's to wipe.
+
+<div class="ref-item" id="tls-Secret48-from_array" data-of="tls.Secret48"><a class="ref-name" href="#tls-Secret48-from_array">tls.Secret48.from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1041" target="_blank" rel="noopener" title="tls.Secret48.from_array on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Secret48.from_array(bytes: [u8; 48]) -> Secret48
+```
+
+<div class="ref-item" id="tls-Secret48-wipe" data-of="tls.Secret48"><a class="ref-name" href="#tls-Secret48-wipe">tls.Secret48.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1053" target="_blank" rel="noopener" title="tls.Secret48.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Secret48.wipe(move s: Secret48)
+```
+
+Zeroes `s` in place before disarming the linear handle (see `Secret32.wipe` for the compiler
+boundary on zeroizing in place before moving after a borrow).
+
+<div class="ref-item" id="tls-Secret48-zeroize" data-of="tls.Secret48"><a class="ref-name" href="#tls-Secret48-zeroize">tls.Secret48.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1047" target="_blank" rel="noopener" title="tls.Secret48.zeroize on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Secret48.zeroize(mut s: Secret48)
+```
+
+Zeroes the 48-byte secret array in place.
+
+</div>
 
 <div class="ref-item" id="tls-ServerConfig"><a class="ref-name" href="#tls-ServerConfig">tls.ServerConfig</a><a class="ref-of" href="#of-tls-ServerConfig">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L799" target="_blank" rel="noopener" title="tls.ServerConfig on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -524,6 +1564,20 @@ pub struct ServerConfig { identities: std.Vec<ServerIdentity>, fallback: std.Opt
 - `suites: std.Vec<CipherSuite>`: Empty means SUITES in server-preference order; a non-empty list restricts negotiation.
 - `groups: std.Vec<Group>`: Empty means GROUPS in server-preference order; one non-default group can require HRR.
 
+<div class="ref-members" id="of-tls-ServerConfig">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-ServerConfig-wipe" data-of="tls.ServerConfig"><a class="ref-name" href="#tls-ServerConfig-wipe">tls.ServerConfig.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L831" target="_blank" rel="noopener" title="tls.ServerConfig.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerConfig.wipe(move cfg: ServerConfig)
+```
+
+Wipes and consumes every identity's linear private key in `cfg`.
+
+</div>
+
 <div class="ref-item" id="tls-ServerHandshake"><a class="ref-name" href="#tls-ServerHandshake">tls.ServerHandshake</a><a class="ref-of" href="#of-tls-ServerHandshake">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L885" target="_blank" rel="noopener" title="tls.ServerHandshake on GitHub">pkg/tls/types.blood ↗</a></div>
 
 ```blood sig
@@ -531,6 +1585,33 @@ pub linear struct ServerHandshake
 ```
 
 A server handshake in progress (RFC 8446 §A.2).
+
+<div class="ref-members" id="of-tls-ServerHandshake">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-ServerHandshake-abort" data-of="tls.ServerHandshake"><a class="ref-name" href="#tls-ServerHandshake-abort">tls.ServerHandshake.abort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L95" target="_blank" rel="noopener" title="tls.ServerHandshake.abort on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
+
+```blood sig
+pub fn ServerHandshake.abort(move hs: ServerHandshake) -> Phase
+```
+
+Ends an incomplete server handshake and reports what it awaited for Error.Truncated.
+Every state is wiped in this call's own slot before its linear guards are disarmed: the
+ClientHello wait's seed and inbox, and the Finished wait's secrets, read record key, transcript
+and inbox. End a server handshake that will not finish with this call; the in-place wipes it
+uses are private to the package (see `Secret32.wipe`).
+
+<div class="ref-item" id="tls-ServerHandshake-step" data-of="tls.ServerHandshake"><a class="ref-name" href="#tls-ServerHandshake-step">tls.ServerHandshake.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L542" target="_blank" rel="noopener" title="tls.ServerHandshake.step on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
+
+```blood sig
+pub fn ServerHandshake.step(move hs: ServerHandshake, mut rx: std.bytes.Bytes, mut tx: std.bytes.Bytes) -> ServerProgress fails { Error }
+```
+
+Advances a server as far as the bytes in rx permit. A failed step consumes the handshake and
+appends its alert, plaintext before ServerHello and under the application write key afterwards.
+
+</div>
 
 <div class="ref-item" id="tls-ServerIdentity"><a class="ref-name" href="#tls-ServerIdentity">tls.ServerIdentity</a><a class="ref-of" href="#of-tls-ServerIdentity">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L792" target="_blank" rel="noopener" title="tls.ServerIdentity on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -540,11 +1621,148 @@ pub struct ServerIdentity { chain: std.Vec<std.Vec<u8>>, key: ServerKey, names: 
 
 - `names: std.Vec<str>`: DNS names and leading-*. wildcards covered by this identity, used before fallback.
 
+<div class="ref-members" id="of-tls-ServerIdentity">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-ServerIdentity-from_pem" data-of="tls.ServerIdentity"><a class="ref-name" href="#tls-ServerIdentity-from_pem">tls.ServerIdentity.from_pem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/server_config.blood#L446" target="_blank" rel="noopener" title="tls.ServerIdentity.from_pem on GitHub">pkg/tls/server_config.blood ↗</a></div>
+
+```blood sig
+pub fn ServerIdentity.from_pem(chain_pem: [u8], key_pem: [u8], move names: Vec<str>) -> ServerIdentity fails { ServerConfigError }
+```
+
+<div class="ref-item" id="tls-ServerIdentity-wipe" data-of="tls.ServerIdentity"><a class="ref-name" href="#tls-ServerIdentity-wipe">tls.ServerIdentity.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L825" target="_blank" rel="noopener" title="tls.ServerIdentity.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerIdentity.wipe(move id: ServerIdentity)
+```
+
+Wipes and consumes this identity's linear private key.
+
+</div>
+
 <div class="ref-item" id="tls-ServerKey"><a class="ref-name" href="#tls-ServerKey">tls.ServerKey</a><a class="ref-of" href="#of-tls-ServerKey">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L562" target="_blank" rel="noopener" title="tls.ServerKey on GitHub">pkg/tls/types.blood ↗</a></div>
 
 ```blood sig
 pub struct ServerKey
 ```
+
+<div class="ref-members" id="of-tls-ServerKey">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-ServerKey-duplicate" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-duplicate">tls.ServerKey.duplicate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L610" target="_blank" rel="noopener" title="tls.ServerKey.duplicate on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.duplicate(k: ServerKey) -> ServerKey
+```
+
+<div class="ref-item" id="tls-ServerKey-ed25519" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-ed25519">tls.ServerKey.ed25519</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L568" target="_blank" rel="noopener" title="tls.ServerKey.ed25519 on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.ed25519(seed: [u8; 32]) -> ServerKey
+```
+
+<div class="ref-item" id="tls-ServerKey-from_pem" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-from_pem">tls.ServerKey.from_pem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/server_config.blood#L386" target="_blank" rel="noopener" title="tls.ServerKey.from_pem on GitHub">pkg/tls/server_config.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.from_pem(pem: [u8]) -> ServerKey fails { ServerConfigError }
+```
+
+<div class="ref-item" id="tls-ServerKey-into_p256_secret" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-into_p256_secret">tls.ServerKey.into_p256_secret</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L634" target="_blank" rel="noopener" title="tls.ServerKey.into_p256_secret on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.into_p256_secret(move k: ServerKey) -> Secret32 fails { ServerConfigError }
+```
+
+Consumes a P-256 `ServerKey`, returning its validated 32-byte scalar inside a linear
+`Secret32` and wiping `k`'s backing buffer on every path (including failure).
+
+<div class="ref-item" id="tls-ServerKey-kind" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-kind">tls.ServerKey.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L608" target="_blank" rel="noopener" title="tls.ServerKey.kind on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.kind(k: ServerKey) -> ServerKeyKind
+```
+
+<div class="ref-item" id="tls-ServerKey-matches" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-matches">tls.ServerKey.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L656" target="_blank" rel="noopener" title="tls.ServerKey.matches on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.matches(k: ServerKey, key: PublicKey, key_src: [u8]) -> bool
+```
+
+<div class="ref-item" id="tls-ServerKey-p256" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-p256">tls.ServerKey.p256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L570" target="_blank" rel="noopener" title="tls.ServerKey.p256 on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.p256(scalar: [u8; 32]) -> ServerKey fails { ServerConfigError }
+```
+
+<div class="ref-item" id="tls-ServerKey-p384" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-p384">tls.ServerKey.p384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L575" target="_blank" rel="noopener" title="tls.ServerKey.p384 on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.p384(scalar: [u8; 48]) -> ServerKey fails { ServerConfigError }
+```
+
+<div class="ref-item" id="tls-ServerKey-rsa" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-rsa">tls.ServerKey.rsa</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L587" target="_blank" rel="noopener" title="tls.ServerKey.rsa on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.rsa(n: [u8], e: [u8], d: [u8], p: [u8], q: [u8], dp: [u8], dq: [u8], q_inv: [u8]) -> ServerKey fails { ServerConfigError }
+```
+
+Builds an RSA private key from its two-prime CRT components after validating every size and
+congruence. The components live concatenated in `secret`, which `wipe` zeroes in one pass.
+
+<div class="ref-item" id="tls-ServerKey-rsa_pss_sign" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-rsa_pss_sign">tls.ServerKey.rsa_pss_sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/rsa_sign.blood#L1055" target="_blank" rel="noopener" title="tls.ServerKey.rsa_pss_sign on GitHub">pkg/tls/rsa_sign.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.rsa_pss_sign(k: ServerKey, hash: HashAlg, digest: [u8], salt: [u8]) -> Vec<u8> fails { BadSignature } requires digest.len == hash.len() && salt.len == hash.len()
+```
+
+<div class="ref-item" id="tls-ServerKey-scheme" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-scheme">tls.ServerKey.scheme</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L647" target="_blank" rel="noopener" title="tls.ServerKey.scheme on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.scheme(k: ServerKey) -> SigScheme
+```
+
+<div class="ref-item" id="tls-ServerKey-sign" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-sign">tls.ServerKey.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L704" target="_blank" rel="noopener" title="tls.ServerKey.sign on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.sign(k: ServerKey, msg: [u8]) -> Vec<u8> fails { BadSignature }
+```
+
+Signs `msg` using `k`'s default scheme. Ed25519 and ECDSA are deterministic (RFC 8032 /
+RFC 6979); for RSA, derives a deterministic key-bound 32-byte salt PRK from `k`'s private
+key material via HKDF-Extract rather than using an all-zero seed. Callers with fresh
+cryptographic randomness should prefer `ServerKey.sign_seeded`.
+
+<div class="ref-item" id="tls-ServerKey-sign_scheme" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-sign_scheme">tls.ServerKey.sign_scheme</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L789" target="_blank" rel="noopener" title="tls.ServerKey.sign_scheme on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.sign_scheme(k: ServerKey, scheme: SigScheme, msg: [u8], seed: [u8; 32]) -> Vec<u8> fails { BadSignature }
+```
+
+<div class="ref-item" id="tls-ServerKey-sign_seeded" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-sign_seeded">tls.ServerKey.sign_seeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L713" target="_blank" rel="noopener" title="tls.ServerKey.sign_seeded on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.sign_seeded(k: ServerKey, msg: [u8], seed: [u8; 32]) -> Vec<u8> fails { BadSignature }
+```
+
+<div class="ref-item" id="tls-ServerKey-wipe" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-wipe">tls.ServerKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L627" target="_blank" rel="noopener" title="tls.ServerKey.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.wipe(move k: ServerKey)
+```
+
+Zeroes `k`'s private key buffer in place before consuming its linear `WipeGuard`.
+
+<div class="ref-item" id="tls-ServerKey-zeroize" data-of="tls.ServerKey"><a class="ref-name" href="#tls-ServerKey-zeroize">tls.ServerKey.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L613" target="_blank" rel="noopener" title="tls.ServerKey.zeroize on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn ServerKey.zeroize(mut k: ServerKey)
+```
+
+Zeroes `k`'s private key buffer in place while keeping its linear `WipeGuard` armed.
+
+</div>
 
 <div class="ref-item" id="tls-ServerPeer"><a class="ref-name" href="#tls-ServerPeer">tls.ServerPeer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L938" target="_blank" rel="noopener" title="tls.ServerPeer on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -564,6 +1782,165 @@ An established connection: `seal` and `open` exist only on this, which only a fi
 handshake makes. The linear guard sits beside plain state, so `seal` and `open` change the
 state in place with no heap allocation.
 
+<div class="ref-members" id="of-tls-Session">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Session-abort" data-of="tls.Session"><a class="ref-name" href="#tls-Session-abort">tls.Session.abort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L797" target="_blank" rel="noopener" title="tls.Session.abort on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.abort(move s: Session)
+```
+
+Ends the session with nothing sent: for a transport that is already gone. Wipes both traffic
+secrets, both keys and IVs and the post-handshake inbox in the incoming `s.state` slot via
+`hs_kill` before disarming the linear guard and both directions; callers that already hold
+`mut s` should wipe in place via `mark_failed(mut s)` before moving (see `Secret32.wipe`).
+
+<div class="ref-item" id="tls-Session-close_notify" data-of="tls.Session"><a class="ref-name" href="#tls-Session-close_notify">tls.Session.close_notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L777" target="_blank" rel="noopener" title="tls.Session.close_notify on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.close_notify(move s: Session, mut tx: std.bytes.Bytes)
+```
+
+Ends the session cleanly: appends a `close_notify` alert (§6.1) to `tx`, one protected
+record holding level 1 (warning) and description 0, so the peer can tell an end from a cut.
+A session that failed appends nothing: its fatal alert was its last record. Runs `hs_kill`
+once on the incoming `s.state` slot and disarms both directions without wiping again;
+callers that already hold `mut s` should wipe in place via `close_notify_in_place(mut s, mut tx)`
+or `mark_failed(mut s)` before moving (see `Secret32.wipe`).
+
+<div class="ref-item" id="tls-Session-close_notify_in_place" data-of="tls.Session"><a class="ref-name" href="#tls-Session-close_notify_in_place">tls.Session.close_notify_in_place</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L788" target="_blank" rel="noopener" title="tls.Session.close_notify_in_place on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.close_notify_in_place(mut s: Session, mut tx: std.bytes.Bytes)
+```
+
+Appends a `close_notify` alert (§6.1) to `tx` when the session is still alive, then retires
+both directions' keys, IVs, traffic secrets and inbox in place without consuming `s`.
+Callers wrapping `Session` in an `owns_buf` struct should call this before `abort` so the
+real caller-frame slot is wiped even when `move` stages a copy (see `Secret32.wipe`).
+
+<div class="ref-item" id="tls-Session-is_alive" data-of="tls.Session"><a class="ref-name" href="#tls-Session-is_alive">tls.Session.is_alive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L571" target="_blank" rel="noopener" title="tls.Session.is_alive on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.is_alive(s: Session) -> bool
+```
+
+False after the first fatal error retired the traffic keys.
+
+<div class="ref-item" id="tls-Session-mark_failed" data-of="tls.Session"><a class="ref-name" href="#tls-Session-mark_failed">tls.Session.mark_failed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L585" target="_blank" rel="noopener" title="tls.Session.mark_failed on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.mark_failed(mut s: Session)
+```
+
+Ends a session the transport failed under, in place: for a peer that vanished mid-stream, so
+a stream cannot stay alive and writable behind a cut (`Truncated`). Both directions' keys,
+IVs and traffic secrets are overwritten and both sequence numbers are exhausted, so every
+later `seal` and `open` fails `SeqOverflow` and `close_notify` appends nothing (§6.2).
+Idempotent, and it keeps the linear guard, so `Session.abort` still ends the session.
+
+<div class="ref-item" id="tls-Session-open" data-of="tls.Session"><a class="ref-name" href="#tls-Session-open">tls.Session.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L743" target="_blank" rel="noopener" title="tls.Session.open on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.open(mut s: Session, mut rx: std.bytes.Bytes, mut plain: std.bytes.Bytes, mut tx: std.bytes.Bytes) -> Opened fails { Error }
+```
+
+Takes at most one record from the front of `rx`, the caller's receive buffer, and says what
+it was. Application data is appended to `plain`; anything the client must send in answer is
+appended to `tx`, which the caller writes out after each call. A partial record is left in
+`rx` and the answer is `NeedMore`. Callers normally drain prefixes of `tx` between session
+calls: a partial prefix drain (`0 < tx.len() <= saved.len`) tightens the queued-KeyUpdate
+bound and keeps coalescing while the trailing 16-byte AEAD tag matches. Each call verifies that
+tag (or the remaining `tx.len()` suffix when fewer than 16 bytes remain), so a replaced `tx`
+buffer clears the marker, as do an empty `tx` (`tx.len() == 0`) and growth (`tx.len() >
+saved.len`), letting the next `update_requested` queue a fresh answer.
+
+Post-handshake messages (§4.6) are reassembled across records, and no other record may come
+between the parts of one (`UnexpectedMessage`, §5.1). NewSessionTicket is dropped once it
+parses (`Decode`) with no extension type twice (`IllegalParameter`, §4.2): nothing is resumed. KeyUpdate (§4.6.3) must end its record
+(`KeyBoundary`) and carry 0 or 1 (`IllegalParameter`): the read secret and key move on, and
+for update_requested the client's own KeyUpdate with update_not_requested is appended to
+`tx` under the old write key before its write secret and key move on too, unless this session
+already has one queued there as the exact tail of `tx`: one answer covers every request that
+arrives before it reaches the transport (§4.6.3), which keeps a backpressured `tx` bounded.
+Any other message is `Renegotiation`, judged from its first byte.
+
+An alert record holds two bytes (`Decode`) and its level is warning (1) or fatal (2)
+(`IllegalParameter`): `close_notify` answers `PeerClosed`, after which every call answers
+`PeerClosed` and reads nothing; `user_canceled` at warning level is `Handled`; any other,
+a fatal `user_canceled` included (§6.2), is `Error.Alert`. A change_cipher_spec is
+`BadChangeCipherSpec` (§5).
+A record that delivers no application data (every `Handled`, and a `Data` of no bytes) is
+idle: the record after `HS_MAX_IDLE` idle ones in a row, with no application data sealed by
+`seal` or `seal_pair` between them, is `UnexpectedMessage` unless it delivers some. When a
+non-closing record that does not itself rotate the read key brings it to
+`HS_READ_UPDATE_AFTER` (2^23 + 2^20, §5.5), `open` appends `KeyUpdate(update_requested)` to
+`tx` once per read key epoch; reaching `RECORD_READ_LIMIT` (2^24) fails `SeqOverflow`
+(`internal_error`) before decrypting another record.
+
+Every failure is `at: Phase.Connected`, and when it has an alert that alert is the last
+record in `tx`: level 2 (fatal) and `Alert.code()`, as the next record under the write key.
+A session that failed is dead: `abort` it. Its keys and traffic secrets are overwritten and
+neither direction has a sequence number left (§5.3), so every later call fails
+`SeqOverflow`, reading and sending nothing. `mark_failed` ends a session the transport did the same
+way, for a peer that vanished without `close_notify`.
+
+<div class="ref-item" id="tls-Session-peer_closed" data-of="tls.Session"><a class="ref-name" href="#tls-Session-peer_closed">tls.Session.peer_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L576" target="_blank" rel="noopener" title="tls.Session.peer_closed on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.peer_closed(s: Session) -> bool
+```
+
+True once the peer's `close_notify` alert has been consumed by `Session.open`.
+
+<div class="ref-item" id="tls-Session-seal" data-of="tls.Session"><a class="ref-name" href="#tls-Session-seal">tls.Session.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L662" target="_blank" rel="noopener" title="tls.Session.seal on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.seal(mut s: Session, plain: [u8], mut tx: std.bytes.Bytes) -> Result<(), Error> requires tx.cap() - tx.len() >= sealed_len(plain.len)
+```
+
+Appends `plain` as application_data records (§5.1), a new record every `RECORD_MAX_PLAIN`
+bytes; an empty `plain` appends nothing. When the write key is spent (`HalfConn.is_spent`), a KeyUpdate with
+update_not_requested goes out first under the old key, and the write secret and key move on
+(§4.6.3, §7.2). Allocates nothing: `tx` must already have room, and the trap for a caller
+that forgets is `heap_budget_exceeded`. A failed session seals nothing and returns the same
+typed error as `open`: its keys no longer exist. Application data appended here clears the
+queued-KeyUpdate note: an answer behind it is no longer the tail a peer's next request would
+extend, so the next request queues a fresh answer instead of going unanswered.
+
+<div class="ref-item" id="tls-Session-seal_empty" data-of="tls.Session"><a class="ref-name" href="#tls-Session-seal_empty">tls.Session.seal_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L691" target="_blank" rel="noopener" title="tls.Session.seal_empty on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.seal_empty(mut s: Session, mut tx: std.bytes.Bytes) -> Result<(), Error>
+```
+
+Appends one legal empty application-data record, or the same dead-session error as `seal`.
+Like `seal`, the empty record behind a queued KeyUpdate ends its standing answer. Unlike
+`seal`, it does not start the idle count again: it carries no application data.
+
+<div class="ref-item" id="tls-Session-seal_pair" data-of="tls.Session"><a class="ref-name" href="#tls-Session-seal_pair">tls.Session.seal_pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L671" target="_blank" rel="noopener" title="tls.Session.seal_pair on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.seal_pair(mut s: Session, head: [u8], body: [u8], mut tx: std.bytes.Bytes) -> Result<(), Error> requires tx.cap() - tx.len() >= sealed_len(head.len + body.len)
+```
+
+Coalesces `head` and `body` across `RECORD_MAX_PLAIN` application_data records without
+allocating or copying plaintext into intermediate buffers, hoisting AES bit-plane and GHASH
+expansion once across all records of the call.
+
+<div class="ref-item" id="tls-Session-update_keys" data-of="tls.Session"><a class="ref-name" href="#tls-Session-update_keys">tls.Session.update_keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L466" target="_blank" rel="noopener" title="tls.Session.update_keys on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn Session.update_keys(mut s: Session, request: UpdateRequest, mut tx: std.bytes.Bytes) -> Result<(), Error>
+```
+
+Explicit rotation for either role. This appends one record. A requested reciprocal update
+is asynchronous: `open` changes the read key only when the peer's update authenticates.
+
+</div>
+
 <div class="ref-item" id="tls-Sha2"><a class="ref-name" href="#tls-Sha2">tls.Sha2</a><a class="ref-of" href="#of-tls-Sha2">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L18" target="_blank" rel="noopener" title="tls.Sha2 on GitHub">pkg/tls/sha2.blood ↗</a></div>
 
 ```blood sig
@@ -577,6 +1954,83 @@ digest of what was absorbed so far and leaves the state usable (RFC 8446 §4.4.1
 callers wipe with `wipe(move h)`; internal `pkg/tls/` callers and harnesses that need
 in-place wiping call `zeroize(mut h)` or `finish_into_wipe(mut h, mut out)` before
 `tls.internal.disarm_sha2(move h)`.
+
+<div class="ref-members" id="of-tls-Sha2">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Sha2-alg" data-of="tls.Sha2"><a class="ref-name" href="#tls-Sha2-alg">tls.Sha2.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L39" target="_blank" rel="noopener" title="tls.Sha2.alg on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Sha2.alg(h: Sha2) -> HashAlg
+```
+
+<div class="ref-item" id="tls-Sha2-finish_into" data-of="tls.Sha2"><a class="ref-name" href="#tls-Sha2-finish_into">tls.Sha2.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L109" target="_blank" rel="noopener" title="tls.Sha2.finish_into on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Sha2.finish_into(h: Sha2, mut out: [u8]) requires out.len == h.alg.len()
+```
+
+Writes the digest of everything absorbed so far to `out`, leaving `h` usable.
+
+<div class="ref-item" id="tls-Sha2-finish_into_wipe" data-of="tls.Sha2"><a class="ref-name" href="#tls-Sha2-finish_into_wipe">tls.Sha2.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L79" target="_blank" rel="noopener" title="tls.Sha2.finish_into_wipe on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Sha2.finish_into_wipe(mut h: Sha2, mut out: [u8]) requires out.len >= h.alg.len()
+```
+
+Finishes `h` into `out` and wipes `h`'s active state directly in the caller's storage (`Inout`).
+
+<div class="ref-item" id="tls-Sha2-fork" data-of="tls.Sha2"><a class="ref-name" href="#tls-Sha2-fork">tls.Sha2.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L53" target="_blank" rel="noopener" title="tls.Sha2.fork on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Sha2.fork(h: Sha2) -> Sha2
+```
+
+Copies a running SHA-2 state explicitly; the caller must consume both.
+
+<div class="ref-item" id="tls-Sha2-is_wiped" data-of="tls.Sha2"><a class="ref-name" href="#tls-Sha2-is_wiped">tls.Sha2.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L69" target="_blank" rel="noopener" title="tls.Sha2.is_wiped on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Sha2.is_wiped(h: Sha2) -> bool
+```
+
+Whether `h`'s active chaining state has been wiped in place.
+
+<div class="ref-item" id="tls-Sha2-new" data-of="tls.Sha2"><a class="ref-name" href="#tls-Sha2-new">tls.Sha2.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L28" target="_blank" rel="noopener" title="tls.Sha2.new on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Sha2.new(alg: HashAlg) -> Sha2
+```
+
+The initial hash value of `alg` (§5.3.3 for SHA-256, §5.3.4 for SHA-384, §5.3.5 for SHA-512).
+
+<div class="ref-item" id="tls-Sha2-update" data-of="tls.Sha2"><a class="ref-name" href="#tls-Sha2-update">tls.Sha2.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L43" target="_blank" rel="noopener" title="tls.Sha2.update on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Sha2.update(mut h: Sha2, data: [u8])
+```
+
+Absorbs `data`, any length, directly into `h`'s active field (§6.2.2, §6.4.2).
+
+<div class="ref-item" id="tls-Sha2-wipe" data-of="tls.Sha2"><a class="ref-name" href="#tls-Sha2-wipe">tls.Sha2.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L102" target="_blank" rel="noopener" title="tls.Sha2.wipe on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Sha2.wipe(move h: Sha2)
+```
+
+Zeroes `h` in place via `zeroize` before consuming its linear `WipeGuard`. Callers that
+borrowed the local or hold an `owns_buf` wrapper should zeroize before moving (see `Secret32.wipe`).
+
+<div class="ref-item" id="tls-Sha2-zeroize" data-of="tls.Sha2"><a class="ref-name" href="#tls-Sha2-zeroize">tls.Sha2.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L59" target="_blank" rel="noopener" title="tls.Sha2.zeroize on GitHub">pkg/tls/sha2.blood ↗</a></div>
+
+```blood sig
+pub fn Sha2.zeroize(mut h: Sha2)
+```
+
+Wipes `h`'s active chaining state and partial block directly in the caller's storage (`Inout`).
+
+</div>
 
 <div class="ref-item" id="tls-SignNonce"><a class="ref-name" href="#tls-SignNonce">tls.SignNonce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sign.blood#L8" target="_blank" rel="noopener" title="tls.SignNonce on GitHub">pkg/tls/sign.blood ↗</a></div>
 
@@ -593,6 +2047,41 @@ pub linear struct TlsHandshake
 A handshake in progress: it ends in `step` answering `Established`, in a failed `step`, or in
 `abort`. Linear, so dropping or copying one is refused.
 
+<div class="ref-members" id="of-tls-TlsHandshake">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-TlsHandshake-abort" data-of="tls.TlsHandshake"><a class="ref-name" href="#tls-TlsHandshake-abort">tls.TlsHandshake.abort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L315" target="_blank" rel="noopener" title="tls.TlsHandshake.abort on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn TlsHandshake.abort(move hs: TlsHandshake) -> Phase
+```
+
+Ends a handshake that will not finish and returns the phase it awaited (the `at` of the
+`Error.Truncated` a caller raises). Its active state is wiped in the callee's incoming
+slot before the linear guards are disarmed: end a handshake that will not finish with this
+call rather than any in-place wipe, which the package keeps private (see `Secret32.wipe`).
+
+<div class="ref-item" id="tls-TlsHandshake-client" data-of="tls.TlsHandshake"><a class="ref-name" href="#tls-TlsHandshake-client">tls.TlsHandshake.client</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L852" target="_blank" rel="noopener" title="tls.TlsHandshake.client on GitHub">pkg/tls/handshake.blood ↗</a></div>
+
+```blood sig
+pub fn TlsHandshake.client(move cfg: ClientConfig, seed: [u8; 32], now: std.time.Timestamp) -> TlsHandshake
+```
+
+Starts one client handshake, consuming `cfg` without cloning its trust store. Use `Client`
+to start multiple handshakes with the same configuration.
+
+<div class="ref-item" id="tls-TlsHandshake-step" data-of="tls.TlsHandshake"><a class="ref-name" href="#tls-TlsHandshake-step">tls.TlsHandshake.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L264" target="_blank" rel="noopener" title="tls.TlsHandshake.step on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
+
+```blood sig
+pub fn TlsHandshake.step(move hs: TlsHandshake, mut rx: std.bytes.Bytes, mut tx: std.bytes.Bytes) -> Progress fails { Error }
+```
+
+Takes the handshake even when it fails. After every call, also a failed one, send what's in `tx`:
+it can hold the client's last message or an alert.
+
+</div>
+
 <div class="ref-item" id="tls-TlsServer"><a class="ref-name" href="#tls-TlsServer">tls.TlsServer</a><a class="ref-of" href="#of-tls-TlsServer">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L882" target="_blank" rel="noopener" title="tls.TlsServer on GitHub">pkg/tls/types.blood ↗</a></div>
 
 ```blood sig
@@ -600,6 +2089,36 @@ pub linear struct TlsServer
 ```
 
 A listener-owned configuration, shared across in-flight handshakes without cloning its keys.
+
+<div class="ref-members" id="of-tls-TlsServer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-TlsServer-close" data-of="tls.TlsServer"><a class="ref-name" href="#tls-TlsServer-close">tls.TlsServer.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L62" target="_blank" rel="noopener" title="tls.TlsServer.close on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
+
+```blood sig
+pub fn TlsServer.close(move s: TlsServer)
+```
+
+Releases a listener handle and wipes its long-term private keys once the last handle drops.
+
+<div class="ref-item" id="tls-TlsServer-from_config" data-of="tls.TlsServer"><a class="ref-name" href="#tls-TlsServer-from_config">tls.TlsServer.from_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L41" target="_blank" rel="noopener" title="tls.TlsServer.from_config on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
+
+```blood sig
+pub fn TlsServer.from_config(move cfg: ServerConfig) -> TlsServer fails { ServerConfigError }
+```
+
+Validates every identity, fallback and ALPN name before any handshake can encode them.
+
+<div class="ref-item" id="tls-TlsServer-handshake" data-of="tls.TlsServer"><a class="ref-name" href="#tls-TlsServer-handshake">tls.TlsServer.handshake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L57" target="_blank" rel="noopener" title="tls.TlsServer.handshake on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
+
+```blood sig
+pub fn TlsServer.handshake(s: TlsServer, seed: [u8; 32]) -> ServerHandshake
+```
+
+Starts waiting for ClientHello. The caller supplies 32 fresh cryptographic random bytes.
+
+</div>
 
 <div class="ref-item" id="tls-TrustAnchor"><a class="ref-name" href="#tls-TrustAnchor">tls.TrustAnchor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L971" target="_blank" rel="noopener" title="tls.TrustAnchor on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -624,6 +2143,120 @@ strict DER `Certificate` outer-envelope TLV framing holds, exact bytes when that
 that the OS distrusts (refused anywhere on a path), and the fingerprint folding both. A plain
 value: tests hand the verifier their own, so nothing that verifies needs a service.
 
+<div class="ref-members" id="of-tls-TrustStore">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-TrustStore-fingerprint" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-fingerprint">tls.TrustStore.fingerprint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L74" target="_blank" rel="noopener" title="tls.TrustStore.fingerprint on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.fingerprint(t: TrustStore) -> [u8; 32]
+```
+
+Precomputed SHA-256 chain digest over the ordered, length-prefixed DER anchors in `t`
+(maintained incrementally by `insert_der`), folded with the sorted deny set when it is not
+empty (`insert_denied_der`), so connection pools can ensure a cached TLS socket is only reused
+for requests using the same trust store in O(1) without rescanning anchors.
+
+<div class="ref-item" id="tls-TrustStore-from_pem" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-from_pem">tls.TrustStore.from_pem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L160" target="_blank" rel="noopener" title="tls.TrustStore.from_pem on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.from_pem(pem: [u8]) -> TrustStore fails { Error }
+```
+
+The anchors in a PEM bundle (RFC 7468 §2): every `-----BEGIN CERTIFICATE-----` block, in
+order. Text outside blocks, and blocks with any other label, are skipped. A CERTIFICATE block
+that decodes but is not a certificate this package can use as an anchor (`Cert.parse_anchor`
+refuses it) is skipped too, because one odd root must not cost a machine all its HTTPS; a
+store only ever shrinks by a skip. Fails `Error.Cert { fault: CertError.BadEncoding, depth: 0 }` for
+armor that is broken: a block with no END line, a label that differs between BEGIN and END,
+a CERTIFICATE block with nothing in it, or base64 that does not decode (whitespace between
+lines is fine, CRLF included).
+
+<div class="ref-item" id="tls-TrustStore-from_source" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-from_source">tls.TrustStore.from_source</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L312" target="_blank" rel="noopener" title="tls.TrustStore.from_source on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.from_source(src: std.sys.RootSource) -> TrustStore fails { Error }
+```
+
+A store from raw roots: a PEM bundle read as `TrustStore.from_pem` does, or DER certificates
+read as `trust_store_from_ders` does, with every certificate in `denied` added to the deny set
+(`insert_denied_der`) so OS distrust reaches leaves and intermediates, not only roots.
+
+<div class="ref-item" id="tls-TrustStore-insert_denied_der" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-insert_denied_der">tls.TrustStore.insert_denied_der</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L111" target="_blank" rel="noopener" title="tls.TrustStore.insert_denied_der on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.insert_denied_der(mut t: TrustStore, der: [u8])
+```
+
+Marks the certificate `der` as distrusted by the OS: `verify_server_chain` refuses it as the
+leaf, as an intermediate, and as an anchor, even one added with `insert_der`. When `der` has
+strict DER `Certificate` outer-envelope TLV framing (`SEQUENCE { SEQUENCE, SEQUENCE, BIT STRING }`
+with no trailing bytes), the deny set is keyed by a tagged SHA-256 of the first `SEQUENCE`
+(`TBSCertificate`) without decoding inner contents, so alternate outer signatures (such as ECDSA
+`(r, n - s)`), certificates `Cert.parse` refuses, and envelopes with malformed inner fields (such
+as an empty `BIT STRING`) all share that key. Input failing the outer framing check falls back to
+a distinctly tagged SHA-256 of the exact bytes. Adding the same certificate (or bytes) twice
+changes nothing.
+
+<div class="ref-item" id="tls-TrustStore-insert_der" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-insert_der">tls.TrustStore.insert_der</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L147" target="_blank" rel="noopener" title="tls.TrustStore.insert_der on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.insert_der(mut t: TrustStore, der: [u8]) fails { CertRejected }
+```
+
+Adds the certificate `der` as an anchor, refusing what `Cert.parse_anchor` refuses:
+everything `Cert.parse` refuses, and no more, but for a SHA-1 signature, which only a trust
+anchor's own signature names and RFC 5280 §6.1 never verifies. A leaf or an intermediate with
+one is still refused where a server sends it. An anchor that is not a CA that may sign
+certificates is kept, but `verify_server_chain` trusts it only as itself, a pinned certificate.
+
+<div class="ref-item" id="tls-TrustStore-is_denied" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-is_denied">tls.TrustStore.is_denied</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L128" target="_blank" rel="noopener" title="tls.TrustStore.is_denied on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.is_denied(t: TrustStore, der: [u8]) -> bool
+```
+
+Whether the OS distrusts the certificate `der` (`insert_denied_der`), matching by
+`TBSCertificate` when the strict DER `Certificate` outer-envelope TLV framing holds (without
+decoding inner contents) and by exact bytes when that outer framing check fails.
+
+<div class="ref-item" id="tls-TrustStore-len" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-len">tls.TrustStore.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L63" target="_blank" rel="noopener" title="tls.TrustStore.len on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.len(t: TrustStore) -> u64
+```
+
+<div class="ref-item" id="tls-TrustStore-new" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-new">tls.TrustStore.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L61" target="_blank" rel="noopener" title="tls.TrustStore.new on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.new() -> TrustStore
+```
+
+A store that trusts nothing.
+
+<div class="ref-item" id="tls-TrustStore-skipped" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-skipped">tls.TrustStore.skipped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L67" target="_blank" rel="noopener" title="tls.TrustStore.skipped on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.skipped(t: TrustStore) -> u64
+```
+
+How many `CERTIFICATE` blocks `TrustStore.from_pem` skipped because `Cert.parse_anchor`
+refused them (for example a v1 certificate, a 1024-bit RSA key, or an MD5 self-signature).
+
+<div class="ref-item" id="tls-TrustStore-system" data-of="tls.TrustStore"><a class="ref-name" href="#tls-TrustStore-system">tls.TrustStore.system</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L327" target="_blank" rel="noopener" title="tls.TrustStore.system on GitHub">pkg/tls/trust.blood ↗</a></div>
+
+```blood sig
+pub fn TrustStore.system() -> TrustStore needs { std.sys.TlsRoots } fails { Error }
+```
+
+The system's anchors and the certificates the OS distrusts, loaded through the
+capability-checked [`std.sys.TlsRoots`](std-sys.html#std-sys-TlsRoots) service: OS-agnostic and deterministically fakeable on
+every target (including Windows) via `std.sys.TlsRoots.Empty` and
+`std.sys.TlsRoots.Test`. Fails `Error.Io` when the underlying trust store cannot be read.
+
+</div>
+
 <div class="ref-item" id="tls-Verified"><a class="ref-name" href="#tls-Verified">tls.Verified</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509/verify.blood#L340" target="_blank" rel="noopener" title="tls.Verified on GitHub">pkg/tls/x509/verify.blood ↗</a></div>
 
 ```blood sig
@@ -642,6 +2275,18 @@ pub linear struct WipeGuard
 Linear token embedded in secret-bearing structs so the compiler rejects both implicit
 copies and silent drops without calling the owner's `wipe` routine.
 
+<div class="ref-members" id="of-tls-WipeGuard">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-WipeGuard-new" data-of="tls.WipeGuard"><a class="ref-name" href="#tls-WipeGuard-new">tls.WipeGuard.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/ct.blood#L25" target="_blank" rel="noopener" title="tls.WipeGuard.new on GitHub">pkg/tls/ct.blood ↗</a></div>
+
+```blood sig
+pub fn WipeGuard.new() -> WipeGuard
+```
+
+</div>
+
 
 ## Enums
 
@@ -653,6 +2298,18 @@ pub enum AeadAlg { Aes128Gcm, Aes256Gcm, ChaCha20Poly1305 }
 
 A suite's record protection (RFC 8446 §5.2). Each takes a 12-byte nonce and adds a 16-byte tag.
 
+<div class="ref-members" id="of-tls-AeadAlg">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-AeadAlg-key_len" data-of="tls.AeadAlg"><a class="ref-name" href="#tls-AeadAlg-key_len">tls.AeadAlg.key_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L40" target="_blank" rel="noopener" title="tls.AeadAlg.key_len on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn AeadAlg.key_len(a: AeadAlg) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="tls-Alert"><a class="ref-name" href="#tls-Alert">tls.Alert</a><a class="ref-of" href="#of-tls-Alert">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L240" target="_blank" rel="noopener" title="tls.Alert on GitHub">pkg/tls/types.blood ↗</a></div>
 
 ```blood sig
@@ -661,6 +2318,18 @@ pub enum Alert { CloseNotify, UnexpectedMessage, BadRecordMac, RecordOverflow, B
 
 RFC 8446 §6: the alerts this implementation sends. A peer's alert is kept as the byte it
 sent (`Error.Alert`), since a peer may send any.
+
+<div class="ref-members" id="of-tls-Alert">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Alert-code" data-of="tls.Alert"><a class="ref-name" href="#tls-Alert-code">tls.Alert.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L263" target="_blank" rel="noopener" title="tls.Alert.code on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Alert.code(a: Alert) -> u8
+```
+
+</div>
 
 <div class="ref-item" id="tls-CertError"><a class="ref-name" href="#tls-CertError">tls.CertError</a><a class="ref-of" href="#of-tls-CertError">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L391" target="_blank" rel="noopener" title="tls.CertError on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -690,6 +2359,18 @@ Why a certificate path was refused (RFC 5280 §6, in the webpki profile: SAN onl
 - `ConstraintBudget`: More than 1,024 name-against-subtree comparisons (CVE-2023-0464, CVE-2024-0567).
 - `SignatureBudget`: More than `X509_SIGNATURE_BUDGET` (32) signature checks while searching for a path.
 
+<div class="ref-members" id="of-tls-CertError">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-CertError-alert" data-of="tls.CertError"><a class="ref-name" href="#tls-CertError-alert">tls.CertError.alert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L437" target="_blank" rel="noopener" title="tls.CertError.alert on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn CertError.alert(e: CertError) -> Alert
+```
+
+</div>
+
 <div class="ref-item" id="tls-CertWriteError"><a class="ref-name" href="#tls-CertWriteError">tls.CertWriteError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509/write.blood#L20" target="_blank" rel="noopener" title="tls.CertWriteError on GitHub">pkg/tls/x509/write.blood ↗</a></div>
 
 ```blood sig
@@ -704,11 +2385,55 @@ pub enum CipherSuite { Aes128GcmSha256, Aes256GcmSha384, ChaCha20Poly1305Sha256 
 
 Every ClientHello offers the three RFC 8446 §B.4 suites, including mandatory AES-128-GCM (§9.1).
 
+<div class="ref-members" id="of-tls-CipherSuite">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-CipherSuite-aead" data-of="tls.CipherSuite"><a class="ref-name" href="#tls-CipherSuite-aead">tls.CipherSuite.aead</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L74" target="_blank" rel="noopener" title="tls.CipherSuite.aead on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn CipherSuite.aead(s: CipherSuite) -> AeadAlg
+```
+
+<div class="ref-item" id="tls-CipherSuite-code" data-of="tls.CipherSuite"><a class="ref-name" href="#tls-CipherSuite-code">tls.CipherSuite.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L58" target="_blank" rel="noopener" title="tls.CipherSuite.code on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn CipherSuite.code(s: CipherSuite) -> u16
+```
+
+<div class="ref-item" id="tls-CipherSuite-from_code" data-of="tls.CipherSuite"><a class="ref-name" href="#tls-CipherSuite-from_code">tls.CipherSuite.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L82" target="_blank" rel="noopener" title="tls.CipherSuite.from_code on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn CipherSuite.from_code(code: u16) -> Option<CipherSuite>
+```
+
+<div class="ref-item" id="tls-CipherSuite-hash" data-of="tls.CipherSuite"><a class="ref-name" href="#tls-CipherSuite-hash">tls.CipherSuite.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L66" target="_blank" rel="noopener" title="tls.CipherSuite.hash on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn CipherSuite.hash(s: CipherSuite) -> HashAlg
+```
+
+</div>
+
 <div class="ref-item" id="tls-Curve"><a class="ref-name" href="#tls-Curve">tls.Curve</a><a class="ref-of" href="#of-tls-Curve">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/ecdsa.blood#L20" target="_blank" rel="noopener" title="tls.Curve on GitHub">pkg/tls/ecdsa.blood ↗</a></div>
 
 ```blood sig
 pub enum Curve { P256, P384 }
 ```
+
+<div class="ref-members" id="of-tls-Curve">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Curve-len" data-of="tls.Curve"><a class="ref-name" href="#tls-Curve-len">tls.Curve.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/ecdsa.blood#L23" target="_blank" rel="noopener" title="tls.Curve.len on GitHub">pkg/tls/ecdsa.blood ↗</a></div>
+
+```blood sig
+pub fn Curve.len(c: Curve) -> u64
+```
+
+Bytes of a field element, and of a scalar.
+
+</div>
 
 <div class="ref-item" id="tls-Error"><a class="ref-name" href="#tls-Error">tls.Error</a><a class="ref-of" href="#of-tls-Error">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L463" target="_blank" rel="noopener" title="tls.Error on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -722,6 +2447,20 @@ Everything a connection can fail with. A closed set: a caller matches every case
 - `Alert { code: u8, at: Phase }`: The peer sent a fatal alert.
 - `Protocol { rule: Rule, at: Phase }`: The peer broke a rule of the protocol.
 - `Truncated { at: Phase }`: The transport ended with no `close_notify`: the stream may have been cut (RFC 8446 §6.1). The engine never sees the transport, so the caller that does raises this, with `TlsHandshake.abort()` naming the phase or `Phase.Connected` for a session.
+
+<div class="ref-members" id="of-tls-Error">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Error-alert" data-of="tls.Error"><a class="ref-name" href="#tls-Error-alert">tls.Error.alert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L478" target="_blank" rel="noopener" title="tls.Error.alert on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Error.alert(e: Error) -> Option<Alert>
+```
+
+The alert a failure is answered with, or `None` when there is nobody to tell.
+
+</div>
 
 <div class="ref-item" id="tls-Frame"><a class="ref-name" href="#tls-Frame">tls.Frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L38" target="_blank" rel="noopener" title="tls.Frame on GitHub">pkg/tls/record.blood ↗</a></div>
 
@@ -745,6 +2484,34 @@ nothing may assume a share is at most 65 bytes (its is 1,216). `Secp384r1` is ex
 standalone `p384_shared` / `BadKeyShare` and is not yet listed in `GROUPS` or negotiated by the
 handshake.
 
+<div class="ref-members" id="of-tls-Group">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Group-code" data-of="tls.Group"><a class="ref-name" href="#tls-Group-code">tls.Group.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L98" target="_blank" rel="noopener" title="tls.Group.code on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Group.code(g: Group) -> u16
+```
+
+<div class="ref-item" id="tls-Group-from_code" data-of="tls.Group"><a class="ref-name" href="#tls-Group-from_code">tls.Group.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L116" target="_blank" rel="noopener" title="tls.Group.from_code on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Group.from_code(code: u16) -> Option<Group>
+```
+
+Decodes a wire code point for an offered group in `GROUPS` (so `0x0018` stays `.None`).
+
+<div class="ref-item" id="tls-Group-share_len" data-of="tls.Group"><a class="ref-name" href="#tls-Group-share_len">tls.Group.share_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L107" target="_blank" rel="noopener" title="tls.Group.share_len on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Group.share_len(g: Group) -> u64
+```
+
+Bytes of a KeyShareEntry's `key_exchange` (§4.2.8.2): a u-coordinate, or an uncompressed point.
+
+</div>
+
 <div class="ref-item" id="tls-HashAlg"><a class="ref-name" href="#tls-HashAlg">tls.HashAlg</a><a class="ref-of" href="#of-tls-HashAlg">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L13" target="_blank" rel="noopener" title="tls.HashAlg on GitHub">pkg/tls/types.blood ↗</a></div>
 
 ```blood sig
@@ -753,6 +2520,28 @@ pub enum HashAlg { Sha256, Sha384, Sha512 }
 
 The SHA-2 a suite runs its transcript and key schedule on (RFC 8446 §B.4), and a signature
 its digest.
+
+<div class="ref-members" id="of-tls-HashAlg">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-HashAlg-block_len" data-of="tls.HashAlg"><a class="ref-name" href="#tls-HashAlg-block_len">tls.HashAlg.block_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L25" target="_blank" rel="noopener" title="tls.HashAlg.block_len on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn HashAlg.block_len(h: HashAlg) -> u64
+```
+
+Message block bytes, which HMAC pads its key to (RFC 2104 §2).
+
+<div class="ref-item" id="tls-HashAlg-len" data-of="tls.HashAlg"><a class="ref-name" href="#tls-HashAlg-len">tls.HashAlg.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L16" target="_blank" rel="noopener" title="tls.HashAlg.len on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn HashAlg.len(h: HashAlg) -> u64
+```
+
+Digest bytes (FIPS 180-4 §1).
+
+</div>
 
 <div class="ref-item" id="tls-io-Drive"><a class="ref-name" href="#tls-io-Drive">tls.io.Drive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L36" target="_blank" rel="noopener" title="tls.io.Drive on GitHub">pkg/tls/io/stream.blood ↗</a></div>
 
@@ -786,6 +2575,20 @@ pub enum Shutdown { Done, Pending { closing: Closing }, Failed { error: tls.Erro
 
 Outcome of initiating or driving a graceful TLS write shutdown. Linear via `Pending { closing }`
 so a pending descriptor cannot be dropped silently; call `Shutdown.close` for best-effort close.
+
+<div class="ref-members" id="of-tls-io-Shutdown">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-io-Shutdown-close" data-of="tls.io.Shutdown"><a class="ref-name" href="#tls-io-Shutdown-close">tls.io.Shutdown.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L445" target="_blank" rel="noopener" title="tls.io.Shutdown.close on GitHub">pkg/tls/io/stream.blood ↗</a></div>
+
+```blood sig
+pub fn Shutdown.close(move s: Shutdown) -> Flush needs { std.sys.Net }
+```
+
+Closes any pending `Closing` handle and flattens the outcome into a `Flush`.
+
+</div>
 
 <div class="ref-item" id="tls-Opened"><a class="ref-name" href="#tls-Opened">tls.Opened</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1100" target="_blank" rel="noopener" title="tls.Opened on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -841,6 +2644,24 @@ pub enum RecordKind { ChangeCipherSpec, Alert, Handshake, ApplicationData }
 
 RFC 8446 §5.1 ContentType.
 
+<div class="ref-members" id="of-tls-RecordKind">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-RecordKind-code" data-of="tls.RecordKind"><a class="ref-name" href="#tls-RecordKind-code">tls.RecordKind.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L522" target="_blank" rel="noopener" title="tls.RecordKind.code on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn RecordKind.code(k: RecordKind) -> u8
+```
+
+<div class="ref-item" id="tls-RecordKind-from_code" data-of="tls.RecordKind"><a class="ref-name" href="#tls-RecordKind-from_code">tls.RecordKind.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L532" target="_blank" rel="noopener" title="tls.RecordKind.from_code on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn RecordKind.from_code(code: u8) -> Option<RecordKind>
+```
+
+</div>
+
 <div class="ref-item" id="tls-RsaForm"><a class="ref-name" href="#tls-RsaForm">tls.RsaForm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L222" target="_blank" rel="noopener" title="tls.RsaForm on GitHub">pkg/tls/types.blood ↗</a></div>
 
 ```blood sig
@@ -883,6 +2704,18 @@ A rule of RFC 8446 the peer broke. `Rule.alert` is the alert it is refused with 
 - `BadChangeCipherSpec`: §5: a `change_cipher_spec` that is not the single byte 0x01, or one outside the handshake.
 - `InternalError`: §6.2: an internal failure unrelated to the peer (such as an RSA-CRT signing fault check).
 
+<div class="ref-members" id="of-tls-Rule">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-Rule-alert" data-of="tls.Rule"><a class="ref-name" href="#tls-Rule-alert">tls.Rule.alert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L360" target="_blank" rel="noopener" title="tls.Rule.alert on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn Rule.alert(r: Rule) -> Alert
+```
+
+</div>
+
 <div class="ref-item" id="tls-ServerConfigError"><a class="ref-name" href="#tls-ServerConfigError">tls.ServerConfigError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L812" target="_blank" rel="noopener" title="tls.ServerConfigError on GitHub">pkg/tls/types.blood ↗</a></div>
 
 ```blood sig
@@ -912,6 +2745,26 @@ Who the client means to reach (RFC 9525 §3). Built by `ServerName.parse` (x509.
 - `Dns { name: str }`: A DNS name in lowercase ASCII (A-labels), no trailing dot: sent as SNI (RFC 6066 §3) and matched against `dNSName` subject alternative names.
 - `Ip4 { addr: u32 }`: An IPv4 literal, big-endian: never sent as SNI, matched against a 4-byte `iPAddress`.
 - `Ip6 { hi: u64, lo: u64 }`: An IPv6 literal as its two big-endian halves, matched against a 16-byte `iPAddress`.
+
+<div class="ref-members" id="of-tls-ServerName">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-ServerName-parse" data-of="tls.ServerName"><a class="ref-name" href="#tls-ServerName-parse">tls.ServerName.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509/name.blood#L560" target="_blank" rel="noopener" title="tls.ServerName.parse on GitHub">pkg/tls/x509/name.blood ↗</a></div>
+
+```blood sig
+pub fn ServerName.parse(host: str) -> ServerName fails { BadServerName }
+```
+
+Reads a host as the name to verify (RFC 9525 §6.1): an IPv4 dotted quad (four decimal octets,
+no leading zeros), an IPv6 literal (RFC 4291 §2.2, with or without `[` `]`), or a DNS name,
+lowercased, one trailing dot dropped, each label 1 to 63 bytes of letters, digits, `-` and
+`_`, 253 bytes at most in all. A host whose last label is all digits is an IPv4 address or
+nothing, so `192.0.2` and `192.0.2.07` are refused, not read as names. Other numeric IPv4
+spellings, including hex components, are also refused. A U-label must arrive as its A-label:
+a byte over 0x7f is refused, and so is a wildcard.
+
+</div>
 
 <div class="ref-item" id="tls-ServerProgress"><a class="ref-name" href="#tls-ServerProgress">tls.ServerProgress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L931" target="_blank" rel="noopener" title="tls.ServerProgress on GitHub">pkg/tls/types.blood ↗</a></div>
 
@@ -946,6 +2799,42 @@ pub enum SigScheme { EcdsaP256Sha256, EcdsaP384Sha384, Ed25519, RsaPssRsaeSha256
 A signature scheme CertificateVerify may use (RFC 8446 §4.2.3, §4.4.3). RSASSA-PKCS1-v1_5 and
 SHA-1 are not variants, so a handshake signature made with one has no value to be checked
 under: `from_code` answers `None` and the handshake refuses it (`Rule.BadSignatureScheme`).
+
+<div class="ref-members" id="of-tls-SigScheme">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tls-SigScheme-alg" data-of="tls.SigScheme"><a class="ref-name" href="#tls-SigScheme-alg">tls.SigScheme.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L188" target="_blank" rel="noopener" title="tls.SigScheme.alg on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn SigScheme.alg(s: SigScheme) -> SigAlg
+```
+
+The signature a scheme stands for.
+
+<div class="ref-item" id="tls-SigScheme-code" data-of="tls.SigScheme"><a class="ref-name" href="#tls-SigScheme-code">tls.SigScheme.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L168" target="_blank" rel="noopener" title="tls.SigScheme.code on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn SigScheme.code(s: SigScheme) -> u16
+```
+
+<div class="ref-item" id="tls-SigScheme-from_code" data-of="tls.SigScheme"><a class="ref-name" href="#tls-SigScheme-from_code">tls.SigScheme.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L182" target="_blank" rel="noopener" title="tls.SigScheme.from_code on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn SigScheme.from_code(code: u16) -> Option<SigScheme>
+```
+
+<div class="ref-item" id="tls-SigScheme-takes" data-of="tls.SigScheme"><a class="ref-name" href="#tls-SigScheme-takes">tls.SigScheme.takes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L205" target="_blank" rel="noopener" title="tls.SigScheme.takes on GitHub">pkg/tls/types.blood ↗</a></div>
+
+```blood sig
+pub fn SigScheme.takes(s: SigScheme, key: PublicKey) -> bool
+```
+
+Whether a key of this kind may sign under the scheme (RFC 8446 §4.2.3): an ECDSA scheme names
+its curve, `rsa_pss_rsae_*` takes an `rsaEncryption` key and `rsa_pss_pss_*` an
+`id-RSASSA-PSS` one.
+
+</div>
 
 <div class="ref-item" id="tls-UpdateRequest"><a class="ref-name" href="#tls-UpdateRequest">tls.UpdateRequest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L408" target="_blank" rel="noopener" title="tls.UpdateRequest on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
 
@@ -1613,1750 +3502,6 @@ or `std.crypto.ed25519_verify`. A key of the wrong kind for `alg` fails like a w
 signature: an RSA key under ECDSA, a P-256 key under RSASSA-PSS, and an `RsaForm.Pss` key
 under anything but `SigAlg.RsaPss` (RFC 4055 §1.2). Certificates and CertificateVerify both
 come through here.
-
-
-## Methods
-
-<p class="ref-owner" id="of-tls-AeadAlg"><a href="#tls-AeadAlg">tls.AeadAlg</a></p>
-
-<div class="ref-item" id="tls-AeadAlg-key_len"><a class="ref-name" href="#tls-AeadAlg-key_len">tls.AeadAlg.key_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L40" target="_blank" rel="noopener" title="tls.AeadAlg.key_len on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn AeadAlg.key_len(a: AeadAlg) -> u64
-```
-
-<p class="ref-owner" id="of-tls-AeadKey"><a href="#tls-AeadKey">tls.AeadKey</a></p>
-
-<div class="ref-item" id="tls-AeadKey-alg"><a class="ref-name" href="#tls-AeadKey-alg">tls.AeadKey.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L43" target="_blank" rel="noopener" title="tls.AeadKey.alg on GitHub">pkg/tls/aead.blood ↗</a></div>
-
-```blood sig
-pub fn AeadKey.alg(k: AeadKey) -> AeadAlg
-```
-
-<div class="ref-item" id="tls-AeadKey-new"><a class="ref-name" href="#tls-AeadKey-new">tls.AeadKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L37" target="_blank" rel="noopener" title="tls.AeadKey.new on GitHub">pkg/tls/aead.blood ↗</a></div>
-
-```blood sig
-pub fn AeadKey.new(alg: AeadAlg, key: [u8]) -> AeadKey requires key.len == alg.key_len()
-```
-
-<div class="ref-item" id="tls-AeadKey-open"><a class="ref-name" href="#tls-AeadKey-open">tls.AeadKey.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L211" target="_blank" rel="noopener" title="tls.AeadKey.open on GitHub">pkg/tls/aead.blood ↗</a></div>
-
-```blood sig
-pub fn AeadKey.open(k: AeadKey, nonce: [u8; 12], aad: [u8], sealed: [u8], mut out: std.bytes.Bytes) fails { BadTag }
-```
-
-`sealed` is ciphertext then tag (RFC 5116 §2.2). Appends the plaintext, or fails with `out`
-as it was: a wrong tag, a `sealed` under 16 bytes, or one over `AEAD_MAX_SEALED` (a
-`GCM_MAX_LEN` plaintext and its tag); the record layer holds a body to `RECORD_MAX_CIPHER`.
-
-<div class="ref-item" id="tls-AeadKey-seal"><a class="ref-name" href="#tls-AeadKey-seal">tls.AeadKey.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L203" target="_blank" rel="noopener" title="tls.AeadKey.seal on GitHub">pkg/tls/aead.blood ↗</a></div>
-
-```blood sig
-pub fn AeadKey.seal(k: AeadKey, nonce: [u8; 12], aad: [u8], plain: [u8], mut out: std.bytes.Bytes) requires plain.len <= GCM_MAX_LEN
-```
-
-Appends the ciphertext, as long as `plain`, then the 16-byte tag (RFC 5116 §2.1).
-
-<div class="ref-item" id="tls-AeadKey-wipe"><a class="ref-name" href="#tls-AeadKey-wipe">tls.AeadKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L83" target="_blank" rel="noopener" title="tls.AeadKey.wipe on GitHub">pkg/tls/aead.blood ↗</a></div>
-
-```blood sig
-pub fn AeadKey.wipe(move k: AeadKey)
-```
-
-Zeroes `k` in place via `zeroize` before consuming its linear guard. Callers that borrowed
-the local or hold an `owns_buf` wrapper should zeroize before moving (see `Secret32.wipe`).
-
-<div class="ref-item" id="tls-AeadKey-zeroize"><a class="ref-name" href="#tls-AeadKey-zeroize">tls.AeadKey.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/aead.blood#L64" target="_blank" rel="noopener" title="tls.AeadKey.zeroize on GitHub">pkg/tls/aead.blood ↗</a></div>
-
-```blood sig
-pub fn AeadKey.zeroize(mut k: AeadKey)
-```
-
-Overwrites `k`'s inline key bytes, compact round keys and GHASH subkey with zeros directly in
-the caller's storage via volatile memset.
-
-<p class="ref-owner" id="of-tls-Alert"><a href="#tls-Alert">tls.Alert</a></p>
-
-<div class="ref-item" id="tls-Alert-code"><a class="ref-name" href="#tls-Alert-code">tls.Alert.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L263" target="_blank" rel="noopener" title="tls.Alert.code on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Alert.code(a: Alert) -> u8
-```
-
-<p class="ref-owner" id="of-tls-Cert"><a href="#tls-Cert">tls.Cert</a></p>
-
-<div class="ref-item" id="tls-Cert-parse"><a class="ref-name" href="#tls-Cert-parse">tls.Cert.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509.blood#L73" target="_blank" rel="noopener" title="tls.Cert.parse on GitHub">pkg/tls/x509.blood ↗</a></div>
-
-```blood sig
-pub fn Cert.parse(der: [u8]) -> Cert fails { CertRejected }
-```
-
-Parses one certificate, `der` being exactly its bytes. Every failure is at depth 0; a caller
-that knows the depth restates it. A SHA-1 signature is refused (`UnsupportedSignature`):
-`Cert.parse_anchor` is the one reader that takes one. In the order checked:
-`BadEncoding` for anything `DerReader` refuses, bytes left over, a grammar that is not
-§4.1's (a repeated extension, an empty extensions list, a BIT STRING signature with unused
-bits, an empty signature), or a profile rule the section that defines the field fixes (a
-keyUsage that is empty, over nine significant bits, not minimal, or has encipherOnly or
-decipherOnly without keyAgreement; a subject that is empty on a CA or without a critical
-subjectAltName; a peer leaf or intermediate with a non-empty subject and critical
-subjectAltName (webpki policy); a peer CA (`cA = TRUE`) with non-critical basicConstraints;
-a validity whose end precedes its start; an empty subjectAltName rfc822Name,
-dNSName or uniformResourceIdentifier; an Ed25519 signature of any length but 64 octets);
-`NotVersion3` unless version is 2, an absent version being 0; `UnsupportedSignature` for an algorithm that is not
-a `SigAlg` or whose two copies differ, where RSASSA-PSS is a `SigAlg` only with one hash for
-the digest and for MGF1, a salt as long as that digest and trailer field 1 (RFC 4055 §3.1);
-`UnsupportedKey` for a key that is not a `PublicKey`,
-that `rsa_key_ok` or `ec_point_valid` refuses, or an Ed25519 key that is not 32 bytes;
-`UnknownCriticalExtension` for a critical extension other than basicConstraints, keyUsage,
-extKeyUsage, subjectAltName and nameConstraints.
-
-<div class="ref-item" id="tls-Cert-parse_anchor"><a class="ref-name" href="#tls-Cert-parse_anchor">tls.Cert.parse_anchor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509.blood#L82" target="_blank" rel="noopener" title="tls.Cert.parse_anchor on GitHub">pkg/tls/x509.blood ↗</a></div>
-
-```blood sig
-pub fn Cert.parse_anchor(der: [u8]) -> Cert fails { CertRejected }
-```
-
-Parses one certificate as a trust anchor (RFC 5280 §6.1.1 d): what `Cert.parse` takes, plus
-legacy trust-store accommodations permitted by RFC 5280 that never apply to peer certificates:
-a SHA-1 self-signature (§6.1 never verifies an anchor's own signature), a zero or negative
-canonical DER serial number (§4.1.2.2 note, e.g. EC-ACC; plus a local compatibility
-accommodation for serials over 20 octets), and an odd RSA public exponent `3 <= e < 2^33`
-on a 2048..=8192-bit modulus (e.g. Starfield/GoDaddy Class 2 and NetLock Arany). MD5 is still
-no `SigAlg`, and every leaf or intermediate still comes through strict `Cert.parse`.
-
-<p class="ref-owner" id="of-tls-CertAuthority"><a href="#tls-CertAuthority">tls.CertAuthority</a></p>
-
-<div class="ref-item" id="tls-CertAuthority-wipe"><a class="ref-name" href="#tls-CertAuthority-wipe">tls.CertAuthority.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509/write.blood#L15" target="_blank" rel="noopener" title="tls.CertAuthority.wipe on GitHub">pkg/tls/x509/write.blood ↗</a></div>
-
-```blood sig
-pub fn CertAuthority.wipe(mut a: CertAuthority)
-```
-
-<p class="ref-owner" id="of-tls-CertError"><a href="#tls-CertError">tls.CertError</a></p>
-
-<div class="ref-item" id="tls-CertError-alert"><a class="ref-name" href="#tls-CertError-alert">tls.CertError.alert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L437" target="_blank" rel="noopener" title="tls.CertError.alert on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn CertError.alert(e: CertError) -> Alert
-```
-
-<p class="ref-owner" id="of-tls-CipherSuite"><a href="#tls-CipherSuite">tls.CipherSuite</a></p>
-
-<div class="ref-item" id="tls-CipherSuite-aead"><a class="ref-name" href="#tls-CipherSuite-aead">tls.CipherSuite.aead</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L74" target="_blank" rel="noopener" title="tls.CipherSuite.aead on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn CipherSuite.aead(s: CipherSuite) -> AeadAlg
-```
-
-<div class="ref-item" id="tls-CipherSuite-code"><a class="ref-name" href="#tls-CipherSuite-code">tls.CipherSuite.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L58" target="_blank" rel="noopener" title="tls.CipherSuite.code on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn CipherSuite.code(s: CipherSuite) -> u16
-```
-
-<div class="ref-item" id="tls-CipherSuite-from_code"><a class="ref-name" href="#tls-CipherSuite-from_code">tls.CipherSuite.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L82" target="_blank" rel="noopener" title="tls.CipherSuite.from_code on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn CipherSuite.from_code(code: u16) -> Option<CipherSuite>
-```
-
-<div class="ref-item" id="tls-CipherSuite-hash"><a class="ref-name" href="#tls-CipherSuite-hash">tls.CipherSuite.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L66" target="_blank" rel="noopener" title="tls.CipherSuite.hash on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn CipherSuite.hash(s: CipherSuite) -> HashAlg
-```
-
-<p class="ref-owner" id="of-tls-Client"><a href="#tls-Client">tls.Client</a></p>
-
-<div class="ref-item" id="tls-Client-close"><a class="ref-name" href="#tls-Client-close">tls.Client.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L845" target="_blank" rel="noopener" title="tls.Client.close on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn Client.close(move c: Client)
-```
-
-Releases this client's reference to its trust store. In-flight handshakes retain their own.
-
-<div class="ref-item" id="tls-Client-from_config"><a class="ref-name" href="#tls-Client-from_config">tls.Client.from_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L833" target="_blank" rel="noopener" title="tls.Client.from_config on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn Client.from_config(move config: ClientConfig) -> Client
-```
-
-Takes ownership of a reusable client configuration without cloning its trust store.
-
-<div class="ref-item" id="tls-Client-from_shared"><a class="ref-name" href="#tls-Client-from_shared">tls.Client.from_shared</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L823" target="_blank" rel="noopener" title="tls.Client.from_shared on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn Client.from_shared(move server_name: ServerName, move roots: std.sync.Shared<TrustStore>, move alpn: Vec<str>, move sig_schemes: Vec<SigScheme>) -> Client
-```
-
-Builds a reusable client around an existing shared trust store and one origin's connection
-settings. The client consumes this handle as its own reference; other handles stay valid.
-
-<div class="ref-item" id="tls-Client-handshake"><a class="ref-name" href="#tls-Client-handshake">tls.Client.handshake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L840" target="_blank" rel="noopener" title="tls.Client.handshake on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn Client.handshake(c: Client, seed: [u8; 32], now: std.time.Timestamp) -> TlsHandshake
-```
-
-Starts a handshake that shares this client's trust store. The client remains usable for more
-handshakes and must eventually be closed, independently of the handshakes it started.
-
-<p class="ref-owner" id="of-tls-Curve"><a href="#tls-Curve">tls.Curve</a></p>
-
-<div class="ref-item" id="tls-Curve-len"><a class="ref-name" href="#tls-Curve-len">tls.Curve.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/ecdsa.blood#L23" target="_blank" rel="noopener" title="tls.Curve.len on GitHub">pkg/tls/ecdsa.blood ↗</a></div>
-
-```blood sig
-pub fn Curve.len(c: Curve) -> u64
-```
-
-Bytes of a field element, and of a scalar.
-
-<p class="ref-owner" id="of-tls-DerReader"><a href="#tls-DerReader">tls.DerReader</a></p>
-
-<div class="ref-item" id="tls-DerReader-done"><a class="ref-name" href="#tls-DerReader-done">tls.DerReader.done</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L84" target="_blank" rel="noopener" title="tls.DerReader.done on GitHub">pkg/tls/der.blood ↗</a></div>
-
-```blood sig
-pub fn DerReader.done(r: DerReader) -> bool
-```
-
-Whether every byte of the range has been read.
-
-<div class="ref-item" id="tls-DerReader-enter"><a class="ref-name" href="#tls-DerReader-enter">tls.DerReader.enter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L150" target="_blank" rel="noopener" title="tls.DerReader.enter on GitHub">pkg/tls/der.blood ↗</a></div>
-
-```blood sig
-pub fn DerReader.enter(r: DerReader, item: DerItem) -> DerReader fails { BadDer }
-```
-
-A cursor over the contents of `item`, one level deeper than `r`. Refused: a primitive `item`
-(bit 0x20 of its identifier clear), contents outside `item.whole`, a value outside `r`'s
-range, and a depth past `DER_MAX_DEPTH`.
-
-<div class="ref-item" id="tls-DerReader-expect"><a class="ref-name" href="#tls-DerReader-expect">tls.DerReader.expect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L136" target="_blank" rel="noopener" title="tls.DerReader.expect on GitHub">pkg/tls/der.blood ↗</a></div>
-
-```blood sig
-pub fn DerReader.expect(mut r: DerReader, src: [u8], tag: u8) -> DerItem fails { BadDer }
-```
-
-`next`, refusing any identifier but `tag`.
-
-<div class="ref-item" id="tls-DerReader-finish"><a class="ref-name" href="#tls-DerReader-finish">tls.DerReader.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L173" target="_blank" rel="noopener" title="tls.DerReader.finish on GitHub">pkg/tls/der.blood ↗</a></div>
-
-```blood sig
-pub fn DerReader.finish(r: DerReader) fails { BadDer }
-```
-
-Fails unless the range is spent, at the first byte not read: a constructed value holds
-nothing its grammar does not name.
-
-<div class="ref-item" id="tls-DerReader-new"><a class="ref-name" href="#tls-DerReader-new">tls.DerReader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L79" target="_blank" rel="noopener" title="tls.DerReader.new on GitHub">pkg/tls/der.blood ↗</a></div>
-
-```blood sig
-pub fn DerReader.new(src: [u8]) -> DerReader requires src.len <= 0xffffffff
-```
-
-A cursor over all of `src`, at depth 0.
-
-<div class="ref-item" id="tls-DerReader-next"><a class="ref-name" href="#tls-DerReader-next">tls.DerReader.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L101" target="_blank" rel="noopener" title="tls.DerReader.next on GitHub">pkg/tls/der.blood ↗</a></div>
-
-```blood sig
-pub fn DerReader.next(mut r: DerReader, src: [u8]) -> DerItem fails { BadDer }
-```
-
-Reads the next value's header and steps over the whole value. Refused: a high tag number
-(identifier & 0x1f == 0x1f, §8.1.2.4); a universal identifier no DER value has, that is EOC,
-reserved tag number 15, or a constructed/primitive form its type forbids (§8.1.2, §10.2);
-the indefinite length 0x80 and the reserved 0xff (§8.1.3); a length not in its shortest form,
-that is the long form for a length under 128 or a leading zero length octet (§10.1); more than
-four length octets; a header or contents that run past the range; and a `src` that does not
-hold the range at all. With nothing left to read, refused at the end of the range. A refusal
-leaves the cursor where it was.
-
-<div class="ref-item" id="tls-DerReader-over"><a class="ref-name" href="#tls-DerReader-over">tls.DerReader.over</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L163" target="_blank" rel="noopener" title="tls.DerReader.over on GitHub">pkg/tls/der.blood ↗</a></div>
-
-```blood sig
-pub fn DerReader.over(r: DerReader, body: std.bytes.Span) -> DerReader fails { BadDer }
-```
-
-A cursor over `body`, one level deeper than `r`: how the DER inside a primitive string is
-read, an extension's value in its OCTET STRING or an RSA key in its BIT STRING (RFC 5280
-§4.1). Refused, at the first byte of `body`, past `DER_MAX_DEPTH` or a `body` outside `r`'s
-range.
-
-<div class="ref-item" id="tls-DerReader-peek"><a class="ref-name" href="#tls-DerReader-peek">tls.DerReader.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/der.blood#L88" target="_blank" rel="noopener" title="tls.DerReader.peek on GitHub">pkg/tls/der.blood ↗</a></div>
-
-```blood sig
-pub fn DerReader.peek(r: DerReader, src: [u8]) -> Option<u8>
-```
-
-The identifier octet of the next value, or `None` at the end of the range or when `src`
-does not hold it: how an OPTIONAL or DEFAULT field is told from its successor.
-
-<p class="ref-owner" id="of-tls-Error"><a href="#tls-Error">tls.Error</a></p>
-
-<div class="ref-item" id="tls-Error-alert"><a class="ref-name" href="#tls-Error-alert">tls.Error.alert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L478" target="_blank" rel="noopener" title="tls.Error.alert on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Error.alert(e: Error) -> Option<Alert>
-```
-
-The alert a failure is answered with, or `None` when there is nobody to tell.
-
-<p class="ref-owner" id="of-tls-Group"><a href="#tls-Group">tls.Group</a></p>
-
-<div class="ref-item" id="tls-Group-code"><a class="ref-name" href="#tls-Group-code">tls.Group.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L98" target="_blank" rel="noopener" title="tls.Group.code on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Group.code(g: Group) -> u16
-```
-
-<div class="ref-item" id="tls-Group-from_code"><a class="ref-name" href="#tls-Group-from_code">tls.Group.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L116" target="_blank" rel="noopener" title="tls.Group.from_code on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Group.from_code(code: u16) -> Option<Group>
-```
-
-Decodes a wire code point for an offered group in `GROUPS` (so `0x0018` stays `.None`).
-
-<div class="ref-item" id="tls-Group-share_len"><a class="ref-name" href="#tls-Group-share_len">tls.Group.share_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L107" target="_blank" rel="noopener" title="tls.Group.share_len on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Group.share_len(g: Group) -> u64
-```
-
-Bytes of a KeyShareEntry's `key_exchange` (§4.2.8.2): a u-coordinate, or an uncompressed point.
-
-<p class="ref-owner" id="of-tls-HalfConn"><a href="#tls-HalfConn">tls.HalfConn</a></p>
-
-<div class="ref-item" id="tls-HalfConn-from_secret"><a class="ref-name" href="#tls-HalfConn-from_secret">tls.HalfConn.from_secret</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L68" target="_blank" rel="noopener" title="tls.HalfConn.from_secret on GitHub">pkg/tls/record.blood ↗</a></div>
-
-```blood sig
-pub fn HalfConn.from_secret(suite: CipherSuite, secret: [u8]) -> HalfConn requires secret.len == suite.hash().len()
-```
-
-The keys a traffic secret stands for (§7.3), at sequence number 0:
-key = HKDF-Expand-Label(secret, "key", "", key_length) and
-iv = HKDF-Expand-Label(secret, "iv", "", 12), under the suite's hash.
-
-<div class="ref-item" id="tls-HalfConn-is_spent"><a class="ref-name" href="#tls-HalfConn-is_spent">tls.HalfConn.is_spent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L116" target="_blank" rel="noopener" title="tls.HalfConn.is_spent on GitHub">pkg/tls/record.blood ↗</a></div>
-
-```blood sig
-pub fn HalfConn.is_spent(h: HalfConn) -> bool
-```
-
-Whether this key has reached its soft record threshold for rotation (§5.5).
-
-<div class="ref-item" id="tls-HalfConn-nonce"><a class="ref-name" href="#tls-HalfConn-nonce">tls.HalfConn.nonce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L121" target="_blank" rel="noopener" title="tls.HalfConn.nonce on GitHub">pkg/tls/record.blood ↗</a></div>
-
-```blood sig
-pub fn HalfConn.nonce(h: HalfConn) -> [u8; 12]
-```
-
-The nonce of the next record (§5.3): the sequence number as 8 big-endian bytes, left-padded
-with zeros to 12, XOR the IV.
-
-<div class="ref-item" id="tls-HalfConn-open"><a class="ref-name" href="#tls-HalfConn-open">tls.HalfConn.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L223" target="_blank" rel="noopener" title="tls.HalfConn.open on GitHub">pkg/tls/record.blood ↗</a></div>
-
-```blood sig
-pub fn HalfConn.open(mut h: HalfConn, record: [u8], mut plain: std.bytes.Bytes) -> RecordKind fails { RuleBroken }
-```
-
-Opens `record`, exactly one record as `record_frame` measured it (header and body), appends
-its content to `plain`, answers the content's real type and advances the sequence number
-(§5.2). On any failure `plain` and the sequence number are as they were. In the order
-checked: `BadRecord` unless the outer type is application_data and the header's length is the
-body's; `SeqOverflow` when the sequence number reached `RECORD_READ_LIMIT` (or 2^64 - 1 once retired, §5.3, §5.5); `RecordOverflow` for a body over
-`RECORD_MAX_CIPHER`; `BadRecordMac` for a body shorter than its 16-byte tag or one the AEAD
-refuses; `RecordOverflow` when TLSInnerPlaintext, including padding, exceeds 2^14 + 1;
-`BadRecord` for empty or all-zero inner plaintext, an unknown or forbidden type, or a
-handshake or alert record with no content (§5.4).
-
-<div class="ref-item" id="tls-HalfConn-rekey"><a class="ref-name" href="#tls-HalfConn-rekey">tls.HalfConn.rekey</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L75" target="_blank" rel="noopener" title="tls.HalfConn.rekey on GitHub">pkg/tls/record.blood ↗</a></div>
-
-```blood sig
-pub fn HalfConn.rekey(mut h: HalfConn, suite: CipherSuite, secret: [u8]) requires secret.len == suite.hash().len() && suite.aead() == h.key.alg()
-```
-
-First installation and all key updates use the same labels and reset the nonce (§7.3).
-
-<div class="ref-item" id="tls-HalfConn-retire"><a class="ref-name" href="#tls-HalfConn-retire">tls.HalfConn.retire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L88" target="_blank" rel="noopener" title="tls.HalfConn.retire on GitHub">pkg/tls/record.blood ↗</a></div>
-
-```blood sig
-pub fn HalfConn.retire(mut h: HalfConn)
-```
-
-Wipes `h`'s key and IV directly in place via volatile memset and exhausts its sequence number (§5.3).
-
-<div class="ref-item" id="tls-HalfConn-seal"><a class="ref-name" href="#tls-HalfConn-seal">tls.HalfConn.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L209" target="_blank" rel="noopener" title="tls.HalfConn.seal on GitHub">pkg/tls/record.blood ↗</a></div>
-
-```blood sig
-pub fn HalfConn.seal(mut h: HalfConn, kind: RecordKind, content: [u8], mut out: std.bytes.Bytes) requires content.len <= RECORD_MAX_PLAIN && rec_seal_allowed(kind, content.len > 0)
-```
-
-Appends one protected record carrying `content` as `kind` (§5.2) and advances the sequence
-number: the header 0x17 0x03 0x03 and the length of what follows, then the AEAD of
-TLSInnerPlaintext = `content` || `kind.code()` with no padding, under `nonce()`, the header
-as additional data. Traps before a byte is written when `kind` is `ChangeCipherSpec`, when
-`Handshake` or `Alert` is empty (§5, §5.4), or when the sequence number is at 2^64 - 1
-(§5.3 forbids it from repeating).
-
-<div class="ref-item" id="tls-HalfConn-seq"><a class="ref-name" href="#tls-HalfConn-seq">tls.HalfConn.seq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L113" target="_blank" rel="noopener" title="tls.HalfConn.seq on GitHub">pkg/tls/record.blood ↗</a></div>
-
-```blood sig
-pub fn HalfConn.seq(h: HalfConn) -> u64
-```
-
-<div class="ref-item" id="tls-HalfConn-wipe"><a class="ref-name" href="#tls-HalfConn-wipe">tls.HalfConn.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/record.blood#L108" target="_blank" rel="noopener" title="tls.HalfConn.wipe on GitHub">pkg/tls/record.blood ↗</a></div>
-
-```blood sig
-pub fn HalfConn.wipe(move h: HalfConn)
-```
-
-Retires `h` in place (`retire`: wipes key and IV and exhausts the sequence number to
-2^64 - 1) before consuming its linear key guard. Callers that borrowed the local or hold an
-`owns_buf` wrapper should call `retire(mut h)` before moving (see `Secret32.wipe`).
-
-<p class="ref-owner" id="of-tls-HashAlg"><a href="#tls-HashAlg">tls.HashAlg</a></p>
-
-<div class="ref-item" id="tls-HashAlg-block_len"><a class="ref-name" href="#tls-HashAlg-block_len">tls.HashAlg.block_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L25" target="_blank" rel="noopener" title="tls.HashAlg.block_len on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn HashAlg.block_len(h: HashAlg) -> u64
-```
-
-Message block bytes, which HMAC pads its key to (RFC 2104 §2).
-
-<div class="ref-item" id="tls-HashAlg-len"><a class="ref-name" href="#tls-HashAlg-len">tls.HashAlg.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L16" target="_blank" rel="noopener" title="tls.HashAlg.len on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn HashAlg.len(h: HashAlg) -> u64
-```
-
-Digest bytes (FIPS 180-4 §1).
-
-<p class="ref-owner" id="of-tls-Hmac"><a href="#tls-Hmac">tls.Hmac</a></p>
-
-<div class="ref-item" id="tls-Hmac-alg"><a class="ref-name" href="#tls-Hmac-alg">tls.Hmac.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L166" target="_blank" rel="noopener" title="tls.Hmac.alg on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Hmac.alg(m: Hmac) -> HashAlg
-```
-
-<div class="ref-item" id="tls-Hmac-finish_into"><a class="ref-name" href="#tls-Hmac-finish_into">tls.Hmac.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L180" target="_blank" rel="noopener" title="tls.Hmac.finish_into on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Hmac.finish_into(m: Hmac, mut out: [u8]) requires out.len == m.alg().len()
-```
-
-Writes the MAC of everything absorbed so far to `out`, leaving `m` usable and wiping its
-temporary forked inner and outer states.
-
-<div class="ref-item" id="tls-Hmac-finish_into_wipe"><a class="ref-name" href="#tls-Hmac-finish_into_wipe">tls.Hmac.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L231" target="_blank" rel="noopener" title="tls.Hmac.finish_into_wipe on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Hmac.finish_into_wipe(mut m: Hmac, mut out: [u8]) requires out.len >= m.alg().len()
-```
-
-Commit a final MAC and wipe both key-derived hash states in place. As for Sha2, a caller
-may use a maximum-size buffer: only the first `alg.len()` bytes receive the MAC.
-
-<div class="ref-item" id="tls-Hmac-is_wiped"><a class="ref-name" href="#tls-Hmac-is_wiped">tls.Hmac.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L200" target="_blank" rel="noopener" title="tls.Hmac.is_wiped on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Hmac.is_wiped(m: Hmac) -> bool
-```
-
-Whether `m`'s active key-derived states have been wiped in place.
-
-<div class="ref-item" id="tls-Hmac-new"><a class="ref-name" href="#tls-Hmac-new">tls.Hmac.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L139" target="_blank" rel="noopener" title="tls.Hmac.new on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Hmac.new(alg: HashAlg, key: [u8]) -> Hmac
-```
-
-Starts a running HMAC-`alg` keyed with `key` (delegating to `std.crypto.HmacSha*`).
-
-<div class="ref-item" id="tls-Hmac-update"><a class="ref-name" href="#tls-Hmac-update">tls.Hmac.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L169" target="_blank" rel="noopener" title="tls.Hmac.update on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Hmac.update(mut m: Hmac, data: [u8])
-```
-
-<div class="ref-item" id="tls-Hmac-wipe"><a class="ref-name" href="#tls-Hmac-wipe">tls.Hmac.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L223" target="_blank" rel="noopener" title="tls.Hmac.wipe on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Hmac.wipe(move m: Hmac)
-```
-
-Zeroes `m` in place via `zeroize` before consuming its linear `WipeGuard`. Callers that
-borrowed the local or hold an `owns_buf` wrapper should zeroize before moving (see `Secret32.wipe`).
-
-<div class="ref-item" id="tls-Hmac-zeroize"><a class="ref-name" href="#tls-Hmac-zeroize">tls.Hmac.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L190" target="_blank" rel="noopener" title="tls.Hmac.zeroize on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Hmac.zeroize(mut m: Hmac)
-```
-
-Wipes both key-derived states of `m`'s active algorithm directly in the caller's storage.
-
-<p class="ref-owner" id="of-tls-io-Closing"><a href="#tls-io-Closing">tls.io.Closing</a></p>
-
-<div class="ref-item" id="tls-io-Closing-borrow"><a class="ref-name" href="#tls-io-Closing-borrow">tls.io.Closing.borrow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L406" target="_blank" rel="noopener" title="tls.io.Closing.borrow on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Closing.borrow(c: Closing) -> std.os.BorrowedFd from { c }
-```
-
-Borrows the socket for a poller while draining the queued `close_notify`.
-
-<div class="ref-item" id="tls-io-Closing-close"><a class="ref-name" href="#tls-io-Closing-close">tls.io.Closing.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L412" target="_blank" rel="noopener" title="tls.io.Closing.close on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Closing.close(move c: Closing) needs { std.sys.Net }
-```
-
-Discards any remaining queued ciphertext and closes the socket without retrying.
-
-<div class="ref-item" id="tls-io-Closing-finish"><a class="ref-name" href="#tls-io-Closing-finish">tls.io.Closing.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L423" target="_blank" rel="noopener" title="tls.io.Closing.finish on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Closing.finish(move c: Closing) -> Shutdown needs { std.sys.Net }
-```
-
-<div class="ref-item" id="tls-io-Closing-wants_write"><a class="ref-name" href="#tls-io-Closing-wants_write">tls.io.Closing.wants_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L409" target="_blank" rel="noopener" title="tls.io.Closing.wants_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Closing.wants_write(c: Closing) -> bool
-```
-
-True while the transmit buffer still holds unsent `close_notify` bytes.
-
-<p class="ref-owner" id="of-tls-io-Handshake"><a href="#tls-io-Handshake">tls.io.Handshake</a></p>
-
-<div class="ref-item" id="tls-io-Handshake-advance"><a class="ref-name" href="#tls-io-Handshake-advance">tls.io.Handshake.advance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L186" target="_blank" rel="noopener" title="tls.io.Handshake.advance on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.advance(move state: Handshake) -> Drive needs { std.sys.Net } fails { tls.Error }
-```
-
-Drive under an external deadline, retaining the exact TLS failure and peer ALPN.
-
-<div class="ref-item" id="tls-io-Handshake-borrow_fd"><a class="ref-name" href="#tls-io-Handshake-borrow_fd">tls.io.Handshake.borrow_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L105" target="_blank" rel="noopener" title="tls.io.Handshake.borrow_fd on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.borrow_fd(h: Handshake) -> std.os.BorrowedFd from { h }
-```
-
-<div class="ref-item" id="tls-io-Handshake-buffered_read"><a class="ref-name" href="#tls-io-Handshake-buffered_read">tls.io.Handshake.buffered_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L116" target="_blank" rel="noopener" title="tls.io.Handshake.buffered_read on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.buffered_read(h: Handshake) -> u64
-```
-
-Number of unread ciphertext bytes buffered for this handshake.
-
-<div class="ref-item" id="tls-io-Handshake-client"><a class="ref-name" href="#tls-io-Handshake-client">tls.io.Handshake.client</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L92" target="_blank" rel="noopener" title="tls.io.Handshake.client on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.client(move cfg: tls.ClientConfig, move fd: std.os.Fd, seed: [u8; 32], now: std.time.Timestamp, now_ms: u64, timeout_ms: u64) -> Handshake
-```
-
-One-shot constructor consuming `cfg`. Use `from_client` to reuse a `tls.Client`.
-
-<div class="ref-item" id="tls-io-Handshake-client_manual"><a class="ref-name" href="#tls-io-Handshake-client_manual">tls.io.Handshake.client_manual</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L75" target="_blank" rel="noopener" title="tls.io.Handshake.client_manual on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.client_manual(move cfg: tls.ClientConfig, move fd: std.os.Fd, seed: [u8; 32], now: std.time.Timestamp) -> Handshake
-```
-
-One-shot constructor consuming `cfg`. Use `from_client_manual` to reuse a `tls.Client`.
-The timestamp is for certificate validation, independent of the caller's deadline.
-
-<div class="ref-item" id="tls-io-Handshake-close"><a class="ref-name" href="#tls-io-Handshake-close">tls.io.Handshake.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L158" target="_blank" rel="noopener" title="tls.io.Handshake.close on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.close(move hs: Handshake) needs { std.sys.Net }
-```
-
-Aborts an incomplete handshake and closes its socket. Safe for either role and for a peer that
-never sent anything.
-
-<div class="ref-item" id="tls-io-Handshake-drive"><a class="ref-name" href="#tls-io-Handshake-drive">tls.io.Handshake.drive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L167" target="_blank" rel="noopener" title="tls.io.Handshake.drive on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.drive(move state: Handshake, now_ms: u64) -> Drive needs { std.sys.Net } fails { HandshakeError }
-```
-
-A missing (manual) or expired deadline closes the socket and fails with Timeout.
-EAGAIN returns the waiting state; EOF before establishment is an I/O failure.
-A TLS refusal is Protocol. Flush any alert best-effort before closing.
-
-<div class="ref-item" id="tls-io-Handshake-from_client"><a class="ref-name" href="#tls-io-Handshake-from_client">tls.io.Handshake.from_client</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L99" target="_blank" rel="noopener" title="tls.io.Handshake.from_client on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.from_client(client: tls.Client, move fd: std.os.Fd, seed: [u8; 32], now: std.time.Timestamp, now_ms: u64, timeout_ms: u64) -> Handshake
-```
-
-Deadline-enforcing counterpart to `from_client_manual`; borrows rather than consumes `client`.
-
-<div class="ref-item" id="tls-io-Handshake-from_client_manual"><a class="ref-name" href="#tls-io-Handshake-from_client_manual">tls.io.Handshake.from_client_manual</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L81" target="_blank" rel="noopener" title="tls.io.Handshake.from_client_manual on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.from_client_manual(client: tls.Client, move fd: std.os.Fd, seed: [u8; 32], now: std.time.Timestamp) -> Handshake
-```
-
-Borrows a reusable client configuration, sharing its trust store with the new handshake.
-The caller keeps the client and can start more handshakes before or after closing this one.
-
-<div class="ref-item" id="tls-io-Handshake-pending_write"><a class="ref-name" href="#tls-io-Handshake-pending_write">tls.io.Handshake.pending_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L113" target="_blank" rel="noopener" title="tls.io.Handshake.pending_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.pending_write(h: Handshake) -> u64
-```
-
-Number of unsent ciphertext bytes buffered for this handshake.
-
-<div class="ref-item" id="tls-io-Handshake-server"><a class="ref-name" href="#tls-io-Handshake-server">tls.io.Handshake.server</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L85" target="_blank" rel="noopener" title="tls.io.Handshake.server on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.server(server: tls.TlsServer, move fd: std.os.Fd, seed: [u8; 32], now_ms: u64, timeout_ms: u64) -> Handshake
-```
-
-<div class="ref-item" id="tls-io-Handshake-server_manual"><a class="ref-name" href="#tls-io-Handshake-server_manual">tls.io.Handshake.server_manual</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L69" target="_blank" rel="noopener" title="tls.io.Handshake.server_manual on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.server_manual(server: tls.TlsServer, move fd: std.os.Fd, seed: [u8; 32]) -> Handshake
-```
-
-For callers enforcing their own deadline with Handshake.advance.
-
-<div class="ref-item" id="tls-io-Handshake-wants_write"><a class="ref-name" href="#tls-io-Handshake-wants_write">tls.io.Handshake.wants_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L110" target="_blank" rel="noopener" title="tls.io.Handshake.wants_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Handshake.wants_write(h: Handshake) -> bool from { h }
-```
-
-Whether the handshake still has ciphertext to flush before it can read: a caller watching the
-socket asks for writable readiness exactly while this is true, and for readable readiness after.
-
-<p class="ref-owner" id="of-tls-io-Shutdown"><a href="#tls-io-Shutdown">tls.io.Shutdown</a></p>
-
-<div class="ref-item" id="tls-io-Shutdown-close"><a class="ref-name" href="#tls-io-Shutdown-close">tls.io.Shutdown.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L445" target="_blank" rel="noopener" title="tls.io.Shutdown.close on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Shutdown.close(move s: Shutdown) -> Flush needs { std.sys.Net }
-```
-
-Closes any pending `Closing` handle and flattens the outcome into a `Flush`.
-
-<p class="ref-owner" id="of-tls-io-Stream"><a href="#tls-io-Stream">tls.io.Stream</a></p>
-
-<div class="ref-item" id="tls-io-Stream-alpn"><a class="ref-name" href="#tls-io-Stream-alpn">tls.io.Stream.alpn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L127" target="_blank" rel="noopener" title="tls.io.Stream.alpn on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.alpn(s: Stream) -> Option<str>
-```
-
-Negotiated ALPN protocol for the lifetime of this stream, or `None` if omitted.
-
-<div class="ref-item" id="tls-io-Stream-borrow_fd"><a class="ref-name" href="#tls-io-Stream-borrow_fd">tls.io.Stream.borrow_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L106" target="_blank" rel="noopener" title="tls.io.Stream.borrow_fd on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.borrow_fd(s: Stream) -> std.os.BorrowedFd from { s }
-```
-
-<div class="ref-item" id="tls-io-Stream-buffered_read"><a class="ref-name" href="#tls-io-Stream-buffered_read">tls.io.Stream.buffered_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L146" target="_blank" rel="noopener" title="tls.io.Stream.buffered_read on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.buffered_read(s: Stream) -> u64
-```
-
-Number of unread ciphertext bytes buffered for this stream.
-
-<div class="ref-item" id="tls-io-Stream-close"><a class="ref-name" href="#tls-io-Stream-close">tls.io.Stream.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L502" target="_blank" rel="noopener" title="tls.io.Stream.close on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.close(move s: Stream) needs { std.sys.Net }
-```
-
-Aborts the session and closes the descriptor. It deliberately does not synthesize close_notify;
-callers that need a clean TLS close call shutdown_write first.
-
-<div class="ref-item" id="tls-io-Stream-close_notify"><a class="ref-name" href="#tls-io-Stream-close_notify">tls.io.Stream.close_notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L474" target="_blank" rel="noopener" title="tls.io.Stream.close_notify on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.close_notify(move s: Stream) -> Wire
-```
-
-Queues `close_notify` when the session is alive, wipes and aborts the session, clears unread
-receive bytes, and returns the underlying `Wire` without shutting down or closing the socket.
-Use this when a caller must flush `close_notify` while keeping the socket open to read raw peer
-bytes; otherwise call `Stream.shutdown_write`.
-
-<div class="ref-item" id="tls-io-Stream-flush"><a class="ref-name" href="#tls-io-Stream-flush">tls.io.Stream.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L385" target="_blank" rel="noopener" title="tls.io.Stream.flush on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.flush(mut s: Stream) -> Flush needs { std.sys.Net }
-```
-
-Drains ciphertext this stream queued without reading the socket. A send failure fails the
-session closed and drops buffered ciphertext, so its plaintext can never be sealed twice.
-
-<div class="ref-item" id="tls-io-Stream-from_session"><a class="ref-name" href="#tls-io-Stream-from_session">tls.io.Stream.from_session</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L121" target="_blank" rel="noopener" title="tls.io.Stream.from_session on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.from_session(move wire: Wire, move session: tls.Session, alpn: Option<str>) -> Stream
-```
-
-Wraps an already-established TLS session and its buffered socket. The stream inherits
-`is_alive()` and `peer_closed()` from `session`; when `session.peer_closed()` is already true,
-any trailing buffered receive bytes are discarded (RFC 8446 §6.1).
-
-<div class="ref-item" id="tls-io-Stream-into_fd"><a class="ref-name" href="#tls-io-Stream-into_fd">tls.io.Stream.into_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L493" target="_blank" rel="noopener" title="tls.io.Stream.into_fd on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.into_fd(move s: Stream) -> std.os.Fd
-```
-
-Aborts the session, wipes buffered bytes, and returns the underlying socket without closing it.
-
-<div class="ref-item" id="tls-io-Stream-is_alive"><a class="ref-name" href="#tls-io-Stream-is_alive">tls.io.Stream.is_alive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L130" target="_blank" rel="noopener" title="tls.io.Stream.is_alive on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.is_alive(s: Stream) -> bool
-```
-
-True while the underlying TLS session has not failed closed.
-
-<div class="ref-item" id="tls-io-Stream-needs_recv"><a class="ref-name" href="#tls-io-Stream-needs_recv">tls.io.Stream.needs_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L149" target="_blank" rel="noopener" title="tls.io.Stream.needs_recv on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.needs_recv(s: Stream) -> bool
-```
-
-True when no complete TLS record (or invalid header) is already buffered in the receive buffer.
-
-<div class="ref-item" id="tls-io-Stream-peer_closed"><a class="ref-name" href="#tls-io-Stream-peer_closed">tls.io.Stream.peer_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L133" target="_blank" rel="noopener" title="tls.io.Stream.peer_closed on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.peer_closed(s: Stream) -> bool
-```
-
-True once the peer's `close_notify` alert has been received.
-
-<div class="ref-item" id="tls-io-Stream-pending_write"><a class="ref-name" href="#tls-io-Stream-pending_write">tls.io.Stream.pending_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L139" target="_blank" rel="noopener" title="tls.io.Stream.pending_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.pending_write(s: Stream) -> u64
-```
-
-Number of unsent ciphertext bytes buffered for this stream.
-
-<div class="ref-item" id="tls-io-Stream-read"><a class="ref-name" href="#tls-io-Stream-read">tls.io.Stream.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L276" target="_blank" rel="noopener" title="tls.io.Stream.read on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.read(move s: Stream, mut plain: std.bytes.Bytes) -> (Stream, Flow) needs { std.sys.Net }
-```
-
-Opens records until one yields application data, the peer closes, or the socket has nothing
-more to give. At most one non-empty application-data record is delivered per call: records
-already buffered behind it stay in `rx` for the next call. Partial records read on until the
-socket finishes them, and records that carry no data (a ticket, a KeyUpdate, an empty record)
-are absorbed and reading continues, so a quiet peer costs no extra call.
-
-Ciphertext this session queued for the socket drains first, but backpressure on it never hides
-a record that can still be opened: a reciprocal KeyUpdate waiting for a writable socket does
-not hold back the data behind it. Only a drain failure ends the read.
-
-TCP EOF without a prior close_notify is truncation and therefore Failed, never Ended, and it
-ends the session: it wipes both directions' keys and throws away buffered ciphertext, so every
-later read, write and shutdown_write fails closed rather than writing into a dead connection.
-
-Blocked means the socket has nothing more to give. A caller waiting for readiness asks for
-writable readiness for as long as `Stream.wants_write()` is true and readable readiness
-always: a session with a queued KeyUpdate needs a writable socket before its peer hears it,
-but reads must keep arriving.
-
-<div class="ref-item" id="tls-io-Stream-read_buffered"><a class="ref-name" href="#tls-io-Stream-read_buffered">tls.io.Stream.read_buffered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L285" target="_blank" rel="noopener" title="tls.io.Stream.read_buffered on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.read_buffered(move s: Stream, mut plain: std.bytes.Bytes) -> (Stream, Flow) needs { std.sys.Net }
-```
-
-Opens only records already buffered in `wire.rx`, never reading the socket. Returns
-`Flow.Moved` when a buffered record delivered plaintext, `Flow.Blocked` when a complete record
-must still arrive, and `Flow.Failed` after a failed drain or a rejected record. A drain error
-fails the session closed, so a retry cannot reuse a dead session's keys. A caller uses this to
-decode coalesced traffic while earlier ciphertext is still flushing.
-
-<div class="ref-item" id="tls-io-Stream-readable"><a class="ref-name" href="#tls-io-Stream-readable">tls.io.Stream.readable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L152" target="_blank" rel="noopener" title="tls.io.Stream.readable on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.readable(s: Stream) -> u64 needs { std.sys.Net } fails { std.sys.IoError }
-```
-
-Reports bytes immediately readable from the underlying socket.
-
-<div class="ref-item" id="tls-io-Stream-sent_bytes"><a class="ref-name" href="#tls-io-Stream-sent_bytes">tls.io.Stream.sent_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L143" target="_blank" rel="noopener" title="tls.io.Stream.sent_bytes on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.sent_bytes(s: Stream) -> u64
-```
-
-Cumulative ciphertext bytes written since the last full drain (matches `Wire.sent_bytes`;
-may exceed the underlying transmit buffer length after compaction).
-
-<div class="ref-item" id="tls-io-Stream-shutdown_write"><a class="ref-name" href="#tls-io-Stream-shutdown_write">tls.io.Stream.shutdown_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L481" target="_blank" rel="noopener" title="tls.io.Stream.shutdown_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.shutdown_write(move s: Stream) -> Shutdown needs { std.sys.Net }
-```
-
-<div class="ref-item" id="tls-io-Stream-wants_write"><a class="ref-name" href="#tls-io-Stream-wants_write">tls.io.Stream.wants_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L136" target="_blank" rel="noopener" title="tls.io.Stream.wants_write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.wants_write(s: Stream) -> bool from { s }
-```
-
-True while ciphertext remains to flush, even after a write accepted all plaintext.
-
-<div class="ref-item" id="tls-io-Stream-write"><a class="ref-name" href="#tls-io-Stream-write">tls.io.Stream.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L350" target="_blank" rel="noopener" title="tls.io.Stream.write on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.write(move s: Stream, plain: [u8]) -> (Stream, Flow) needs { std.sys.Net }
-```
-
-Accepts plaintext only when earlier ciphertext has drained. Receiving the peer's close_notify
-closes only its write side (RFC 8446 §6.1), so the local side keeps writing until it sends its
-own close_notify. Once close_notify is queued, no further application record can be written.
-
-<div class="ref-item" id="tls-io-Stream-write_pair"><a class="ref-name" href="#tls-io-Stream-write_pair">tls.io.Stream.write_pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/stream.blood#L356" target="_blank" rel="noopener" title="tls.io.Stream.write_pair on GitHub">pkg/tls/io/stream.blood ↗</a></div>
-
-```blood sig
-pub fn Stream.write_pair(move s: Stream, head: [u8], body: [u8]) -> (Stream, Flow) needs { std.sys.Net }
-```
-
-Coalesces `head` and `body` into consecutive TLS records under one `wire.tx.reserve` and
-flushes them in a single `wire.drain()` `send`, preserving backpressure and error semantics.
-
-<p class="ref-owner" id="of-tls-io-Wire"><a href="#tls-io-Wire">tls.io.Wire</a></p>
-
-<div class="ref-item" id="tls-io-Wire-borrow"><a class="ref-name" href="#tls-io-Wire-borrow">tls.io.Wire.borrow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L32" target="_blank" rel="noopener" title="tls.io.Wire.borrow on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.borrow(w: Wire) -> std.os.BorrowedFd from { w }
-```
-
-Borrows the socket for a poller. The `Wire` owner remains responsible for closing it.
-
-<div class="ref-item" id="tls-io-Wire-buffered_read"><a class="ref-name" href="#tls-io-Wire-buffered_read">tls.io.Wire.buffered_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L44" target="_blank" rel="noopener" title="tls.io.Wire.buffered_read on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.buffered_read(w: Wire) -> u64
-```
-
-Number of unread bytes currently buffered in the receive buffer.
-
-<div class="ref-item" id="tls-io-Wire-clear_read"><a class="ref-name" href="#tls-io-Wire-clear_read">tls.io.Wire.clear_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L59" target="_blank" rel="noopener" title="tls.io.Wire.clear_read on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.clear_read(mut w: Wire)
-```
-
-Discards all buffered receive bytes.
-
-<div class="ref-item" id="tls-io-Wire-close"><a class="ref-name" href="#tls-io-Wire-close">tls.io.Wire.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L162" target="_blank" rel="noopener" title="tls.io.Wire.close on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.close(move w: Wire) needs { std.sys.Net }
-```
-
-<div class="ref-item" id="tls-io-Wire-drain"><a class="ref-name" href="#tls-io-Wire-drain">tls.io.Wire.drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L121" target="_blank" rel="noopener" title="tls.io.Wire.drain on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.drain(mut w: Wire) -> Result<bool, tls.Error> needs { std.sys.Net }
-```
-
-Drains queued bytes, preserving the socket error. False means wait for writable readiness.
-
-<div class="ref-item" id="tls-io-Wire-flush"><a class="ref-name" href="#tls-io-Wire-flush">tls.io.Wire.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L125" target="_blank" rel="noopener" title="tls.io.Wire.flush on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.flush(mut w: Wire) -> Flush needs { std.sys.Net }
-```
-
-<div class="ref-item" id="tls-io-Wire-half_close"><a class="ref-name" href="#tls-io-Wire-half_close">tls.io.Wire.half_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L74" target="_blank" rel="noopener" title="tls.io.Wire.half_close on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.half_close(w: Wire) needs { std.sys.Net } fails { std.sys.IoError }
-```
-
-Performs a bare TCP write-side FIN without sending a TLS `close_notify` alert; calling it on a
-TLS-wrapped socket yields truncation on the peer. Use `Stream.shutdown_write` for a clean TLS
-close.
-
-<div class="ref-item" id="tls-io-Wire-into_fd"><a class="ref-name" href="#tls-io-Wire-into_fd">tls.io.Wire.into_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L155" target="_blank" rel="noopener" title="tls.io.Wire.into_fd on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.into_fd(move w: Wire) -> std.os.Fd
-```
-
-Zeroizes buffered bytes and releases ownership of the underlying socket without closing it.
-
-<div class="ref-item" id="tls-io-Wire-needs_recv"><a class="ref-name" href="#tls-io-Wire-needs_recv">tls.io.Wire.needs_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L133" target="_blank" rel="noopener" title="tls.io.Wire.needs_recv on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.needs_recv(w: Wire) -> bool
-```
-
-A complete record or an invalid header can already be handled by TLS.
-
-<div class="ref-item" id="tls-io-Wire-new"><a class="ref-name" href="#tls-io-Wire-new">tls.io.Wire.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L27" target="_blank" rel="noopener" title="tls.io.Wire.new on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.new(move fd: std.os.Fd) -> Wire
-```
-
-<div class="ref-item" id="tls-io-Wire-pending_write"><a class="ref-name" href="#tls-io-Wire-pending_write">tls.io.Wire.pending_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L38" target="_blank" rel="noopener" title="tls.io.Wire.pending_write on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.pending_write(w: Wire) -> u64
-```
-
-Number of unsent bytes remaining in the transmit buffer.
-
-<div class="ref-item" id="tls-io-Wire-queue_read"><a class="ref-name" href="#tls-io-Wire-queue_read">tls.io.Wire.queue_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L50" target="_blank" rel="noopener" title="tls.io.Wire.queue_read on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.queue_read(mut w: Wire, bytes: [u8])
-```
-
-Appends `bytes` to the receive buffer ahead of parsing or handshake stepping.
-
-<div class="ref-item" id="tls-io-Wire-queue_write"><a class="ref-name" href="#tls-io-Wire-queue_write">tls.io.Wire.queue_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L47" target="_blank" rel="noopener" title="tls.io.Wire.queue_write on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.queue_write(mut w: Wire, bytes: [u8])
-```
-
-Appends `bytes` to the transmit buffer without disturbing an in-progress partial send.
-
-<div class="ref-item" id="tls-io-Wire-readable"><a class="ref-name" href="#tls-io-Wire-readable">tls.io.Wire.readable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L67" target="_blank" rel="noopener" title="tls.io.Wire.readable on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.readable(w: Wire) -> u64 needs { std.sys.Net } fails { std.sys.IoError }
-```
-
-Reports bytes immediately readable from the underlying socket.
-
-<div class="ref-item" id="tls-io-Wire-receive"><a class="ref-name" href="#tls-io-Wire-receive">tls.io.Wire.receive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L144" target="_blank" rel="noopener" title="tls.io.Wire.receive on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.receive(mut w: Wire) -> Flow needs { std.sys.Net }
-```
-
-Read ciphertext once. TLS decides whether TCP EOF follows a close_notify.
-
-<div class="ref-item" id="tls-io-Wire-sent_bytes"><a class="ref-name" href="#tls-io-Wire-sent_bytes">tls.io.Wire.sent_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L41" target="_blank" rel="noopener" title="tls.io.Wire.sent_bytes on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.sent_bytes(w: Wire) -> u64
-```
-
-Cumulative bytes written since the last full drain (may exceed `tx.len()` after compaction).
-
-<div class="ref-item" id="tls-io-Wire-step_client_handshake"><a class="ref-name" href="#tls-io-Wire-step_client_handshake">tls.io.Wire.step_client_handshake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L62" target="_blank" rel="noopener" title="tls.io.Wire.step_client_handshake on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.step_client_handshake(mut w: Wire, move hs: tls.TlsHandshake) -> tls.Progress fails { tls.Error }
-```
-
-Steps a sans-I/O client handshake directly against this wire's receive and transmit buffers.
-
-<div class="ref-item" id="tls-io-Wire-take_read"><a class="ref-name" href="#tls-io-Wire-take_read">tls.io.Wire.take_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L53" target="_blank" rel="noopener" title="tls.io.Wire.take_read on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.take_read(mut w: Wire, mut dst: std.bytes.Bytes)
-```
-
-Appends all buffered receive bytes into `dst` and clears the receive buffer.
-
-<div class="ref-item" id="tls-io-Wire-wants_write"><a class="ref-name" href="#tls-io-Wire-wants_write">tls.io.Wire.wants_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/io/wire.blood#L35" target="_blank" rel="noopener" title="tls.io.Wire.wants_write on GitHub">pkg/tls/io/wire.blood ↗</a></div>
-
-```blood sig
-pub fn Wire.wants_write(w: Wire) -> bool
-```
-
-True while the transmit buffer holds unsent bytes.
-
-<p class="ref-owner" id="of-tls-KeySchedule"><a href="#tls-KeySchedule">tls.KeySchedule</a></p>
-
-<div class="ref-item" id="tls-KeySchedule-derive"><a class="ref-name" href="#tls-KeySchedule-derive">tls.KeySchedule.derive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L676" target="_blank" rel="noopener" title="tls.KeySchedule.derive on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn KeySchedule.derive(ks: KeySchedule, label: str, transcript_hash: [u8], mut out: [u8]) requires transcript_hash.len == ks.hash.len() && out.len == ks.hash.len()
-```
-
-Derive-Secret(current secret, `label`, Messages), `transcript_hash` being
-Transcript-Hash(Messages): from the Handshake Secret, `c hs traffic` and `s hs traffic` over
-ClientHello..ServerHello; from the Master Secret, `c ap traffic` and `s ap traffic` over
-ClientHello..server Finished.
-
-<div class="ref-item" id="tls-KeySchedule-early"><a class="ref-name" href="#tls-KeySchedule-early">tls.KeySchedule.early</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L615" target="_blank" rel="noopener" title="tls.KeySchedule.early on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn KeySchedule.early(hash: HashAlg) -> KeySchedule requires hash.len() <= 48
-```
-
-Early Secret = HKDF-Extract(salt 0, IKM `hash.len()` zero bytes): no PSK is ever offered.
-
-<div class="ref-item" id="tls-KeySchedule-enter_handshake"><a class="ref-name" href="#tls-KeySchedule-enter_handshake">tls.KeySchedule.enter_handshake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L659" target="_blank" rel="noopener" title="tls.KeySchedule.enter_handshake on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn KeySchedule.enter_handshake(mut ks: KeySchedule, move shared: Secret32)
-```
-
-Handshake Secret = HKDF-Extract(Derive-Secret(Early Secret, "derived", Transcript-Hash("")),
-shared). The (EC)DHE secret is wiped here, the one place it is used.
-
-<div class="ref-item" id="tls-KeySchedule-enter_master"><a class="ref-name" href="#tls-KeySchedule-enter_master">tls.KeySchedule.enter_master</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L666" target="_blank" rel="noopener" title="tls.KeySchedule.enter_master on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn KeySchedule.enter_master(mut ks: KeySchedule)
-```
-
-Master Secret = HKDF-Extract(Derive-Secret(Handshake Secret, "derived", Transcript-Hash("")),
-`hash.len()` zero bytes).
-
-<div class="ref-item" id="tls-KeySchedule-wipe"><a class="ref-name" href="#tls-KeySchedule-wipe">tls.KeySchedule.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L603" target="_blank" rel="noopener" title="tls.KeySchedule.wipe on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn KeySchedule.wipe(move ks: KeySchedule)
-```
-
-Wipes the schedule's secret in place before consuming its linear guard. Callers that
-borrowed the local or hold an `owns_buf` wrapper should call `ks.zeroize()` on the slot
-they hold before moving it here (see `Secret32.wipe`).
-
-<div class="ref-item" id="tls-KeySchedule-zeroize"><a class="ref-name" href="#tls-KeySchedule-zeroize">tls.KeySchedule.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L590" target="_blank" rel="noopener" title="tls.KeySchedule.zeroize on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn KeySchedule.zeroize(mut ks: KeySchedule)
-```
-
-Zeroes the schedule's secret in place. The schedule still holds its linear guard: end it with
-`KeySchedule.wipe`.
-
-<p class="ref-owner" id="of-tls-RecordKind"><a href="#tls-RecordKind">tls.RecordKind</a></p>
-
-<div class="ref-item" id="tls-RecordKind-code"><a class="ref-name" href="#tls-RecordKind-code">tls.RecordKind.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L522" target="_blank" rel="noopener" title="tls.RecordKind.code on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn RecordKind.code(k: RecordKind) -> u8
-```
-
-<div class="ref-item" id="tls-RecordKind-from_code"><a class="ref-name" href="#tls-RecordKind-from_code">tls.RecordKind.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L532" target="_blank" rel="noopener" title="tls.RecordKind.from_code on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn RecordKind.from_code(code: u8) -> Option<RecordKind>
-```
-
-<p class="ref-owner" id="of-tls-Rule"><a href="#tls-Rule">tls.Rule</a></p>
-
-<div class="ref-item" id="tls-Rule-alert"><a class="ref-name" href="#tls-Rule-alert">tls.Rule.alert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L360" target="_blank" rel="noopener" title="tls.Rule.alert on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Rule.alert(r: Rule) -> Alert
-```
-
-<p class="ref-owner" id="of-tls-Secret32"><a href="#tls-Secret32">tls.Secret32</a></p>
-
-<div class="ref-item" id="tls-Secret32-expose"><a class="ref-name" href="#tls-Secret32-expose">tls.Secret32.expose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1010" target="_blank" rel="noopener" title="tls.Secret32.expose on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Secret32.expose(s: Secret32) -> [u8; 32]
-```
-
-The bytes, for the primitive that must compute on them. The copy is the caller's to wipe.
-
-<div class="ref-item" id="tls-Secret32-from_array"><a class="ref-name" href="#tls-Secret32-from_array">tls.Secret32.from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1007" target="_blank" rel="noopener" title="tls.Secret32.from_array on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Secret32.from_array(bytes: [u8; 32]) -> Secret32
-```
-
-<div class="ref-item" id="tls-Secret32-wipe"><a class="ref-name" href="#tls-Secret32-wipe">tls.Secret32.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1028" target="_blank" rel="noopener" title="tls.Secret32.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Secret32.wipe(move s: Secret32)
-```
-
-Zeroes `s` in place before disarming the linear handle.
-
-Compiler boundary: `CallStage.OwnedValue` (`compiler/llvm/llvm_calls.blood`) passes a
-movable `ParamConvention.Move` aggregate directly without copying when
-`can_move_owned_arg_direct` holds (`ParamAbi.AggregateByMovePtr` with unique operand
-identity, backed by its own `ScratchAlloca` or an unguarded, non-borrowed, non-`needs_zero`,
-interior-mut-free, disjoint `BorrowedPtr` slot), and still stages a copy of `owns_buf`
-arguments otherwise; cross-unit non-leaf borrows (`decoded_nocapture`) force a copy on a
-later move, and matching an enum by move copies the payload. When holding a local secret
-after a borrow (or inside an `owns_buf` / enum wrapper), zeroize in place before moving to
-consume the handle.
-
-<div class="ref-item" id="tls-Secret32-zeroize"><a class="ref-name" href="#tls-Secret32-zeroize">tls.Secret32.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1013" target="_blank" rel="noopener" title="tls.Secret32.zeroize on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Secret32.zeroize(mut s: Secret32)
-```
-
-Zeroes the 32-byte secret array in place.
-
-<p class="ref-owner" id="of-tls-Secret48"><a href="#tls-Secret48">tls.Secret48</a></p>
-
-<div class="ref-item" id="tls-Secret48-expose"><a class="ref-name" href="#tls-Secret48-expose">tls.Secret48.expose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1044" target="_blank" rel="noopener" title="tls.Secret48.expose on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Secret48.expose(s: Secret48) -> [u8; 48]
-```
-
-The bytes, for the primitive that must compute on them. The copy is the caller's to wipe.
-
-<div class="ref-item" id="tls-Secret48-from_array"><a class="ref-name" href="#tls-Secret48-from_array">tls.Secret48.from_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1041" target="_blank" rel="noopener" title="tls.Secret48.from_array on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Secret48.from_array(bytes: [u8; 48]) -> Secret48
-```
-
-<div class="ref-item" id="tls-Secret48-wipe"><a class="ref-name" href="#tls-Secret48-wipe">tls.Secret48.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1053" target="_blank" rel="noopener" title="tls.Secret48.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Secret48.wipe(move s: Secret48)
-```
-
-Zeroes `s` in place before disarming the linear handle (see `Secret32.wipe` for the compiler
-boundary on zeroizing in place before moving after a borrow).
-
-<div class="ref-item" id="tls-Secret48-zeroize"><a class="ref-name" href="#tls-Secret48-zeroize">tls.Secret48.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L1047" target="_blank" rel="noopener" title="tls.Secret48.zeroize on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn Secret48.zeroize(mut s: Secret48)
-```
-
-Zeroes the 48-byte secret array in place.
-
-<p class="ref-owner" id="of-tls-ServerConfig"><a href="#tls-ServerConfig">tls.ServerConfig</a></p>
-
-<div class="ref-item" id="tls-ServerConfig-wipe"><a class="ref-name" href="#tls-ServerConfig-wipe">tls.ServerConfig.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L831" target="_blank" rel="noopener" title="tls.ServerConfig.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerConfig.wipe(move cfg: ServerConfig)
-```
-
-Wipes and consumes every identity's linear private key in `cfg`.
-
-<p class="ref-owner" id="of-tls-ServerHandshake"><a href="#tls-ServerHandshake">tls.ServerHandshake</a></p>
-
-<div class="ref-item" id="tls-ServerHandshake-abort"><a class="ref-name" href="#tls-ServerHandshake-abort">tls.ServerHandshake.abort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L95" target="_blank" rel="noopener" title="tls.ServerHandshake.abort on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
-
-```blood sig
-pub fn ServerHandshake.abort(move hs: ServerHandshake) -> Phase
-```
-
-Ends an incomplete server handshake and reports what it awaited for Error.Truncated.
-Every state is wiped in this call's own slot before its linear guards are disarmed: the
-ClientHello wait's seed and inbox, and the Finished wait's secrets, read record key, transcript
-and inbox. End a server handshake that will not finish with this call; the in-place wipes it
-uses are private to the package (see `Secret32.wipe`).
-
-<div class="ref-item" id="tls-ServerHandshake-step"><a class="ref-name" href="#tls-ServerHandshake-step">tls.ServerHandshake.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L542" target="_blank" rel="noopener" title="tls.ServerHandshake.step on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
-
-```blood sig
-pub fn ServerHandshake.step(move hs: ServerHandshake, mut rx: std.bytes.Bytes, mut tx: std.bytes.Bytes) -> ServerProgress fails { Error }
-```
-
-Advances a server as far as the bytes in rx permit. A failed step consumes the handshake and
-appends its alert, plaintext before ServerHello and under the application write key afterwards.
-
-<p class="ref-owner" id="of-tls-ServerIdentity"><a href="#tls-ServerIdentity">tls.ServerIdentity</a></p>
-
-<div class="ref-item" id="tls-ServerIdentity-from_pem"><a class="ref-name" href="#tls-ServerIdentity-from_pem">tls.ServerIdentity.from_pem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/server_config.blood#L446" target="_blank" rel="noopener" title="tls.ServerIdentity.from_pem on GitHub">pkg/tls/server_config.blood ↗</a></div>
-
-```blood sig
-pub fn ServerIdentity.from_pem(chain_pem: [u8], key_pem: [u8], move names: Vec<str>) -> ServerIdentity fails { ServerConfigError }
-```
-
-<div class="ref-item" id="tls-ServerIdentity-wipe"><a class="ref-name" href="#tls-ServerIdentity-wipe">tls.ServerIdentity.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L825" target="_blank" rel="noopener" title="tls.ServerIdentity.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerIdentity.wipe(move id: ServerIdentity)
-```
-
-Wipes and consumes this identity's linear private key.
-
-<p class="ref-owner" id="of-tls-ServerKey"><a href="#tls-ServerKey">tls.ServerKey</a></p>
-
-<div class="ref-item" id="tls-ServerKey-duplicate"><a class="ref-name" href="#tls-ServerKey-duplicate">tls.ServerKey.duplicate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L610" target="_blank" rel="noopener" title="tls.ServerKey.duplicate on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.duplicate(k: ServerKey) -> ServerKey
-```
-
-<div class="ref-item" id="tls-ServerKey-ed25519"><a class="ref-name" href="#tls-ServerKey-ed25519">tls.ServerKey.ed25519</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L568" target="_blank" rel="noopener" title="tls.ServerKey.ed25519 on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.ed25519(seed: [u8; 32]) -> ServerKey
-```
-
-<div class="ref-item" id="tls-ServerKey-from_pem"><a class="ref-name" href="#tls-ServerKey-from_pem">tls.ServerKey.from_pem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/server_config.blood#L386" target="_blank" rel="noopener" title="tls.ServerKey.from_pem on GitHub">pkg/tls/server_config.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.from_pem(pem: [u8]) -> ServerKey fails { ServerConfigError }
-```
-
-<div class="ref-item" id="tls-ServerKey-into_p256_secret"><a class="ref-name" href="#tls-ServerKey-into_p256_secret">tls.ServerKey.into_p256_secret</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L634" target="_blank" rel="noopener" title="tls.ServerKey.into_p256_secret on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.into_p256_secret(move k: ServerKey) -> Secret32 fails { ServerConfigError }
-```
-
-Consumes a P-256 `ServerKey`, returning its validated 32-byte scalar inside a linear
-`Secret32` and wiping `k`'s backing buffer on every path (including failure).
-
-<div class="ref-item" id="tls-ServerKey-kind"><a class="ref-name" href="#tls-ServerKey-kind">tls.ServerKey.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L608" target="_blank" rel="noopener" title="tls.ServerKey.kind on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.kind(k: ServerKey) -> ServerKeyKind
-```
-
-<div class="ref-item" id="tls-ServerKey-matches"><a class="ref-name" href="#tls-ServerKey-matches">tls.ServerKey.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L656" target="_blank" rel="noopener" title="tls.ServerKey.matches on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.matches(k: ServerKey, key: PublicKey, key_src: [u8]) -> bool
-```
-
-<div class="ref-item" id="tls-ServerKey-p256"><a class="ref-name" href="#tls-ServerKey-p256">tls.ServerKey.p256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L570" target="_blank" rel="noopener" title="tls.ServerKey.p256 on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.p256(scalar: [u8; 32]) -> ServerKey fails { ServerConfigError }
-```
-
-<div class="ref-item" id="tls-ServerKey-p384"><a class="ref-name" href="#tls-ServerKey-p384">tls.ServerKey.p384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L575" target="_blank" rel="noopener" title="tls.ServerKey.p384 on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.p384(scalar: [u8; 48]) -> ServerKey fails { ServerConfigError }
-```
-
-<div class="ref-item" id="tls-ServerKey-rsa"><a class="ref-name" href="#tls-ServerKey-rsa">tls.ServerKey.rsa</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L587" target="_blank" rel="noopener" title="tls.ServerKey.rsa on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.rsa(n: [u8], e: [u8], d: [u8], p: [u8], q: [u8], dp: [u8], dq: [u8], q_inv: [u8]) -> ServerKey fails { ServerConfigError }
-```
-
-Builds an RSA private key from its two-prime CRT components after validating every size and
-congruence. The components live concatenated in `secret`, which `wipe` zeroes in one pass.
-
-<div class="ref-item" id="tls-ServerKey-rsa_pss_sign"><a class="ref-name" href="#tls-ServerKey-rsa_pss_sign">tls.ServerKey.rsa_pss_sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/rsa_sign.blood#L1055" target="_blank" rel="noopener" title="tls.ServerKey.rsa_pss_sign on GitHub">pkg/tls/rsa_sign.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.rsa_pss_sign(k: ServerKey, hash: HashAlg, digest: [u8], salt: [u8]) -> Vec<u8> fails { BadSignature } requires digest.len == hash.len() && salt.len == hash.len()
-```
-
-<div class="ref-item" id="tls-ServerKey-scheme"><a class="ref-name" href="#tls-ServerKey-scheme">tls.ServerKey.scheme</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L647" target="_blank" rel="noopener" title="tls.ServerKey.scheme on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.scheme(k: ServerKey) -> SigScheme
-```
-
-<div class="ref-item" id="tls-ServerKey-sign"><a class="ref-name" href="#tls-ServerKey-sign">tls.ServerKey.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L704" target="_blank" rel="noopener" title="tls.ServerKey.sign on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.sign(k: ServerKey, msg: [u8]) -> Vec<u8> fails { BadSignature }
-```
-
-Signs `msg` using `k`'s default scheme. Ed25519 and ECDSA are deterministic (RFC 8032 /
-RFC 6979); for RSA, derives a deterministic key-bound 32-byte salt PRK from `k`'s private
-key material via HKDF-Extract rather than using an all-zero seed. Callers with fresh
-cryptographic randomness should prefer `ServerKey.sign_seeded`.
-
-<div class="ref-item" id="tls-ServerKey-sign_scheme"><a class="ref-name" href="#tls-ServerKey-sign_scheme">tls.ServerKey.sign_scheme</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L789" target="_blank" rel="noopener" title="tls.ServerKey.sign_scheme on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.sign_scheme(k: ServerKey, scheme: SigScheme, msg: [u8], seed: [u8; 32]) -> Vec<u8> fails { BadSignature }
-```
-
-<div class="ref-item" id="tls-ServerKey-sign_seeded"><a class="ref-name" href="#tls-ServerKey-sign_seeded">tls.ServerKey.sign_seeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L713" target="_blank" rel="noopener" title="tls.ServerKey.sign_seeded on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.sign_seeded(k: ServerKey, msg: [u8], seed: [u8; 32]) -> Vec<u8> fails { BadSignature }
-```
-
-<div class="ref-item" id="tls-ServerKey-wipe"><a class="ref-name" href="#tls-ServerKey-wipe">tls.ServerKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L627" target="_blank" rel="noopener" title="tls.ServerKey.wipe on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.wipe(move k: ServerKey)
-```
-
-Zeroes `k`'s private key buffer in place before consuming its linear `WipeGuard`.
-
-<div class="ref-item" id="tls-ServerKey-zeroize"><a class="ref-name" href="#tls-ServerKey-zeroize">tls.ServerKey.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L613" target="_blank" rel="noopener" title="tls.ServerKey.zeroize on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn ServerKey.zeroize(mut k: ServerKey)
-```
-
-Zeroes `k`'s private key buffer in place while keeping its linear `WipeGuard` armed.
-
-<p class="ref-owner" id="of-tls-ServerName"><a href="#tls-ServerName">tls.ServerName</a></p>
-
-<div class="ref-item" id="tls-ServerName-parse"><a class="ref-name" href="#tls-ServerName-parse">tls.ServerName.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/x509/name.blood#L560" target="_blank" rel="noopener" title="tls.ServerName.parse on GitHub">pkg/tls/x509/name.blood ↗</a></div>
-
-```blood sig
-pub fn ServerName.parse(host: str) -> ServerName fails { BadServerName }
-```
-
-Reads a host as the name to verify (RFC 9525 §6.1): an IPv4 dotted quad (four decimal octets,
-no leading zeros), an IPv6 literal (RFC 4291 §2.2, with or without `[` `]`), or a DNS name,
-lowercased, one trailing dot dropped, each label 1 to 63 bytes of letters, digits, `-` and
-`_`, 253 bytes at most in all. A host whose last label is all digits is an IPv4 address or
-nothing, so `192.0.2` and `192.0.2.07` are refused, not read as names. Other numeric IPv4
-spellings, including hex components, are also refused. A U-label must arrive as its A-label:
-a byte over 0x7f is refused, and so is a wildcard.
-
-<p class="ref-owner" id="of-tls-Session"><a href="#tls-Session">tls.Session</a></p>
-
-<div class="ref-item" id="tls-Session-abort"><a class="ref-name" href="#tls-Session-abort">tls.Session.abort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L797" target="_blank" rel="noopener" title="tls.Session.abort on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.abort(move s: Session)
-```
-
-Ends the session with nothing sent: for a transport that is already gone. Wipes both traffic
-secrets, both keys and IVs and the post-handshake inbox in the incoming `s.state` slot via
-`hs_kill` before disarming the linear guard and both directions; callers that already hold
-`mut s` should wipe in place via `mark_failed(mut s)` before moving (see `Secret32.wipe`).
-
-<div class="ref-item" id="tls-Session-close_notify"><a class="ref-name" href="#tls-Session-close_notify">tls.Session.close_notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L777" target="_blank" rel="noopener" title="tls.Session.close_notify on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.close_notify(move s: Session, mut tx: std.bytes.Bytes)
-```
-
-Ends the session cleanly: appends a `close_notify` alert (§6.1) to `tx`, one protected
-record holding level 1 (warning) and description 0, so the peer can tell an end from a cut.
-A session that failed appends nothing: its fatal alert was its last record. Runs `hs_kill`
-once on the incoming `s.state` slot and disarms both directions without wiping again;
-callers that already hold `mut s` should wipe in place via `close_notify_in_place(mut s, mut tx)`
-or `mark_failed(mut s)` before moving (see `Secret32.wipe`).
-
-<div class="ref-item" id="tls-Session-close_notify_in_place"><a class="ref-name" href="#tls-Session-close_notify_in_place">tls.Session.close_notify_in_place</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L788" target="_blank" rel="noopener" title="tls.Session.close_notify_in_place on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.close_notify_in_place(mut s: Session, mut tx: std.bytes.Bytes)
-```
-
-Appends a `close_notify` alert (§6.1) to `tx` when the session is still alive, then retires
-both directions' keys, IVs, traffic secrets and inbox in place without consuming `s`.
-Callers wrapping `Session` in an `owns_buf` struct should call this before `abort` so the
-real caller-frame slot is wiped even when `move` stages a copy (see `Secret32.wipe`).
-
-<div class="ref-item" id="tls-Session-is_alive"><a class="ref-name" href="#tls-Session-is_alive">tls.Session.is_alive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L571" target="_blank" rel="noopener" title="tls.Session.is_alive on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.is_alive(s: Session) -> bool
-```
-
-False after the first fatal error retired the traffic keys.
-
-<div class="ref-item" id="tls-Session-mark_failed"><a class="ref-name" href="#tls-Session-mark_failed">tls.Session.mark_failed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L585" target="_blank" rel="noopener" title="tls.Session.mark_failed on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.mark_failed(mut s: Session)
-```
-
-Ends a session the transport failed under, in place: for a peer that vanished mid-stream, so
-a stream cannot stay alive and writable behind a cut (`Truncated`). Both directions' keys,
-IVs and traffic secrets are overwritten and both sequence numbers are exhausted, so every
-later `seal` and `open` fails `SeqOverflow` and `close_notify` appends nothing (§6.2).
-Idempotent, and it keeps the linear guard, so `Session.abort` still ends the session.
-
-<div class="ref-item" id="tls-Session-open"><a class="ref-name" href="#tls-Session-open">tls.Session.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L743" target="_blank" rel="noopener" title="tls.Session.open on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.open(mut s: Session, mut rx: std.bytes.Bytes, mut plain: std.bytes.Bytes, mut tx: std.bytes.Bytes) -> Opened fails { Error }
-```
-
-Takes at most one record from the front of `rx`, the caller's receive buffer, and says what
-it was. Application data is appended to `plain`; anything the client must send in answer is
-appended to `tx`, which the caller writes out after each call. A partial record is left in
-`rx` and the answer is `NeedMore`. Callers normally drain prefixes of `tx` between session
-calls: a partial prefix drain (`0 < tx.len() <= saved.len`) tightens the queued-KeyUpdate
-bound and keeps coalescing while the trailing 16-byte AEAD tag matches. Each call verifies that
-tag (or the remaining `tx.len()` suffix when fewer than 16 bytes remain), so a replaced `tx`
-buffer clears the marker, as do an empty `tx` (`tx.len() == 0`) and growth (`tx.len() >
-saved.len`), letting the next `update_requested` queue a fresh answer.
-
-Post-handshake messages (§4.6) are reassembled across records, and no other record may come
-between the parts of one (`UnexpectedMessage`, §5.1). NewSessionTicket is dropped once it
-parses (`Decode`) with no extension type twice (`IllegalParameter`, §4.2): nothing is resumed. KeyUpdate (§4.6.3) must end its record
-(`KeyBoundary`) and carry 0 or 1 (`IllegalParameter`): the read secret and key move on, and
-for update_requested the client's own KeyUpdate with update_not_requested is appended to
-`tx` under the old write key before its write secret and key move on too, unless this session
-already has one queued there as the exact tail of `tx`: one answer covers every request that
-arrives before it reaches the transport (§4.6.3), which keeps a backpressured `tx` bounded.
-Any other message is `Renegotiation`, judged from its first byte.
-
-An alert record holds two bytes (`Decode`) and its level is warning (1) or fatal (2)
-(`IllegalParameter`): `close_notify` answers `PeerClosed`, after which every call answers
-`PeerClosed` and reads nothing; `user_canceled` at warning level is `Handled`; any other,
-a fatal `user_canceled` included (§6.2), is `Error.Alert`. A change_cipher_spec is
-`BadChangeCipherSpec` (§5).
-A record that delivers no application data (every `Handled`, and a `Data` of no bytes) is
-idle: the record after `HS_MAX_IDLE` idle ones in a row, with no application data sealed by
-`seal` or `seal_pair` between them, is `UnexpectedMessage` unless it delivers some. When a
-non-closing record that does not itself rotate the read key brings it to
-`HS_READ_UPDATE_AFTER` (2^23 + 2^20, §5.5), `open` appends `KeyUpdate(update_requested)` to
-`tx` once per read key epoch; reaching `RECORD_READ_LIMIT` (2^24) fails `SeqOverflow`
-(`internal_error`) before decrypting another record.
-
-Every failure is `at: Phase.Connected`, and when it has an alert that alert is the last
-record in `tx`: level 2 (fatal) and `Alert.code()`, as the next record under the write key.
-A session that failed is dead: `abort` it. Its keys and traffic secrets are overwritten and
-neither direction has a sequence number left (§5.3), so every later call fails
-`SeqOverflow`, reading and sending nothing. `mark_failed` ends a session the transport did the same
-way, for a peer that vanished without `close_notify`.
-
-<div class="ref-item" id="tls-Session-peer_closed"><a class="ref-name" href="#tls-Session-peer_closed">tls.Session.peer_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L576" target="_blank" rel="noopener" title="tls.Session.peer_closed on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.peer_closed(s: Session) -> bool
-```
-
-True once the peer's `close_notify` alert has been consumed by `Session.open`.
-
-<div class="ref-item" id="tls-Session-seal"><a class="ref-name" href="#tls-Session-seal">tls.Session.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L662" target="_blank" rel="noopener" title="tls.Session.seal on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.seal(mut s: Session, plain: [u8], mut tx: std.bytes.Bytes) -> Result<(), Error> requires tx.cap() - tx.len() >= sealed_len(plain.len)
-```
-
-Appends `plain` as application_data records (§5.1), a new record every `RECORD_MAX_PLAIN`
-bytes; an empty `plain` appends nothing. When the write key is spent (`HalfConn.is_spent`), a KeyUpdate with
-update_not_requested goes out first under the old key, and the write secret and key move on
-(§4.6.3, §7.2). Allocates nothing: `tx` must already have room, and the trap for a caller
-that forgets is `heap_budget_exceeded`. A failed session seals nothing and returns the same
-typed error as `open`: its keys no longer exist. Application data appended here clears the
-queued-KeyUpdate note: an answer behind it is no longer the tail a peer's next request would
-extend, so the next request queues a fresh answer instead of going unanswered.
-
-<div class="ref-item" id="tls-Session-seal_empty"><a class="ref-name" href="#tls-Session-seal_empty">tls.Session.seal_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L691" target="_blank" rel="noopener" title="tls.Session.seal_empty on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.seal_empty(mut s: Session, mut tx: std.bytes.Bytes) -> Result<(), Error>
-```
-
-Appends one legal empty application-data record, or the same dead-session error as `seal`.
-Like `seal`, the empty record behind a queued KeyUpdate ends its standing answer. Unlike
-`seal`, it does not start the idle count again: it carries no application data.
-
-<div class="ref-item" id="tls-Session-seal_pair"><a class="ref-name" href="#tls-Session-seal_pair">tls.Session.seal_pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L671" target="_blank" rel="noopener" title="tls.Session.seal_pair on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.seal_pair(mut s: Session, head: [u8], body: [u8], mut tx: std.bytes.Bytes) -> Result<(), Error> requires tx.cap() - tx.len() >= sealed_len(head.len + body.len)
-```
-
-Coalesces `head` and `body` across `RECORD_MAX_PLAIN` application_data records without
-allocating or copying plaintext into intermediate buffers, hoisting AES bit-plane and GHASH
-expansion once across all records of the call.
-
-<div class="ref-item" id="tls-Session-update_keys"><a class="ref-name" href="#tls-Session-update_keys">tls.Session.update_keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L466" target="_blank" rel="noopener" title="tls.Session.update_keys on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn Session.update_keys(mut s: Session, request: UpdateRequest, mut tx: std.bytes.Bytes) -> Result<(), Error>
-```
-
-Explicit rotation for either role. This appends one record. A requested reciprocal update
-is asynchronous: `open` changes the read key only when the peer's update authenticates.
-
-<p class="ref-owner" id="of-tls-Sha2"><a href="#tls-Sha2">tls.Sha2</a></p>
-
-<div class="ref-item" id="tls-Sha2-alg"><a class="ref-name" href="#tls-Sha2-alg">tls.Sha2.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L39" target="_blank" rel="noopener" title="tls.Sha2.alg on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Sha2.alg(h: Sha2) -> HashAlg
-```
-
-<div class="ref-item" id="tls-Sha2-finish_into"><a class="ref-name" href="#tls-Sha2-finish_into">tls.Sha2.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L109" target="_blank" rel="noopener" title="tls.Sha2.finish_into on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Sha2.finish_into(h: Sha2, mut out: [u8]) requires out.len == h.alg.len()
-```
-
-Writes the digest of everything absorbed so far to `out`, leaving `h` usable.
-
-<div class="ref-item" id="tls-Sha2-finish_into_wipe"><a class="ref-name" href="#tls-Sha2-finish_into_wipe">tls.Sha2.finish_into_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L79" target="_blank" rel="noopener" title="tls.Sha2.finish_into_wipe on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Sha2.finish_into_wipe(mut h: Sha2, mut out: [u8]) requires out.len >= h.alg.len()
-```
-
-Finishes `h` into `out` and wipes `h`'s active state directly in the caller's storage (`Inout`).
-
-<div class="ref-item" id="tls-Sha2-fork"><a class="ref-name" href="#tls-Sha2-fork">tls.Sha2.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L53" target="_blank" rel="noopener" title="tls.Sha2.fork on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Sha2.fork(h: Sha2) -> Sha2
-```
-
-Copies a running SHA-2 state explicitly; the caller must consume both.
-
-<div class="ref-item" id="tls-Sha2-is_wiped"><a class="ref-name" href="#tls-Sha2-is_wiped">tls.Sha2.is_wiped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L69" target="_blank" rel="noopener" title="tls.Sha2.is_wiped on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Sha2.is_wiped(h: Sha2) -> bool
-```
-
-Whether `h`'s active chaining state has been wiped in place.
-
-<div class="ref-item" id="tls-Sha2-new"><a class="ref-name" href="#tls-Sha2-new">tls.Sha2.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L28" target="_blank" rel="noopener" title="tls.Sha2.new on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Sha2.new(alg: HashAlg) -> Sha2
-```
-
-The initial hash value of `alg` (§5.3.3 for SHA-256, §5.3.4 for SHA-384, §5.3.5 for SHA-512).
-
-<div class="ref-item" id="tls-Sha2-update"><a class="ref-name" href="#tls-Sha2-update">tls.Sha2.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L43" target="_blank" rel="noopener" title="tls.Sha2.update on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Sha2.update(mut h: Sha2, data: [u8])
-```
-
-Absorbs `data`, any length, directly into `h`'s active field (§6.2.2, §6.4.2).
-
-<div class="ref-item" id="tls-Sha2-wipe"><a class="ref-name" href="#tls-Sha2-wipe">tls.Sha2.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L102" target="_blank" rel="noopener" title="tls.Sha2.wipe on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Sha2.wipe(move h: Sha2)
-```
-
-Zeroes `h` in place via `zeroize` before consuming its linear `WipeGuard`. Callers that
-borrowed the local or hold an `owns_buf` wrapper should zeroize before moving (see `Secret32.wipe`).
-
-<div class="ref-item" id="tls-Sha2-zeroize"><a class="ref-name" href="#tls-Sha2-zeroize">tls.Sha2.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/sha2.blood#L59" target="_blank" rel="noopener" title="tls.Sha2.zeroize on GitHub">pkg/tls/sha2.blood ↗</a></div>
-
-```blood sig
-pub fn Sha2.zeroize(mut h: Sha2)
-```
-
-Wipes `h`'s active chaining state and partial block directly in the caller's storage (`Inout`).
-
-<p class="ref-owner" id="of-tls-SigScheme"><a href="#tls-SigScheme">tls.SigScheme</a></p>
-
-<div class="ref-item" id="tls-SigScheme-alg"><a class="ref-name" href="#tls-SigScheme-alg">tls.SigScheme.alg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L188" target="_blank" rel="noopener" title="tls.SigScheme.alg on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn SigScheme.alg(s: SigScheme) -> SigAlg
-```
-
-The signature a scheme stands for.
-
-<div class="ref-item" id="tls-SigScheme-code"><a class="ref-name" href="#tls-SigScheme-code">tls.SigScheme.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L168" target="_blank" rel="noopener" title="tls.SigScheme.code on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn SigScheme.code(s: SigScheme) -> u16
-```
-
-<div class="ref-item" id="tls-SigScheme-from_code"><a class="ref-name" href="#tls-SigScheme-from_code">tls.SigScheme.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L182" target="_blank" rel="noopener" title="tls.SigScheme.from_code on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn SigScheme.from_code(code: u16) -> Option<SigScheme>
-```
-
-<div class="ref-item" id="tls-SigScheme-takes"><a class="ref-name" href="#tls-SigScheme-takes">tls.SigScheme.takes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/types.blood#L205" target="_blank" rel="noopener" title="tls.SigScheme.takes on GitHub">pkg/tls/types.blood ↗</a></div>
-
-```blood sig
-pub fn SigScheme.takes(s: SigScheme, key: PublicKey) -> bool
-```
-
-Whether a key of this kind may sign under the scheme (RFC 8446 §4.2.3): an ECDSA scheme names
-its curve, `rsa_pss_rsae_*` takes an `rsaEncryption` key and `rsa_pss_pss_*` an
-`id-RSASSA-PSS` one.
-
-<p class="ref-owner" id="of-tls-TlsHandshake"><a href="#tls-TlsHandshake">tls.TlsHandshake</a></p>
-
-<div class="ref-item" id="tls-TlsHandshake-abort"><a class="ref-name" href="#tls-TlsHandshake-abort">tls.TlsHandshake.abort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L315" target="_blank" rel="noopener" title="tls.TlsHandshake.abort on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn TlsHandshake.abort(move hs: TlsHandshake) -> Phase
-```
-
-Ends a handshake that will not finish and returns the phase it awaited (the `at` of the
-`Error.Truncated` a caller raises). Its active state is wiped in the callee's incoming
-slot before the linear guards are disarmed: end a handshake that will not finish with this
-call rather than any in-place wipe, which the package keeps private (see `Secret32.wipe`).
-
-<div class="ref-item" id="tls-TlsHandshake-client"><a class="ref-name" href="#tls-TlsHandshake-client">tls.TlsHandshake.client</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake.blood#L852" target="_blank" rel="noopener" title="tls.TlsHandshake.client on GitHub">pkg/tls/handshake.blood ↗</a></div>
-
-```blood sig
-pub fn TlsHandshake.client(move cfg: ClientConfig, seed: [u8; 32], now: std.time.Timestamp) -> TlsHandshake
-```
-
-Starts one client handshake, consuming `cfg` without cloning its trust store. Use `Client`
-to start multiple handshakes with the same configuration.
-
-<div class="ref-item" id="tls-TlsHandshake-step"><a class="ref-name" href="#tls-TlsHandshake-step">tls.TlsHandshake.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/client.blood#L264" target="_blank" rel="noopener" title="tls.TlsHandshake.step on GitHub">pkg/tls/handshake/client.blood ↗</a></div>
-
-```blood sig
-pub fn TlsHandshake.step(move hs: TlsHandshake, mut rx: std.bytes.Bytes, mut tx: std.bytes.Bytes) -> Progress fails { Error }
-```
-
-Takes the handshake even when it fails. After every call, also a failed one, send what's in `tx`:
-it can hold the client's last message or an alert.
-
-<p class="ref-owner" id="of-tls-TlsServer"><a href="#tls-TlsServer">tls.TlsServer</a></p>
-
-<div class="ref-item" id="tls-TlsServer-close"><a class="ref-name" href="#tls-TlsServer-close">tls.TlsServer.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L62" target="_blank" rel="noopener" title="tls.TlsServer.close on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
-
-```blood sig
-pub fn TlsServer.close(move s: TlsServer)
-```
-
-Releases a listener handle and wipes its long-term private keys once the last handle drops.
-
-<div class="ref-item" id="tls-TlsServer-from_config"><a class="ref-name" href="#tls-TlsServer-from_config">tls.TlsServer.from_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L41" target="_blank" rel="noopener" title="tls.TlsServer.from_config on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
-
-```blood sig
-pub fn TlsServer.from_config(move cfg: ServerConfig) -> TlsServer fails { ServerConfigError }
-```
-
-Validates every identity, fallback and ALPN name before any handshake can encode them.
-
-<div class="ref-item" id="tls-TlsServer-handshake"><a class="ref-name" href="#tls-TlsServer-handshake">tls.TlsServer.handshake</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/handshake/server.blood#L57" target="_blank" rel="noopener" title="tls.TlsServer.handshake on GitHub">pkg/tls/handshake/server.blood ↗</a></div>
-
-```blood sig
-pub fn TlsServer.handshake(s: TlsServer, seed: [u8; 32]) -> ServerHandshake
-```
-
-Starts waiting for ClientHello. The caller supplies 32 fresh cryptographic random bytes.
-
-<p class="ref-owner" id="of-tls-TrustStore"><a href="#tls-TrustStore">tls.TrustStore</a></p>
-
-<div class="ref-item" id="tls-TrustStore-fingerprint"><a class="ref-name" href="#tls-TrustStore-fingerprint">tls.TrustStore.fingerprint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L74" target="_blank" rel="noopener" title="tls.TrustStore.fingerprint on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.fingerprint(t: TrustStore) -> [u8; 32]
-```
-
-Precomputed SHA-256 chain digest over the ordered, length-prefixed DER anchors in `t`
-(maintained incrementally by `insert_der`), folded with the sorted deny set when it is not
-empty (`insert_denied_der`), so connection pools can ensure a cached TLS socket is only reused
-for requests using the same trust store in O(1) without rescanning anchors.
-
-<div class="ref-item" id="tls-TrustStore-from_pem"><a class="ref-name" href="#tls-TrustStore-from_pem">tls.TrustStore.from_pem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L160" target="_blank" rel="noopener" title="tls.TrustStore.from_pem on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.from_pem(pem: [u8]) -> TrustStore fails { Error }
-```
-
-The anchors in a PEM bundle (RFC 7468 §2): every `-----BEGIN CERTIFICATE-----` block, in
-order. Text outside blocks, and blocks with any other label, are skipped. A CERTIFICATE block
-that decodes but is not a certificate this package can use as an anchor (`Cert.parse_anchor`
-refuses it) is skipped too, because one odd root must not cost a machine all its HTTPS; a
-store only ever shrinks by a skip. Fails `Error.Cert { fault: CertError.BadEncoding, depth: 0 }` for
-armor that is broken: a block with no END line, a label that differs between BEGIN and END,
-a CERTIFICATE block with nothing in it, or base64 that does not decode (whitespace between
-lines is fine, CRLF included).
-
-<div class="ref-item" id="tls-TrustStore-from_source"><a class="ref-name" href="#tls-TrustStore-from_source">tls.TrustStore.from_source</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L312" target="_blank" rel="noopener" title="tls.TrustStore.from_source on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.from_source(src: std.sys.RootSource) -> TrustStore fails { Error }
-```
-
-A store from raw roots: a PEM bundle read as `TrustStore.from_pem` does, or DER certificates
-read as `trust_store_from_ders` does, with every certificate in `denied` added to the deny set
-(`insert_denied_der`) so OS distrust reaches leaves and intermediates, not only roots.
-
-<div class="ref-item" id="tls-TrustStore-insert_denied_der"><a class="ref-name" href="#tls-TrustStore-insert_denied_der">tls.TrustStore.insert_denied_der</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L111" target="_blank" rel="noopener" title="tls.TrustStore.insert_denied_der on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.insert_denied_der(mut t: TrustStore, der: [u8])
-```
-
-Marks the certificate `der` as distrusted by the OS: `verify_server_chain` refuses it as the
-leaf, as an intermediate, and as an anchor, even one added with `insert_der`. When `der` has
-strict DER `Certificate` outer-envelope TLV framing (`SEQUENCE { SEQUENCE, SEQUENCE, BIT STRING }`
-with no trailing bytes), the deny set is keyed by a tagged SHA-256 of the first `SEQUENCE`
-(`TBSCertificate`) without decoding inner contents, so alternate outer signatures (such as ECDSA
-`(r, n - s)`), certificates `Cert.parse` refuses, and envelopes with malformed inner fields (such
-as an empty `BIT STRING`) all share that key. Input failing the outer framing check falls back to
-a distinctly tagged SHA-256 of the exact bytes. Adding the same certificate (or bytes) twice
-changes nothing.
-
-<div class="ref-item" id="tls-TrustStore-insert_der"><a class="ref-name" href="#tls-TrustStore-insert_der">tls.TrustStore.insert_der</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L147" target="_blank" rel="noopener" title="tls.TrustStore.insert_der on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.insert_der(mut t: TrustStore, der: [u8]) fails { CertRejected }
-```
-
-Adds the certificate `der` as an anchor, refusing what `Cert.parse_anchor` refuses:
-everything `Cert.parse` refuses, and no more, but for a SHA-1 signature, which only a trust
-anchor's own signature names and RFC 5280 §6.1 never verifies. A leaf or an intermediate with
-one is still refused where a server sends it. An anchor that is not a CA that may sign
-certificates is kept, but `verify_server_chain` trusts it only as itself, a pinned certificate.
-
-<div class="ref-item" id="tls-TrustStore-is_denied"><a class="ref-name" href="#tls-TrustStore-is_denied">tls.TrustStore.is_denied</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L128" target="_blank" rel="noopener" title="tls.TrustStore.is_denied on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.is_denied(t: TrustStore, der: [u8]) -> bool
-```
-
-Whether the OS distrusts the certificate `der` (`insert_denied_der`), matching by
-`TBSCertificate` when the strict DER `Certificate` outer-envelope TLV framing holds (without
-decoding inner contents) and by exact bytes when that outer framing check fails.
-
-<div class="ref-item" id="tls-TrustStore-len"><a class="ref-name" href="#tls-TrustStore-len">tls.TrustStore.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L63" target="_blank" rel="noopener" title="tls.TrustStore.len on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.len(t: TrustStore) -> u64
-```
-
-<div class="ref-item" id="tls-TrustStore-new"><a class="ref-name" href="#tls-TrustStore-new">tls.TrustStore.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L61" target="_blank" rel="noopener" title="tls.TrustStore.new on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.new() -> TrustStore
-```
-
-A store that trusts nothing.
-
-<div class="ref-item" id="tls-TrustStore-skipped"><a class="ref-name" href="#tls-TrustStore-skipped">tls.TrustStore.skipped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L67" target="_blank" rel="noopener" title="tls.TrustStore.skipped on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.skipped(t: TrustStore) -> u64
-```
-
-How many `CERTIFICATE` blocks `TrustStore.from_pem` skipped because `Cert.parse_anchor`
-refused them (for example a v1 certificate, a 1024-bit RSA key, or an MD5 self-signature).
-
-<div class="ref-item" id="tls-TrustStore-system"><a class="ref-name" href="#tls-TrustStore-system">tls.TrustStore.system</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/trust.blood#L327" target="_blank" rel="noopener" title="tls.TrustStore.system on GitHub">pkg/tls/trust.blood ↗</a></div>
-
-```blood sig
-pub fn TrustStore.system() -> TrustStore needs { std.sys.TlsRoots } fails { Error }
-```
-
-The system's anchors and the certificates the OS distrusts, loaded through the
-capability-checked [`std.sys.TlsRoots`](std-sys.html#std-sys-TlsRoots) service: OS-agnostic and deterministically fakeable on
-every target (including Windows) via `std.sys.TlsRoots.Empty` and
-`std.sys.TlsRoots.Test`. Fails `Error.Io` when the underlying trust store cannot be read.
-
-<p class="ref-owner" id="of-tls-WipeGuard"><a href="#tls-WipeGuard">tls.WipeGuard</a></p>
-
-<div class="ref-item" id="tls-WipeGuard-new"><a class="ref-name" href="#tls-WipeGuard-new">tls.WipeGuard.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tls/ct.blood#L25" target="_blank" rel="noopener" title="tls.WipeGuard.new on GitHub">pkg/tls/ct.blood ↗</a></div>
-
-```blood sig
-pub fn WipeGuard.new() -> WipeGuard
-```
 
 
 ## Constants

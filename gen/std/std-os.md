@@ -25,6 +25,296 @@ borrow-origin tracking (`from { d }` on [`std.os.DirFd.borrow_dir`](std-os.html#
 carries the `ScopeBound` crossing rule (`Shareable` and capturable across scoped `fork`
 blocks, not `Portable`).
 
+<div class="ref-members" id="of-std-os-BorrowedDirFd">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-BorrowedDirFd-access_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-access_bytes">std.os.BorrowedDirFd.access_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L557" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.access_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.access_bytes(dir: std.os.BorrowedDirFd, rel: [u8], mode: i32) -> bool needs { std.os.Libc }
+```
+
+Whether the current *effective* user/group may access `rel` under `dir` with `mode` (use
+[`std.os.X_OK`](std-os.html#std-os-X_OK) for `-t x`). A POSIX `faccessat(AT_EACCESS)` probe, so a mode bit another
+identity owns is never mistaken for this user's permission; Windows answers `false`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-as_fd" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-as_fd">std.os.BorrowedDirFd.as_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L75" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.as_fd on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.as_fd(dir: std.os.BorrowedDirFd) -> std.os.BorrowedFd from { dir }
+```
+
+Widens `dir` to a non-owning [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd), preserving its scoped borrow origin.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-fstatat" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-fstatat">std.os.BorrowedDirFd.fstatat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L696" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.fstatat on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.fstatat(dir: std.os.BorrowedDirFd, rel: str, flags: i32) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Stats `rel` under `dir` (`fstatat(2)`) with `flags` (e.g. `std.os.AT_SYMLINK_NOFOLLOW`),
+rejecting embedded NUL bytes with `EINVAL` and retrying `EINTR`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-fstatat_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-fstatat_bytes">std.os.BorrowedDirFd.fstatat_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L537" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.fstatat_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.fstatat_bytes(dir: std.os.BorrowedDirFd, rel: [u8], flags: i32) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Stats `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`fstatat(2)`).
+
+<div class="ref-item" id="std-os-BorrowedDirFd-fstatat_in" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-fstatat_in">std.os.BorrowedDirFd.fstatat_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L516" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.fstatat_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.fstatat_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64, mut st: std.sys.CStat, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `fstatat(2)` directly out of NUL-terminated `buf[off..off + len]` into `st`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-is_linux_kernfs" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-is_linux_kernfs">std.os.BorrowedDirFd.is_linux_kernfs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L684" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.is_linux_kernfs on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.is_linux_kernfs(dir: std.os.BorrowedDirFd) -> bool needs { std.os.Libc }
+```
+
+Whether `dir` resides on a Linux virtual kernel pseudo-filesystem (`fstatfs` `f_type`).
+
+<div class="ref-item" id="std-os-BorrowedDirFd-link_at_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-link_at_bytes">std.os.BorrowedDirFd.link_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L471" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.link_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.link_at_bytes(old_dir: std.os.BorrowedDirFd, old_rel: [u8], new_dir: std.os.BorrowedDirFd, new_rel: [u8], flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Hard-links `old_rel` under `old_dir` to `new_rel` under `new_dir` (`linkat(2)`).
+
+<div class="ref-item" id="std-os-BorrowedDirFd-linux_fs_magic" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-linux_fs_magic">std.os.BorrowedDirFd.linux_fs_magic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L661" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.linux_fs_magic on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.linux_fs_magic(dir: std.os.BorrowedDirFd) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Queries Linux `fstatfs(2)` `f_type` magic for open directory `dir` (`0` on non-Linux).
+
+<div class="ref-item" id="std-os-BorrowedDirFd-list_dir" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-list_dir">std.os.BorrowedDirFd.list_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L763" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.list_dir on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.list_dir(dir: std.os.BorrowedDirFd) -> std.Vec<std.sys.DirEntry> needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Lists the entries of `dir` without sorting, skipping `.`, `..`, and non-UTF-8 names; see
+[`std.os.BorrowedDirFd.list_dir_into`](std-os.html#std-os-BorrowedDirFd-list_dir_into) for cursor and `DT_UNKNOWN` semantics.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-list_dir_into" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-list_dir_into">std.os.BorrowedDirFd.list_dir_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L746" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.list_dir_into on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.list_dir_into(dir: std.os.BorrowedDirFd, mut out: std.Vec<std.sys.DirEntry>) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Appends the entries of `dir` to `out` without sorting, skipping `.`, `..`, and non-UTF-8
+names, reading directly from `dir` (`getdents64` / `getdirentries`) with zero extra
+`open`/`close`. Reads from `dir`'s current cursor (call once right after opening; relative
+`*at` calls leave the cursor untouched). `DT_UNKNOWN` entries are classified via
+`fstatat(AT_SYMLINK_NOFOLLOW)`. A failure leaves `out` at its prior length.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-mkdir_at_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-mkdir_at_bytes">std.os.BorrowedDirFd.mkdir_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L454" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.mkdir_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.mkdir_at_bytes(dir: std.os.BorrowedDirFd, rel: [u8], mode: u32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Creates directory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`mkdirat(2)`).
+
+<div class="ref-item" id="std-os-BorrowedDirFd-open_at_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-open_at_bytes">std.os.BorrowedDirFd.open_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L421" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.open_at_bytes(dir: std.os.BorrowedDirFd, rel: [u8], flags: i32, mode: u32) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens or creates file `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`openat(2)`).
+It adds no [`std.os.o_nofollow`](std-os.html#std-os-o_nofollow), so a plain open follows a symlink at `rel`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at">std.os.BorrowedDirFd.open_dir_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L98" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.open_dir_at(dir: std.os.BorrowedDirFd, rel: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens subdirectory `rel` relative to `dir` (`openat(2)`) with
+`O_RDONLY | O_DIRECTORY | O_CLOEXEC`, failing `ENOTDIR` on non-directories and `EINVAL` on
+embedded NUL bytes.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_bytes">std.os.BorrowedDirFd.open_dir_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L312" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.open_dir_at_bytes(dir: std.os.BorrowedDirFd, rel: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens subdirectory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` with
+`O_RDONLY | O_DIRECTORY | O_CLOEXEC`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_in" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_in">std.os.BorrowedDirFd.open_dir_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L265" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.open_dir_at_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_nofollow" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_nofollow">std.os.BorrowedDirFd.open_dir_at_nofollow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L226" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_nofollow on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.open_dir_at_nofollow(dir: std.os.BorrowedDirFd, rel: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens subdirectory `rel` under `dir` (`openat(2)`) with `O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_nofollow_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_nofollow_bytes">std.os.BorrowedDirFd.open_dir_at_nofollow_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L330" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_nofollow_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.open_dir_at_nofollow_bytes(dir: std.os.BorrowedDirFd, rel: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens subdirectory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` with
+`O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_nofollow_in" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_nofollow_in">std.os.BorrowedDirFd.open_dir_at_nofollow_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L283" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_nofollow_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.open_dir_at_nofollow_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `openat(2)` (`O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC`) directly out of NUL-terminated
+`buf[off..off + len]` (`buf[off + len] == 0u8`), supporting arbitrary non-UTF-8 names.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-open_file_at" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-open_file_at">std.os.BorrowedDirFd.open_file_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L111" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_file_at on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.open_file_at(dir: std.os.BorrowedDirFd, rel: str) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens file `rel` relative to `dir` (`openat(2)`) with `O_RDONLY | O_CLOEXEC`, failing `EINVAL`
+on embedded NUL bytes.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-open_file_at_in" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-open_file_at_in">std.os.BorrowedDirFd.open_file_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L438" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_file_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.open_file_at_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `openat(2)` (`O_RDONLY | O_CLOEXEC`) directly out of NUL-terminated `buf[off..off + len]`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-raw_fd" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-raw_fd">std.os.BorrowedDirFd.raw_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L81" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.raw_fd on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.raw_fd(dir: std.os.BorrowedDirFd) -> i32
+```
+
+The underlying OS descriptor number while the borrowed `DirFd` owner remains open.
+Intended for stdlib-internal syscall wrappers.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-readlinkat" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-readlinkat">std.os.BorrowedDirFd.readlinkat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/paths.blood#L111" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.readlinkat on GitHub">std/os/fd/paths.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.readlinkat(dir: std.os.BorrowedDirFd, name: str, mut buf: [u8]) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Reads the target of symbolic link `name` relative to `dir` (`readlinkat(2)`) into `buf`,
+returning the byte count written (not NUL-terminated). Rejects empty `name` with `ENOENT`,
+embedded NULs or empty `buf` with `EINVAL`, retries `EINTR`, and fails `ENOSYS` on Windows
+and WASM.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-remove_tree_at_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-remove_tree_at_bytes">std.os.BorrowedDirFd.remove_tree_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L619" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.remove_tree_at_bytes on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.remove_tree_at_bytes(parent: std.os.BorrowedDirFd, leaf: [u8]) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Recursively removes directory subtree `leaf` (raw single-component leaf bytes, arbitrary
+non-UTF-8, safe past `PATH_MAX`) relative to `parent` without ever following symlinks. A leaf
+that is more than one component under this host's rules (`..\victim`, `C:\victim`,
+`\\server\share` on Windows) fails `EINVAL` before the first call.
+Holds at most `RM_TREE_MAX_OPEN_DIRS` (64) open directory descriptors and one shared 8 KiB
+dirent scratch buffer, unwinding and re-descending iteratively on deep trees or `EMFILE`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-rename_at_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-rename_at_bytes">std.os.BorrowedDirFd.rename_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L496" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.rename_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.rename_at_bytes(old_dir: std.os.BorrowedDirFd, old_rel: [u8], new_dir: std.os.BorrowedDirFd, new_rel: [u8]) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Atomically renames `old_rel` under `old_dir` to `new_rel` under `new_dir` (`renameat(2)`).
+
+<div class="ref-item" id="std-os-BorrowedDirFd-statx_in" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-statx_in">std.os.BorrowedDirFd.statx_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L576" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.statx_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.statx_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy Linux `statx(2)` directly out of NUL-terminated `buf[off..off + len]` into `stx`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-statx_self" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-statx_self">std.os.BorrowedDirFd.statx_self</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L594" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.statx_self on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.statx_self(dir: std.os.BorrowedDirFd, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Linux `statx(2)` on open directory `dir` itself (`AT_EMPTY_PATH | AT_STATX_DONT_SYNC`).
+
+<div class="ref-item" id="std-os-BorrowedDirFd-symlinkat" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-symlinkat">std.os.BorrowedDirFd.symlinkat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/paths.blood#L131" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.symlinkat on GitHub">std/os/fd/paths.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.symlinkat(dir: std.os.BorrowedDirFd, target: str, name: str) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Creates a symbolic link `name` under `dir` pointing to `target` (`symlinkat(2)`). Rejects
+empty paths with `ENOENT`, embedded NULs with `EINVAL`, retries `EINTR`, and fails `ENOSYS`
+on Windows and WASM.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-sync" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-sync">std.os.BorrowedDirFd.sync</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L124" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.sync on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.sync(dir: std.os.BorrowedDirFd) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Flushes an open directory with the same full-sync and unsupported-filesystem rules as
+`std.os.sync_dir`, but without reopening its path. On Windows `std.rt.win_sync` validates
+the descriptor and returns without issuing a directory flush.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-unlink_at" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-unlink_at">std.os.BorrowedDirFd.unlink_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L612" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.unlink_at on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.unlink_at(dir: std.os.BorrowedDirFd, rel: str, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Unlinks `rel` under `dir` (`unlinkat(2)`), retrying `EINTR`; never follows symlinks.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-unlink_at_bytes" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-unlink_at_bytes">std.os.BorrowedDirFd.unlink_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L645" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.unlink_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.unlink_at_bytes(dir: std.os.BorrowedDirFd, rel: [u8], flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Unlinks `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`unlinkat(2)`).
+
+<div class="ref-item" id="std-os-BorrowedDirFd-unlink_at_in" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-unlink_at_in">std.os.BorrowedDirFd.unlink_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L622" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.unlink_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.unlink_at_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `unlinkat(2)` directly out of NUL-terminated `buf[off..off + len]`.
+
+<div class="ref-item" id="std-os-BorrowedDirFd-utimensat" data-of="std.os.BorrowedDirFd"><a class="ref-name" href="#std-os-BorrowedDirFd-utimensat">std.os.BorrowedDirFd.utimensat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/paths.blood#L181" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.utimensat on GitHub">std/os/fd/paths.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedDirFd.utimensat(dir: std.os.BorrowedDirFd, name: str, times: std.os.FileTimes, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Sets access and modification timestamps on `name` relative to `dir` (`utimensat(2)`) with
+`flags` (e.g. `0` or `std.os.AT_SYMLINK_NOFOLLOW`). Rejects empty `name` with `ENOENT`,
+embedded NULs with `EINVAL`, retries `EINTR`, and fails `ENOSYS` on Windows and WASM.
+
+</div>
+
 <div class="ref-item" id="std-os-BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd">std.os.BorrowedFd</a><a class="ref-of" href="#of-std-os-BorrowedFd">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L229" target="_blank" rel="noopener" title="std.os.BorrowedFd on GitHub">std/os/fd.blood ↗</a></div>
 
 ```blood sig
@@ -36,6 +326,90 @@ Non-owning borrow of an open OS descriptor (`Fd` or `DirFd`), so non-consuming I
 never needs to dismantle a linear descriptor via `into_raw` / `from_raw`. `raw` is `priv`
 so code outside `std.os` cannot forge arbitrary descriptor numbers, and `Fd.borrow` /
 `DirFd.borrow` tie the handle's scoped borrow origin directly to its owning descriptor.
+
+<div class="ref-members" id="of-std-os-BorrowedFd">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-BorrowedFd-fstat" data-of="std.os.BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd-fstat">std.os.BorrowedFd.fstat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L308" target="_blank" rel="noopener" title="std.os.BorrowedFd.fstat on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedFd.fstat(fd: std.os.BorrowedFd) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Stats borrowed descriptor `fd` (`fstat(2)`) via `FdAtSys.fstat` (or Win32 `GetFileInformationByHandle`).
+
+<div class="ref-item" id="std-os-BorrowedFd-mmap_ro_fd" data-of="std.os.BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd-mmap_ro_fd">std.os.BorrowedFd.mmap_ro_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L355" target="_blank" rel="noopener" title="std.os.BorrowedFd.mmap_ro_fd on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedFd.mmap_ro_fd(fd: std.os.BorrowedFd, len: u64) -> std.ReadMap needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Method form of [`std.os.mmap_ro_fd`](std-os.html#std-os-mmap_ro_fd).
+
+<div class="ref-item" id="std-os-BorrowedFd-mmap_ro_fd_at" data-of="std.os.BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd-mmap_ro_fd_at">std.os.BorrowedFd.mmap_ro_fd_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L382" target="_blank" rel="noopener" title="std.os.BorrowedFd.mmap_ro_fd_at on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedFd.mmap_ro_fd_at(fd: std.os.BorrowedFd, offset: u64, len: u64) -> std.ReadMap needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Method form of [`std.os.mmap_ro_fd_at`](std-os.html#std-os-mmap_ro_fd_at).
+
+<div class="ref-item" id="std-os-BorrowedFd-pread" data-of="std.os.BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd-pread">std.os.BorrowedFd.pread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L273" target="_blank" rel="noopener" title="std.os.BorrowedFd.pread on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedFd.pread(fd: std.os.BorrowedFd, mut buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Reads once from borrowed descriptor `fd` at `offset` into `buf` (at most `std.os.IO_MAX`
+bytes) via `FdAtSys.pread`, leaving the file cursor untouched and retrying `EINTR`; `0` is
+end of file. Offsets past `i64::MAX` fail `EINVAL`.
+
+<div class="ref-item" id="std-os-BorrowedFd-pwrite" data-of="std.os.BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd-pwrite">std.os.BorrowedFd.pwrite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L288" target="_blank" rel="noopener" title="std.os.BorrowedFd.pwrite on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedFd.pwrite(fd: std.os.BorrowedFd, buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Writes once to borrowed descriptor `fd` at `offset` from `buf` (clamped via `std.os.io_end`)
+via `FdAtSys.pwrite` (or `win_pwrite` on Windows), leaving the file cursor untouched and
+retrying `EINTR`. Fails `EINVAL` for `offset > std.sys.MAX_FILE_LEN` or `O_APPEND` descriptors,
+and `EBADF` for read-only descriptors.
+
+<div class="ref-item" id="std-os-BorrowedFd-pwrite_non_append" data-of="std.os.BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd-pwrite_non_append">std.os.BorrowedFd.pwrite_non_append</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L407" target="_blank" rel="noopener" title="std.os.BorrowedFd.pwrite_non_append on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedFd.pwrite_non_append(fd: std.os.BorrowedFd, buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Writes once to borrowed descriptor `fd` at `offset` from `buf` (clamped via
+`std.os.io_end`) via `FdAtSys.pwrite` (or `win_pwrite` on Windows), leaving the file cursor
+untouched and retrying `EINTR`, but **without** probing `fcntl(F_GETFL)`. The caller's sole
+precondition is that `fd` does not carry `O_APPEND` on POSIX (where Linux may append instead of
+writing at `offset`; Windows `win_pwrite` still rejects `O_APPEND` with `EINVAL`, and a
+read-only descriptor still fails `EBADF` from the kernel). Use
+[`std.os.BorrowedFd.pwrite`](std-os.html#std-os-BorrowedFd-pwrite) unless that proof is available. Fails `EINVAL` for
+`offset > std.sys.MAX_FILE_LEN`.
+
+<div class="ref-item" id="std-os-BorrowedFd-raw_fd" data-of="std.os.BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd-raw_fd">std.os.BorrowedFd.raw_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L255" target="_blank" rel="noopener" title="std.os.BorrowedFd.raw_fd on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedFd.raw_fd(fd: std.os.BorrowedFd) -> i32
+```
+
+The underlying OS descriptor number while the borrowed owner remains open.
+Intended for stdlib-internal syscall wrappers.
+
+<div class="ref-item" id="std-os-BorrowedFd-read" data-of="std.os.BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd-read">std.os.BorrowedFd.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L261" target="_blank" rel="noopener" title="std.os.BorrowedFd.read on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.BorrowedFd.read(fd: std.os.BorrowedFd, mut buf: [u8]) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Reads once from borrowed descriptor `fd` into `buf` (at most `std.os.IO_MAX` bytes) via
+`FdAtSys.read`, retrying `EINTR`; `0` is end of file.
+
+</div>
 
 <div class="ref-item" id="std-os-DarwinSigaction"><a class="ref-name" href="#std-os-DarwinSigaction">std.os.DarwinSigaction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L102" target="_blank" rel="noopener" title="std.os.DarwinSigaction on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -56,6 +430,82 @@ Streaming zero-allocation cursor over raw `getdents64` / `__getdirentries64` chu
 caller-owned `std.bytes.Bytes` scratch buffer. Skips `.` and `..`, validates record framing and
 trailing NUL bytes, and supports arbitrary non-UTF-8 entry names.
 
+<div class="ref-members" id="of-std-os-DirCursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-DirCursor-at" data-of="std.os.DirCursor"><a class="ref-name" href="#std-os-DirCursor-at">std.os.DirCursor.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L49" target="_blank" rel="noopener" title="std.os.DirCursor.at on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirCursor.at(cur: std.os.DirCursor) -> u64
+```
+
+The cursor's byte offset: the start of the record the next `next_in_chunk` decodes.
+
+<div class="ref-item" id="std-os-DirCursor-chunk_bytes" data-of="std.os.DirCursor"><a class="ref-name" href="#std-os-DirCursor-chunk_bytes">std.os.DirCursor.chunk_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L37" target="_blank" rel="noopener" title="std.os.DirCursor.chunk_bytes on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirCursor.chunk_bytes(cur: std.os.DirCursor) -> u64
+```
+
+Byte count filled into `buf` by the most recent `DirCursor.read_chunk` call.
+
+<div class="ref-item" id="std-os-DirCursor-chunk_has_name" data-of="std.os.DirCursor"><a class="ref-name" href="#std-os-DirCursor-chunk_has_name">std.os.DirCursor.chunk_has_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L146" target="_blank" rel="noopener" title="std.os.DirCursor.chunk_has_name on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirCursor.chunk_has_name(cur: std.os.DirCursor, buf: std.bytes.Bytes, target: str) -> bool
+```
+
+Scans the currently loaded chunk `buf[0..cur.filled]` in L1 cache without advancing `cur`,
+returning `true` iff any entry in the chunk has exact name `target` (e.g. `"CACHEDIR.TAG"`).
+
+<div class="ref-item" id="std-os-DirCursor-new" data-of="std.os.DirCursor"><a class="ref-name" href="#std-os-DirCursor-new">std.os.DirCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L32" target="_blank" rel="noopener" title="std.os.DirCursor.new on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirCursor.new() -> std.os.DirCursor
+```
+
+Creates a fresh `DirCursor` positioned at the start of an open `DirFd`.
+
+<div class="ref-item" id="std-os-DirCursor-next" data-of="std.os.DirCursor"><a class="ref-name" href="#std-os-DirCursor-next">std.os.DirCursor.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L196" target="_blank" rel="noopener" title="std.os.DirCursor.next on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirCursor.next(mut cur: std.os.DirCursor, dir: std.os.DirFd, mut buf: std.bytes.Bytes, chunk_cap: u64) -> std.Option<std.os.RawDirent> needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Yields the next non-dot `RawDirent` from `dir`, refilling `buf` (`chunk_cap` bytes) as needed.
+
+<div class="ref-item" id="std-os-DirCursor-next_in_chunk" data-of="std.os.DirCursor"><a class="ref-name" href="#std-os-DirCursor-next_in_chunk">std.os.DirCursor.next_in_chunk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L180" target="_blank" rel="noopener" title="std.os.DirCursor.next_in_chunk on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirCursor.next_in_chunk(mut cur: std.os.DirCursor, buf: std.bytes.Bytes) -> std.Option<std.os.RawDirent> fails { std.os.Errno }
+```
+
+Yields the next non-dot `RawDirent` from the currently loaded chunk `buf[0..cur.filled]`, or
+`None` when the chunk is exhausted. Fails `EINVAL` on a malformed dirent record.
+
+<div class="ref-item" id="std-os-DirCursor-over" data-of="std.os.DirCursor"><a class="ref-name" href="#std-os-DirCursor-over">std.os.DirCursor.over</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L44" target="_blank" rel="noopener" title="std.os.DirCursor.over on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirCursor.over(filled: u64, at: u64) -> std.os.DirCursor
+```
+
+A cursor over bytes some reader already filled into `buf[0..filled]`, positioned at record
+offset `at`: parallel workers decode disjoint record ranges of one shared chunk without a
+second `getdents` call.
+
+<div class="ref-item" id="std-os-DirCursor-read_chunk" data-of="std.os.DirCursor"><a class="ref-name" href="#std-os-DirCursor-read_chunk">std.os.DirCursor.read_chunk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L93" target="_blank" rel="noopener" title="std.os.DirCursor.read_chunk on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirCursor.read_chunk(mut cur: std.os.DirCursor, dir: std.os.DirFd, mut buf: std.bytes.Bytes, chunk_cap: u64) -> bool needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Reads the next chunk of packed kernel dirents (`<= chunk_cap` bytes, clamped to
+`4096..=2_147_483_647`) from `dir` into `buf`, returning `true` when at least one byte was read
+and `false` at EOF.
+
+</div>
+
 <div class="ref-item" id="std-os-DirFd"><a class="ref-name" href="#std-os-DirFd">std.os.DirFd</a><a class="ref-of" href="#of-std-os-DirFd">39 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L47" target="_blank" rel="noopener" title="std.os.DirFd on GitHub">std/os/fd/dir.blood ↗</a></div>
 
 ```blood sig
@@ -66,6 +516,347 @@ An owned OS directory descriptor opened `O_RDONLY | O_DIRECTORY | O_CLOEXEC`. `l
 forgetting `std.os.DirFd.close(move dir)` (or `close_quiet`) is a check error. Relative `*at`
 operations borrow `dir` without reading or moving any directory cursor; `list_dir`,
 `list_dir_into`, and `DirCursor` read sequentially from the descriptor's current cursor.
+
+<div class="ref-members" id="of-std-os-DirFd">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-DirFd-access_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-access_bytes">std.os.DirFd.access_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L571" target="_blank" rel="noopener" title="std.os.DirFd.access_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.access_bytes(dir: std.os.DirFd, rel: [u8], mode: i32) -> bool needs { std.os.Libc }
+```
+
+Whether the current *effective* user/group may access `rel` under `dir` with `mode` (use
+[`std.os.X_OK`](std-os.html#std-os-X_OK) for `-t x`). A POSIX `faccessat(AT_EACCESS)` probe, so a mode bit another
+identity owns is never mistaken for this user's permission; Windows answers `false`.
+
+<div class="ref-item" id="std-os-DirFd-borrow" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-borrow">std.os.DirFd.borrow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L183" target="_blank" rel="noopener" title="std.os.DirFd.borrow on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.borrow(d: view std.os.DirFd) -> std.os.BorrowedFd from { d }
+```
+
+Borrows `d` as a non-owning [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd) without consuming or dismantling `d`.
+
+<div class="ref-item" id="std-os-DirFd-borrow_dir" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-borrow_dir">std.os.DirFd.borrow_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L70" target="_blank" rel="noopener" title="std.os.DirFd.borrow_dir on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.borrow_dir(d: view std.os.DirFd) -> std.os.BorrowedDirFd from { d }
+```
+
+Borrows `d` as a non-owning [`std.os.BorrowedDirFd`](std-os.html#std-os-BorrowedDirFd) without consuming or dismantling `d`.
+
+<div class="ref-item" id="std-os-DirFd-close" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-close">std.os.DirFd.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L203" target="_blank" rel="noopener" title="std.os.DirFd.close on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.close(move dir: std.os.DirFd) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Closes `dir`, reporting any `close(2)` `Errno`.
+
+<div class="ref-item" id="std-os-DirFd-close_quiet" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-close_quiet">std.os.DirFd.close_quiet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L210" target="_blank" rel="noopener" title="std.os.DirFd.close_quiet on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.close_quiet(move dir: std.os.DirFd) needs { std.os.Libc }
+```
+
+Closes `dir` on an error cleanup path, ignoring any secondary `close(2)` `Errno`.
+
+<div class="ref-item" id="std-os-DirFd-from_raw" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-from_raw">std.os.DirFd.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L198" target="_blank" rel="noopener" title="std.os.DirFd.from_raw on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.from_raw(raw: i32) -> std.os.DirFd needs { std.os.Libc }
+```
+
+Adopts an open directory descriptor previously yielded by `DirFd.into_raw`.
+
+<div class="ref-item" id="std-os-DirFd-fstatat" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-fstatat">std.os.DirFd.fstatat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L704" target="_blank" rel="noopener" title="std.os.DirFd.fstatat on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.fstatat(dir: std.os.DirFd, rel: str, flags: i32) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Stats `rel` under `dir` (`fstatat(2)`) with `flags` (e.g. `std.os.AT_SYMLINK_NOFOLLOW`),
+rejecting embedded NUL bytes with `EINVAL` and retrying `EINTR`.
+
+<div class="ref-item" id="std-os-DirFd-fstatat_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-fstatat_bytes">std.os.DirFd.fstatat_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L547" target="_blank" rel="noopener" title="std.os.DirFd.fstatat_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.fstatat_bytes(dir: std.os.DirFd, rel: [u8], flags: i32) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Stats `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`fstatat(2)`).
+
+<div class="ref-item" id="std-os-DirFd-fstatat_in" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-fstatat_in">std.os.DirFd.fstatat_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L530" target="_blank" rel="noopener" title="std.os.DirFd.fstatat_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.fstatat_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64, mut st: std.sys.CStat, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `fstatat(2)` directly out of NUL-terminated `buf[off..off + len]` into `st`.
+
+<div class="ref-item" id="std-os-DirFd-into_raw" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-into_raw">std.os.DirFd.into_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L193" target="_blank" rel="noopener" title="std.os.DirFd.into_raw on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.into_raw(move dir: std.os.DirFd) -> i32
+```
+
+Releases linear ownership of `dir` into its raw descriptor (pair with `DirFd.from_raw` to close).
+
+<div class="ref-item" id="std-os-DirFd-is_linux_kernfs" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-is_linux_kernfs">std.os.DirFd.is_linux_kernfs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L690" target="_blank" rel="noopener" title="std.os.DirFd.is_linux_kernfs on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.is_linux_kernfs(dir: std.os.DirFd) -> bool needs { std.os.Libc }
+```
+
+Whether `dir` resides on a Linux virtual kernel pseudo-filesystem (`fstatfs` `f_type`).
+
+<div class="ref-item" id="std-os-DirFd-link_at_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-link_at_bytes">std.os.DirFd.link_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L488" target="_blank" rel="noopener" title="std.os.DirFd.link_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.link_at_bytes(old_dir: std.os.DirFd, old_rel: [u8], new_dir: std.os.DirFd, new_rel: [u8], flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Hard-links `old_rel` under `old_dir` to `new_rel` under `new_dir` (`linkat(2)`).
+
+<div class="ref-item" id="std-os-DirFd-linux_fs_magic" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-linux_fs_magic">std.os.DirFd.linux_fs_magic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L679" target="_blank" rel="noopener" title="std.os.DirFd.linux_fs_magic on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.linux_fs_magic(dir: std.os.DirFd) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Queries Linux `fstatfs(2)` `f_type` magic for open directory `dir` (`0` on non-Linux).
+
+<div class="ref-item" id="std-os-DirFd-list_dir" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-list_dir">std.os.DirFd.list_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L771" target="_blank" rel="noopener" title="std.os.DirFd.list_dir on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.list_dir(dir: std.os.DirFd) -> std.Vec<std.sys.DirEntry> needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Lists the entries of `dir` without sorting, skipping `.`, `..`, and non-UTF-8 names; see
+`std.os.DirFd.list_dir_into` for cursor and `DT_UNKNOWN` semantics.
+
+<div class="ref-item" id="std-os-DirFd-list_dir_into" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-list_dir_into">std.os.DirFd.list_dir_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L757" target="_blank" rel="noopener" title="std.os.DirFd.list_dir_into on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.list_dir_into(dir: std.os.DirFd, mut out: std.Vec<std.sys.DirEntry>) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Appends the entries of `dir` to `out` without sorting, skipping `.`, `..`, and non-UTF-8
+names; see [`std.os.BorrowedDirFd.list_dir_into`](std-os.html#std-os-BorrowedDirFd-list_dir_into) for cursor and `DT_UNKNOWN` semantics.
+
+<div class="ref-item" id="std-os-DirFd-mkdir_at_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-mkdir_at_bytes">std.os.DirFd.mkdir_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L466" target="_blank" rel="noopener" title="std.os.DirFd.mkdir_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.mkdir_at_bytes(dir: std.os.DirFd, rel: [u8], mode: u32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Creates directory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`mkdirat(2)`).
+
+<div class="ref-item" id="std-os-DirFd-open_at_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_at_bytes">std.os.DirFd.open_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L430" target="_blank" rel="noopener" title="std.os.DirFd.open_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_at_bytes(dir: std.os.DirFd, rel: [u8], flags: i32, mode: u32) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens or creates file `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`openat(2)`).
+It adds no [`std.os.o_nofollow`](std-os.html#std-os-o_nofollow), so a plain open follows a symlink at `rel`.
+
+<div class="ref-item" id="std-os-DirFd-open_dir" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir">std.os.DirFd.open_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L91" target="_blank" rel="noopener" title="std.os.DirFd.open_dir on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir(path: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens directory `path` with `O_RDONLY | O_DIRECTORY | O_CLOEXEC`, failing `ENOTDIR` on
+non-directories and `EINVAL` on embedded NUL bytes.
+
+<div class="ref-item" id="std-os-DirFd-open_dir_at" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir_at">std.os.DirFd.open_dir_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L105" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir_at(dir: std.os.DirFd, rel: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens subdirectory `rel` relative to `dir` (`openat(2)`) with
+`O_RDONLY | O_DIRECTORY | O_CLOEXEC`, failing `ENOTDIR` on non-directories and `EINVAL` on
+embedded NUL bytes.
+
+<div class="ref-item" id="std-os-DirFd-open_dir_at_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir_at_bytes">std.os.DirFd.open_dir_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L321" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir_at_bytes(dir: std.os.DirFd, rel: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens subdirectory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` with
+`O_RDONLY | O_DIRECTORY | O_CLOEXEC`.
+
+<div class="ref-item" id="std-os-DirFd-open_dir_at_in" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir_at_in">std.os.DirFd.open_dir_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L274" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir_at_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `openat(2)` directory open directly out of NUL-terminated `buf[off..off + len]`
+(`buf[off + len] == 0u8`), supporting arbitrary non-UTF-8 directory names.
+
+<div class="ref-item" id="std-os-DirFd-open_dir_at_nofollow" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir_at_nofollow">std.os.DirFd.open_dir_at_nofollow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L231" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_nofollow on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir_at_nofollow(dir: std.os.DirFd, rel: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens subdirectory `rel` under `dir` (`openat(2)`) with `O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC`.
+
+<div class="ref-item" id="std-os-DirFd-open_dir_at_nofollow_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir_at_nofollow_bytes">std.os.DirFd.open_dir_at_nofollow_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L339" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_nofollow_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir_at_nofollow_bytes(dir: std.os.DirFd, rel: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens subdirectory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` with
+`O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`.
+
+<div class="ref-item" id="std-os-DirFd-open_dir_at_nofollow_in" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir_at_nofollow_in">std.os.DirFd.open_dir_at_nofollow_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L292" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_nofollow_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir_at_nofollow_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `openat(2)` (`O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC`) directly out of NUL-terminated
+`buf[off..off + len]` (`buf[off + len] == 0u8`), supporting arbitrary non-UTF-8 names.
+
+<div class="ref-item" id="std-os-DirFd-open_dir_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir_bytes">std.os.DirFd.open_dir_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L300" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir_bytes(path: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens directory `path` (raw non-NUL bytes, arbitrary non-UTF-8) with `O_RDONLY | O_DIRECTORY | O_CLOEXEC`.
+
+<div class="ref-item" id="std-os-DirFd-open_dir_nofollow" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir_nofollow">std.os.DirFd.open_dir_nofollow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L221" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_nofollow on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir_nofollow(path: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens `path` with `O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`, never following symlinks.
+
+<div class="ref-item" id="std-os-DirFd-open_dir_nofollow_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_dir_nofollow_bytes">std.os.DirFd.open_dir_nofollow_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L306" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_nofollow_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_dir_nofollow_bytes(path: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens directory `path` (raw non-NUL bytes, arbitrary non-UTF-8) with
+`O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`.
+
+<div class="ref-item" id="std-os-DirFd-open_file_at" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_file_at">std.os.DirFd.open_file_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L117" target="_blank" rel="noopener" title="std.os.DirFd.open_file_at on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_file_at(dir: std.os.DirFd, rel: str) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens file `rel` relative to `dir` (`openat(2)`) with `O_RDONLY | O_CLOEXEC`, failing `EINVAL`
+on embedded NUL bytes.
+
+<div class="ref-item" id="std-os-DirFd-open_file_at_in" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_file_at_in">std.os.DirFd.open_file_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L446" target="_blank" rel="noopener" title="std.os.DirFd.open_file_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_file_at_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `openat(2)` (`O_RDONLY | O_CLOEXEC`) directly out of NUL-terminated `buf[off..off + len]`.
+
+<div class="ref-item" id="std-os-DirFd-open_path_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-open_path_bytes">std.os.DirFd.open_path_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L352" target="_blank" rel="noopener" title="std.os.DirFd.open_path_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.open_path_bytes(path: [u8], follow_final: bool) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Opens a raw byte directory path of arbitrary length (`> PATH_MAX` safe) by splitting paths
+`>= 900` B (Darwin) or `>= 3500` B (Linux) into `<= 768` B / `<= 3000` B `openat` hops.
+Matches POSIX `open(2)` semantics identically across fast and chunked paths: intermediate
+segments follow symlinks (e.g. macOS `/tmp -> /private/tmp` and symlinked walk roots), while
+the final segment follows a symlink only when `follow_final` is `true` or `path` ends with
+`'/'` (otherwise failing with `ELOOP` or `ENOTDIR` via `O_DIRECTORY | O_NOFOLLOW`).
+
+<div class="ref-item" id="std-os-DirFd-raw_fd" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-raw_fd">std.os.DirFd.raw_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L188" target="_blank" rel="noopener" title="std.os.DirFd.raw_fd on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.raw_fd(dir: std.os.DirFd) -> i32
+```
+
+The underlying OS descriptor number while `dir` remains open.
+
+<div class="ref-item" id="std-os-DirFd-remove_tree_at_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-remove_tree_at_bytes">std.os.DirFd.remove_tree_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L648" target="_blank" rel="noopener" title="std.os.DirFd.remove_tree_at_bytes on GitHub">std/os/fd/dirent.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.remove_tree_at_bytes(parent: std.os.DirFd, leaf: [u8]) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Recursively removes directory subtree `leaf` relative to `parent` without following symlinks.
+See [`std.os.BorrowedDirFd.remove_tree_at_bytes`](std-os.html#std-os-BorrowedDirFd-remove_tree_at_bytes).
+
+<div class="ref-item" id="std-os-DirFd-rename_at_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-rename_at_bytes">std.os.DirFd.rename_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L508" target="_blank" rel="noopener" title="std.os.DirFd.rename_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.rename_at_bytes(old_dir: std.os.DirFd, old_rel: [u8], new_dir: std.os.DirFd, new_rel: [u8]) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Atomically renames `old_rel` under `old_dir` to `new_rel` under `new_dir` (`renameat(2)`).
+
+<div class="ref-item" id="std-os-DirFd-statx_in" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-statx_in">std.os.DirFd.statx_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L586" target="_blank" rel="noopener" title="std.os.DirFd.statx_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.statx_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy Linux `statx(2)` directly out of NUL-terminated `buf[off..off + len]` into `stx`.
+
+<div class="ref-item" id="std-os-DirFd-statx_self" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-statx_self">std.os.DirFd.statx_self</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L604" target="_blank" rel="noopener" title="std.os.DirFd.statx_self on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.statx_self(dir: std.os.DirFd, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Linux `statx(2)` on open directory `dir` itself (`AT_EMPTY_PATH | AT_STATX_DONT_SYNC`).
+
+<div class="ref-item" id="std-os-DirFd-sync" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-sync">std.os.DirFd.sync</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L178" target="_blank" rel="noopener" title="std.os.DirFd.sync on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.sync(dir: std.os.DirFd) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Flushes an open directory with the same full-sync and unsupported-filesystem rules as
+`std.os.sync_dir`, but without reopening its path. On Windows `std.rt.win_sync` validates
+the descriptor and returns without issuing a directory flush.
+
+<div class="ref-item" id="std-os-DirFd-unlink_at" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-unlink_at">std.os.DirFd.unlink_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L617" target="_blank" rel="noopener" title="std.os.DirFd.unlink_at on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.unlink_at(dir: std.os.DirFd, rel: str, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Unlinks `rel` under `dir` (`unlinkat(2)`), retrying `EINTR`; never follows symlinks.
+
+<div class="ref-item" id="std-os-DirFd-unlink_at_bytes" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-unlink_at_bytes">std.os.DirFd.unlink_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L653" target="_blank" rel="noopener" title="std.os.DirFd.unlink_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.unlink_at_bytes(dir: std.os.DirFd, rel: [u8], flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Unlinks `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`unlinkat(2)`).
+
+<div class="ref-item" id="std-os-DirFd-unlink_at_in" data-of="std.os.DirFd"><a class="ref-name" href="#std-os-DirFd-unlink_at_in">std.os.DirFd.unlink_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L637" target="_blank" rel="noopener" title="std.os.DirFd.unlink_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirFd.unlink_at_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `unlinkat(2)` directly out of NUL-terminated `buf[off..off + len]`.
+
+</div>
 
 <div class="ref-item" id="std-os-DirPin"><a class="ref-name" href="#std-os-DirPin">std.os.DirPin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L11" target="_blank" rel="noopener" title="std.os.DirPin on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
 
@@ -84,6 +875,79 @@ pub linear struct std.os.DirPinPool
 
 Per-worker bounded pool of reference-counted open parent directory descriptors (`linear` so all
 held descriptors must be closed via `DirPinPool.close(move pool)`).
+
+<div class="ref-members" id="of-std-os-DirPinPool">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-DirPinPool-close" data-of="std.os.DirPinPool"><a class="ref-name" href="#std-os-DirPinPool-close">std.os.DirPinPool.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L227" target="_blank" rel="noopener" title="std.os.DirPinPool.close on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirPinPool.close(move pool: std.os.DirPinPool) needs { std.os.Libc }
+```
+
+Closes all remaining pinned descriptors and consumes linear `pool`.
+
+<div class="ref-item" id="std-os-DirPinPool-fstatat_in" data-of="std.os.DirPinPool"><a class="ref-name" href="#std-os-DirPinPool-fstatat_in">std.os.DirPinPool.fstatat_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L177" target="_blank" rel="noopener" title="std.os.DirPinPool.fstatat_in on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirPinPool.fstatat_in(pool: std.os.DirPinPool, pin: std.os.DirPin, buf: std.bytes.Bytes, off: u64, len: u64, mut st: std.sys.CStat, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `fstatat(2)` relative to `pin` directly out of NUL-terminated `buf[off..off + len]`.
+
+<div class="ref-item" id="std-os-DirPinPool-new" data-of="std.os.DirPinPool"><a class="ref-name" href="#std-os-DirPinPool-new">std.os.DirPinPool.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L123" target="_blank" rel="noopener" title="std.os.DirPinPool.new on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirPinPool.new(budget: u32) -> std.os.DirPinPool
+```
+
+Creates a `DirPinPool` allowing at most `budget` simultaneously open parent descriptors.
+
+<div class="ref-item" id="std-os-DirPinPool-open_dir_at_nofollow_in" data-of="std.os.DirPinPool"><a class="ref-name" href="#std-os-DirPinPool-open_dir_at_nofollow_in">std.os.DirPinPool.open_dir_at_nofollow_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L167" target="_blank" rel="noopener" title="std.os.DirPinPool.open_dir_at_nofollow_in on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirPinPool.open_dir_at_nofollow_in(pool: std.os.DirPinPool, pin: std.os.DirPin, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy `openat(2)` (`O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`) relative to `pin`
+directly out of NUL-terminated `buf[off..off + len]`.
+
+<div class="ref-item" id="std-os-DirPinPool-pin_or_close" data-of="std.os.DirPinPool"><a class="ref-name" href="#std-os-DirPinPool-pin_or_close">std.os.DirPinPool.pin_or_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L134" target="_blank" rel="noopener" title="std.os.DirPinPool.pin_or_close on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirPinPool.pin_or_close(pool: std.os.DirPinPool, move dir: std.os.DirFd, refs: u32) -> std.Option<std.os.DirPin> needs { std.os.Libc }
+```
+
+Consumes `dir`: pins it with `refs` outstanding child references when `refs > 0` and
+`pool.pinned < pool.budget`, otherwise closes `dir` quietly and returns `None`.
+
+<div class="ref-item" id="std-os-DirPinPool-pinned_count" data-of="std.os.DirPinPool"><a class="ref-name" href="#std-os-DirPinPool-pinned_count">std.os.DirPinPool.pinned_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L128" target="_blank" rel="noopener" title="std.os.DirPinPool.pinned_count on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirPinPool.pinned_count(pool: std.os.DirPinPool) -> u32
+```
+
+Number of currently open pinned descriptors in `pool`.
+
+<div class="ref-item" id="std-os-DirPinPool-release" data-of="std.os.DirPinPool"><a class="ref-name" href="#std-os-DirPinPool-release">std.os.DirPinPool.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L206" target="_blank" rel="noopener" title="std.os.DirPinPool.release on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirPinPool.release(pool: std.os.DirPinPool, pin: std.os.DirPin) needs { std.os.Libc }
+```
+
+Releases one external reference to `pin`, closing the underlying `DirFd` once both external
+`refs` and any in-flight descriptor syscalls reach `0`.
+
+<div class="ref-item" id="std-os-DirPinPool-statx_in" data-of="std.os.DirPinPool"><a class="ref-name" href="#std-os-DirPinPool-statx_in">std.os.DirPinPool.statx_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L193" target="_blank" rel="noopener" title="std.os.DirPinPool.statx_in on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.DirPinPool.statx_in(pool: std.os.DirPinPool, pin: std.os.DirPin, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Zero-copy Linux `statx(2)` relative to `pin` directly out of NUL-terminated `buf[off..off + len]`.
+
+</div>
 
 <div class="ref-item" id="std-os-EpollEntry"><a class="ref-name" href="#std-os-EpollEntry">std.os.EpollEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L326" target="_blank" rel="noopener" title="std.os.EpollEntry on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -130,6 +994,30 @@ pub struct std.os.Errno { code: i32 }
 
 A POSIX `errno` code raised when a fallible `std.os.Libc` function returns a negative value.
 
+<div class="ref-members" id="of-std-os-Errno">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-Errno-message" data-of="std.os.Errno"><a class="ref-name" href="#std-os-Errno-message">std.os.Errno.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/errno.blood#L17" target="_blank" rel="noopener" title="std.os.Errno.message on GitHub">std/os/errno.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Errno.message(e: std.os.Errno) -> str
+```
+
+What `strerror` says for `e` on the build target (`No such file or directory`); a code std
+doesn't name reads as the C library's fallback, `Unknown error: 140` (`Unknown error 140` on
+Linux).
+
+<div class="ref-item" id="std-os-Errno-name" data-of="std.os.Errno"><a class="ref-name" href="#std-os-Errno-name">std.os.Errno.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/errno.blood#L7" target="_blank" rel="noopener" title="std.os.Errno.name on GitHub">std/os/errno.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Errno.name(e: std.os.Errno) -> str
+```
+
+The C name of `e`'s code (`ENOENT`), or `""` for a code std doesn't name.
+
+</div>
+
 <div class="ref-item" id="std-os-EventFdBuf"><a class="ref-name" href="#std-os-EventFdBuf">std.os.EventFdBuf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L365" target="_blank" rel="noopener" title="std.os.EventFdBuf on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -148,6 +1036,77 @@ An owned OS file descriptor. `linear`, so forgetting `std.os.close(move fd)` is 
 `raw` is `priv`: application code cannot read `fd.raw`, construct an `Fd` literal or
 destructure an `Fd`. Read the number with `fd.borrow().raw_fd()` or transfer ownership
 with [`std.os.into_raw`](std-os.html#std-os-into_raw) and [`std.os.from_raw`](std-os.html#std-os-from_raw).
+
+<div class="ref-members" id="of-std-os-Fd">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-Fd-borrow" data-of="std.os.Fd"><a class="ref-name" href="#std-os-Fd-borrow">std.os.Fd.borrow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L240" target="_blank" rel="noopener" title="std.os.Fd.borrow on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Fd.borrow(f: view std.os.Fd) -> std.os.BorrowedFd from { f }
+```
+
+Borrows `f` as a non-owning [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd) without consuming or dismantling `f`.
+
+<div class="ref-item" id="std-os-Fd-fstat" data-of="std.os.Fd"><a class="ref-name" href="#std-os-Fd-fstat">std.os.Fd.fstat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L437" target="_blank" rel="noopener" title="std.os.Fd.fstat on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Fd.fstat(fd: std.os.Fd) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Stats open descriptor `fd` (`fstat(2)`) via `FdAtSys.fstat`, retrying `EINTR`.
+
+<div class="ref-item" id="std-os-Fd-lseek" data-of="std.os.Fd"><a class="ref-name" href="#std-os-Fd-lseek">std.os.Fd.lseek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L443" target="_blank" rel="noopener" title="std.os.Fd.lseek on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Fd.lseek(fd: std.os.Fd, offset: i64, whence: i32) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Repositions `fd`'s file offset (`lseek(2)` with `SEEK_SET`/`SEEK_CUR`/`SEEK_END`) via
+`FdAtSys.lseek`, retrying `EINTR`, returning the resulting byte offset.
+
+<div class="ref-item" id="std-os-Fd-pread" data-of="std.os.Fd"><a class="ref-name" href="#std-os-Fd-pread">std.os.Fd.pread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L395" target="_blank" rel="noopener" title="std.os.Fd.pread on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Fd.pread(fd: std.os.Fd, mut buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Reads once from `fd` at `offset` into `buf` (at most `std.os.IO_MAX` bytes) via
+`FdAtSys.pread`, leaving `fd`'s file cursor untouched and retrying `EINTR`; `0` is end of
+file. Offsets past `i64::MAX` fail `EINVAL`.
+
+<div class="ref-item" id="std-os-Fd-pwrite" data-of="std.os.Fd"><a class="ref-name" href="#std-os-Fd-pwrite">std.os.Fd.pwrite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L425" target="_blank" rel="noopener" title="std.os.Fd.pwrite on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Fd.pwrite(fd: std.os.Fd, buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Writes once to `fd` at `offset` from `buf` (clamped via `std.os.io_end`) via `FdAtSys.pwrite`
+(or `win_pwrite` on Windows), leaving `fd`'s file cursor untouched and retrying `EINTR`. Fails
+`EINVAL` for `offset > std.sys.MAX_FILE_LEN` or `O_APPEND` descriptors, and `EBADF` for
+read-only descriptors.
+
+<div class="ref-item" id="std-os-Fd-pwrite_non_append" data-of="std.os.Fd"><a class="ref-name" href="#std-os-Fd-pwrite_non_append">std.os.Fd.pwrite_non_append</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L432" target="_blank" rel="noopener" title="std.os.Fd.pwrite_non_append on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Fd.pwrite_non_append(fd: std.os.Fd, buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Method form of [`std.os.BorrowedFd.pwrite_non_append`](std-os.html#std-os-BorrowedFd-pwrite_non_append): writes once at `offset` without the
+`fcntl(F_GETFL)` probe, leaving `fd`'s cursor untouched. Use only with a descriptor that does
+not carry `O_APPEND` on POSIX; otherwise call [`std.os.Fd.pwrite`](std-os.html#std-os-Fd-pwrite).
+
+<div class="ref-item" id="std-os-Fd-read" data-of="std.os.Fd"><a class="ref-name" href="#std-os-Fd-read">std.os.Fd.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L388" target="_blank" rel="noopener" title="std.os.Fd.read on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Fd.read(fd: std.os.Fd, mut buf: [u8]) -> u64 needs { std.os.Libc } fails { std.os.Errno }
+```
+
+Reads once from `fd` into `buf` (at most `std.os.IO_MAX` bytes) via `FdAtSys.read`, retrying
+`EINTR`; `0` is end of file.
+
+</div>
 
 <div class="ref-item" id="std-os-FileTimes"><a class="ref-name" href="#std-os-FileTimes">std.os.FileTimes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L21" target="_blank" rel="noopener" title="std.os.FileTimes on GitHub">std/os/fd.blood ↗</a></div>
 
@@ -168,6 +1127,29 @@ pub struct std.os.Kevent64 { ident: u64, filter: i16, flags: u16, fflags: u32, d
 Darwin's `struct kevent64_s` (48 bytes, 8-aligned): one change or event for `kevent64`.
 `filter` is a negative constant (`EVFILT_READ` = -1, `EVFILT_WRITE` = -2), never a bitmask.
 `fflags`, `data` and `ext` default to zero, so a constructor names only what it sets.
+
+<div class="ref-members" id="of-std-os-Kevent64">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-Kevent64-change" data-of="std.os.Kevent64"><a class="ref-name" href="#std-os-Kevent64-change">std.os.Kevent64.change</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L707" target="_blank" rel="noopener" title="std.os.Kevent64.change on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Kevent64.change(ident: u64, filter: i16, flags: u16, udata: u64) -> std.os.Kevent64
+```
+
+A change for `Poll.wait`: apply `flags` (`EV_*`) to `filter` (`EVFILT_*`) on descriptor
+`ident`, tagging its events with `udata`. `fflags`, `data` and `ext` are zero.
+
+<div class="ref-item" id="std-os-Kevent64-zero" data-of="std.os.Kevent64"><a class="ref-name" href="#std-os-Kevent64-zero">std.os.Kevent64.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L712" target="_blank" rel="noopener" title="std.os.Kevent64.zero on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.Kevent64.zero() -> std.os.Kevent64
+```
+
+An all-zero `Kevent64`, to fill an event buffer before `Poll.wait` writes into it.
+
+</div>
 
 <div class="ref-item" id="std-os-KeventBatch64"><a class="ref-name" href="#std-os-KeventBatch64">std.os.KeventBatch64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L134" target="_blank" rel="noopener" title="std.os.KeventBatch64 on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -236,6 +1218,21 @@ pub struct std.os.PollFd { fd: i32, events: i16, revents: i16 }
 One `struct pollfd` (8 bytes): the descriptor, the `POLL*` events wanted and the ones it
 reported.
 
+<div class="ref-members" id="of-std-os-PollFd">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-PollFd-new" data-of="std.os.PollFd"><a class="ref-name" href="#std-os-PollFd-new">std.os.PollFd.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L718" target="_blank" rel="noopener" title="std.os.PollFd.new on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.PollFd.new(fd: std.os.BorrowedFd, events: i16) -> std.os.PollFd
+```
+
+One `poll(2)` entry watching borrowed descriptor `fd` for `events` (`std.os.POLLIN`,
+`std.os.POLLOUT`), with `revents` zeroed. Must only be polled while `fd`'s owner stays open.
+
+</div>
+
 <div class="ref-item" id="std-os-RawDirent"><a class="ref-name" href="#std-os-RawDirent">std.os.RawDirent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L12" target="_blank" rel="noopener" title="std.os.RawDirent on GitHub">std/os/fd/dirent.blood ↗</a></div>
 
 ```blood sig
@@ -296,6 +1293,47 @@ The buffer a kernel call fills through a pointer: 128 zero bytes, enough for `ge
 `ioctl`'s request-sized argument (a `struct winsize` is 8, a `termios` 72). The caller reads the
 bytes back in the layout its `level`/`request` defines.
 
+<div class="ref-members" id="of-std-os-SockValue">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-SockValue-load_u32_le" data-of="std.os.SockValue"><a class="ref-name" href="#std-os-SockValue-load_u32_le">std.os.SockValue.load_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L189" target="_blank" rel="noopener" title="std.os.SockValue.load_u32_le on GitHub">std/os.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.SockValue.load_u32_le(value: std.os.SockValue, at: u64) -> u32 requires at <= 124u64
+```
+
+The little-endian `u32` at byte offset `at` of `value`: the integer a `getsockopt` option or an
+`ioctl` request answers with. Both kernels' numbers are little-endian on the targets `std`
+supports (x86_64 and arm64), so the bytes are read in place.
+
+<div class="ref-item" id="std-os-SockValue-load_u64_le" data-of="std.os.SockValue"><a class="ref-name" href="#std-os-SockValue-load_u64_le">std.os.SockValue.load_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L194" target="_blank" rel="noopener" title="std.os.SockValue.load_u64_le on GitHub">std/os.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.SockValue.load_u64_le(value: std.os.SockValue, at: u64) -> u64 requires at <= 120u64
+```
+
+The little-endian `u64` at byte offset `at` of `value`.
+
+<div class="ref-item" id="std-os-SockValue-put_u32_le" data-of="std.os.SockValue"><a class="ref-name" href="#std-os-SockValue-put_u32_le">std.os.SockValue.put_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L200" target="_blank" rel="noopener" title="std.os.SockValue.put_u32_le on GitHub">std/os.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.SockValue.put_u32_le(mut value: std.os.SockValue, at: u64, x: u32) requires at <= 124u64
+```
+
+Writes little-endian `x` at byte offset `at` of `value`, the layout `std.os.SockValue.load_u32_le` reads
+and a fake layer answers a `getsockopt`/`ioctl` with.
+
+<div class="ref-item" id="std-os-SockValue-put_u64_le" data-of="std.os.SockValue"><a class="ref-name" href="#std-os-SockValue-put_u64_le">std.os.SockValue.put_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L205" target="_blank" rel="noopener" title="std.os.SockValue.put_u64_le on GitHub">std/os.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.SockValue.put_u64_le(mut value: std.os.SockValue, at: u64, x: u64) requires at <= 120u64
+```
+
+Writes little-endian `x` at byte offset `at` of `value`.
+
+</div>
+
 <div class="ref-item" id="std-os-StatxBuf"><a class="ref-name" href="#std-os-StatxBuf">std.os.StatxBuf</a><a class="ref-of" href="#of-std-os-StatxBuf">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/statx.blood#L12" target="_blank" rel="noopener" title="std.os.StatxBuf on GitHub">std/os/fd/statx.blood ↗</a></div>
 
 ```blood sig
@@ -305,6 +1343,20 @@ pub struct std.os.StatxBuf { mask: u32, blksize: u32, attributes: u64, nlink: u3
 Fixed-width 256-byte Linux `struct statx` UAPI buffer (`<linux/stat.h>`). Pure integer fields
 keep foreign tag validation zero-cost on every `statx(2)` call.
 
+<div class="ref-members" id="of-std-os-StatxBuf">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-StatxBuf-dev" data-of="std.os.StatxBuf"><a class="ref-name" href="#std-os-StatxBuf-dev">std.os.StatxBuf.dev</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/statx.blood#L67" target="_blank" rel="noopener" title="std.os.StatxBuf.dev on GitHub">std/os/fd/statx.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.StatxBuf.dev(stx: std.os.StatxBuf) -> u64
+```
+
+Combined 64-bit `dev_t` of `stx`'s `(dev_major, dev_minor)`.
+
+</div>
+
 <div class="ref-item" id="std-os-UnixPeer"><a class="ref-name" href="#std-os-UnixPeer">std.os.UnixPeer</a><a class="ref-of" href="#of-std-os-UnixPeer">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/unix.blood#L38" target="_blank" rel="noopener" title="std.os.UnixPeer on GitHub">std/os/unix.blood ↗</a></div>
 
 ```blood sig
@@ -313,6 +1365,37 @@ pub struct std.os.UnixPeer
 
 Peer identity of a connected Unix-domain socket: the PID (Linux `SO_PEERCRED`; `None` on
 Darwin, whose `getpeereid` does not report it) and effective uid and gid the kernel reports.
+
+<div class="ref-members" id="of-std-os-UnixPeer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-UnixPeer-gid" data-of="std.os.UnixPeer"><a class="ref-name" href="#std-os-UnixPeer-gid">std.os.UnixPeer.gid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/unix.blood#L59" target="_blank" rel="noopener" title="std.os.UnixPeer.gid on GitHub">std/os/unix.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.UnixPeer.gid(peer: std.os.UnixPeer) -> u32
+```
+
+The peer's effective group ID reported by the kernel.
+
+<div class="ref-item" id="std-os-UnixPeer-pid" data-of="std.os.UnixPeer"><a class="ref-name" href="#std-os-UnixPeer-pid">std.os.UnixPeer.pid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/unix.blood#L47" target="_blank" rel="noopener" title="std.os.UnixPeer.pid on GitHub">std/os/unix.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.UnixPeer.pid(peer: std.os.UnixPeer) -> Option<i32>
+```
+
+The peer's process ID on Linux (`SO_PEERCRED`), or `None` on Darwin (`getpeereid` does not
+report it).
+
+<div class="ref-item" id="std-os-UnixPeer-uid" data-of="std.os.UnixPeer"><a class="ref-name" href="#std-os-UnixPeer-uid">std.os.UnixPeer.uid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/unix.blood#L53" target="_blank" rel="noopener" title="std.os.UnixPeer.uid on GitHub">std/os/unix.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.UnixPeer.uid(peer: std.os.UnixPeer) -> u32
+```
+
+The peer's effective user ID reported by the kernel.
+
+</div>
 
 <div class="ref-item" id="std-os-UtsName"><a class="ref-name" href="#std-os-UtsName">std.os.UtsName</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L167" target="_blank" rel="noopener" title="std.os.UtsName on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -354,6 +1437,20 @@ pub enum std.os.KtlsCipher { Aes128Gcm, Aes256Gcm, ChaCha20Poly1305 }
 ```
 
 TLS 1.3 AEAD cipher suites supported by Linux kTLS.
+
+<div class="ref-members" id="of-std-os-KtlsCipher">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-KtlsCipher-key_len" data-of="std.os.KtlsCipher"><a class="ref-name" href="#std-os-KtlsCipher-key_len">std.os.KtlsCipher.key_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/ktls.blood#L139" target="_blank" rel="noopener" title="std.os.KtlsCipher.key_len on GitHub">std/os/ktls.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.KtlsCipher.key_len(c: std.os.KtlsCipher) -> u64
+```
+
+Required key length in bytes for `c`.
+
+</div>
 
 <div class="ref-item" id="std-os-KtlsDir"><a class="ref-name" href="#std-os-KtlsDir">std.os.KtlsDir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/ktls.blood#L149" target="_blank" rel="noopener" title="std.os.KtlsDir on GitHub">std/os/ktls.blood ↗</a></div>
 
@@ -458,6 +1555,18 @@ The native bridge for `std.sys.SystemEnv.arg` and `std.sys.Env.Snapshot.arg` (re
 (and on Windows, the once-published atomic `GetCommandLineW` cache). Wiring it costs `.Ffi`;
 [`std.os.args`](std-os.html#std-os-args) and [`std.os.args_bytes`](std-os.html#std-os-args_bytes) read through `std.sys.Env` instead.
 
+<div class="ref-members" id="of-std-os-Argv">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="std-os-Argv-get" data-of="std.os.Argv"><a class="ref-name" href="#std-os-Argv-get">std.os.Argv.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L413" target="_blank" rel="noopener" title="std.os.Argv.get on GitHub">std/os.blood ↗</a></div>
+
+```blood sig
+fn std.os.Argv.get(index: u64) -> std.Option<str> = "blood_arg"
+```
+
+</div>
+
 <div class="ref-item" id="std-os-EpollSys"><a class="ref-name" href="#std-os-EpollSys">std.os.EpollSys</a><a class="ref-of" href="#of-std-os-EpollSys">10 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L388" target="_blank" rel="noopener" title="std.os.EpollSys on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -468,7 +1577,73 @@ Linux `epoll`, `eventfd` and `signalfd` system calls backing `std.sys.Poll`
 and `std.os.epoll_wait_kevents` (MT-Safe kernel descriptor ops, so scoped workers may signal
 `eventfd`).
 
-<div class="ref-item" id="std-os-ExitCleanup"><a class="ref-name" href="#std-os-ExitCleanup">std.os.ExitCleanup</a><a class="ref-of" href="#of-std-os-ExitCleanup">4 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L621" target="_blank" rel="noopener" title="std.os.ExitCleanup on GitHub">std/os.blood ↗</a></div>
+<div class="ref-members" id="of-std-os-EpollSys">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="std-os-EpollSys-epoll_create1" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-epoll_create1">std.os.EpollSys.epoll_create1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L389" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_create1 on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.epoll_create1(flags: i32) -> i32 fails { Errno } = "epoll_create1"
+```
+
+<div class="ref-item" id="std-os-EpollSys-epoll_ctl" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-epoll_ctl">std.os.EpollSys.epoll_ctl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L390" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_ctl on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.epoll_ctl(ep: i32, op: i32, fd: i32, ev: EpollEntry) -> i32 fails { Errno } = "epoll_ctl"
+```
+
+<div class="ref-item" id="std-os-EpollSys-epoll_pwait2_ts_512" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-epoll_pwait2_ts_512">std.os.EpollSys.epoll_pwait2_ts_512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L393" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_pwait2_ts_512 on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.epoll_pwait2_ts_512(nr: i64, ...ep: i64, mut events: EpollEvents512, max: i64, timeout: Timespec, sigmask: i64, sigsetsize: i64) -> i64 fails { Errno } = "syscall"
+```
+
+<div class="ref-item" id="std-os-EpollSys-epoll_wait" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-epoll_wait">std.os.EpollSys.epoll_wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L391" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_wait on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.epoll_wait(ep: i32, mut events: EpollEvents, max: i32, timeout_ms: i32) -> i32 fails { Errno } = "epoll_wait"
+```
+
+<div class="ref-item" id="std-os-EpollSys-epoll_wait_512" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-epoll_wait_512">std.os.EpollSys.epoll_wait_512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L392" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_wait_512 on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.epoll_wait_512(ep: i32, mut events: EpollEvents512, max: i32, timeout_ms: i32) -> i32 fails { Errno } = "epoll_wait"
+```
+
+<div class="ref-item" id="std-os-EpollSys-eventfd" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-eventfd">std.os.EpollSys.eventfd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L402" target="_blank" rel="noopener" title="std.os.EpollSys.eventfd on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.eventfd(initval: u32, flags: i32) -> i32 fails { Errno } = "eventfd"
+```
+
+<div class="ref-item" id="std-os-EpollSys-eventfd_read" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-eventfd_read">std.os.EpollSys.eventfd_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L403" target="_blank" rel="noopener" title="std.os.EpollSys.eventfd_read on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.eventfd_read(fd: i32, mut buf: EventFdBuf, count: u64) -> i64 fails { Errno } = "read"
+```
+
+<div class="ref-item" id="std-os-EpollSys-eventfd_write" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-eventfd_write">std.os.EpollSys.eventfd_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L404" target="_blank" rel="noopener" title="std.os.EpollSys.eventfd_write on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.eventfd_write(fd: i32, buf: EventFdBuf, count: u64) -> i64 fails { Errno } = "write"
+```
+
+<div class="ref-item" id="std-os-EpollSys-signalfd" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-signalfd">std.os.EpollSys.signalfd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L405" target="_blank" rel="noopener" title="std.os.EpollSys.signalfd on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.signalfd(fd: i32, mask: std.sys.SigSet, flags: i32) -> i32 fails { Errno } = "signalfd"
+```
+
+<div class="ref-item" id="std-os-EpollSys-signalfd_read" data-of="std.os.EpollSys"><a class="ref-name" href="#std-os-EpollSys-signalfd_read">std.os.EpollSys.signalfd_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L406" target="_blank" rel="noopener" title="std.os.EpollSys.signalfd_read on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.EpollSys.signalfd_read(fd: i32, mut info: SignalfdSiginfo, count: u64) -> i64 fails { Errno } = "read"
+```
+
+</div>
+
+<div class="ref-item" id="std-os-ExitCleanup"><a class="ref-name" href="#std-os-ExitCleanup">std.os.ExitCleanup</a><a class="ref-of" href="#of-std-os-ExitCleanup">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L621" target="_blank" rel="noopener" title="std.os.ExitCleanup on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 pub extern service std.os.ExitCleanup
@@ -476,6 +1651,45 @@ pub extern service std.os.ExitCleanup
 
 One process-exit action (per interpreter run). The runtime owns a copy of the bytes
 and descriptors. A refused replacement leaves the previous registration intact.
+
+<div class="ref-members" id="of-std-os-ExitCleanup">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-os-ExitCleanup-clear" data-of="std.os.ExitCleanup"><a class="ref-name" href="#std-os-ExitCleanup-clear">std.os.ExitCleanup.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L645" target="_blank" rel="noopener" title="std.os.ExitCleanup.clear on GitHub">std/os.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.ExitCleanup.clear() -> i32 needs { std.os.ExitCleanup }
+```
+
+Drops the registered cleanup without writing inverse bytes or changing terminal mode.
+
+<div class="ref-item" id="std-os-ExitCleanup-finish" data-of="std.os.ExitCleanup"><a class="ref-name" href="#std-os-ExitCleanup-finish">std.os.ExitCleanup.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L640" target="_blank" rel="noopener" title="std.os.ExitCleanup.finish on GitHub">std/os.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.ExitCleanup.finish() -> i32 needs { std.os.ExitCleanup }
+```
+
+Runs the registered cleanup (restoring cooked mode and inverse bytes) and clears the slot.
+
+<div class="ref-item" id="std-os-ExitCleanup-register" data-of="std.os.ExitCleanup"><a class="ref-name" href="#std-os-ExitCleanup-register">std.os.ExitCleanup.register</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L627" target="_blank" rel="noopener" title="std.os.ExitCleanup.register on GitHub">std/os.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.ExitCleanup.register(out_fd: i32, bytes: [u8], input_fd: i32, exclusive: i32) -> i32 needs { std.os.ExitCleanup } fails { std.os.Errno }
+```
+
+An exclusive guard requires an empty slot and cannot be replaced.
+
+<div class="ref-item" id="std-os-ExitCleanup-step" data-of="std.os.ExitCleanup"><a class="ref-name" href="#std-os-ExitCleanup-step">std.os.ExitCleanup.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L635" target="_blank" rel="noopener" title="std.os.ExitCleanup.step on GitHub">std/os.blood ↗</a></div>
+
+```blood sig
+pub fn std.os.ExitCleanup.step(on: [u8], off: [u8]) -> i32 needs { std.os.ExitCleanup }
+```
+
+Prepend `off` to the registered inverse snapshot before writing `on` to the registered output, rolling back only when zero bytes were written.
+Returns an errno (0 on success), as does finish.
+
+</div>
 
 <div class="ref-item" id="std-os-FdAtSys"><a class="ref-name" href="#std-os-FdAtSys">std.os.FdAtSys</a><a class="ref-of" href="#of-std-os-FdAtSys">11 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L31" target="_blank" rel="noopener" title="std.os.FdAtSys on GitHub">std/os/fd.blood ↗</a></div>
 
@@ -489,6 +1703,78 @@ Low-level thread-safe POSIX descriptor and `*at(2)` libc calls (`errno` reads th
 state (`setenv`, `chdir`, `umask`, `readdir`, `strerror`). `...mode` marks the C variadic
 trailing `mode_t` argument so Darwin arm64 passes it on the stack.
 
+<div class="ref-members" id="of-std-os-FdAtSys">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="std-os-FdAtSys-fstat" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-fstat">std.os.FdAtSys.fstat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L41" target="_blank" rel="noopener" title="std.os.FdAtSys.fstat on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.fstat(fd: i32, mut st: std.sys.CStat) -> i32 fails { Errno } = "fstat"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-fstatat" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-fstatat">std.os.FdAtSys.fstatat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L42" target="_blank" rel="noopener" title="std.os.FdAtSys.fstatat on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.fstatat(dirfd: i32, name: std.ffi.CStr, mut st: std.sys.CStat, flags: i32) -> i32 fails { Errno } = "fstatat"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-getdirentries" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-getdirentries">std.os.FdAtSys.getdirentries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L43" target="_blank" rel="noopener" title="std.os.FdAtSys.getdirentries on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.getdirentries(fd: i32, mut buf: [u8], mut base: std.sys.DirSeek) -> i64 fails { Errno } = "__getdirentries64"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-lseek" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-lseek">std.os.FdAtSys.lseek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L39" target="_blank" rel="noopener" title="std.os.FdAtSys.lseek on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.lseek(fd: i32, offset: i64, whence: i32) -> i64 fails { Errno } = "lseek"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-open" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-open">std.os.FdAtSys.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L32" target="_blank" rel="noopener" title="std.os.FdAtSys.open on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.open(path: str, flags: i32, ...mode: u32) -> i32 fails { Errno } = "open"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-openat" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-openat">std.os.FdAtSys.openat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L33" target="_blank" rel="noopener" title="std.os.FdAtSys.openat on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.openat(dirfd: i32, name: std.ffi.CStr, flags: i32, ...mode: u32) -> i32 fails { Errno } = "openat"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-pread" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-pread">std.os.FdAtSys.pread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L36" target="_blank" rel="noopener" title="std.os.FdAtSys.pread on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.pread(fd: i32, mut buf: [u8], offset: i64) -> i64 fails { Errno } = "pread"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-pwrite" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-pwrite">std.os.FdAtSys.pwrite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L38" target="_blank" rel="noopener" title="std.os.FdAtSys.pwrite on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.pwrite(fd: i32, buf: [u8], offset: i64) -> i64 fails { Errno } = "pwrite"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-read" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-read">std.os.FdAtSys.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L35" target="_blank" rel="noopener" title="std.os.FdAtSys.read on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.read(fd: i32, mut buf: [u8]) -> i64 fails { Errno } = "read"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-stat" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-stat">std.os.FdAtSys.stat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L40" target="_blank" rel="noopener" title="std.os.FdAtSys.stat on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.stat(path: str, mut st: std.sys.CStat) -> i32 fails { Errno } = "stat"
+```
+
+<div class="ref-item" id="std-os-FdAtSys-write" data-of="std.os.FdAtSys"><a class="ref-name" href="#std-os-FdAtSys-write">std.os.FdAtSys.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L37" target="_blank" rel="noopener" title="std.os.FdAtSys.write on GitHub">std/os/fd.blood ↗</a></div>
+
+```blood sig
+fn std.os.FdAtSys.write(fd: i32, buf: [u8]) -> i64 fails { Errno } = "write"
+```
+
+</div>
+
 <div class="ref-item" id="std-os-KqueueSys"><a class="ref-name" href="#std-os-KqueueSys">std.os.KqueueSys</a><a class="ref-of" href="#of-std-os-KqueueSys">4 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L142" target="_blank" rel="noopener" title="std.os.KqueueSys on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -497,6 +1783,36 @@ pub shareable extern service std.os.KqueueSys
 
 Darwin `kqueue` and `kevent64` system calls backing `std.sys.Poll` (MT-Safe kernel descriptor
 ops touching no process-global state, so scoped workers may trigger `EVFILT_USER`).
+
+<div class="ref-members" id="of-std-os-KqueueSys">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="std-os-KqueueSys-kevent64_64" data-of="std.os.KqueueSys"><a class="ref-name" href="#std-os-KqueueSys-kevent64_64">std.os.KqueueSys.kevent64_64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L145" target="_blank" rel="noopener" title="std.os.KqueueSys.kevent64_64 on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.KqueueSys.kevent64_64(kq: i32, changes: std.Option<KeventBatch8>, nchanges: i32, mut events: KeventBatch64, nevents: i32, flags: u32, timeout: std.Option<Timespec>) -> i32 fails { Errno } = "kevent64"
+```
+
+<div class="ref-item" id="std-os-KqueueSys-kevent64_8" data-of="std.os.KqueueSys"><a class="ref-name" href="#std-os-KqueueSys-kevent64_8">std.os.KqueueSys.kevent64_8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L144" target="_blank" rel="noopener" title="std.os.KqueueSys.kevent64_8 on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.KqueueSys.kevent64_8(kq: i32, changes: KeventBatch8, nchanges: i32, mut events: KeventBatch8, nevents: i32, flags: u32, timeout: std.Option<Timespec>) -> i32 fails { Errno } = "kevent64"
+```
+
+<div class="ref-item" id="std-os-KqueueSys-kevent64_one" data-of="std.os.KqueueSys"><a class="ref-name" href="#std-os-KqueueSys-kevent64_one">std.os.KqueueSys.kevent64_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L146" target="_blank" rel="noopener" title="std.os.KqueueSys.kevent64_one on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.KqueueSys.kevent64_one(kq: i32, change: Kevent64, nchanges: i32, mut receipt: Kevent64, nevents: i32, flags: u32, timeout: std.Option<Timespec>) -> i32 fails { Errno } = "kevent64"
+```
+
+<div class="ref-item" id="std-os-KqueueSys-kqueue" data-of="std.os.KqueueSys"><a class="ref-name" href="#std-os-KqueueSys-kqueue">std.os.KqueueSys.kqueue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L143" target="_blank" rel="noopener" title="std.os.KqueueSys.kqueue on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+fn std.os.KqueueSys.kqueue() -> i32 fails { Errno } = "kqueue"
+```
+
+</div>
 
 <div class="ref-item" id="std-os-Libc"><a class="ref-name" href="#std-os-Libc">std.os.Libc</a><a class="ref-of" href="#of-std-os-Libc">28 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L266" target="_blank" rel="noopener" title="std.os.Libc on GitHub">std/os.blood ↗</a></div>
 
@@ -518,208 +1834,35 @@ The variadic `Libc.ioctl` takes a `SockValue` buffer. Each caller reads the layo
 defines: an integer for `FIONREAD` in `ioctl_int`, a `struct winsize` for `TIOCGWINSZ` in
 `std.os.term_winsize` and `std.sys.Tty.Live`.
 
-<div class="ref-item" id="std-os-UnameSys"><a class="ref-name" href="#std-os-UnameSys">std.os.UnameSys</a><a class="ref-of" href="#of-std-os-UnameSys">1 operation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L173" target="_blank" rel="noopener" title="std.os.UnameSys on GitHub">std/os/poll.blood ↗</a></div>
+<div class="ref-members" id="of-std-os-Libc">
 
-```blood sig
-pub shareable extern service std.os.UnameSys
-```
+<p class="ref-sub">Operations</p>
 
-`uname(2)`, which names the running kernel and CPU (MT-Safe: writes only into `name`).
-
-
-## Service operations
-
-<p class="ref-owner" id="of-std-os-Argv"><a href="#std-os-Argv">std.os.Argv</a></p>
-
-<div class="ref-item" id="std-os-Argv-get"><a class="ref-name" href="#std-os-Argv-get">std.os.Argv.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L413" target="_blank" rel="noopener" title="std.os.Argv.get on GitHub">std/os.blood ↗</a></div>
-
-```blood sig
-fn std.os.Argv.get(index: u64) -> std.Option<str> = "blood_arg"
-```
-
-<p class="ref-owner" id="of-std-os-EpollSys"><a href="#std-os-EpollSys">std.os.EpollSys</a></p>
-
-<div class="ref-item" id="std-os-EpollSys-epoll_create1"><a class="ref-name" href="#std-os-EpollSys-epoll_create1">std.os.EpollSys.epoll_create1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L389" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_create1 on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.epoll_create1(flags: i32) -> i32 fails { Errno } = "epoll_create1"
-```
-
-<div class="ref-item" id="std-os-EpollSys-epoll_ctl"><a class="ref-name" href="#std-os-EpollSys-epoll_ctl">std.os.EpollSys.epoll_ctl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L390" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_ctl on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.epoll_ctl(ep: i32, op: i32, fd: i32, ev: EpollEntry) -> i32 fails { Errno } = "epoll_ctl"
-```
-
-<div class="ref-item" id="std-os-EpollSys-epoll_pwait2_ts_512"><a class="ref-name" href="#std-os-EpollSys-epoll_pwait2_ts_512">std.os.EpollSys.epoll_pwait2_ts_512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L393" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_pwait2_ts_512 on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.epoll_pwait2_ts_512(nr: i64, ...ep: i64, mut events: EpollEvents512, max: i64, timeout: Timespec, sigmask: i64, sigsetsize: i64) -> i64 fails { Errno } = "syscall"
-```
-
-<div class="ref-item" id="std-os-EpollSys-epoll_wait"><a class="ref-name" href="#std-os-EpollSys-epoll_wait">std.os.EpollSys.epoll_wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L391" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_wait on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.epoll_wait(ep: i32, mut events: EpollEvents, max: i32, timeout_ms: i32) -> i32 fails { Errno } = "epoll_wait"
-```
-
-<div class="ref-item" id="std-os-EpollSys-epoll_wait_512"><a class="ref-name" href="#std-os-EpollSys-epoll_wait_512">std.os.EpollSys.epoll_wait_512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L392" target="_blank" rel="noopener" title="std.os.EpollSys.epoll_wait_512 on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.epoll_wait_512(ep: i32, mut events: EpollEvents512, max: i32, timeout_ms: i32) -> i32 fails { Errno } = "epoll_wait"
-```
-
-<div class="ref-item" id="std-os-EpollSys-eventfd"><a class="ref-name" href="#std-os-EpollSys-eventfd">std.os.EpollSys.eventfd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L402" target="_blank" rel="noopener" title="std.os.EpollSys.eventfd on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.eventfd(initval: u32, flags: i32) -> i32 fails { Errno } = "eventfd"
-```
-
-<div class="ref-item" id="std-os-EpollSys-eventfd_read"><a class="ref-name" href="#std-os-EpollSys-eventfd_read">std.os.EpollSys.eventfd_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L403" target="_blank" rel="noopener" title="std.os.EpollSys.eventfd_read on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.eventfd_read(fd: i32, mut buf: EventFdBuf, count: u64) -> i64 fails { Errno } = "read"
-```
-
-<div class="ref-item" id="std-os-EpollSys-eventfd_write"><a class="ref-name" href="#std-os-EpollSys-eventfd_write">std.os.EpollSys.eventfd_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L404" target="_blank" rel="noopener" title="std.os.EpollSys.eventfd_write on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.eventfd_write(fd: i32, buf: EventFdBuf, count: u64) -> i64 fails { Errno } = "write"
-```
-
-<div class="ref-item" id="std-os-EpollSys-signalfd"><a class="ref-name" href="#std-os-EpollSys-signalfd">std.os.EpollSys.signalfd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L405" target="_blank" rel="noopener" title="std.os.EpollSys.signalfd on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.signalfd(fd: i32, mask: std.sys.SigSet, flags: i32) -> i32 fails { Errno } = "signalfd"
-```
-
-<div class="ref-item" id="std-os-EpollSys-signalfd_read"><a class="ref-name" href="#std-os-EpollSys-signalfd_read">std.os.EpollSys.signalfd_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L406" target="_blank" rel="noopener" title="std.os.EpollSys.signalfd_read on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.EpollSys.signalfd_read(fd: i32, mut info: SignalfdSiginfo, count: u64) -> i64 fails { Errno } = "read"
-```
-
-<p class="ref-owner" id="of-std-os-FdAtSys"><a href="#std-os-FdAtSys">std.os.FdAtSys</a></p>
-
-<div class="ref-item" id="std-os-FdAtSys-fstat"><a class="ref-name" href="#std-os-FdAtSys-fstat">std.os.FdAtSys.fstat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L41" target="_blank" rel="noopener" title="std.os.FdAtSys.fstat on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.fstat(fd: i32, mut st: std.sys.CStat) -> i32 fails { Errno } = "fstat"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-fstatat"><a class="ref-name" href="#std-os-FdAtSys-fstatat">std.os.FdAtSys.fstatat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L42" target="_blank" rel="noopener" title="std.os.FdAtSys.fstatat on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.fstatat(dirfd: i32, name: std.ffi.CStr, mut st: std.sys.CStat, flags: i32) -> i32 fails { Errno } = "fstatat"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-getdirentries"><a class="ref-name" href="#std-os-FdAtSys-getdirentries">std.os.FdAtSys.getdirentries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L43" target="_blank" rel="noopener" title="std.os.FdAtSys.getdirentries on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.getdirentries(fd: i32, mut buf: [u8], mut base: std.sys.DirSeek) -> i64 fails { Errno } = "__getdirentries64"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-lseek"><a class="ref-name" href="#std-os-FdAtSys-lseek">std.os.FdAtSys.lseek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L39" target="_blank" rel="noopener" title="std.os.FdAtSys.lseek on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.lseek(fd: i32, offset: i64, whence: i32) -> i64 fails { Errno } = "lseek"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-open"><a class="ref-name" href="#std-os-FdAtSys-open">std.os.FdAtSys.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L32" target="_blank" rel="noopener" title="std.os.FdAtSys.open on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.open(path: str, flags: i32, ...mode: u32) -> i32 fails { Errno } = "open"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-openat"><a class="ref-name" href="#std-os-FdAtSys-openat">std.os.FdAtSys.openat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L33" target="_blank" rel="noopener" title="std.os.FdAtSys.openat on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.openat(dirfd: i32, name: std.ffi.CStr, flags: i32, ...mode: u32) -> i32 fails { Errno } = "openat"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-pread"><a class="ref-name" href="#std-os-FdAtSys-pread">std.os.FdAtSys.pread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L36" target="_blank" rel="noopener" title="std.os.FdAtSys.pread on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.pread(fd: i32, mut buf: [u8], offset: i64) -> i64 fails { Errno } = "pread"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-pwrite"><a class="ref-name" href="#std-os-FdAtSys-pwrite">std.os.FdAtSys.pwrite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L38" target="_blank" rel="noopener" title="std.os.FdAtSys.pwrite on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.pwrite(fd: i32, buf: [u8], offset: i64) -> i64 fails { Errno } = "pwrite"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-read"><a class="ref-name" href="#std-os-FdAtSys-read">std.os.FdAtSys.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L35" target="_blank" rel="noopener" title="std.os.FdAtSys.read on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.read(fd: i32, mut buf: [u8]) -> i64 fails { Errno } = "read"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-stat"><a class="ref-name" href="#std-os-FdAtSys-stat">std.os.FdAtSys.stat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L40" target="_blank" rel="noopener" title="std.os.FdAtSys.stat on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.stat(path: str, mut st: std.sys.CStat) -> i32 fails { Errno } = "stat"
-```
-
-<div class="ref-item" id="std-os-FdAtSys-write"><a class="ref-name" href="#std-os-FdAtSys-write">std.os.FdAtSys.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L37" target="_blank" rel="noopener" title="std.os.FdAtSys.write on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-fn std.os.FdAtSys.write(fd: i32, buf: [u8]) -> i64 fails { Errno } = "write"
-```
-
-<p class="ref-owner" id="of-std-os-KqueueSys"><a href="#std-os-KqueueSys">std.os.KqueueSys</a></p>
-
-<div class="ref-item" id="std-os-KqueueSys-kevent64_64"><a class="ref-name" href="#std-os-KqueueSys-kevent64_64">std.os.KqueueSys.kevent64_64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L145" target="_blank" rel="noopener" title="std.os.KqueueSys.kevent64_64 on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.KqueueSys.kevent64_64(kq: i32, changes: std.Option<KeventBatch8>, nchanges: i32, mut events: KeventBatch64, nevents: i32, flags: u32, timeout: std.Option<Timespec>) -> i32 fails { Errno } = "kevent64"
-```
-
-<div class="ref-item" id="std-os-KqueueSys-kevent64_8"><a class="ref-name" href="#std-os-KqueueSys-kevent64_8">std.os.KqueueSys.kevent64_8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L144" target="_blank" rel="noopener" title="std.os.KqueueSys.kevent64_8 on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.KqueueSys.kevent64_8(kq: i32, changes: KeventBatch8, nchanges: i32, mut events: KeventBatch8, nevents: i32, flags: u32, timeout: std.Option<Timespec>) -> i32 fails { Errno } = "kevent64"
-```
-
-<div class="ref-item" id="std-os-KqueueSys-kevent64_one"><a class="ref-name" href="#std-os-KqueueSys-kevent64_one">std.os.KqueueSys.kevent64_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L146" target="_blank" rel="noopener" title="std.os.KqueueSys.kevent64_one on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.KqueueSys.kevent64_one(kq: i32, change: Kevent64, nchanges: i32, mut receipt: Kevent64, nevents: i32, flags: u32, timeout: std.Option<Timespec>) -> i32 fails { Errno } = "kevent64"
-```
-
-<div class="ref-item" id="std-os-KqueueSys-kqueue"><a class="ref-name" href="#std-os-KqueueSys-kqueue">std.os.KqueueSys.kqueue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L143" target="_blank" rel="noopener" title="std.os.KqueueSys.kqueue on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-fn std.os.KqueueSys.kqueue() -> i32 fails { Errno } = "kqueue"
-```
-
-<p class="ref-owner" id="of-std-os-Libc"><a href="#std-os-Libc">std.os.Libc</a></p>
-
-<div class="ref-item" id="std-os-Libc-accept"><a class="ref-name" href="#std-os-Libc-accept">std.os.Libc.accept</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L312" target="_blank" rel="noopener" title="std.os.Libc.accept on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-accept" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-accept">std.os.Libc.accept</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L312" target="_blank" rel="noopener" title="std.os.Libc.accept on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.accept(fd: i32, mut addr: SockAddrIn, mut len: SockLen) -> i32 fails { Errno } = "accept"
 ```
 
-<div class="ref-item" id="std-os-Libc-bind"><a class="ref-name" href="#std-os-Libc-bind">std.os.Libc.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L308" target="_blank" rel="noopener" title="std.os.Libc.bind on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-bind" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-bind">std.os.Libc.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L308" target="_blank" rel="noopener" title="std.os.Libc.bind on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.bind(fd: i32, addr: SockAddrIn, len: u32) -> i32 fails { Errno } = "bind"
 ```
 
-<div class="ref-item" id="std-os-Libc-connect"><a class="ref-name" href="#std-os-Libc-connect">std.os.Libc.connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L298" target="_blank" rel="noopener" title="std.os.Libc.connect on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-connect" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-connect">std.os.Libc.connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L298" target="_blank" rel="noopener" title="std.os.Libc.connect on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.connect(fd: i32, addr: SockAddrIn, len: u32) -> i32 fails { Errno } = "connect"
 ```
 
-<div class="ref-item" id="std-os-Libc-fcntl"><a class="ref-name" href="#std-os-Libc-fcntl">std.os.Libc.fcntl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L270" target="_blank" rel="noopener" title="std.os.Libc.fcntl on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-fcntl" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-fcntl">std.os.Libc.fcntl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L270" target="_blank" rel="noopener" title="std.os.Libc.fcntl on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.fcntl(fd: i32, cmd: i32, ...arg: i32) -> i32 fails { Errno } = "fcntl"
 ```
 
-<div class="ref-item" id="std-os-Libc-fcntl_ptr"><a class="ref-name" href="#std-os-Libc-fcntl_ptr">std.os.Libc.fcntl_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L276" target="_blank" rel="noopener" title="std.os.Libc.fcntl_ptr on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-fcntl_ptr" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-fcntl_ptr">std.os.Libc.fcntl_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L276" target="_blank" rel="noopener" title="std.os.Libc.fcntl_ptr on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.fcntl_ptr(fd: i32, cmd: i32, ...arg: u64) -> i32 fails { Errno } = "fcntl"
@@ -730,7 +1873,7 @@ path): the variadic declaration above is `i32`-shaped, and a buffer address is n
 `int fcntl(int, int, ...)` is variadic on every target, so this one is too: Darwin arm64
 passes variadic arguments on the stack, so both bindings must mark the argument variadic.
 
-<div class="ref-item" id="std-os-Libc-fdatasync"><a class="ref-name" href="#std-os-Libc-fdatasync">std.os.Libc.fdatasync</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L290" target="_blank" rel="noopener" title="std.os.Libc.fdatasync on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-fdatasync" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-fdatasync">std.os.Libc.fdatasync</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L290" target="_blank" rel="noopener" title="std.os.Libc.fdatasync on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.fdatasync(fd: i32) -> i32 fails { Errno } = "fdatasync"
@@ -739,7 +1882,7 @@ fn std.os.Libc.fdatasync(fd: i32) -> i32 fails { Errno } = "fdatasync"
 Flushes the data blocks of the file open as `fd`, without the metadata `fsync` lands
 too.
 
-<div class="ref-item" id="std-os-Libc-flock"><a class="ref-name" href="#std-os-Libc-flock">std.os.Libc.flock</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L287" target="_blank" rel="noopener" title="std.os.Libc.flock on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-flock" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-flock">std.os.Libc.flock</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L287" target="_blank" rel="noopener" title="std.os.Libc.flock on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.flock(fd: i32, operation: i32) -> i32 fails { Errno } = "flock"
@@ -748,97 +1891,97 @@ fn std.os.Libc.flock(fd: i32, operation: i32) -> i32 fails { Errno } = "flock"
 Takes the advisory lock `operation` (`LOCK_*`) on the file open as `fd`, holding it
 until the unlock, the descriptor's close or the process's exit.
 
-<div class="ref-item" id="std-os-Libc-fstat"><a class="ref-name" href="#std-os-Libc-fstat">std.os.Libc.fstat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L282" target="_blank" rel="noopener" title="std.os.Libc.fstat on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-fstat" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-fstat">std.os.Libc.fstat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L282" target="_blank" rel="noopener" title="std.os.Libc.fstat on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.fstat(fd: i32, mut st: std.sys.CStat) -> i32 fails { Errno } = "fstat"
 ```
 
-<div class="ref-item" id="std-os-Libc-fsync"><a class="ref-name" href="#std-os-Libc-fsync">std.os.Libc.fsync</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L283" target="_blank" rel="noopener" title="std.os.Libc.fsync on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-fsync" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-fsync">std.os.Libc.fsync</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L283" target="_blank" rel="noopener" title="std.os.Libc.fsync on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.fsync(fd: i32) -> i32 fails { Errno } = "fsync"
 ```
 
-<div class="ref-item" id="std-os-Libc-getpeername"><a class="ref-name" href="#std-os-Libc-getpeername">std.os.Libc.getpeername</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L320" target="_blank" rel="noopener" title="std.os.Libc.getpeername on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-getpeername" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-getpeername">std.os.Libc.getpeername</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L320" target="_blank" rel="noopener" title="std.os.Libc.getpeername on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.getpeername(fd: i32, mut addr: SockAddrIn, mut len: SockLen) -> i32 fails { Errno } = "getpeername"
 ```
 
-<div class="ref-item" id="std-os-Libc-getsockname"><a class="ref-name" href="#std-os-Libc-getsockname">std.os.Libc.getsockname</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L318" target="_blank" rel="noopener" title="std.os.Libc.getsockname on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-getsockname" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-getsockname">std.os.Libc.getsockname</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L318" target="_blank" rel="noopener" title="std.os.Libc.getsockname on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.getsockname(fd: i32, mut addr: SockAddrIn, mut len: SockLen) -> i32 fails { Errno } = "getsockname"
 ```
 
-<div class="ref-item" id="std-os-Libc-getsockopt"><a class="ref-name" href="#std-os-Libc-getsockopt">std.os.Libc.getsockopt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L302" target="_blank" rel="noopener" title="std.os.Libc.getsockopt on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-getsockopt" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-getsockopt">std.os.Libc.getsockopt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L302" target="_blank" rel="noopener" title="std.os.Libc.getsockopt on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.getsockopt(fd: i32, level: i32, name: i32, mut value: SockValue, mut len: SockLen) -> i32 fails { Errno } = "getsockopt"
 ```
 
-<div class="ref-item" id="std-os-Libc-ioctl"><a class="ref-name" href="#std-os-Libc-ioctl">std.os.Libc.ioctl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L304" target="_blank" rel="noopener" title="std.os.Libc.ioctl on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-ioctl" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-ioctl">std.os.Libc.ioctl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L304" target="_blank" rel="noopener" title="std.os.Libc.ioctl on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.ioctl(fd: i32, request: u64, ...mut value: SockValue) -> i32 fails { Errno } = "ioctl"
 ```
 
-<div class="ref-item" id="std-os-Libc-listen"><a class="ref-name" href="#std-os-Libc-listen">std.os.Libc.listen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L310" target="_blank" rel="noopener" title="std.os.Libc.listen on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-listen" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-listen">std.os.Libc.listen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L310" target="_blank" rel="noopener" title="std.os.Libc.listen on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.listen(fd: i32, backlog: i32) -> i32 fails { Errno } = "listen"
 ```
 
-<div class="ref-item" id="std-os-Libc-open"><a class="ref-name" href="#std-os-Libc-open">std.os.Libc.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L267" target="_blank" rel="noopener" title="std.os.Libc.open on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-open" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-open">std.os.Libc.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L267" target="_blank" rel="noopener" title="std.os.Libc.open on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.open(path: str, flags: i32, ...mode: u32) -> i32 fails { Errno } = "open"
 ```
 
-<div class="ref-item" id="std-os-Libc-open_cstr"><a class="ref-name" href="#std-os-Libc-open_cstr">std.os.Libc.open_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L268" target="_blank" rel="noopener" title="std.os.Libc.open_cstr on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-open_cstr" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-open_cstr">std.os.Libc.open_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L268" target="_blank" rel="noopener" title="std.os.Libc.open_cstr on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.open_cstr(path: std.ffi.CStr, flags: i32, ...mode: u32) -> i32 fails { Errno } = "open"
 ```
 
-<div class="ref-item" id="std-os-Libc-poll"><a class="ref-name" href="#std-os-Libc-poll">std.os.Libc.poll</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L306" target="_blank" rel="noopener" title="std.os.Libc.poll on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-poll" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-poll">std.os.Libc.poll</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L306" target="_blank" rel="noopener" title="std.os.Libc.poll on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.poll(mut fds: PollBatch, nfds: std.ffi.CNfds, timeout_ms: i32) -> i32 fails { Errno } = "poll"
 ```
 
-<div class="ref-item" id="std-os-Libc-pread"><a class="ref-name" href="#std-os-Libc-pread">std.os.Libc.pread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L278" target="_blank" rel="noopener" title="std.os.Libc.pread on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-pread" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-pread">std.os.Libc.pread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L278" target="_blank" rel="noopener" title="std.os.Libc.pread on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.pread(fd: i32, mut buf: [u8], offset: i64) -> i64 fails { Errno } = "pread"
 ```
 
-<div class="ref-item" id="std-os-Libc-read"><a class="ref-name" href="#std-os-Libc-read">std.os.Libc.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L277" target="_blank" rel="noopener" title="std.os.Libc.read on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-read" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-read">std.os.Libc.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L277" target="_blank" rel="noopener" title="std.os.Libc.read on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.read(fd: i32, mut buf: [u8]) -> i64 fails { Errno } = "read"
 ```
 
-<div class="ref-item" id="std-os-Libc-rename"><a class="ref-name" href="#std-os-Libc-rename">std.os.Libc.rename</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L293" target="_blank" rel="noopener" title="std.os.Libc.rename on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-rename" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-rename">std.os.Libc.rename</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L293" target="_blank" rel="noopener" title="std.os.Libc.rename on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.rename(from: str, to: str) -> i32 fails { Errno } = "rename"
 ```
 
-<div class="ref-item" id="std-os-Libc-rename_cstr"><a class="ref-name" href="#std-os-Libc-rename_cstr">std.os.Libc.rename_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L294" target="_blank" rel="noopener" title="std.os.Libc.rename_cstr on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-rename_cstr" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-rename_cstr">std.os.Libc.rename_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L294" target="_blank" rel="noopener" title="std.os.Libc.rename_cstr on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.rename_cstr(from: std.ffi.CStr, to: std.ffi.CStr) -> i32 fails { Errno } = "rename"
 ```
 
-<div class="ref-item" id="std-os-Libc-setsockopt"><a class="ref-name" href="#std-os-Libc-setsockopt">std.os.Libc.setsockopt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L300" target="_blank" rel="noopener" title="std.os.Libc.setsockopt on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-setsockopt" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-setsockopt">std.os.Libc.setsockopt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L300" target="_blank" rel="noopener" title="std.os.Libc.setsockopt on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.setsockopt(fd: i32, level: i32, name: i32, value: SockOpt, len: u32) -> i32 fails { Errno } = "setsockopt"
 ```
 
-<div class="ref-item" id="std-os-Libc-shutdown"><a class="ref-name" href="#std-os-Libc-shutdown">std.os.Libc.shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L316" target="_blank" rel="noopener" title="std.os.Libc.shutdown on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-shutdown" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-shutdown">std.os.Libc.shutdown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L316" target="_blank" rel="noopener" title="std.os.Libc.shutdown on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.shutdown(fd: i32, how: i32) -> i32 fails { Errno } = "shutdown"
@@ -847,43 +1990,57 @@ fn std.os.Libc.shutdown(fd: i32, how: i32) -> i32 fails { Errno } = "shutdown"
 Ends our side of stream socket `fd` (`how` 1, `std.os.SHUT_WR`): the peer reads what is
 queued, then a clean end of file.
 
-<div class="ref-item" id="std-os-Libc-socket"><a class="ref-name" href="#std-os-Libc-socket">std.os.Libc.socket</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L296" target="_blank" rel="noopener" title="std.os.Libc.socket on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-socket" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-socket">std.os.Libc.socket</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L296" target="_blank" rel="noopener" title="std.os.Libc.socket on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.socket(domain: i32, ty: i32, proto: i32) -> i32 fails { Errno } = "socket"
 ```
 
-<div class="ref-item" id="std-os-Libc-unlink"><a class="ref-name" href="#std-os-Libc-unlink">std.os.Libc.unlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L291" target="_blank" rel="noopener" title="std.os.Libc.unlink on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-unlink" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-unlink">std.os.Libc.unlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L291" target="_blank" rel="noopener" title="std.os.Libc.unlink on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.unlink(path: str) -> i32 fails { Errno } = "unlink"
 ```
 
-<div class="ref-item" id="std-os-Libc-unlink_cstr"><a class="ref-name" href="#std-os-Libc-unlink_cstr">std.os.Libc.unlink_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L292" target="_blank" rel="noopener" title="std.os.Libc.unlink_cstr on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-unlink_cstr" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-unlink_cstr">std.os.Libc.unlink_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L292" target="_blank" rel="noopener" title="std.os.Libc.unlink_cstr on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.unlink_cstr(path: std.ffi.CStr) -> i32 fails { Errno } = "unlink"
 ```
 
-<div class="ref-item" id="std-os-Libc-write"><a class="ref-name" href="#std-os-Libc-write">std.os.Libc.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L279" target="_blank" rel="noopener" title="std.os.Libc.write on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-write" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-write">std.os.Libc.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L279" target="_blank" rel="noopener" title="std.os.Libc.write on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.write(fd: i32, buf: [u8]) -> i64 fails { Errno } = "write"
 ```
 
-<div class="ref-item" id="std-os-Libc-writev"><a class="ref-name" href="#std-os-Libc-writev">std.os.Libc.writev</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L280" target="_blank" rel="noopener" title="std.os.Libc.writev on GitHub">std/os.blood ↗</a></div>
+<div class="ref-item" id="std-os-Libc-writev" data-of="std.os.Libc"><a class="ref-name" href="#std-os-Libc-writev">std.os.Libc.writev</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L280" target="_blank" rel="noopener" title="std.os.Libc.writev on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
 fn std.os.Libc.writev(fd: i32, iov: [[u8]]) -> i64 fails { Errno } = "writev"
 ```
 
-<p class="ref-owner" id="of-std-os-UnameSys"><a href="#std-os-UnameSys">std.os.UnameSys</a></p>
+</div>
 
-<div class="ref-item" id="std-os-UnameSys-uname"><a class="ref-name" href="#std-os-UnameSys-uname">std.os.UnameSys.uname</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L174" target="_blank" rel="noopener" title="std.os.UnameSys.uname on GitHub">std/os/poll.blood ↗</a></div>
+<div class="ref-item" id="std-os-UnameSys"><a class="ref-name" href="#std-os-UnameSys">std.os.UnameSys</a><a class="ref-of" href="#of-std-os-UnameSys">1 operation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L173" target="_blank" rel="noopener" title="std.os.UnameSys on GitHub">std/os/poll.blood ↗</a></div>
+
+```blood sig
+pub shareable extern service std.os.UnameSys
+```
+
+`uname(2)`, which names the running kernel and CPU (MT-Safe: writes only into `name`).
+
+<div class="ref-members" id="of-std-os-UnameSys">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="std-os-UnameSys-uname" data-of="std.os.UnameSys"><a class="ref-name" href="#std-os-UnameSys-uname">std.os.UnameSys.uname</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L174" target="_blank" rel="noopener" title="std.os.UnameSys.uname on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 fn std.os.UnameSys.uname(mut name: UtsName) -> i32 = "uname"
 ```
+
+</div>
 
 
 ## Functions
@@ -2512,1089 +3669,6 @@ pub fn std.rt.win_nt_set_info_resolve() -> (u64, u64)
 
 Returns the cached `(nt_set_information_file_fp, rtl_ntstatus_to_dos_error_fp)` `ntdll.dll`
 entry points initialized once by `std.rt.win_nt_resolve`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-os-BorrowedDirFd"><a href="#std-os-BorrowedDirFd">std.os.BorrowedDirFd</a></p>
-
-<div class="ref-item" id="std-os-BorrowedDirFd-access_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-access_bytes">std.os.BorrowedDirFd.access_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L557" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.access_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.access_bytes(dir: std.os.BorrowedDirFd, rel: [u8], mode: i32) -> bool needs { std.os.Libc }
-```
-
-Whether the current *effective* user/group may access `rel` under `dir` with `mode` (use
-[`std.os.X_OK`](std-os.html#std-os-X_OK) for `-t x`). A POSIX `faccessat(AT_EACCESS)` probe, so a mode bit another
-identity owns is never mistaken for this user's permission; Windows answers `false`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-as_fd"><a class="ref-name" href="#std-os-BorrowedDirFd-as_fd">std.os.BorrowedDirFd.as_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L75" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.as_fd on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.as_fd(dir: std.os.BorrowedDirFd) -> std.os.BorrowedFd from { dir }
-```
-
-Widens `dir` to a non-owning [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd), preserving its scoped borrow origin.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-fstatat"><a class="ref-name" href="#std-os-BorrowedDirFd-fstatat">std.os.BorrowedDirFd.fstatat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L696" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.fstatat on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.fstatat(dir: std.os.BorrowedDirFd, rel: str, flags: i32) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Stats `rel` under `dir` (`fstatat(2)`) with `flags` (e.g. `std.os.AT_SYMLINK_NOFOLLOW`),
-rejecting embedded NUL bytes with `EINVAL` and retrying `EINTR`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-fstatat_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-fstatat_bytes">std.os.BorrowedDirFd.fstatat_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L537" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.fstatat_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.fstatat_bytes(dir: std.os.BorrowedDirFd, rel: [u8], flags: i32) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Stats `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`fstatat(2)`).
-
-<div class="ref-item" id="std-os-BorrowedDirFd-fstatat_in"><a class="ref-name" href="#std-os-BorrowedDirFd-fstatat_in">std.os.BorrowedDirFd.fstatat_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L516" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.fstatat_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.fstatat_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64, mut st: std.sys.CStat, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `fstatat(2)` directly out of NUL-terminated `buf[off..off + len]` into `st`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-is_linux_kernfs"><a class="ref-name" href="#std-os-BorrowedDirFd-is_linux_kernfs">std.os.BorrowedDirFd.is_linux_kernfs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L684" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.is_linux_kernfs on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.is_linux_kernfs(dir: std.os.BorrowedDirFd) -> bool needs { std.os.Libc }
-```
-
-Whether `dir` resides on a Linux virtual kernel pseudo-filesystem (`fstatfs` `f_type`).
-
-<div class="ref-item" id="std-os-BorrowedDirFd-link_at_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-link_at_bytes">std.os.BorrowedDirFd.link_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L471" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.link_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.link_at_bytes(old_dir: std.os.BorrowedDirFd, old_rel: [u8], new_dir: std.os.BorrowedDirFd, new_rel: [u8], flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Hard-links `old_rel` under `old_dir` to `new_rel` under `new_dir` (`linkat(2)`).
-
-<div class="ref-item" id="std-os-BorrowedDirFd-linux_fs_magic"><a class="ref-name" href="#std-os-BorrowedDirFd-linux_fs_magic">std.os.BorrowedDirFd.linux_fs_magic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L661" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.linux_fs_magic on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.linux_fs_magic(dir: std.os.BorrowedDirFd) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Queries Linux `fstatfs(2)` `f_type` magic for open directory `dir` (`0` on non-Linux).
-
-<div class="ref-item" id="std-os-BorrowedDirFd-list_dir"><a class="ref-name" href="#std-os-BorrowedDirFd-list_dir">std.os.BorrowedDirFd.list_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L763" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.list_dir on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.list_dir(dir: std.os.BorrowedDirFd) -> std.Vec<std.sys.DirEntry> needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Lists the entries of `dir` without sorting, skipping `.`, `..`, and non-UTF-8 names; see
-[`std.os.BorrowedDirFd.list_dir_into`](std-os.html#std-os-BorrowedDirFd-list_dir_into) for cursor and `DT_UNKNOWN` semantics.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-list_dir_into"><a class="ref-name" href="#std-os-BorrowedDirFd-list_dir_into">std.os.BorrowedDirFd.list_dir_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L746" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.list_dir_into on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.list_dir_into(dir: std.os.BorrowedDirFd, mut out: std.Vec<std.sys.DirEntry>) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Appends the entries of `dir` to `out` without sorting, skipping `.`, `..`, and non-UTF-8
-names, reading directly from `dir` (`getdents64` / `getdirentries`) with zero extra
-`open`/`close`. Reads from `dir`'s current cursor (call once right after opening; relative
-`*at` calls leave the cursor untouched). `DT_UNKNOWN` entries are classified via
-`fstatat(AT_SYMLINK_NOFOLLOW)`. A failure leaves `out` at its prior length.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-mkdir_at_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-mkdir_at_bytes">std.os.BorrowedDirFd.mkdir_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L454" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.mkdir_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.mkdir_at_bytes(dir: std.os.BorrowedDirFd, rel: [u8], mode: u32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Creates directory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`mkdirat(2)`).
-
-<div class="ref-item" id="std-os-BorrowedDirFd-open_at_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-open_at_bytes">std.os.BorrowedDirFd.open_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L421" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.open_at_bytes(dir: std.os.BorrowedDirFd, rel: [u8], flags: i32, mode: u32) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens or creates file `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`openat(2)`).
-It adds no [`std.os.o_nofollow`](std-os.html#std-os-o_nofollow), so a plain open follows a symlink at `rel`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at">std.os.BorrowedDirFd.open_dir_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L98" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.open_dir_at(dir: std.os.BorrowedDirFd, rel: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens subdirectory `rel` relative to `dir` (`openat(2)`) with
-`O_RDONLY | O_DIRECTORY | O_CLOEXEC`, failing `ENOTDIR` on non-directories and `EINVAL` on
-embedded NUL bytes.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_bytes">std.os.BorrowedDirFd.open_dir_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L312" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.open_dir_at_bytes(dir: std.os.BorrowedDirFd, rel: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens subdirectory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` with
-`O_RDONLY | O_DIRECTORY | O_CLOEXEC`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_in"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_in">std.os.BorrowedDirFd.open_dir_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L265" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.open_dir_at_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_nofollow"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_nofollow">std.os.BorrowedDirFd.open_dir_at_nofollow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L226" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_nofollow on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.open_dir_at_nofollow(dir: std.os.BorrowedDirFd, rel: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens subdirectory `rel` under `dir` (`openat(2)`) with `O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_nofollow_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_nofollow_bytes">std.os.BorrowedDirFd.open_dir_at_nofollow_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L330" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_nofollow_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.open_dir_at_nofollow_bytes(dir: std.os.BorrowedDirFd, rel: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens subdirectory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` with
-`O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-open_dir_at_nofollow_in"><a class="ref-name" href="#std-os-BorrowedDirFd-open_dir_at_nofollow_in">std.os.BorrowedDirFd.open_dir_at_nofollow_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L283" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_dir_at_nofollow_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.open_dir_at_nofollow_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `openat(2)` (`O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC`) directly out of NUL-terminated
-`buf[off..off + len]` (`buf[off + len] == 0u8`), supporting arbitrary non-UTF-8 names.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-open_file_at"><a class="ref-name" href="#std-os-BorrowedDirFd-open_file_at">std.os.BorrowedDirFd.open_file_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L111" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_file_at on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.open_file_at(dir: std.os.BorrowedDirFd, rel: str) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens file `rel` relative to `dir` (`openat(2)`) with `O_RDONLY | O_CLOEXEC`, failing `EINVAL`
-on embedded NUL bytes.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-open_file_at_in"><a class="ref-name" href="#std-os-BorrowedDirFd-open_file_at_in">std.os.BorrowedDirFd.open_file_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L438" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.open_file_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.open_file_at_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `openat(2)` (`O_RDONLY | O_CLOEXEC`) directly out of NUL-terminated `buf[off..off + len]`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-raw_fd"><a class="ref-name" href="#std-os-BorrowedDirFd-raw_fd">std.os.BorrowedDirFd.raw_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L81" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.raw_fd on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.raw_fd(dir: std.os.BorrowedDirFd) -> i32
-```
-
-The underlying OS descriptor number while the borrowed `DirFd` owner remains open.
-Intended for stdlib-internal syscall wrappers.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-readlinkat"><a class="ref-name" href="#std-os-BorrowedDirFd-readlinkat">std.os.BorrowedDirFd.readlinkat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/paths.blood#L111" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.readlinkat on GitHub">std/os/fd/paths.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.readlinkat(dir: std.os.BorrowedDirFd, name: str, mut buf: [u8]) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Reads the target of symbolic link `name` relative to `dir` (`readlinkat(2)`) into `buf`,
-returning the byte count written (not NUL-terminated). Rejects empty `name` with `ENOENT`,
-embedded NULs or empty `buf` with `EINVAL`, retries `EINTR`, and fails `ENOSYS` on Windows
-and WASM.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-remove_tree_at_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-remove_tree_at_bytes">std.os.BorrowedDirFd.remove_tree_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L619" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.remove_tree_at_bytes on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.remove_tree_at_bytes(parent: std.os.BorrowedDirFd, leaf: [u8]) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Recursively removes directory subtree `leaf` (raw single-component leaf bytes, arbitrary
-non-UTF-8, safe past `PATH_MAX`) relative to `parent` without ever following symlinks. A leaf
-that is more than one component under this host's rules (`..\victim`, `C:\victim`,
-`\\server\share` on Windows) fails `EINVAL` before the first call.
-Holds at most `RM_TREE_MAX_OPEN_DIRS` (64) open directory descriptors and one shared 8 KiB
-dirent scratch buffer, unwinding and re-descending iteratively on deep trees or `EMFILE`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-rename_at_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-rename_at_bytes">std.os.BorrowedDirFd.rename_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L496" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.rename_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.rename_at_bytes(old_dir: std.os.BorrowedDirFd, old_rel: [u8], new_dir: std.os.BorrowedDirFd, new_rel: [u8]) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Atomically renames `old_rel` under `old_dir` to `new_rel` under `new_dir` (`renameat(2)`).
-
-<div class="ref-item" id="std-os-BorrowedDirFd-statx_in"><a class="ref-name" href="#std-os-BorrowedDirFd-statx_in">std.os.BorrowedDirFd.statx_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L576" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.statx_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.statx_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy Linux `statx(2)` directly out of NUL-terminated `buf[off..off + len]` into `stx`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-statx_self"><a class="ref-name" href="#std-os-BorrowedDirFd-statx_self">std.os.BorrowedDirFd.statx_self</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L594" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.statx_self on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.statx_self(dir: std.os.BorrowedDirFd, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Linux `statx(2)` on open directory `dir` itself (`AT_EMPTY_PATH | AT_STATX_DONT_SYNC`).
-
-<div class="ref-item" id="std-os-BorrowedDirFd-symlinkat"><a class="ref-name" href="#std-os-BorrowedDirFd-symlinkat">std.os.BorrowedDirFd.symlinkat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/paths.blood#L131" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.symlinkat on GitHub">std/os/fd/paths.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.symlinkat(dir: std.os.BorrowedDirFd, target: str, name: str) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Creates a symbolic link `name` under `dir` pointing to `target` (`symlinkat(2)`). Rejects
-empty paths with `ENOENT`, embedded NULs with `EINVAL`, retries `EINTR`, and fails `ENOSYS`
-on Windows and WASM.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-sync"><a class="ref-name" href="#std-os-BorrowedDirFd-sync">std.os.BorrowedDirFd.sync</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L124" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.sync on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.sync(dir: std.os.BorrowedDirFd) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Flushes an open directory with the same full-sync and unsupported-filesystem rules as
-`std.os.sync_dir`, but without reopening its path. On Windows `std.rt.win_sync` validates
-the descriptor and returns without issuing a directory flush.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-unlink_at"><a class="ref-name" href="#std-os-BorrowedDirFd-unlink_at">std.os.BorrowedDirFd.unlink_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L612" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.unlink_at on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.unlink_at(dir: std.os.BorrowedDirFd, rel: str, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Unlinks `rel` under `dir` (`unlinkat(2)`), retrying `EINTR`; never follows symlinks.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-unlink_at_bytes"><a class="ref-name" href="#std-os-BorrowedDirFd-unlink_at_bytes">std.os.BorrowedDirFd.unlink_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L645" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.unlink_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.unlink_at_bytes(dir: std.os.BorrowedDirFd, rel: [u8], flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Unlinks `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`unlinkat(2)`).
-
-<div class="ref-item" id="std-os-BorrowedDirFd-unlink_at_in"><a class="ref-name" href="#std-os-BorrowedDirFd-unlink_at_in">std.os.BorrowedDirFd.unlink_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L622" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.unlink_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.unlink_at_in(dir: std.os.BorrowedDirFd, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `unlinkat(2)` directly out of NUL-terminated `buf[off..off + len]`.
-
-<div class="ref-item" id="std-os-BorrowedDirFd-utimensat"><a class="ref-name" href="#std-os-BorrowedDirFd-utimensat">std.os.BorrowedDirFd.utimensat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/paths.blood#L181" target="_blank" rel="noopener" title="std.os.BorrowedDirFd.utimensat on GitHub">std/os/fd/paths.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedDirFd.utimensat(dir: std.os.BorrowedDirFd, name: str, times: std.os.FileTimes, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Sets access and modification timestamps on `name` relative to `dir` (`utimensat(2)`) with
-`flags` (e.g. `0` or `std.os.AT_SYMLINK_NOFOLLOW`). Rejects empty `name` with `ENOENT`,
-embedded NULs with `EINVAL`, retries `EINTR`, and fails `ENOSYS` on Windows and WASM.
-
-<p class="ref-owner" id="of-std-os-BorrowedFd"><a href="#std-os-BorrowedFd">std.os.BorrowedFd</a></p>
-
-<div class="ref-item" id="std-os-BorrowedFd-fstat"><a class="ref-name" href="#std-os-BorrowedFd-fstat">std.os.BorrowedFd.fstat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L308" target="_blank" rel="noopener" title="std.os.BorrowedFd.fstat on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedFd.fstat(fd: std.os.BorrowedFd) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Stats borrowed descriptor `fd` (`fstat(2)`) via `FdAtSys.fstat` (or Win32 `GetFileInformationByHandle`).
-
-<div class="ref-item" id="std-os-BorrowedFd-mmap_ro_fd"><a class="ref-name" href="#std-os-BorrowedFd-mmap_ro_fd">std.os.BorrowedFd.mmap_ro_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L355" target="_blank" rel="noopener" title="std.os.BorrowedFd.mmap_ro_fd on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedFd.mmap_ro_fd(fd: std.os.BorrowedFd, len: u64) -> std.ReadMap needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Method form of [`std.os.mmap_ro_fd`](std-os.html#std-os-mmap_ro_fd).
-
-<div class="ref-item" id="std-os-BorrowedFd-mmap_ro_fd_at"><a class="ref-name" href="#std-os-BorrowedFd-mmap_ro_fd_at">std.os.BorrowedFd.mmap_ro_fd_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L382" target="_blank" rel="noopener" title="std.os.BorrowedFd.mmap_ro_fd_at on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedFd.mmap_ro_fd_at(fd: std.os.BorrowedFd, offset: u64, len: u64) -> std.ReadMap needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Method form of [`std.os.mmap_ro_fd_at`](std-os.html#std-os-mmap_ro_fd_at).
-
-<div class="ref-item" id="std-os-BorrowedFd-pread"><a class="ref-name" href="#std-os-BorrowedFd-pread">std.os.BorrowedFd.pread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L273" target="_blank" rel="noopener" title="std.os.BorrowedFd.pread on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedFd.pread(fd: std.os.BorrowedFd, mut buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Reads once from borrowed descriptor `fd` at `offset` into `buf` (at most `std.os.IO_MAX`
-bytes) via `FdAtSys.pread`, leaving the file cursor untouched and retrying `EINTR`; `0` is
-end of file. Offsets past `i64::MAX` fail `EINVAL`.
-
-<div class="ref-item" id="std-os-BorrowedFd-pwrite"><a class="ref-name" href="#std-os-BorrowedFd-pwrite">std.os.BorrowedFd.pwrite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L288" target="_blank" rel="noopener" title="std.os.BorrowedFd.pwrite on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedFd.pwrite(fd: std.os.BorrowedFd, buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Writes once to borrowed descriptor `fd` at `offset` from `buf` (clamped via `std.os.io_end`)
-via `FdAtSys.pwrite` (or `win_pwrite` on Windows), leaving the file cursor untouched and
-retrying `EINTR`. Fails `EINVAL` for `offset > std.sys.MAX_FILE_LEN` or `O_APPEND` descriptors,
-and `EBADF` for read-only descriptors.
-
-<div class="ref-item" id="std-os-BorrowedFd-pwrite_non_append"><a class="ref-name" href="#std-os-BorrowedFd-pwrite_non_append">std.os.BorrowedFd.pwrite_non_append</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L407" target="_blank" rel="noopener" title="std.os.BorrowedFd.pwrite_non_append on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedFd.pwrite_non_append(fd: std.os.BorrowedFd, buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Writes once to borrowed descriptor `fd` at `offset` from `buf` (clamped via
-`std.os.io_end`) via `FdAtSys.pwrite` (or `win_pwrite` on Windows), leaving the file cursor
-untouched and retrying `EINTR`, but **without** probing `fcntl(F_GETFL)`. The caller's sole
-precondition is that `fd` does not carry `O_APPEND` on POSIX (where Linux may append instead of
-writing at `offset`; Windows `win_pwrite` still rejects `O_APPEND` with `EINVAL`, and a
-read-only descriptor still fails `EBADF` from the kernel). Use
-[`std.os.BorrowedFd.pwrite`](std-os.html#std-os-BorrowedFd-pwrite) unless that proof is available. Fails `EINVAL` for
-`offset > std.sys.MAX_FILE_LEN`.
-
-<div class="ref-item" id="std-os-BorrowedFd-raw_fd"><a class="ref-name" href="#std-os-BorrowedFd-raw_fd">std.os.BorrowedFd.raw_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L255" target="_blank" rel="noopener" title="std.os.BorrowedFd.raw_fd on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedFd.raw_fd(fd: std.os.BorrowedFd) -> i32
-```
-
-The underlying OS descriptor number while the borrowed owner remains open.
-Intended for stdlib-internal syscall wrappers.
-
-<div class="ref-item" id="std-os-BorrowedFd-read"><a class="ref-name" href="#std-os-BorrowedFd-read">std.os.BorrowedFd.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L261" target="_blank" rel="noopener" title="std.os.BorrowedFd.read on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.BorrowedFd.read(fd: std.os.BorrowedFd, mut buf: [u8]) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Reads once from borrowed descriptor `fd` into `buf` (at most `std.os.IO_MAX` bytes) via
-`FdAtSys.read`, retrying `EINTR`; `0` is end of file.
-
-<p class="ref-owner" id="of-std-os-DirCursor"><a href="#std-os-DirCursor">std.os.DirCursor</a></p>
-
-<div class="ref-item" id="std-os-DirCursor-at"><a class="ref-name" href="#std-os-DirCursor-at">std.os.DirCursor.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L49" target="_blank" rel="noopener" title="std.os.DirCursor.at on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirCursor.at(cur: std.os.DirCursor) -> u64
-```
-
-The cursor's byte offset: the start of the record the next `next_in_chunk` decodes.
-
-<div class="ref-item" id="std-os-DirCursor-chunk_bytes"><a class="ref-name" href="#std-os-DirCursor-chunk_bytes">std.os.DirCursor.chunk_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L37" target="_blank" rel="noopener" title="std.os.DirCursor.chunk_bytes on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirCursor.chunk_bytes(cur: std.os.DirCursor) -> u64
-```
-
-Byte count filled into `buf` by the most recent `DirCursor.read_chunk` call.
-
-<div class="ref-item" id="std-os-DirCursor-chunk_has_name"><a class="ref-name" href="#std-os-DirCursor-chunk_has_name">std.os.DirCursor.chunk_has_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L146" target="_blank" rel="noopener" title="std.os.DirCursor.chunk_has_name on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirCursor.chunk_has_name(cur: std.os.DirCursor, buf: std.bytes.Bytes, target: str) -> bool
-```
-
-Scans the currently loaded chunk `buf[0..cur.filled]` in L1 cache without advancing `cur`,
-returning `true` iff any entry in the chunk has exact name `target` (e.g. `"CACHEDIR.TAG"`).
-
-<div class="ref-item" id="std-os-DirCursor-new"><a class="ref-name" href="#std-os-DirCursor-new">std.os.DirCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L32" target="_blank" rel="noopener" title="std.os.DirCursor.new on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirCursor.new() -> std.os.DirCursor
-```
-
-Creates a fresh `DirCursor` positioned at the start of an open `DirFd`.
-
-<div class="ref-item" id="std-os-DirCursor-next"><a class="ref-name" href="#std-os-DirCursor-next">std.os.DirCursor.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L196" target="_blank" rel="noopener" title="std.os.DirCursor.next on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirCursor.next(mut cur: std.os.DirCursor, dir: std.os.DirFd, mut buf: std.bytes.Bytes, chunk_cap: u64) -> std.Option<std.os.RawDirent> needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Yields the next non-dot `RawDirent` from `dir`, refilling `buf` (`chunk_cap` bytes) as needed.
-
-<div class="ref-item" id="std-os-DirCursor-next_in_chunk"><a class="ref-name" href="#std-os-DirCursor-next_in_chunk">std.os.DirCursor.next_in_chunk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L180" target="_blank" rel="noopener" title="std.os.DirCursor.next_in_chunk on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirCursor.next_in_chunk(mut cur: std.os.DirCursor, buf: std.bytes.Bytes) -> std.Option<std.os.RawDirent> fails { std.os.Errno }
-```
-
-Yields the next non-dot `RawDirent` from the currently loaded chunk `buf[0..cur.filled]`, or
-`None` when the chunk is exhausted. Fails `EINVAL` on a malformed dirent record.
-
-<div class="ref-item" id="std-os-DirCursor-over"><a class="ref-name" href="#std-os-DirCursor-over">std.os.DirCursor.over</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L44" target="_blank" rel="noopener" title="std.os.DirCursor.over on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirCursor.over(filled: u64, at: u64) -> std.os.DirCursor
-```
-
-A cursor over bytes some reader already filled into `buf[0..filled]`, positioned at record
-offset `at`: parallel workers decode disjoint record ranges of one shared chunk without a
-second `getdents` call.
-
-<div class="ref-item" id="std-os-DirCursor-read_chunk"><a class="ref-name" href="#std-os-DirCursor-read_chunk">std.os.DirCursor.read_chunk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L93" target="_blank" rel="noopener" title="std.os.DirCursor.read_chunk on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirCursor.read_chunk(mut cur: std.os.DirCursor, dir: std.os.DirFd, mut buf: std.bytes.Bytes, chunk_cap: u64) -> bool needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Reads the next chunk of packed kernel dirents (`<= chunk_cap` bytes, clamped to
-`4096..=2_147_483_647`) from `dir` into `buf`, returning `true` when at least one byte was read
-and `false` at EOF.
-
-<p class="ref-owner" id="of-std-os-DirFd"><a href="#std-os-DirFd">std.os.DirFd</a></p>
-
-<div class="ref-item" id="std-os-DirFd-access_bytes"><a class="ref-name" href="#std-os-DirFd-access_bytes">std.os.DirFd.access_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L571" target="_blank" rel="noopener" title="std.os.DirFd.access_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.access_bytes(dir: std.os.DirFd, rel: [u8], mode: i32) -> bool needs { std.os.Libc }
-```
-
-Whether the current *effective* user/group may access `rel` under `dir` with `mode` (use
-[`std.os.X_OK`](std-os.html#std-os-X_OK) for `-t x`). A POSIX `faccessat(AT_EACCESS)` probe, so a mode bit another
-identity owns is never mistaken for this user's permission; Windows answers `false`.
-
-<div class="ref-item" id="std-os-DirFd-borrow"><a class="ref-name" href="#std-os-DirFd-borrow">std.os.DirFd.borrow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L183" target="_blank" rel="noopener" title="std.os.DirFd.borrow on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.borrow(d: view std.os.DirFd) -> std.os.BorrowedFd from { d }
-```
-
-Borrows `d` as a non-owning [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd) without consuming or dismantling `d`.
-
-<div class="ref-item" id="std-os-DirFd-borrow_dir"><a class="ref-name" href="#std-os-DirFd-borrow_dir">std.os.DirFd.borrow_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L70" target="_blank" rel="noopener" title="std.os.DirFd.borrow_dir on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.borrow_dir(d: view std.os.DirFd) -> std.os.BorrowedDirFd from { d }
-```
-
-Borrows `d` as a non-owning [`std.os.BorrowedDirFd`](std-os.html#std-os-BorrowedDirFd) without consuming or dismantling `d`.
-
-<div class="ref-item" id="std-os-DirFd-close"><a class="ref-name" href="#std-os-DirFd-close">std.os.DirFd.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L203" target="_blank" rel="noopener" title="std.os.DirFd.close on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.close(move dir: std.os.DirFd) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Closes `dir`, reporting any `close(2)` `Errno`.
-
-<div class="ref-item" id="std-os-DirFd-close_quiet"><a class="ref-name" href="#std-os-DirFd-close_quiet">std.os.DirFd.close_quiet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L210" target="_blank" rel="noopener" title="std.os.DirFd.close_quiet on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.close_quiet(move dir: std.os.DirFd) needs { std.os.Libc }
-```
-
-Closes `dir` on an error cleanup path, ignoring any secondary `close(2)` `Errno`.
-
-<div class="ref-item" id="std-os-DirFd-from_raw"><a class="ref-name" href="#std-os-DirFd-from_raw">std.os.DirFd.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L198" target="_blank" rel="noopener" title="std.os.DirFd.from_raw on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.from_raw(raw: i32) -> std.os.DirFd needs { std.os.Libc }
-```
-
-Adopts an open directory descriptor previously yielded by `DirFd.into_raw`.
-
-<div class="ref-item" id="std-os-DirFd-fstatat"><a class="ref-name" href="#std-os-DirFd-fstatat">std.os.DirFd.fstatat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L704" target="_blank" rel="noopener" title="std.os.DirFd.fstatat on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.fstatat(dir: std.os.DirFd, rel: str, flags: i32) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Stats `rel` under `dir` (`fstatat(2)`) with `flags` (e.g. `std.os.AT_SYMLINK_NOFOLLOW`),
-rejecting embedded NUL bytes with `EINVAL` and retrying `EINTR`.
-
-<div class="ref-item" id="std-os-DirFd-fstatat_bytes"><a class="ref-name" href="#std-os-DirFd-fstatat_bytes">std.os.DirFd.fstatat_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L547" target="_blank" rel="noopener" title="std.os.DirFd.fstatat_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.fstatat_bytes(dir: std.os.DirFd, rel: [u8], flags: i32) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Stats `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`fstatat(2)`).
-
-<div class="ref-item" id="std-os-DirFd-fstatat_in"><a class="ref-name" href="#std-os-DirFd-fstatat_in">std.os.DirFd.fstatat_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L530" target="_blank" rel="noopener" title="std.os.DirFd.fstatat_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.fstatat_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64, mut st: std.sys.CStat, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `fstatat(2)` directly out of NUL-terminated `buf[off..off + len]` into `st`.
-
-<div class="ref-item" id="std-os-DirFd-into_raw"><a class="ref-name" href="#std-os-DirFd-into_raw">std.os.DirFd.into_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L193" target="_blank" rel="noopener" title="std.os.DirFd.into_raw on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.into_raw(move dir: std.os.DirFd) -> i32
-```
-
-Releases linear ownership of `dir` into its raw descriptor (pair with `DirFd.from_raw` to close).
-
-<div class="ref-item" id="std-os-DirFd-is_linux_kernfs"><a class="ref-name" href="#std-os-DirFd-is_linux_kernfs">std.os.DirFd.is_linux_kernfs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L690" target="_blank" rel="noopener" title="std.os.DirFd.is_linux_kernfs on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.is_linux_kernfs(dir: std.os.DirFd) -> bool needs { std.os.Libc }
-```
-
-Whether `dir` resides on a Linux virtual kernel pseudo-filesystem (`fstatfs` `f_type`).
-
-<div class="ref-item" id="std-os-DirFd-link_at_bytes"><a class="ref-name" href="#std-os-DirFd-link_at_bytes">std.os.DirFd.link_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L488" target="_blank" rel="noopener" title="std.os.DirFd.link_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.link_at_bytes(old_dir: std.os.DirFd, old_rel: [u8], new_dir: std.os.DirFd, new_rel: [u8], flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Hard-links `old_rel` under `old_dir` to `new_rel` under `new_dir` (`linkat(2)`).
-
-<div class="ref-item" id="std-os-DirFd-linux_fs_magic"><a class="ref-name" href="#std-os-DirFd-linux_fs_magic">std.os.DirFd.linux_fs_magic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L679" target="_blank" rel="noopener" title="std.os.DirFd.linux_fs_magic on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.linux_fs_magic(dir: std.os.DirFd) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Queries Linux `fstatfs(2)` `f_type` magic for open directory `dir` (`0` on non-Linux).
-
-<div class="ref-item" id="std-os-DirFd-list_dir"><a class="ref-name" href="#std-os-DirFd-list_dir">std.os.DirFd.list_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L771" target="_blank" rel="noopener" title="std.os.DirFd.list_dir on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.list_dir(dir: std.os.DirFd) -> std.Vec<std.sys.DirEntry> needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Lists the entries of `dir` without sorting, skipping `.`, `..`, and non-UTF-8 names; see
-`std.os.DirFd.list_dir_into` for cursor and `DT_UNKNOWN` semantics.
-
-<div class="ref-item" id="std-os-DirFd-list_dir_into"><a class="ref-name" href="#std-os-DirFd-list_dir_into">std.os.DirFd.list_dir_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L757" target="_blank" rel="noopener" title="std.os.DirFd.list_dir_into on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.list_dir_into(dir: std.os.DirFd, mut out: std.Vec<std.sys.DirEntry>) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Appends the entries of `dir` to `out` without sorting, skipping `.`, `..`, and non-UTF-8
-names; see [`std.os.BorrowedDirFd.list_dir_into`](std-os.html#std-os-BorrowedDirFd-list_dir_into) for cursor and `DT_UNKNOWN` semantics.
-
-<div class="ref-item" id="std-os-DirFd-mkdir_at_bytes"><a class="ref-name" href="#std-os-DirFd-mkdir_at_bytes">std.os.DirFd.mkdir_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L466" target="_blank" rel="noopener" title="std.os.DirFd.mkdir_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.mkdir_at_bytes(dir: std.os.DirFd, rel: [u8], mode: u32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Creates directory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`mkdirat(2)`).
-
-<div class="ref-item" id="std-os-DirFd-open_at_bytes"><a class="ref-name" href="#std-os-DirFd-open_at_bytes">std.os.DirFd.open_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L430" target="_blank" rel="noopener" title="std.os.DirFd.open_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_at_bytes(dir: std.os.DirFd, rel: [u8], flags: i32, mode: u32) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens or creates file `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`openat(2)`).
-It adds no [`std.os.o_nofollow`](std-os.html#std-os-o_nofollow), so a plain open follows a symlink at `rel`.
-
-<div class="ref-item" id="std-os-DirFd-open_dir"><a class="ref-name" href="#std-os-DirFd-open_dir">std.os.DirFd.open_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L91" target="_blank" rel="noopener" title="std.os.DirFd.open_dir on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir(path: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens directory `path` with `O_RDONLY | O_DIRECTORY | O_CLOEXEC`, failing `ENOTDIR` on
-non-directories and `EINVAL` on embedded NUL bytes.
-
-<div class="ref-item" id="std-os-DirFd-open_dir_at"><a class="ref-name" href="#std-os-DirFd-open_dir_at">std.os.DirFd.open_dir_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L105" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir_at(dir: std.os.DirFd, rel: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens subdirectory `rel` relative to `dir` (`openat(2)`) with
-`O_RDONLY | O_DIRECTORY | O_CLOEXEC`, failing `ENOTDIR` on non-directories and `EINVAL` on
-embedded NUL bytes.
-
-<div class="ref-item" id="std-os-DirFd-open_dir_at_bytes"><a class="ref-name" href="#std-os-DirFd-open_dir_at_bytes">std.os.DirFd.open_dir_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L321" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir_at_bytes(dir: std.os.DirFd, rel: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens subdirectory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` with
-`O_RDONLY | O_DIRECTORY | O_CLOEXEC`.
-
-<div class="ref-item" id="std-os-DirFd-open_dir_at_in"><a class="ref-name" href="#std-os-DirFd-open_dir_at_in">std.os.DirFd.open_dir_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L274" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir_at_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `openat(2)` directory open directly out of NUL-terminated `buf[off..off + len]`
-(`buf[off + len] == 0u8`), supporting arbitrary non-UTF-8 directory names.
-
-<div class="ref-item" id="std-os-DirFd-open_dir_at_nofollow"><a class="ref-name" href="#std-os-DirFd-open_dir_at_nofollow">std.os.DirFd.open_dir_at_nofollow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L231" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_nofollow on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir_at_nofollow(dir: std.os.DirFd, rel: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens subdirectory `rel` under `dir` (`openat(2)`) with `O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC`.
-
-<div class="ref-item" id="std-os-DirFd-open_dir_at_nofollow_bytes"><a class="ref-name" href="#std-os-DirFd-open_dir_at_nofollow_bytes">std.os.DirFd.open_dir_at_nofollow_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L339" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_nofollow_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir_at_nofollow_bytes(dir: std.os.DirFd, rel: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens subdirectory `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` with
-`O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`.
-
-<div class="ref-item" id="std-os-DirFd-open_dir_at_nofollow_in"><a class="ref-name" href="#std-os-DirFd-open_dir_at_nofollow_in">std.os.DirFd.open_dir_at_nofollow_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L292" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_at_nofollow_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir_at_nofollow_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `openat(2)` (`O_NOFOLLOW | O_DIRECTORY | O_CLOEXEC`) directly out of NUL-terminated
-`buf[off..off + len]` (`buf[off + len] == 0u8`), supporting arbitrary non-UTF-8 names.
-
-<div class="ref-item" id="std-os-DirFd-open_dir_bytes"><a class="ref-name" href="#std-os-DirFd-open_dir_bytes">std.os.DirFd.open_dir_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L300" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir_bytes(path: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens directory `path` (raw non-NUL bytes, arbitrary non-UTF-8) with `O_RDONLY | O_DIRECTORY | O_CLOEXEC`.
-
-<div class="ref-item" id="std-os-DirFd-open_dir_nofollow"><a class="ref-name" href="#std-os-DirFd-open_dir_nofollow">std.os.DirFd.open_dir_nofollow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L221" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_nofollow on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir_nofollow(path: str) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens `path` with `O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`, never following symlinks.
-
-<div class="ref-item" id="std-os-DirFd-open_dir_nofollow_bytes"><a class="ref-name" href="#std-os-DirFd-open_dir_nofollow_bytes">std.os.DirFd.open_dir_nofollow_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L306" target="_blank" rel="noopener" title="std.os.DirFd.open_dir_nofollow_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_dir_nofollow_bytes(path: [u8]) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens directory `path` (raw non-NUL bytes, arbitrary non-UTF-8) with
-`O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`.
-
-<div class="ref-item" id="std-os-DirFd-open_file_at"><a class="ref-name" href="#std-os-DirFd-open_file_at">std.os.DirFd.open_file_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L117" target="_blank" rel="noopener" title="std.os.DirFd.open_file_at on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_file_at(dir: std.os.DirFd, rel: str) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens file `rel` relative to `dir` (`openat(2)`) with `O_RDONLY | O_CLOEXEC`, failing `EINVAL`
-on embedded NUL bytes.
-
-<div class="ref-item" id="std-os-DirFd-open_file_at_in"><a class="ref-name" href="#std-os-DirFd-open_file_at_in">std.os.DirFd.open_file_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L446" target="_blank" rel="noopener" title="std.os.DirFd.open_file_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_file_at_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.Fd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `openat(2)` (`O_RDONLY | O_CLOEXEC`) directly out of NUL-terminated `buf[off..off + len]`.
-
-<div class="ref-item" id="std-os-DirFd-open_path_bytes"><a class="ref-name" href="#std-os-DirFd-open_path_bytes">std.os.DirFd.open_path_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L352" target="_blank" rel="noopener" title="std.os.DirFd.open_path_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.open_path_bytes(path: [u8], follow_final: bool) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Opens a raw byte directory path of arbitrary length (`> PATH_MAX` safe) by splitting paths
-`>= 900` B (Darwin) or `>= 3500` B (Linux) into `<= 768` B / `<= 3000` B `openat` hops.
-Matches POSIX `open(2)` semantics identically across fast and chunked paths: intermediate
-segments follow symlinks (e.g. macOS `/tmp -> /private/tmp` and symlinked walk roots), while
-the final segment follows a symlink only when `follow_final` is `true` or `path` ends with
-`'/'` (otherwise failing with `ELOOP` or `ENOTDIR` via `O_DIRECTORY | O_NOFOLLOW`).
-
-<div class="ref-item" id="std-os-DirFd-raw_fd"><a class="ref-name" href="#std-os-DirFd-raw_fd">std.os.DirFd.raw_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L188" target="_blank" rel="noopener" title="std.os.DirFd.raw_fd on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.raw_fd(dir: std.os.DirFd) -> i32
-```
-
-The underlying OS descriptor number while `dir` remains open.
-
-<div class="ref-item" id="std-os-DirFd-remove_tree_at_bytes"><a class="ref-name" href="#std-os-DirFd-remove_tree_at_bytes">std.os.DirFd.remove_tree_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dirent.blood#L648" target="_blank" rel="noopener" title="std.os.DirFd.remove_tree_at_bytes on GitHub">std/os/fd/dirent.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.remove_tree_at_bytes(parent: std.os.DirFd, leaf: [u8]) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Recursively removes directory subtree `leaf` relative to `parent` without following symlinks.
-See [`std.os.BorrowedDirFd.remove_tree_at_bytes`](std-os.html#std-os-BorrowedDirFd-remove_tree_at_bytes).
-
-<div class="ref-item" id="std-os-DirFd-rename_at_bytes"><a class="ref-name" href="#std-os-DirFd-rename_at_bytes">std.os.DirFd.rename_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L508" target="_blank" rel="noopener" title="std.os.DirFd.rename_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.rename_at_bytes(old_dir: std.os.DirFd, old_rel: [u8], new_dir: std.os.DirFd, new_rel: [u8]) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Atomically renames `old_rel` under `old_dir` to `new_rel` under `new_dir` (`renameat(2)`).
-
-<div class="ref-item" id="std-os-DirFd-statx_in"><a class="ref-name" href="#std-os-DirFd-statx_in">std.os.DirFd.statx_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L586" target="_blank" rel="noopener" title="std.os.DirFd.statx_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.statx_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy Linux `statx(2)` directly out of NUL-terminated `buf[off..off + len]` into `stx`.
-
-<div class="ref-item" id="std-os-DirFd-statx_self"><a class="ref-name" href="#std-os-DirFd-statx_self">std.os.DirFd.statx_self</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L604" target="_blank" rel="noopener" title="std.os.DirFd.statx_self on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.statx_self(dir: std.os.DirFd, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Linux `statx(2)` on open directory `dir` itself (`AT_EMPTY_PATH | AT_STATX_DONT_SYNC`).
-
-<div class="ref-item" id="std-os-DirFd-sync"><a class="ref-name" href="#std-os-DirFd-sync">std.os.DirFd.sync</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L178" target="_blank" rel="noopener" title="std.os.DirFd.sync on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.sync(dir: std.os.DirFd) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Flushes an open directory with the same full-sync and unsupported-filesystem rules as
-`std.os.sync_dir`, but without reopening its path. On Windows `std.rt.win_sync` validates
-the descriptor and returns without issuing a directory flush.
-
-<div class="ref-item" id="std-os-DirFd-unlink_at"><a class="ref-name" href="#std-os-DirFd-unlink_at">std.os.DirFd.unlink_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L617" target="_blank" rel="noopener" title="std.os.DirFd.unlink_at on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.unlink_at(dir: std.os.DirFd, rel: str, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Unlinks `rel` under `dir` (`unlinkat(2)`), retrying `EINTR`; never follows symlinks.
-
-<div class="ref-item" id="std-os-DirFd-unlink_at_bytes"><a class="ref-name" href="#std-os-DirFd-unlink_at_bytes">std.os.DirFd.unlink_at_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L653" target="_blank" rel="noopener" title="std.os.DirFd.unlink_at_bytes on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.unlink_at_bytes(dir: std.os.DirFd, rel: [u8], flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Unlinks `rel` (raw non-NUL bytes, arbitrary non-UTF-8) under `dir` (`unlinkat(2)`).
-
-<div class="ref-item" id="std-os-DirFd-unlink_at_in"><a class="ref-name" href="#std-os-DirFd-unlink_at_in">std.os.DirFd.unlink_at_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/dir.blood#L637" target="_blank" rel="noopener" title="std.os.DirFd.unlink_at_in on GitHub">std/os/fd/dir.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirFd.unlink_at_in(dir: std.os.DirFd, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `unlinkat(2)` directly out of NUL-terminated `buf[off..off + len]`.
-
-<p class="ref-owner" id="of-std-os-DirPinPool"><a href="#std-os-DirPinPool">std.os.DirPinPool</a></p>
-
-<div class="ref-item" id="std-os-DirPinPool-close"><a class="ref-name" href="#std-os-DirPinPool-close">std.os.DirPinPool.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L227" target="_blank" rel="noopener" title="std.os.DirPinPool.close on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirPinPool.close(move pool: std.os.DirPinPool) needs { std.os.Libc }
-```
-
-Closes all remaining pinned descriptors and consumes linear `pool`.
-
-<div class="ref-item" id="std-os-DirPinPool-fstatat_in"><a class="ref-name" href="#std-os-DirPinPool-fstatat_in">std.os.DirPinPool.fstatat_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L177" target="_blank" rel="noopener" title="std.os.DirPinPool.fstatat_in on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirPinPool.fstatat_in(pool: std.os.DirPinPool, pin: std.os.DirPin, buf: std.bytes.Bytes, off: u64, len: u64, mut st: std.sys.CStat, flags: i32) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `fstatat(2)` relative to `pin` directly out of NUL-terminated `buf[off..off + len]`.
-
-<div class="ref-item" id="std-os-DirPinPool-new"><a class="ref-name" href="#std-os-DirPinPool-new">std.os.DirPinPool.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L123" target="_blank" rel="noopener" title="std.os.DirPinPool.new on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirPinPool.new(budget: u32) -> std.os.DirPinPool
-```
-
-Creates a `DirPinPool` allowing at most `budget` simultaneously open parent descriptors.
-
-<div class="ref-item" id="std-os-DirPinPool-open_dir_at_nofollow_in"><a class="ref-name" href="#std-os-DirPinPool-open_dir_at_nofollow_in">std.os.DirPinPool.open_dir_at_nofollow_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L167" target="_blank" rel="noopener" title="std.os.DirPinPool.open_dir_at_nofollow_in on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirPinPool.open_dir_at_nofollow_in(pool: std.os.DirPinPool, pin: std.os.DirPin, buf: std.bytes.Bytes, off: u64, len: u64) -> std.os.DirFd needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy `openat(2)` (`O_RDONLY | O_DIRECTORY | O_NOFOLLOW | O_CLOEXEC`) relative to `pin`
-directly out of NUL-terminated `buf[off..off + len]`.
-
-<div class="ref-item" id="std-os-DirPinPool-pin_or_close"><a class="ref-name" href="#std-os-DirPinPool-pin_or_close">std.os.DirPinPool.pin_or_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L134" target="_blank" rel="noopener" title="std.os.DirPinPool.pin_or_close on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirPinPool.pin_or_close(pool: std.os.DirPinPool, move dir: std.os.DirFd, refs: u32) -> std.Option<std.os.DirPin> needs { std.os.Libc }
-```
-
-Consumes `dir`: pins it with `refs` outstanding child references when `refs > 0` and
-`pool.pinned < pool.budget`, otherwise closes `dir` quietly and returns `None`.
-
-<div class="ref-item" id="std-os-DirPinPool-pinned_count"><a class="ref-name" href="#std-os-DirPinPool-pinned_count">std.os.DirPinPool.pinned_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L128" target="_blank" rel="noopener" title="std.os.DirPinPool.pinned_count on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirPinPool.pinned_count(pool: std.os.DirPinPool) -> u32
-```
-
-Number of currently open pinned descriptors in `pool`.
-
-<div class="ref-item" id="std-os-DirPinPool-release"><a class="ref-name" href="#std-os-DirPinPool-release">std.os.DirPinPool.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L206" target="_blank" rel="noopener" title="std.os.DirPinPool.release on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirPinPool.release(pool: std.os.DirPinPool, pin: std.os.DirPin) needs { std.os.Libc }
-```
-
-Releases one external reference to `pin`, closing the underlying `DirFd` once both external
-`refs` and any in-flight descriptor syscalls reach `0`.
-
-<div class="ref-item" id="std-os-DirPinPool-statx_in"><a class="ref-name" href="#std-os-DirPinPool-statx_in">std.os.DirPinPool.statx_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/pin_pool.blood#L193" target="_blank" rel="noopener" title="std.os.DirPinPool.statx_in on GitHub">std/os/fd/pin_pool.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.DirPinPool.statx_in(pool: std.os.DirPinPool, pin: std.os.DirPin, buf: std.bytes.Bytes, off: u64, len: u64, flags: i32, mask: u32, mut stx: std.os.StatxBuf) needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Zero-copy Linux `statx(2)` relative to `pin` directly out of NUL-terminated `buf[off..off + len]`.
-
-<p class="ref-owner" id="of-std-os-Errno"><a href="#std-os-Errno">std.os.Errno</a></p>
-
-<div class="ref-item" id="std-os-Errno-message"><a class="ref-name" href="#std-os-Errno-message">std.os.Errno.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/errno.blood#L17" target="_blank" rel="noopener" title="std.os.Errno.message on GitHub">std/os/errno.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Errno.message(e: std.os.Errno) -> str
-```
-
-What `strerror` says for `e` on the build target (`No such file or directory`); a code std
-doesn't name reads as the C library's fallback, `Unknown error: 140` (`Unknown error 140` on
-Linux).
-
-<div class="ref-item" id="std-os-Errno-name"><a class="ref-name" href="#std-os-Errno-name">std.os.Errno.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/errno.blood#L7" target="_blank" rel="noopener" title="std.os.Errno.name on GitHub">std/os/errno.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Errno.name(e: std.os.Errno) -> str
-```
-
-The C name of `e`'s code (`ENOENT`), or `""` for a code std doesn't name.
-
-<p class="ref-owner" id="of-std-os-ExitCleanup"><a href="#std-os-ExitCleanup">std.os.ExitCleanup</a></p>
-
-<div class="ref-item" id="std-os-ExitCleanup-clear"><a class="ref-name" href="#std-os-ExitCleanup-clear">std.os.ExitCleanup.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L645" target="_blank" rel="noopener" title="std.os.ExitCleanup.clear on GitHub">std/os.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.ExitCleanup.clear() -> i32 needs { std.os.ExitCleanup }
-```
-
-Drops the registered cleanup without writing inverse bytes or changing terminal mode.
-
-<div class="ref-item" id="std-os-ExitCleanup-finish"><a class="ref-name" href="#std-os-ExitCleanup-finish">std.os.ExitCleanup.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L640" target="_blank" rel="noopener" title="std.os.ExitCleanup.finish on GitHub">std/os.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.ExitCleanup.finish() -> i32 needs { std.os.ExitCleanup }
-```
-
-Runs the registered cleanup (restoring cooked mode and inverse bytes) and clears the slot.
-
-<div class="ref-item" id="std-os-ExitCleanup-register"><a class="ref-name" href="#std-os-ExitCleanup-register">std.os.ExitCleanup.register</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L627" target="_blank" rel="noopener" title="std.os.ExitCleanup.register on GitHub">std/os.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.ExitCleanup.register(out_fd: i32, bytes: [u8], input_fd: i32, exclusive: i32) -> i32 needs { std.os.ExitCleanup } fails { std.os.Errno }
-```
-
-An exclusive guard requires an empty slot and cannot be replaced.
-
-<div class="ref-item" id="std-os-ExitCleanup-step"><a class="ref-name" href="#std-os-ExitCleanup-step">std.os.ExitCleanup.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L635" target="_blank" rel="noopener" title="std.os.ExitCleanup.step on GitHub">std/os.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.ExitCleanup.step(on: [u8], off: [u8]) -> i32 needs { std.os.ExitCleanup }
-```
-
-Prepend `off` to the registered inverse snapshot before writing `on` to the registered output, rolling back only when zero bytes were written.
-Returns an errno (0 on success), as does finish.
-
-<p class="ref-owner" id="of-std-os-Fd"><a href="#std-os-Fd">std.os.Fd</a></p>
-
-<div class="ref-item" id="std-os-Fd-borrow"><a class="ref-name" href="#std-os-Fd-borrow">std.os.Fd.borrow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L240" target="_blank" rel="noopener" title="std.os.Fd.borrow on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Fd.borrow(f: view std.os.Fd) -> std.os.BorrowedFd from { f }
-```
-
-Borrows `f` as a non-owning [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd) without consuming or dismantling `f`.
-
-<div class="ref-item" id="std-os-Fd-fstat"><a class="ref-name" href="#std-os-Fd-fstat">std.os.Fd.fstat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L437" target="_blank" rel="noopener" title="std.os.Fd.fstat on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Fd.fstat(fd: std.os.Fd) -> std.sys.CStat needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Stats open descriptor `fd` (`fstat(2)`) via `FdAtSys.fstat`, retrying `EINTR`.
-
-<div class="ref-item" id="std-os-Fd-lseek"><a class="ref-name" href="#std-os-Fd-lseek">std.os.Fd.lseek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L443" target="_blank" rel="noopener" title="std.os.Fd.lseek on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Fd.lseek(fd: std.os.Fd, offset: i64, whence: i32) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Repositions `fd`'s file offset (`lseek(2)` with `SEEK_SET`/`SEEK_CUR`/`SEEK_END`) via
-`FdAtSys.lseek`, retrying `EINTR`, returning the resulting byte offset.
-
-<div class="ref-item" id="std-os-Fd-pread"><a class="ref-name" href="#std-os-Fd-pread">std.os.Fd.pread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L395" target="_blank" rel="noopener" title="std.os.Fd.pread on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Fd.pread(fd: std.os.Fd, mut buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Reads once from `fd` at `offset` into `buf` (at most `std.os.IO_MAX` bytes) via
-`FdAtSys.pread`, leaving `fd`'s file cursor untouched and retrying `EINTR`; `0` is end of
-file. Offsets past `i64::MAX` fail `EINVAL`.
-
-<div class="ref-item" id="std-os-Fd-pwrite"><a class="ref-name" href="#std-os-Fd-pwrite">std.os.Fd.pwrite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L425" target="_blank" rel="noopener" title="std.os.Fd.pwrite on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Fd.pwrite(fd: std.os.Fd, buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Writes once to `fd` at `offset` from `buf` (clamped via `std.os.io_end`) via `FdAtSys.pwrite`
-(or `win_pwrite` on Windows), leaving `fd`'s file cursor untouched and retrying `EINTR`. Fails
-`EINVAL` for `offset > std.sys.MAX_FILE_LEN` or `O_APPEND` descriptors, and `EBADF` for
-read-only descriptors.
-
-<div class="ref-item" id="std-os-Fd-pwrite_non_append"><a class="ref-name" href="#std-os-Fd-pwrite_non_append">std.os.Fd.pwrite_non_append</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L432" target="_blank" rel="noopener" title="std.os.Fd.pwrite_non_append on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Fd.pwrite_non_append(fd: std.os.Fd, buf: [u8], offset: u64) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Method form of [`std.os.BorrowedFd.pwrite_non_append`](std-os.html#std-os-BorrowedFd-pwrite_non_append): writes once at `offset` without the
-`fcntl(F_GETFL)` probe, leaving `fd`'s cursor untouched. Use only with a descriptor that does
-not carry `O_APPEND` on POSIX; otherwise call [`std.os.Fd.pwrite`](std-os.html#std-os-Fd-pwrite).
-
-<div class="ref-item" id="std-os-Fd-read"><a class="ref-name" href="#std-os-Fd-read">std.os.Fd.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd.blood#L388" target="_blank" rel="noopener" title="std.os.Fd.read on GitHub">std/os/fd.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Fd.read(fd: std.os.Fd, mut buf: [u8]) -> u64 needs { std.os.Libc } fails { std.os.Errno }
-```
-
-Reads once from `fd` into `buf` (at most `std.os.IO_MAX` bytes) via `FdAtSys.read`, retrying
-`EINTR`; `0` is end of file.
-
-<p class="ref-owner" id="of-std-os-Kevent64"><a href="#std-os-Kevent64">std.os.Kevent64</a></p>
-
-<div class="ref-item" id="std-os-Kevent64-change"><a class="ref-name" href="#std-os-Kevent64-change">std.os.Kevent64.change</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L707" target="_blank" rel="noopener" title="std.os.Kevent64.change on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Kevent64.change(ident: u64, filter: i16, flags: u16, udata: u64) -> std.os.Kevent64
-```
-
-A change for `Poll.wait`: apply `flags` (`EV_*`) to `filter` (`EVFILT_*`) on descriptor
-`ident`, tagging its events with `udata`. `fflags`, `data` and `ext` are zero.
-
-<div class="ref-item" id="std-os-Kevent64-zero"><a class="ref-name" href="#std-os-Kevent64-zero">std.os.Kevent64.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L712" target="_blank" rel="noopener" title="std.os.Kevent64.zero on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.Kevent64.zero() -> std.os.Kevent64
-```
-
-An all-zero `Kevent64`, to fill an event buffer before `Poll.wait` writes into it.
-
-<p class="ref-owner" id="of-std-os-KtlsCipher"><a href="#std-os-KtlsCipher">std.os.KtlsCipher</a></p>
-
-<div class="ref-item" id="std-os-KtlsCipher-key_len"><a class="ref-name" href="#std-os-KtlsCipher-key_len">std.os.KtlsCipher.key_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/ktls.blood#L139" target="_blank" rel="noopener" title="std.os.KtlsCipher.key_len on GitHub">std/os/ktls.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.KtlsCipher.key_len(c: std.os.KtlsCipher) -> u64
-```
-
-Required key length in bytes for `c`.
-
-<p class="ref-owner" id="of-std-os-PollFd"><a href="#std-os-PollFd">std.os.PollFd</a></p>
-
-<div class="ref-item" id="std-os-PollFd-new"><a class="ref-name" href="#std-os-PollFd-new">std.os.PollFd.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/poll.blood#L718" target="_blank" rel="noopener" title="std.os.PollFd.new on GitHub">std/os/poll.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.PollFd.new(fd: std.os.BorrowedFd, events: i16) -> std.os.PollFd
-```
-
-One `poll(2)` entry watching borrowed descriptor `fd` for `events` (`std.os.POLLIN`,
-`std.os.POLLOUT`), with `revents` zeroed. Must only be polled while `fd`'s owner stays open.
-
-<p class="ref-owner" id="of-std-os-SockValue"><a href="#std-os-SockValue">std.os.SockValue</a></p>
-
-<div class="ref-item" id="std-os-SockValue-load_u32_le"><a class="ref-name" href="#std-os-SockValue-load_u32_le">std.os.SockValue.load_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L189" target="_blank" rel="noopener" title="std.os.SockValue.load_u32_le on GitHub">std/os.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.SockValue.load_u32_le(value: std.os.SockValue, at: u64) -> u32 requires at <= 124u64
-```
-
-The little-endian `u32` at byte offset `at` of `value`: the integer a `getsockopt` option or an
-`ioctl` request answers with. Both kernels' numbers are little-endian on the targets `std`
-supports (x86_64 and arm64), so the bytes are read in place.
-
-<div class="ref-item" id="std-os-SockValue-load_u64_le"><a class="ref-name" href="#std-os-SockValue-load_u64_le">std.os.SockValue.load_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L194" target="_blank" rel="noopener" title="std.os.SockValue.load_u64_le on GitHub">std/os.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.SockValue.load_u64_le(value: std.os.SockValue, at: u64) -> u64 requires at <= 120u64
-```
-
-The little-endian `u64` at byte offset `at` of `value`.
-
-<div class="ref-item" id="std-os-SockValue-put_u32_le"><a class="ref-name" href="#std-os-SockValue-put_u32_le">std.os.SockValue.put_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L200" target="_blank" rel="noopener" title="std.os.SockValue.put_u32_le on GitHub">std/os.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.SockValue.put_u32_le(mut value: std.os.SockValue, at: u64, x: u32) requires at <= 124u64
-```
-
-Writes little-endian `x` at byte offset `at` of `value`, the layout `std.os.SockValue.load_u32_le` reads
-and a fake layer answers a `getsockopt`/`ioctl` with.
-
-<div class="ref-item" id="std-os-SockValue-put_u64_le"><a class="ref-name" href="#std-os-SockValue-put_u64_le">std.os.SockValue.put_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os.blood#L205" target="_blank" rel="noopener" title="std.os.SockValue.put_u64_le on GitHub">std/os.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.SockValue.put_u64_le(mut value: std.os.SockValue, at: u64, x: u64) requires at <= 120u64
-```
-
-Writes little-endian `x` at byte offset `at` of `value`.
-
-<p class="ref-owner" id="of-std-os-StatxBuf"><a href="#std-os-StatxBuf">std.os.StatxBuf</a></p>
-
-<div class="ref-item" id="std-os-StatxBuf-dev"><a class="ref-name" href="#std-os-StatxBuf-dev">std.os.StatxBuf.dev</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/fd/statx.blood#L67" target="_blank" rel="noopener" title="std.os.StatxBuf.dev on GitHub">std/os/fd/statx.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.StatxBuf.dev(stx: std.os.StatxBuf) -> u64
-```
-
-Combined 64-bit `dev_t` of `stx`'s `(dev_major, dev_minor)`.
-
-<p class="ref-owner" id="of-std-os-UnixPeer"><a href="#std-os-UnixPeer">std.os.UnixPeer</a></p>
-
-<div class="ref-item" id="std-os-UnixPeer-gid"><a class="ref-name" href="#std-os-UnixPeer-gid">std.os.UnixPeer.gid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/unix.blood#L59" target="_blank" rel="noopener" title="std.os.UnixPeer.gid on GitHub">std/os/unix.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.UnixPeer.gid(peer: std.os.UnixPeer) -> u32
-```
-
-The peer's effective group ID reported by the kernel.
-
-<div class="ref-item" id="std-os-UnixPeer-pid"><a class="ref-name" href="#std-os-UnixPeer-pid">std.os.UnixPeer.pid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/unix.blood#L47" target="_blank" rel="noopener" title="std.os.UnixPeer.pid on GitHub">std/os/unix.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.UnixPeer.pid(peer: std.os.UnixPeer) -> Option<i32>
-```
-
-The peer's process ID on Linux (`SO_PEERCRED`), or `None` on Darwin (`getpeereid` does not
-report it).
-
-<div class="ref-item" id="std-os-UnixPeer-uid"><a class="ref-name" href="#std-os-UnixPeer-uid">std.os.UnixPeer.uid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/os/unix.blood#L53" target="_blank" rel="noopener" title="std.os.UnixPeer.uid on GitHub">std/os/unix.blood ↗</a></div>
-
-```blood sig
-pub fn std.os.UnixPeer.uid(peer: std.os.UnixPeer) -> u32
-```
-
-The peer's effective user ID reported by the kernel.
 
 
 ## Constants

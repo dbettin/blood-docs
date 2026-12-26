@@ -47,6 +47,31 @@ signers share every bound, alignment, `execSegFlags` choice, identifier, and siz
 `identifier` is `priv` so plans are constructed only by `plan_adhoc` and cannot drift from
 `hash_offset` or `cd_len`.
 
+<div class="ref-members" id="of-binfmt-AdhocSignPlan">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-AdhocSignPlan-patch_header" data-of="binfmt.AdhocSignPlan"><a class="ref-name" href="#binfmt-AdhocSignPlan-patch_header">binfmt.AdhocSignPlan.patch_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/codesign.blood#L567" target="_blank" rel="noopener" title="binfmt.AdhocSignPlan.patch_header on GitHub">pkg/binfmt/codesign.blood ↗</a></div>
+
+```blood sig
+pub fn AdhocSignPlan.patch_header(plan: AdhocSignPlan, mut bytes: std.bytes.Bytes)
+```
+
+Patches `LC_CODE_SIGNATURE` and `__LINKEDIT.{filesize,vmsize}` in `bytes` (which starts at file
+offset 0 and covers the load commands) before page 0 is hashed, because the directory covers
+those very bytes.
+
+<div class="ref-item" id="binfmt-AdhocSignPlan-start_code_directory" data-of="binfmt.AdhocSignPlan"><a class="ref-name" href="#binfmt-AdhocSignPlan-start_code_directory">binfmt.AdhocSignPlan.start_code_directory</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/codesign.blood#L576" target="_blank" rel="noopener" title="binfmt.AdhocSignPlan.start_code_directory on GitHub">pkg/binfmt/codesign.blood ↗</a></div>
+
+```blood sig
+pub fn AdhocSignPlan.start_code_directory(plan: AdhocSignPlan) -> ByteSink
+```
+
+Allocates and encodes the `CS_CodeDirectory` header and NUL-terminated identifier stored in
+`plan`, ready for `push_page_hashes` to append all `plan.pages` SHA-256 digests.
+
+</div>
+
 <div class="ref-item" id="binfmt-ArArchive"><a class="ref-name" href="#binfmt-ArArchive">binfmt.ArArchive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/elf64.blood#L173" target="_blank" rel="noopener" title="binfmt.ArArchive on GitHub">pkg/binfmt/elf64.blood ↗</a></div>
 
 ```blood sig
@@ -80,6 +105,197 @@ pub struct ByteSink
 A growable little-endian byte buffer for the writers in this package. `reserve` hands back a
 position whose bytes are patched once their final value is known, which is how a length or a
 checksum field is filled after the body it describes has been written.
+
+<div class="ref-members" id="of-binfmt-ByteSink">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-ByteSink-align" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-align">binfmt.ByteSink.align</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L250" target="_blank" rel="noopener" title="binfmt.ByteSink.align on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.align(mut s: ByteSink, align: u64, fill: u8) -> u64
+```
+
+Pads with `fill` to the next multiple of `align` (a power of two, or `1`) and answers the
+new length.
+
+<div class="ref-item" id="binfmt-ByteSink-into_vec" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-into_vec">binfmt.ByteSink.into_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L161" target="_blank" rel="noopener" title="binfmt.ByteSink.into_vec on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.into_vec(move s: ByteSink) -> Vec<u8>
+```
+
+The bytes written so far, owned.
+
+<div class="ref-item" id="binfmt-ByteSink-len" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-len">binfmt.ByteSink.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L155" target="_blank" rel="noopener" title="binfmt.ByteSink.len on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.len(s: ByteSink) -> u64
+```
+
+The number of bytes written so far.
+
+<div class="ref-item" id="binfmt-ByteSink-new" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-new">binfmt.ByteSink.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L147" target="_blank" rel="noopener" title="binfmt.ByteSink.new on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.new() -> ByteSink
+```
+
+An empty sink.
+
+<div class="ref-item" id="binfmt-ByteSink-patch_bytes" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-patch_bytes">binfmt.ByteSink.patch_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L200" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_bytes on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.patch_bytes(mut s: ByteSink, at: u64, xs: [u8]) -> bool
+```
+
+Overwrites `len` bytes at `at` with `xs`, refusing a patch that does not fit.
+
+<div class="ref-item" id="binfmt-ByteSink-patch_u16_le" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-patch_u16_le">binfmt.ByteSink.patch_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L214" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u16_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.patch_u16_le(mut s: ByteSink, at: u64, v: u16) -> bool
+```
+
+Overwrites the two bytes at `at` with `v`, refusing an out-of-bounds patch.
+
+<div class="ref-item" id="binfmt-ByteSink-patch_u32_be" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-patch_u32_be">binfmt.ByteSink.patch_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L235" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u32_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.patch_u32_be(mut s: ByteSink, at: u64, v: u32) -> bool
+```
+
+Overwrites the four bytes at `at` with `v` big-endian, refusing an out-of-bounds patch.
+
+<div class="ref-item" id="binfmt-ByteSink-patch_u32_le" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-patch_u32_le">binfmt.ByteSink.patch_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L221" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u32_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.patch_u32_le(mut s: ByteSink, at: u64, v: u32) -> bool
+```
+
+Overwrites the four bytes at `at` with `v`, refusing an out-of-bounds patch.
+
+<div class="ref-item" id="binfmt-ByteSink-patch_u64_be" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-patch_u64_be">binfmt.ByteSink.patch_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L242" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u64_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.patch_u64_be(mut s: ByteSink, at: u64, v: u64) -> bool
+```
+
+Overwrites the eight bytes at `at` with `v` big-endian, refusing an out-of-bounds patch.
+
+<div class="ref-item" id="binfmt-ByteSink-patch_u64_le" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-patch_u64_le">binfmt.ByteSink.patch_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L228" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u64_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.patch_u64_le(mut s: ByteSink, at: u64, v: u64) -> bool
+```
+
+Overwrites the eight bytes at `at` with `v`, refusing an out-of-bounds patch.
+
+<div class="ref-item" id="binfmt-ByteSink-patch_u8" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-patch_u8">binfmt.ByteSink.patch_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L193" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u8 on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.patch_u8(mut s: ByteSink, at: u64, v: u8) -> bool
+```
+
+Overwrites the byte at `at`, refusing an out-of-bounds patch.
+
+<div class="ref-item" id="binfmt-ByteSink-push_bytes" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-push_bytes">binfmt.ByteSink.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L167" target="_blank" rel="noopener" title="binfmt.ByteSink.push_bytes on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.push_bytes(mut s: ByteSink, xs: [u8])
+```
+
+Appends every byte of `xs`.
+
+<div class="ref-item" id="binfmt-ByteSink-push_u16_be" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-push_u16_be">binfmt.ByteSink.push_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L184" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u16_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.push_u16_be(mut s: ByteSink, v: u16)
+```
+
+Appends a big-endian `u16`.
+
+<div class="ref-item" id="binfmt-ByteSink-push_u16_le" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-push_u16_le">binfmt.ByteSink.push_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L175" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u16_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.push_u16_le(mut s: ByteSink, v: u16)
+```
+
+Appends a little-endian `u16`.
+
+<div class="ref-item" id="binfmt-ByteSink-push_u32_be" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-push_u32_be">binfmt.ByteSink.push_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L187" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u32_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.push_u32_be(mut s: ByteSink, v: u32)
+```
+
+Appends a big-endian `u32`.
+
+<div class="ref-item" id="binfmt-ByteSink-push_u32_le" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-push_u32_le">binfmt.ByteSink.push_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L178" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u32_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.push_u32_le(mut s: ByteSink, v: u32)
+```
+
+Appends a little-endian `u32`.
+
+<div class="ref-item" id="binfmt-ByteSink-push_u64_be" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-push_u64_be">binfmt.ByteSink.push_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L190" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u64_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.push_u64_be(mut s: ByteSink, v: u64)
+```
+
+Appends a big-endian `u64`.
+
+<div class="ref-item" id="binfmt-ByteSink-push_u64_le" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-push_u64_le">binfmt.ByteSink.push_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L181" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u64_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.push_u64_le(mut s: ByteSink, v: u64)
+```
+
+Appends a little-endian `u64`.
+
+<div class="ref-item" id="binfmt-ByteSink-push_u8" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-push_u8">binfmt.ByteSink.push_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L164" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u8 on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.push_u8(mut s: ByteSink, v: u8)
+```
+
+Appends one byte.
+
+<div class="ref-item" id="binfmt-ByteSink-reserve" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-reserve">binfmt.ByteSink.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L207" target="_blank" rel="noopener" title="binfmt.ByteSink.reserve on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.reserve(mut s: ByteSink, count: u64) -> u64
+```
+
+Reserves `count` zero bytes and answers the offset at which they start.
+
+<div class="ref-item" id="binfmt-ByteSink-view" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-view">binfmt.ByteSink.view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L158" target="_blank" rel="noopener" title="binfmt.ByteSink.view on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.view(s: ByteSink) -> [u8]
+```
+
+The bytes written so far.
+
+<div class="ref-item" id="binfmt-ByteSink-with_capacity" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-with_capacity">binfmt.ByteSink.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L150" target="_blank" rel="noopener" title="binfmt.ByteSink.with_capacity on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.with_capacity(cap: u64) -> ByteSink
+```
+
+An empty sink with room for `cap` bytes.
+
+<div class="ref-item" id="binfmt-ByteSink-zeros" data-of="binfmt.ByteSink"><a class="ref-name" href="#binfmt-ByteSink-zeros">binfmt.ByteSink.zeros</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L170" target="_blank" rel="noopener" title="binfmt.ByteSink.zeros on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn ByteSink.zeros(mut s: ByteSink, count: u64)
+```
+
+Appends `count` zero bytes.
+
+</div>
 
 <div class="ref-item" id="binfmt-CodeDirectoryRef"><a class="ref-name" href="#binfmt-CodeDirectoryRef">binfmt.CodeDirectoryRef</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/codesign.blood#L174" target="_blank" rel="noopener" title="binfmt.CodeDirectoryRef on GitHub">pkg/binfmt/codesign.blood ↗</a></div>
 
@@ -277,6 +493,22 @@ One compile unit's line-number program: its header tables and every row its opco
 in program order. `breaks` indexes rows whose live run an address reset ended without
 `DW_LNE_end_sequence`, so a lookup never extends them across the gap that follows.
 
+<div class="ref-members" id="of-binfmt-LineProgram">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-LineProgram-file_path" data-of="binfmt.LineProgram"><a class="ref-name" href="#binfmt-LineProgram-file_path">binfmt.LineProgram.file_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/dwarf_line.blood#L277" target="_blank" rel="noopener" title="binfmt.LineProgram.file_path on GitHub">pkg/binfmt/dwarf_line.blood ↗</a></div>
+
+```blood sig
+pub fn LineProgram.file_path(p: LineProgram, index: u64) -> Option<str>
+```
+
+The path of file `index` (1-based, as a row's `file` register names it): its include
+directory joined to its name, or the bare name when it sits in the compile unit's own
+directory or is already absolute.
+
+</div>
+
 <div class="ref-item" id="binfmt-LineRow"><a class="ref-name" href="#binfmt-LineRow">binfmt.LineRow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/dwarf_line.blood#L50" target="_blank" rel="noopener" title="binfmt.LineRow on GitHub">pkg/binfmt/dwarf_line.blood ↗</a></div>
 
 ```blood sig
@@ -314,6 +546,39 @@ pub struct LoadCommandCursor { bounds: LoadCommands, at: u64, seen: u32 }
 A cursor over a `LoadCommands` region: one command per `LoadCommandCursor.next`, advancing
 only on success.
 
+<div class="ref-members" id="of-binfmt-LoadCommandCursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-LoadCommandCursor-done" data-of="binfmt.LoadCommandCursor"><a class="ref-name" href="#binfmt-LoadCommandCursor-done">binfmt.LoadCommandCursor.done</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L490" target="_blank" rel="noopener" title="binfmt.LoadCommandCursor.done on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
+
+```blood sig
+pub fn LoadCommandCursor.done(c: LoadCommandCursor) -> bool
+```
+
+Whether every command the header declared has been read.
+
+<div class="ref-item" id="binfmt-LoadCommandCursor-exhausted" data-of="binfmt.LoadCommandCursor"><a class="ref-name" href="#binfmt-LoadCommandCursor-exhausted">binfmt.LoadCommandCursor.exhausted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L494" target="_blank" rel="noopener" title="binfmt.LoadCommandCursor.exhausted on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
+
+```blood sig
+pub fn LoadCommandCursor.exhausted(c: LoadCommandCursor) -> bool
+```
+
+Whether the commands consumed exactly the declared region. Trailing or missing bytes answer
+false, which is how an image whose `ncmds` and `sizeofcmds` disagree is refused.
+
+<div class="ref-item" id="binfmt-LoadCommandCursor-next" data-of="binfmt.LoadCommandCursor"><a class="ref-name" href="#binfmt-LoadCommandCursor-next">binfmt.LoadCommandCursor.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L501" target="_blank" rel="noopener" title="binfmt.LoadCommandCursor.next on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
+
+```blood sig
+pub fn LoadCommandCursor.next(mut c: LoadCommandCursor, bytes: [u8]) -> Option<LoadCommand>
+```
+
+Reads the next load command, or answers `.None` when the region is malformed: fewer bytes than
+`ncmds`, a `cmdsize` under its own 8-byte header or not a multiple of four, or a command that
+runs past the region. A refusal leaves the cursor where it was.
+
+</div>
+
 <div class="ref-item" id="binfmt-LoadCommands"><a class="ref-name" href="#binfmt-LoadCommands">binfmt.LoadCommands</a><a class="ref-of" href="#of-binfmt-LoadCommands">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L275" target="_blank" rel="noopener" title="binfmt.LoadCommands on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
 
 ```blood sig
@@ -323,6 +588,20 @@ pub struct LoadCommands { first: u64, end: u64, count: u32 }
 The load-command region a header declares: `count` commands from `first` to `end`, the bound
 the header's own `sizeofcmds` set. Every walk reads this one region, so no walk re-derives the
 bound (or fails to) and there is no `0` offset standing in for "no region".
+
+<div class="ref-members" id="of-binfmt-LoadCommands">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-LoadCommands-cursor" data-of="binfmt.LoadCommands"><a class="ref-name" href="#binfmt-LoadCommands-cursor">binfmt.LoadCommands.cursor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L485" target="_blank" rel="noopener" title="binfmt.LoadCommands.cursor on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
+
+```blood sig
+pub fn LoadCommands.cursor(bounds: LoadCommands) -> LoadCommandCursor
+```
+
+A cursor at the region's first command.
+
+</div>
 
 <div class="ref-item" id="binfmt-Mach64File"><a class="ref-name" href="#binfmt-Mach64File">binfmt.Mach64File</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L299" target="_blank" rel="noopener" title="binfmt.Mach64File on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
 
@@ -414,6 +693,36 @@ pub struct PeSection { name: [u8; 8], virtual_size: u32, virtual_address: u32, s
 
 One 40-byte section-table entry.
 
+<div class="ref-members" id="of-binfmt-PeSection">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-PeSection-executable" data-of="binfmt.PeSection"><a class="ref-name" href="#binfmt-PeSection-executable">binfmt.PeSection.executable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/pe.blood#L120" target="_blank" rel="noopener" title="binfmt.PeSection.executable on GitHub">pkg/binfmt/pe.blood ↗</a></div>
+
+```blood sig
+pub fn PeSection.executable(sec: PeSection) -> bool
+```
+
+Whether section `sec` is executable.
+
+<div class="ref-item" id="binfmt-PeSection-name" data-of="binfmt.PeSection"><a class="ref-name" href="#binfmt-PeSection-name">binfmt.PeSection.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/pe.blood#L114" target="_blank" rel="noopener" title="binfmt.PeSection.name on GitHub">pkg/binfmt/pe.blood ↗</a></div>
+
+```blood sig
+pub fn PeSection.name(sec: PeSection) -> str
+```
+
+A section's NUL-trimmed eight-byte name.
+
+<div class="ref-item" id="binfmt-PeSection-readable" data-of="binfmt.PeSection"><a class="ref-name" href="#binfmt-PeSection-readable">binfmt.PeSection.readable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/pe.blood#L123" target="_blank" rel="noopener" title="binfmt.PeSection.readable on GitHub">pkg/binfmt/pe.blood ↗</a></div>
+
+```blood sig
+pub fn PeSection.readable(sec: PeSection) -> bool
+```
+
+Whether section `sec` is readable.
+
+</div>
+
 <div class="ref-item" id="binfmt-Phdr"><a class="ref-name" href="#binfmt-Phdr">binfmt.Phdr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/elf64.blood#L104" target="_blank" rel="noopener" title="binfmt.Phdr on GitHub">pkg/binfmt/elf64.blood ↗</a></div>
 
 ```blood sig
@@ -430,6 +739,36 @@ pub struct Section64 { sectname: [u8; 16], segname: [u8; 16], addr: u64, size: u
 
 One `section_64` inside a segment command.
 
+<div class="ref-members" id="of-binfmt-Section64">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-Section64-executable" data-of="binfmt.Section64"><a class="ref-name" href="#binfmt-Section64-executable">binfmt.Section64.executable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L359" target="_blank" rel="noopener" title="binfmt.Section64.executable on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
+
+```blood sig
+pub fn Section64.executable(sec: Section64) -> bool
+```
+
+Whether a section is executable (`S_ATTR_PURE_INSTRUCTIONS`).
+
+<div class="ref-item" id="binfmt-Section64-name" data-of="binfmt.Section64"><a class="ref-name" href="#binfmt-Section64-name">binfmt.Section64.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L356" target="_blank" rel="noopener" title="binfmt.Section64.name on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
+
+```blood sig
+pub fn Section64.name(sec: Section64) -> str
+```
+
+A section's NUL-trimmed name.
+
+<div class="ref-item" id="binfmt-Section64-segment_name" data-of="binfmt.Section64"><a class="ref-name" href="#binfmt-Section64-segment_name">binfmt.Section64.segment_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L362" target="_blank" rel="noopener" title="binfmt.Section64.segment_name on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
+
+```blood sig
+pub fn Section64.segment_name(sec: Section64) -> str
+```
+
+A section's NUL-trimmed segment name.
+
+</div>
+
 <div class="ref-item" id="binfmt-Segment64"><a class="ref-name" href="#binfmt-Segment64">binfmt.Segment64</a><a class="ref-of" href="#of-binfmt-Segment64">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L172" target="_blank" rel="noopener" title="binfmt.Segment64 on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
 
 ```blood sig
@@ -437,6 +776,20 @@ pub struct Segment64 { command_offset: u64, segname: [u8; 16], vmaddr: u64, vmsi
 ```
 
 One `LC_SEGMENT_64` command.
+
+<div class="ref-members" id="of-binfmt-Segment64">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-Segment64-name" data-of="binfmt.Segment64"><a class="ref-name" href="#binfmt-Segment64-name">binfmt.Segment64.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L353" target="_blank" rel="noopener" title="binfmt.Segment64.name on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
+
+```blood sig
+pub fn Segment64.name(seg: Segment64) -> str
+```
+
+A segment's NUL-trimmed name.
+
+</div>
 
 <div class="ref-item" id="binfmt-Shdr"><a class="ref-name" href="#binfmt-Shdr">binfmt.Shdr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/elf64.blood#L117" target="_blank" rel="noopener" title="binfmt.Shdr on GitHub">pkg/binfmt/elf64.blood ↗</a></div>
 
@@ -458,6 +811,21 @@ in for its absence.
 
 - `text: std.Option<Segment64>`: `__TEXT`, whose file range the directory records as its exec segment.
 
+<div class="ref-members" id="of-binfmt-SignatureParts">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-SignatureParts-exec_range" data-of="binfmt.SignatureParts"><a class="ref-name" href="#binfmt-SignatureParts-exec_range">binfmt.SignatureParts.exec_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/codesign.blood#L165" target="_blank" rel="noopener" title="binfmt.SignatureParts.exec_range on GitHub">pkg/binfmt/codesign.blood ↗</a></div>
+
+```blood sig
+pub fn SignatureParts.exec_range(parts: SignatureParts) -> (u64, u64)
+```
+
+The `execSegBase`/`execSegLimit` pair a CodeDirectory records: `__TEXT`'s file range, or the
+zero pair the format itself uses for an image with no `__TEXT`.
+
+</div>
+
 <div class="ref-item" id="binfmt-SignedImage"><a class="ref-name" href="#binfmt-SignedImage">binfmt.SignedImage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/codesign.blood#L134" target="_blank" rel="noopener" title="binfmt.SignedImage on GitHub">pkg/binfmt/codesign.blood ↗</a></div>
 
 ```blood sig
@@ -474,6 +842,134 @@ pub struct SpanCursor
 
 A cursor over one borrowed buffer. Every read either advances past exactly the bytes it
 returns or leaves the cursor where it was and answers `None`.
+
+<div class="ref-members" id="of-binfmt-SpanCursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="binfmt-SpanCursor-at_end" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-at_end">binfmt.SpanCursor.at_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L86" target="_blank" rel="noopener" title="binfmt.SpanCursor.at_end on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.at_end(c: SpanCursor) -> bool
+```
+
+Whether every byte has been consumed.
+
+<div class="ref-item" id="binfmt-SpanCursor-new" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-new">binfmt.SpanCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L75" target="_blank" rel="noopener" title="binfmt.SpanCursor.new on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.new(bytes: [u8]) -> SpanCursor
+```
+
+A cursor at the start of `bytes`.
+
+<div class="ref-item" id="binfmt-SpanCursor-offset" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-offset">binfmt.SpanCursor.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L80" target="_blank" rel="noopener" title="binfmt.SpanCursor.offset on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.offset(c: SpanCursor) -> u64
+```
+
+The cursor's current byte offset.
+
+<div class="ref-item" id="binfmt-SpanCursor-read_cstr" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-read_cstr">binfmt.SpanCursor.read_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L127" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_cstr on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.read_cstr(mut c: SpanCursor, max: u64) -> Option<str>
+```
+
+Reads a NUL-terminated string within the next `max` bytes (including the terminator) and
+advances past the terminator, or answers `None` without moving when no terminator is found
+within `max` bytes.
+
+<div class="ref-item" id="binfmt-SpanCursor-read_u16_be" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-read_u16_be">binfmt.SpanCursor.read_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L105" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u16_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.read_u16_be(mut c: SpanCursor) -> Option<u16>
+```
+
+Reads a big-endian `u16`.
+
+<div class="ref-item" id="binfmt-SpanCursor-read_u16_le" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-read_u16_le">binfmt.SpanCursor.read_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L102" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u16_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.read_u16_le(mut c: SpanCursor) -> Option<u16>
+```
+
+Reads a little-endian `u16`.
+
+<div class="ref-item" id="binfmt-SpanCursor-read_u32_be" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-read_u32_be">binfmt.SpanCursor.read_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L111" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u32_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.read_u32_be(mut c: SpanCursor) -> Option<u32>
+```
+
+Reads a big-endian `u32`.
+
+<div class="ref-item" id="binfmt-SpanCursor-read_u32_le" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-read_u32_le">binfmt.SpanCursor.read_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L108" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u32_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.read_u32_le(mut c: SpanCursor) -> Option<u32>
+```
+
+Reads a little-endian `u32`.
+
+<div class="ref-item" id="binfmt-SpanCursor-read_u64_be" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-read_u64_be">binfmt.SpanCursor.read_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L117" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u64_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.read_u64_be(mut c: SpanCursor) -> Option<u64>
+```
+
+Reads a big-endian `u64`.
+
+<div class="ref-item" id="binfmt-SpanCursor-read_u64_le" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-read_u64_le">binfmt.SpanCursor.read_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L114" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u64_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.read_u64_le(mut c: SpanCursor) -> Option<u64>
+```
+
+Reads a little-endian `u64`.
+
+<div class="ref-item" id="binfmt-SpanCursor-read_u8" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-read_u8">binfmt.SpanCursor.read_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L99" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u8 on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.read_u8(mut c: SpanCursor) -> Option<u8>
+```
+
+Reads one byte.
+
+<div class="ref-item" id="binfmt-SpanCursor-remaining" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-remaining">binfmt.SpanCursor.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L83" target="_blank" rel="noopener" title="binfmt.SpanCursor.remaining on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.remaining(c: SpanCursor) -> u64
+```
+
+The bytes the cursor has not consumed.
+
+<div class="ref-item" id="binfmt-SpanCursor-seek" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-seek">binfmt.SpanCursor.seek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L89" target="_blank" rel="noopener" title="binfmt.SpanCursor.seek on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.seek(mut c: SpanCursor, at: u64) -> bool
+```
+
+Moves the cursor to `at`, refusing a position outside the buffer.
+
+<div class="ref-item" id="binfmt-SpanCursor-skip" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-skip">binfmt.SpanCursor.skip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L94" target="_blank" rel="noopener" title="binfmt.SpanCursor.skip on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.skip(mut c: SpanCursor, count: u64) -> bool
+```
+
+Advances by `count` bytes, refusing a move past the end (and then not moving at all).
+
+<div class="ref-item" id="binfmt-SpanCursor-view_at" data-of="binfmt.SpanCursor"><a class="ref-name" href="#binfmt-SpanCursor-view_at">binfmt.SpanCursor.view_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L120" target="_blank" rel="noopener" title="binfmt.SpanCursor.view_at on GitHub">pkg/binfmt/endian.blood ↗</a></div>
+
+```blood sig
+pub fn SpanCursor.view_at(c: SpanCursor, at: u64, len: u64) -> Option<[u8]>
+```
+
+Borrows `len` bytes at `at` without moving the cursor.
+
+</div>
 
 <div class="ref-item" id="binfmt-Symtab"><a class="ref-name" href="#binfmt-Symtab">binfmt.Symtab</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L221" target="_blank" rel="noopener" title="binfmt.Symtab on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
 
@@ -1788,465 +2284,6 @@ all matching `GNU_PROPERTY_X86_ISA_1_NEEDED` bitmasks are OR-ed together.
 `present = false` means no property note exists at all, never that the first note was another
 kind; `None` means a note segment, section, header or property entry is out of bounds,
 truncated, overflowing or exceeds the note scan bound.
-
-
-## Methods
-
-<p class="ref-owner" id="of-binfmt-AdhocSignPlan"><a href="#binfmt-AdhocSignPlan">binfmt.AdhocSignPlan</a></p>
-
-<div class="ref-item" id="binfmt-AdhocSignPlan-patch_header"><a class="ref-name" href="#binfmt-AdhocSignPlan-patch_header">binfmt.AdhocSignPlan.patch_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/codesign.blood#L567" target="_blank" rel="noopener" title="binfmt.AdhocSignPlan.patch_header on GitHub">pkg/binfmt/codesign.blood ↗</a></div>
-
-```blood sig
-pub fn AdhocSignPlan.patch_header(plan: AdhocSignPlan, mut bytes: std.bytes.Bytes)
-```
-
-Patches `LC_CODE_SIGNATURE` and `__LINKEDIT.{filesize,vmsize}` in `bytes` (which starts at file
-offset 0 and covers the load commands) before page 0 is hashed, because the directory covers
-those very bytes.
-
-<div class="ref-item" id="binfmt-AdhocSignPlan-start_code_directory"><a class="ref-name" href="#binfmt-AdhocSignPlan-start_code_directory">binfmt.AdhocSignPlan.start_code_directory</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/codesign.blood#L576" target="_blank" rel="noopener" title="binfmt.AdhocSignPlan.start_code_directory on GitHub">pkg/binfmt/codesign.blood ↗</a></div>
-
-```blood sig
-pub fn AdhocSignPlan.start_code_directory(plan: AdhocSignPlan) -> ByteSink
-```
-
-Allocates and encodes the `CS_CodeDirectory` header and NUL-terminated identifier stored in
-`plan`, ready for `push_page_hashes` to append all `plan.pages` SHA-256 digests.
-
-<p class="ref-owner" id="of-binfmt-ByteSink"><a href="#binfmt-ByteSink">binfmt.ByteSink</a></p>
-
-<div class="ref-item" id="binfmt-ByteSink-align"><a class="ref-name" href="#binfmt-ByteSink-align">binfmt.ByteSink.align</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L250" target="_blank" rel="noopener" title="binfmt.ByteSink.align on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.align(mut s: ByteSink, align: u64, fill: u8) -> u64
-```
-
-Pads with `fill` to the next multiple of `align` (a power of two, or `1`) and answers the
-new length.
-
-<div class="ref-item" id="binfmt-ByteSink-into_vec"><a class="ref-name" href="#binfmt-ByteSink-into_vec">binfmt.ByteSink.into_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L161" target="_blank" rel="noopener" title="binfmt.ByteSink.into_vec on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.into_vec(move s: ByteSink) -> Vec<u8>
-```
-
-The bytes written so far, owned.
-
-<div class="ref-item" id="binfmt-ByteSink-len"><a class="ref-name" href="#binfmt-ByteSink-len">binfmt.ByteSink.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L155" target="_blank" rel="noopener" title="binfmt.ByteSink.len on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.len(s: ByteSink) -> u64
-```
-
-The number of bytes written so far.
-
-<div class="ref-item" id="binfmt-ByteSink-new"><a class="ref-name" href="#binfmt-ByteSink-new">binfmt.ByteSink.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L147" target="_blank" rel="noopener" title="binfmt.ByteSink.new on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.new() -> ByteSink
-```
-
-An empty sink.
-
-<div class="ref-item" id="binfmt-ByteSink-patch_bytes"><a class="ref-name" href="#binfmt-ByteSink-patch_bytes">binfmt.ByteSink.patch_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L200" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_bytes on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.patch_bytes(mut s: ByteSink, at: u64, xs: [u8]) -> bool
-```
-
-Overwrites `len` bytes at `at` with `xs`, refusing a patch that does not fit.
-
-<div class="ref-item" id="binfmt-ByteSink-patch_u16_le"><a class="ref-name" href="#binfmt-ByteSink-patch_u16_le">binfmt.ByteSink.patch_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L214" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u16_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.patch_u16_le(mut s: ByteSink, at: u64, v: u16) -> bool
-```
-
-Overwrites the two bytes at `at` with `v`, refusing an out-of-bounds patch.
-
-<div class="ref-item" id="binfmt-ByteSink-patch_u32_be"><a class="ref-name" href="#binfmt-ByteSink-patch_u32_be">binfmt.ByteSink.patch_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L235" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u32_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.patch_u32_be(mut s: ByteSink, at: u64, v: u32) -> bool
-```
-
-Overwrites the four bytes at `at` with `v` big-endian, refusing an out-of-bounds patch.
-
-<div class="ref-item" id="binfmt-ByteSink-patch_u32_le"><a class="ref-name" href="#binfmt-ByteSink-patch_u32_le">binfmt.ByteSink.patch_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L221" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u32_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.patch_u32_le(mut s: ByteSink, at: u64, v: u32) -> bool
-```
-
-Overwrites the four bytes at `at` with `v`, refusing an out-of-bounds patch.
-
-<div class="ref-item" id="binfmt-ByteSink-patch_u64_be"><a class="ref-name" href="#binfmt-ByteSink-patch_u64_be">binfmt.ByteSink.patch_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L242" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u64_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.patch_u64_be(mut s: ByteSink, at: u64, v: u64) -> bool
-```
-
-Overwrites the eight bytes at `at` with `v` big-endian, refusing an out-of-bounds patch.
-
-<div class="ref-item" id="binfmt-ByteSink-patch_u64_le"><a class="ref-name" href="#binfmt-ByteSink-patch_u64_le">binfmt.ByteSink.patch_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L228" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u64_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.patch_u64_le(mut s: ByteSink, at: u64, v: u64) -> bool
-```
-
-Overwrites the eight bytes at `at` with `v`, refusing an out-of-bounds patch.
-
-<div class="ref-item" id="binfmt-ByteSink-patch_u8"><a class="ref-name" href="#binfmt-ByteSink-patch_u8">binfmt.ByteSink.patch_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L193" target="_blank" rel="noopener" title="binfmt.ByteSink.patch_u8 on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.patch_u8(mut s: ByteSink, at: u64, v: u8) -> bool
-```
-
-Overwrites the byte at `at`, refusing an out-of-bounds patch.
-
-<div class="ref-item" id="binfmt-ByteSink-push_bytes"><a class="ref-name" href="#binfmt-ByteSink-push_bytes">binfmt.ByteSink.push_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L167" target="_blank" rel="noopener" title="binfmt.ByteSink.push_bytes on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.push_bytes(mut s: ByteSink, xs: [u8])
-```
-
-Appends every byte of `xs`.
-
-<div class="ref-item" id="binfmt-ByteSink-push_u16_be"><a class="ref-name" href="#binfmt-ByteSink-push_u16_be">binfmt.ByteSink.push_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L184" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u16_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.push_u16_be(mut s: ByteSink, v: u16)
-```
-
-Appends a big-endian `u16`.
-
-<div class="ref-item" id="binfmt-ByteSink-push_u16_le"><a class="ref-name" href="#binfmt-ByteSink-push_u16_le">binfmt.ByteSink.push_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L175" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u16_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.push_u16_le(mut s: ByteSink, v: u16)
-```
-
-Appends a little-endian `u16`.
-
-<div class="ref-item" id="binfmt-ByteSink-push_u32_be"><a class="ref-name" href="#binfmt-ByteSink-push_u32_be">binfmt.ByteSink.push_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L187" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u32_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.push_u32_be(mut s: ByteSink, v: u32)
-```
-
-Appends a big-endian `u32`.
-
-<div class="ref-item" id="binfmt-ByteSink-push_u32_le"><a class="ref-name" href="#binfmt-ByteSink-push_u32_le">binfmt.ByteSink.push_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L178" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u32_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.push_u32_le(mut s: ByteSink, v: u32)
-```
-
-Appends a little-endian `u32`.
-
-<div class="ref-item" id="binfmt-ByteSink-push_u64_be"><a class="ref-name" href="#binfmt-ByteSink-push_u64_be">binfmt.ByteSink.push_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L190" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u64_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.push_u64_be(mut s: ByteSink, v: u64)
-```
-
-Appends a big-endian `u64`.
-
-<div class="ref-item" id="binfmt-ByteSink-push_u64_le"><a class="ref-name" href="#binfmt-ByteSink-push_u64_le">binfmt.ByteSink.push_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L181" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u64_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.push_u64_le(mut s: ByteSink, v: u64)
-```
-
-Appends a little-endian `u64`.
-
-<div class="ref-item" id="binfmt-ByteSink-push_u8"><a class="ref-name" href="#binfmt-ByteSink-push_u8">binfmt.ByteSink.push_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L164" target="_blank" rel="noopener" title="binfmt.ByteSink.push_u8 on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.push_u8(mut s: ByteSink, v: u8)
-```
-
-Appends one byte.
-
-<div class="ref-item" id="binfmt-ByteSink-reserve"><a class="ref-name" href="#binfmt-ByteSink-reserve">binfmt.ByteSink.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L207" target="_blank" rel="noopener" title="binfmt.ByteSink.reserve on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.reserve(mut s: ByteSink, count: u64) -> u64
-```
-
-Reserves `count` zero bytes and answers the offset at which they start.
-
-<div class="ref-item" id="binfmt-ByteSink-view"><a class="ref-name" href="#binfmt-ByteSink-view">binfmt.ByteSink.view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L158" target="_blank" rel="noopener" title="binfmt.ByteSink.view on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.view(s: ByteSink) -> [u8]
-```
-
-The bytes written so far.
-
-<div class="ref-item" id="binfmt-ByteSink-with_capacity"><a class="ref-name" href="#binfmt-ByteSink-with_capacity">binfmt.ByteSink.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L150" target="_blank" rel="noopener" title="binfmt.ByteSink.with_capacity on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.with_capacity(cap: u64) -> ByteSink
-```
-
-An empty sink with room for `cap` bytes.
-
-<div class="ref-item" id="binfmt-ByteSink-zeros"><a class="ref-name" href="#binfmt-ByteSink-zeros">binfmt.ByteSink.zeros</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L170" target="_blank" rel="noopener" title="binfmt.ByteSink.zeros on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn ByteSink.zeros(mut s: ByteSink, count: u64)
-```
-
-Appends `count` zero bytes.
-
-<p class="ref-owner" id="of-binfmt-LineProgram"><a href="#binfmt-LineProgram">binfmt.LineProgram</a></p>
-
-<div class="ref-item" id="binfmt-LineProgram-file_path"><a class="ref-name" href="#binfmt-LineProgram-file_path">binfmt.LineProgram.file_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/dwarf_line.blood#L277" target="_blank" rel="noopener" title="binfmt.LineProgram.file_path on GitHub">pkg/binfmt/dwarf_line.blood ↗</a></div>
-
-```blood sig
-pub fn LineProgram.file_path(p: LineProgram, index: u64) -> Option<str>
-```
-
-The path of file `index` (1-based, as a row's `file` register names it): its include
-directory joined to its name, or the bare name when it sits in the compile unit's own
-directory or is already absolute.
-
-<p class="ref-owner" id="of-binfmt-LoadCommandCursor"><a href="#binfmt-LoadCommandCursor">binfmt.LoadCommandCursor</a></p>
-
-<div class="ref-item" id="binfmt-LoadCommandCursor-done"><a class="ref-name" href="#binfmt-LoadCommandCursor-done">binfmt.LoadCommandCursor.done</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L490" target="_blank" rel="noopener" title="binfmt.LoadCommandCursor.done on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
-
-```blood sig
-pub fn LoadCommandCursor.done(c: LoadCommandCursor) -> bool
-```
-
-Whether every command the header declared has been read.
-
-<div class="ref-item" id="binfmt-LoadCommandCursor-exhausted"><a class="ref-name" href="#binfmt-LoadCommandCursor-exhausted">binfmt.LoadCommandCursor.exhausted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L494" target="_blank" rel="noopener" title="binfmt.LoadCommandCursor.exhausted on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
-
-```blood sig
-pub fn LoadCommandCursor.exhausted(c: LoadCommandCursor) -> bool
-```
-
-Whether the commands consumed exactly the declared region. Trailing or missing bytes answer
-false, which is how an image whose `ncmds` and `sizeofcmds` disagree is refused.
-
-<div class="ref-item" id="binfmt-LoadCommandCursor-next"><a class="ref-name" href="#binfmt-LoadCommandCursor-next">binfmt.LoadCommandCursor.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L501" target="_blank" rel="noopener" title="binfmt.LoadCommandCursor.next on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
-
-```blood sig
-pub fn LoadCommandCursor.next(mut c: LoadCommandCursor, bytes: [u8]) -> Option<LoadCommand>
-```
-
-Reads the next load command, or answers `.None` when the region is malformed: fewer bytes than
-`ncmds`, a `cmdsize` under its own 8-byte header or not a multiple of four, or a command that
-runs past the region. A refusal leaves the cursor where it was.
-
-<p class="ref-owner" id="of-binfmt-LoadCommands"><a href="#binfmt-LoadCommands">binfmt.LoadCommands</a></p>
-
-<div class="ref-item" id="binfmt-LoadCommands-cursor"><a class="ref-name" href="#binfmt-LoadCommands-cursor">binfmt.LoadCommands.cursor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L485" target="_blank" rel="noopener" title="binfmt.LoadCommands.cursor on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
-
-```blood sig
-pub fn LoadCommands.cursor(bounds: LoadCommands) -> LoadCommandCursor
-```
-
-A cursor at the region's first command.
-
-<p class="ref-owner" id="of-binfmt-PeSection"><a href="#binfmt-PeSection">binfmt.PeSection</a></p>
-
-<div class="ref-item" id="binfmt-PeSection-executable"><a class="ref-name" href="#binfmt-PeSection-executable">binfmt.PeSection.executable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/pe.blood#L120" target="_blank" rel="noopener" title="binfmt.PeSection.executable on GitHub">pkg/binfmt/pe.blood ↗</a></div>
-
-```blood sig
-pub fn PeSection.executable(sec: PeSection) -> bool
-```
-
-Whether section `sec` is executable.
-
-<div class="ref-item" id="binfmt-PeSection-name"><a class="ref-name" href="#binfmt-PeSection-name">binfmt.PeSection.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/pe.blood#L114" target="_blank" rel="noopener" title="binfmt.PeSection.name on GitHub">pkg/binfmt/pe.blood ↗</a></div>
-
-```blood sig
-pub fn PeSection.name(sec: PeSection) -> str
-```
-
-A section's NUL-trimmed eight-byte name.
-
-<div class="ref-item" id="binfmt-PeSection-readable"><a class="ref-name" href="#binfmt-PeSection-readable">binfmt.PeSection.readable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/pe.blood#L123" target="_blank" rel="noopener" title="binfmt.PeSection.readable on GitHub">pkg/binfmt/pe.blood ↗</a></div>
-
-```blood sig
-pub fn PeSection.readable(sec: PeSection) -> bool
-```
-
-Whether section `sec` is readable.
-
-<p class="ref-owner" id="of-binfmt-Section64"><a href="#binfmt-Section64">binfmt.Section64</a></p>
-
-<div class="ref-item" id="binfmt-Section64-executable"><a class="ref-name" href="#binfmt-Section64-executable">binfmt.Section64.executable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L359" target="_blank" rel="noopener" title="binfmt.Section64.executable on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
-
-```blood sig
-pub fn Section64.executable(sec: Section64) -> bool
-```
-
-Whether a section is executable (`S_ATTR_PURE_INSTRUCTIONS`).
-
-<div class="ref-item" id="binfmt-Section64-name"><a class="ref-name" href="#binfmt-Section64-name">binfmt.Section64.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L356" target="_blank" rel="noopener" title="binfmt.Section64.name on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
-
-```blood sig
-pub fn Section64.name(sec: Section64) -> str
-```
-
-A section's NUL-trimmed name.
-
-<div class="ref-item" id="binfmt-Section64-segment_name"><a class="ref-name" href="#binfmt-Section64-segment_name">binfmt.Section64.segment_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L362" target="_blank" rel="noopener" title="binfmt.Section64.segment_name on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
-
-```blood sig
-pub fn Section64.segment_name(sec: Section64) -> str
-```
-
-A section's NUL-trimmed segment name.
-
-<p class="ref-owner" id="of-binfmt-Segment64"><a href="#binfmt-Segment64">binfmt.Segment64</a></p>
-
-<div class="ref-item" id="binfmt-Segment64-name"><a class="ref-name" href="#binfmt-Segment64-name">binfmt.Segment64.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/macho64.blood#L353" target="_blank" rel="noopener" title="binfmt.Segment64.name on GitHub">pkg/binfmt/macho64.blood ↗</a></div>
-
-```blood sig
-pub fn Segment64.name(seg: Segment64) -> str
-```
-
-A segment's NUL-trimmed name.
-
-<p class="ref-owner" id="of-binfmt-SignatureParts"><a href="#binfmt-SignatureParts">binfmt.SignatureParts</a></p>
-
-<div class="ref-item" id="binfmt-SignatureParts-exec_range"><a class="ref-name" href="#binfmt-SignatureParts-exec_range">binfmt.SignatureParts.exec_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/codesign.blood#L165" target="_blank" rel="noopener" title="binfmt.SignatureParts.exec_range on GitHub">pkg/binfmt/codesign.blood ↗</a></div>
-
-```blood sig
-pub fn SignatureParts.exec_range(parts: SignatureParts) -> (u64, u64)
-```
-
-The `execSegBase`/`execSegLimit` pair a CodeDirectory records: `__TEXT`'s file range, or the
-zero pair the format itself uses for an image with no `__TEXT`.
-
-<p class="ref-owner" id="of-binfmt-SpanCursor"><a href="#binfmt-SpanCursor">binfmt.SpanCursor</a></p>
-
-<div class="ref-item" id="binfmt-SpanCursor-at_end"><a class="ref-name" href="#binfmt-SpanCursor-at_end">binfmt.SpanCursor.at_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L86" target="_blank" rel="noopener" title="binfmt.SpanCursor.at_end on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.at_end(c: SpanCursor) -> bool
-```
-
-Whether every byte has been consumed.
-
-<div class="ref-item" id="binfmt-SpanCursor-new"><a class="ref-name" href="#binfmt-SpanCursor-new">binfmt.SpanCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L75" target="_blank" rel="noopener" title="binfmt.SpanCursor.new on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.new(bytes: [u8]) -> SpanCursor
-```
-
-A cursor at the start of `bytes`.
-
-<div class="ref-item" id="binfmt-SpanCursor-offset"><a class="ref-name" href="#binfmt-SpanCursor-offset">binfmt.SpanCursor.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L80" target="_blank" rel="noopener" title="binfmt.SpanCursor.offset on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.offset(c: SpanCursor) -> u64
-```
-
-The cursor's current byte offset.
-
-<div class="ref-item" id="binfmt-SpanCursor-read_cstr"><a class="ref-name" href="#binfmt-SpanCursor-read_cstr">binfmt.SpanCursor.read_cstr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L127" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_cstr on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.read_cstr(mut c: SpanCursor, max: u64) -> Option<str>
-```
-
-Reads a NUL-terminated string within the next `max` bytes (including the terminator) and
-advances past the terminator, or answers `None` without moving when no terminator is found
-within `max` bytes.
-
-<div class="ref-item" id="binfmt-SpanCursor-read_u16_be"><a class="ref-name" href="#binfmt-SpanCursor-read_u16_be">binfmt.SpanCursor.read_u16_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L105" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u16_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.read_u16_be(mut c: SpanCursor) -> Option<u16>
-```
-
-Reads a big-endian `u16`.
-
-<div class="ref-item" id="binfmt-SpanCursor-read_u16_le"><a class="ref-name" href="#binfmt-SpanCursor-read_u16_le">binfmt.SpanCursor.read_u16_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L102" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u16_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.read_u16_le(mut c: SpanCursor) -> Option<u16>
-```
-
-Reads a little-endian `u16`.
-
-<div class="ref-item" id="binfmt-SpanCursor-read_u32_be"><a class="ref-name" href="#binfmt-SpanCursor-read_u32_be">binfmt.SpanCursor.read_u32_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L111" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u32_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.read_u32_be(mut c: SpanCursor) -> Option<u32>
-```
-
-Reads a big-endian `u32`.
-
-<div class="ref-item" id="binfmt-SpanCursor-read_u32_le"><a class="ref-name" href="#binfmt-SpanCursor-read_u32_le">binfmt.SpanCursor.read_u32_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L108" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u32_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.read_u32_le(mut c: SpanCursor) -> Option<u32>
-```
-
-Reads a little-endian `u32`.
-
-<div class="ref-item" id="binfmt-SpanCursor-read_u64_be"><a class="ref-name" href="#binfmt-SpanCursor-read_u64_be">binfmt.SpanCursor.read_u64_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L117" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u64_be on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.read_u64_be(mut c: SpanCursor) -> Option<u64>
-```
-
-Reads a big-endian `u64`.
-
-<div class="ref-item" id="binfmt-SpanCursor-read_u64_le"><a class="ref-name" href="#binfmt-SpanCursor-read_u64_le">binfmt.SpanCursor.read_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L114" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u64_le on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.read_u64_le(mut c: SpanCursor) -> Option<u64>
-```
-
-Reads a little-endian `u64`.
-
-<div class="ref-item" id="binfmt-SpanCursor-read_u8"><a class="ref-name" href="#binfmt-SpanCursor-read_u8">binfmt.SpanCursor.read_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L99" target="_blank" rel="noopener" title="binfmt.SpanCursor.read_u8 on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.read_u8(mut c: SpanCursor) -> Option<u8>
-```
-
-Reads one byte.
-
-<div class="ref-item" id="binfmt-SpanCursor-remaining"><a class="ref-name" href="#binfmt-SpanCursor-remaining">binfmt.SpanCursor.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L83" target="_blank" rel="noopener" title="binfmt.SpanCursor.remaining on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.remaining(c: SpanCursor) -> u64
-```
-
-The bytes the cursor has not consumed.
-
-<div class="ref-item" id="binfmt-SpanCursor-seek"><a class="ref-name" href="#binfmt-SpanCursor-seek">binfmt.SpanCursor.seek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L89" target="_blank" rel="noopener" title="binfmt.SpanCursor.seek on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.seek(mut c: SpanCursor, at: u64) -> bool
-```
-
-Moves the cursor to `at`, refusing a position outside the buffer.
-
-<div class="ref-item" id="binfmt-SpanCursor-skip"><a class="ref-name" href="#binfmt-SpanCursor-skip">binfmt.SpanCursor.skip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L94" target="_blank" rel="noopener" title="binfmt.SpanCursor.skip on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.skip(mut c: SpanCursor, count: u64) -> bool
-```
-
-Advances by `count` bytes, refusing a move past the end (and then not moving at all).
-
-<div class="ref-item" id="binfmt-SpanCursor-view_at"><a class="ref-name" href="#binfmt-SpanCursor-view_at">binfmt.SpanCursor.view_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/binfmt/endian.blood#L120" target="_blank" rel="noopener" title="binfmt.SpanCursor.view_at on GitHub">pkg/binfmt/endian.blood ↗</a></div>
-
-```blood sig
-pub fn SpanCursor.view_at(c: SpanCursor, at: u64, len: u64) -> Option<[u8]>
-```
-
-Borrows `len` bytes at `at` without moving the cursor.
 
 
 ## Constants

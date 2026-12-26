@@ -115,6 +115,20 @@ pub struct ArrayIter
 
 Forward iterator over the direct elements of an array node.
 
+<div class="ref-members" id="of-cbor-ArrayIter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-ArrayIter-next" data-of="cbor.ArrayIter"><a class="ref-name" href="#cbor-ArrayIter-next">cbor.ArrayIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1292" target="_blank" rel="noopener" title="cbor.ArrayIter.next on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn ArrayIter.next(mut it: ArrayIter, doc: Doc) -> Option<NodeId>
+```
+
+Advances `it`, returning the next element's `NodeId`.
+
+</div>
+
 <div class="ref-item" id="cbor-Decoder"><a class="ref-name" href="#cbor-Decoder">cbor.Decoder</a><a class="ref-of" href="#of-cbor-Decoder">26 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L189" target="_blank" rel="noopener" title="cbor.Decoder on GitHub">pkg/cbor/decoder.blood ↗</a></div>
 
 ```blood sig
@@ -125,6 +139,237 @@ Forward, zero-copy pull decoder over one CBOR byte slice.
 
 `Decoder` is `Copy`; pass the same `data` slice to every method. On error, the cursor
 position and item count are left unchanged (`Decoder.for_each` stops at the failing item).
+
+<div class="ref-members" id="of-cbor-Decoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-Decoder-array" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-array">cbor.Decoder.array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L720" target="_blank" rel="noopener" title="cbor.Decoder.array on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.array(mut d: Decoder, data: [u8]) -> Option<u64> fails { Error }
+```
+
+Reads an array header, returning `.Some(len)` for definite arrays or `.None` for indefinite.
+
+<div class="ref-item" id="cbor-Decoder-at" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-at">cbor.Decoder.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L212" target="_blank" rel="noopener" title="cbor.Decoder.at on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.at(d: Decoder) -> u64
+```
+
+Current byte offset in the input slice.
+
+<div class="ref-item" id="cbor-Decoder-bool" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-bool">cbor.Decoder.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L547" target="_blank" rel="noopener" title="cbor.Decoder.bool on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.bool(mut d: Decoder, data: [u8]) -> bool fails { Error }
+```
+
+Reads a boolean (`false` or `true`).
+
+<div class="ref-item" id="cbor-Decoder-break_code" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-break_code">cbor.Decoder.break_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L747" target="_blank" rel="noopener" title="cbor.Decoder.break_code on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.break_code(mut d: Decoder, data: [u8]) fails { Error }
+```
+
+Consumes a break stop code (`0xff`).
+
+<div class="ref-item" id="cbor-Decoder-bytes" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-bytes">cbor.Decoder.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L650" target="_blank" rel="noopener" title="cbor.Decoder.bytes on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.bytes(mut d: Decoder, data: [u8]) -> Vec<u8> fails { Error }
+```
+
+Reads a definite- or indefinite-length byte string into an owned `Vec<u8>`.
+
+<div class="ref-item" id="cbor-Decoder-bytes_slice" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-bytes_slice">cbor.Decoder.bytes_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L645" target="_blank" rel="noopener" title="cbor.Decoder.bytes_slice on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.bytes_slice(mut d: Decoder, data: [u8]) -> [u8] from { data } fails { Error }
+```
+
+Reads a definite-length byte string as a zero-copy borrowed slice into `data`.
+Fails `IndefiniteNotAllowed` if the item is an indefinite-length byte string.
+
+<div class="ref-item" id="cbor-Decoder-expect_end" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-expect_end">cbor.Decoder.expect_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L232" target="_blank" rel="noopener" title="cbor.Decoder.expect_end on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.expect_end(d: Decoder) fails { Error }
+```
+
+Fails `TrailingBytes` if unread bytes remain (unless `options.allow_trailing` is true).
+
+<div class="ref-item" id="cbor-Decoder-f64" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-f64">cbor.Decoder.f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L565" target="_blank" rel="noopener" title="cbor.Decoder.f64 on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.f64(mut d: Decoder, data: [u8]) -> f64 fails { Error }
+```
+
+Reads an IEEE 754 float of any width (f16, f32, or f64) widened losslessly to `f64`.
+
+<div class="ref-item" id="cbor-Decoder-for_each" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-for_each">cbor.Decoder.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L392" target="_blank" rel="noopener" title="cbor.Decoder.for_each on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.for_each(mut d: Decoder, data: [u8], on_event: Event -> () from { on_event }) fails { Error }
+```
+
+Streams every remaining CBOR `Event` in `data` to `on_event` in a block-expanded loop with
+zero heap allocations, enforcing the same per-event rules as `Decoder.next` (`max_items`,
+`max_string_bytes`, `allow_indefinite`, `require_canonical`, and RFC 3629 UTF-8). Because
+`Decoder` is a stateless `Copy` cursor without a container stack, it does not enforce
+`max_depth`, `require_sorted_keys`, `reject_duplicate_keys`, `allow_trailing`, or balanced
+containers; use `validate`, `Doc.parse_with`, or `StreamDecoder` for full validation.
+On error, `on_event` has run for all prior items and `d` stops at the failing item.
+
+<div class="ref-item" id="cbor-Decoder-i64" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-i64">cbor.Decoder.i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L529" target="_blank" rel="noopener" title="cbor.Decoder.i64 on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.i64(mut d: Decoder, data: [u8]) -> i64 fails { Error }
+```
+
+Reads a signed 64-bit integer from major 0 (`0..=i64.MAX`) or major 1 (`i64.MIN..=-1`).
+
+<div class="ref-item" id="cbor-Decoder-is_empty" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-is_empty">cbor.Decoder.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L220" target="_blank" rel="noopener" title="cbor.Decoder.is_empty on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.is_empty(d: Decoder) -> bool
+```
+
+True when the cursor has reached the end of the slice.
+
+<div class="ref-item" id="cbor-Decoder-items_read" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-items_read">cbor.Decoder.items_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L224" target="_blank" rel="noopener" title="cbor.Decoder.items_read on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.items_read(d: Decoder) -> u64
+```
+
+Number of CBOR items read so far.
+
+<div class="ref-item" id="cbor-Decoder-map" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-map">cbor.Decoder.map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L729" target="_blank" rel="noopener" title="cbor.Decoder.map on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.map(mut d: Decoder, data: [u8]) -> Option<u64> fails { Error }
+```
+
+Reads a map header, returning `.Some(pairs)` for definite maps or `.None` for indefinite.
+
+<div class="ref-item" id="cbor-Decoder-neg" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-neg">cbor.Decoder.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L521" target="_blank" rel="noopener" title="cbor.Decoder.neg on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.neg(mut d: Decoder, data: [u8]) -> u64 fails { Error }
+```
+
+Reads a negative integer argument `n` representing `-1 - n` (major type 1).
+
+<div class="ref-item" id="cbor-Decoder-new" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-new">cbor.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L198" target="_blank" rel="noopener" title="cbor.Decoder.new on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.new(data: [u8], options: Options) -> Decoder fails { Error }
+```
+
+Creates a decoder over `data` with `options`, rejecting inputs larger than `options.max_bytes`.
+
+<div class="ref-item" id="cbor-Decoder-next" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-next">cbor.Decoder.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L292" target="_blank" rel="noopener" title="cbor.Decoder.next on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.next(mut d: Decoder, data: [u8]) -> Event fails { Error }
+```
+
+Decodes and returns the next low-level CBOR `Event`, advancing the cursor.
+
+Enforces `max_items`, `max_string_bytes`, `allow_indefinite`, `require_canonical`, and
+RFC 3629 UTF-8 on text strings, without checking container framing, `max_depth`, or map keys.
+
+<div class="ref-item" id="cbor-Decoder-null" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-null">cbor.Decoder.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L556" target="_blank" rel="noopener" title="cbor.Decoder.null on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.null(mut d: Decoder, data: [u8]) fails { Error }
+```
+
+Consumes a `null` item (`0xf6`).
+
+<div class="ref-item" id="cbor-Decoder-options" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-options">cbor.Decoder.options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L228" target="_blank" rel="noopener" title="cbor.Decoder.options on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.options(d: Decoder) -> Options
+```
+
+The decode policy configured on `d`.
+
+<div class="ref-item" id="cbor-Decoder-peek_kind" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-peek_kind">cbor.Decoder.peek_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L260" target="_blank" rel="noopener" title="cbor.Decoder.peek_kind on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.peek_kind(d: Decoder, data: [u8]) -> Kind fails { Error }
+```
+
+Inspects the `Kind` of the next item without advancing the cursor.
+
+<div class="ref-item" id="cbor-Decoder-remaining" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-remaining">cbor.Decoder.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L216" target="_blank" rel="noopener" title="cbor.Decoder.remaining on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.remaining(d: Decoder) -> u64
+```
+
+Unread bytes remaining in the input slice.
+
+<div class="ref-item" id="cbor-Decoder-skip" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-skip">cbor.Decoder.skip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L1156" target="_blank" rel="noopener" title="cbor.Decoder.skip on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.skip(mut d: Decoder, data: [u8]) fails { Error }
+```
+
+Skips and fully validates one complete CBOR data item at the current offset, enforcing the
+configured `options` (RFC 8949 well-formedness, UTF-8, depth, item count, string size,
+canonical forms, and sorted/unique map keys). Uses an inline stack for `depth <= 65` (one
+active frame plus 64 saved parent frames), with zero heap allocations unless
+`reject_duplicate_keys` is set when `!(require_canonical && !allow_indefinite &&
+require_sorted_keys)` (which may allocate on definite maps with 2 or more entries or
+indefinite maps).
+
+<div class="ref-item" id="cbor-Decoder-standard" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-standard">cbor.Decoder.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L206" target="_blank" rel="noopener" title="cbor.Decoder.standard on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.standard(data: [u8]) -> Decoder fails { Error }
+```
+
+Creates a decoder over `data` with `Options.standard`.
+
+<div class="ref-item" id="cbor-Decoder-str_slice" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-str_slice">cbor.Decoder.str_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L678" target="_blank" rel="noopener" title="cbor.Decoder.str_slice on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.str_slice(mut d: Decoder, data: [u8]) -> [u8] from { data } fails { Error }
+```
+
+Reads a definite-length UTF-8 text string as a zero-copy validated `[u8]` slice into `data`.
+Fails `IndefiniteNotAllowed` if the item is an indefinite-length text string.
+
+<div class="ref-item" id="cbor-Decoder-tag" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-tag">cbor.Decoder.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L738" target="_blank" rel="noopener" title="cbor.Decoder.tag on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.tag(mut d: Decoder, data: [u8]) -> u64 fails { Error }
+```
+
+Reads a semantic tag header (major type 6), returning its tag number.
+
+<div class="ref-item" id="cbor-Decoder-text" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-text">cbor.Decoder.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L683" target="_blank" rel="noopener" title="cbor.Decoder.text on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.text(mut d: Decoder, data: [u8]) -> str fails { Error }
+```
+
+Reads a definite- or indefinite-length UTF-8 text string into an owned `str`.
+
+<div class="ref-item" id="cbor-Decoder-u64" data-of="cbor.Decoder"><a class="ref-name" href="#cbor-Decoder-u64">cbor.Decoder.u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L512" target="_blank" rel="noopener" title="cbor.Decoder.u64 on GitHub">pkg/cbor/decoder.blood ↗</a></div>
+
+```blood sig
+pub fn Decoder.u64(mut d: Decoder, data: [u8]) -> u64 fails { Error }
+```
+
+Reads an unsigned 64-bit integer (major type 0).
+
+</div>
 
 <div class="ref-item" id="cbor-Doc"><a class="ref-name" href="#cbor-Doc">cbor.Doc</a><a class="ref-of" href="#of-cbor-Doc">37 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L151" target="_blank" rel="noopener" title="cbor.Doc on GitHub">pkg/cbor/doc.blood ↗</a></div>
 
@@ -139,6 +384,330 @@ Definite-length byte and text spans borrow offsets from the `data` slice passed 
 callers must pass the same unchanged `data` slice to accessors and encoders (including for
 `Doc.as_str_bytes`'s UTF-8 guarantee).
 
+<div class="ref-members" id="of-cbor-Doc">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-Doc-array_iter" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-array_iter">cbor.Doc.array_iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1285" target="_blank" rel="noopener" title="cbor.Doc.array_iter on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.array_iter(doc: Doc, id: NodeId) -> ArrayIter
+```
+
+Starts an iterator over the elements of array node `id` (empty iterator if not an array).
+
+<div class="ref-item" id="cbor-Doc-as_bool" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_bool">cbor.Doc.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1190" target="_blank" rel="noopener" title="cbor.Doc.as_bool on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_bool(doc: Doc, id: NodeId) -> Option<bool>
+```
+
+Boolean value if `id` is `false` or `true`.
+
+<div class="ref-item" id="cbor-Doc-as_bytes" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_bytes">cbor.Doc.as_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1247" target="_blank" rel="noopener" title="cbor.Doc.as_bytes on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_bytes(doc: Doc, id: NodeId, data: [u8]) -> Option<[u8]> from { doc, data }
+```
+
+Zero-copy borrowed byte slice for a byte-string node (into `data` for definite strings or
+`doc`'s internal scratch buffer for assembled indefinite strings).
+
+<div class="ref-item" id="cbor-Doc-as_f16_bits" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_f16_bits">cbor.Doc.as_f16_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1217" target="_blank" rel="noopener" title="cbor.Doc.as_f16_bits on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_f16_bits(doc: Doc, id: NodeId) -> Option<u16>
+```
+
+Raw binary16 bits if `id` is a 16-bit float.
+
+<div class="ref-item" id="cbor-Doc-as_f32" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_f32">cbor.Doc.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1223" target="_blank" rel="noopener" title="cbor.Doc.as_f32 on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_f32(doc: Doc, id: NodeId) -> Option<f32>
+```
+
+`f32` value if `id` is a 16-bit or 32-bit float.
+
+<div class="ref-item" id="cbor-Doc-as_f64" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_f64">cbor.Doc.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1234" target="_blank" rel="noopener" title="cbor.Doc.as_f64 on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_f64(doc: Doc, id: NodeId) -> Option<f64>
+```
+
+`f64` value if `id` is any IEEE 754 float (f16, f32, or f64).
+
+<div class="ref-item" id="cbor-Doc-as_i64" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_i64">cbor.Doc.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1178" target="_blank" rel="noopener" title="cbor.Doc.as_i64 on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_i64(doc: Doc, id: NodeId) -> Option<i64>
+```
+
+Signed 64-bit integer if `id` is major type 0 or 1 and fits in `i64`.
+
+<div class="ref-item" id="cbor-Doc-as_neg" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_neg">cbor.Doc.as_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1174" target="_blank" rel="noopener" title="cbor.Doc.as_neg on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_neg(doc: Doc, id: NodeId) -> Option<u64>
+```
+
+Negative integer argument `n` (value `-1 - n`) if `id` is major type 1.
+
+<div class="ref-item" id="cbor-Doc-as_simple" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_simple">cbor.Doc.as_simple</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1211" target="_blank" rel="noopener" title="cbor.Doc.as_simple on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_simple(doc: Doc, id: NodeId) -> Option<u8>
+```
+
+Simple value byte if `id` is an unassigned simple value.
+
+<div class="ref-item" id="cbor-Doc-as_str" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_str">cbor.Doc.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1259" target="_blank" rel="noopener" title="cbor.Doc.as_str on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_str(doc: Doc, id: NodeId, data: [u8]) -> Option<str>
+```
+
+Copies a text-string node into an owned `str`.
+
+<div class="ref-item" id="cbor-Doc-as_str_bytes" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_str_bytes">cbor.Doc.as_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1253" target="_blank" rel="noopener" title="cbor.Doc.as_str_bytes on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_str_bytes(doc: Doc, id: NodeId, data: [u8]) -> Option<[u8]> from { doc, data }
+```
+
+Zero-copy borrowed validated UTF-8 slice for a text-string node.
+
+<div class="ref-item" id="cbor-Doc-as_u64" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-as_u64">cbor.Doc.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1170" target="_blank" rel="noopener" title="cbor.Doc.as_u64 on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_u64(doc: Doc, id: NodeId) -> Option<u64>
+```
+
+Unsigned 64-bit integer value if `id` is major type 0.
+
+<div class="ref-item" id="cbor-Doc-consumed_bytes" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-consumed_bytes">cbor.Doc.consumed_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1128" target="_blank" rel="noopener" title="cbor.Doc.consumed_bytes on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.consumed_bytes(doc: Doc) -> u64
+```
+
+Bytes consumed by the current parsed document (`0` when empty or after a failed
+`Doc.parse_into`).
+
+<div class="ref-item" id="cbor-Doc-encode" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-encode">cbor.Doc.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1484" target="_blank" rel="noopener" title="cbor.Doc.encode on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.encode(doc: Doc, data: [u8]) -> Vec<u8>
+```
+
+Encodes the entire `doc` into a fresh `Vec<u8>`.
+
+<div class="ref-item" id="cbor-Doc-encode_deterministic" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-encode_deterministic">cbor.Doc.encode_deterministic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1820" target="_blank" rel="noopener" title="cbor.Doc.encode_deterministic on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.encode_deterministic(doc: Doc, data: [u8]) -> Vec<u8> fails { Error }
+```
+
+Encodes the entire `doc` in RFC 8949 Section 4.2.1 Core Deterministic Encoding form with the
+Section 4.2.2 single-NaN policy (`0xf9 0x7e 0x00`).
+
+<div class="ref-item" id="cbor-Doc-encode_deterministic_node_into" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-encode_deterministic_node_into">cbor.Doc.encode_deterministic_node_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1811" target="_blank" rel="noopener" title="cbor.Doc.encode_deterministic_node_into on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.encode_deterministic_node_into(doc: Doc, id: NodeId, data: [u8], mut enc: Encoder) fails { Error }
+```
+
+Encodes subtree `id` of `doc` in RFC 8949 Section 4.2.1 Core Deterministic Encoding form
+(definite containers, shortest integers/lengths/tags/floats, map keys sorted bytewise
+lexicographically, rejecting duplicate map keys), plus the Section 4.2.2 single-NaN policy
+(`0xf9 0x7e 0x00`). On error, `enc` may contain a partial prefix.
+
+<div class="ref-item" id="cbor-Doc-encode_node_into" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-encode_node_into">cbor.Doc.encode_node_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1474" target="_blank" rel="noopener" title="cbor.Doc.encode_node_into on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.encode_node_into(doc: Doc, id: NodeId, data: [u8], mut enc: Encoder)
+```
+
+Encodes `doc` (starting at `id`) into `enc` using minimal integers, definite containers,
+and original float widths (preserving wire float widths from `doc`).
+
+<div class="ref-item" id="cbor-Doc-get_text" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-get_text">cbor.Doc.get_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1343" target="_blank" rel="noopener" title="cbor.Doc.get_text on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.get_text(doc: Doc, id: NodeId, data: [u8], key: str) -> Option<NodeId>
+```
+
+Looks up the first entry in map `id` whose text key equals `key`.
+
+<div class="ref-item" id="cbor-Doc-get_u64" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-get_u64">cbor.Doc.get_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1373" target="_blank" rel="noopener" title="cbor.Doc.get_u64 on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.get_u64(doc: Doc, id: NodeId, key: u64) -> Option<NodeId>
+```
+
+Looks up the first entry in map `id` whose unsigned integer key equals `key`.
+
+<div class="ref-item" id="cbor-Doc-is_empty" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-is_empty">cbor.Doc.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1136" target="_blank" rel="noopener" title="cbor.Doc.is_empty on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.is_empty(doc: Doc) -> bool
+```
+
+True when `doc` has no parsed root node.
+
+<div class="ref-item" id="cbor-Doc-is_null" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-is_null">cbor.Doc.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1201" target="_blank" rel="noopener" title="cbor.Doc.is_null on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.is_null(doc: Doc, id: NodeId) -> bool
+```
+
+True iff `id` is CBOR `null`.
+
+<div class="ref-item" id="cbor-Doc-is_undefined" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-is_undefined">cbor.Doc.is_undefined</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1205" target="_blank" rel="noopener" title="cbor.Doc.is_undefined on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.is_undefined(doc: Doc, id: NodeId) -> bool
+```
+
+True iff `id` is CBOR `undefined`.
+
+<div class="ref-item" id="cbor-Doc-kind" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-kind">cbor.Doc.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1144" target="_blank" rel="noopener" title="cbor.Doc.kind on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.kind(doc: Doc, id: NodeId) -> Kind
+```
+
+Returns the `Kind` of node `id`, or `.Null` if out of range.
+
+<div class="ref-item" id="cbor-Doc-len" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-len">cbor.Doc.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1163" target="_blank" rel="noopener" title="cbor.Doc.len on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.len(doc: Doc, id: NodeId) -> u64
+```
+
+Element count for arrays, pair count for maps, byte length for byte/text strings, else 0.
+
+<div class="ref-item" id="cbor-Doc-map_iter" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-map_iter">cbor.Doc.map_iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1310" target="_blank" rel="noopener" title="cbor.Doc.map_iter on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.map_iter(doc: Doc, id: NodeId) -> MapIter
+```
+
+Starts an iterator over the `(key, value)` pairs of map node `id` (empty if not a map).
+
+<div class="ref-item" id="cbor-Doc-new" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-new">cbor.Doc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L213" target="_blank" rel="noopener" title="cbor.Doc.new on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.new() -> Doc
+```
+
+An empty `Doc` ready for `Doc.parse_into`.
+
+<div class="ref-item" id="cbor-Doc-next_sibling" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-next_sibling">cbor.Doc.next_sibling</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1157" target="_blank" rel="noopener" title="cbor.Doc.next_sibling on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.next_sibling(doc: Doc, id: NodeId) -> NodeId
+```
+
+Returns the next sibling `NodeId` after `id` in `O(1)`.
+
+<div class="ref-item" id="cbor-Doc-node_count" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-node_count">cbor.Doc.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1132" target="_blank" rel="noopener" title="cbor.Doc.node_count on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.node_count(doc: Doc) -> u64
+```
+
+Number of tape nodes stored in `doc`.
+
+<div class="ref-item" id="cbor-Doc-parse" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-parse">cbor.Doc.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L219" target="_blank" rel="noopener" title="cbor.Doc.parse on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.parse(data: [u8]) -> Doc fails { Error }
+```
+
+Parses one complete CBOR item from `data` under `Options.standard`.
+
+<div class="ref-item" id="cbor-Doc-parse_deterministic" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-parse_deterministic">cbor.Doc.parse_deterministic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L225" target="_blank" rel="noopener" title="cbor.Doc.parse_deterministic on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.parse_deterministic(data: [u8]) -> Doc fails { Error }
+```
+
+Parses one complete deterministic CBOR item from `data` under `Options.deterministic`.
+
+<div class="ref-item" id="cbor-Doc-parse_into" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-parse_into">cbor.Doc.parse_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L252" target="_blank" rel="noopener" title="cbor.Doc.parse_into on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.parse_into(mut doc: Doc, data: [u8], options: Options) fails { Error }
+```
+
+Parses `data` into `doc`, clearing previous contents while reusing its backing capacity.
+
+Allocates zero heap bytes when all of the following hold:
+1. Retained `nodes` capacity covers both the initial estimate (capped by `options.max_items`,
+   including `0`) and the actual node count, and retained `scratch` capacity covers
+   concatenated indefinite-length string bytes.
+2. At most 65 containers or tags are simultaneously open (the active frame plus 64 saved parent
+   frames, including empty indefinite containers before their terminating break).
+3. When `require_sorted_keys` is set, at most 65 maps are simultaneously open.
+4. Unsorted duplicate-key tracking (`reject_duplicate_keys` when
+   `!(require_canonical && !allow_indefinite && require_sorted_keys)`) is not triggered; it
+   may allocate for maps with 2 or more entries or indefinite maps.
+
+The tape is capped at `0xffff_ffff` nodes (failing with `ItemLimit { max: 0xffff_ffff }`) so
+every `NodeId` and exclusive subtree end fits in `u32`. Any error clears `doc` and resets
+`Doc.consumed_bytes` to `0`.
+
+<div class="ref-item" id="cbor-Doc-parse_with" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-parse_with">cbor.Doc.parse_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L230" target="_blank" rel="noopener" title="cbor.Doc.parse_with on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.parse_with(data: [u8], options: Options) -> Doc fails { Error }
+```
+
+Parses one complete CBOR item from `data` under `options`.
+
+<div class="ref-item" id="cbor-Doc-root" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-root">cbor.Doc.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1140" target="_blank" rel="noopener" title="cbor.Doc.root on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.root(doc: Doc) -> NodeId
+```
+
+Root node id (index 0).
+
+<div class="ref-item" id="cbor-Doc-subtree_end" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-subtree_end">cbor.Doc.subtree_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1150" target="_blank" rel="noopener" title="cbor.Doc.subtree_end on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.subtree_end(doc: Doc, id: NodeId) -> u64
+```
+
+Returns the tape index immediately past the subtree rooted at `id` in `O(1)`.
+
+<div class="ref-item" id="cbor-Doc-tag_child" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-tag_child">cbor.Doc.tag_child</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1270" target="_blank" rel="noopener" title="cbor.Doc.tag_child on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.tag_child(doc: Doc, id: NodeId) -> Option<NodeId>
+```
+
+The child node wrapped by semantic tag `id`.
+
+<div class="ref-item" id="cbor-Doc-tag_number" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-tag_number">cbor.Doc.tag_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1266" target="_blank" rel="noopener" title="cbor.Doc.tag_number on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.tag_number(doc: Doc, id: NodeId) -> Option<u64>
+```
+
+Tag number if `id` is a semantic tag (major type 6).
+
+<div class="ref-item" id="cbor-Doc-to_value" data-of="cbor.Doc"><a class="ref-name" href="#cbor-Doc-to_value">cbor.Doc.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L140" target="_blank" rel="noopener" title="cbor.Doc.to_value on GitHub">pkg/cbor/value.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.to_value(doc: Doc, id: NodeId, data: [u8]) -> Value
+```
+
+Converts node `id` of a parsed `Doc` into an owned `Value`.
+
+</div>
+
 <div class="ref-item" id="cbor-Encoder"><a class="ref-name" href="#cbor-Encoder">cbor.Encoder</a><a class="ref-of" href="#of-cbor-Encoder">35 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L6" target="_blank" rel="noopener" title="cbor.Encoder on GitHub">pkg/cbor/encoder.blood ↗</a></div>
 
 ```blood sig
@@ -146,6 +715,301 @@ pub struct Encoder
 ```
 
 Owning CBOR byte encoder backed by a contiguous `std.bytes.Bytes` buffer.
+
+<div class="ref-members" id="of-cbor-Encoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-Encoder-array" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-array">cbor.Encoder.array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L141" target="_blank" rel="noopener" title="cbor.Encoder.array on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.array(mut e: Encoder, len: u64)
+```
+
+Encodes a definite-length array header (major type 4) for `len` following items.
+
+<div class="ref-item" id="cbor-Encoder-begin_array" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-begin_array">cbor.Encoder.begin_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L236" target="_blank" rel="noopener" title="cbor.Encoder.begin_array on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.begin_array(mut e: Encoder)
+```
+
+Begins an indefinite-length array (`0x9f`); terminate with `end_indef`.
+
+<div class="ref-item" id="cbor-Encoder-begin_bytes" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-begin_bytes">cbor.Encoder.begin_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L227" target="_blank" rel="noopener" title="cbor.Encoder.begin_bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.begin_bytes(mut e: Encoder)
+```
+
+Begins an indefinite-length byte string (`0x5f`); follow with definite `bytes` chunks and
+`end_indef`.
+
+<div class="ref-item" id="cbor-Encoder-begin_map" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-begin_map">cbor.Encoder.begin_map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L240" target="_blank" rel="noopener" title="cbor.Encoder.begin_map on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.begin_map(mut e: Encoder)
+```
+
+Begins an indefinite-length map (`0xbf`); terminate with `end_indef`.
+
+<div class="ref-item" id="cbor-Encoder-begin_text" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-begin_text">cbor.Encoder.begin_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L232" target="_blank" rel="noopener" title="cbor.Encoder.begin_text on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.begin_text(mut e: Encoder)
+```
+
+Begins an indefinite-length text string (`0x7f`); follow with definite `text` chunks and
+`end_indef`.
+
+<div class="ref-item" id="cbor-Encoder-bool" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-bool">cbor.Encoder.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L159" target="_blank" rel="noopener" title="cbor.Encoder.bool on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.bool(mut e: Encoder, v: bool)
+```
+
+Encodes a boolean (`0xf4` for `false`, `0xf5` for `true`).
+
+<div class="ref-item" id="cbor-Encoder-bytes" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-bytes">cbor.Encoder.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L116" target="_blank" rel="noopener" title="cbor.Encoder.bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.bytes(mut e: Encoder, data: [u8])
+```
+
+Encodes a definite-length byte string (major type 2).
+
+<div class="ref-item" id="cbor-Encoder-clear" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-clear">cbor.Encoder.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L42" target="_blank" rel="noopener" title="cbor.Encoder.clear on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.clear(mut e: Encoder)
+```
+
+Clears written bytes while retaining buffer capacity.
+
+<div class="ref-item" id="cbor-Encoder-end_indef" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-end_indef">cbor.Encoder.end_indef</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L244" target="_blank" rel="noopener" title="cbor.Encoder.end_indef on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.end_indef(mut e: Encoder)
+```
+
+Writes the CBOR indefinite-length break stop code (`0xff`).
+
+<div class="ref-item" id="cbor-Encoder-f16_bits" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-f16_bits">cbor.Encoder.f16_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L190" target="_blank" rel="noopener" title="cbor.Encoder.f16_bits on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.f16_bits(mut e: Encoder, bits: u16)
+```
+
+Encodes an IEEE 754 binary16 float from its raw 16-bit representation (`0xf9` + 2 BE bytes).
+
+<div class="ref-item" id="cbor-Encoder-f32" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-f32">cbor.Encoder.f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L196" target="_blank" rel="noopener" title="cbor.Encoder.f32 on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.f32(mut e: Encoder, v: f32)
+```
+
+Encodes an IEEE 754 binary32 float unconditionally (`0xfa` + 4 BE bytes).
+
+<div class="ref-item" id="cbor-Encoder-f64" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-f64">cbor.Encoder.f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L203" target="_blank" rel="noopener" title="cbor.Encoder.f64 on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.f64(mut e: Encoder, v: f64)
+```
+
+Encodes an IEEE 754 binary64 float unconditionally (`0xfb` + 8 BE bytes).
+
+<div class="ref-item" id="cbor-Encoder-finish" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-finish">cbor.Encoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L50" target="_blank" rel="noopener" title="cbor.Encoder.finish on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.finish(move e: Encoder) -> Vec<u8>
+```
+
+Consumes the encoder and returns the encoded bytes as `Vec<u8>`.
+
+<div class="ref-item" id="cbor-Encoder-finish_bytes" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-finish_bytes">cbor.Encoder.finish_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L57" target="_blank" rel="noopener" title="cbor.Encoder.finish_bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.finish_bytes(move e: Encoder) -> std.bytes.Bytes
+```
+
+Consumes the encoder and returns the encoded bytes as `std.bytes.Bytes`.
+
+<div class="ref-item" id="cbor-Encoder-float_preferred" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-float_preferred">cbor.Encoder.float_preferred</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L212" target="_blank" rel="noopener" title="cbor.Encoder.float_preferred on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.float_preferred(mut e: Encoder, v: f64)
+```
+
+Encodes `v` in the shortest IEEE 754 representation (binary16, binary32, or binary64) that
+preserves its exact value (RFC 8949 Section 4.2.1), mapping any NaN to `0xf9 0x7e 0x00` per
+the Section 4.2.2 single-NaN policy.
+
+<div class="ref-item" id="cbor-Encoder-from_bytes" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-from_bytes">cbor.Encoder.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L24" target="_blank" rel="noopener" title="cbor.Encoder.from_bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.from_bytes(move out: std.bytes.Bytes) -> Encoder
+```
+
+Builds an encoder appending to existing bytes.
+
+<div class="ref-item" id="cbor-Encoder-i64" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-i64">cbor.Encoder.i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L100" target="_blank" rel="noopener" title="cbor.Encoder.i64 on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.i64(mut e: Encoder, v: i64)
+```
+
+Encodes a signed 64-bit integer using major type 0 for `v >= 0` and major type 1 for `v < 0`.
+
+<div class="ref-item" id="cbor-Encoder-is_empty" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-is_empty">cbor.Encoder.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L34" target="_blank" rel="noopener" title="cbor.Encoder.is_empty on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.is_empty(e: Encoder) -> bool
+```
+
+True when no bytes have been written.
+
+<div class="ref-item" id="cbor-Encoder-len" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-len">cbor.Encoder.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L30" target="_blank" rel="noopener" title="cbor.Encoder.len on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.len(e: Encoder) -> u64
+```
+
+Number of encoded bytes written so far.
+
+<div class="ref-item" id="cbor-Encoder-map" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-map">cbor.Encoder.map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L147" target="_blank" rel="noopener" title="cbor.Encoder.map on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.map(mut e: Encoder, len: u64)
+```
+
+Encodes a definite-length map header (major type 5) for `len` following key-value pairs.
+
+<div class="ref-item" id="cbor-Encoder-neg" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-neg">cbor.Encoder.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L94" target="_blank" rel="noopener" title="cbor.Encoder.neg on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.neg(mut e: Encoder, n: u64)
+```
+
+Encodes a negative integer `-1 - n` (major type 1) in minimal RFC 8949 form.
+
+<div class="ref-item" id="cbor-Encoder-new" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-new">cbor.Encoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L12" target="_blank" rel="noopener" title="cbor.Encoder.new on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.new() -> Encoder
+```
+
+A fresh empty encoder.
+
+<div class="ref-item" id="cbor-Encoder-null" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-null">cbor.Encoder.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L165" target="_blank" rel="noopener" title="cbor.Encoder.null on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.null(mut e: Encoder)
+```
+
+Encodes `null` (`0xf6`).
+
+<div class="ref-item" id="cbor-Encoder-raw" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-raw">cbor.Encoder.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L82" target="_blank" rel="noopener" title="cbor.Encoder.raw on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.raw(mut e: Encoder, bytes: [u8])
+```
+
+Appends raw pre-encoded CBOR bytes verbatim without validation.
+
+<div class="ref-item" id="cbor-Encoder-reserve" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-reserve">cbor.Encoder.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L46" target="_blank" rel="noopener" title="cbor.Encoder.reserve on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.reserve(mut e: Encoder, spare: u64)
+```
+
+Ensures room for at least `spare` additional bytes.
+
+<div class="ref-item" id="cbor-Encoder-simple" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-simple">cbor.Encoder.simple</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L178" target="_blank" rel="noopener" title="cbor.Encoder.simple on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.simple(mut e: Encoder, v: u8) fails { Error }
+```
+
+Encodes a simple value (major type 7). Rejects reserved range `24..=31` per
+RFC 8949 Section 3.3.
+
+<div class="ref-item" id="cbor-Encoder-tag" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-tag">cbor.Encoder.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L153" target="_blank" rel="noopener" title="cbor.Encoder.tag on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.tag(mut e: Encoder, tag: u64)
+```
+
+Encodes a semantic tag header (major type 6) preceding one tagged item.
+
+<div class="ref-item" id="cbor-Encoder-text" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-text">cbor.Encoder.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L122" target="_blank" rel="noopener" title="cbor.Encoder.text on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.text(mut e: Encoder, s: str)
+```
+
+Encodes a definite-length UTF-8 text string (major type 3).
+
+<div class="ref-item" id="cbor-Encoder-text_bytes" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-text_bytes">cbor.Encoder.text_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L130" target="_blank" rel="noopener" title="cbor.Encoder.text_bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.text_bytes(mut e: Encoder, utf8: [u8]) fails { Error }
+```
+
+Validates `utf8` as RFC 3629 UTF-8 and encodes it as a definite-length text string
+(major type 3).
+
+<div class="ref-item" id="cbor-Encoder-u64" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-u64">cbor.Encoder.u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L88" target="_blank" rel="noopener" title="cbor.Encoder.u64 on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.u64(mut e: Encoder, v: u64)
+```
+
+Encodes an unsigned integer (major type 0) in minimal RFC 8949 form.
+
+<div class="ref-item" id="cbor-Encoder-undefined" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-undefined">cbor.Encoder.undefined</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L171" target="_blank" rel="noopener" title="cbor.Encoder.undefined on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.undefined(mut e: Encoder)
+```
+
+Encodes `undefined` (`0xf7`).
+
+<div class="ref-item" id="cbor-Encoder-value" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-value">cbor.Encoder.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L214" target="_blank" rel="noopener" title="cbor.Encoder.value on GitHub">pkg/cbor/value.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.value(mut enc: Encoder, v: Value) fails { Error }
+```
+
+Encodes `v` into `enc` using minimal integers, definite containers, and preferred floats
+(preserving map entry order without sorting).
+
+<div class="ref-item" id="cbor-Encoder-value_deterministic" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-value_deterministic">cbor.Encoder.value_deterministic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L260" target="_blank" rel="noopener" title="cbor.Encoder.value_deterministic on GitHub">pkg/cbor/value.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.value_deterministic(mut enc: Encoder, v: Value) fails { Error }
+```
+
+Encodes `v` into `enc` in RFC 8949 Section 4.2 Core Deterministic Encoding form:
+minimal integers/lengths/tags, preferred shortest floats with canonical NaN `0xf9 0x7e 0x00`,
+definite containers, and map keys sorted in bytewise lexicographic order (rejecting duplicates).
+
+<div class="ref-item" id="cbor-Encoder-view_of" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-view_of">cbor.Encoder.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L38" target="_blank" rel="noopener" title="cbor.Encoder.view_of on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.view_of(e: Encoder) -> [u8]
+```
+
+The encoded bytes written so far, borrowed.
+
+<div class="ref-item" id="cbor-Encoder-with_capacity" data-of="cbor.Encoder"><a class="ref-name" href="#cbor-Encoder-with_capacity">cbor.Encoder.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L18" target="_blank" rel="noopener" title="cbor.Encoder.with_capacity on GitHub">pkg/cbor/encoder.blood ↗</a></div>
+
+```blood sig
+pub fn Encoder.with_capacity(cap: u64) -> Encoder
+```
+
+A fresh encoder with room for at least `cap` bytes.
+
+</div>
 
 <div class="ref-item" id="cbor-Error"><a class="ref-name" href="#cbor-Error">cbor.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L229" target="_blank" rel="noopener" title="cbor.Error on GitHub">pkg/cbor/types.blood ↗</a></div>
 
@@ -171,6 +1035,20 @@ pub struct MapIter
 
 Forward iterator over the `(key, value)` pairs of a map node.
 
+<div class="ref-members" id="of-cbor-MapIter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-MapIter-next" data-of="cbor.MapIter"><a class="ref-name" href="#cbor-MapIter-next">cbor.MapIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1317" target="_blank" rel="noopener" title="cbor.MapIter.next on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn MapIter.next(mut it: MapIter, doc: Doc) -> Option<(NodeId, NodeId)>
+```
+
+Advances `it`, returning the next `(key_id, value_id)` pair.
+
+</div>
+
 <div class="ref-item" id="cbor-NodeId"><a class="ref-name" href="#cbor-NodeId">cbor.NodeId</a><a class="ref-of" href="#of-cbor-NodeId">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L13" target="_blank" rel="noopener" title="cbor.NodeId on GitHub">pkg/cbor/doc.blood ↗</a></div>
 
 ```blood sig
@@ -178,6 +1056,28 @@ pub struct NodeId
 ```
 
 Dense 32-bit index identifying one node inside a `Doc`.
+
+<div class="ref-members" id="of-cbor-NodeId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-NodeId-index" data-of="cbor.NodeId"><a class="ref-name" href="#cbor-NodeId-index">cbor.NodeId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L19" target="_blank" rel="noopener" title="cbor.NodeId.index on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn NodeId.index(id: NodeId) -> u64
+```
+
+Returns the zero-based tape index of `id`.
+
+<div class="ref-item" id="cbor-NodeId-root" data-of="cbor.NodeId"><a class="ref-name" href="#cbor-NodeId-root">cbor.NodeId.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L23" target="_blank" rel="noopener" title="cbor.NodeId.root on GitHub">pkg/cbor/doc.blood ↗</a></div>
+
+```blood sig
+pub fn NodeId.root() -> NodeId
+```
+
+The root node identifier (`0`).
+
+</div>
 
 <div class="ref-item" id="cbor-Options"><a class="ref-name" href="#cbor-Options">cbor.Options</a><a class="ref-of" href="#of-cbor-Options">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L151" target="_blank" rel="noopener" title="cbor.Options on GitHub">pkg/cbor/types.blood ↗</a></div>
 
@@ -207,6 +1107,37 @@ including `allow_trailing`.
 - `reject_duplicate_keys: bool`: When true, reject duplicate keys inside any map.
 - `allow_trailing: bool`: When true, permit trailing bytes after the root item (RFC 8742 CBOR sequences).
 
+<div class="ref-members" id="of-cbor-Options">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-Options-deterministic" data-of="cbor.Options"><a class="ref-name" href="#cbor-Options-deterministic">cbor.Options.deterministic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L185" target="_blank" rel="noopener" title="cbor.Options.deterministic on GitHub">pkg/cbor/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.deterministic() -> Options
+```
+
+Strict RFC 8949 Section 4.2 Core Deterministic Encoding policy: definite-length only,
+shortest integer/length/tag/float forms, canonical NaN, and strictly sorted unique map keys.
+
+<div class="ref-item" id="cbor-Options-sequence" data-of="cbor.Options"><a class="ref-name" href="#cbor-Options-sequence">cbor.Options.sequence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L196" target="_blank" rel="noopener" title="cbor.Options.sequence on GitHub">pkg/cbor/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.sequence() -> Options
+```
+
+Standard limits permitting trailing bytes for RFC 8742 CBOR sequences.
+
+<div class="ref-item" id="cbor-Options-standard" data-of="cbor.Options"><a class="ref-name" href="#cbor-Options-standard">cbor.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L180" target="_blank" rel="noopener" title="cbor.Options.standard on GitHub">pkg/cbor/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.standard() -> Options
+```
+
+Standard RFC 8949 limits: 16 MiB input/strings, depth 64, 1,048,576 items, indefinite allowed.
+
+</div>
+
 <div class="ref-item" id="cbor-StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder">cbor.StreamDecoder</a><a class="ref-of" href="#of-cbor-StreamDecoder">13 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L37" target="_blank" rel="noopener" title="cbor.StreamDecoder on GitHub">pkg/cbor/stream.blood ↗</a></div>
 
 ```blood sig
@@ -219,6 +1150,133 @@ at a time), full container/tag/indefinite-chunk framing validation, and configur
 Uses an inline 16-level container stack with zero heap stack allocation for definite streams
 under plain options, spilling seamlessly to a general frame stack when indefinite containers,
 depth > 16, `require_canonical`, or map-key ordering/uniqueness checks are active.
+
+<div class="ref-members" id="of-cbor-StreamDecoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-StreamDecoder-buffer" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-buffer">cbor.StreamDecoder.buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L113" target="_blank" rel="noopener" title="cbor.StreamDecoder.buffer on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.buffer(s: StreamDecoder) -> [u8]
+```
+
+Borrowed backing buffer slice indexed by `Event.Bytes` and `Event.Text` spans returned from
+`StreamDecoder.next`. Valid until the next `push` or `try_push`.
+
+<div class="ref-item" id="cbor-StreamDecoder-buffered_bytes" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-buffered_bytes">cbor.StreamDecoder.buffered_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L105" target="_blank" rel="noopener" title="cbor.StreamDecoder.buffered_bytes on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.buffered_bytes(s: StreamDecoder) -> u64
+```
+
+Number of unread bytes currently buffered.
+
+<div class="ref-item" id="cbor-StreamDecoder-depth" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-depth">cbor.StreamDecoder.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L121" target="_blank" rel="noopener" title="cbor.StreamDecoder.depth on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.depth(s: StreamDecoder) -> u64
+```
+
+Current container/tag nesting depth.
+
+<div class="ref-item" id="cbor-StreamDecoder-drain" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-drain">cbor.StreamDecoder.drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L353" target="_blank" rel="noopener" title="cbor.StreamDecoder.drain on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.drain(mut s: StreamDecoder, on_event: (Event, [u8]) -> () from { on_event }) -> Step fails { Error }
+```
+
+Drains every complete `Event` currently buffered in `s` to `on_event(event, buffer)` in a
+register-hoisted, block-expanded loop, returning `.NeedMore` or `.Eof` when the buffer is
+exhausted. Enforces the exact same RFC 8949 framing, UTF-8, bounds, and deterministic rules
+as `next`.
+
+<div class="ref-item" id="cbor-StreamDecoder-finish" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-finish">cbor.StreamDecoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L150" target="_blank" rel="noopener" title="cbor.StreamDecoder.finish on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.finish(mut s: StreamDecoder)
+```
+
+Marks physical end of input. Subsequent `next()` calls drain remaining events and either
+return `Step.Eof` or fail `UnexpectedEof` if a token or container is incomplete.
+
+<div class="ref-item" id="cbor-StreamDecoder-is_finished" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-is_finished">cbor.StreamDecoder.is_finished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L117" target="_blank" rel="noopener" title="cbor.StreamDecoder.is_finished on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.is_finished(s: StreamDecoder) -> bool
+```
+
+True after `StreamDecoder.finish` has been called.
+
+<div class="ref-item" id="cbor-StreamDecoder-new" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-new">cbor.StreamDecoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L61" target="_blank" rel="noopener" title="cbor.StreamDecoder.new on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.new() -> StreamDecoder
+```
+
+Creates a `StreamDecoder` with `Options.standard`.
+
+<div class="ref-item" id="cbor-StreamDecoder-next" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-next">cbor.StreamDecoder.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L158" target="_blank" rel="noopener" title="cbor.StreamDecoder.next on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.next(mut s: StreamDecoder) -> Step fails { Error }
+```
+
+Pulls the next `Step` from the incremental stream.
+
+Decodes plain definite items directly on the inline stack and falls through to the general
+path for EOF, truncation, limits, indefinite items, canonical checks, and map-key tracking.
+Any decoding failure latches the decoder into `WrongState` for subsequent calls.
+
+<div class="ref-item" id="cbor-StreamDecoder-offset" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-offset">cbor.StreamDecoder.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L101" target="_blank" rel="noopener" title="cbor.StreamDecoder.offset on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.offset(s: StreamDecoder) -> u64
+```
+
+Absolute byte offset of the next unread byte in the stream.
+
+<div class="ref-item" id="cbor-StreamDecoder-push" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-push">cbor.StreamDecoder.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L130" target="_blank" rel="noopener" title="cbor.StreamDecoder.push on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.push(mut s: StreamDecoder, chunk: [u8]) fails { Error }
+```
+
+Appends `chunk` to the stream buffer (compacting consumed bytes first). Does not enforce
+`max_buffer_bytes` (use `StreamDecoder.try_push` for bounded buffering); decoding remains
+subject to the cumulative `options.max_bytes` limit (failing `InputTooLarge` unless an earlier
+check applies first, such as `TrailingBytes` after a completed root or
+`ItemLimit`/`StringTooLarge` when a token's first byte still fits).
+
+<div class="ref-item" id="cbor-StreamDecoder-try_push" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-try_push">cbor.StreamDecoder.try_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L137" target="_blank" rel="noopener" title="cbor.StreamDecoder.try_push on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.try_push(mut s: StreamDecoder, chunk: [u8]) fails { Error }
+```
+
+Appends `chunk` if unread bytes plus `chunk.len()` stays within `max_buffer_bytes`; otherwise
+fails `BufferTooLarge` without mutating or poisoning the decoder.
+
+<div class="ref-item" id="cbor-StreamDecoder-with_buffer_limit" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-with_buffer_limit">cbor.StreamDecoder.with_buffer_limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L75" target="_blank" rel="noopener" title="cbor.StreamDecoder.with_buffer_limit on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.with_buffer_limit(options: Options, max_buffer_bytes: u64) -> StreamDecoder
+```
+
+Creates a `StreamDecoder` with `options` and an explicit unread-buffer limit for `try_push`.
+`options.max_bytes` still bounds total cumulative bytes decoded across the stream, while
+`max_buffer_bytes` bounds only currently unread buffered bytes.
+
+<div class="ref-item" id="cbor-StreamDecoder-with_options" data-of="cbor.StreamDecoder"><a class="ref-name" href="#cbor-StreamDecoder-with_options">cbor.StreamDecoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L68" target="_blank" rel="noopener" title="cbor.StreamDecoder.with_options on GitHub">pkg/cbor/stream.blood ↗</a></div>
+
+```blood sig
+pub fn StreamDecoder.with_options(options: Options) -> StreamDecoder
+```
+
+Creates a `StreamDecoder` with `options` (and `max_buffer_bytes = options.max_bytes` for
+`try_push`).
+
+</div>
 
 
 ## Enums
@@ -238,6 +1296,20 @@ as RFC 3629 UTF-8 before the event is returned.
 - `Negative { value: u64 }`: Negative integer `-1 - value` (full RFC 8949 range `-2^64 ..= -1`).
 - `Array { len: std.Option<u64> }`: Array header: `.Some(n)` for definite length, `.None` for indefinite length.
 - `Map { len: std.Option<u64> }`: Map header: `.Some(n)` for definite pair count, `.None` for indefinite length.
+
+<div class="ref-members" id="of-cbor-Event">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-Event-kind" data-of="cbor.Event"><a class="ref-name" href="#cbor-Event-kind">cbor.Event.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L273" target="_blank" rel="noopener" title="cbor.Event.kind on GitHub">pkg/cbor/types.blood ↗</a></div>
+
+```blood sig
+pub fn Event.kind(e: Event) -> Kind
+```
+
+Returns the logical `Kind` of an `Event`.
+
+</div>
 
 <div class="ref-item" id="cbor-Fault"><a class="ref-name" href="#cbor-Fault">cbor.Fault</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L202" target="_blank" rel="noopener" title="cbor.Fault on GitHub">pkg/cbor/types.blood ↗</a></div>
 
@@ -271,6 +1343,28 @@ pub enum Major { Unsigned, Negative, Bytes, Text, Array, Map, Tag, SimpleOrFloat
 
 The 8 CBOR major types encoded in the high 3 bits of an initial byte.
 
+<div class="ref-members" id="of-cbor-Major">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-Major-code" data-of="cbor.Major"><a class="ref-name" href="#cbor-Major-code">cbor.Major.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L98" target="_blank" rel="noopener" title="cbor.Major.code on GitHub">pkg/cbor/types.blood ↗</a></div>
+
+```blood sig
+pub fn Major.code(m: Major) -> u8
+```
+
+Returns the 3-bit wire code `0..=7` for `m`.
+
+<div class="ref-item" id="cbor-Major-from_code" data-of="cbor.Major"><a class="ref-name" href="#cbor-Major-from_code">cbor.Major.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L82" target="_blank" rel="noopener" title="cbor.Major.from_code on GitHub">pkg/cbor/types.blood ↗</a></div>
+
+```blood sig
+pub fn Major.from_code(code: u8) -> Option<Major>
+```
+
+Converts a 3-bit major code `0..=7` to `Major`.
+
+</div>
+
 <div class="ref-item" id="cbor-Step"><a class="ref-name" href="#cbor-Step">cbor.Step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L265" target="_blank" rel="noopener" title="cbor.Step on GitHub">pkg/cbor/types.blood ↗</a></div>
 
 ```blood sig
@@ -292,6 +1386,60 @@ full RFC 8949 range `-18446744073709551616 ..= -1`. Use `Value.from_i64` and `Va
 for ordinary signed 64-bit integers.
 
 - `Negative { v: u64 }`: Represents `-1 - v`.
+
+<div class="ref-members" id="of-cbor-Value">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cbor-Value-as_i64" data-of="cbor.Value"><a class="ref-name" href="#cbor-Value-as_i64">cbor.Value.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L109" target="_blank" rel="noopener" title="cbor.Value.as_i64 on GitHub">pkg/cbor/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_i64(v: Value) -> Option<i64>
+```
+
+Signed 64-bit integer value if `v` is an integer fitting in `i64`.
+
+<div class="ref-item" id="cbor-Value-from_i64" data-of="cbor.Value"><a class="ref-name" href="#cbor-Value-from_i64">cbor.Value.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L73" target="_blank" rel="noopener" title="cbor.Value.from_i64 on GitHub">pkg/cbor/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.from_i64(n: i64) -> Value
+```
+
+Builds a `Value` from a signed 64-bit integer.
+
+<div class="ref-item" id="cbor-Value-get_text" data-of="cbor.Value"><a class="ref-name" href="#cbor-Value-get_text">cbor.Value.get_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L118" target="_blank" rel="noopener" title="cbor.Value.get_text on GitHub">pkg/cbor/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_text(v: Value, key: str) -> Option<Value>
+```
+
+Looks up the first entry in a `Value.Map` with text key `key`.
+
+<div class="ref-item" id="cbor-Value-get_u64" data-of="cbor.Value"><a class="ref-name" href="#cbor-Value-get_u64">cbor.Value.get_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L129" target="_blank" rel="noopener" title="cbor.Value.get_u64 on GitHub">pkg/cbor/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_u64(v: Value, key: u64) -> Option<Value>
+```
+
+Looks up the first entry in a `Value.Map` with unsigned integer key `key`.
+
+<div class="ref-item" id="cbor-Value-kind" data-of="cbor.Value"><a class="ref-name" href="#cbor-Value-kind">cbor.Value.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L89" target="_blank" rel="noopener" title="cbor.Value.kind on GitHub">pkg/cbor/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.kind(v: Value) -> Kind
+```
+
+Logical `Kind` of `v`.
+
+<div class="ref-item" id="cbor-Value-tagged" data-of="cbor.Value"><a class="ref-name" href="#cbor-Value-tagged">cbor.Value.tagged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L83" target="_blank" rel="noopener" title="cbor.Value.tagged on GitHub">pkg/cbor/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.tagged(tag: u64, move value: Value) -> Value
+```
+
+Builds a `Value.Tag` wrapping `value`.
+
+</div>
 
 
 ## Functions
@@ -393,1113 +1541,6 @@ against `options.max_bytes`). Zero heap allocations for `depth <= 65` (one activ
 64 saved parent frames) unless `reject_duplicate_keys` is set when `!(require_canonical &&
 !allow_indefinite && require_sorted_keys)` (which may allocate on definite maps with 2 or more
 entries or indefinite maps).
-
-
-## Methods
-
-<p class="ref-owner" id="of-cbor-ArrayIter"><a href="#cbor-ArrayIter">cbor.ArrayIter</a></p>
-
-<div class="ref-item" id="cbor-ArrayIter-next"><a class="ref-name" href="#cbor-ArrayIter-next">cbor.ArrayIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1292" target="_blank" rel="noopener" title="cbor.ArrayIter.next on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn ArrayIter.next(mut it: ArrayIter, doc: Doc) -> Option<NodeId>
-```
-
-Advances `it`, returning the next element's `NodeId`.
-
-<p class="ref-owner" id="of-cbor-Decoder"><a href="#cbor-Decoder">cbor.Decoder</a></p>
-
-<div class="ref-item" id="cbor-Decoder-array"><a class="ref-name" href="#cbor-Decoder-array">cbor.Decoder.array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L720" target="_blank" rel="noopener" title="cbor.Decoder.array on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.array(mut d: Decoder, data: [u8]) -> Option<u64> fails { Error }
-```
-
-Reads an array header, returning `.Some(len)` for definite arrays or `.None` for indefinite.
-
-<div class="ref-item" id="cbor-Decoder-at"><a class="ref-name" href="#cbor-Decoder-at">cbor.Decoder.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L212" target="_blank" rel="noopener" title="cbor.Decoder.at on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.at(d: Decoder) -> u64
-```
-
-Current byte offset in the input slice.
-
-<div class="ref-item" id="cbor-Decoder-bool"><a class="ref-name" href="#cbor-Decoder-bool">cbor.Decoder.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L547" target="_blank" rel="noopener" title="cbor.Decoder.bool on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.bool(mut d: Decoder, data: [u8]) -> bool fails { Error }
-```
-
-Reads a boolean (`false` or `true`).
-
-<div class="ref-item" id="cbor-Decoder-break_code"><a class="ref-name" href="#cbor-Decoder-break_code">cbor.Decoder.break_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L747" target="_blank" rel="noopener" title="cbor.Decoder.break_code on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.break_code(mut d: Decoder, data: [u8]) fails { Error }
-```
-
-Consumes a break stop code (`0xff`).
-
-<div class="ref-item" id="cbor-Decoder-bytes"><a class="ref-name" href="#cbor-Decoder-bytes">cbor.Decoder.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L650" target="_blank" rel="noopener" title="cbor.Decoder.bytes on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.bytes(mut d: Decoder, data: [u8]) -> Vec<u8> fails { Error }
-```
-
-Reads a definite- or indefinite-length byte string into an owned `Vec<u8>`.
-
-<div class="ref-item" id="cbor-Decoder-bytes_slice"><a class="ref-name" href="#cbor-Decoder-bytes_slice">cbor.Decoder.bytes_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L645" target="_blank" rel="noopener" title="cbor.Decoder.bytes_slice on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.bytes_slice(mut d: Decoder, data: [u8]) -> [u8] from { data } fails { Error }
-```
-
-Reads a definite-length byte string as a zero-copy borrowed slice into `data`.
-Fails `IndefiniteNotAllowed` if the item is an indefinite-length byte string.
-
-<div class="ref-item" id="cbor-Decoder-expect_end"><a class="ref-name" href="#cbor-Decoder-expect_end">cbor.Decoder.expect_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L232" target="_blank" rel="noopener" title="cbor.Decoder.expect_end on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.expect_end(d: Decoder) fails { Error }
-```
-
-Fails `TrailingBytes` if unread bytes remain (unless `options.allow_trailing` is true).
-
-<div class="ref-item" id="cbor-Decoder-f64"><a class="ref-name" href="#cbor-Decoder-f64">cbor.Decoder.f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L565" target="_blank" rel="noopener" title="cbor.Decoder.f64 on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.f64(mut d: Decoder, data: [u8]) -> f64 fails { Error }
-```
-
-Reads an IEEE 754 float of any width (f16, f32, or f64) widened losslessly to `f64`.
-
-<div class="ref-item" id="cbor-Decoder-for_each"><a class="ref-name" href="#cbor-Decoder-for_each">cbor.Decoder.for_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L392" target="_blank" rel="noopener" title="cbor.Decoder.for_each on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.for_each(mut d: Decoder, data: [u8], on_event: Event -> () from { on_event }) fails { Error }
-```
-
-Streams every remaining CBOR `Event` in `data` to `on_event` in a block-expanded loop with
-zero heap allocations, enforcing the same per-event rules as `Decoder.next` (`max_items`,
-`max_string_bytes`, `allow_indefinite`, `require_canonical`, and RFC 3629 UTF-8). Because
-`Decoder` is a stateless `Copy` cursor without a container stack, it does not enforce
-`max_depth`, `require_sorted_keys`, `reject_duplicate_keys`, `allow_trailing`, or balanced
-containers; use `validate`, `Doc.parse_with`, or `StreamDecoder` for full validation.
-On error, `on_event` has run for all prior items and `d` stops at the failing item.
-
-<div class="ref-item" id="cbor-Decoder-i64"><a class="ref-name" href="#cbor-Decoder-i64">cbor.Decoder.i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L529" target="_blank" rel="noopener" title="cbor.Decoder.i64 on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.i64(mut d: Decoder, data: [u8]) -> i64 fails { Error }
-```
-
-Reads a signed 64-bit integer from major 0 (`0..=i64.MAX`) or major 1 (`i64.MIN..=-1`).
-
-<div class="ref-item" id="cbor-Decoder-is_empty"><a class="ref-name" href="#cbor-Decoder-is_empty">cbor.Decoder.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L220" target="_blank" rel="noopener" title="cbor.Decoder.is_empty on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.is_empty(d: Decoder) -> bool
-```
-
-True when the cursor has reached the end of the slice.
-
-<div class="ref-item" id="cbor-Decoder-items_read"><a class="ref-name" href="#cbor-Decoder-items_read">cbor.Decoder.items_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L224" target="_blank" rel="noopener" title="cbor.Decoder.items_read on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.items_read(d: Decoder) -> u64
-```
-
-Number of CBOR items read so far.
-
-<div class="ref-item" id="cbor-Decoder-map"><a class="ref-name" href="#cbor-Decoder-map">cbor.Decoder.map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L729" target="_blank" rel="noopener" title="cbor.Decoder.map on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.map(mut d: Decoder, data: [u8]) -> Option<u64> fails { Error }
-```
-
-Reads a map header, returning `.Some(pairs)` for definite maps or `.None` for indefinite.
-
-<div class="ref-item" id="cbor-Decoder-neg"><a class="ref-name" href="#cbor-Decoder-neg">cbor.Decoder.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L521" target="_blank" rel="noopener" title="cbor.Decoder.neg on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.neg(mut d: Decoder, data: [u8]) -> u64 fails { Error }
-```
-
-Reads a negative integer argument `n` representing `-1 - n` (major type 1).
-
-<div class="ref-item" id="cbor-Decoder-new"><a class="ref-name" href="#cbor-Decoder-new">cbor.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L198" target="_blank" rel="noopener" title="cbor.Decoder.new on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.new(data: [u8], options: Options) -> Decoder fails { Error }
-```
-
-Creates a decoder over `data` with `options`, rejecting inputs larger than `options.max_bytes`.
-
-<div class="ref-item" id="cbor-Decoder-next"><a class="ref-name" href="#cbor-Decoder-next">cbor.Decoder.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L292" target="_blank" rel="noopener" title="cbor.Decoder.next on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.next(mut d: Decoder, data: [u8]) -> Event fails { Error }
-```
-
-Decodes and returns the next low-level CBOR `Event`, advancing the cursor.
-
-Enforces `max_items`, `max_string_bytes`, `allow_indefinite`, `require_canonical`, and
-RFC 3629 UTF-8 on text strings, without checking container framing, `max_depth`, or map keys.
-
-<div class="ref-item" id="cbor-Decoder-null"><a class="ref-name" href="#cbor-Decoder-null">cbor.Decoder.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L556" target="_blank" rel="noopener" title="cbor.Decoder.null on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.null(mut d: Decoder, data: [u8]) fails { Error }
-```
-
-Consumes a `null` item (`0xf6`).
-
-<div class="ref-item" id="cbor-Decoder-options"><a class="ref-name" href="#cbor-Decoder-options">cbor.Decoder.options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L228" target="_blank" rel="noopener" title="cbor.Decoder.options on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.options(d: Decoder) -> Options
-```
-
-The decode policy configured on `d`.
-
-<div class="ref-item" id="cbor-Decoder-peek_kind"><a class="ref-name" href="#cbor-Decoder-peek_kind">cbor.Decoder.peek_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L260" target="_blank" rel="noopener" title="cbor.Decoder.peek_kind on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.peek_kind(d: Decoder, data: [u8]) -> Kind fails { Error }
-```
-
-Inspects the `Kind` of the next item without advancing the cursor.
-
-<div class="ref-item" id="cbor-Decoder-remaining"><a class="ref-name" href="#cbor-Decoder-remaining">cbor.Decoder.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L216" target="_blank" rel="noopener" title="cbor.Decoder.remaining on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.remaining(d: Decoder) -> u64
-```
-
-Unread bytes remaining in the input slice.
-
-<div class="ref-item" id="cbor-Decoder-skip"><a class="ref-name" href="#cbor-Decoder-skip">cbor.Decoder.skip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L1156" target="_blank" rel="noopener" title="cbor.Decoder.skip on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.skip(mut d: Decoder, data: [u8]) fails { Error }
-```
-
-Skips and fully validates one complete CBOR data item at the current offset, enforcing the
-configured `options` (RFC 8949 well-formedness, UTF-8, depth, item count, string size,
-canonical forms, and sorted/unique map keys). Uses an inline stack for `depth <= 65` (one
-active frame plus 64 saved parent frames), with zero heap allocations unless
-`reject_duplicate_keys` is set when `!(require_canonical && !allow_indefinite &&
-require_sorted_keys)` (which may allocate on definite maps with 2 or more entries or
-indefinite maps).
-
-<div class="ref-item" id="cbor-Decoder-standard"><a class="ref-name" href="#cbor-Decoder-standard">cbor.Decoder.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L206" target="_blank" rel="noopener" title="cbor.Decoder.standard on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.standard(data: [u8]) -> Decoder fails { Error }
-```
-
-Creates a decoder over `data` with `Options.standard`.
-
-<div class="ref-item" id="cbor-Decoder-str_slice"><a class="ref-name" href="#cbor-Decoder-str_slice">cbor.Decoder.str_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L678" target="_blank" rel="noopener" title="cbor.Decoder.str_slice on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.str_slice(mut d: Decoder, data: [u8]) -> [u8] from { data } fails { Error }
-```
-
-Reads a definite-length UTF-8 text string as a zero-copy validated `[u8]` slice into `data`.
-Fails `IndefiniteNotAllowed` if the item is an indefinite-length text string.
-
-<div class="ref-item" id="cbor-Decoder-tag"><a class="ref-name" href="#cbor-Decoder-tag">cbor.Decoder.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L738" target="_blank" rel="noopener" title="cbor.Decoder.tag on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.tag(mut d: Decoder, data: [u8]) -> u64 fails { Error }
-```
-
-Reads a semantic tag header (major type 6), returning its tag number.
-
-<div class="ref-item" id="cbor-Decoder-text"><a class="ref-name" href="#cbor-Decoder-text">cbor.Decoder.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L683" target="_blank" rel="noopener" title="cbor.Decoder.text on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.text(mut d: Decoder, data: [u8]) -> str fails { Error }
-```
-
-Reads a definite- or indefinite-length UTF-8 text string into an owned `str`.
-
-<div class="ref-item" id="cbor-Decoder-u64"><a class="ref-name" href="#cbor-Decoder-u64">cbor.Decoder.u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/decoder.blood#L512" target="_blank" rel="noopener" title="cbor.Decoder.u64 on GitHub">pkg/cbor/decoder.blood ↗</a></div>
-
-```blood sig
-pub fn Decoder.u64(mut d: Decoder, data: [u8]) -> u64 fails { Error }
-```
-
-Reads an unsigned 64-bit integer (major type 0).
-
-<p class="ref-owner" id="of-cbor-Doc"><a href="#cbor-Doc">cbor.Doc</a></p>
-
-<div class="ref-item" id="cbor-Doc-array_iter"><a class="ref-name" href="#cbor-Doc-array_iter">cbor.Doc.array_iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1285" target="_blank" rel="noopener" title="cbor.Doc.array_iter on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.array_iter(doc: Doc, id: NodeId) -> ArrayIter
-```
-
-Starts an iterator over the elements of array node `id` (empty iterator if not an array).
-
-<div class="ref-item" id="cbor-Doc-as_bool"><a class="ref-name" href="#cbor-Doc-as_bool">cbor.Doc.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1190" target="_blank" rel="noopener" title="cbor.Doc.as_bool on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_bool(doc: Doc, id: NodeId) -> Option<bool>
-```
-
-Boolean value if `id` is `false` or `true`.
-
-<div class="ref-item" id="cbor-Doc-as_bytes"><a class="ref-name" href="#cbor-Doc-as_bytes">cbor.Doc.as_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1247" target="_blank" rel="noopener" title="cbor.Doc.as_bytes on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_bytes(doc: Doc, id: NodeId, data: [u8]) -> Option<[u8]> from { doc, data }
-```
-
-Zero-copy borrowed byte slice for a byte-string node (into `data` for definite strings or
-`doc`'s internal scratch buffer for assembled indefinite strings).
-
-<div class="ref-item" id="cbor-Doc-as_f16_bits"><a class="ref-name" href="#cbor-Doc-as_f16_bits">cbor.Doc.as_f16_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1217" target="_blank" rel="noopener" title="cbor.Doc.as_f16_bits on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_f16_bits(doc: Doc, id: NodeId) -> Option<u16>
-```
-
-Raw binary16 bits if `id` is a 16-bit float.
-
-<div class="ref-item" id="cbor-Doc-as_f32"><a class="ref-name" href="#cbor-Doc-as_f32">cbor.Doc.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1223" target="_blank" rel="noopener" title="cbor.Doc.as_f32 on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_f32(doc: Doc, id: NodeId) -> Option<f32>
-```
-
-`f32` value if `id` is a 16-bit or 32-bit float.
-
-<div class="ref-item" id="cbor-Doc-as_f64"><a class="ref-name" href="#cbor-Doc-as_f64">cbor.Doc.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1234" target="_blank" rel="noopener" title="cbor.Doc.as_f64 on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_f64(doc: Doc, id: NodeId) -> Option<f64>
-```
-
-`f64` value if `id` is any IEEE 754 float (f16, f32, or f64).
-
-<div class="ref-item" id="cbor-Doc-as_i64"><a class="ref-name" href="#cbor-Doc-as_i64">cbor.Doc.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1178" target="_blank" rel="noopener" title="cbor.Doc.as_i64 on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_i64(doc: Doc, id: NodeId) -> Option<i64>
-```
-
-Signed 64-bit integer if `id` is major type 0 or 1 and fits in `i64`.
-
-<div class="ref-item" id="cbor-Doc-as_neg"><a class="ref-name" href="#cbor-Doc-as_neg">cbor.Doc.as_neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1174" target="_blank" rel="noopener" title="cbor.Doc.as_neg on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_neg(doc: Doc, id: NodeId) -> Option<u64>
-```
-
-Negative integer argument `n` (value `-1 - n`) if `id` is major type 1.
-
-<div class="ref-item" id="cbor-Doc-as_simple"><a class="ref-name" href="#cbor-Doc-as_simple">cbor.Doc.as_simple</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1211" target="_blank" rel="noopener" title="cbor.Doc.as_simple on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_simple(doc: Doc, id: NodeId) -> Option<u8>
-```
-
-Simple value byte if `id` is an unassigned simple value.
-
-<div class="ref-item" id="cbor-Doc-as_str"><a class="ref-name" href="#cbor-Doc-as_str">cbor.Doc.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1259" target="_blank" rel="noopener" title="cbor.Doc.as_str on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_str(doc: Doc, id: NodeId, data: [u8]) -> Option<str>
-```
-
-Copies a text-string node into an owned `str`.
-
-<div class="ref-item" id="cbor-Doc-as_str_bytes"><a class="ref-name" href="#cbor-Doc-as_str_bytes">cbor.Doc.as_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1253" target="_blank" rel="noopener" title="cbor.Doc.as_str_bytes on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_str_bytes(doc: Doc, id: NodeId, data: [u8]) -> Option<[u8]> from { doc, data }
-```
-
-Zero-copy borrowed validated UTF-8 slice for a text-string node.
-
-<div class="ref-item" id="cbor-Doc-as_u64"><a class="ref-name" href="#cbor-Doc-as_u64">cbor.Doc.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1170" target="_blank" rel="noopener" title="cbor.Doc.as_u64 on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_u64(doc: Doc, id: NodeId) -> Option<u64>
-```
-
-Unsigned 64-bit integer value if `id` is major type 0.
-
-<div class="ref-item" id="cbor-Doc-consumed_bytes"><a class="ref-name" href="#cbor-Doc-consumed_bytes">cbor.Doc.consumed_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1128" target="_blank" rel="noopener" title="cbor.Doc.consumed_bytes on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.consumed_bytes(doc: Doc) -> u64
-```
-
-Bytes consumed by the current parsed document (`0` when empty or after a failed
-`Doc.parse_into`).
-
-<div class="ref-item" id="cbor-Doc-encode"><a class="ref-name" href="#cbor-Doc-encode">cbor.Doc.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1484" target="_blank" rel="noopener" title="cbor.Doc.encode on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.encode(doc: Doc, data: [u8]) -> Vec<u8>
-```
-
-Encodes the entire `doc` into a fresh `Vec<u8>`.
-
-<div class="ref-item" id="cbor-Doc-encode_deterministic"><a class="ref-name" href="#cbor-Doc-encode_deterministic">cbor.Doc.encode_deterministic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1820" target="_blank" rel="noopener" title="cbor.Doc.encode_deterministic on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.encode_deterministic(doc: Doc, data: [u8]) -> Vec<u8> fails { Error }
-```
-
-Encodes the entire `doc` in RFC 8949 Section 4.2.1 Core Deterministic Encoding form with the
-Section 4.2.2 single-NaN policy (`0xf9 0x7e 0x00`).
-
-<div class="ref-item" id="cbor-Doc-encode_deterministic_node_into"><a class="ref-name" href="#cbor-Doc-encode_deterministic_node_into">cbor.Doc.encode_deterministic_node_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1811" target="_blank" rel="noopener" title="cbor.Doc.encode_deterministic_node_into on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.encode_deterministic_node_into(doc: Doc, id: NodeId, data: [u8], mut enc: Encoder) fails { Error }
-```
-
-Encodes subtree `id` of `doc` in RFC 8949 Section 4.2.1 Core Deterministic Encoding form
-(definite containers, shortest integers/lengths/tags/floats, map keys sorted bytewise
-lexicographically, rejecting duplicate map keys), plus the Section 4.2.2 single-NaN policy
-(`0xf9 0x7e 0x00`). On error, `enc` may contain a partial prefix.
-
-<div class="ref-item" id="cbor-Doc-encode_node_into"><a class="ref-name" href="#cbor-Doc-encode_node_into">cbor.Doc.encode_node_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1474" target="_blank" rel="noopener" title="cbor.Doc.encode_node_into on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.encode_node_into(doc: Doc, id: NodeId, data: [u8], mut enc: Encoder)
-```
-
-Encodes `doc` (starting at `id`) into `enc` using minimal integers, definite containers,
-and original float widths (preserving wire float widths from `doc`).
-
-<div class="ref-item" id="cbor-Doc-get_text"><a class="ref-name" href="#cbor-Doc-get_text">cbor.Doc.get_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1343" target="_blank" rel="noopener" title="cbor.Doc.get_text on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.get_text(doc: Doc, id: NodeId, data: [u8], key: str) -> Option<NodeId>
-```
-
-Looks up the first entry in map `id` whose text key equals `key`.
-
-<div class="ref-item" id="cbor-Doc-get_u64"><a class="ref-name" href="#cbor-Doc-get_u64">cbor.Doc.get_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1373" target="_blank" rel="noopener" title="cbor.Doc.get_u64 on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.get_u64(doc: Doc, id: NodeId, key: u64) -> Option<NodeId>
-```
-
-Looks up the first entry in map `id` whose unsigned integer key equals `key`.
-
-<div class="ref-item" id="cbor-Doc-is_empty"><a class="ref-name" href="#cbor-Doc-is_empty">cbor.Doc.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1136" target="_blank" rel="noopener" title="cbor.Doc.is_empty on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.is_empty(doc: Doc) -> bool
-```
-
-True when `doc` has no parsed root node.
-
-<div class="ref-item" id="cbor-Doc-is_null"><a class="ref-name" href="#cbor-Doc-is_null">cbor.Doc.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1201" target="_blank" rel="noopener" title="cbor.Doc.is_null on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.is_null(doc: Doc, id: NodeId) -> bool
-```
-
-True iff `id` is CBOR `null`.
-
-<div class="ref-item" id="cbor-Doc-is_undefined"><a class="ref-name" href="#cbor-Doc-is_undefined">cbor.Doc.is_undefined</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1205" target="_blank" rel="noopener" title="cbor.Doc.is_undefined on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.is_undefined(doc: Doc, id: NodeId) -> bool
-```
-
-True iff `id` is CBOR `undefined`.
-
-<div class="ref-item" id="cbor-Doc-kind"><a class="ref-name" href="#cbor-Doc-kind">cbor.Doc.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1144" target="_blank" rel="noopener" title="cbor.Doc.kind on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.kind(doc: Doc, id: NodeId) -> Kind
-```
-
-Returns the `Kind` of node `id`, or `.Null` if out of range.
-
-<div class="ref-item" id="cbor-Doc-len"><a class="ref-name" href="#cbor-Doc-len">cbor.Doc.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1163" target="_blank" rel="noopener" title="cbor.Doc.len on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.len(doc: Doc, id: NodeId) -> u64
-```
-
-Element count for arrays, pair count for maps, byte length for byte/text strings, else 0.
-
-<div class="ref-item" id="cbor-Doc-map_iter"><a class="ref-name" href="#cbor-Doc-map_iter">cbor.Doc.map_iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1310" target="_blank" rel="noopener" title="cbor.Doc.map_iter on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.map_iter(doc: Doc, id: NodeId) -> MapIter
-```
-
-Starts an iterator over the `(key, value)` pairs of map node `id` (empty if not a map).
-
-<div class="ref-item" id="cbor-Doc-new"><a class="ref-name" href="#cbor-Doc-new">cbor.Doc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L213" target="_blank" rel="noopener" title="cbor.Doc.new on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.new() -> Doc
-```
-
-An empty `Doc` ready for `Doc.parse_into`.
-
-<div class="ref-item" id="cbor-Doc-next_sibling"><a class="ref-name" href="#cbor-Doc-next_sibling">cbor.Doc.next_sibling</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1157" target="_blank" rel="noopener" title="cbor.Doc.next_sibling on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.next_sibling(doc: Doc, id: NodeId) -> NodeId
-```
-
-Returns the next sibling `NodeId` after `id` in `O(1)`.
-
-<div class="ref-item" id="cbor-Doc-node_count"><a class="ref-name" href="#cbor-Doc-node_count">cbor.Doc.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1132" target="_blank" rel="noopener" title="cbor.Doc.node_count on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.node_count(doc: Doc) -> u64
-```
-
-Number of tape nodes stored in `doc`.
-
-<div class="ref-item" id="cbor-Doc-parse"><a class="ref-name" href="#cbor-Doc-parse">cbor.Doc.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L219" target="_blank" rel="noopener" title="cbor.Doc.parse on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.parse(data: [u8]) -> Doc fails { Error }
-```
-
-Parses one complete CBOR item from `data` under `Options.standard`.
-
-<div class="ref-item" id="cbor-Doc-parse_deterministic"><a class="ref-name" href="#cbor-Doc-parse_deterministic">cbor.Doc.parse_deterministic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L225" target="_blank" rel="noopener" title="cbor.Doc.parse_deterministic on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.parse_deterministic(data: [u8]) -> Doc fails { Error }
-```
-
-Parses one complete deterministic CBOR item from `data` under `Options.deterministic`.
-
-<div class="ref-item" id="cbor-Doc-parse_into"><a class="ref-name" href="#cbor-Doc-parse_into">cbor.Doc.parse_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L252" target="_blank" rel="noopener" title="cbor.Doc.parse_into on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.parse_into(mut doc: Doc, data: [u8], options: Options) fails { Error }
-```
-
-Parses `data` into `doc`, clearing previous contents while reusing its backing capacity.
-
-Allocates zero heap bytes when all of the following hold:
-1. Retained `nodes` capacity covers both the initial estimate (capped by `options.max_items`,
-   including `0`) and the actual node count, and retained `scratch` capacity covers
-   concatenated indefinite-length string bytes.
-2. At most 65 containers or tags are simultaneously open (the active frame plus 64 saved parent
-   frames, including empty indefinite containers before their terminating break).
-3. When `require_sorted_keys` is set, at most 65 maps are simultaneously open.
-4. Unsorted duplicate-key tracking (`reject_duplicate_keys` when
-   `!(require_canonical && !allow_indefinite && require_sorted_keys)`) is not triggered; it
-   may allocate for maps with 2 or more entries or indefinite maps.
-
-The tape is capped at `0xffff_ffff` nodes (failing with `ItemLimit { max: 0xffff_ffff }`) so
-every `NodeId` and exclusive subtree end fits in `u32`. Any error clears `doc` and resets
-`Doc.consumed_bytes` to `0`.
-
-<div class="ref-item" id="cbor-Doc-parse_with"><a class="ref-name" href="#cbor-Doc-parse_with">cbor.Doc.parse_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L230" target="_blank" rel="noopener" title="cbor.Doc.parse_with on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.parse_with(data: [u8], options: Options) -> Doc fails { Error }
-```
-
-Parses one complete CBOR item from `data` under `options`.
-
-<div class="ref-item" id="cbor-Doc-root"><a class="ref-name" href="#cbor-Doc-root">cbor.Doc.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1140" target="_blank" rel="noopener" title="cbor.Doc.root on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.root(doc: Doc) -> NodeId
-```
-
-Root node id (index 0).
-
-<div class="ref-item" id="cbor-Doc-subtree_end"><a class="ref-name" href="#cbor-Doc-subtree_end">cbor.Doc.subtree_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1150" target="_blank" rel="noopener" title="cbor.Doc.subtree_end on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.subtree_end(doc: Doc, id: NodeId) -> u64
-```
-
-Returns the tape index immediately past the subtree rooted at `id` in `O(1)`.
-
-<div class="ref-item" id="cbor-Doc-tag_child"><a class="ref-name" href="#cbor-Doc-tag_child">cbor.Doc.tag_child</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1270" target="_blank" rel="noopener" title="cbor.Doc.tag_child on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.tag_child(doc: Doc, id: NodeId) -> Option<NodeId>
-```
-
-The child node wrapped by semantic tag `id`.
-
-<div class="ref-item" id="cbor-Doc-tag_number"><a class="ref-name" href="#cbor-Doc-tag_number">cbor.Doc.tag_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1266" target="_blank" rel="noopener" title="cbor.Doc.tag_number on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.tag_number(doc: Doc, id: NodeId) -> Option<u64>
-```
-
-Tag number if `id` is a semantic tag (major type 6).
-
-<div class="ref-item" id="cbor-Doc-to_value"><a class="ref-name" href="#cbor-Doc-to_value">cbor.Doc.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L140" target="_blank" rel="noopener" title="cbor.Doc.to_value on GitHub">pkg/cbor/value.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.to_value(doc: Doc, id: NodeId, data: [u8]) -> Value
-```
-
-Converts node `id` of a parsed `Doc` into an owned `Value`.
-
-<p class="ref-owner" id="of-cbor-Encoder"><a href="#cbor-Encoder">cbor.Encoder</a></p>
-
-<div class="ref-item" id="cbor-Encoder-array"><a class="ref-name" href="#cbor-Encoder-array">cbor.Encoder.array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L141" target="_blank" rel="noopener" title="cbor.Encoder.array on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.array(mut e: Encoder, len: u64)
-```
-
-Encodes a definite-length array header (major type 4) for `len` following items.
-
-<div class="ref-item" id="cbor-Encoder-begin_array"><a class="ref-name" href="#cbor-Encoder-begin_array">cbor.Encoder.begin_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L236" target="_blank" rel="noopener" title="cbor.Encoder.begin_array on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.begin_array(mut e: Encoder)
-```
-
-Begins an indefinite-length array (`0x9f`); terminate with `end_indef`.
-
-<div class="ref-item" id="cbor-Encoder-begin_bytes"><a class="ref-name" href="#cbor-Encoder-begin_bytes">cbor.Encoder.begin_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L227" target="_blank" rel="noopener" title="cbor.Encoder.begin_bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.begin_bytes(mut e: Encoder)
-```
-
-Begins an indefinite-length byte string (`0x5f`); follow with definite `bytes` chunks and
-`end_indef`.
-
-<div class="ref-item" id="cbor-Encoder-begin_map"><a class="ref-name" href="#cbor-Encoder-begin_map">cbor.Encoder.begin_map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L240" target="_blank" rel="noopener" title="cbor.Encoder.begin_map on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.begin_map(mut e: Encoder)
-```
-
-Begins an indefinite-length map (`0xbf`); terminate with `end_indef`.
-
-<div class="ref-item" id="cbor-Encoder-begin_text"><a class="ref-name" href="#cbor-Encoder-begin_text">cbor.Encoder.begin_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L232" target="_blank" rel="noopener" title="cbor.Encoder.begin_text on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.begin_text(mut e: Encoder)
-```
-
-Begins an indefinite-length text string (`0x7f`); follow with definite `text` chunks and
-`end_indef`.
-
-<div class="ref-item" id="cbor-Encoder-bool"><a class="ref-name" href="#cbor-Encoder-bool">cbor.Encoder.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L159" target="_blank" rel="noopener" title="cbor.Encoder.bool on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.bool(mut e: Encoder, v: bool)
-```
-
-Encodes a boolean (`0xf4` for `false`, `0xf5` for `true`).
-
-<div class="ref-item" id="cbor-Encoder-bytes"><a class="ref-name" href="#cbor-Encoder-bytes">cbor.Encoder.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L116" target="_blank" rel="noopener" title="cbor.Encoder.bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.bytes(mut e: Encoder, data: [u8])
-```
-
-Encodes a definite-length byte string (major type 2).
-
-<div class="ref-item" id="cbor-Encoder-clear"><a class="ref-name" href="#cbor-Encoder-clear">cbor.Encoder.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L42" target="_blank" rel="noopener" title="cbor.Encoder.clear on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.clear(mut e: Encoder)
-```
-
-Clears written bytes while retaining buffer capacity.
-
-<div class="ref-item" id="cbor-Encoder-end_indef"><a class="ref-name" href="#cbor-Encoder-end_indef">cbor.Encoder.end_indef</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L244" target="_blank" rel="noopener" title="cbor.Encoder.end_indef on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.end_indef(mut e: Encoder)
-```
-
-Writes the CBOR indefinite-length break stop code (`0xff`).
-
-<div class="ref-item" id="cbor-Encoder-f16_bits"><a class="ref-name" href="#cbor-Encoder-f16_bits">cbor.Encoder.f16_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L190" target="_blank" rel="noopener" title="cbor.Encoder.f16_bits on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.f16_bits(mut e: Encoder, bits: u16)
-```
-
-Encodes an IEEE 754 binary16 float from its raw 16-bit representation (`0xf9` + 2 BE bytes).
-
-<div class="ref-item" id="cbor-Encoder-f32"><a class="ref-name" href="#cbor-Encoder-f32">cbor.Encoder.f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L196" target="_blank" rel="noopener" title="cbor.Encoder.f32 on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.f32(mut e: Encoder, v: f32)
-```
-
-Encodes an IEEE 754 binary32 float unconditionally (`0xfa` + 4 BE bytes).
-
-<div class="ref-item" id="cbor-Encoder-f64"><a class="ref-name" href="#cbor-Encoder-f64">cbor.Encoder.f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L203" target="_blank" rel="noopener" title="cbor.Encoder.f64 on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.f64(mut e: Encoder, v: f64)
-```
-
-Encodes an IEEE 754 binary64 float unconditionally (`0xfb` + 8 BE bytes).
-
-<div class="ref-item" id="cbor-Encoder-finish"><a class="ref-name" href="#cbor-Encoder-finish">cbor.Encoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L50" target="_blank" rel="noopener" title="cbor.Encoder.finish on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.finish(move e: Encoder) -> Vec<u8>
-```
-
-Consumes the encoder and returns the encoded bytes as `Vec<u8>`.
-
-<div class="ref-item" id="cbor-Encoder-finish_bytes"><a class="ref-name" href="#cbor-Encoder-finish_bytes">cbor.Encoder.finish_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L57" target="_blank" rel="noopener" title="cbor.Encoder.finish_bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.finish_bytes(move e: Encoder) -> std.bytes.Bytes
-```
-
-Consumes the encoder and returns the encoded bytes as `std.bytes.Bytes`.
-
-<div class="ref-item" id="cbor-Encoder-float_preferred"><a class="ref-name" href="#cbor-Encoder-float_preferred">cbor.Encoder.float_preferred</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L212" target="_blank" rel="noopener" title="cbor.Encoder.float_preferred on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.float_preferred(mut e: Encoder, v: f64)
-```
-
-Encodes `v` in the shortest IEEE 754 representation (binary16, binary32, or binary64) that
-preserves its exact value (RFC 8949 Section 4.2.1), mapping any NaN to `0xf9 0x7e 0x00` per
-the Section 4.2.2 single-NaN policy.
-
-<div class="ref-item" id="cbor-Encoder-from_bytes"><a class="ref-name" href="#cbor-Encoder-from_bytes">cbor.Encoder.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L24" target="_blank" rel="noopener" title="cbor.Encoder.from_bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.from_bytes(move out: std.bytes.Bytes) -> Encoder
-```
-
-Builds an encoder appending to existing bytes.
-
-<div class="ref-item" id="cbor-Encoder-i64"><a class="ref-name" href="#cbor-Encoder-i64">cbor.Encoder.i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L100" target="_blank" rel="noopener" title="cbor.Encoder.i64 on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.i64(mut e: Encoder, v: i64)
-```
-
-Encodes a signed 64-bit integer using major type 0 for `v >= 0` and major type 1 for `v < 0`.
-
-<div class="ref-item" id="cbor-Encoder-is_empty"><a class="ref-name" href="#cbor-Encoder-is_empty">cbor.Encoder.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L34" target="_blank" rel="noopener" title="cbor.Encoder.is_empty on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.is_empty(e: Encoder) -> bool
-```
-
-True when no bytes have been written.
-
-<div class="ref-item" id="cbor-Encoder-len"><a class="ref-name" href="#cbor-Encoder-len">cbor.Encoder.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L30" target="_blank" rel="noopener" title="cbor.Encoder.len on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.len(e: Encoder) -> u64
-```
-
-Number of encoded bytes written so far.
-
-<div class="ref-item" id="cbor-Encoder-map"><a class="ref-name" href="#cbor-Encoder-map">cbor.Encoder.map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L147" target="_blank" rel="noopener" title="cbor.Encoder.map on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.map(mut e: Encoder, len: u64)
-```
-
-Encodes a definite-length map header (major type 5) for `len` following key-value pairs.
-
-<div class="ref-item" id="cbor-Encoder-neg"><a class="ref-name" href="#cbor-Encoder-neg">cbor.Encoder.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L94" target="_blank" rel="noopener" title="cbor.Encoder.neg on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.neg(mut e: Encoder, n: u64)
-```
-
-Encodes a negative integer `-1 - n` (major type 1) in minimal RFC 8949 form.
-
-<div class="ref-item" id="cbor-Encoder-new"><a class="ref-name" href="#cbor-Encoder-new">cbor.Encoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L12" target="_blank" rel="noopener" title="cbor.Encoder.new on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.new() -> Encoder
-```
-
-A fresh empty encoder.
-
-<div class="ref-item" id="cbor-Encoder-null"><a class="ref-name" href="#cbor-Encoder-null">cbor.Encoder.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L165" target="_blank" rel="noopener" title="cbor.Encoder.null on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.null(mut e: Encoder)
-```
-
-Encodes `null` (`0xf6`).
-
-<div class="ref-item" id="cbor-Encoder-raw"><a class="ref-name" href="#cbor-Encoder-raw">cbor.Encoder.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L82" target="_blank" rel="noopener" title="cbor.Encoder.raw on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.raw(mut e: Encoder, bytes: [u8])
-```
-
-Appends raw pre-encoded CBOR bytes verbatim without validation.
-
-<div class="ref-item" id="cbor-Encoder-reserve"><a class="ref-name" href="#cbor-Encoder-reserve">cbor.Encoder.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L46" target="_blank" rel="noopener" title="cbor.Encoder.reserve on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.reserve(mut e: Encoder, spare: u64)
-```
-
-Ensures room for at least `spare` additional bytes.
-
-<div class="ref-item" id="cbor-Encoder-simple"><a class="ref-name" href="#cbor-Encoder-simple">cbor.Encoder.simple</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L178" target="_blank" rel="noopener" title="cbor.Encoder.simple on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.simple(mut e: Encoder, v: u8) fails { Error }
-```
-
-Encodes a simple value (major type 7). Rejects reserved range `24..=31` per
-RFC 8949 Section 3.3.
-
-<div class="ref-item" id="cbor-Encoder-tag"><a class="ref-name" href="#cbor-Encoder-tag">cbor.Encoder.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L153" target="_blank" rel="noopener" title="cbor.Encoder.tag on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.tag(mut e: Encoder, tag: u64)
-```
-
-Encodes a semantic tag header (major type 6) preceding one tagged item.
-
-<div class="ref-item" id="cbor-Encoder-text"><a class="ref-name" href="#cbor-Encoder-text">cbor.Encoder.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L122" target="_blank" rel="noopener" title="cbor.Encoder.text on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.text(mut e: Encoder, s: str)
-```
-
-Encodes a definite-length UTF-8 text string (major type 3).
-
-<div class="ref-item" id="cbor-Encoder-text_bytes"><a class="ref-name" href="#cbor-Encoder-text_bytes">cbor.Encoder.text_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L130" target="_blank" rel="noopener" title="cbor.Encoder.text_bytes on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.text_bytes(mut e: Encoder, utf8: [u8]) fails { Error }
-```
-
-Validates `utf8` as RFC 3629 UTF-8 and encodes it as a definite-length text string
-(major type 3).
-
-<div class="ref-item" id="cbor-Encoder-u64"><a class="ref-name" href="#cbor-Encoder-u64">cbor.Encoder.u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L88" target="_blank" rel="noopener" title="cbor.Encoder.u64 on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.u64(mut e: Encoder, v: u64)
-```
-
-Encodes an unsigned integer (major type 0) in minimal RFC 8949 form.
-
-<div class="ref-item" id="cbor-Encoder-undefined"><a class="ref-name" href="#cbor-Encoder-undefined">cbor.Encoder.undefined</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L171" target="_blank" rel="noopener" title="cbor.Encoder.undefined on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.undefined(mut e: Encoder)
-```
-
-Encodes `undefined` (`0xf7`).
-
-<div class="ref-item" id="cbor-Encoder-value"><a class="ref-name" href="#cbor-Encoder-value">cbor.Encoder.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L214" target="_blank" rel="noopener" title="cbor.Encoder.value on GitHub">pkg/cbor/value.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.value(mut enc: Encoder, v: Value) fails { Error }
-```
-
-Encodes `v` into `enc` using minimal integers, definite containers, and preferred floats
-(preserving map entry order without sorting).
-
-<div class="ref-item" id="cbor-Encoder-value_deterministic"><a class="ref-name" href="#cbor-Encoder-value_deterministic">cbor.Encoder.value_deterministic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L260" target="_blank" rel="noopener" title="cbor.Encoder.value_deterministic on GitHub">pkg/cbor/value.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.value_deterministic(mut enc: Encoder, v: Value) fails { Error }
-```
-
-Encodes `v` into `enc` in RFC 8949 Section 4.2 Core Deterministic Encoding form:
-minimal integers/lengths/tags, preferred shortest floats with canonical NaN `0xf9 0x7e 0x00`,
-definite containers, and map keys sorted in bytewise lexicographic order (rejecting duplicates).
-
-<div class="ref-item" id="cbor-Encoder-view_of"><a class="ref-name" href="#cbor-Encoder-view_of">cbor.Encoder.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L38" target="_blank" rel="noopener" title="cbor.Encoder.view_of on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.view_of(e: Encoder) -> [u8]
-```
-
-The encoded bytes written so far, borrowed.
-
-<div class="ref-item" id="cbor-Encoder-with_capacity"><a class="ref-name" href="#cbor-Encoder-with_capacity">cbor.Encoder.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/encoder.blood#L18" target="_blank" rel="noopener" title="cbor.Encoder.with_capacity on GitHub">pkg/cbor/encoder.blood ↗</a></div>
-
-```blood sig
-pub fn Encoder.with_capacity(cap: u64) -> Encoder
-```
-
-A fresh encoder with room for at least `cap` bytes.
-
-<p class="ref-owner" id="of-cbor-Event"><a href="#cbor-Event">cbor.Event</a></p>
-
-<div class="ref-item" id="cbor-Event-kind"><a class="ref-name" href="#cbor-Event-kind">cbor.Event.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L273" target="_blank" rel="noopener" title="cbor.Event.kind on GitHub">pkg/cbor/types.blood ↗</a></div>
-
-```blood sig
-pub fn Event.kind(e: Event) -> Kind
-```
-
-Returns the logical `Kind` of an `Event`.
-
-<p class="ref-owner" id="of-cbor-Major"><a href="#cbor-Major">cbor.Major</a></p>
-
-<div class="ref-item" id="cbor-Major-code"><a class="ref-name" href="#cbor-Major-code">cbor.Major.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L98" target="_blank" rel="noopener" title="cbor.Major.code on GitHub">pkg/cbor/types.blood ↗</a></div>
-
-```blood sig
-pub fn Major.code(m: Major) -> u8
-```
-
-Returns the 3-bit wire code `0..=7` for `m`.
-
-<div class="ref-item" id="cbor-Major-from_code"><a class="ref-name" href="#cbor-Major-from_code">cbor.Major.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L82" target="_blank" rel="noopener" title="cbor.Major.from_code on GitHub">pkg/cbor/types.blood ↗</a></div>
-
-```blood sig
-pub fn Major.from_code(code: u8) -> Option<Major>
-```
-
-Converts a 3-bit major code `0..=7` to `Major`.
-
-<p class="ref-owner" id="of-cbor-MapIter"><a href="#cbor-MapIter">cbor.MapIter</a></p>
-
-<div class="ref-item" id="cbor-MapIter-next"><a class="ref-name" href="#cbor-MapIter-next">cbor.MapIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L1317" target="_blank" rel="noopener" title="cbor.MapIter.next on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn MapIter.next(mut it: MapIter, doc: Doc) -> Option<(NodeId, NodeId)>
-```
-
-Advances `it`, returning the next `(key_id, value_id)` pair.
-
-<p class="ref-owner" id="of-cbor-NodeId"><a href="#cbor-NodeId">cbor.NodeId</a></p>
-
-<div class="ref-item" id="cbor-NodeId-index"><a class="ref-name" href="#cbor-NodeId-index">cbor.NodeId.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L19" target="_blank" rel="noopener" title="cbor.NodeId.index on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn NodeId.index(id: NodeId) -> u64
-```
-
-Returns the zero-based tape index of `id`.
-
-<div class="ref-item" id="cbor-NodeId-root"><a class="ref-name" href="#cbor-NodeId-root">cbor.NodeId.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/doc.blood#L23" target="_blank" rel="noopener" title="cbor.NodeId.root on GitHub">pkg/cbor/doc.blood ↗</a></div>
-
-```blood sig
-pub fn NodeId.root() -> NodeId
-```
-
-The root node identifier (`0`).
-
-<p class="ref-owner" id="of-cbor-Options"><a href="#cbor-Options">cbor.Options</a></p>
-
-<div class="ref-item" id="cbor-Options-deterministic"><a class="ref-name" href="#cbor-Options-deterministic">cbor.Options.deterministic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L185" target="_blank" rel="noopener" title="cbor.Options.deterministic on GitHub">pkg/cbor/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.deterministic() -> Options
-```
-
-Strict RFC 8949 Section 4.2 Core Deterministic Encoding policy: definite-length only,
-shortest integer/length/tag/float forms, canonical NaN, and strictly sorted unique map keys.
-
-<div class="ref-item" id="cbor-Options-sequence"><a class="ref-name" href="#cbor-Options-sequence">cbor.Options.sequence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L196" target="_blank" rel="noopener" title="cbor.Options.sequence on GitHub">pkg/cbor/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.sequence() -> Options
-```
-
-Standard limits permitting trailing bytes for RFC 8742 CBOR sequences.
-
-<div class="ref-item" id="cbor-Options-standard"><a class="ref-name" href="#cbor-Options-standard">cbor.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/types.blood#L180" target="_blank" rel="noopener" title="cbor.Options.standard on GitHub">pkg/cbor/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.standard() -> Options
-```
-
-Standard RFC 8949 limits: 16 MiB input/strings, depth 64, 1,048,576 items, indefinite allowed.
-
-<p class="ref-owner" id="of-cbor-StreamDecoder"><a href="#cbor-StreamDecoder">cbor.StreamDecoder</a></p>
-
-<div class="ref-item" id="cbor-StreamDecoder-buffer"><a class="ref-name" href="#cbor-StreamDecoder-buffer">cbor.StreamDecoder.buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L113" target="_blank" rel="noopener" title="cbor.StreamDecoder.buffer on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.buffer(s: StreamDecoder) -> [u8]
-```
-
-Borrowed backing buffer slice indexed by `Event.Bytes` and `Event.Text` spans returned from
-`StreamDecoder.next`. Valid until the next `push` or `try_push`.
-
-<div class="ref-item" id="cbor-StreamDecoder-buffered_bytes"><a class="ref-name" href="#cbor-StreamDecoder-buffered_bytes">cbor.StreamDecoder.buffered_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L105" target="_blank" rel="noopener" title="cbor.StreamDecoder.buffered_bytes on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.buffered_bytes(s: StreamDecoder) -> u64
-```
-
-Number of unread bytes currently buffered.
-
-<div class="ref-item" id="cbor-StreamDecoder-depth"><a class="ref-name" href="#cbor-StreamDecoder-depth">cbor.StreamDecoder.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L121" target="_blank" rel="noopener" title="cbor.StreamDecoder.depth on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.depth(s: StreamDecoder) -> u64
-```
-
-Current container/tag nesting depth.
-
-<div class="ref-item" id="cbor-StreamDecoder-drain"><a class="ref-name" href="#cbor-StreamDecoder-drain">cbor.StreamDecoder.drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L353" target="_blank" rel="noopener" title="cbor.StreamDecoder.drain on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.drain(mut s: StreamDecoder, on_event: (Event, [u8]) -> () from { on_event }) -> Step fails { Error }
-```
-
-Drains every complete `Event` currently buffered in `s` to `on_event(event, buffer)` in a
-register-hoisted, block-expanded loop, returning `.NeedMore` or `.Eof` when the buffer is
-exhausted. Enforces the exact same RFC 8949 framing, UTF-8, bounds, and deterministic rules
-as `next`.
-
-<div class="ref-item" id="cbor-StreamDecoder-finish"><a class="ref-name" href="#cbor-StreamDecoder-finish">cbor.StreamDecoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L150" target="_blank" rel="noopener" title="cbor.StreamDecoder.finish on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.finish(mut s: StreamDecoder)
-```
-
-Marks physical end of input. Subsequent `next()` calls drain remaining events and either
-return `Step.Eof` or fail `UnexpectedEof` if a token or container is incomplete.
-
-<div class="ref-item" id="cbor-StreamDecoder-is_finished"><a class="ref-name" href="#cbor-StreamDecoder-is_finished">cbor.StreamDecoder.is_finished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L117" target="_blank" rel="noopener" title="cbor.StreamDecoder.is_finished on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.is_finished(s: StreamDecoder) -> bool
-```
-
-True after `StreamDecoder.finish` has been called.
-
-<div class="ref-item" id="cbor-StreamDecoder-new"><a class="ref-name" href="#cbor-StreamDecoder-new">cbor.StreamDecoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L61" target="_blank" rel="noopener" title="cbor.StreamDecoder.new on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.new() -> StreamDecoder
-```
-
-Creates a `StreamDecoder` with `Options.standard`.
-
-<div class="ref-item" id="cbor-StreamDecoder-next"><a class="ref-name" href="#cbor-StreamDecoder-next">cbor.StreamDecoder.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L158" target="_blank" rel="noopener" title="cbor.StreamDecoder.next on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.next(mut s: StreamDecoder) -> Step fails { Error }
-```
-
-Pulls the next `Step` from the incremental stream.
-
-Decodes plain definite items directly on the inline stack and falls through to the general
-path for EOF, truncation, limits, indefinite items, canonical checks, and map-key tracking.
-Any decoding failure latches the decoder into `WrongState` for subsequent calls.
-
-<div class="ref-item" id="cbor-StreamDecoder-offset"><a class="ref-name" href="#cbor-StreamDecoder-offset">cbor.StreamDecoder.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L101" target="_blank" rel="noopener" title="cbor.StreamDecoder.offset on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.offset(s: StreamDecoder) -> u64
-```
-
-Absolute byte offset of the next unread byte in the stream.
-
-<div class="ref-item" id="cbor-StreamDecoder-push"><a class="ref-name" href="#cbor-StreamDecoder-push">cbor.StreamDecoder.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L130" target="_blank" rel="noopener" title="cbor.StreamDecoder.push on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.push(mut s: StreamDecoder, chunk: [u8]) fails { Error }
-```
-
-Appends `chunk` to the stream buffer (compacting consumed bytes first). Does not enforce
-`max_buffer_bytes` (use `StreamDecoder.try_push` for bounded buffering); decoding remains
-subject to the cumulative `options.max_bytes` limit (failing `InputTooLarge` unless an earlier
-check applies first, such as `TrailingBytes` after a completed root or
-`ItemLimit`/`StringTooLarge` when a token's first byte still fits).
-
-<div class="ref-item" id="cbor-StreamDecoder-try_push"><a class="ref-name" href="#cbor-StreamDecoder-try_push">cbor.StreamDecoder.try_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L137" target="_blank" rel="noopener" title="cbor.StreamDecoder.try_push on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.try_push(mut s: StreamDecoder, chunk: [u8]) fails { Error }
-```
-
-Appends `chunk` if unread bytes plus `chunk.len()` stays within `max_buffer_bytes`; otherwise
-fails `BufferTooLarge` without mutating or poisoning the decoder.
-
-<div class="ref-item" id="cbor-StreamDecoder-with_buffer_limit"><a class="ref-name" href="#cbor-StreamDecoder-with_buffer_limit">cbor.StreamDecoder.with_buffer_limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L75" target="_blank" rel="noopener" title="cbor.StreamDecoder.with_buffer_limit on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.with_buffer_limit(options: Options, max_buffer_bytes: u64) -> StreamDecoder
-```
-
-Creates a `StreamDecoder` with `options` and an explicit unread-buffer limit for `try_push`.
-`options.max_bytes` still bounds total cumulative bytes decoded across the stream, while
-`max_buffer_bytes` bounds only currently unread buffered bytes.
-
-<div class="ref-item" id="cbor-StreamDecoder-with_options"><a class="ref-name" href="#cbor-StreamDecoder-with_options">cbor.StreamDecoder.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/stream.blood#L68" target="_blank" rel="noopener" title="cbor.StreamDecoder.with_options on GitHub">pkg/cbor/stream.blood ↗</a></div>
-
-```blood sig
-pub fn StreamDecoder.with_options(options: Options) -> StreamDecoder
-```
-
-Creates a `StreamDecoder` with `options` (and `max_buffer_bytes = options.max_bytes` for
-`try_push`).
-
-<p class="ref-owner" id="of-cbor-Value"><a href="#cbor-Value">cbor.Value</a></p>
-
-<div class="ref-item" id="cbor-Value-as_i64"><a class="ref-name" href="#cbor-Value-as_i64">cbor.Value.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L109" target="_blank" rel="noopener" title="cbor.Value.as_i64 on GitHub">pkg/cbor/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_i64(v: Value) -> Option<i64>
-```
-
-Signed 64-bit integer value if `v` is an integer fitting in `i64`.
-
-<div class="ref-item" id="cbor-Value-from_i64"><a class="ref-name" href="#cbor-Value-from_i64">cbor.Value.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L73" target="_blank" rel="noopener" title="cbor.Value.from_i64 on GitHub">pkg/cbor/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.from_i64(n: i64) -> Value
-```
-
-Builds a `Value` from a signed 64-bit integer.
-
-<div class="ref-item" id="cbor-Value-get_text"><a class="ref-name" href="#cbor-Value-get_text">cbor.Value.get_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L118" target="_blank" rel="noopener" title="cbor.Value.get_text on GitHub">pkg/cbor/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_text(v: Value, key: str) -> Option<Value>
-```
-
-Looks up the first entry in a `Value.Map` with text key `key`.
-
-<div class="ref-item" id="cbor-Value-get_u64"><a class="ref-name" href="#cbor-Value-get_u64">cbor.Value.get_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L129" target="_blank" rel="noopener" title="cbor.Value.get_u64 on GitHub">pkg/cbor/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_u64(v: Value, key: u64) -> Option<Value>
-```
-
-Looks up the first entry in a `Value.Map` with unsigned integer key `key`.
-
-<div class="ref-item" id="cbor-Value-kind"><a class="ref-name" href="#cbor-Value-kind">cbor.Value.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L89" target="_blank" rel="noopener" title="cbor.Value.kind on GitHub">pkg/cbor/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.kind(v: Value) -> Kind
-```
-
-Logical `Kind` of `v`.
-
-<div class="ref-item" id="cbor-Value-tagged"><a class="ref-name" href="#cbor-Value-tagged">cbor.Value.tagged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cbor/value.blood#L83" target="_blank" rel="noopener" title="cbor.Value.tagged on GitHub">pkg/cbor/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.tagged(tag: u64, move value: Value) -> Value
-```
-
-Builds a `Value.Tag` wrapping `value`.
 
 
 ## Constants

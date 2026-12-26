@@ -124,6 +124,80 @@ Every row, split into blocks whose bounds depend only on the shape: the per-bloc
 sums reduce in block order, so a fit's bits do not depend on the thread count. `group` blocks
 form one unit of parallel work (`1`: blocks are stolen one at a time).
 
+<div class="ref-members" id="of-kmeans-Blocks">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="kmeans-Blocks-dist" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-dist">kmeans.Blocks.dist</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L57" target="_blank" rel="noopener" title="kmeans.Blocks.dist on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.dist(b: Blocks, i: u64) -> f64
+```
+
+<div class="ref-item" id="kmeans-Blocks-dists" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-dists">kmeans.Blocks.dists</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L74" target="_blank" rel="noopener" title="kmeans.Blocks.dists on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.dists(b: Blocks) -> Vec<f64>
+```
+
+<div class="ref-item" id="kmeans-Blocks-inertia" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-inertia">kmeans.Blocks.inertia</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L83" target="_blank" rel="noopener" title="kmeans.Blocks.inertia on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.inertia(b: Blocks) -> f64
+```
+
+The blocks' distance sum, in block order.
+
+<div class="ref-item" id="kmeans-Blocks-label" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-label">kmeans.Blocks.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L56" target="_blank" rel="noopener" title="kmeans.Blocks.label on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.label(b: Blocks, i: u64) -> u32
+```
+
+<div class="ref-item" id="kmeans-Blocks-labels" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-labels">kmeans.Blocks.labels</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L66" target="_blank" rel="noopener" title="kmeans.Blocks.labels on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.labels(b: Blocks) -> Vec<u32>
+```
+
+<div class="ref-item" id="kmeans-Blocks-plan" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-plan">kmeans.Blocks.plan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L39" target="_blank" rel="noopener" title="kmeans.Blocks.plan on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.plan(n: u64, k: u64, d: u64, threads: u64) -> Blocks
+```
+
+Splits `n` rows for `k * d` partial sums under a `threads` budget (`0`: the whole pool).
+
+<div class="ref-item" id="kmeans-Blocks-recompute_inertia" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-recompute_inertia">kmeans.Blocks.recompute_inertia</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L90" target="_blank" rel="noopener" title="kmeans.Blocks.recompute_inertia on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.recompute_inertia(mut b: Blocks) -> f64
+```
+
+Recomputes each block's `inertia` from its stored distances and returns their sum in block order.
+
+<div class="ref-item" id="kmeans-Blocks-reduce" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-reduce">kmeans.Blocks.reduce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L114" target="_blank" rel="noopener" title="kmeans.Blocks.reduce on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.reduce(b: Blocks, k: u64, d: u64) -> Totals
+```
+
+Adds every block's partial sums in block order.
+
+<div class="ref-item" id="kmeans-Blocks-set" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-set">kmeans.Blocks.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L59" target="_blank" rel="noopener" title="kmeans.Blocks.set on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.set(mut b: Blocks, i: u64, label: u32, dist: f64)
+```
+
+<div class="ref-item" id="kmeans-Blocks-to_assignment" data-of="kmeans.Blocks"><a class="ref-name" href="#kmeans-Blocks-to_assignment">kmeans.Blocks.to_assignment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L101" target="_blank" rel="noopener" title="kmeans.Blocks.to_assignment on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Blocks.to_assignment(b: Blocks) -> Assignment
+```
+
+</div>
+
 <div class="ref-item" id="kmeans-Cent32"><a class="ref-name" href="#kmeans-Cent32">kmeans.Cent32</a><a class="ref-of" href="#of-kmeans-Cent32">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/f32.blood#L7" target="_blank" rel="noopener" title="kmeans.Cent32 on GitHub">pkg/kmeans/f32.blood ↗</a></div>
 
 ```blood sig
@@ -134,6 +208,18 @@ Centroids as the `f32` kernels read them, narrowed from the `f64` copy the fit k
 (feature-major, `k` padded to `kp` with `+inf`) when narrow rows compare four centroids per
 vector instead.
 
+<div class="ref-members" id="of-kmeans-Cent32">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="kmeans-Cent32-from" data-of="kmeans.Cent32"><a class="ref-name" href="#kmeans-Cent32-from">kmeans.Cent32.from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/f32.blood#L20" target="_blank" rel="noopener" title="kmeans.Cent32.from on GitHub">pkg/kmeans/f32.blood ↗</a></div>
+
+```blood sig
+pub fn Cent32.from(rows: [f64], k: u64, d: u64, metric: Metric, iteration: u64) -> Cent32 fails { Error }
+```
+
+</div>
+
 <div class="ref-item" id="kmeans-Cent64"><a class="ref-name" href="#kmeans-Cent64">kmeans.Cent64</a><a class="ref-of" href="#of-kmeans-Cent64">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/f64.blood#L7" target="_blank" rel="noopener" title="kmeans.Cent64 on GitHub">pkg/kmeans/f64.blood ↗</a></div>
 
 ```blood sig
@@ -143,6 +229,18 @@ pub struct Cent64 { k: u64, d: u64, rows: std.Vec<f64>, cols: std.Vec<f64>, kp: 
 Centroids as the `f64` kernels read them: `rows` row-major for wide rows, plus `cols`
 (feature-major, `k` padded to `kp` with `+inf`) when narrow rows compare four centroids per
 vector instead.
+
+<div class="ref-members" id="of-kmeans-Cent64">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="kmeans-Cent64-from" data-of="kmeans.Cent64"><a class="ref-name" href="#kmeans-Cent64-from">kmeans.Cent64.from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/f64.blood#L22" target="_blank" rel="noopener" title="kmeans.Cent64.from on GitHub">pkg/kmeans/f64.blood ↗</a></div>
+
+```blood sig
+pub fn Cent64.from(rows: [f64], k: u64, d: u64, metric: Metric, iteration: u64) -> Cent64 fails { Error }
+```
+
+</div>
 
 <div class="ref-item" id="kmeans-Hit"><a class="ref-name" href="#kmeans-Hit">kmeans.Hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L570" target="_blank" rel="noopener" title="kmeans.Hit on GitHub">pkg/kmeans/engine.blood ↗</a></div>
 
@@ -194,6 +292,22 @@ pub struct RunningSum { total: f64, dropped: f64, edits: u64 }
 Cached distance sum for mini-batch iterations: tracks subtracted distance and updated rows so
 cancellation, non-finite intermediates or drift trigger a fresh block-order sum.
 
+<div class="ref-members" id="of-kmeans-RunningSum">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="kmeans-RunningSum-apply" data-of="kmeans.RunningSum"><a class="ref-name" href="#kmeans-RunningSum-apply">kmeans.RunningSum.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L584" target="_blank" rel="noopener" title="kmeans.RunningSum.apply on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn RunningSum.apply(mut s: RunningSum, mut bs: Blocks, w: u64, hits: [Hit], n: u64) -> f64
+```
+
+Applies `hits` over `w..w + hits.len()` and returns the updated distance sum, recomputing in
+block order whenever subtractions risk cancellation, the sum leaves the finite range, or at
+least `n` distance updates have accumulated since the last fresh sum.
+
+</div>
+
 <div class="ref-item" id="kmeans-Schedule"><a class="ref-name" href="#kmeans-Schedule">kmeans.Schedule</a><a class="ref-of" href="#of-kmeans-Schedule">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L342" target="_blank" rel="noopener" title="kmeans.Schedule on GitHub">pkg/kmeans/engine.blood ↗</a></div>
 
 ```blood sig
@@ -201,6 +315,37 @@ pub struct Schedule { batch: u64, order: std.Vec<u32>, starts: Starts }
 ```
 
 A mini-batch run's sampling: the shuffle and the window starts.
+
+<div class="ref-members" id="of-kmeans-Schedule">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="kmeans-Schedule-next_start" data-of="kmeans.Schedule"><a class="ref-name" href="#kmeans-Schedule-next_start">kmeans.Schedule.next_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L382" target="_blank" rel="noopener" title="kmeans.Schedule.next_start on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.next_start(s: Schedule, n: u64, it: u64) -> Option<u64>
+```
+
+The first shuffled position of iteration `it` (1-based), or `.None` past a replayed record.
+hand: derive each window from its iteration until enum payloads can be mutated in place.
+
+<div class="ref-item" id="kmeans-Schedule-replay" data-of="kmeans.Schedule"><a class="ref-name" href="#kmeans-Schedule-replay">kmeans.Schedule.replay</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L362" target="_blank" rel="noopener" title="kmeans.Schedule.replay on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.replay(n: u64, order: [u32], starts: [u64], opts: Options) -> Schedule fails { Error }
+```
+
+A recorded schedule: `order` must permute `0..n` and every start must leave a full window.
+
+<div class="ref-item" id="kmeans-Schedule-seeded" data-of="kmeans.Schedule"><a class="ref-name" href="#kmeans-Schedule-seeded">kmeans.Schedule.seeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L353" target="_blank" rel="noopener" title="kmeans.Schedule.seeded on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.seeded(n: u64, batch: u64, opts: Options) -> Schedule
+```
+
+A Fisher-Yates shuffle of `0..n` and uniform window starts in `0..=n - batch`, from `opts.seed`.
+
+</div>
 
 <div class="ref-item" id="kmeans-Shape"><a class="ref-name" href="#kmeans-Shape">kmeans.Shape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/kmeans.blood#L236" target="_blank" rel="noopener" title="kmeans.Shape on GitHub">pkg/kmeans/kmeans.blood ↗</a></div>
 
@@ -226,6 +371,20 @@ pub struct StopState { prev: f64, misses: u64 }
 ```
 
 Where the stop rule stands: the last distance sum and the run of non-improving iterations.
+
+<div class="ref-members" id="of-kmeans-StopState">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="kmeans-StopState-next" data-of="kmeans.StopState"><a class="ref-name" href="#kmeans-StopState-next">kmeans.StopState.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L314" target="_blank" rel="noopener" title="kmeans.StopState.next on GitHub">pkg/kmeans/engine.blood ↗</a></div>
+
+```blood sig
+pub fn StopState.next(mut s: StopState, rule: Stop, err: f64) -> bool
+```
+
+Feeds one iteration's distance sum; `false` ends the iteration.
+
+</div>
 
 <div class="ref-item" id="kmeans-Totals"><a class="ref-name" href="#kmeans-Totals">kmeans.Totals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L106" target="_blank" rel="noopener" title="kmeans.Totals on GitHub">pkg/kmeans/engine.blood ↗</a></div>
 
@@ -649,144 +808,6 @@ pub fn weighted_row(bs: Blocks, n: u64, mut rng: std.rand.Rng) -> u64
 ```
 
 A row drawn with probability proportional to its kept distance (uniform when all are zero).
-
-
-## Methods
-
-<p class="ref-owner" id="of-kmeans-Blocks"><a href="#kmeans-Blocks">kmeans.Blocks</a></p>
-
-<div class="ref-item" id="kmeans-Blocks-dist"><a class="ref-name" href="#kmeans-Blocks-dist">kmeans.Blocks.dist</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L57" target="_blank" rel="noopener" title="kmeans.Blocks.dist on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.dist(b: Blocks, i: u64) -> f64
-```
-
-<div class="ref-item" id="kmeans-Blocks-dists"><a class="ref-name" href="#kmeans-Blocks-dists">kmeans.Blocks.dists</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L74" target="_blank" rel="noopener" title="kmeans.Blocks.dists on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.dists(b: Blocks) -> Vec<f64>
-```
-
-<div class="ref-item" id="kmeans-Blocks-inertia"><a class="ref-name" href="#kmeans-Blocks-inertia">kmeans.Blocks.inertia</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L83" target="_blank" rel="noopener" title="kmeans.Blocks.inertia on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.inertia(b: Blocks) -> f64
-```
-
-The blocks' distance sum, in block order.
-
-<div class="ref-item" id="kmeans-Blocks-label"><a class="ref-name" href="#kmeans-Blocks-label">kmeans.Blocks.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L56" target="_blank" rel="noopener" title="kmeans.Blocks.label on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.label(b: Blocks, i: u64) -> u32
-```
-
-<div class="ref-item" id="kmeans-Blocks-labels"><a class="ref-name" href="#kmeans-Blocks-labels">kmeans.Blocks.labels</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L66" target="_blank" rel="noopener" title="kmeans.Blocks.labels on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.labels(b: Blocks) -> Vec<u32>
-```
-
-<div class="ref-item" id="kmeans-Blocks-plan"><a class="ref-name" href="#kmeans-Blocks-plan">kmeans.Blocks.plan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L39" target="_blank" rel="noopener" title="kmeans.Blocks.plan on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.plan(n: u64, k: u64, d: u64, threads: u64) -> Blocks
-```
-
-Splits `n` rows for `k * d` partial sums under a `threads` budget (`0`: the whole pool).
-
-<div class="ref-item" id="kmeans-Blocks-recompute_inertia"><a class="ref-name" href="#kmeans-Blocks-recompute_inertia">kmeans.Blocks.recompute_inertia</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L90" target="_blank" rel="noopener" title="kmeans.Blocks.recompute_inertia on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.recompute_inertia(mut b: Blocks) -> f64
-```
-
-Recomputes each block's `inertia` from its stored distances and returns their sum in block order.
-
-<div class="ref-item" id="kmeans-Blocks-reduce"><a class="ref-name" href="#kmeans-Blocks-reduce">kmeans.Blocks.reduce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L114" target="_blank" rel="noopener" title="kmeans.Blocks.reduce on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.reduce(b: Blocks, k: u64, d: u64) -> Totals
-```
-
-Adds every block's partial sums in block order.
-
-<div class="ref-item" id="kmeans-Blocks-set"><a class="ref-name" href="#kmeans-Blocks-set">kmeans.Blocks.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L59" target="_blank" rel="noopener" title="kmeans.Blocks.set on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.set(mut b: Blocks, i: u64, label: u32, dist: f64)
-```
-
-<div class="ref-item" id="kmeans-Blocks-to_assignment"><a class="ref-name" href="#kmeans-Blocks-to_assignment">kmeans.Blocks.to_assignment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L101" target="_blank" rel="noopener" title="kmeans.Blocks.to_assignment on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Blocks.to_assignment(b: Blocks) -> Assignment
-```
-
-<p class="ref-owner" id="of-kmeans-Cent32"><a href="#kmeans-Cent32">kmeans.Cent32</a></p>
-
-<div class="ref-item" id="kmeans-Cent32-from"><a class="ref-name" href="#kmeans-Cent32-from">kmeans.Cent32.from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/f32.blood#L20" target="_blank" rel="noopener" title="kmeans.Cent32.from on GitHub">pkg/kmeans/f32.blood ↗</a></div>
-
-```blood sig
-pub fn Cent32.from(rows: [f64], k: u64, d: u64, metric: Metric, iteration: u64) -> Cent32 fails { Error }
-```
-
-<p class="ref-owner" id="of-kmeans-Cent64"><a href="#kmeans-Cent64">kmeans.Cent64</a></p>
-
-<div class="ref-item" id="kmeans-Cent64-from"><a class="ref-name" href="#kmeans-Cent64-from">kmeans.Cent64.from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/f64.blood#L22" target="_blank" rel="noopener" title="kmeans.Cent64.from on GitHub">pkg/kmeans/f64.blood ↗</a></div>
-
-```blood sig
-pub fn Cent64.from(rows: [f64], k: u64, d: u64, metric: Metric, iteration: u64) -> Cent64 fails { Error }
-```
-
-<p class="ref-owner" id="of-kmeans-RunningSum"><a href="#kmeans-RunningSum">kmeans.RunningSum</a></p>
-
-<div class="ref-item" id="kmeans-RunningSum-apply"><a class="ref-name" href="#kmeans-RunningSum-apply">kmeans.RunningSum.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L584" target="_blank" rel="noopener" title="kmeans.RunningSum.apply on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn RunningSum.apply(mut s: RunningSum, mut bs: Blocks, w: u64, hits: [Hit], n: u64) -> f64
-```
-
-Applies `hits` over `w..w + hits.len()` and returns the updated distance sum, recomputing in
-block order whenever subtractions risk cancellation, the sum leaves the finite range, or at
-least `n` distance updates have accumulated since the last fresh sum.
-
-<p class="ref-owner" id="of-kmeans-Schedule"><a href="#kmeans-Schedule">kmeans.Schedule</a></p>
-
-<div class="ref-item" id="kmeans-Schedule-next_start"><a class="ref-name" href="#kmeans-Schedule-next_start">kmeans.Schedule.next_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L382" target="_blank" rel="noopener" title="kmeans.Schedule.next_start on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.next_start(s: Schedule, n: u64, it: u64) -> Option<u64>
-```
-
-The first shuffled position of iteration `it` (1-based), or `.None` past a replayed record.
-hand: derive each window from its iteration until enum payloads can be mutated in place.
-
-<div class="ref-item" id="kmeans-Schedule-replay"><a class="ref-name" href="#kmeans-Schedule-replay">kmeans.Schedule.replay</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L362" target="_blank" rel="noopener" title="kmeans.Schedule.replay on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.replay(n: u64, order: [u32], starts: [u64], opts: Options) -> Schedule fails { Error }
-```
-
-A recorded schedule: `order` must permute `0..n` and every start must leave a full window.
-
-<div class="ref-item" id="kmeans-Schedule-seeded"><a class="ref-name" href="#kmeans-Schedule-seeded">kmeans.Schedule.seeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L353" target="_blank" rel="noopener" title="kmeans.Schedule.seeded on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.seeded(n: u64, batch: u64, opts: Options) -> Schedule
-```
-
-A Fisher-Yates shuffle of `0..n` and uniform window starts in `0..=n - batch`, from `opts.seed`.
-
-<p class="ref-owner" id="of-kmeans-StopState"><a href="#kmeans-StopState">kmeans.StopState</a></p>
-
-<div class="ref-item" id="kmeans-StopState-next"><a class="ref-name" href="#kmeans-StopState-next">kmeans.StopState.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/kmeans/engine.blood#L314" target="_blank" rel="noopener" title="kmeans.StopState.next on GitHub">pkg/kmeans/engine.blood ↗</a></div>
-
-```blood sig
-pub fn StopState.next(mut s: StopState, rule: Stop, err: f64) -> bool
-```
-
-Feeds one iteration's distance sum; `false` ends the iteration.
 
 
 ## Constants

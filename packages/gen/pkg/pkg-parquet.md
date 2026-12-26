@@ -157,6 +157,38 @@ pub struct I128 { hi: i64, lo: u64 }
 
 Exact two's-complement signed 128-bit integer accumulator (`hi * 2^64 + lo`).
 
+<div class="ref-members" id="of-parquet-I128">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="parquet-I128-add_assign" data-of="parquet.I128"><a class="ref-name" href="#parquet-I128-add_assign">parquet.I128.add_assign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L89" target="_blank" rel="noopener" title="parquet.I128.add_assign on GitHub">pkg/parquet/thrift.blood ↗</a></div>
+
+```blood sig
+pub fn I128.add_assign(mut a: I128, other: I128)
+```
+
+<div class="ref-item" id="parquet-I128-add_i64" data-of="parquet.I128"><a class="ref-name" href="#parquet-I128-add_i64">parquet.I128.add_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L78" target="_blank" rel="noopener" title="parquet.I128.add_i64 on GitHub">pkg/parquet/thrift.blood ↗</a></div>
+
+```blood sig
+pub fn I128.add_i64(mut a: I128, x: i64)
+```
+
+<div class="ref-item" id="parquet-I128-push_decimal" data-of="parquet.I128"><a class="ref-name" href="#parquet-I128-push_decimal">parquet.I128.push_decimal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L113" target="_blank" rel="noopener" title="parquet.I128.push_decimal on GitHub">pkg/parquet/thrift.blood ↗</a></div>
+
+```blood sig
+pub fn I128.push_decimal(a: I128, mut out: std.bytes.Bytes)
+```
+
+Append the canonical base-10 decimal representation of `a` to `out`.
+
+<div class="ref-item" id="parquet-I128-zero" data-of="parquet.I128"><a class="ref-name" href="#parquet-I128-zero">parquet.I128.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L72" target="_blank" rel="noopener" title="parquet.I128.zero on GitHub">pkg/parquet/thrift.blood ↗</a></div>
+
+```blood sig
+pub fn I128.zero() -> I128
+```
+
+</div>
+
 <div class="ref-item" id="parquet-KeyValue"><a class="ref-name" href="#parquet-KeyValue">parquet.KeyValue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L189" target="_blank" rel="noopener" title="parquet.KeyValue on GitHub">pkg/parquet/meta.blood ↗</a></div>
 
 ```blood sig
@@ -197,6 +229,18 @@ pub struct QueryScratch
 
 Reusable scratch buffers shared across row groups and pages to avoid heap churn.
 
+<div class="ref-members" id="of-parquet-QueryScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="parquet-QueryScratch-new" data-of="parquet.QueryScratch"><a class="ref-name" href="#parquet-QueryScratch-new">parquet.QueryScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L49" target="_blank" rel="noopener" title="parquet.QueryScratch.new on GitHub">pkg/parquet/reader.blood ↗</a></div>
+
+```blood sig
+pub fn QueryScratch.new() -> QueryScratch
+```
+
+</div>
+
 <div class="ref-item" id="parquet-RowGroup"><a class="ref-name" href="#parquet-RowGroup">parquet.RowGroup</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L284" target="_blank" rel="noopener" title="parquet.RowGroup on GitHub">pkg/parquet/meta.blood ↗</a></div>
 
 ```blood sig
@@ -221,6 +265,18 @@ pub struct Statistics { has_min_value: bool, has_max_value: bool, min_value: std
 
 Parquet `Statistics` for a column chunk or data page.
 
+<div class="ref-members" id="of-parquet-Statistics">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="parquet-Statistics-empty" data-of="parquet.Statistics"><a class="ref-name" href="#parquet-Statistics-empty">parquet.Statistics.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L211" target="_blank" rel="noopener" title="parquet.Statistics.empty on GitHub">pkg/parquet/meta.blood ↗</a></div>
+
+```blood sig
+pub fn Statistics.empty() -> Statistics
+```
+
+</div>
+
 <div class="ref-item" id="parquet-SumResult"><a class="ref-name" href="#parquet-SumResult">parquet.SumResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L68" target="_blank" rel="noopener" title="parquet.SumResult on GitHub">pkg/parquet/reader.blood ↗</a></div>
 
 ```blood sig
@@ -236,6 +292,18 @@ pub struct ThriftCursor
 ```
 
 Cursor tracking the current offset within a byte slice for TCompactProtocol decoding.
+
+<div class="ref-members" id="of-parquet-ThriftCursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="parquet-ThriftCursor-new" data-of="parquet.ThriftCursor"><a class="ref-name" href="#parquet-ThriftCursor-new">parquet.ThriftCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L158" target="_blank" rel="noopener" title="parquet.ThriftCursor.new on GitHub">pkg/parquet/thrift.blood ↗</a></div>
+
+```blood sig
+pub fn ThriftCursor.new(start: u64, end: u64) -> ThriftCursor
+```
+
+</div>
 
 
 ## Enums
@@ -288,6 +356,18 @@ pub enum PhysicalType { Boolean, Int32, Int64, Int96, Float, Double, ByteArray, 
 
 Parquet physical column types (`parquet.thrift` `Type`).
 
+<div class="ref-members" id="of-parquet-PhysicalType">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="parquet-PhysicalType-label" data-of="parquet.PhysicalType"><a class="ref-name" href="#parquet-PhysicalType-label">parquet.PhysicalType.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L55" target="_blank" rel="noopener" title="parquet.PhysicalType.label on GitHub">pkg/parquet/meta.blood ↗</a></div>
+
+```blood sig
+pub fn PhysicalType.label(pt: PhysicalType) -> str
+```
+
+</div>
+
 <div class="ref-item" id="parquet-PredValue"><a class="ref-name" href="#parquet-PredValue">parquet.PredValue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L19" target="_blank" rel="noopener" title="parquet.PredValue on GitHub">pkg/parquet/reader.blood ↗</a></div>
 
 ```blood sig
@@ -303,6 +383,18 @@ pub enum RepetitionType { Required, Optional, Repeated }
 ```
 
 Parquet field repetition types (`parquet.thrift` `FieldRepetitionType`).
+
+<div class="ref-members" id="of-parquet-RepetitionType">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="parquet-RepetitionType-label" data-of="parquet.RepetitionType"><a class="ref-name" href="#parquet-RepetitionType-label">parquet.RepetitionType.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L83" target="_blank" rel="noopener" title="parquet.RepetitionType.label on GitHub">pkg/parquet/meta.blood ↗</a></div>
+
+```blood sig
+pub fn RepetitionType.label(rt: RepetitionType) -> str
+```
+
+</div>
 
 
 ## Functions
@@ -370,77 +462,6 @@ pub fn sum_column_slice(file: [u8], meta: FileMetaData, col_idx: u64) -> SumResu
 ```
 
 Sum an `INT32` or `INT64` column over an in-memory Parquet file slice.
-
-
-## Methods
-
-<p class="ref-owner" id="of-parquet-I128"><a href="#parquet-I128">parquet.I128</a></p>
-
-<div class="ref-item" id="parquet-I128-add_assign"><a class="ref-name" href="#parquet-I128-add_assign">parquet.I128.add_assign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L89" target="_blank" rel="noopener" title="parquet.I128.add_assign on GitHub">pkg/parquet/thrift.blood ↗</a></div>
-
-```blood sig
-pub fn I128.add_assign(mut a: I128, other: I128)
-```
-
-<div class="ref-item" id="parquet-I128-add_i64"><a class="ref-name" href="#parquet-I128-add_i64">parquet.I128.add_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L78" target="_blank" rel="noopener" title="parquet.I128.add_i64 on GitHub">pkg/parquet/thrift.blood ↗</a></div>
-
-```blood sig
-pub fn I128.add_i64(mut a: I128, x: i64)
-```
-
-<div class="ref-item" id="parquet-I128-push_decimal"><a class="ref-name" href="#parquet-I128-push_decimal">parquet.I128.push_decimal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L113" target="_blank" rel="noopener" title="parquet.I128.push_decimal on GitHub">pkg/parquet/thrift.blood ↗</a></div>
-
-```blood sig
-pub fn I128.push_decimal(a: I128, mut out: std.bytes.Bytes)
-```
-
-Append the canonical base-10 decimal representation of `a` to `out`.
-
-<div class="ref-item" id="parquet-I128-zero"><a class="ref-name" href="#parquet-I128-zero">parquet.I128.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L72" target="_blank" rel="noopener" title="parquet.I128.zero on GitHub">pkg/parquet/thrift.blood ↗</a></div>
-
-```blood sig
-pub fn I128.zero() -> I128
-```
-
-<p class="ref-owner" id="of-parquet-PhysicalType"><a href="#parquet-PhysicalType">parquet.PhysicalType</a></p>
-
-<div class="ref-item" id="parquet-PhysicalType-label"><a class="ref-name" href="#parquet-PhysicalType-label">parquet.PhysicalType.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L55" target="_blank" rel="noopener" title="parquet.PhysicalType.label on GitHub">pkg/parquet/meta.blood ↗</a></div>
-
-```blood sig
-pub fn PhysicalType.label(pt: PhysicalType) -> str
-```
-
-<p class="ref-owner" id="of-parquet-QueryScratch"><a href="#parquet-QueryScratch">parquet.QueryScratch</a></p>
-
-<div class="ref-item" id="parquet-QueryScratch-new"><a class="ref-name" href="#parquet-QueryScratch-new">parquet.QueryScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/reader.blood#L49" target="_blank" rel="noopener" title="parquet.QueryScratch.new on GitHub">pkg/parquet/reader.blood ↗</a></div>
-
-```blood sig
-pub fn QueryScratch.new() -> QueryScratch
-```
-
-<p class="ref-owner" id="of-parquet-RepetitionType"><a href="#parquet-RepetitionType">parquet.RepetitionType</a></p>
-
-<div class="ref-item" id="parquet-RepetitionType-label"><a class="ref-name" href="#parquet-RepetitionType-label">parquet.RepetitionType.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L83" target="_blank" rel="noopener" title="parquet.RepetitionType.label on GitHub">pkg/parquet/meta.blood ↗</a></div>
-
-```blood sig
-pub fn RepetitionType.label(rt: RepetitionType) -> str
-```
-
-<p class="ref-owner" id="of-parquet-Statistics"><a href="#parquet-Statistics">parquet.Statistics</a></p>
-
-<div class="ref-item" id="parquet-Statistics-empty"><a class="ref-name" href="#parquet-Statistics-empty">parquet.Statistics.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/meta.blood#L211" target="_blank" rel="noopener" title="parquet.Statistics.empty on GitHub">pkg/parquet/meta.blood ↗</a></div>
-
-```blood sig
-pub fn Statistics.empty() -> Statistics
-```
-
-<p class="ref-owner" id="of-parquet-ThriftCursor"><a href="#parquet-ThriftCursor">parquet.ThriftCursor</a></p>
-
-<div class="ref-item" id="parquet-ThriftCursor-new"><a class="ref-name" href="#parquet-ThriftCursor-new">parquet.ThriftCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/parquet/thrift.blood#L158" target="_blank" rel="noopener" title="parquet.ThriftCursor.new on GitHub">pkg/parquet/thrift.blood ↗</a></div>
-
-```blood sig
-pub fn ThriftCursor.new(start: u64, end: u64) -> ThriftCursor
-```
 
 
 ## Constants

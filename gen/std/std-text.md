@@ -20,6 +20,285 @@ An owned, growable UTF-8 text buffer.
 Invariant: `out[0..out.len()]` is always well-formed UTF-8. The `out` field is private so
 callers cannot write arbitrary bytes that break the invariant.
 
+<div class="ref-members" id="of-std-text-Builder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-text-Builder-byte" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-byte">std.text.Builder.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L95" target="_blank" rel="noopener" title="std.text.Builder.byte on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.byte(b: std.text.Builder, i: u64) -> u8
+```
+
+The byte at offset `i`. Traps `bounds_check` at or past `len()`.
+
+<div class="ref-item" id="std-text-Builder-capacity" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-capacity">std.text.Builder.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L89" target="_blank" rel="noopener" title="std.text.Builder.capacity on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.capacity(b: std.text.Builder) -> u64
+```
+
+How many bytes `b` can hold before reallocating (guard bytes not counted).
+
+<div class="ref-item" id="std-text-Builder-clear" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-clear">std.text.Builder.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L131" target="_blank" rel="noopener" title="std.text.Builder.clear on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.clear(mut b: std.text.Builder)
+```
+
+Drops every byte while retaining allocated capacity for reuse.
+
+<div class="ref-item" id="std-text-Builder-finish" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-finish">std.text.Builder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L170" target="_blank" rel="noopener" title="std.text.Builder.finish on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.finish(move b: std.text.Builder) -> str
+```
+
+Consumes `b` and returns the accumulated text as an owned `str` without copying or
+re-scanning UTF-8. An empty builder returns `""` and drops any reserved block.
+
+<div class="ref-item" id="std-text-Builder-floor_char_boundary" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-floor_char_boundary">std.text.Builder.floor_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L108" target="_blank" rel="noopener" title="std.text.Builder.floor_char_boundary on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.floor_char_boundary(b: std.text.Builder, at: u64) -> u64
+```
+
+Largest byte offset at or before `at` that starts a UTF-8 scalar, or `len()` when `at` is
+past the end.
+
+<div class="ref-item" id="std-text-Builder-from_bytes" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-from_bytes">std.text.Builder.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L47" target="_blank" rel="noopener" title="std.text.Builder.from_bytes on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.from_bytes(move bytes: std.bytes.Bytes) -> std.text.Builder fails { std.Malformed }
+```
+
+Validates `bytes` as UTF-8 and wraps it as a builder without copying.
+Fails with `std.Malformed { at }` at the first invalid byte.
+
+<div class="ref-item" id="std-text-Builder-from_str" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-from_str">std.text.Builder.from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L38" target="_blank" rel="noopener" title="std.text.Builder.from_str on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.from_str(s: str) -> std.text.Builder
+```
+
+A builder initialized with a copy of `s`. An empty string allocates nothing.
+
+<div class="ref-item" id="std-text-Builder-into_bytes" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-into_bytes">std.text.Builder.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L182" target="_blank" rel="noopener" title="std.text.Builder.into_bytes on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.into_bytes(move b: std.text.Builder) -> std.bytes.Bytes
+```
+
+Consumes `b` and returns its underlying `std.bytes.Bytes` without copying.
+
+<div class="ref-item" id="std-text-Builder-is_char_boundary" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-is_char_boundary">std.text.Builder.is_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L101" target="_blank" rel="noopener" title="std.text.Builder.is_char_boundary on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.is_char_boundary(b: std.text.Builder, at: u64) -> bool
+```
+
+Whether byte offset `at` starts a UTF-8 scalar or equals `len()`.
+
+<div class="ref-item" id="std-text-Builder-is_empty" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-is_empty">std.text.Builder.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L83" target="_blank" rel="noopener" title="std.text.Builder.is_empty on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.is_empty(b: std.text.Builder) -> bool
+```
+
+True iff the builder holds zero bytes.
+
+<div class="ref-item" id="std-text-Builder-len" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-len">std.text.Builder.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L77" target="_blank" rel="noopener" title="std.text.Builder.len on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.len(b: std.text.Builder) -> u64
+```
+
+Length of the accumulated text in bytes.
+
+<div class="ref-item" id="std-text-Builder-new" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-new">std.text.Builder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L25" target="_blank" rel="noopener" title="std.text.Builder.new on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.new() -> std.text.Builder
+```
+
+An empty builder that allocates nothing until its first non-empty write or reservation.
+
+<div class="ref-item" id="std-text-Builder-push_ascii" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_ascii">std.text.Builder.push_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L222" target="_blank" rel="noopener" title="std.text.Builder.push_ascii on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_ascii(mut b: std.text.Builder, c: std.text.Ascii)
+```
+
+Appends one validated ASCII byte.
+
+<div class="ref-item" id="std-text-Builder-push_bool" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_bool">std.text.Builder.push_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L266" target="_blank" rel="noopener" title="std.text.Builder.push_bool on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_bool(mut b: std.text.Builder, v: bool)
+```
+
+Appends `"true"` or `"false"`.
+
+<div class="ref-item" id="std-text-Builder-push_byte" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_byte">std.text.Builder.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L216" target="_blank" rel="noopener" title="std.text.Builder.push_byte on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_byte(mut b: std.text.Builder, byte: u8) requires byte < 128
+```
+
+Appends one ASCII byte (`< 128`). Use [`std.text.Builder.push_char`](std-text.html#std-text-Builder-push_char) or
+[`std.text.Builder.push_scalar`](std-text.html#std-text-Builder-push_scalar) for Unicode scalars.
+
+<div class="ref-item" id="std-text-Builder-push_char" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_char">std.text.Builder.push_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L228" target="_blank" rel="noopener" title="std.text.Builder.push_char on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_char(mut b: std.text.Builder, c: std.text.Char)
+```
+
+Appends the UTF-8 encoding of Unicode scalar `c` (1 to 4 bytes).
+
+<div class="ref-item" id="std-text-Builder-push_hex" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_hex">std.text.Builder.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L285" target="_blank" rel="noopener" title="std.text.Builder.push_hex on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_hex(mut b: std.text.Builder, x: u64, width: u64, case: std.enc.Case)
+```
+
+Appends `x` in hexadecimal in `case`, zero-padded on the left to at least `width` digits
+(`width == 0` emits the shortest spelling, `"0"` for zero; high digits never truncate).
+
+<div class="ref-item" id="std-text-Builder-push_i64" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_i64">std.text.Builder.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L278" target="_blank" rel="noopener" title="std.text.Builder.push_i64 on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_i64(mut b: std.text.Builder, x: i64)
+```
+
+Appends `x` in signed base-10 straight into the spare tail, including `std.i64.MIN`.
+
+<div class="ref-item" id="std-text-Builder-push_line" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_line">std.text.Builder.push_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L207" target="_blank" rel="noopener" title="std.text.Builder.push_line on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_line(mut b: std.text.Builder, s: str)
+```
+
+Appends `s` followed by a single `'\n'` byte, reserving once.
+
+<div class="ref-item" id="std-text-Builder-push_scalar" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_scalar">std.text.Builder.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L236" target="_blank" rel="noopener" title="std.text.Builder.push_scalar on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_scalar(mut b: std.text.Builder, cp: u32) -> u64
+```
+
+Appends the UTF-8 encoding of `cp` (1 to 4 bytes) and returns how many bytes were written.
+Surrogates (`0xD800..=0xDFFF`) and values past `0x10FFFF` emit `U+FFFD` (3 bytes),
+matching [`std.bytes.Bytes.push_scalar`](std-bytes.html#std-bytes-Bytes-push_scalar) and [`std.text.from_scalar`](std-text.html#std-text-from_scalar).
+
+<div class="ref-item" id="std-text-Builder-push_show" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_show">std.text.Builder.push_show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L291" target="_blank" rel="noopener" title="std.text.Builder.push_show on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_show<T: std.Show + ?Discard>(mut b: std.text.Builder, x: T)
+```
+
+Appends `x` formatted through its [`std.Show`](std-core.html#std-Show) implementation.
+
+<div class="ref-item" id="std-text-Builder-push_str" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_str">std.text.Builder.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L189" target="_blank" rel="noopener" title="std.text.Builder.push_str on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_str(mut b: std.text.Builder, s: str)
+```
+
+Appends `s`.
+
+<div class="ref-item" id="std-text-Builder-push_str_range" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_str_range">std.text.Builder.push_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L196" target="_blank" rel="noopener" title="std.text.Builder.push_str_range on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_str_range(mut b: std.text.Builder, s: str, from: u64, count: u64) requires from <= s.len() && count <= s.len() - from && s.is_char_boundary(from) && s.is_char_boundary(from + count)
+```
+
+Appends `s[from..from + count]` without allocating an intermediate slice.
+Both `from` and `from + count` must lie within `0..=s.len()` on UTF-8 scalar boundaries.
+
+<div class="ref-item" id="std-text-Builder-push_u64" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_u64">std.text.Builder.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L272" target="_blank" rel="noopener" title="std.text.Builder.push_u64 on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_u64(mut b: std.text.Builder, x: u64)
+```
+
+Appends `x` in unsigned base-10 straight into the spare tail.
+
+<div class="ref-item" id="std-text-Builder-push_utf8" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_utf8">std.text.Builder.push_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L243" target="_blank" rel="noopener" title="std.text.Builder.push_utf8 on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_utf8(mut b: std.text.Builder, bytes: [u8]) fails { std.Malformed }
+```
+
+Validates `bytes` as UTF-8 and appends it. Fails with `std.Malformed { at }` at the first
+invalid byte, leaving `b` unchanged.
+
+<div class="ref-item" id="std-text-Builder-push_utf8_lossy" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_utf8_lossy">std.text.Builder.push_utf8_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L252" target="_blank" rel="noopener" title="std.text.Builder.push_utf8_lossy on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.push_utf8_lossy(mut b: std.text.Builder, bytes: [u8])
+```
+
+Appends `bytes`, replacing each maximal ill-formed UTF-8 subsequence with `U+FFFD`.
+Valid UTF-8 appends directly with no intermediate string allocation; invalid input
+delegates to `from_utf8_lossy_from` from the first offending byte so incomplete lead
+prefixes are rewound cleanly (matching [`std.text.from_utf8_lossy`](std-text.html#std-text-from_utf8_lossy)).
+
+<div class="ref-item" id="std-text-Builder-reserve" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-reserve">std.text.Builder.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L125" target="_blank" rel="noopener" title="std.text.Builder.reserve on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.reserve(mut b: std.text.Builder, spare: u64)
+```
+
+Ensures room for at least `spare` additional bytes without reallocating.
+Traps on `len() + spare` overflow or unsatisfiable capacity requests.
+
+<div class="ref-item" id="std-text-Builder-to_str" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-to_str">std.text.Builder.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L160" target="_blank" rel="noopener" title="std.text.Builder.to_str on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.to_str(b: std.text.Builder) -> str
+```
+
+Copies the accumulated text into an owned `str` without consuming `b` or re-scanning UTF-8.
+Strings up to 23 bytes are stored inline with zero heap allocations.
+
+<div class="ref-item" id="std-text-Builder-truncate" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-truncate">std.text.Builder.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L138" target="_blank" rel="noopener" title="std.text.Builder.truncate on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.truncate(mut b: std.text.Builder, len: u64) requires len >= b.len() || b.is_char_boundary(len)
+```
+
+Keeps the first `len` bytes while retaining capacity. A `len` at or past `b.len()` is a
+no-op; when `len < b.len()`, `len` must lie on a UTF-8 scalar boundary.
+
+<div class="ref-item" id="std-text-Builder-view_of" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-view_of">std.text.Builder.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L153" target="_blank" rel="noopener" title="std.text.Builder.view_of on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.view_of(b: std.text.Builder) -> [u8]
+```
+
+Borrows the accumulated UTF-8 bytes (`0..len()`) without copying.
+
+<div class="ref-item" id="std-text-Builder-with_capacity" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-with_capacity">std.text.Builder.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L32" target="_blank" rel="noopener" title="std.text.Builder.with_capacity on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.with_capacity(cap: u64) -> std.text.Builder
+```
+
+An empty builder with room for at least `cap` bytes. `cap == 0` allocates nothing.
+Traps on overflow or unsatisfiable capacity requests.
+
+<div class="ref-item" id="std-text-Builder-zeroize" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-zeroize">std.text.Builder.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L147" target="_blank" rel="noopener" title="std.text.Builder.zeroize on GitHub">std/text/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.Builder.zeroize(mut b: std.text.Builder)
+```
+
+Volatile-zeroes the full backing capacity (`0..cap()`) and resets `len()` to `0`, keeping
+the allocation for reuse.
+
+</div>
+
 <div class="ref-item" id="std-text-CharIndices"><a class="ref-name" href="#std-text-CharIndices">std.text.CharIndices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/utf8.blood#L323" target="_blank" rel="noopener" title="std.text.CharIndices on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
@@ -1306,284 +1585,6 @@ then empties `s`. A heap-owned string wipes its full backing capacity (`0..cap`,
 spare bytes past `len`) and resets its length to `0` while keeping the block for reuse. An
 inline (SSO) string wipes its 24-byte slot and becomes empty. Static, empty, and borrowed
 strings are never written through their pointer and are reset to `""`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-text-Builder"><a href="#std-text-Builder">std.text.Builder</a></p>
-
-<div class="ref-item" id="std-text-Builder-byte"><a class="ref-name" href="#std-text-Builder-byte">std.text.Builder.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L95" target="_blank" rel="noopener" title="std.text.Builder.byte on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.byte(b: std.text.Builder, i: u64) -> u8
-```
-
-The byte at offset `i`. Traps `bounds_check` at or past `len()`.
-
-<div class="ref-item" id="std-text-Builder-capacity"><a class="ref-name" href="#std-text-Builder-capacity">std.text.Builder.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L89" target="_blank" rel="noopener" title="std.text.Builder.capacity on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.capacity(b: std.text.Builder) -> u64
-```
-
-How many bytes `b` can hold before reallocating (guard bytes not counted).
-
-<div class="ref-item" id="std-text-Builder-clear"><a class="ref-name" href="#std-text-Builder-clear">std.text.Builder.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L131" target="_blank" rel="noopener" title="std.text.Builder.clear on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.clear(mut b: std.text.Builder)
-```
-
-Drops every byte while retaining allocated capacity for reuse.
-
-<div class="ref-item" id="std-text-Builder-finish"><a class="ref-name" href="#std-text-Builder-finish">std.text.Builder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L170" target="_blank" rel="noopener" title="std.text.Builder.finish on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.finish(move b: std.text.Builder) -> str
-```
-
-Consumes `b` and returns the accumulated text as an owned `str` without copying or
-re-scanning UTF-8. An empty builder returns `""` and drops any reserved block.
-
-<div class="ref-item" id="std-text-Builder-floor_char_boundary"><a class="ref-name" href="#std-text-Builder-floor_char_boundary">std.text.Builder.floor_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L108" target="_blank" rel="noopener" title="std.text.Builder.floor_char_boundary on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.floor_char_boundary(b: std.text.Builder, at: u64) -> u64
-```
-
-Largest byte offset at or before `at` that starts a UTF-8 scalar, or `len()` when `at` is
-past the end.
-
-<div class="ref-item" id="std-text-Builder-from_bytes"><a class="ref-name" href="#std-text-Builder-from_bytes">std.text.Builder.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L47" target="_blank" rel="noopener" title="std.text.Builder.from_bytes on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.from_bytes(move bytes: std.bytes.Bytes) -> std.text.Builder fails { std.Malformed }
-```
-
-Validates `bytes` as UTF-8 and wraps it as a builder without copying.
-Fails with `std.Malformed { at }` at the first invalid byte.
-
-<div class="ref-item" id="std-text-Builder-from_str"><a class="ref-name" href="#std-text-Builder-from_str">std.text.Builder.from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L38" target="_blank" rel="noopener" title="std.text.Builder.from_str on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.from_str(s: str) -> std.text.Builder
-```
-
-A builder initialized with a copy of `s`. An empty string allocates nothing.
-
-<div class="ref-item" id="std-text-Builder-into_bytes"><a class="ref-name" href="#std-text-Builder-into_bytes">std.text.Builder.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L182" target="_blank" rel="noopener" title="std.text.Builder.into_bytes on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.into_bytes(move b: std.text.Builder) -> std.bytes.Bytes
-```
-
-Consumes `b` and returns its underlying `std.bytes.Bytes` without copying.
-
-<div class="ref-item" id="std-text-Builder-is_char_boundary"><a class="ref-name" href="#std-text-Builder-is_char_boundary">std.text.Builder.is_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L101" target="_blank" rel="noopener" title="std.text.Builder.is_char_boundary on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.is_char_boundary(b: std.text.Builder, at: u64) -> bool
-```
-
-Whether byte offset `at` starts a UTF-8 scalar or equals `len()`.
-
-<div class="ref-item" id="std-text-Builder-is_empty"><a class="ref-name" href="#std-text-Builder-is_empty">std.text.Builder.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L83" target="_blank" rel="noopener" title="std.text.Builder.is_empty on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.is_empty(b: std.text.Builder) -> bool
-```
-
-True iff the builder holds zero bytes.
-
-<div class="ref-item" id="std-text-Builder-len"><a class="ref-name" href="#std-text-Builder-len">std.text.Builder.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L77" target="_blank" rel="noopener" title="std.text.Builder.len on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.len(b: std.text.Builder) -> u64
-```
-
-Length of the accumulated text in bytes.
-
-<div class="ref-item" id="std-text-Builder-new"><a class="ref-name" href="#std-text-Builder-new">std.text.Builder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L25" target="_blank" rel="noopener" title="std.text.Builder.new on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.new() -> std.text.Builder
-```
-
-An empty builder that allocates nothing until its first non-empty write or reservation.
-
-<div class="ref-item" id="std-text-Builder-push_ascii"><a class="ref-name" href="#std-text-Builder-push_ascii">std.text.Builder.push_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L222" target="_blank" rel="noopener" title="std.text.Builder.push_ascii on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_ascii(mut b: std.text.Builder, c: std.text.Ascii)
-```
-
-Appends one validated ASCII byte.
-
-<div class="ref-item" id="std-text-Builder-push_bool"><a class="ref-name" href="#std-text-Builder-push_bool">std.text.Builder.push_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L266" target="_blank" rel="noopener" title="std.text.Builder.push_bool on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_bool(mut b: std.text.Builder, v: bool)
-```
-
-Appends `"true"` or `"false"`.
-
-<div class="ref-item" id="std-text-Builder-push_byte"><a class="ref-name" href="#std-text-Builder-push_byte">std.text.Builder.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L216" target="_blank" rel="noopener" title="std.text.Builder.push_byte on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_byte(mut b: std.text.Builder, byte: u8) requires byte < 128
-```
-
-Appends one ASCII byte (`< 128`). Use [`std.text.Builder.push_char`](std-text.html#std-text-Builder-push_char) or
-[`std.text.Builder.push_scalar`](std-text.html#std-text-Builder-push_scalar) for Unicode scalars.
-
-<div class="ref-item" id="std-text-Builder-push_char"><a class="ref-name" href="#std-text-Builder-push_char">std.text.Builder.push_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L228" target="_blank" rel="noopener" title="std.text.Builder.push_char on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_char(mut b: std.text.Builder, c: std.text.Char)
-```
-
-Appends the UTF-8 encoding of Unicode scalar `c` (1 to 4 bytes).
-
-<div class="ref-item" id="std-text-Builder-push_hex"><a class="ref-name" href="#std-text-Builder-push_hex">std.text.Builder.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L285" target="_blank" rel="noopener" title="std.text.Builder.push_hex on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_hex(mut b: std.text.Builder, x: u64, width: u64, case: std.enc.Case)
-```
-
-Appends `x` in hexadecimal in `case`, zero-padded on the left to at least `width` digits
-(`width == 0` emits the shortest spelling, `"0"` for zero; high digits never truncate).
-
-<div class="ref-item" id="std-text-Builder-push_i64"><a class="ref-name" href="#std-text-Builder-push_i64">std.text.Builder.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L278" target="_blank" rel="noopener" title="std.text.Builder.push_i64 on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_i64(mut b: std.text.Builder, x: i64)
-```
-
-Appends `x` in signed base-10 straight into the spare tail, including `std.i64.MIN`.
-
-<div class="ref-item" id="std-text-Builder-push_line"><a class="ref-name" href="#std-text-Builder-push_line">std.text.Builder.push_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L207" target="_blank" rel="noopener" title="std.text.Builder.push_line on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_line(mut b: std.text.Builder, s: str)
-```
-
-Appends `s` followed by a single `'\n'` byte, reserving once.
-
-<div class="ref-item" id="std-text-Builder-push_scalar"><a class="ref-name" href="#std-text-Builder-push_scalar">std.text.Builder.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L236" target="_blank" rel="noopener" title="std.text.Builder.push_scalar on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_scalar(mut b: std.text.Builder, cp: u32) -> u64
-```
-
-Appends the UTF-8 encoding of `cp` (1 to 4 bytes) and returns how many bytes were written.
-Surrogates (`0xD800..=0xDFFF`) and values past `0x10FFFF` emit `U+FFFD` (3 bytes),
-matching [`std.bytes.Bytes.push_scalar`](std-bytes.html#std-bytes-Bytes-push_scalar) and [`std.text.from_scalar`](std-text.html#std-text-from_scalar).
-
-<div class="ref-item" id="std-text-Builder-push_show"><a class="ref-name" href="#std-text-Builder-push_show">std.text.Builder.push_show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L291" target="_blank" rel="noopener" title="std.text.Builder.push_show on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_show<T: std.Show + ?Discard>(mut b: std.text.Builder, x: T)
-```
-
-Appends `x` formatted through its [`std.Show`](std-core.html#std-Show) implementation.
-
-<div class="ref-item" id="std-text-Builder-push_str"><a class="ref-name" href="#std-text-Builder-push_str">std.text.Builder.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L189" target="_blank" rel="noopener" title="std.text.Builder.push_str on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_str(mut b: std.text.Builder, s: str)
-```
-
-Appends `s`.
-
-<div class="ref-item" id="std-text-Builder-push_str_range"><a class="ref-name" href="#std-text-Builder-push_str_range">std.text.Builder.push_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L196" target="_blank" rel="noopener" title="std.text.Builder.push_str_range on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_str_range(mut b: std.text.Builder, s: str, from: u64, count: u64) requires from <= s.len() && count <= s.len() - from && s.is_char_boundary(from) && s.is_char_boundary(from + count)
-```
-
-Appends `s[from..from + count]` without allocating an intermediate slice.
-Both `from` and `from + count` must lie within `0..=s.len()` on UTF-8 scalar boundaries.
-
-<div class="ref-item" id="std-text-Builder-push_u64"><a class="ref-name" href="#std-text-Builder-push_u64">std.text.Builder.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L272" target="_blank" rel="noopener" title="std.text.Builder.push_u64 on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_u64(mut b: std.text.Builder, x: u64)
-```
-
-Appends `x` in unsigned base-10 straight into the spare tail.
-
-<div class="ref-item" id="std-text-Builder-push_utf8"><a class="ref-name" href="#std-text-Builder-push_utf8">std.text.Builder.push_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L243" target="_blank" rel="noopener" title="std.text.Builder.push_utf8 on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_utf8(mut b: std.text.Builder, bytes: [u8]) fails { std.Malformed }
-```
-
-Validates `bytes` as UTF-8 and appends it. Fails with `std.Malformed { at }` at the first
-invalid byte, leaving `b` unchanged.
-
-<div class="ref-item" id="std-text-Builder-push_utf8_lossy"><a class="ref-name" href="#std-text-Builder-push_utf8_lossy">std.text.Builder.push_utf8_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L252" target="_blank" rel="noopener" title="std.text.Builder.push_utf8_lossy on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.push_utf8_lossy(mut b: std.text.Builder, bytes: [u8])
-```
-
-Appends `bytes`, replacing each maximal ill-formed UTF-8 subsequence with `U+FFFD`.
-Valid UTF-8 appends directly with no intermediate string allocation; invalid input
-delegates to `from_utf8_lossy_from` from the first offending byte so incomplete lead
-prefixes are rewound cleanly (matching [`std.text.from_utf8_lossy`](std-text.html#std-text-from_utf8_lossy)).
-
-<div class="ref-item" id="std-text-Builder-reserve"><a class="ref-name" href="#std-text-Builder-reserve">std.text.Builder.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L125" target="_blank" rel="noopener" title="std.text.Builder.reserve on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.reserve(mut b: std.text.Builder, spare: u64)
-```
-
-Ensures room for at least `spare` additional bytes without reallocating.
-Traps on `len() + spare` overflow or unsatisfiable capacity requests.
-
-<div class="ref-item" id="std-text-Builder-to_str"><a class="ref-name" href="#std-text-Builder-to_str">std.text.Builder.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L160" target="_blank" rel="noopener" title="std.text.Builder.to_str on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.to_str(b: std.text.Builder) -> str
-```
-
-Copies the accumulated text into an owned `str` without consuming `b` or re-scanning UTF-8.
-Strings up to 23 bytes are stored inline with zero heap allocations.
-
-<div class="ref-item" id="std-text-Builder-truncate"><a class="ref-name" href="#std-text-Builder-truncate">std.text.Builder.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L138" target="_blank" rel="noopener" title="std.text.Builder.truncate on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.truncate(mut b: std.text.Builder, len: u64) requires len >= b.len() || b.is_char_boundary(len)
-```
-
-Keeps the first `len` bytes while retaining capacity. A `len` at or past `b.len()` is a
-no-op; when `len < b.len()`, `len` must lie on a UTF-8 scalar boundary.
-
-<div class="ref-item" id="std-text-Builder-view_of"><a class="ref-name" href="#std-text-Builder-view_of">std.text.Builder.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L153" target="_blank" rel="noopener" title="std.text.Builder.view_of on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.view_of(b: std.text.Builder) -> [u8]
-```
-
-Borrows the accumulated UTF-8 bytes (`0..len()`) without copying.
-
-<div class="ref-item" id="std-text-Builder-with_capacity"><a class="ref-name" href="#std-text-Builder-with_capacity">std.text.Builder.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L32" target="_blank" rel="noopener" title="std.text.Builder.with_capacity on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.with_capacity(cap: u64) -> std.text.Builder
-```
-
-An empty builder with room for at least `cap` bytes. `cap == 0` allocates nothing.
-Traps on overflow or unsatisfiable capacity requests.
-
-<div class="ref-item" id="std-text-Builder-zeroize"><a class="ref-name" href="#std-text-Builder-zeroize">std.text.Builder.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/text/builder.blood#L147" target="_blank" rel="noopener" title="std.text.Builder.zeroize on GitHub">std/text/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.text.Builder.zeroize(mut b: std.text.Builder)
-```
-
-Volatile-zeroes the full backing capacity (`0..cap()`) and resets `len()` to `0`, keeping
-the allocation for reuse.
 
 
 ## Trait implementations

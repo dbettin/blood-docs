@@ -29,9 +29,7 @@ priv fn sections() -> Vec<(str, str)> {
         ("enum", "Enums"),
         ("refined", "Refined types"),
         ("trait", "Traits"),
-        ("method", "Trait methods"),
         ("service", "Services"),
-        ("op", "Service operations"),
         ("bundle", "Service bundles"),
         ("layer", "Layers"),
         ("fn", "Functions"),
@@ -48,9 +46,10 @@ priv fn owner_of(name: str) -> str {
     if n == 0 { "" } else { name[0..n - 1].clone() }
 }
 
-/// The section an item goes in. Functions of a type, such as `std.Vec.push` and `std.str.trim`,
-/// are methods: types are capitalized or built in.
+/// The section an item goes in when what it belongs to isn't on the page. Functions of a type, such
+/// as `std.Vec.push` and `std.str.trim`, are methods: types are capitalized or built in.
 priv fn section_of(x: Item) -> str {
+    if x.kind == "op" || x.kind == "method" { return "methods" }
     if x.kind != "fn" { return x.kind.clone() }
     let owner = owner_of(x.name)
     let up = owner_of(owner)
@@ -110,24 +109,44 @@ pub fn locale_compare(a: str, b: str) -> Ordering {
     .Equal
 }
 
+/// `2 methods`, or "" for none.
+priv fn how_many(n: u64, what: str) -> str {
+    if n == 0 { "" } else { "$n $what${if n == 1 { "" } else { "s" }}" }
+}
+
+/// An item's Markdown. `of` is the type, trait or service whose entry it's in, or "".
+priv fn push_item(mut md: std.bytes.Bytes, x: Item, of: str, members: str) {
+    let id = anchor(x.name)
+    let held = if of == "" { "" } else { " data-of=\"$of\"" }
+    md.push_str("<div class=\"ref-item\" id=\"$id\"$held><a class=\"ref-name\" href=\"#$id\">${x.name}</a>")
+    if members != "" { md.push_str("<a class=\"ref-of\" href=\"#of-$id\">$members</a>") }
+    md.push_str("<a class=\"ref-src\" href=\"${x.url}\" target=\"_blank\" rel=\"noopener\" title=\"${x.name} on GitHub\">${x.file} ↗</a></div>\n\n${x.text}")
+}
+
 /// The Markdown of a page's items: a section per kind, sorted by name, then a table of the files
-/// they're in. Methods and operations are grouped under what they belong to. `file_url` is what a
-/// file's path is appended to.
+/// they're in. Each type, trait and service is followed by its methods and operations. The ones
+/// of a type that isn't on the page, such as `str`, keep a section. `file_url` is what a file's
+/// path is appended to.
 pub fn by_kind(items: [Item], file_url: str) -> str {
     let groups: Map<str, Vec<Item>> = Map.new()
-    let ids: Set<str> = Set.new()
+    let owners: Set<str> = Set.new()
     let counts: Map<str, u64> = Map.new()
     let files: Vec<str> = []
-    let owners: Map<str, u64> = Map.new()
     for x in items {
-        let s = section_of(x)
-        if s == "methods" || s == "op" || s == "method" {
-            let _ = owners.update_or_insert(owner_of(x.name), { => 1 }, { mut n => n += 1 })
-        } else if s != "impl" { let _ = ids.insert(x.name.clone()) }
-        let _ = groups.update_or_insert(s, { => [x.clone()] }, { mut xs => xs.push(x.clone()) })
+        if x.kind != "impl" && section_of(x) != "methods" { let _ = owners.insert(x.name.clone()) }
         if !counts.contains(x.file) { files.push(x.file.clone()) }
         let one: u64 = if x.kind == "impl" { 0 } else { 1 }
         let _ = counts.update_or_insert(x.file.clone(), { => one }, { mut n => n += one })
+    }
+    // Members of a type on the page, by its name.
+    let members: Map<str, Vec<Item>> = Map.new()
+    for x in items {
+        let s = section_of(x)
+        if s == "methods" && owners.contains(owner_of(x.name)) {
+            let _ = members.update_or_insert(owner_of(x.name), { => [x.clone()] }, { mut xs => xs.push(x.clone()) })
+        } else {
+            let _ = groups.update_or_insert(s, { => [x.clone()] }, { mut xs => xs.push(x.clone()) })
+        }
     }
     let md = std.bytes.Bytes.new()
     md.push_str("$START\n")
@@ -135,7 +154,7 @@ pub fn by_kind(items: [Item], file_url: str) -> str {
         let .Some(found) = groups.lookup(key) else { continue }
         md.push_str("\n## $title\n\n")
         let xs = found
-        let owned = key == "methods" || key == "op" || key == "method"
+        let owned = key == "methods"
         xs.sort_by { a, b =>
             let first = if owned { locale_compare(owner_of(a.name), owner_of(b.name)) } else { Ordering.Equal }
             if first is .Equal { locale_compare(a.name, b.name) } else { first }
@@ -150,16 +169,24 @@ pub fn by_kind(items: [Item], file_url: str) -> str {
         for x in xs {
             if owned && owner_of(x.name) != owner {
                 owner = owner_of(x.name)
-                let shown = if ids.contains(owner) { "<a href=\"#${anchor(owner)}\">$owner</a>" } else { owner.clone() }
-                md.push_str("<p class=\"ref-owner\" id=\"of-${anchor(owner)}\">$shown</p>\n\n")
+                md.push_str("<p class=\"ref-owner\" id=\"of-${anchor(owner)}\">$owner</p>\n\n")
             }
-            let id = anchor(x.name)
-            md.push_str("<div class=\"ref-item\" id=\"$id\"><a class=\"ref-name\" href=\"#$id\">${x.name}</a>")
-            if !owned && owners.lookup(x.name) is .Some(n) {
-                let what = if key == "service" { "operation" } else { "method" }
-                md.push_str("<a class=\"ref-of\" href=\"#of-$id\">$n $what${if n == 1 { "" } else { "s" }}</a>")
+            let own = members.lookup(x.name) ?? []
+            if own.is_empty() {
+                push_item(mut md, x, "", "")
+                continue
             }
-            md.push_str("<a class=\"ref-src\" href=\"${x.url}\" target=\"_blank\" rel=\"noopener\" title=\"${x.name} on GitHub\">${x.file} ↗</a></div>\n\n${x.text}")
+            own.sort_by { a, b => locale_compare(a.name, b.name) }
+            let ops = own.filter { m => m.kind == "op" }
+            let methods = own.filter { m => m.kind != "op" }
+            let both = if ops.is_empty() || methods.is_empty() { "" } else { ", " }
+            push_item(mut md, x, "", "${how_many(ops.len(), "operation")}$both${how_many(methods.len(), "method")}")
+            md.push_str("<div class=\"ref-members\" id=\"of-${anchor(x.name)}\">\n\n")
+            if !ops.is_empty() { md.push_str("<p class=\"ref-sub\">Operations</p>\n\n") }
+            for m in ops { push_item(mut md, m, x.name, "") }
+            if !methods.is_empty() { md.push_str("<p class=\"ref-sub\">Methods</p>\n\n") }
+            for m in methods { push_item(mut md, m, x.name, "") }
+            md.push_str("</div>\n\n")
         }
     }
     files.sort_by { f, g => locale_compare(f, g) }
@@ -187,8 +214,8 @@ priv fn push_name(mut out: std.bytes.Bytes, name: str) {
 }
 
 /// The HTML of a page that holds `by_kind`'s sections, with a list of every item in front of them:
-/// a fold per kind, and in it the names, the members of types and services under their owners.
-/// Pages with few items start with every fold open. Names drop the first of `prefixes` that fits.
+/// a fold per kind, and in it the names, each type's members under it. Pages with few items start
+/// with every fold open. Names drop the first of `prefixes` that fits.
 pub fn with_index(html: str, prefixes: [str]) -> str {
     let h: [u8] = html
     let start = find_from(h, 0, START)
@@ -204,12 +231,12 @@ pub fn with_index(html: str, prefixes: [str]) -> str {
 
     let index = std.bytes.Bytes.new()
     let body = std.bytes.Bytes.with_capacity(h.len() + total * 40)
-    // The section being read: its heading, how many items it has and its names so far.
+    // The section being read: its heading, its items, and whether any of them has members.
     let title = ""
+    let rows: Vec<Row> = []
     let count: u64 = 0
-    let names = std.bytes.Bytes.new()
-    let folds: u64 = 0
     let owner = ""
+    let folds: u64 = 0
     let i = start + START.len()
     let copied = i
     loop {
@@ -217,38 +244,31 @@ pub fn with_index(html: str, prefixes: [str]) -> str {
         let heading = starts_at(h, at, b"<h2 id=\"")
         if (heading || at >= h.len()) && count > 0 {
             index.push_str("<details class=\"ref-kind\"${if folds == 0 || total <= 200 { " open" } else { "" }}><summary>$title<span class=\"ref-count\">$count</span></summary>")
-            index.push_bytes(names.view_of())
-            index.push_str("</ul></details>")
+            push_rows(mut index, rows, prefixes)
+            index.push_str("</details>")
             folds += 1
         }
         if at >= h.len() { break }
         i = at + 1
         if heading {
             title = upto(h, find_from(h, at, b"</a>") + 4, b"</h2>")
+            rows = []
             count = 0
             owner = ""
-            names = std.bytes.Bytes.new()
         } else if starts_at(h, at, owned) {
-            let id = upto(h, at + owned.len(), b"\"")
-            let text = upto(h, find_from(h, at, b">") + 1, b"</p>")
-            // The owner's name may be a link; its own text is what the list shows.
-            let t: [u8] = text
-            owner = if starts_at(t, 0, b"<a ") { upto(t, find_from(t, 0, b">") + 1, b"</a>") } else { text }
-            if count > 0 { names.push_str("</ul>") }
-            names.push_str("<p><a href=\"#$id\">${shorter(owner, prefixes)}</a></p><ul>")
+            owner = upto(h, find_from(h, at, b">") + 1, b"</p>")
+            rows.push(Row { id: upto(h, at + owned.len(), b"\""), name: owner.clone(), kind: .Owner })
         } else if starts_at(h, at, item) {
             let id = upto(h, at + item.len(), b"\"")
+            let member = starts_at(h, at + item.len() + id.len(), b"\" data-of=")
             let from = find_from(h, find_from(h, at, b"class=\"ref-name\""), b">") + 1
             let name = upto(h, from, b"</a>")
             body.push_bytes(h[copied..from])
             push_name(mut body, name)
             copied = from + name.len()
             i = copied
-            if count == 0 && owner == "" { names.push_str("<ul>") }
-            names.push_str("<li><a href=\"#$id\">")
-            if owner != "" { names.push_str(name[owner.len() + 1..name.len()]) } else { push_name(mut names, shorter(name, prefixes)) }
-            names.push_str("</a></li>")
-            count += 1
+            rows.push(Row { id, name, kind: if member || owner != "" { .Member } else { .Item } })
+            if !member { count += 1 }
         }
     }
     body.push_bytes(h[copied..])
@@ -262,6 +282,46 @@ pub fn with_index(html: str, prefixes: [str]) -> str {
     out.push_str("</div>\n")
     out.push_bytes(body.view_of())
     std.text.from_utf8_lossy(out.view_of())
+}
+
+/// A name in the list of items: an item, a member of the one before it, or a type the page has
+/// methods of but no entry for.
+priv enum RowKind { Item, Member, Owner }
+
+priv struct Row {
+    priv id: str
+    priv name: str
+    priv kind: RowKind
+}
+
+/// One fold's names. Once any of them has members, each gets a line of its own, so a name is
+/// never taken for a member of the type above it.
+priv fn push_rows(mut out: std.bytes.Bytes, rows: [Row], prefixes: [str]) {
+    if !rows.any({ r => r.kind is .Member }) {
+        out.push_str("<ul>")
+        for r in rows {
+            out.push_str("<li><a href=\"#${r.id}\">")
+            push_name(mut out, shorter(r.name, prefixes))
+            out.push_str("</a></li>")
+        }
+        out.push_str("</ul>")
+        return
+    }
+    let open = false
+    for i in 0..rows.len() {
+        let r = rows[i]
+        if !(r.kind is .Member) {
+            if open { out.push_str("</ul></div>") }
+            open = i + 1 < rows.len() && rows[i + 1].kind is .Member
+            out.push_str("<div class=\"ref-type\"><p${if r.kind is .Item { " class=\"entry\"" } else { "" }}><a href=\"#${r.id}\">")
+            push_name(mut out, shorter(r.name, prefixes))
+            out.push_str(if open { "</a></p><ul>" } else { "</a></p></div>" })
+        } else {
+            let cut = owner_of(r.name).len() + 1
+            out.push_str("<li><a href=\"#${r.id}\">${r.name[cut..r.name.len()]}</a></li>")
+        }
+    }
+    if open { out.push_str("</ul></div>") }
 }
 
 priv fn shorter(name: str, prefixes: [str]) -> str {

@@ -17,16 +17,17 @@ pub trait Draw
 
 Values that can be drawn deterministically from a `std.Tape` choice stream.
 
+<div class="ref-members" id="of-std-Draw">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-std-Draw"><a href="#std-Draw">std.Draw</a></p>
-
-<div class="ref-item" id="std-Draw-draw"><a class="ref-name" href="#std-Draw-draw">std.Draw.draw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/draw.blood#L145" target="_blank" rel="noopener" title="std.Draw.draw on GitHub">std/draw.blood ↗</a></div>
+<div class="ref-item" id="std-Draw-draw" data-of="std.Draw"><a class="ref-name" href="#std-Draw-draw">std.Draw.draw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/draw.blood#L145" target="_blank" rel="noopener" title="std.Draw.draw on GitHub">std/draw.blood ↗</a></div>
 
 ```blood sig
 fn std.Draw.draw(mut tape: Tape) -> Self from {}
 ```
+
+</div>
 
 
 ## Functions

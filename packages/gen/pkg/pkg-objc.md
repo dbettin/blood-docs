@@ -128,6 +128,18 @@ pub linear struct BlockRef<Sig>
 
 Linear non-copyable borrowed view of a live heap `ObjcBlock<Sig>`; cannot escape `with_block_ref`.
 
+<div class="ref-members" id="of-objc-BlockRef">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-BlockRef-same" data-of="objc.BlockRef"><a class="ref-name" href="#objc-BlockRef-same">objc.BlockRef.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L103" target="_blank" rel="noopener" title="objc.BlockRef.same on GitHub">pkg/objc/block.blood ↗</a></div>
+
+```blood sig
+pub fn BlockRef.same<Sig>(a: BlockRef<Sig>, b: BlockRef<Sig>) -> bool
+```
+
+</div>
+
 <div class="ref-item" id="objc-BlockView"><a class="ref-name" href="#objc-BlockView">objc.BlockView</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L20" target="_blank" rel="noopener" title="objc.BlockView on GitHub">pkg/objc/block.blood ↗</a></div>
 
 ```blood sig
@@ -144,6 +156,28 @@ pub struct CgPoint { x: f64, y: f64 }
 
 A 2D point matching CoreGraphics `CGPoint` (16 bytes on 64-bit Darwin).
 
+<div class="ref-members" id="of-objc-CgPoint">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-CgPoint-new" data-of="objc.CgPoint"><a class="ref-name" href="#objc-CgPoint-new">objc.CgPoint.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L38" target="_blank" rel="noopener" title="objc.CgPoint.new on GitHub">pkg/objc/cg.blood ↗</a></div>
+
+```blood sig
+pub fn CgPoint.new(x: f64, y: f64) -> CgPoint
+```
+
+Constructs a `CgPoint` from `x` and `y` coordinates.
+
+<div class="ref-item" id="objc-CgPoint-zero" data-of="objc.CgPoint"><a class="ref-name" href="#objc-CgPoint-zero">objc.CgPoint.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L33" target="_blank" rel="noopener" title="objc.CgPoint.zero on GitHub">pkg/objc/cg.blood ↗</a></div>
+
+```blood sig
+pub fn CgPoint.zero() -> CgPoint
+```
+
+Returns the origin point `(0.0, 0.0)`.
+
+</div>
+
 <div class="ref-item" id="objc-CgRect"><a class="ref-name" href="#objc-CgRect">objc.CgRect</a><a class="ref-of" href="#of-objc-CgRect">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L27" target="_blank" rel="noopener" title="objc.CgRect on GitHub">pkg/objc/cg.blood ↗</a></div>
 
 ```blood sig
@@ -152,6 +186,28 @@ pub struct CgRect { origin: CgPoint, size: CgSize }
 
 A 2D rectangle matching CoreGraphics `CGRect` (32 bytes on 64-bit Darwin).
 
+<div class="ref-members" id="of-objc-CgRect">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-CgRect-new" data-of="objc.CgRect"><a class="ref-name" href="#objc-CgRect-new">objc.CgRect.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L58" target="_blank" rel="noopener" title="objc.CgRect.new on GitHub">pkg/objc/cg.blood ↗</a></div>
+
+```blood sig
+pub fn CgRect.new(x: f64, y: f64, width: f64, height: f64) -> CgRect
+```
+
+Constructs a `CgRect` from origin `(x, y)` and dimensions `(width, height)`.
+
+<div class="ref-item" id="objc-CgRect-zero" data-of="objc.CgRect"><a class="ref-name" href="#objc-CgRect-zero">objc.CgRect.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L53" target="_blank" rel="noopener" title="objc.CgRect.zero on GitHub">pkg/objc/cg.blood ↗</a></div>
+
+```blood sig
+pub fn CgRect.zero() -> CgRect
+```
+
+Returns the zero rectangle at `(0.0, 0.0)` with size `(0.0, 0.0)`.
+
+</div>
+
 <div class="ref-item" id="objc-CgSize"><a class="ref-name" href="#objc-CgSize">objc.CgSize</a><a class="ref-of" href="#of-objc-CgSize">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L19" target="_blank" rel="noopener" title="objc.CgSize on GitHub">pkg/objc/cg.blood ↗</a></div>
 
 ```blood sig
@@ -159,6 +215,28 @@ pub struct CgSize { width: f64, height: f64 }
 ```
 
 A 2D size matching CoreGraphics `CGSize` (16 bytes on 64-bit Darwin).
+
+<div class="ref-members" id="of-objc-CgSize">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-CgSize-new" data-of="objc.CgSize"><a class="ref-name" href="#objc-CgSize-new">objc.CgSize.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L48" target="_blank" rel="noopener" title="objc.CgSize.new on GitHub">pkg/objc/cg.blood ↗</a></div>
+
+```blood sig
+pub fn CgSize.new(width: f64, height: f64) -> CgSize
+```
+
+Constructs a `CgSize` from `width` and `height`.
+
+<div class="ref-item" id="objc-CgSize-zero" data-of="objc.CgSize"><a class="ref-name" href="#objc-CgSize-zero">objc.CgSize.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L43" target="_blank" rel="noopener" title="objc.CgSize.zero on GitHub">pkg/objc/cg.blood ↗</a></div>
+
+```blood sig
+pub fn CgSize.zero() -> CgSize
+```
+
+Returns the zero size `(0.0, 0.0)`.
+
+</div>
 
 <div class="ref-item" id="objc-ClassBuilder"><a class="ref-name" href="#objc-ClassBuilder">objc.ClassBuilder</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L36" target="_blank" rel="noopener" title="objc.ClassBuilder on GitHub">pkg/objc/class_builder.blood ↗</a></div>
 
@@ -198,6 +276,18 @@ pub linear struct Id<T>
 
 Linear non-copyable borrowed Objective-C pointer; cannot escape a scoped `with_id` closure.
 
+<div class="ref-members" id="of-objc-Id">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-Id-same" data-of="objc.Id"><a class="ref-name" href="#objc-Id-same">objc.Id.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L119" target="_blank" rel="noopener" title="objc.Id.same on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+pub fn Id.same<T>(a: Id<T>, b: Id<T>) -> bool
+```
+
+</div>
+
 <div class="ref-item" id="objc-Imp"><a class="ref-name" href="#objc-Imp">objc.Imp</a><a class="ref-of" href="#of-objc-Imp">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L39" target="_blank" rel="noopener" title="objc.Imp on GitHub">pkg/objc/class_builder.blood ↗</a></div>
 
 ```blood sig
@@ -205,6 +295,20 @@ pub struct Imp
 ```
 
 A method implementation (`IMP`): the address of an `@c_fn`, never `NULL`.
+
+<div class="ref-members" id="of-objc-Imp">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-Imp-from_c_fn" data-of="objc.Imp"><a class="ref-name" href="#objc-Imp-from_c_fn">objc.Imp.from_c_fn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L122" target="_blank" rel="noopener" title="objc.Imp.from_c_fn on GitHub">pkg/objc/class_builder.blood ↗</a></div>
+
+```blood sig
+pub fn Imp.from_c_fn<F>(f: std.ffi.CFn<F>) -> Option<Imp>
+```
+
+The `IMP` at `f`'s address, or `None` for a null `CFn`.
+
+</div>
 
 <div class="ref-item" id="objc-Ivar"><a class="ref-name" href="#objc-Ivar">objc.Ivar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L45" target="_blank" rel="noopener" title="objc.Ivar on GitHub">pkg/objc/class_builder.blood ↗</a></div>
 
@@ -281,6 +385,18 @@ Repeatable heap block (`_Block_copy`, linear owner; `Pinned` in `own/types.blood
 pub struct ObjcClass
 ```
 
+<div class="ref-members" id="of-objc-ObjcClass">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-ObjcClass-same" data-of="objc.ObjcClass"><a class="ref-name" href="#objc-ObjcClass-same">objc.ObjcClass.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L126" target="_blank" rel="noopener" title="objc.ObjcClass.same on GitHub">pkg/objc/class_builder.blood ↗</a></div>
+
+```blood sig
+pub fn ObjcClass.same(a: ObjcClass, b: ObjcClass) -> bool
+```
+
+</div>
+
 <div class="ref-item" id="objc-ObjcProtocol"><a class="ref-name" href="#objc-ObjcProtocol">objc.ObjcProtocol</a><a class="ref-of" href="#of-objc-ObjcProtocol">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L42" target="_blank" rel="noopener" title="objc.ObjcProtocol on GitHub">pkg/objc/class_builder.blood ↗</a></div>
 
 ```blood sig
@@ -288,6 +404,18 @@ pub struct ObjcProtocol
 ```
 
 A runtime `Protocol *`.
+
+<div class="ref-members" id="of-objc-ObjcProtocol">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-ObjcProtocol-same" data-of="objc.ObjcProtocol"><a class="ref-name" href="#objc-ObjcProtocol-same">objc.ObjcProtocol.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L127" target="_blank" rel="noopener" title="objc.ObjcProtocol.same on GitHub">pkg/objc/class_builder.blood ↗</a></div>
+
+```blood sig
+pub fn ObjcProtocol.same(a: ObjcProtocol, b: ObjcProtocol) -> bool
+```
+
+</div>
 
 <div class="ref-item" id="objc-ObjcSel"><a class="ref-name" href="#objc-ObjcSel">objc.ObjcSel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/objc.blood#L7" target="_blank" rel="noopener" title="objc.ObjcSel on GitHub">pkg/objc/objc.blood ↗</a></div>
 
@@ -329,6 +457,18 @@ pub linear struct Retained<T>
 
 Linear `+1` Objective-C owner (pinned to current thread).
 
+<div class="ref-members" id="of-objc-Retained">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-Retained-same" data-of="objc.Retained"><a class="ref-name" href="#objc-Retained-same">objc.Retained.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L120" target="_blank" rel="noopener" title="objc.Retained.same on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+pub fn Retained.same<T>(a: Retained<T>, b: Retained<T>) -> bool
+```
+
+</div>
+
 <div class="ref-item" id="objc-SendableRetained"><a class="ref-name" href="#objc-SendableRetained">objc.SendableRetained</a><a class="ref-of" href="#of-objc-SendableRetained">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L152" target="_blank" rel="noopener" title="objc.SendableRetained on GitHub">pkg/objc/retained.blood ↗</a></div>
 
 ```blood sig
@@ -339,6 +479,18 @@ Thread-safe `+1` Objective-C owner (`linear`, structurally `Portable` via its `u
 Constructible only for `Sendable` types (`into_sendable`) or via defensive `-copy` on
 `ImmutableCopySendable` types (`copy_into_sendable`). `Id<T>` and `Retained<T>` remain
 `Pinned` so main-thread AppKit objects can never cross threads.
+
+<div class="ref-members" id="of-objc-SendableRetained">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="objc-SendableRetained-same" data-of="objc.SendableRetained"><a class="ref-name" href="#objc-SendableRetained-same">objc.SendableRetained.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L188" target="_blank" rel="noopener" title="objc.SendableRetained.same on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+pub fn SendableRetained.same<T>(a: SendableRetained<T>, b: SendableRetained<T>) -> bool
+```
+
+</div>
 
 <div class="ref-item" id="objc-Weak"><a class="ref-name" href="#objc-Weak">objc.Weak</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/weak.blood#L19" target="_blank" rel="noopener" title="objc.Weak on GitHub">pkg/objc/weak.blood ↗</a></div>
 
@@ -405,6 +557,24 @@ AppKit UI classes (`NsWindow`, `NsView`) implement neither trait.
 pub extern service ArcRuntime
 ```
 
+<div class="ref-members" id="of-objc-ArcRuntime">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="objc-ArcRuntime-release_raw" data-of="objc.ArcRuntime"><a class="ref-name" href="#objc-ArcRuntime-release_raw">objc.ArcRuntime.release_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L20" target="_blank" rel="noopener" title="objc.ArcRuntime.release_raw on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+fn objc.ArcRuntime.release_raw(obj: ArcRaw) = "objc_release"
+```
+
+<div class="ref-item" id="objc-ArcRuntime-retain_raw" data-of="objc.ArcRuntime"><a class="ref-name" href="#objc-ArcRuntime-retain_raw">objc.ArcRuntime.retain_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L19" target="_blank" rel="noopener" title="objc.ArcRuntime.retain_raw on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+fn objc.ArcRuntime.retain_raw(obj: ArcRaw) -> std.Option<ArcRaw> = "objc_retain"
+```
+
+</div>
+
 <div class="ref-item" id="objc-AutoreleasePool"><a class="ref-name" href="#objc-AutoreleasePool">objc.AutoreleasePool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/objc.blood#L46" target="_blank" rel="noopener" title="objc.AutoreleasePool on GitHub">pkg/objc/objc.blood ↗</a></div>
 
 ```blood sig
@@ -423,11 +593,47 @@ pub service BlockRuntime
 
 Sealed Objective-C block runtime service.
 
+<div class="ref-members" id="of-objc-BlockRuntime">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="objc-BlockRuntime-copy_ptr" data-of="objc.BlockRuntime"><a class="ref-name" href="#objc-BlockRuntime-copy_ptr">objc.BlockRuntime.copy_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L40" target="_blank" rel="noopener" title="objc.BlockRuntime.copy_ptr on GitHub">pkg/objc/block.blood ↗</a></div>
+
+```blood sig
+fn objc.BlockRuntime.copy_ptr(move blk: BlockRaw) -> std.Option<BlockRaw>
+```
+
+<div class="ref-item" id="objc-BlockRuntime-release_ptr" data-of="objc.BlockRuntime"><a class="ref-name" href="#objc-BlockRuntime-release_ptr">objc.BlockRuntime.release_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L41" target="_blank" rel="noopener" title="objc.BlockRuntime.release_ptr on GitHub">pkg/objc/block.blood ↗</a></div>
+
+```blood sig
+fn objc.BlockRuntime.release_ptr(move blk: BlockRaw)
+```
+
+</div>
+
 <div class="ref-item" id="objc-BlockSys"><a class="ref-name" href="#objc-BlockSys">objc.BlockSys</a><a class="ref-of" href="#of-objc-BlockSys">2 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L32" target="_blank" rel="noopener" title="objc.BlockSys on GitHub">pkg/objc/block.blood ↗</a></div>
 
 ```blood sig
 pub extern service BlockSys
 ```
+
+<div class="ref-members" id="of-objc-BlockSys">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="objc-BlockSys-copy_raw" data-of="objc.BlockSys"><a class="ref-name" href="#objc-BlockSys-copy_raw">objc.BlockSys.copy_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L33" target="_blank" rel="noopener" title="objc.BlockSys.copy_raw on GitHub">pkg/objc/block.blood ↗</a></div>
+
+```blood sig
+fn objc.BlockSys.copy_raw(blk: BlockRaw) -> std.Option<BlockRaw> = "_Block_copy"
+```
+
+<div class="ref-item" id="objc-BlockSys-release_raw" data-of="objc.BlockSys"><a class="ref-name" href="#objc-BlockSys-release_raw">objc.BlockSys.release_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L34" target="_blank" rel="noopener" title="objc.BlockSys.release_raw on GitHub">pkg/objc/block.blood ↗</a></div>
+
+```blood sig
+fn objc.BlockSys.release_raw(blk: BlockRaw) = "_Block_release"
+```
+
+</div>
 
 <div class="ref-item" id="objc-ClassRuntime"><a class="ref-name" href="#objc-ClassRuntime">objc.ClassRuntime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L73" target="_blank" rel="noopener" title="objc.ClassRuntime on GitHub">pkg/objc/class_builder.blood ↗</a></div>
 
@@ -445,6 +651,24 @@ Low-level Darwin `libdispatch` main-queue bindings (`_dispatch_main_q`, `dispatc
 `shareable` so background Blood tasks can wake AppKit/UIKit on the main queue.
 `@target(os: "macos")` covers every Darwin target (`os_tag() == 1`: macOS, iOS, simulators, Catalyst).
 
+<div class="ref-members" id="of-objc-MainQueueSys">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="objc-MainQueueSys-async_f" data-of="objc.MainQueueSys"><a class="ref-name" href="#objc-MainQueueSys-async_f">objc.MainQueueSys.async_f</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L39" target="_blank" rel="noopener" title="objc.MainQueueSys.async_f on GitHub">pkg/objc/main_thread.blood ↗</a></div>
+
+```blood sig
+fn objc.MainQueueSys.async_f(queue: std.ffi.Ptr<DispatchQueueRaw>, ctx: std.Option<std.ffi.Ptr<u8>>, work: std.ffi.CFn<fn(std.Option<std.ffi.Ptr<u8>>) -> ()>) = "dispatch_async_f"
+```
+
+<div class="ref-item" id="objc-MainQueueSys-main_queue_ptr" data-of="objc.MainQueueSys"><a class="ref-name" href="#objc-MainQueueSys-main_queue_ptr">objc.MainQueueSys.main_queue_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L38" target="_blank" rel="noopener" title="objc.MainQueueSys.main_queue_ptr on GitHub">pkg/objc/main_thread.blood ↗</a></div>
+
+```blood sig
+fn objc.MainQueueSys.main_queue_ptr() -> std.ffi.Ptr<DispatchQueueRaw>
+```
+
+</div>
+
 <div class="ref-item" id="objc-MainThread"><a class="ref-name" href="#objc-MainThread">objc.MainThread</a><a class="ref-of" href="#of-objc-MainThread">1 operation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L22" target="_blank" rel="noopener" title="objc.MainThread on GitHub">pkg/objc/main_thread.blood ↗</a></div>
 
 ```blood sig
@@ -453,11 +677,37 @@ pub service MainThread
 
 Sealed proof that execution is on the Darwin main thread (AppKit / UIKit).
 
+<div class="ref-members" id="of-objc-MainThread">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="objc-MainThread-is_main_thread" data-of="objc.MainThread"><a class="ref-name" href="#objc-MainThread-is_main_thread">objc.MainThread.is_main_thread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L25" target="_blank" rel="noopener" title="objc.MainThread.is_main_thread on GitHub">pkg/objc/main_thread.blood ↗</a></div>
+
+```blood sig
+fn objc.MainThread.is_main_thread() -> bool
+```
+
+Returns `true` when executing on the main thread (`pthread_main_np() != 0` on Darwin).
+
+</div>
+
 <div class="ref-item" id="objc-MainThreadSys"><a class="ref-name" href="#objc-MainThreadSys">objc.MainThreadSys</a><a class="ref-of" href="#of-objc-MainThreadSys">1 operation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L28" target="_blank" rel="noopener" title="objc.MainThreadSys on GitHub">pkg/objc/main_thread.blood ↗</a></div>
 
 ```blood sig
 pub extern service MainThreadSys
 ```
+
+<div class="ref-members" id="of-objc-MainThreadSys">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="objc-MainThreadSys-pthread_main_np" data-of="objc.MainThreadSys"><a class="ref-name" href="#objc-MainThreadSys-pthread_main_np">objc.MainThreadSys.pthread_main_np</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L29" target="_blank" rel="noopener" title="objc.MainThreadSys.pthread_main_np on GitHub">pkg/objc/main_thread.blood ↗</a></div>
+
+```blood sig
+fn objc.MainThreadSys.pthread_main_np() -> i32 = "pthread_main_np"
+```
+
+</div>
 
 <div class="ref-item" id="objc-ObjcArc"><a class="ref-name" href="#objc-ObjcArc">objc.ObjcArc</a><a class="ref-of" href="#of-objc-ObjcArc">3 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L24" target="_blank" rel="noopener" title="objc.ObjcArc on GitHub">pkg/objc/retained.blood ↗</a></div>
 
@@ -467,17 +717,74 @@ pub service ObjcArc
 
 Sealed ARC runtime service. External namespaces cannot substitute a leaking layer.
 
+<div class="ref-members" id="of-objc-ObjcArc">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="objc-ObjcArc-copy_ptr" data-of="objc.ObjcArc"><a class="ref-name" href="#objc-ObjcArc-copy_ptr">objc.ObjcArc.copy_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L28" target="_blank" rel="noopener" title="objc.ObjcArc.copy_ptr on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+fn objc.ObjcArc.copy_ptr(move obj: ArcRaw) -> std.Option<ArcRaw>
+```
+
+<div class="ref-item" id="objc-ObjcArc-release_ptr" data-of="objc.ObjcArc"><a class="ref-name" href="#objc-ObjcArc-release_ptr">objc.ObjcArc.release_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L27" target="_blank" rel="noopener" title="objc.ObjcArc.release_ptr on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+fn objc.ObjcArc.release_ptr(move obj: ArcRaw)
+```
+
+<div class="ref-item" id="objc-ObjcArc-retain_ptr" data-of="objc.ObjcArc"><a class="ref-name" href="#objc-ObjcArc-retain_ptr">objc.ObjcArc.retain_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L26" target="_blank" rel="noopener" title="objc.ObjcArc.retain_ptr on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+fn objc.ObjcArc.retain_ptr(move obj: ArcRaw) -> std.Option<ArcRaw>
+```
+
+</div>
+
 <div class="ref-item" id="objc-Runtime"><a class="ref-name" href="#objc-Runtime">objc.Runtime</a><a class="ref-of" href="#of-objc-Runtime">2 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/objc.blood#L18" target="_blank" rel="noopener" title="objc.Runtime on GitHub">pkg/objc/objc.blood ↗</a></div>
 
 ```blood sig
 pub extern service Runtime
 ```
 
+<div class="ref-members" id="of-objc-Runtime">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="objc-Runtime-get_class" data-of="objc.Runtime"><a class="ref-name" href="#objc-Runtime-get_class">objc.Runtime.get_class</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/objc.blood#L22" target="_blank" rel="noopener" title="objc.Runtime.get_class on GitHub">pkg/objc/objc.blood ↗</a></div>
+
+```blood sig
+fn objc.Runtime.get_class(name: std.ffi.CStr) -> std.Option<ObjcClass> = "objc_getClass"
+```
+
+<div class="ref-item" id="objc-Runtime-sel_register" data-of="objc.Runtime"><a class="ref-name" href="#objc-Runtime-sel_register">objc.Runtime.sel_register</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/objc.blood#L21" target="_blank" rel="noopener" title="objc.Runtime.sel_register on GitHub">pkg/objc/objc.blood ↗</a></div>
+
+```blood sig
+fn objc.Runtime.sel_register(name: std.ffi.CStr) -> ObjcSel = "sel_registerName"
+```
+
+</div>
+
 <div class="ref-item" id="objc-TryRuntime"><a class="ref-name" href="#objc-TryRuntime">objc.TryRuntime</a><a class="ref-of" href="#of-objc-TryRuntime">1 operation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/try.blood#L30" target="_blank" rel="noopener" title="objc.TryRuntime on GitHub">pkg/objc/try.blood ↗</a></div>
 
 ```blood sig
 pub extern service TryRuntime
 ```
+
+<div class="ref-members" id="of-objc-TryRuntime">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="objc-TryRuntime-run_try_c_fn" data-of="objc.TryRuntime"><a class="ref-name" href="#objc-TryRuntime-run_try_c_fn">objc.TryRuntime.run_try_c_fn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/try.blood#L33" target="_blank" rel="noopener" title="objc.TryRuntime.run_try_c_fn on GitHub">pkg/objc/try.blood ↗</a></div>
+
+```blood sig
+fn objc.TryRuntime.run_try_c_fn(body: std.ffi.CFn<fn(std.Option<std.ffi.Ptr<u8>>) -> ()>, arg: std.Option<TryArgPtr>, mut out_exc: std.Option<RawExceptionSlot>) -> i32 = "blood_objc_try"
+```
+
+`body` receives the opaque `void *` context as a nullable pointer, matching the C signature
+`void (*body)(void *)` where `ctx` may be `NULL` (when `arg == 0`).
+
+</div>
 
 <div class="ref-item" id="objc-WeakSys"><a class="ref-name" href="#objc-WeakSys">objc.WeakSys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/weak.blood#L24" target="_blank" rel="noopener" title="objc.WeakSys on GitHub">pkg/objc/weak.blood ↗</a></div>
 
@@ -487,128 +794,6 @@ pub extern service WeakSys
 
 Low-level Darwin weak-reference runtime and heap-slot allocator bindings.
 `@target(os: "macos")` covers every Darwin target (`os_tag() == 1`: macOS, iOS, simulators, Catalyst).
-
-
-## Service operations
-
-<p class="ref-owner" id="of-objc-ArcRuntime"><a href="#objc-ArcRuntime">objc.ArcRuntime</a></p>
-
-<div class="ref-item" id="objc-ArcRuntime-release_raw"><a class="ref-name" href="#objc-ArcRuntime-release_raw">objc.ArcRuntime.release_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L20" target="_blank" rel="noopener" title="objc.ArcRuntime.release_raw on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-fn objc.ArcRuntime.release_raw(obj: ArcRaw) = "objc_release"
-```
-
-<div class="ref-item" id="objc-ArcRuntime-retain_raw"><a class="ref-name" href="#objc-ArcRuntime-retain_raw">objc.ArcRuntime.retain_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L19" target="_blank" rel="noopener" title="objc.ArcRuntime.retain_raw on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-fn objc.ArcRuntime.retain_raw(obj: ArcRaw) -> std.Option<ArcRaw> = "objc_retain"
-```
-
-<p class="ref-owner" id="of-objc-BlockRuntime"><a href="#objc-BlockRuntime">objc.BlockRuntime</a></p>
-
-<div class="ref-item" id="objc-BlockRuntime-copy_ptr"><a class="ref-name" href="#objc-BlockRuntime-copy_ptr">objc.BlockRuntime.copy_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L40" target="_blank" rel="noopener" title="objc.BlockRuntime.copy_ptr on GitHub">pkg/objc/block.blood ↗</a></div>
-
-```blood sig
-fn objc.BlockRuntime.copy_ptr(move blk: BlockRaw) -> std.Option<BlockRaw>
-```
-
-<div class="ref-item" id="objc-BlockRuntime-release_ptr"><a class="ref-name" href="#objc-BlockRuntime-release_ptr">objc.BlockRuntime.release_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L41" target="_blank" rel="noopener" title="objc.BlockRuntime.release_ptr on GitHub">pkg/objc/block.blood ↗</a></div>
-
-```blood sig
-fn objc.BlockRuntime.release_ptr(move blk: BlockRaw)
-```
-
-<p class="ref-owner" id="of-objc-BlockSys"><a href="#objc-BlockSys">objc.BlockSys</a></p>
-
-<div class="ref-item" id="objc-BlockSys-copy_raw"><a class="ref-name" href="#objc-BlockSys-copy_raw">objc.BlockSys.copy_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L33" target="_blank" rel="noopener" title="objc.BlockSys.copy_raw on GitHub">pkg/objc/block.blood ↗</a></div>
-
-```blood sig
-fn objc.BlockSys.copy_raw(blk: BlockRaw) -> std.Option<BlockRaw> = "_Block_copy"
-```
-
-<div class="ref-item" id="objc-BlockSys-release_raw"><a class="ref-name" href="#objc-BlockSys-release_raw">objc.BlockSys.release_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L34" target="_blank" rel="noopener" title="objc.BlockSys.release_raw on GitHub">pkg/objc/block.blood ↗</a></div>
-
-```blood sig
-fn objc.BlockSys.release_raw(blk: BlockRaw) = "_Block_release"
-```
-
-<p class="ref-owner" id="of-objc-MainQueueSys"><a href="#objc-MainQueueSys">objc.MainQueueSys</a></p>
-
-<div class="ref-item" id="objc-MainQueueSys-async_f"><a class="ref-name" href="#objc-MainQueueSys-async_f">objc.MainQueueSys.async_f</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L39" target="_blank" rel="noopener" title="objc.MainQueueSys.async_f on GitHub">pkg/objc/main_thread.blood ↗</a></div>
-
-```blood sig
-fn objc.MainQueueSys.async_f(queue: std.ffi.Ptr<DispatchQueueRaw>, ctx: std.Option<std.ffi.Ptr<u8>>, work: std.ffi.CFn<fn(std.Option<std.ffi.Ptr<u8>>) -> ()>) = "dispatch_async_f"
-```
-
-<div class="ref-item" id="objc-MainQueueSys-main_queue_ptr"><a class="ref-name" href="#objc-MainQueueSys-main_queue_ptr">objc.MainQueueSys.main_queue_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L38" target="_blank" rel="noopener" title="objc.MainQueueSys.main_queue_ptr on GitHub">pkg/objc/main_thread.blood ↗</a></div>
-
-```blood sig
-fn objc.MainQueueSys.main_queue_ptr() -> std.ffi.Ptr<DispatchQueueRaw>
-```
-
-<p class="ref-owner" id="of-objc-MainThread"><a href="#objc-MainThread">objc.MainThread</a></p>
-
-<div class="ref-item" id="objc-MainThread-is_main_thread"><a class="ref-name" href="#objc-MainThread-is_main_thread">objc.MainThread.is_main_thread</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L25" target="_blank" rel="noopener" title="objc.MainThread.is_main_thread on GitHub">pkg/objc/main_thread.blood ↗</a></div>
-
-```blood sig
-fn objc.MainThread.is_main_thread() -> bool
-```
-
-Returns `true` when executing on the main thread (`pthread_main_np() != 0` on Darwin).
-
-<p class="ref-owner" id="of-objc-MainThreadSys"><a href="#objc-MainThreadSys">objc.MainThreadSys</a></p>
-
-<div class="ref-item" id="objc-MainThreadSys-pthread_main_np"><a class="ref-name" href="#objc-MainThreadSys-pthread_main_np">objc.MainThreadSys.pthread_main_np</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/main_thread.blood#L29" target="_blank" rel="noopener" title="objc.MainThreadSys.pthread_main_np on GitHub">pkg/objc/main_thread.blood ↗</a></div>
-
-```blood sig
-fn objc.MainThreadSys.pthread_main_np() -> i32 = "pthread_main_np"
-```
-
-<p class="ref-owner" id="of-objc-ObjcArc"><a href="#objc-ObjcArc">objc.ObjcArc</a></p>
-
-<div class="ref-item" id="objc-ObjcArc-copy_ptr"><a class="ref-name" href="#objc-ObjcArc-copy_ptr">objc.ObjcArc.copy_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L28" target="_blank" rel="noopener" title="objc.ObjcArc.copy_ptr on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-fn objc.ObjcArc.copy_ptr(move obj: ArcRaw) -> std.Option<ArcRaw>
-```
-
-<div class="ref-item" id="objc-ObjcArc-release_ptr"><a class="ref-name" href="#objc-ObjcArc-release_ptr">objc.ObjcArc.release_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L27" target="_blank" rel="noopener" title="objc.ObjcArc.release_ptr on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-fn objc.ObjcArc.release_ptr(move obj: ArcRaw)
-```
-
-<div class="ref-item" id="objc-ObjcArc-retain_ptr"><a class="ref-name" href="#objc-ObjcArc-retain_ptr">objc.ObjcArc.retain_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L26" target="_blank" rel="noopener" title="objc.ObjcArc.retain_ptr on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-fn objc.ObjcArc.retain_ptr(move obj: ArcRaw) -> std.Option<ArcRaw>
-```
-
-<p class="ref-owner" id="of-objc-Runtime"><a href="#objc-Runtime">objc.Runtime</a></p>
-
-<div class="ref-item" id="objc-Runtime-get_class"><a class="ref-name" href="#objc-Runtime-get_class">objc.Runtime.get_class</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/objc.blood#L22" target="_blank" rel="noopener" title="objc.Runtime.get_class on GitHub">pkg/objc/objc.blood ↗</a></div>
-
-```blood sig
-fn objc.Runtime.get_class(name: std.ffi.CStr) -> std.Option<ObjcClass> = "objc_getClass"
-```
-
-<div class="ref-item" id="objc-Runtime-sel_register"><a class="ref-name" href="#objc-Runtime-sel_register">objc.Runtime.sel_register</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/objc.blood#L21" target="_blank" rel="noopener" title="objc.Runtime.sel_register on GitHub">pkg/objc/objc.blood ↗</a></div>
-
-```blood sig
-fn objc.Runtime.sel_register(name: std.ffi.CStr) -> ObjcSel = "sel_registerName"
-```
-
-<p class="ref-owner" id="of-objc-TryRuntime"><a href="#objc-TryRuntime">objc.TryRuntime</a></p>
-
-<div class="ref-item" id="objc-TryRuntime-run_try_c_fn"><a class="ref-name" href="#objc-TryRuntime-run_try_c_fn">objc.TryRuntime.run_try_c_fn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/try.blood#L33" target="_blank" rel="noopener" title="objc.TryRuntime.run_try_c_fn on GitHub">pkg/objc/try.blood ↗</a></div>
-
-```blood sig
-fn objc.TryRuntime.run_try_c_fn(body: std.ffi.CFn<fn(std.Option<std.ffi.Ptr<u8>>) -> ()>, arg: std.Option<TryArgPtr>, mut out_exc: std.Option<RawExceptionSlot>) -> i32 = "blood_objc_try"
-```
-
-`body` receives the opaque `void *` context as a nullable pointer, matching the C signature
-`void (*body)(void *)` where `ctx` may be `NULL` (when `arg == 0`).
 
 
 ## Layers
@@ -1051,121 +1236,6 @@ pub fn with_sendable_id<T, R: ?Discard>(s: SendableRetained<T>, f: |Id<T>| -> R 
 ```
 
 Scoped immutable borrow of `s` as a linear `Id<T>` that cannot escape past `sendable_release`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-objc-BlockRef"><a href="#objc-BlockRef">objc.BlockRef</a></p>
-
-<div class="ref-item" id="objc-BlockRef-same"><a class="ref-name" href="#objc-BlockRef-same">objc.BlockRef.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/block.blood#L103" target="_blank" rel="noopener" title="objc.BlockRef.same on GitHub">pkg/objc/block.blood ↗</a></div>
-
-```blood sig
-pub fn BlockRef.same<Sig>(a: BlockRef<Sig>, b: BlockRef<Sig>) -> bool
-```
-
-<p class="ref-owner" id="of-objc-CgPoint"><a href="#objc-CgPoint">objc.CgPoint</a></p>
-
-<div class="ref-item" id="objc-CgPoint-new"><a class="ref-name" href="#objc-CgPoint-new">objc.CgPoint.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L38" target="_blank" rel="noopener" title="objc.CgPoint.new on GitHub">pkg/objc/cg.blood ↗</a></div>
-
-```blood sig
-pub fn CgPoint.new(x: f64, y: f64) -> CgPoint
-```
-
-Constructs a `CgPoint` from `x` and `y` coordinates.
-
-<div class="ref-item" id="objc-CgPoint-zero"><a class="ref-name" href="#objc-CgPoint-zero">objc.CgPoint.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L33" target="_blank" rel="noopener" title="objc.CgPoint.zero on GitHub">pkg/objc/cg.blood ↗</a></div>
-
-```blood sig
-pub fn CgPoint.zero() -> CgPoint
-```
-
-Returns the origin point `(0.0, 0.0)`.
-
-<p class="ref-owner" id="of-objc-CgRect"><a href="#objc-CgRect">objc.CgRect</a></p>
-
-<div class="ref-item" id="objc-CgRect-new"><a class="ref-name" href="#objc-CgRect-new">objc.CgRect.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L58" target="_blank" rel="noopener" title="objc.CgRect.new on GitHub">pkg/objc/cg.blood ↗</a></div>
-
-```blood sig
-pub fn CgRect.new(x: f64, y: f64, width: f64, height: f64) -> CgRect
-```
-
-Constructs a `CgRect` from origin `(x, y)` and dimensions `(width, height)`.
-
-<div class="ref-item" id="objc-CgRect-zero"><a class="ref-name" href="#objc-CgRect-zero">objc.CgRect.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L53" target="_blank" rel="noopener" title="objc.CgRect.zero on GitHub">pkg/objc/cg.blood ↗</a></div>
-
-```blood sig
-pub fn CgRect.zero() -> CgRect
-```
-
-Returns the zero rectangle at `(0.0, 0.0)` with size `(0.0, 0.0)`.
-
-<p class="ref-owner" id="of-objc-CgSize"><a href="#objc-CgSize">objc.CgSize</a></p>
-
-<div class="ref-item" id="objc-CgSize-new"><a class="ref-name" href="#objc-CgSize-new">objc.CgSize.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L48" target="_blank" rel="noopener" title="objc.CgSize.new on GitHub">pkg/objc/cg.blood ↗</a></div>
-
-```blood sig
-pub fn CgSize.new(width: f64, height: f64) -> CgSize
-```
-
-Constructs a `CgSize` from `width` and `height`.
-
-<div class="ref-item" id="objc-CgSize-zero"><a class="ref-name" href="#objc-CgSize-zero">objc.CgSize.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/cg.blood#L43" target="_blank" rel="noopener" title="objc.CgSize.zero on GitHub">pkg/objc/cg.blood ↗</a></div>
-
-```blood sig
-pub fn CgSize.zero() -> CgSize
-```
-
-Returns the zero size `(0.0, 0.0)`.
-
-<p class="ref-owner" id="of-objc-Id"><a href="#objc-Id">objc.Id</a></p>
-
-<div class="ref-item" id="objc-Id-same"><a class="ref-name" href="#objc-Id-same">objc.Id.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L119" target="_blank" rel="noopener" title="objc.Id.same on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-pub fn Id.same<T>(a: Id<T>, b: Id<T>) -> bool
-```
-
-<p class="ref-owner" id="of-objc-Imp"><a href="#objc-Imp">objc.Imp</a></p>
-
-<div class="ref-item" id="objc-Imp-from_c_fn"><a class="ref-name" href="#objc-Imp-from_c_fn">objc.Imp.from_c_fn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L122" target="_blank" rel="noopener" title="objc.Imp.from_c_fn on GitHub">pkg/objc/class_builder.blood ↗</a></div>
-
-```blood sig
-pub fn Imp.from_c_fn<F>(f: std.ffi.CFn<F>) -> Option<Imp>
-```
-
-The `IMP` at `f`'s address, or `None` for a null `CFn`.
-
-<p class="ref-owner" id="of-objc-ObjcClass"><a href="#objc-ObjcClass">objc.ObjcClass</a></p>
-
-<div class="ref-item" id="objc-ObjcClass-same"><a class="ref-name" href="#objc-ObjcClass-same">objc.ObjcClass.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L126" target="_blank" rel="noopener" title="objc.ObjcClass.same on GitHub">pkg/objc/class_builder.blood ↗</a></div>
-
-```blood sig
-pub fn ObjcClass.same(a: ObjcClass, b: ObjcClass) -> bool
-```
-
-<p class="ref-owner" id="of-objc-ObjcProtocol"><a href="#objc-ObjcProtocol">objc.ObjcProtocol</a></p>
-
-<div class="ref-item" id="objc-ObjcProtocol-same"><a class="ref-name" href="#objc-ObjcProtocol-same">objc.ObjcProtocol.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/class_builder.blood#L127" target="_blank" rel="noopener" title="objc.ObjcProtocol.same on GitHub">pkg/objc/class_builder.blood ↗</a></div>
-
-```blood sig
-pub fn ObjcProtocol.same(a: ObjcProtocol, b: ObjcProtocol) -> bool
-```
-
-<p class="ref-owner" id="of-objc-Retained"><a href="#objc-Retained">objc.Retained</a></p>
-
-<div class="ref-item" id="objc-Retained-same"><a class="ref-name" href="#objc-Retained-same">objc.Retained.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L120" target="_blank" rel="noopener" title="objc.Retained.same on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-pub fn Retained.same<T>(a: Retained<T>, b: Retained<T>) -> bool
-```
-
-<p class="ref-owner" id="of-objc-SendableRetained"><a href="#objc-SendableRetained">objc.SendableRetained</a></p>
-
-<div class="ref-item" id="objc-SendableRetained-same"><a class="ref-name" href="#objc-SendableRetained-same">objc.SendableRetained.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L188" target="_blank" rel="noopener" title="objc.SendableRetained.same on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-pub fn SendableRetained.same<T>(a: SendableRetained<T>, b: SendableRetained<T>) -> bool
-```
 
 
 ## Constants

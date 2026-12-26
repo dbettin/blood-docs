@@ -23,28 +23,36 @@ priv fn sample() -> str {
         item("std.Bag", "struct", "std/a.blood"),
         item("std.b.Disk", "service", "std/b.blood"),
         item("std.b.Disk.read", "op", "std/b.blood"),
+        item("std.b.Disk.exists", "fn", "std/b.blood"),
         item("std.Eq for std.Bag", "impl", "std/c.blood"),
     ], "U/")
 }
 
-test "a reference page goes by kind across files, with methods under their type" {
+test "a reference page goes by kind across files, with each type's methods in its entry" {
     let md = sample()
     let heads: Vec<str> = []
     for line in md.lines() { if line.starts_with("## ") { heads.push(line.clone()) } }
-    assert heads == ["## Structs", "## Services", "## Service operations", "## Functions", "## Methods", "## Trait implementations", "## Files"]
-    // The struct links to its methods and its file, and the methods link back to the struct.
+    assert heads == ["## Structs", "## Services", "## Functions", "## Methods", "## Trait implementations", "## Files"]
     assert md.contains("<a class=\"ref-name\" href=\"#std-Bag\">std.Bag</a><a class=\"ref-of\" href=\"#of-std-Bag\">1 method</a><a class=\"ref-src\" href=\"U/std/a.blood#L1\"")
-    assert md.contains("<p class=\"ref-owner\" id=\"of-std-Bag\"><a href=\"#std-Bag\">std.Bag</a></p>")
+    // The method follows the struct's own text, though its file differs.
+    assert md.contains("about std.Bag\n\n<div class=\"ref-members\" id=\"of-std-Bag\">\n\n<p class=\"ref-sub\">Methods</p>\n\n<div class=\"ref-item\" id=\"std-Bag-push\" data-of=\"std.Bag\">")
+    // A service has operations, and can have methods too.
+    assert md.contains("href=\"#of-std-b-Disk\">1 operation, 1 method</a>")
     // A built-in type has methods but no entry of its own.
-    assert md.contains("<p class=\"ref-owner\" id=\"of-std-u8\">std.u8</p>")
-    assert md.contains("| [std/a.blood](U/std/a.blood) | 2 |\n| [std/b.blood](U/std/b.blood) | 4 |\n| [std/c.blood](U/std/c.blood) | 0 |\n")
+    assert md.contains("## Methods\n\n<p class=\"ref-owner\" id=\"of-std-u8\">std.u8</p>")
+    assert md.contains("| [std/a.blood](U/std/a.blood) | 2 |\n| [std/b.blood](U/std/b.blood) | 5 |\n| [std/c.blood](U/std/c.blood) | 0 |\n")
 }
 
-test "the list of items has a fold per kind and short names" {
-    let html = "<p>intro</p>$START<h2 id=\"functions\"><a>#</a>Functions</h2><div class=\"ref-item\" id=\"std-b-load\"><a class=\"ref-name\" href=\"#std-b-load\">std.b.load</a></div><h2 id=\"methods\"><a>#</a>Methods</h2><p class=\"ref-owner\" id=\"of-std-Bag\"><a href=\"#std-Bag\">std.Bag</a></p><div class=\"ref-item\" id=\"std-Bag-push\"><a class=\"ref-name\" href=\"#std-Bag-push\">std.Bag.push</a></div><h2 id=\"files\"><a>#</a>Files</h2>"
+priv fn row(id: str, name: str, of: str) -> str {
+    "<div class=\"ref-item\" id=\"$id\"$of><a class=\"ref-name\" href=\"#$id\">$name</a></div>"
+}
+
+test "the list of items puts members under their type and not under the next name" {
+    let html = "<p>intro</p>$START<h2 id=\"structs\"><a>#</a>Structs</h2>${row("std-Bag", "std.Bag", "")}<div class=\"ref-members\" id=\"of-std-Bag\">${row("std-Bag-push", "std.Bag.push", " data-of=\"std.Bag\"")}</div>${row("std-Box", "std.Box", "")}<h2 id=\"functions\"><a>#</a>Functions</h2>${row("std-b-load", "std.b.load", "")}<h2 id=\"files\"><a>#</a>Files</h2>"
     let out = with_index(html, ["std.b.", "std."])
-    assert out.contains("<summary>Functions<span class=\"ref-count\">1</span></summary><ul><li><a href=\"#std-b-load\">load</a></li></ul></details>")
-    assert out.contains("<summary>Methods<span class=\"ref-count\">1</span></summary><p><a href=\"#of-std-Bag\">Bag</a></p><ul><li><a href=\"#std-Bag-push\">push</a></li></ul></details></div>")
+    assert out.contains("<summary>Structs<span class=\"ref-count\">2</span></summary><div class=\"ref-type\"><p class=\"entry\"><a href=\"#std-Bag\">Bag</a></p><ul><li><a href=\"#std-Bag-push\">push</a></li></ul></div><div class=\"ref-type\"><p class=\"entry\"><a href=\"#std-Box\">Box</a></p></div></details>")
+    assert out.contains("<summary>Functions<span class=\"ref-count\">1</span></summary><ul><li><a href=\"#std-b-load\">load</a></li></ul></details></div>")
+    assert out.contains("placeholder=\"Filter 4 items\"")
     assert out.starts_with("<p>intro</p><h2 id=\"all-items\">") && out.ends_with("Files</h2>")
     assert with_index("<p>a README</p>", []) == "<p>a README</p>"
 }

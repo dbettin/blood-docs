@@ -266,6 +266,61 @@ pub struct Field
 One parsed field. Its offsets and decoded varint/length are absolute in the message slice
 `Reader.next` iterated; fields are private so every instance came from a checked reader.
 
+<div class="ref-members" id="of-proto-Field">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-Field-end" data-of="proto.Field"><a class="ref-name" href="#proto-Field-end">proto.Field.end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L37" target="_blank" rel="noopener" title="proto.Field.end on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Field.end(f: Field) -> u64
+```
+
+Absolute offset just past the field (for a group, past its end tag).
+
+<div class="ref-item" id="proto-Field-number" data-of="proto.Field"><a class="ref-name" href="#proto-Field-number">proto.Field.number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L25" target="_blank" rel="noopener" title="proto.Field.number on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Field.number(f: Field) -> u32
+```
+
+The validated field number (`1..=536_870_911`).
+
+<div class="ref-item" id="proto-Field-payload" data-of="proto.Field"><a class="ref-name" href="#proto-Field-payload">proto.Field.payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L48" target="_blank" rel="noopener" title="proto.Field.payload on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Field.payload(f: Field, data: [u8]) -> [u8]
+```
+
+Raw value bytes: the encoded varint/fixed bytes, the length-delimited payload, or a group's
+content without its end tag.
+
+<div class="ref-item" id="proto-Field-raw" data-of="proto.Field"><a class="ref-name" href="#proto-Field-raw">proto.Field.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L41" target="_blank" rel="noopener" title="proto.Field.raw on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Field.raw(f: Field, data: [u8]) -> [u8]
+```
+
+The complete encoded field bytes, including key, length prefix and group end tag.
+
+<div class="ref-item" id="proto-Field-start" data-of="proto.Field"><a class="ref-name" href="#proto-Field-start">proto.Field.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L33" target="_blank" rel="noopener" title="proto.Field.start on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Field.start(f: Field) -> u64
+```
+
+Absolute offset of the field's key byte in the message slice.
+
+<div class="ref-item" id="proto-Field-wire" data-of="proto.Field"><a class="ref-name" href="#proto-Field-wire">proto.Field.wire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L29" target="_blank" rel="noopener" title="proto.Field.wire on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Field.wire(f: Field) -> WireType
+```
+
+The field's wire type.
+
+</div>
+
 <div class="ref-item" id="proto-gen-BreakingChange"><a class="ref-name" href="#proto-gen-BreakingChange">proto.gen.BreakingChange</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/breaking.blood#L128" target="_blank" rel="noopener" title="proto.gen.BreakingChange on GitHub">pkg/proto/gen/breaking.blood ↗</a></div>
 
 ```blood sig
@@ -281,6 +336,18 @@ pub struct Diagnostic { code: Code, file: str, span: Span, message: str, related
 ```
 
 One schema error at a source location.
+
+<div class="ref-members" id="of-proto-gen-Diagnostic">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-gen-Diagnostic-render" data-of="proto.gen.Diagnostic"><a class="ref-name" href="#proto-gen-Diagnostic-render">proto.gen.Diagnostic.render</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L73" target="_blank" rel="noopener" title="proto.gen.Diagnostic.render on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn Diagnostic.render(d: Diagnostic) -> str
+```
+
+</div>
 
 <div class="ref-item" id="proto-gen-EmitProtoOptions"><a class="ref-name" href="#proto-gen-EmitProtoOptions">proto.gen.EmitProtoOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/emit_proto.blood#L20" target="_blank" rel="noopener" title="proto.gen.EmitProtoOptions on GitHub">pkg/proto/gen/emit_proto.blood ↗</a></div>
 
@@ -522,6 +589,18 @@ pub struct ReservedRange { start: i64, end: i64, span: Span }
 pub struct Schema { files: std.Vec<FileModel> }
 ```
 
+<div class="ref-members" id="of-proto-gen-Schema">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-gen-Schema-file" data-of="proto.gen.Schema"><a class="ref-name" href="#proto-gen-Schema-file">proto.gen.Schema.file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L507" target="_blank" rel="noopener" title="proto.gen.Schema.file on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn Schema.file(schema: Schema, path: str) -> Option<FileModel>
+```
+
+</div>
+
 <div class="ref-item" id="proto-gen-SchemaResult"><a class="ref-name" href="#proto-gen-SchemaResult">proto.gen.SchemaResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L97" target="_blank" rel="noopener" title="proto.gen.SchemaResult on GitHub">pkg/proto/gen/model.blood ↗</a></div>
 
 ```blood sig
@@ -566,6 +645,20 @@ message slice; child readers inherit these limits and count depth from the top-l
 - `max_unknown_bytes: u64`: Maximum raw bytes retained in one `UnknownFields` through `Reader.keep_unknown`.
 - `discard_unknown: bool`: When true, `Reader.keep_unknown` drops unknown fields without copying them.
 
+<div class="ref-members" id="of-proto-Options">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-Options-standard" data-of="proto.Options"><a class="ref-name" href="#proto-Options-standard">proto.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L68" target="_blank" rel="noopener" title="proto.Options.standard on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.standard() -> Options
+```
+
+Standard limits: 4 MiB messages/unknown bytes, depth 100, 1,048,576 fields, keep unknowns.
+
+</div>
+
 <div class="ref-item" id="proto-Reader"><a class="ref-name" href="#proto-Reader">proto.Reader</a><a class="ref-of" href="#of-proto-Reader">43 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L59" target="_blank" rel="noopener" title="proto.Reader on GitHub">pkg/proto/reader.blood ↗</a></div>
 
 ```blood sig
@@ -574,6 +667,299 @@ pub struct Reader
 
 Forward, bounded field iterator over one message slice. A reader is Copy so child readers can
 return by value; pass the same message slice to every method, including on child readers.
+
+<div class="ref-members" id="of-proto-Reader">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-Reader-at" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-at">proto.Reader.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L157" target="_blank" rel="noopener" title="proto.Reader.at on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.at(r: Reader) -> u64
+```
+
+<div class="ref-item" id="proto-Reader-bool" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-bool">proto.Reader.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L667" target="_blank" rel="noopener" title="proto.Reader.bool on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.bool(r: Reader, _data: [u8], f: Field) -> bool fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-bytes" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-bytes">proto.Reader.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L744" target="_blank" rel="noopener" title="proto.Reader.bytes on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.bytes(r: Reader, data: [u8], f: Field) -> Vec<u8> fails { Error }
+```
+
+A copied length-delimited payload.
+
+<div class="ref-item" id="proto-Reader-bytes_view" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-bytes_view">proto.Reader.bytes_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L737" target="_blank" rel="noopener" title="proto.Reader.bytes_view on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.bytes_view(r: Reader, data: [u8], f: Field) -> [u8] fails { Error }
+```
+
+The raw length-delimited payload without copying or UTF-8 validation.
+
+<div class="ref-item" id="proto-Reader-child" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-child">proto.Reader.child</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L767" target="_blank" rel="noopener" title="proto.Reader.child on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.child(r: Reader, _data: [u8], f: Field) -> Reader fails { Error }
+```
+
+Child reader over a length-delimited submessage or map-entry payload, at `depth + 1`.
+Depth limit is checked before returning; field limits restart per message.
+
+<div class="ref-item" id="proto-Reader-depth" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-depth">proto.Reader.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L155" target="_blank" rel="noopener" title="proto.Reader.depth on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.depth(r: Reader) -> u64
+```
+
+<div class="ref-item" id="proto-Reader-double" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-double">proto.Reader.double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L729" target="_blank" rel="noopener" title="proto.Reader.double on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.double(r: Reader, data: [u8], f: Field) -> f64 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-enum_i32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-enum_i32">proto.Reader.enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L673" target="_blank" rel="noopener" title="proto.Reader.enum_i32 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.enum_i32(r: Reader, _data: [u8], f: Field) -> i32 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-expect_wire" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-expect_wire">proto.Reader.expect_wire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L618" target="_blank" rel="noopener" title="proto.Reader.expect_wire on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.expect_wire(r: Reader, f: Field, want: WireType) fails { Error }
+```
+
+Fails with `UnexpectedWire` unless `f` has wire type `want`.
+
+<div class="ref-item" id="proto-Reader-fixed32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-fixed32">proto.Reader.fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L694" target="_blank" rel="noopener" title="proto.Reader.fixed32 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.fixed32(r: Reader, data: [u8], f: Field) -> u32 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-fixed64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-fixed64">proto.Reader.fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L715" target="_blank" rel="noopener" title="proto.Reader.fixed64 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.fixed64(r: Reader, data: [u8], f: Field) -> u64 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-float" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-float">proto.Reader.float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L708" target="_blank" rel="noopener" title="proto.Reader.float on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.float(r: Reader, data: [u8], f: Field) -> f32 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-group" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-group">proto.Reader.group</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L778" target="_blank" rel="noopener" title="proto.Reader.group on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.group(r: Reader, _data: [u8], f: Field) -> Reader fails { Error }
+```
+
+Child reader over a group's content (wire `StartGroup`), at `depth + 1`. Its slice excludes
+the end tag; the outer `next` already validated and consumed the matching end tag.
+
+<div class="ref-item" id="proto-Reader-int32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-int32">proto.Reader.int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L649" target="_blank" rel="noopener" title="proto.Reader.int32 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.int32(r: Reader, _data: [u8], f: Field) -> i32 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-int64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-int64">proto.Reader.int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L643" target="_blank" rel="noopener" title="proto.Reader.int64 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.int64(r: Reader, _data: [u8], f: Field) -> i64 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-is_empty" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-is_empty">proto.Reader.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L163" target="_blank" rel="noopener" title="proto.Reader.is_empty on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.is_empty(r: Reader) -> bool
+```
+
+<div class="ref-item" id="proto-Reader-keep_unknown" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-keep_unknown">proto.Reader.keep_unknown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L790" target="_blank" rel="noopener" title="proto.Reader.keep_unknown on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.keep_unknown(r: Reader, data: [u8], f: Field, mut out: UnknownFields) fails { Error }
+```
+
+Preserves `f`'s complete encoded bytes (including a group's end tag) in `out` unless
+`opts.discard_unknown` is set, failing `UnknownLimit` when the retained total would exceed
+`opts.max_unknown_bytes`.
+
+<div class="ref-item" id="proto-Reader-new" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-new">proto.Reader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L144" target="_blank" rel="noopener" title="proto.Reader.new on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.new(data: [u8], opts: Options) -> Reader fails { Error }
+```
+
+A top-level reader over `data`, positioned at byte 0. Fails `MessageTooLarge` when the input
+exceeds `opts.max_message_bytes`.
+
+<div class="ref-item" id="proto-Reader-next" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-next">proto.Reader.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L580" target="_blank" rel="noopener" title="proto.Reader.next on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.next(mut r: Reader, data: [u8]) -> Option<Field> fails { Error }
+```
+
+Parses the next field, returning `.None` exactly at the end of this reader's slice. A group
+field is skipped as one field (with bounded iterative nested parsing) and returned with its raw
+span and content span; an unmatched top-level end tag fails `UnexpectedEndGroup`. On failure,
+`r`'s cursor and field count remain unchanged.
+
+<div class="ref-item" id="proto-Reader-options" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-options">proto.Reader.options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L153" target="_blank" rel="noopener" title="proto.Reader.options on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.options(r: Reader) -> Options
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_bool" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_bool">proto.Reader.read_repeated_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L579" target="_blank" rel="noopener" title="proto.Reader.read_repeated_bool on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_bool(r: Reader, data: [u8], f: Field, mut out: Vec<bool>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_double" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_double">proto.Reader.read_repeated_double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L188" target="_blank" rel="noopener" title="proto.Reader.read_repeated_double on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_double(r: Reader, data: [u8], f: Field, mut out: Vec<f64>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_enum_i32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_enum_i32">proto.Reader.read_repeated_enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L585" target="_blank" rel="noopener" title="proto.Reader.read_repeated_enum_i32 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_enum_i32(r: Reader, data: [u8], f: Field, mut out: Vec<i32>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_fixed32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_fixed32">proto.Reader.read_repeated_fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L141" target="_blank" rel="noopener" title="proto.Reader.read_repeated_fixed32 on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_fixed32(r: Reader, data: [u8], f: Field, mut out: Vec<u32>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_fixed64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_fixed64">proto.Reader.read_repeated_fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L150" target="_blank" rel="noopener" title="proto.Reader.read_repeated_fixed64 on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_fixed64(r: Reader, data: [u8], f: Field, mut out: Vec<u64>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_float" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_float">proto.Reader.read_repeated_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L147" target="_blank" rel="noopener" title="proto.Reader.read_repeated_float on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_float(r: Reader, data: [u8], f: Field, mut out: Vec<f32>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_int32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_int32">proto.Reader.read_repeated_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L564" target="_blank" rel="noopener" title="proto.Reader.read_repeated_int32 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_int32(r: Reader, data: [u8], f: Field, mut out: Vec<i32>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_int64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_int64">proto.Reader.read_repeated_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L559" target="_blank" rel="noopener" title="proto.Reader.read_repeated_int64 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_int64(r: Reader, data: [u8], f: Field, mut out: Vec<i64>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_sfixed32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_sfixed32">proto.Reader.read_repeated_sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L144" target="_blank" rel="noopener" title="proto.Reader.read_repeated_sfixed32 on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_sfixed32(r: Reader, data: [u8], f: Field, mut out: Vec<i32>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_sfixed64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_sfixed64">proto.Reader.read_repeated_sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L153" target="_blank" rel="noopener" title="proto.Reader.read_repeated_sfixed64 on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_sfixed64(r: Reader, data: [u8], f: Field, mut out: Vec<i64>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_sint32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_sint32">proto.Reader.read_repeated_sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L569" target="_blank" rel="noopener" title="proto.Reader.read_repeated_sint32 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_sint32(r: Reader, data: [u8], f: Field, mut out: Vec<i32>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_sint64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_sint64">proto.Reader.read_repeated_sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L574" target="_blank" rel="noopener" title="proto.Reader.read_repeated_sint64 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_sint64(r: Reader, data: [u8], f: Field, mut out: Vec<i64>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_uint32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_uint32">proto.Reader.read_repeated_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L554" target="_blank" rel="noopener" title="proto.Reader.read_repeated_uint32 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_uint32(r: Reader, data: [u8], f: Field, mut out: Vec<u32>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-read_repeated_uint64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-read_repeated_uint64">proto.Reader.read_repeated_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L549" target="_blank" rel="noopener" title="proto.Reader.read_repeated_uint64 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_repeated_uint64(r: Reader, data: [u8], f: Field, mut out: Vec<u64>) fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-remaining" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-remaining">proto.Reader.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L159" target="_blank" rel="noopener" title="proto.Reader.remaining on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.remaining(r: Reader) -> u64
+```
+
+<div class="ref-item" id="proto-Reader-sfixed32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-sfixed32">proto.Reader.sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L701" target="_blank" rel="noopener" title="proto.Reader.sfixed32 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.sfixed32(r: Reader, data: [u8], f: Field) -> i32 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-sfixed64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-sfixed64">proto.Reader.sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L722" target="_blank" rel="noopener" title="proto.Reader.sfixed64 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.sfixed64(r: Reader, data: [u8], f: Field) -> i64 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-sint32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-sint32">proto.Reader.sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L655" target="_blank" rel="noopener" title="proto.Reader.sint32 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.sint32(r: Reader, _data: [u8], f: Field) -> i32 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-sint64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-sint64">proto.Reader.sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L661" target="_blank" rel="noopener" title="proto.Reader.sint64 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.sint64(r: Reader, _data: [u8], f: Field) -> i64 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-string" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-string">proto.Reader.string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L754" target="_blank" rel="noopener" title="proto.Reader.string on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.string(r: Reader, data: [u8], f: Field) -> str fails { Error }
+```
+
+A length-delimited UTF-8 string, validated and copied into an owned `str`. Invalid UTF-8
+fails `Fault.InvalidUtf8` with the absolute offset of the offending byte.
+
+<div class="ref-item" id="proto-Reader-uint32" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-uint32">proto.Reader.uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L637" target="_blank" rel="noopener" title="proto.Reader.uint32 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.uint32(r: Reader, _data: [u8], f: Field) -> u32 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-uint64" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-uint64">proto.Reader.uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L631" target="_blank" rel="noopener" title="proto.Reader.uint64 on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.uint64(r: Reader, _data: [u8], f: Field) -> u64 fails { Error }
+```
+
+<div class="ref-item" id="proto-Reader-unexpected_wire" data-of="proto.Reader"><a class="ref-name" href="#proto-Reader-unexpected_wire">proto.Reader.unexpected_wire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L626" target="_blank" rel="noopener" title="proto.Reader.unexpected_wire on GitHub">pkg/proto/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.unexpected_wire(r: Reader, f: Field, want: WireType) fails { Error }
+```
+
+Fails with `UnexpectedWire` naming `want`; a readable alias for generated `else` arms.
+
+</div>
 
 <div class="ref-item" id="proto-UnknownFields"><a class="ref-name" href="#proto-UnknownFields">proto.UnknownFields</a><a class="ref-of" href="#of-proto-UnknownFields">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L118" target="_blank" rel="noopener" title="proto.UnknownFields on GitHub">pkg/proto/types.blood ↗</a></div>
 
@@ -584,6 +970,101 @@ pub struct UnknownFields
 Raw encoded bytes of fields a message did not recognize, kept in wire order and re-emitted
 verbatim (including group end tags) so additive schema changes round-trip losslessly.
 
+<div class="ref-members" id="of-proto-UnknownFields">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-UnknownFields-clear" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-clear">proto.UnknownFields.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L154" target="_blank" rel="noopener" title="proto.UnknownFields.clear on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.clear(mut u: UnknownFields)
+```
+
+Drops every retained field, keeping the buffer allocation.
+
+<div class="ref-item" id="proto-UnknownFields-empty" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-empty">proto.UnknownFields.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L124" target="_blank" rel="noopener" title="proto.UnknownFields.empty on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.empty() -> UnknownFields
+```
+
+An empty unknown-field set.
+
+<div class="ref-item" id="proto-UnknownFields-get" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-get">proto.UnknownFields.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L200" target="_blank" rel="noopener" title="proto.UnknownFields.get on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.get(u: UnknownFields, field: u32) -> Vec<Field> fails { Error }
+```
+
+Returns metadata (`Field`, `Copy`) for every occurrence of wire field `field` in `u`, in
+wire order, without copying field payloads. Slice `u.view_of()` with `f.raw` or `f.payload`.
+Returns an empty `Vec` when absent (including out-of-range numbers).
+
+<div class="ref-item" id="proto-UnknownFields-is_empty" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-is_empty">proto.UnknownFields.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L142" target="_blank" rel="noopener" title="proto.UnknownFields.is_empty on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.is_empty(u: UnknownFields) -> bool
+```
+
+Whether no unknown field is retained.
+
+<div class="ref-item" id="proto-UnknownFields-iter" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-iter">proto.UnknownFields.iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L192" target="_blank" rel="noopener" title="proto.UnknownFields.iter on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.iter(u: UnknownFields) -> Reader fails { Error }
+```
+
+Returns a `Reader` positioned at the start of `u.view_of()` so callers can inspect each
+retained field (and its raw/payload slices against `u.view_of()`) in wire order. Uses the
+standard nesting depth bound (`100`) and scales message/field limits to `u.len()`; construct
+`Reader.new` directly when custom limits are required.
+
+<div class="ref-item" id="proto-UnknownFields-len" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-len">proto.UnknownFields.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L136" target="_blank" rel="noopener" title="proto.UnknownFields.len on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.len(u: UnknownFields) -> u64
+```
+
+Number of raw encoded bytes retained.
+
+<div class="ref-item" id="proto-UnknownFields-merge" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-merge">proto.UnknownFields.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L167" target="_blank" rel="noopener" title="proto.UnknownFields.merge on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.merge(mut u: UnknownFields, other: UnknownFields)
+```
+
+Appends every field retained in `other` to `u`, preserving wire order.
+
+<div class="ref-item" id="proto-UnknownFields-push_raw" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-push_raw">proto.UnknownFields.push_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L161" target="_blank" rel="noopener" title="proto.UnknownFields.push_raw on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.push_raw(mut u: UnknownFields, raw: [u8])
+```
+
+Appends already-encoded field bytes without validating them. `Reader.keep_unknown` is the
+checked decode-side path; this exists for callers merging trusted raw field spans.
+
+<div class="ref-item" id="proto-UnknownFields-remove" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-remove">proto.UnknownFields.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L219" target="_blank" rel="noopener" title="proto.UnknownFields.remove on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.remove(mut u: UnknownFields, field: u32) -> u64 fails { Error }
+```
+
+Removes every occurrence of wire field `field` from `u` in place, preserving the wire order
+of all remaining fields (including nested groups and their end tags), and returns the number
+of occurrences removed. Validates the full buffer before mutating `u`, so malformed bytes
+injected via `UnknownFields.push_raw` fail `Error` without leaving `u` partially compacted.
+
+<div class="ref-item" id="proto-UnknownFields-view_of" data-of="proto.UnknownFields"><a class="ref-name" href="#proto-UnknownFields-view_of">proto.UnknownFields.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L148" target="_blank" rel="noopener" title="proto.UnknownFields.view_of on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn UnknownFields.view_of(u: UnknownFields) -> [u8]
+```
+
+The raw encoded fields, borrowed for writing or inspection.
+
+</div>
+
 <div class="ref-item" id="proto-Writer"><a class="ref-name" href="#proto-Writer">proto.Writer</a><a class="ref-of" href="#of-proto-Writer">63 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L5" target="_blank" rel="noopener" title="proto.Writer on GitHub">pkg/proto/writer.blood ↗</a></div>
 
 ```blood sig
@@ -591,6 +1072,469 @@ pub struct Writer
 ```
 
 Owning encoder buffer. Field writers are infallible; `FieldNumber` keeps field tags valid.
+
+<div class="ref-members" id="of-proto-Writer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-Writer-begin_message" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-begin_message">proto.Writer.begin_message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L686" target="_blank" rel="noopener" title="proto.Writer.begin_message on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.begin_message(mut w: Writer, field: FieldNumber) -> u64
+```
+
+Starts a length-delimited submessage field: writes its key plus one placeholder length byte
+and returns the placeholder's absolute index for `Writer.end_message`.
+
+<div class="ref-item" id="proto-Writer-bool" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-bool">proto.Writer.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L423" target="_blank" rel="noopener" title="proto.Writer.bool on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.bool(mut w: Writer, field: FieldNumber, value: bool)
+```
+
+Boolean varint field (`0`/`1`); omitted at default `false`.
+
+<div class="ref-item" id="proto-Writer-bytes" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-bytes">proto.Writer.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L623" target="_blank" rel="noopener" title="proto.Writer.bytes on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.bytes(mut w: Writer, field: FieldNumber, value: [u8])
+```
+
+Raw bytes field; omitted at default empty bytes.
+
+<div class="ref-item" id="proto-Writer-clear" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-clear">proto.Writer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L35" target="_blank" rel="noopener" title="proto.Writer.clear on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.clear(mut w: Writer)
+```
+
+Empties the writer, keeping its allocation.
+
+<div class="ref-item" id="proto-Writer-double" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-double">proto.Writer.double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L509" target="_blank" rel="noopener" title="proto.Writer.double on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.double(mut w: Writer, field: FieldNumber, value: f64)
+```
+
+Little-endian IEEE-754 double; omitted only when its raw bits are `+0.0`.
+
+<div class="ref-item" id="proto-Writer-end_message" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-end_message">proto.Writer.end_message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L719" target="_blank" rel="noopener" title="proto.Writer.end_message on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.end_message(mut w: Writer, field: u32, len_pos: u64)
+```
+
+Closes the submessage opened by `Writer.begin_message`, patching its length in place for
+payloads under 128 bytes and shifting the payload once for wider varints.
+
+<div class="ref-item" id="proto-Writer-enum_i32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-enum_i32">proto.Writer.enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L435" target="_blank" rel="noopener" title="proto.Writer.enum_i32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.enum_i32(mut w: Writer, field: FieldNumber, value: i32)
+```
+
+Open enum value encoded as an `int32` varint; omitted at default `0`.
+
+<div class="ref-item" id="proto-Writer-finish" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-finish">proto.Writer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L41" target="_blank" rel="noopener" title="proto.Writer.finish on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.finish(move w: Writer) -> Vec<u8>
+```
+
+Consumes the writer and returns the encoded bytes as an owned byte vector.
+
+<div class="ref-item" id="proto-Writer-finish_bytes" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-finish_bytes">proto.Writer.finish_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L49" target="_blank" rel="noopener" title="proto.Writer.finish_bytes on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.finish_bytes(move w: Writer) -> std.bytes.Bytes
+```
+
+Consumes the writer and returns the encoded bytes as a `std.bytes.Bytes`.
+
+<div class="ref-item" id="proto-Writer-fixed32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-fixed32">proto.Writer.fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L447" target="_blank" rel="noopener" title="proto.Writer.fixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.fixed32(mut w: Writer, field: FieldNumber, value: u32)
+```
+
+Little-endian fixed32; omitted at default `0`.
+
+<div class="ref-item" id="proto-Writer-fixed64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-fixed64">proto.Writer.fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L485" target="_blank" rel="noopener" title="proto.Writer.fixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.fixed64(mut w: Writer, field: FieldNumber, value: u64)
+```
+
+Little-endian fixed64; omitted at default `0`.
+
+<div class="ref-item" id="proto-Writer-float" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-float">proto.Writer.float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L472" target="_blank" rel="noopener" title="proto.Writer.float on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.float(mut w: Writer, field: FieldNumber, value: f32)
+```
+
+Little-endian IEEE-754 float; omitted only when its raw bits are `+0.0`, so `-0.0` and NaN
+are preserved on the wire.
+
+<div class="ref-item" id="proto-Writer-from_bytes" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-from_bytes">proto.Writer.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L57" target="_blank" rel="noopener" title="proto.Writer.from_bytes on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.from_bytes(move out: std.bytes.Bytes) -> Writer
+```
+
+Builds a writer over existing encoded bytes, appending after them.
+
+<div class="ref-item" id="proto-Writer-group" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-group">proto.Writer.group</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L738" target="_blank" rel="noopener" title="proto.Writer.group on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.group(mut w: Writer, field: FieldNumber, payload: [u8])
+```
+
+Group field (wire compatibility): start tag, raw content bytes, matching end tag.
+
+<div class="ref-item" id="proto-Writer-int32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-int32">proto.Writer.int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L387" target="_blank" rel="noopener" title="proto.Writer.int32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.int32(mut w: Writer, field: FieldNumber, value: i32)
+```
+
+Two's-complement varint field; negative values write the 10-byte sign-extended form.
+
+<div class="ref-item" id="proto-Writer-int64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-int64">proto.Writer.int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L375" target="_blank" rel="noopener" title="proto.Writer.int64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.int64(mut w: Writer, field: FieldNumber, value: i64)
+```
+
+Two's-complement varint field; negative values write the 10-byte sign-extended form.
+
+<div class="ref-item" id="proto-Writer-len" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-len">proto.Writer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L23" target="_blank" rel="noopener" title="proto.Writer.len on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.len(w: Writer) -> u64
+```
+
+Number of encoded bytes written so far.
+
+<div class="ref-item" id="proto-Writer-message" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-message">proto.Writer.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L732" target="_blank" rel="noopener" title="proto.Writer.message on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.message(mut w: Writer, field: FieldNumber, payload: [u8])
+```
+
+Length-delimited submessage field; always emits the tag, even for an empty submessage,
+because message presence is distinct from the zero-length payload.
+
+<div class="ref-item" id="proto-Writer-new" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-new">proto.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L11" target="_blank" rel="noopener" title="proto.Writer.new on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.new() -> Writer
+```
+
+A fresh empty writer.
+
+<div class="ref-item" id="proto-Writer-packed_bool" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_bool">proto.Writer.packed_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L864" target="_blank" rel="noopener" title="proto.Writer.packed_bool on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_bool(mut w: Writer, field: FieldNumber, values: [bool])
+```
+
+<div class="ref-item" id="proto-Writer-packed_double" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_double">proto.Writer.packed_double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L966" target="_blank" rel="noopener" title="proto.Writer.packed_double on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_double(mut w: Writer, field: FieldNumber, values: [f64])
+```
+
+<div class="ref-item" id="proto-Writer-packed_enum_i32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_enum_i32">proto.Writer.packed_enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L874" target="_blank" rel="noopener" title="proto.Writer.packed_enum_i32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_enum_i32(mut w: Writer, field: FieldNumber, values: [i32])
+```
+
+<div class="ref-item" id="proto-Writer-packed_fixed32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_fixed32">proto.Writer.packed_fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L925" target="_blank" rel="noopener" title="proto.Writer.packed_fixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_fixed32(mut w: Writer, field: FieldNumber, values: [u32])
+```
+
+<div class="ref-item" id="proto-Writer-packed_fixed64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_fixed64">proto.Writer.packed_fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L949" target="_blank" rel="noopener" title="proto.Writer.packed_fixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_fixed64(mut w: Writer, field: FieldNumber, values: [u64])
+```
+
+<div class="ref-item" id="proto-Writer-packed_float" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_float">proto.Writer.packed_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L941" target="_blank" rel="noopener" title="proto.Writer.packed_float on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_float(mut w: Writer, field: FieldNumber, values: [f32])
+```
+
+<div class="ref-item" id="proto-Writer-packed_int32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_int32">proto.Writer.packed_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L820" target="_blank" rel="noopener" title="proto.Writer.packed_int32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_int32(mut w: Writer, field: FieldNumber, values: [i32])
+```
+
+<div class="ref-item" id="proto-Writer-packed_int64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_int64">proto.Writer.packed_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L773" target="_blank" rel="noopener" title="proto.Writer.packed_int64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_int64(mut w: Writer, field: FieldNumber, values: [i64])
+```
+
+<div class="ref-item" id="proto-Writer-packed_sfixed32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_sfixed32">proto.Writer.packed_sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L933" target="_blank" rel="noopener" title="proto.Writer.packed_sfixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_sfixed32(mut w: Writer, field: FieldNumber, values: [i32])
+```
+
+<div class="ref-item" id="proto-Writer-packed_sfixed64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_sfixed64">proto.Writer.packed_sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L957" target="_blank" rel="noopener" title="proto.Writer.packed_sfixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_sfixed64(mut w: Writer, field: FieldNumber, values: [i64])
+```
+
+<div class="ref-item" id="proto-Writer-packed_sint32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_sint32">proto.Writer.packed_sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L847" target="_blank" rel="noopener" title="proto.Writer.packed_sint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_sint32(mut w: Writer, field: FieldNumber, values: [i32])
+```
+
+<div class="ref-item" id="proto-Writer-packed_sint64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_sint64">proto.Writer.packed_sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L855" target="_blank" rel="noopener" title="proto.Writer.packed_sint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_sint64(mut w: Writer, field: FieldNumber, values: [i64])
+```
+
+<div class="ref-item" id="proto-Writer-packed_uint32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_uint32">proto.Writer.packed_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L765" target="_blank" rel="noopener" title="proto.Writer.packed_uint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_uint32(mut w: Writer, field: FieldNumber, values: [u32])
+```
+
+<div class="ref-item" id="proto-Writer-packed_uint64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-packed_uint64">proto.Writer.packed_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L757" target="_blank" rel="noopener" title="proto.Writer.packed_uint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.packed_uint64(mut w: Writer, field: FieldNumber, values: [u64])
+```
+
+Packed `uint64` repeated field; emits nothing when `values` is empty.
+
+<div class="ref-item" id="proto-Writer-present_bool" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_bool">proto.Writer.present_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L429" target="_blank" rel="noopener" title="proto.Writer.present_bool on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_bool(mut w: Writer, field: FieldNumber, value: bool)
+```
+
+<div class="ref-item" id="proto-Writer-present_bytes" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_bytes">proto.Writer.present_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L633" target="_blank" rel="noopener" title="proto.Writer.present_bytes on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_bytes(mut w: Writer, field: FieldNumber, value: [u8])
+```
+
+Raw bytes field; always emits the tag, even for an empty payload.
+
+<div class="ref-item" id="proto-Writer-present_double" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_double">proto.Writer.present_double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L516" target="_blank" rel="noopener" title="proto.Writer.present_double on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_double(mut w: Writer, field: FieldNumber, value: f64)
+```
+
+<div class="ref-item" id="proto-Writer-present_enum_i32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_enum_i32">proto.Writer.present_enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L441" target="_blank" rel="noopener" title="proto.Writer.present_enum_i32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_enum_i32(mut w: Writer, field: FieldNumber, value: i32)
+```
+
+<div class="ref-item" id="proto-Writer-present_fixed32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_fixed32">proto.Writer.present_fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L453" target="_blank" rel="noopener" title="proto.Writer.present_fixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_fixed32(mut w: Writer, field: FieldNumber, value: u32)
+```
+
+<div class="ref-item" id="proto-Writer-present_fixed64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_fixed64">proto.Writer.present_fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L491" target="_blank" rel="noopener" title="proto.Writer.present_fixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_fixed64(mut w: Writer, field: FieldNumber, value: u64)
+```
+
+<div class="ref-item" id="proto-Writer-present_float" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_float">proto.Writer.present_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L479" target="_blank" rel="noopener" title="proto.Writer.present_float on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_float(mut w: Writer, field: FieldNumber, value: f32)
+```
+
+<div class="ref-item" id="proto-Writer-present_int32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_int32">proto.Writer.present_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L393" target="_blank" rel="noopener" title="proto.Writer.present_int32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_int32(mut w: Writer, field: FieldNumber, value: i32)
+```
+
+<div class="ref-item" id="proto-Writer-present_int64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_int64">proto.Writer.present_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L381" target="_blank" rel="noopener" title="proto.Writer.present_int64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_int64(mut w: Writer, field: FieldNumber, value: i64)
+```
+
+<div class="ref-item" id="proto-Writer-present_sfixed32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_sfixed32">proto.Writer.present_sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L465" target="_blank" rel="noopener" title="proto.Writer.present_sfixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_sfixed32(mut w: Writer, field: FieldNumber, value: i32)
+```
+
+<div class="ref-item" id="proto-Writer-present_sfixed64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_sfixed64">proto.Writer.present_sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L503" target="_blank" rel="noopener" title="proto.Writer.present_sfixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_sfixed64(mut w: Writer, field: FieldNumber, value: i64)
+```
+
+<div class="ref-item" id="proto-Writer-present_sint32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_sint32">proto.Writer.present_sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L405" target="_blank" rel="noopener" title="proto.Writer.present_sint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_sint32(mut w: Writer, field: FieldNumber, value: i32)
+```
+
+<div class="ref-item" id="proto-Writer-present_sint64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_sint64">proto.Writer.present_sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L417" target="_blank" rel="noopener" title="proto.Writer.present_sint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_sint64(mut w: Writer, field: FieldNumber, value: i64)
+```
+
+<div class="ref-item" id="proto-Writer-present_string" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_string">proto.Writer.present_string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L612" target="_blank" rel="noopener" title="proto.Writer.present_string on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_string(mut w: Writer, field: FieldNumber, value: str)
+```
+
+UTF-8 string field; always emits the tag, even for `""`.
+
+<div class="ref-item" id="proto-Writer-present_uint32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_uint32">proto.Writer.present_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L369" target="_blank" rel="noopener" title="proto.Writer.present_uint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_uint32(mut w: Writer, field: FieldNumber, value: u32)
+```
+
+<div class="ref-item" id="proto-Writer-present_uint64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-present_uint64">proto.Writer.present_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L357" target="_blank" rel="noopener" title="proto.Writer.present_uint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.present_uint64(mut w: Writer, field: FieldNumber, value: u64)
+```
+
+Varint field; always emits the tag, even for `0`.
+
+<div class="ref-item" id="proto-Writer-raw" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-raw">proto.Writer.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L63" target="_blank" rel="noopener" title="proto.Writer.raw on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.raw(mut w: Writer, bytes: [u8])
+```
+
+Appends already-encoded bytes verbatim.
+
+<div class="ref-item" id="proto-Writer-raw_varint" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-raw_varint">proto.Writer.raw_varint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L202" target="_blank" rel="noopener" title="proto.Writer.raw_varint on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.raw_varint(mut w: Writer, value: u64)
+```
+
+Appends a bare base-128 varint (the canonical minimal encoding).
+
+<div class="ref-item" id="proto-Writer-reserve" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-reserve">proto.Writer.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L652" target="_blank" rel="noopener" title="proto.Writer.reserve on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.reserve(mut w: Writer, extra: u64)
+```
+
+Ensures room for at least `extra` additional bytes without reallocating.
+
+<div class="ref-item" id="proto-Writer-sfixed32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-sfixed32">proto.Writer.sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L459" target="_blank" rel="noopener" title="proto.Writer.sfixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.sfixed32(mut w: Writer, field: FieldNumber, value: i32)
+```
+
+Little-endian signed fixed32; omitted at default `0`.
+
+<div class="ref-item" id="proto-Writer-sfixed64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-sfixed64">proto.Writer.sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L497" target="_blank" rel="noopener" title="proto.Writer.sfixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.sfixed64(mut w: Writer, field: FieldNumber, value: i64)
+```
+
+Little-endian signed fixed64; omitted at default `0`.
+
+<div class="ref-item" id="proto-Writer-sint32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-sint32">proto.Writer.sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L399" target="_blank" rel="noopener" title="proto.Writer.sint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.sint32(mut w: Writer, field: FieldNumber, value: i32)
+```
+
+Zigzag varint field; omitted at default `0`.
+
+<div class="ref-item" id="proto-Writer-sint64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-sint64">proto.Writer.sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L411" target="_blank" rel="noopener" title="proto.Writer.sint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.sint64(mut w: Writer, field: FieldNumber, value: i64)
+```
+
+Zigzag varint field; omitted at default `0`.
+
+<div class="ref-item" id="proto-Writer-string" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-string">proto.Writer.string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L601" target="_blank" rel="noopener" title="proto.Writer.string on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.string(mut w: Writer, field: FieldNumber, value: str)
+```
+
+UTF-8 string field; omitted at default `""`.
+
+<div class="ref-item" id="proto-Writer-uint32" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-uint32">proto.Writer.uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L363" target="_blank" rel="noopener" title="proto.Writer.uint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.uint32(mut w: Writer, field: FieldNumber, value: u32)
+```
+
+Varint field keeping the low 32 bits; omitted at default `0`.
+
+<div class="ref-item" id="proto-Writer-uint64" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-uint64">proto.Writer.uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L350" target="_blank" rel="noopener" title="proto.Writer.uint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.uint64(mut w: Writer, field: FieldNumber, value: u64)
+```
+
+Varint field; omitted at default `0`.
+
+<div class="ref-item" id="proto-Writer-unknown_fields" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-unknown_fields">proto.Writer.unknown_fields</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L76" target="_blank" rel="noopener" title="proto.Writer.unknown_fields on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.unknown_fields(mut w: Writer, u: UnknownFields)
+```
+
+Appends preserved unknown fields verbatim.
+
+<div class="ref-item" id="proto-Writer-view_of" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-view_of">proto.Writer.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L29" target="_blank" rel="noopener" title="proto.Writer.view_of on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.view_of(w: Writer) -> [u8]
+```
+
+The encoded bytes written so far, borrowed.
+
+<div class="ref-item" id="proto-Writer-with_capacity" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-with_capacity">proto.Writer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L17" target="_blank" rel="noopener" title="proto.Writer.with_capacity on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.with_capacity(cap: u64) -> Writer
+```
+
+A fresh writer with room for at least `cap` bytes.
+
+<div class="ref-item" id="proto-Writer-write_message_header" data-of="proto.Writer"><a class="ref-name" href="#proto-Writer-write_message_header">proto.Writer.write_message_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L659" target="_blank" rel="noopener" title="proto.Writer.write_message_header on GitHub">pkg/proto/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_message_header(mut w: Writer, field: FieldNumber, len: u64)
+```
+
+Writes the tag and precomputed byte length of a length-delimited submessage field, avoiding
+placeholder backpatching and payload shifting on messages >= 128 bytes.
+
+</div>
 
 
 ## Enums
@@ -610,6 +1554,18 @@ offset of the key, length prefix, payload start, offending UTF-8 byte or end tag
 pub enum BreakingCode { FieldRemovedWithoutReserve, FieldTypeIncompatible, FieldCardinalityChanged, FieldPresenceChanged, FieldOneofChanged, FieldPackedChanged, ReservedNumberReused, ReservedRangeRemoved, EnumValueRemovedWithoutReserve, EnumZeroValueChanged, MethodSignatureChanged, MethodStreamingChanged, FieldRemovedWithoutNameReserve, EnumValueRemovedWithoutNameReserve, FieldJsonNameChanged, EnumValueNameChanged, ReservedNameReused, MessageDeleted, EnumDeleted, ServiceDeleted, MethodDeleted, FieldDeleted, EnumValueDeleted, ReservedNameRemoved, FieldNameChanged, FileDeleted, FilePackageChanged, FileMovedType, FileMovedService }
 ```
 
+<div class="ref-members" id="of-proto-gen-BreakingCode">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-gen-BreakingCode-rule" data-of="proto.gen.BreakingCode"><a class="ref-name" href="#proto-gen-BreakingCode-rule">proto.gen.BreakingCode.rule</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/breaking.blood#L92" target="_blank" rel="noopener" title="proto.gen.BreakingCode.rule on GitHub">pkg/proto/gen/breaking.blood ↗</a></div>
+
+```blood sig
+pub fn BreakingCode.rule(c: BreakingCode) -> str
+```
+
+</div>
+
 <div class="ref-item" id="proto-gen-Code"><a class="ref-name" href="#proto-gen-Code">proto.gen.Code</a><a class="ref-of" href="#of-proto-gen-Code">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L15" target="_blank" rel="noopener" title="proto.gen.Code on GitHub">pkg/proto/gen/model.blood ↗</a></div>
 
 ```blood sig
@@ -617,6 +1573,24 @@ pub enum Code { Syntax, InvalidFieldNumber, InvalidEnum, InvalidImport, BloodNam
 ```
 
 A checkable schema diagnostic category. The printed code is `proto[E00]` .. `proto[E06]`.
+
+<div class="ref-members" id="of-proto-gen-Code">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-gen-Code-code" data-of="proto.gen.Code"><a class="ref-name" href="#proto-gen-Code-code">proto.gen.Code.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L25" target="_blank" rel="noopener" title="proto.gen.Code.code on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn Code.code(c: Code) -> str
+```
+
+<div class="ref-item" id="proto-gen-Code-slug" data-of="proto.gen.Code"><a class="ref-name" href="#proto-gen-Code-slug">proto.gen.Code.slug</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L37" target="_blank" rel="noopener" title="proto.gen.Code.slug on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn Code.slug(c: Code) -> str
+```
+
+</div>
 
 <div class="ref-item" id="proto-gen-FieldType"><a class="ref-name" href="#proto-gen-FieldType">proto.gen.FieldType</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L393" target="_blank" rel="noopener" title="proto.gen.FieldType on GitHub">pkg/proto/gen/model.blood ↗</a></div>
 
@@ -635,6 +1609,24 @@ pub enum Label { Singular, Optional, Repeated }
 ```blood sig
 pub enum MapKey { Int32, Int64, Uint32, Uint64, Sint32, Sint64, Fixed32, Fixed64, Sfixed32, Sfixed64, Bool, String }
 ```
+
+<div class="ref-members" id="of-proto-gen-MapKey">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-gen-MapKey-blood_type" data-of="proto.gen.MapKey"><a class="ref-name" href="#proto-gen-MapKey-blood_type">proto.gen.MapKey.blood_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L369" target="_blank" rel="noopener" title="proto.gen.MapKey.blood_type on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn MapKey.blood_type(k: MapKey) -> str
+```
+
+<div class="ref-item" id="proto-gen-MapKey-proto_name" data-of="proto.gen.MapKey"><a class="ref-name" href="#proto-gen-MapKey-proto_name">proto.gen.MapKey.proto_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L352" target="_blank" rel="noopener" title="proto.gen.MapKey.proto_name on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn MapKey.proto_name(k: MapKey) -> str
+```
+
+</div>
 
 <div class="ref-item" id="proto-gen-Member"><a class="ref-name" href="#proto-gen-Member">proto.gen.Member</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L417" target="_blank" rel="noopener" title="proto.gen.Member on GitHub">pkg/proto/gen/model.blood ↗</a></div>
 
@@ -668,11 +1660,63 @@ pub enum RawMember { Field { field: RawField }, Oneof { oneof: RawOneof } }
 pub enum RuleSet { Wire, WireJson, Package, File }
 ```
 
+<div class="ref-members" id="of-proto-gen-RuleSet">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-gen-RuleSet-name" data-of="proto.gen.RuleSet"><a class="ref-name" href="#proto-gen-RuleSet-name">proto.gen.RuleSet.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/breaking.blood#L37" target="_blank" rel="noopener" title="proto.gen.RuleSet.name on GitHub">pkg/proto/gen/breaking.blood ↗</a></div>
+
+```blood sig
+pub fn RuleSet.name(r: RuleSet) -> str
+```
+
+<div class="ref-item" id="proto-gen-RuleSet-parse" data-of="proto.gen.RuleSet"><a class="ref-name" href="#proto-gen-RuleSet-parse">proto.gen.RuleSet.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/breaking.blood#L27" target="_blank" rel="noopener" title="proto.gen.RuleSet.parse on GitHub">pkg/proto/gen/breaking.blood ↗</a></div>
+
+```blood sig
+pub fn RuleSet.parse(name: str) -> Option<RuleSet>
+```
+
+</div>
+
 <div class="ref-item" id="proto-gen-Scalar"><a class="ref-name" href="#proto-gen-Scalar">proto.gen.Scalar</a><a class="ref-of" href="#of-proto-gen-Scalar">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L222" target="_blank" rel="noopener" title="proto.gen.Scalar on GitHub">pkg/proto/gen/model.blood ↗</a></div>
 
 ```blood sig
 pub enum Scalar { Double, Float, Int32, Int64, Uint32, Uint64, Sint32, Sint64, Fixed32, Fixed64, Sfixed32, Sfixed64, Bool, String, Bytes }
 ```
+
+<div class="ref-members" id="of-proto-gen-Scalar">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-gen-Scalar-blood_type" data-of="proto.gen.Scalar"><a class="ref-name" href="#proto-gen-Scalar-blood_type">proto.gen.Scalar.blood_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L282" target="_blank" rel="noopener" title="proto.gen.Scalar.blood_type on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn Scalar.blood_type(s: Scalar) -> str
+```
+
+Blood's spelling for a scalar field type.
+
+<div class="ref-item" id="proto-gen-Scalar-default_literal" data-of="proto.gen.Scalar"><a class="ref-name" href="#proto-gen-Scalar-default_literal">proto.gen.Scalar.default_literal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L302" target="_blank" rel="noopener" title="proto.gen.Scalar.default_literal on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn Scalar.default_literal(s: Scalar) -> str
+```
+
+<div class="ref-item" id="proto-gen-Scalar-is_packable" data-of="proto.gen.Scalar"><a class="ref-name" href="#proto-gen-Scalar-is_packable">proto.gen.Scalar.is_packable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L314" target="_blank" rel="noopener" title="proto.gen.Scalar.is_packable on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn Scalar.is_packable(s: Scalar) -> bool
+```
+
+Whether a scalar may use the packed repeated representation.
+
+<div class="ref-item" id="proto-gen-Scalar-proto_name" data-of="proto.gen.Scalar"><a class="ref-name" href="#proto-gen-Scalar-proto_name">proto.gen.Scalar.proto_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L261" target="_blank" rel="noopener" title="proto.gen.Scalar.proto_name on GitHub">pkg/proto/gen/model.blood ↗</a></div>
+
+```blood sig
+pub fn Scalar.proto_name(s: Scalar) -> str
+```
+
+</div>
 
 <div class="ref-item" id="proto-gen-TypeRef"><a class="ref-name" href="#proto-gen-TypeRef">proto.gen.TypeRef</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L387" target="_blank" rel="noopener" title="proto.gen.TypeRef on GitHub">pkg/proto/gen/model.blood ↗</a></div>
 
@@ -687,6 +1731,28 @@ pub enum WireType { Varint, Fixed64, LengthDelimited, StartGroup, EndGroup, Fixe
 ```
 
 The six Protobuf wire types (3-bit tag code).
+
+<div class="ref-members" id="of-proto-WireType">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="proto-WireType-code" data-of="proto.WireType"><a class="ref-name" href="#proto-WireType-code">proto.WireType.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L25" target="_blank" rel="noopener" title="proto.WireType.code on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn WireType.code(w: WireType) -> u32
+```
+
+Wire code `0..=5` for `w`.
+
+<div class="ref-item" id="proto-WireType-from_code" data-of="proto.WireType"><a class="ref-name" href="#proto-WireType-from_code">proto.WireType.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L38" target="_blank" rel="noopener" title="proto.WireType.from_code on GitHub">pkg/proto/types.blood ↗</a></div>
+
+```blood sig
+pub fn WireType.from_code(code: u32) -> Option<WireType>
+```
+
+Parse a 3-bit wire code; codes 6 and 7 are invalid and return `.None`.
+
+</div>
 
 
 ## Refined types
@@ -960,1023 +2026,6 @@ pub fn size_tag(field: u32) -> u64
 ```blood sig
 pub fn size_varint(value: u64) -> u64
 ```
-
-
-## Methods
-
-<p class="ref-owner" id="of-proto-Field"><a href="#proto-Field">proto.Field</a></p>
-
-<div class="ref-item" id="proto-Field-end"><a class="ref-name" href="#proto-Field-end">proto.Field.end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L37" target="_blank" rel="noopener" title="proto.Field.end on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Field.end(f: Field) -> u64
-```
-
-Absolute offset just past the field (for a group, past its end tag).
-
-<div class="ref-item" id="proto-Field-number"><a class="ref-name" href="#proto-Field-number">proto.Field.number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L25" target="_blank" rel="noopener" title="proto.Field.number on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Field.number(f: Field) -> u32
-```
-
-The validated field number (`1..=536_870_911`).
-
-<div class="ref-item" id="proto-Field-payload"><a class="ref-name" href="#proto-Field-payload">proto.Field.payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L48" target="_blank" rel="noopener" title="proto.Field.payload on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Field.payload(f: Field, data: [u8]) -> [u8]
-```
-
-Raw value bytes: the encoded varint/fixed bytes, the length-delimited payload, or a group's
-content without its end tag.
-
-<div class="ref-item" id="proto-Field-raw"><a class="ref-name" href="#proto-Field-raw">proto.Field.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L41" target="_blank" rel="noopener" title="proto.Field.raw on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Field.raw(f: Field, data: [u8]) -> [u8]
-```
-
-The complete encoded field bytes, including key, length prefix and group end tag.
-
-<div class="ref-item" id="proto-Field-start"><a class="ref-name" href="#proto-Field-start">proto.Field.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L33" target="_blank" rel="noopener" title="proto.Field.start on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Field.start(f: Field) -> u64
-```
-
-Absolute offset of the field's key byte in the message slice.
-
-<div class="ref-item" id="proto-Field-wire"><a class="ref-name" href="#proto-Field-wire">proto.Field.wire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L29" target="_blank" rel="noopener" title="proto.Field.wire on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Field.wire(f: Field) -> WireType
-```
-
-The field's wire type.
-
-<p class="ref-owner" id="of-proto-gen-BreakingCode"><a href="#proto-gen-BreakingCode">proto.gen.BreakingCode</a></p>
-
-<div class="ref-item" id="proto-gen-BreakingCode-rule"><a class="ref-name" href="#proto-gen-BreakingCode-rule">proto.gen.BreakingCode.rule</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/breaking.blood#L92" target="_blank" rel="noopener" title="proto.gen.BreakingCode.rule on GitHub">pkg/proto/gen/breaking.blood ↗</a></div>
-
-```blood sig
-pub fn BreakingCode.rule(c: BreakingCode) -> str
-```
-
-<p class="ref-owner" id="of-proto-gen-Code"><a href="#proto-gen-Code">proto.gen.Code</a></p>
-
-<div class="ref-item" id="proto-gen-Code-code"><a class="ref-name" href="#proto-gen-Code-code">proto.gen.Code.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L25" target="_blank" rel="noopener" title="proto.gen.Code.code on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn Code.code(c: Code) -> str
-```
-
-<div class="ref-item" id="proto-gen-Code-slug"><a class="ref-name" href="#proto-gen-Code-slug">proto.gen.Code.slug</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L37" target="_blank" rel="noopener" title="proto.gen.Code.slug on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn Code.slug(c: Code) -> str
-```
-
-<p class="ref-owner" id="of-proto-gen-Diagnostic"><a href="#proto-gen-Diagnostic">proto.gen.Diagnostic</a></p>
-
-<div class="ref-item" id="proto-gen-Diagnostic-render"><a class="ref-name" href="#proto-gen-Diagnostic-render">proto.gen.Diagnostic.render</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L73" target="_blank" rel="noopener" title="proto.gen.Diagnostic.render on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn Diagnostic.render(d: Diagnostic) -> str
-```
-
-<p class="ref-owner" id="of-proto-gen-MapKey"><a href="#proto-gen-MapKey">proto.gen.MapKey</a></p>
-
-<div class="ref-item" id="proto-gen-MapKey-blood_type"><a class="ref-name" href="#proto-gen-MapKey-blood_type">proto.gen.MapKey.blood_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L369" target="_blank" rel="noopener" title="proto.gen.MapKey.blood_type on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn MapKey.blood_type(k: MapKey) -> str
-```
-
-<div class="ref-item" id="proto-gen-MapKey-proto_name"><a class="ref-name" href="#proto-gen-MapKey-proto_name">proto.gen.MapKey.proto_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L352" target="_blank" rel="noopener" title="proto.gen.MapKey.proto_name on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn MapKey.proto_name(k: MapKey) -> str
-```
-
-<p class="ref-owner" id="of-proto-gen-RuleSet"><a href="#proto-gen-RuleSet">proto.gen.RuleSet</a></p>
-
-<div class="ref-item" id="proto-gen-RuleSet-name"><a class="ref-name" href="#proto-gen-RuleSet-name">proto.gen.RuleSet.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/breaking.blood#L37" target="_blank" rel="noopener" title="proto.gen.RuleSet.name on GitHub">pkg/proto/gen/breaking.blood ↗</a></div>
-
-```blood sig
-pub fn RuleSet.name(r: RuleSet) -> str
-```
-
-<div class="ref-item" id="proto-gen-RuleSet-parse"><a class="ref-name" href="#proto-gen-RuleSet-parse">proto.gen.RuleSet.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/breaking.blood#L27" target="_blank" rel="noopener" title="proto.gen.RuleSet.parse on GitHub">pkg/proto/gen/breaking.blood ↗</a></div>
-
-```blood sig
-pub fn RuleSet.parse(name: str) -> Option<RuleSet>
-```
-
-<p class="ref-owner" id="of-proto-gen-Scalar"><a href="#proto-gen-Scalar">proto.gen.Scalar</a></p>
-
-<div class="ref-item" id="proto-gen-Scalar-blood_type"><a class="ref-name" href="#proto-gen-Scalar-blood_type">proto.gen.Scalar.blood_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L282" target="_blank" rel="noopener" title="proto.gen.Scalar.blood_type on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn Scalar.blood_type(s: Scalar) -> str
-```
-
-Blood's spelling for a scalar field type.
-
-<div class="ref-item" id="proto-gen-Scalar-default_literal"><a class="ref-name" href="#proto-gen-Scalar-default_literal">proto.gen.Scalar.default_literal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L302" target="_blank" rel="noopener" title="proto.gen.Scalar.default_literal on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn Scalar.default_literal(s: Scalar) -> str
-```
-
-<div class="ref-item" id="proto-gen-Scalar-is_packable"><a class="ref-name" href="#proto-gen-Scalar-is_packable">proto.gen.Scalar.is_packable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L314" target="_blank" rel="noopener" title="proto.gen.Scalar.is_packable on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn Scalar.is_packable(s: Scalar) -> bool
-```
-
-Whether a scalar may use the packed repeated representation.
-
-<div class="ref-item" id="proto-gen-Scalar-proto_name"><a class="ref-name" href="#proto-gen-Scalar-proto_name">proto.gen.Scalar.proto_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L261" target="_blank" rel="noopener" title="proto.gen.Scalar.proto_name on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn Scalar.proto_name(s: Scalar) -> str
-```
-
-<p class="ref-owner" id="of-proto-gen-Schema"><a href="#proto-gen-Schema">proto.gen.Schema</a></p>
-
-<div class="ref-item" id="proto-gen-Schema-file"><a class="ref-name" href="#proto-gen-Schema-file">proto.gen.Schema.file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/gen/model.blood#L507" target="_blank" rel="noopener" title="proto.gen.Schema.file on GitHub">pkg/proto/gen/model.blood ↗</a></div>
-
-```blood sig
-pub fn Schema.file(schema: Schema, path: str) -> Option<FileModel>
-```
-
-<p class="ref-owner" id="of-proto-Options"><a href="#proto-Options">proto.Options</a></p>
-
-<div class="ref-item" id="proto-Options-standard"><a class="ref-name" href="#proto-Options-standard">proto.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L68" target="_blank" rel="noopener" title="proto.Options.standard on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.standard() -> Options
-```
-
-Standard limits: 4 MiB messages/unknown bytes, depth 100, 1,048,576 fields, keep unknowns.
-
-<p class="ref-owner" id="of-proto-Reader"><a href="#proto-Reader">proto.Reader</a></p>
-
-<div class="ref-item" id="proto-Reader-at"><a class="ref-name" href="#proto-Reader-at">proto.Reader.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L157" target="_blank" rel="noopener" title="proto.Reader.at on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.at(r: Reader) -> u64
-```
-
-<div class="ref-item" id="proto-Reader-bool"><a class="ref-name" href="#proto-Reader-bool">proto.Reader.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L667" target="_blank" rel="noopener" title="proto.Reader.bool on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.bool(r: Reader, _data: [u8], f: Field) -> bool fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-bytes"><a class="ref-name" href="#proto-Reader-bytes">proto.Reader.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L744" target="_blank" rel="noopener" title="proto.Reader.bytes on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.bytes(r: Reader, data: [u8], f: Field) -> Vec<u8> fails { Error }
-```
-
-A copied length-delimited payload.
-
-<div class="ref-item" id="proto-Reader-bytes_view"><a class="ref-name" href="#proto-Reader-bytes_view">proto.Reader.bytes_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L737" target="_blank" rel="noopener" title="proto.Reader.bytes_view on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.bytes_view(r: Reader, data: [u8], f: Field) -> [u8] fails { Error }
-```
-
-The raw length-delimited payload without copying or UTF-8 validation.
-
-<div class="ref-item" id="proto-Reader-child"><a class="ref-name" href="#proto-Reader-child">proto.Reader.child</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L767" target="_blank" rel="noopener" title="proto.Reader.child on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.child(r: Reader, _data: [u8], f: Field) -> Reader fails { Error }
-```
-
-Child reader over a length-delimited submessage or map-entry payload, at `depth + 1`.
-Depth limit is checked before returning; field limits restart per message.
-
-<div class="ref-item" id="proto-Reader-depth"><a class="ref-name" href="#proto-Reader-depth">proto.Reader.depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L155" target="_blank" rel="noopener" title="proto.Reader.depth on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.depth(r: Reader) -> u64
-```
-
-<div class="ref-item" id="proto-Reader-double"><a class="ref-name" href="#proto-Reader-double">proto.Reader.double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L729" target="_blank" rel="noopener" title="proto.Reader.double on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.double(r: Reader, data: [u8], f: Field) -> f64 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-enum_i32"><a class="ref-name" href="#proto-Reader-enum_i32">proto.Reader.enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L673" target="_blank" rel="noopener" title="proto.Reader.enum_i32 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.enum_i32(r: Reader, _data: [u8], f: Field) -> i32 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-expect_wire"><a class="ref-name" href="#proto-Reader-expect_wire">proto.Reader.expect_wire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L618" target="_blank" rel="noopener" title="proto.Reader.expect_wire on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.expect_wire(r: Reader, f: Field, want: WireType) fails { Error }
-```
-
-Fails with `UnexpectedWire` unless `f` has wire type `want`.
-
-<div class="ref-item" id="proto-Reader-fixed32"><a class="ref-name" href="#proto-Reader-fixed32">proto.Reader.fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L694" target="_blank" rel="noopener" title="proto.Reader.fixed32 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.fixed32(r: Reader, data: [u8], f: Field) -> u32 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-fixed64"><a class="ref-name" href="#proto-Reader-fixed64">proto.Reader.fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L715" target="_blank" rel="noopener" title="proto.Reader.fixed64 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.fixed64(r: Reader, data: [u8], f: Field) -> u64 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-float"><a class="ref-name" href="#proto-Reader-float">proto.Reader.float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L708" target="_blank" rel="noopener" title="proto.Reader.float on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.float(r: Reader, data: [u8], f: Field) -> f32 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-group"><a class="ref-name" href="#proto-Reader-group">proto.Reader.group</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L778" target="_blank" rel="noopener" title="proto.Reader.group on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.group(r: Reader, _data: [u8], f: Field) -> Reader fails { Error }
-```
-
-Child reader over a group's content (wire `StartGroup`), at `depth + 1`. Its slice excludes
-the end tag; the outer `next` already validated and consumed the matching end tag.
-
-<div class="ref-item" id="proto-Reader-int32"><a class="ref-name" href="#proto-Reader-int32">proto.Reader.int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L649" target="_blank" rel="noopener" title="proto.Reader.int32 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.int32(r: Reader, _data: [u8], f: Field) -> i32 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-int64"><a class="ref-name" href="#proto-Reader-int64">proto.Reader.int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L643" target="_blank" rel="noopener" title="proto.Reader.int64 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.int64(r: Reader, _data: [u8], f: Field) -> i64 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-is_empty"><a class="ref-name" href="#proto-Reader-is_empty">proto.Reader.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L163" target="_blank" rel="noopener" title="proto.Reader.is_empty on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.is_empty(r: Reader) -> bool
-```
-
-<div class="ref-item" id="proto-Reader-keep_unknown"><a class="ref-name" href="#proto-Reader-keep_unknown">proto.Reader.keep_unknown</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L790" target="_blank" rel="noopener" title="proto.Reader.keep_unknown on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.keep_unknown(r: Reader, data: [u8], f: Field, mut out: UnknownFields) fails { Error }
-```
-
-Preserves `f`'s complete encoded bytes (including a group's end tag) in `out` unless
-`opts.discard_unknown` is set, failing `UnknownLimit` when the retained total would exceed
-`opts.max_unknown_bytes`.
-
-<div class="ref-item" id="proto-Reader-new"><a class="ref-name" href="#proto-Reader-new">proto.Reader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L144" target="_blank" rel="noopener" title="proto.Reader.new on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.new(data: [u8], opts: Options) -> Reader fails { Error }
-```
-
-A top-level reader over `data`, positioned at byte 0. Fails `MessageTooLarge` when the input
-exceeds `opts.max_message_bytes`.
-
-<div class="ref-item" id="proto-Reader-next"><a class="ref-name" href="#proto-Reader-next">proto.Reader.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L580" target="_blank" rel="noopener" title="proto.Reader.next on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.next(mut r: Reader, data: [u8]) -> Option<Field> fails { Error }
-```
-
-Parses the next field, returning `.None` exactly at the end of this reader's slice. A group
-field is skipped as one field (with bounded iterative nested parsing) and returned with its raw
-span and content span; an unmatched top-level end tag fails `UnexpectedEndGroup`. On failure,
-`r`'s cursor and field count remain unchanged.
-
-<div class="ref-item" id="proto-Reader-options"><a class="ref-name" href="#proto-Reader-options">proto.Reader.options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L153" target="_blank" rel="noopener" title="proto.Reader.options on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.options(r: Reader) -> Options
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_bool"><a class="ref-name" href="#proto-Reader-read_repeated_bool">proto.Reader.read_repeated_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L579" target="_blank" rel="noopener" title="proto.Reader.read_repeated_bool on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_bool(r: Reader, data: [u8], f: Field, mut out: Vec<bool>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_double"><a class="ref-name" href="#proto-Reader-read_repeated_double">proto.Reader.read_repeated_double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L188" target="_blank" rel="noopener" title="proto.Reader.read_repeated_double on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_double(r: Reader, data: [u8], f: Field, mut out: Vec<f64>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_enum_i32"><a class="ref-name" href="#proto-Reader-read_repeated_enum_i32">proto.Reader.read_repeated_enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L585" target="_blank" rel="noopener" title="proto.Reader.read_repeated_enum_i32 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_enum_i32(r: Reader, data: [u8], f: Field, mut out: Vec<i32>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_fixed32"><a class="ref-name" href="#proto-Reader-read_repeated_fixed32">proto.Reader.read_repeated_fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L141" target="_blank" rel="noopener" title="proto.Reader.read_repeated_fixed32 on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_fixed32(r: Reader, data: [u8], f: Field, mut out: Vec<u32>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_fixed64"><a class="ref-name" href="#proto-Reader-read_repeated_fixed64">proto.Reader.read_repeated_fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L150" target="_blank" rel="noopener" title="proto.Reader.read_repeated_fixed64 on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_fixed64(r: Reader, data: [u8], f: Field, mut out: Vec<u64>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_float"><a class="ref-name" href="#proto-Reader-read_repeated_float">proto.Reader.read_repeated_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L147" target="_blank" rel="noopener" title="proto.Reader.read_repeated_float on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_float(r: Reader, data: [u8], f: Field, mut out: Vec<f32>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_int32"><a class="ref-name" href="#proto-Reader-read_repeated_int32">proto.Reader.read_repeated_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L564" target="_blank" rel="noopener" title="proto.Reader.read_repeated_int32 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_int32(r: Reader, data: [u8], f: Field, mut out: Vec<i32>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_int64"><a class="ref-name" href="#proto-Reader-read_repeated_int64">proto.Reader.read_repeated_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L559" target="_blank" rel="noopener" title="proto.Reader.read_repeated_int64 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_int64(r: Reader, data: [u8], f: Field, mut out: Vec<i64>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_sfixed32"><a class="ref-name" href="#proto-Reader-read_repeated_sfixed32">proto.Reader.read_repeated_sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L144" target="_blank" rel="noopener" title="proto.Reader.read_repeated_sfixed32 on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_sfixed32(r: Reader, data: [u8], f: Field, mut out: Vec<i32>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_sfixed64"><a class="ref-name" href="#proto-Reader-read_repeated_sfixed64">proto.Reader.read_repeated_sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_fixed.blood#L153" target="_blank" rel="noopener" title="proto.Reader.read_repeated_sfixed64 on GitHub">pkg/proto/reader/packed_fixed.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_sfixed64(r: Reader, data: [u8], f: Field, mut out: Vec<i64>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_sint32"><a class="ref-name" href="#proto-Reader-read_repeated_sint32">proto.Reader.read_repeated_sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L569" target="_blank" rel="noopener" title="proto.Reader.read_repeated_sint32 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_sint32(r: Reader, data: [u8], f: Field, mut out: Vec<i32>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_sint64"><a class="ref-name" href="#proto-Reader-read_repeated_sint64">proto.Reader.read_repeated_sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L574" target="_blank" rel="noopener" title="proto.Reader.read_repeated_sint64 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_sint64(r: Reader, data: [u8], f: Field, mut out: Vec<i64>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_uint32"><a class="ref-name" href="#proto-Reader-read_repeated_uint32">proto.Reader.read_repeated_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L554" target="_blank" rel="noopener" title="proto.Reader.read_repeated_uint32 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_uint32(r: Reader, data: [u8], f: Field, mut out: Vec<u32>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-read_repeated_uint64"><a class="ref-name" href="#proto-Reader-read_repeated_uint64">proto.Reader.read_repeated_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader/packed_varint.blood#L549" target="_blank" rel="noopener" title="proto.Reader.read_repeated_uint64 on GitHub">pkg/proto/reader/packed_varint.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_repeated_uint64(r: Reader, data: [u8], f: Field, mut out: Vec<u64>) fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-remaining"><a class="ref-name" href="#proto-Reader-remaining">proto.Reader.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L159" target="_blank" rel="noopener" title="proto.Reader.remaining on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.remaining(r: Reader) -> u64
-```
-
-<div class="ref-item" id="proto-Reader-sfixed32"><a class="ref-name" href="#proto-Reader-sfixed32">proto.Reader.sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L701" target="_blank" rel="noopener" title="proto.Reader.sfixed32 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.sfixed32(r: Reader, data: [u8], f: Field) -> i32 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-sfixed64"><a class="ref-name" href="#proto-Reader-sfixed64">proto.Reader.sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L722" target="_blank" rel="noopener" title="proto.Reader.sfixed64 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.sfixed64(r: Reader, data: [u8], f: Field) -> i64 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-sint32"><a class="ref-name" href="#proto-Reader-sint32">proto.Reader.sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L655" target="_blank" rel="noopener" title="proto.Reader.sint32 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.sint32(r: Reader, _data: [u8], f: Field) -> i32 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-sint64"><a class="ref-name" href="#proto-Reader-sint64">proto.Reader.sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L661" target="_blank" rel="noopener" title="proto.Reader.sint64 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.sint64(r: Reader, _data: [u8], f: Field) -> i64 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-string"><a class="ref-name" href="#proto-Reader-string">proto.Reader.string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L754" target="_blank" rel="noopener" title="proto.Reader.string on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.string(r: Reader, data: [u8], f: Field) -> str fails { Error }
-```
-
-A length-delimited UTF-8 string, validated and copied into an owned `str`. Invalid UTF-8
-fails `Fault.InvalidUtf8` with the absolute offset of the offending byte.
-
-<div class="ref-item" id="proto-Reader-uint32"><a class="ref-name" href="#proto-Reader-uint32">proto.Reader.uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L637" target="_blank" rel="noopener" title="proto.Reader.uint32 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.uint32(r: Reader, _data: [u8], f: Field) -> u32 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-uint64"><a class="ref-name" href="#proto-Reader-uint64">proto.Reader.uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L631" target="_blank" rel="noopener" title="proto.Reader.uint64 on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.uint64(r: Reader, _data: [u8], f: Field) -> u64 fails { Error }
-```
-
-<div class="ref-item" id="proto-Reader-unexpected_wire"><a class="ref-name" href="#proto-Reader-unexpected_wire">proto.Reader.unexpected_wire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/reader.blood#L626" target="_blank" rel="noopener" title="proto.Reader.unexpected_wire on GitHub">pkg/proto/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.unexpected_wire(r: Reader, f: Field, want: WireType) fails { Error }
-```
-
-Fails with `UnexpectedWire` naming `want`; a readable alias for generated `else` arms.
-
-<p class="ref-owner" id="of-proto-UnknownFields"><a href="#proto-UnknownFields">proto.UnknownFields</a></p>
-
-<div class="ref-item" id="proto-UnknownFields-clear"><a class="ref-name" href="#proto-UnknownFields-clear">proto.UnknownFields.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L154" target="_blank" rel="noopener" title="proto.UnknownFields.clear on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.clear(mut u: UnknownFields)
-```
-
-Drops every retained field, keeping the buffer allocation.
-
-<div class="ref-item" id="proto-UnknownFields-empty"><a class="ref-name" href="#proto-UnknownFields-empty">proto.UnknownFields.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L124" target="_blank" rel="noopener" title="proto.UnknownFields.empty on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.empty() -> UnknownFields
-```
-
-An empty unknown-field set.
-
-<div class="ref-item" id="proto-UnknownFields-get"><a class="ref-name" href="#proto-UnknownFields-get">proto.UnknownFields.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L200" target="_blank" rel="noopener" title="proto.UnknownFields.get on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.get(u: UnknownFields, field: u32) -> Vec<Field> fails { Error }
-```
-
-Returns metadata (`Field`, `Copy`) for every occurrence of wire field `field` in `u`, in
-wire order, without copying field payloads. Slice `u.view_of()` with `f.raw` or `f.payload`.
-Returns an empty `Vec` when absent (including out-of-range numbers).
-
-<div class="ref-item" id="proto-UnknownFields-is_empty"><a class="ref-name" href="#proto-UnknownFields-is_empty">proto.UnknownFields.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L142" target="_blank" rel="noopener" title="proto.UnknownFields.is_empty on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.is_empty(u: UnknownFields) -> bool
-```
-
-Whether no unknown field is retained.
-
-<div class="ref-item" id="proto-UnknownFields-iter"><a class="ref-name" href="#proto-UnknownFields-iter">proto.UnknownFields.iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L192" target="_blank" rel="noopener" title="proto.UnknownFields.iter on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.iter(u: UnknownFields) -> Reader fails { Error }
-```
-
-Returns a `Reader` positioned at the start of `u.view_of()` so callers can inspect each
-retained field (and its raw/payload slices against `u.view_of()`) in wire order. Uses the
-standard nesting depth bound (`100`) and scales message/field limits to `u.len()`; construct
-`Reader.new` directly when custom limits are required.
-
-<div class="ref-item" id="proto-UnknownFields-len"><a class="ref-name" href="#proto-UnknownFields-len">proto.UnknownFields.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L136" target="_blank" rel="noopener" title="proto.UnknownFields.len on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.len(u: UnknownFields) -> u64
-```
-
-Number of raw encoded bytes retained.
-
-<div class="ref-item" id="proto-UnknownFields-merge"><a class="ref-name" href="#proto-UnknownFields-merge">proto.UnknownFields.merge</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L167" target="_blank" rel="noopener" title="proto.UnknownFields.merge on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.merge(mut u: UnknownFields, other: UnknownFields)
-```
-
-Appends every field retained in `other` to `u`, preserving wire order.
-
-<div class="ref-item" id="proto-UnknownFields-push_raw"><a class="ref-name" href="#proto-UnknownFields-push_raw">proto.UnknownFields.push_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L161" target="_blank" rel="noopener" title="proto.UnknownFields.push_raw on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.push_raw(mut u: UnknownFields, raw: [u8])
-```
-
-Appends already-encoded field bytes without validating them. `Reader.keep_unknown` is the
-checked decode-side path; this exists for callers merging trusted raw field spans.
-
-<div class="ref-item" id="proto-UnknownFields-remove"><a class="ref-name" href="#proto-UnknownFields-remove">proto.UnknownFields.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L219" target="_blank" rel="noopener" title="proto.UnknownFields.remove on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.remove(mut u: UnknownFields, field: u32) -> u64 fails { Error }
-```
-
-Removes every occurrence of wire field `field` from `u` in place, preserving the wire order
-of all remaining fields (including nested groups and their end tags), and returns the number
-of occurrences removed. Validates the full buffer before mutating `u`, so malformed bytes
-injected via `UnknownFields.push_raw` fail `Error` without leaving `u` partially compacted.
-
-<div class="ref-item" id="proto-UnknownFields-view_of"><a class="ref-name" href="#proto-UnknownFields-view_of">proto.UnknownFields.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L148" target="_blank" rel="noopener" title="proto.UnknownFields.view_of on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn UnknownFields.view_of(u: UnknownFields) -> [u8]
-```
-
-The raw encoded fields, borrowed for writing or inspection.
-
-<p class="ref-owner" id="of-proto-WireType"><a href="#proto-WireType">proto.WireType</a></p>
-
-<div class="ref-item" id="proto-WireType-code"><a class="ref-name" href="#proto-WireType-code">proto.WireType.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L25" target="_blank" rel="noopener" title="proto.WireType.code on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn WireType.code(w: WireType) -> u32
-```
-
-Wire code `0..=5` for `w`.
-
-<div class="ref-item" id="proto-WireType-from_code"><a class="ref-name" href="#proto-WireType-from_code">proto.WireType.from_code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/types.blood#L38" target="_blank" rel="noopener" title="proto.WireType.from_code on GitHub">pkg/proto/types.blood ↗</a></div>
-
-```blood sig
-pub fn WireType.from_code(code: u32) -> Option<WireType>
-```
-
-Parse a 3-bit wire code; codes 6 and 7 are invalid and return `.None`.
-
-<p class="ref-owner" id="of-proto-Writer"><a href="#proto-Writer">proto.Writer</a></p>
-
-<div class="ref-item" id="proto-Writer-begin_message"><a class="ref-name" href="#proto-Writer-begin_message">proto.Writer.begin_message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L686" target="_blank" rel="noopener" title="proto.Writer.begin_message on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.begin_message(mut w: Writer, field: FieldNumber) -> u64
-```
-
-Starts a length-delimited submessage field: writes its key plus one placeholder length byte
-and returns the placeholder's absolute index for `Writer.end_message`.
-
-<div class="ref-item" id="proto-Writer-bool"><a class="ref-name" href="#proto-Writer-bool">proto.Writer.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L423" target="_blank" rel="noopener" title="proto.Writer.bool on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.bool(mut w: Writer, field: FieldNumber, value: bool)
-```
-
-Boolean varint field (`0`/`1`); omitted at default `false`.
-
-<div class="ref-item" id="proto-Writer-bytes"><a class="ref-name" href="#proto-Writer-bytes">proto.Writer.bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L623" target="_blank" rel="noopener" title="proto.Writer.bytes on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.bytes(mut w: Writer, field: FieldNumber, value: [u8])
-```
-
-Raw bytes field; omitted at default empty bytes.
-
-<div class="ref-item" id="proto-Writer-clear"><a class="ref-name" href="#proto-Writer-clear">proto.Writer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L35" target="_blank" rel="noopener" title="proto.Writer.clear on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.clear(mut w: Writer)
-```
-
-Empties the writer, keeping its allocation.
-
-<div class="ref-item" id="proto-Writer-double"><a class="ref-name" href="#proto-Writer-double">proto.Writer.double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L509" target="_blank" rel="noopener" title="proto.Writer.double on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.double(mut w: Writer, field: FieldNumber, value: f64)
-```
-
-Little-endian IEEE-754 double; omitted only when its raw bits are `+0.0`.
-
-<div class="ref-item" id="proto-Writer-end_message"><a class="ref-name" href="#proto-Writer-end_message">proto.Writer.end_message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L719" target="_blank" rel="noopener" title="proto.Writer.end_message on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.end_message(mut w: Writer, field: u32, len_pos: u64)
-```
-
-Closes the submessage opened by `Writer.begin_message`, patching its length in place for
-payloads under 128 bytes and shifting the payload once for wider varints.
-
-<div class="ref-item" id="proto-Writer-enum_i32"><a class="ref-name" href="#proto-Writer-enum_i32">proto.Writer.enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L435" target="_blank" rel="noopener" title="proto.Writer.enum_i32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.enum_i32(mut w: Writer, field: FieldNumber, value: i32)
-```
-
-Open enum value encoded as an `int32` varint; omitted at default `0`.
-
-<div class="ref-item" id="proto-Writer-finish"><a class="ref-name" href="#proto-Writer-finish">proto.Writer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L41" target="_blank" rel="noopener" title="proto.Writer.finish on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.finish(move w: Writer) -> Vec<u8>
-```
-
-Consumes the writer and returns the encoded bytes as an owned byte vector.
-
-<div class="ref-item" id="proto-Writer-finish_bytes"><a class="ref-name" href="#proto-Writer-finish_bytes">proto.Writer.finish_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L49" target="_blank" rel="noopener" title="proto.Writer.finish_bytes on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.finish_bytes(move w: Writer) -> std.bytes.Bytes
-```
-
-Consumes the writer and returns the encoded bytes as a `std.bytes.Bytes`.
-
-<div class="ref-item" id="proto-Writer-fixed32"><a class="ref-name" href="#proto-Writer-fixed32">proto.Writer.fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L447" target="_blank" rel="noopener" title="proto.Writer.fixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.fixed32(mut w: Writer, field: FieldNumber, value: u32)
-```
-
-Little-endian fixed32; omitted at default `0`.
-
-<div class="ref-item" id="proto-Writer-fixed64"><a class="ref-name" href="#proto-Writer-fixed64">proto.Writer.fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L485" target="_blank" rel="noopener" title="proto.Writer.fixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.fixed64(mut w: Writer, field: FieldNumber, value: u64)
-```
-
-Little-endian fixed64; omitted at default `0`.
-
-<div class="ref-item" id="proto-Writer-float"><a class="ref-name" href="#proto-Writer-float">proto.Writer.float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L472" target="_blank" rel="noopener" title="proto.Writer.float on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.float(mut w: Writer, field: FieldNumber, value: f32)
-```
-
-Little-endian IEEE-754 float; omitted only when its raw bits are `+0.0`, so `-0.0` and NaN
-are preserved on the wire.
-
-<div class="ref-item" id="proto-Writer-from_bytes"><a class="ref-name" href="#proto-Writer-from_bytes">proto.Writer.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L57" target="_blank" rel="noopener" title="proto.Writer.from_bytes on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.from_bytes(move out: std.bytes.Bytes) -> Writer
-```
-
-Builds a writer over existing encoded bytes, appending after them.
-
-<div class="ref-item" id="proto-Writer-group"><a class="ref-name" href="#proto-Writer-group">proto.Writer.group</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L738" target="_blank" rel="noopener" title="proto.Writer.group on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.group(mut w: Writer, field: FieldNumber, payload: [u8])
-```
-
-Group field (wire compatibility): start tag, raw content bytes, matching end tag.
-
-<div class="ref-item" id="proto-Writer-int32"><a class="ref-name" href="#proto-Writer-int32">proto.Writer.int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L387" target="_blank" rel="noopener" title="proto.Writer.int32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.int32(mut w: Writer, field: FieldNumber, value: i32)
-```
-
-Two's-complement varint field; negative values write the 10-byte sign-extended form.
-
-<div class="ref-item" id="proto-Writer-int64"><a class="ref-name" href="#proto-Writer-int64">proto.Writer.int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L375" target="_blank" rel="noopener" title="proto.Writer.int64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.int64(mut w: Writer, field: FieldNumber, value: i64)
-```
-
-Two's-complement varint field; negative values write the 10-byte sign-extended form.
-
-<div class="ref-item" id="proto-Writer-len"><a class="ref-name" href="#proto-Writer-len">proto.Writer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L23" target="_blank" rel="noopener" title="proto.Writer.len on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.len(w: Writer) -> u64
-```
-
-Number of encoded bytes written so far.
-
-<div class="ref-item" id="proto-Writer-message"><a class="ref-name" href="#proto-Writer-message">proto.Writer.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L732" target="_blank" rel="noopener" title="proto.Writer.message on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.message(mut w: Writer, field: FieldNumber, payload: [u8])
-```
-
-Length-delimited submessage field; always emits the tag, even for an empty submessage,
-because message presence is distinct from the zero-length payload.
-
-<div class="ref-item" id="proto-Writer-new"><a class="ref-name" href="#proto-Writer-new">proto.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L11" target="_blank" rel="noopener" title="proto.Writer.new on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.new() -> Writer
-```
-
-A fresh empty writer.
-
-<div class="ref-item" id="proto-Writer-packed_bool"><a class="ref-name" href="#proto-Writer-packed_bool">proto.Writer.packed_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L864" target="_blank" rel="noopener" title="proto.Writer.packed_bool on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_bool(mut w: Writer, field: FieldNumber, values: [bool])
-```
-
-<div class="ref-item" id="proto-Writer-packed_double"><a class="ref-name" href="#proto-Writer-packed_double">proto.Writer.packed_double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L966" target="_blank" rel="noopener" title="proto.Writer.packed_double on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_double(mut w: Writer, field: FieldNumber, values: [f64])
-```
-
-<div class="ref-item" id="proto-Writer-packed_enum_i32"><a class="ref-name" href="#proto-Writer-packed_enum_i32">proto.Writer.packed_enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L874" target="_blank" rel="noopener" title="proto.Writer.packed_enum_i32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_enum_i32(mut w: Writer, field: FieldNumber, values: [i32])
-```
-
-<div class="ref-item" id="proto-Writer-packed_fixed32"><a class="ref-name" href="#proto-Writer-packed_fixed32">proto.Writer.packed_fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L925" target="_blank" rel="noopener" title="proto.Writer.packed_fixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_fixed32(mut w: Writer, field: FieldNumber, values: [u32])
-```
-
-<div class="ref-item" id="proto-Writer-packed_fixed64"><a class="ref-name" href="#proto-Writer-packed_fixed64">proto.Writer.packed_fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L949" target="_blank" rel="noopener" title="proto.Writer.packed_fixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_fixed64(mut w: Writer, field: FieldNumber, values: [u64])
-```
-
-<div class="ref-item" id="proto-Writer-packed_float"><a class="ref-name" href="#proto-Writer-packed_float">proto.Writer.packed_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L941" target="_blank" rel="noopener" title="proto.Writer.packed_float on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_float(mut w: Writer, field: FieldNumber, values: [f32])
-```
-
-<div class="ref-item" id="proto-Writer-packed_int32"><a class="ref-name" href="#proto-Writer-packed_int32">proto.Writer.packed_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L820" target="_blank" rel="noopener" title="proto.Writer.packed_int32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_int32(mut w: Writer, field: FieldNumber, values: [i32])
-```
-
-<div class="ref-item" id="proto-Writer-packed_int64"><a class="ref-name" href="#proto-Writer-packed_int64">proto.Writer.packed_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L773" target="_blank" rel="noopener" title="proto.Writer.packed_int64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_int64(mut w: Writer, field: FieldNumber, values: [i64])
-```
-
-<div class="ref-item" id="proto-Writer-packed_sfixed32"><a class="ref-name" href="#proto-Writer-packed_sfixed32">proto.Writer.packed_sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L933" target="_blank" rel="noopener" title="proto.Writer.packed_sfixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_sfixed32(mut w: Writer, field: FieldNumber, values: [i32])
-```
-
-<div class="ref-item" id="proto-Writer-packed_sfixed64"><a class="ref-name" href="#proto-Writer-packed_sfixed64">proto.Writer.packed_sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L957" target="_blank" rel="noopener" title="proto.Writer.packed_sfixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_sfixed64(mut w: Writer, field: FieldNumber, values: [i64])
-```
-
-<div class="ref-item" id="proto-Writer-packed_sint32"><a class="ref-name" href="#proto-Writer-packed_sint32">proto.Writer.packed_sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L847" target="_blank" rel="noopener" title="proto.Writer.packed_sint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_sint32(mut w: Writer, field: FieldNumber, values: [i32])
-```
-
-<div class="ref-item" id="proto-Writer-packed_sint64"><a class="ref-name" href="#proto-Writer-packed_sint64">proto.Writer.packed_sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L855" target="_blank" rel="noopener" title="proto.Writer.packed_sint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_sint64(mut w: Writer, field: FieldNumber, values: [i64])
-```
-
-<div class="ref-item" id="proto-Writer-packed_uint32"><a class="ref-name" href="#proto-Writer-packed_uint32">proto.Writer.packed_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L765" target="_blank" rel="noopener" title="proto.Writer.packed_uint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_uint32(mut w: Writer, field: FieldNumber, values: [u32])
-```
-
-<div class="ref-item" id="proto-Writer-packed_uint64"><a class="ref-name" href="#proto-Writer-packed_uint64">proto.Writer.packed_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L757" target="_blank" rel="noopener" title="proto.Writer.packed_uint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.packed_uint64(mut w: Writer, field: FieldNumber, values: [u64])
-```
-
-Packed `uint64` repeated field; emits nothing when `values` is empty.
-
-<div class="ref-item" id="proto-Writer-present_bool"><a class="ref-name" href="#proto-Writer-present_bool">proto.Writer.present_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L429" target="_blank" rel="noopener" title="proto.Writer.present_bool on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_bool(mut w: Writer, field: FieldNumber, value: bool)
-```
-
-<div class="ref-item" id="proto-Writer-present_bytes"><a class="ref-name" href="#proto-Writer-present_bytes">proto.Writer.present_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L633" target="_blank" rel="noopener" title="proto.Writer.present_bytes on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_bytes(mut w: Writer, field: FieldNumber, value: [u8])
-```
-
-Raw bytes field; always emits the tag, even for an empty payload.
-
-<div class="ref-item" id="proto-Writer-present_double"><a class="ref-name" href="#proto-Writer-present_double">proto.Writer.present_double</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L516" target="_blank" rel="noopener" title="proto.Writer.present_double on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_double(mut w: Writer, field: FieldNumber, value: f64)
-```
-
-<div class="ref-item" id="proto-Writer-present_enum_i32"><a class="ref-name" href="#proto-Writer-present_enum_i32">proto.Writer.present_enum_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L441" target="_blank" rel="noopener" title="proto.Writer.present_enum_i32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_enum_i32(mut w: Writer, field: FieldNumber, value: i32)
-```
-
-<div class="ref-item" id="proto-Writer-present_fixed32"><a class="ref-name" href="#proto-Writer-present_fixed32">proto.Writer.present_fixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L453" target="_blank" rel="noopener" title="proto.Writer.present_fixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_fixed32(mut w: Writer, field: FieldNumber, value: u32)
-```
-
-<div class="ref-item" id="proto-Writer-present_fixed64"><a class="ref-name" href="#proto-Writer-present_fixed64">proto.Writer.present_fixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L491" target="_blank" rel="noopener" title="proto.Writer.present_fixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_fixed64(mut w: Writer, field: FieldNumber, value: u64)
-```
-
-<div class="ref-item" id="proto-Writer-present_float"><a class="ref-name" href="#proto-Writer-present_float">proto.Writer.present_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L479" target="_blank" rel="noopener" title="proto.Writer.present_float on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_float(mut w: Writer, field: FieldNumber, value: f32)
-```
-
-<div class="ref-item" id="proto-Writer-present_int32"><a class="ref-name" href="#proto-Writer-present_int32">proto.Writer.present_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L393" target="_blank" rel="noopener" title="proto.Writer.present_int32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_int32(mut w: Writer, field: FieldNumber, value: i32)
-```
-
-<div class="ref-item" id="proto-Writer-present_int64"><a class="ref-name" href="#proto-Writer-present_int64">proto.Writer.present_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L381" target="_blank" rel="noopener" title="proto.Writer.present_int64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_int64(mut w: Writer, field: FieldNumber, value: i64)
-```
-
-<div class="ref-item" id="proto-Writer-present_sfixed32"><a class="ref-name" href="#proto-Writer-present_sfixed32">proto.Writer.present_sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L465" target="_blank" rel="noopener" title="proto.Writer.present_sfixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_sfixed32(mut w: Writer, field: FieldNumber, value: i32)
-```
-
-<div class="ref-item" id="proto-Writer-present_sfixed64"><a class="ref-name" href="#proto-Writer-present_sfixed64">proto.Writer.present_sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L503" target="_blank" rel="noopener" title="proto.Writer.present_sfixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_sfixed64(mut w: Writer, field: FieldNumber, value: i64)
-```
-
-<div class="ref-item" id="proto-Writer-present_sint32"><a class="ref-name" href="#proto-Writer-present_sint32">proto.Writer.present_sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L405" target="_blank" rel="noopener" title="proto.Writer.present_sint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_sint32(mut w: Writer, field: FieldNumber, value: i32)
-```
-
-<div class="ref-item" id="proto-Writer-present_sint64"><a class="ref-name" href="#proto-Writer-present_sint64">proto.Writer.present_sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L417" target="_blank" rel="noopener" title="proto.Writer.present_sint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_sint64(mut w: Writer, field: FieldNumber, value: i64)
-```
-
-<div class="ref-item" id="proto-Writer-present_string"><a class="ref-name" href="#proto-Writer-present_string">proto.Writer.present_string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L612" target="_blank" rel="noopener" title="proto.Writer.present_string on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_string(mut w: Writer, field: FieldNumber, value: str)
-```
-
-UTF-8 string field; always emits the tag, even for `""`.
-
-<div class="ref-item" id="proto-Writer-present_uint32"><a class="ref-name" href="#proto-Writer-present_uint32">proto.Writer.present_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L369" target="_blank" rel="noopener" title="proto.Writer.present_uint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_uint32(mut w: Writer, field: FieldNumber, value: u32)
-```
-
-<div class="ref-item" id="proto-Writer-present_uint64"><a class="ref-name" href="#proto-Writer-present_uint64">proto.Writer.present_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L357" target="_blank" rel="noopener" title="proto.Writer.present_uint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.present_uint64(mut w: Writer, field: FieldNumber, value: u64)
-```
-
-Varint field; always emits the tag, even for `0`.
-
-<div class="ref-item" id="proto-Writer-raw"><a class="ref-name" href="#proto-Writer-raw">proto.Writer.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L63" target="_blank" rel="noopener" title="proto.Writer.raw on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.raw(mut w: Writer, bytes: [u8])
-```
-
-Appends already-encoded bytes verbatim.
-
-<div class="ref-item" id="proto-Writer-raw_varint"><a class="ref-name" href="#proto-Writer-raw_varint">proto.Writer.raw_varint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L202" target="_blank" rel="noopener" title="proto.Writer.raw_varint on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.raw_varint(mut w: Writer, value: u64)
-```
-
-Appends a bare base-128 varint (the canonical minimal encoding).
-
-<div class="ref-item" id="proto-Writer-reserve"><a class="ref-name" href="#proto-Writer-reserve">proto.Writer.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L652" target="_blank" rel="noopener" title="proto.Writer.reserve on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.reserve(mut w: Writer, extra: u64)
-```
-
-Ensures room for at least `extra` additional bytes without reallocating.
-
-<div class="ref-item" id="proto-Writer-sfixed32"><a class="ref-name" href="#proto-Writer-sfixed32">proto.Writer.sfixed32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L459" target="_blank" rel="noopener" title="proto.Writer.sfixed32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.sfixed32(mut w: Writer, field: FieldNumber, value: i32)
-```
-
-Little-endian signed fixed32; omitted at default `0`.
-
-<div class="ref-item" id="proto-Writer-sfixed64"><a class="ref-name" href="#proto-Writer-sfixed64">proto.Writer.sfixed64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L497" target="_blank" rel="noopener" title="proto.Writer.sfixed64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.sfixed64(mut w: Writer, field: FieldNumber, value: i64)
-```
-
-Little-endian signed fixed64; omitted at default `0`.
-
-<div class="ref-item" id="proto-Writer-sint32"><a class="ref-name" href="#proto-Writer-sint32">proto.Writer.sint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L399" target="_blank" rel="noopener" title="proto.Writer.sint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.sint32(mut w: Writer, field: FieldNumber, value: i32)
-```
-
-Zigzag varint field; omitted at default `0`.
-
-<div class="ref-item" id="proto-Writer-sint64"><a class="ref-name" href="#proto-Writer-sint64">proto.Writer.sint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L411" target="_blank" rel="noopener" title="proto.Writer.sint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.sint64(mut w: Writer, field: FieldNumber, value: i64)
-```
-
-Zigzag varint field; omitted at default `0`.
-
-<div class="ref-item" id="proto-Writer-string"><a class="ref-name" href="#proto-Writer-string">proto.Writer.string</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L601" target="_blank" rel="noopener" title="proto.Writer.string on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.string(mut w: Writer, field: FieldNumber, value: str)
-```
-
-UTF-8 string field; omitted at default `""`.
-
-<div class="ref-item" id="proto-Writer-uint32"><a class="ref-name" href="#proto-Writer-uint32">proto.Writer.uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L363" target="_blank" rel="noopener" title="proto.Writer.uint32 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.uint32(mut w: Writer, field: FieldNumber, value: u32)
-```
-
-Varint field keeping the low 32 bits; omitted at default `0`.
-
-<div class="ref-item" id="proto-Writer-uint64"><a class="ref-name" href="#proto-Writer-uint64">proto.Writer.uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L350" target="_blank" rel="noopener" title="proto.Writer.uint64 on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.uint64(mut w: Writer, field: FieldNumber, value: u64)
-```
-
-Varint field; omitted at default `0`.
-
-<div class="ref-item" id="proto-Writer-unknown_fields"><a class="ref-name" href="#proto-Writer-unknown_fields">proto.Writer.unknown_fields</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L76" target="_blank" rel="noopener" title="proto.Writer.unknown_fields on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.unknown_fields(mut w: Writer, u: UnknownFields)
-```
-
-Appends preserved unknown fields verbatim.
-
-<div class="ref-item" id="proto-Writer-view_of"><a class="ref-name" href="#proto-Writer-view_of">proto.Writer.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L29" target="_blank" rel="noopener" title="proto.Writer.view_of on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.view_of(w: Writer) -> [u8]
-```
-
-The encoded bytes written so far, borrowed.
-
-<div class="ref-item" id="proto-Writer-with_capacity"><a class="ref-name" href="#proto-Writer-with_capacity">proto.Writer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L17" target="_blank" rel="noopener" title="proto.Writer.with_capacity on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.with_capacity(cap: u64) -> Writer
-```
-
-A fresh writer with room for at least `cap` bytes.
-
-<div class="ref-item" id="proto-Writer-write_message_header"><a class="ref-name" href="#proto-Writer-write_message_header">proto.Writer.write_message_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/proto/writer.blood#L659" target="_blank" rel="noopener" title="proto.Writer.write_message_header on GitHub">pkg/proto/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_message_header(mut w: Writer, field: FieldNumber, len: u64)
-```
-
-Writes the tag and precomputed byte length of a length-delimited submessage field, avoiding
-placeholder backpatching and payload shifting on messages >= 128 bytes.
 
 
 ## Constants

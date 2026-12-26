@@ -83,6 +83,42 @@ pub struct ContentDigest { a: u64, b: u64, c: u64, d: u64 }
 
 Same word layout and bind.Pack representation as blood.Hash.
 
+<div class="ref-members" id="of-blood_core-ContentDigest">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="blood_core-ContentDigest-append_le" data-of="blood_core.ContentDigest"><a class="ref-name" href="#blood_core-ContentDigest-append_le">blood_core.ContentDigest.append_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L77" target="_blank" rel="noopener" title="blood_core.ContentDigest.append_le on GitHub">pkg/core/identity.blood ↗</a></div>
+
+```blood sig
+pub fn ContentDigest.append_le(h: ContentDigest, mut out: std.bytes.Bytes)
+```
+
+The 32-byte little-endian word layout every on-disk frame and trailer uses.
+
+<div class="ref-item" id="blood_core-ContentDigest-is_zero" data-of="blood_core.ContentDigest"><a class="ref-name" href="#blood_core-ContentDigest-is_zero">blood_core.ContentDigest.is_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L74" target="_blank" rel="noopener" title="blood_core.ContentDigest.is_zero on GitHub">pkg/core/identity.blood ↗</a></div>
+
+```blood sig
+pub fn ContentDigest.is_zero(h: ContentDigest) -> bool
+```
+
+<div class="ref-item" id="blood_core-ContentDigest-load_le" data-of="blood_core.ContentDigest"><a class="ref-name" href="#blood_core-ContentDigest-load_le">blood_core.ContentDigest.load_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L85" target="_blank" rel="noopener" title="blood_core.ContentDigest.load_le on GitHub">pkg/core/identity.blood ↗</a></div>
+
+```blood sig
+pub fn ContentDigest.load_le(raw: [u8], at: u64) -> Option<ContentDigest>
+```
+
+Reads the 32 bytes at `at`; `.None` when fewer remain.
+
+<div class="ref-item" id="blood_core-ContentDigest-zero" data-of="blood_core.ContentDigest"><a class="ref-name" href="#blood_core-ContentDigest-zero">blood_core.ContentDigest.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L72" target="_blank" rel="noopener" title="blood_core.ContentDigest.zero on GitHub">pkg/core/identity.blood ↗</a></div>
+
+```blood sig
+pub fn ContentDigest.zero() -> ContentDigest
+```
+
+The all-zero digest names no blob; stores use it for an empty root.
+
+</div>
+
 <div class="ref-item" id="blood_core-ContentHash"><a class="ref-name" href="#blood_core-ContentHash">blood_core.ContentHash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L26" target="_blank" rel="noopener" title="blood_core.ContentHash on GitHub">pkg/core/store.blood ↗</a></div>
 
 ```blood sig
@@ -222,6 +258,18 @@ pub struct Snapshot { image: WorkspaceImage, indexes: ContentDigest, parents: Pa
 
 Reverting bytes may recover the same image, but never erases revision ancestry.
 
+<div class="ref-members" id="of-blood_core-Snapshot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="blood_core-Snapshot-id" data-of="blood_core.Snapshot"><a class="ref-name" href="#blood_core-Snapshot-id">blood_core.Snapshot.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L21" target="_blank" rel="noopener" title="blood_core.Snapshot.id on GitHub">pkg/core/store.blood ↗</a></div>
+
+```blood sig
+pub fn Snapshot.id(s: Snapshot) -> SnapshotId
+```
+
+</div>
+
 <div class="ref-item" id="blood_core-SnapshotId"><a class="ref-name" href="#blood_core-SnapshotId">blood_core.SnapshotId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L4" target="_blank" rel="noopener" title="blood_core.SnapshotId on GitHub">pkg/core/snapshot.blood ↗</a></div>
 
 ```blood sig
@@ -247,6 +295,26 @@ pub struct WorkspacePath
 ```
 
 Slash-separated, case-preserving, relative UTF-8. Physical alias resolution belongs to the host.
+
+<div class="ref-members" id="of-blood_core-WorkspacePath">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="blood_core-WorkspacePath-parse" data-of="blood_core.WorkspacePath"><a class="ref-name" href="#blood_core-WorkspacePath-parse">blood_core.WorkspacePath.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L8" target="_blank" rel="noopener" title="blood_core.WorkspacePath.parse on GitHub">pkg/core/assets.blood ↗</a></div>
+
+```blood sig
+pub fn WorkspacePath.parse(text: str) -> Option<WorkspacePath>
+```
+
+One byte scan: no segment list is allocated, and an empty, dot or dot-dot segment fails.
+
+<div class="ref-item" id="blood_core-WorkspacePath-text" data-of="blood_core.WorkspacePath"><a class="ref-name" href="#blood_core-WorkspacePath-text">blood_core.WorkspacePath.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L25" target="_blank" rel="noopener" title="blood_core.WorkspacePath.text on GitHub">pkg/core/assets.blood ↗</a></div>
+
+```blood sig
+pub fn WorkspacePath.text(path: WorkspacePath) -> view str from { path }
+```
+
+</div>
 
 
 ## Enums
@@ -415,6 +483,18 @@ A batch describes one proposed state relative to its base. Validate final claims
 never intermediate spellings. Conflicting writes to one cell are invalid.
 Ok describes the next logical state; the host must durably install it before acknowledging.
 
+<div class="ref-members" id="of-blood_core-BloodStore">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="blood_core-BloodStore-commit_batch" data-of="blood_core.BloodStore"><a class="ref-name" href="#blood_core-BloodStore-commit_batch">blood_core.BloodStore.commit_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L95" target="_blank" rel="noopener" title="blood_core.BloodStore.commit_batch on GitHub">pkg/core/store.blood ↗</a></div>
+
+```blood sig
+fn blood_core.BloodStore.commit_batch(mut store: Self, base_snapshot: Snapshot, move edits: std.Vec<EditOp>) -> std.Result<Snapshot, Conflict> from {}
+```
+
+</div>
+
 <div class="ref-item" id="blood_core-Catalog"><a class="ref-name" href="#blood_core-Catalog">blood_core.Catalog</a><a class="ref-of" href="#of-blood_core-Catalog">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L99" target="_blank" rel="noopener" title="blood_core.Catalog on GitHub">pkg/core/store.blood ↗</a></div>
 
 ```blood sig
@@ -422,6 +502,30 @@ pub trait Catalog
 ```
 
 Cold traversal for projection and inspection. Hot queries use only SnapshotSource.
+
+<div class="ref-members" id="of-blood_core-Catalog">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="blood_core-Catalog-assets" data-of="blood_core.Catalog"><a class="ref-name" href="#blood_core-Catalog-assets">blood_core.Catalog.assets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L101" target="_blank" rel="noopener" title="blood_core.Catalog.assets on GitHub">pkg/core/store.blood ↗</a></div>
+
+```blood sig
+fn blood_core.Catalog.assets(store: Self, at: Snapshot) -> std.Vec<AssetEntry> from {} fails { SourceFault }
+```
+
+<div class="ref-item" id="blood_core-Catalog-blob" data-of="blood_core.Catalog"><a class="ref-name" href="#blood_core-Catalog-blob">blood_core.Catalog.blob</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L102" target="_blank" rel="noopener" title="blood_core.Catalog.blob on GitHub">pkg/core/store.blood ↗</a></div>
+
+```blood sig
+fn blood_core.Catalog.blob(store: Self, id: ContentDigest) -> [u8] from store fails { SourceFault }
+```
+
+<div class="ref-item" id="blood_core-Catalog-definitions" data-of="blood_core.Catalog"><a class="ref-name" href="#blood_core-Catalog-definitions">blood_core.Catalog.definitions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L100" target="_blank" rel="noopener" title="blood_core.Catalog.definitions on GitHub">pkg/core/store.blood ↗</a></div>
+
+```blood sig
+fn blood_core.Catalog.definitions(store: Self, at: Snapshot) -> std.Vec<DefEntry> from {} fails { SourceFault }
+```
+
+</div>
 
 <div class="ref-item" id="blood_core-Query"><a class="ref-name" href="#blood_core-Query">blood_core.Query</a><a class="ref-of" href="#of-blood_core-Query">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L90" target="_blank" rel="noopener" title="blood_core.Query on GitHub">pkg/core/query.blood ↗</a></div>
 
@@ -432,6 +536,18 @@ pub trait Query<S, T>
 Pin via S inside the engine. A caller cannot substitute its own change list.
 Only the host holding both fences may publish a root's proposal.
 
+<div class="ref-members" id="of-blood_core-Query">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="blood_core-Query-evaluate" data-of="blood_core.Query"><a class="ref-name" href="#blood_core-Query-evaluate">blood_core.Query.evaluate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L91" target="_blank" rel="noopener" title="blood_core.Query.evaluate on GitHub">pkg/core/query.blood ↗</a></div>
+
+```blood sig
+fn blood_core.Query.evaluate(mut engine: Self, source: S, stage: T, probe: Probe) -> Proposal from {} fails { ReadFault, SourceFault }
+```
+
+</div>
+
 <div class="ref-item" id="blood_core-Reads"><a class="ref-name" href="#blood_core-Reads">blood_core.Reads</a><a class="ref-of" href="#of-blood_core-Reads">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L42" target="_blank" rel="noopener" title="blood_core.Reads on GitHub">pkg/core/query.blood ↗</a></div>
 
 ```blood sig
@@ -440,6 +556,30 @@ pub trait Reads
 
 The producer sees this capability alone. A peer records an ordered call site,
 not an observation of a prior peer value. Gaps are sticky across the wave.
+
+<div class="ref-members" id="of-blood_core-Reads">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="blood_core-Reads-observe" data-of="blood_core.Reads"><a class="ref-name" href="#blood_core-Reads-observe">blood_core.Reads.observe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L43" target="_blank" rel="noopener" title="blood_core.Reads.observe on GitHub">pkg/core/query.blood ↗</a></div>
+
+```blood sig
+fn blood_core.Reads.observe(mut ctx: Self, selector: Selector) -> std.Option<Answer> from {} fails { ReadFault }
+```
+
+<div class="ref-item" id="blood_core-Reads-peer" data-of="blood_core.Reads"><a class="ref-name" href="#blood_core-Reads-peer">blood_core.Reads.peer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L44" target="_blank" rel="noopener" title="blood_core.Reads.peer on GitHub">pkg/core/query.blood ↗</a></div>
+
+```blood sig
+fn blood_core.Reads.peer(mut ctx: Self, target: OutputKey)
+```
+
+<div class="ref-item" id="blood_core-Reads-untracked" data-of="blood_core.Reads"><a class="ref-name" href="#blood_core-Reads-untracked">blood_core.Reads.untracked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L45" target="_blank" rel="noopener" title="blood_core.Reads.untracked on GitHub">pkg/core/query.blood ↗</a></div>
+
+```blood sig
+fn blood_core.Reads.untracked(mut ctx: Self, reason: Gap)
+```
+
+</div>
 
 <div class="ref-item" id="blood_core-SnapshotSource"><a class="ref-name" href="#blood_core-SnapshotSource">blood_core.SnapshotSource</a><a class="ref-of" href="#of-blood_core-SnapshotSource">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L43" target="_blank" rel="noopener" title="blood_core.SnapshotSource on GitHub">pkg/core/snapshot.blood ↗</a></div>
 
@@ -450,6 +590,30 @@ pub trait SnapshotSource
 Pure reads on an admitted, pinned image. Enumerate only for cold/recovery paths.
 Only a settled miss has no bytes. A stale pin or an unreadable fact fails.
 
+<div class="ref-members" id="of-blood_core-SnapshotSource">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="blood_core-SnapshotSource-fetch" data-of="blood_core.SnapshotSource"><a class="ref-name" href="#blood_core-SnapshotSource-fetch">blood_core.SnapshotSource.fetch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L46" target="_blank" rel="noopener" title="blood_core.SnapshotSource.fetch on GitHub">pkg/core/snapshot.blood ↗</a></div>
+
+```blood sig
+fn blood_core.SnapshotSource.fetch(source: Self, at: SnapshotId, key: InputKey) -> Input from source fails { SourceFault }
+```
+
+<div class="ref-item" id="blood_core-SnapshotSource-keys" data-of="blood_core.SnapshotSource"><a class="ref-name" href="#blood_core-SnapshotSource-keys">blood_core.SnapshotSource.keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L45" target="_blank" rel="noopener" title="blood_core.SnapshotSource.keys on GitHub">pkg/core/snapshot.blood ↗</a></div>
+
+```blood sig
+fn blood_core.SnapshotSource.keys(source: Self, at: SnapshotId) -> std.Vec<InputKey> from {} fails { SourceFault }
+```
+
+<div class="ref-item" id="blood_core-SnapshotSource-pin" data-of="blood_core.SnapshotSource"><a class="ref-name" href="#blood_core-SnapshotSource-pin">blood_core.SnapshotSource.pin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L44" target="_blank" rel="noopener" title="blood_core.SnapshotSource.pin on GitHub">pkg/core/snapshot.blood ↗</a></div>
+
+```blood sig
+fn blood_core.SnapshotSource.pin(source: Self, base: std.Option<SnapshotId>) -> SnapshotView from {} fails { SourceFault }
+```
+
+</div>
+
 <div class="ref-item" id="blood_core-Stage"><a class="ref-name" href="#blood_core-Stage">blood_core.Stage</a><a class="ref-of" href="#of-blood_core-Stage">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L49" target="_blank" rel="noopener" title="blood_core.Stage on GitHub">pkg/core/query.blood ↗</a></div>
 
 ```blood sig
@@ -458,92 +622,17 @@ pub trait Stage<R>
 
 Implement generically for R: Reads. No source, cache or filesystem in scope.
 
+<div class="ref-members" id="of-blood_core-Stage">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-blood_core-BloodStore"><a href="#blood_core-BloodStore">blood_core.BloodStore</a></p>
-
-<div class="ref-item" id="blood_core-BloodStore-commit_batch"><a class="ref-name" href="#blood_core-BloodStore-commit_batch">blood_core.BloodStore.commit_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L95" target="_blank" rel="noopener" title="blood_core.BloodStore.commit_batch on GitHub">pkg/core/store.blood ↗</a></div>
-
-```blood sig
-fn blood_core.BloodStore.commit_batch(mut store: Self, base_snapshot: Snapshot, move edits: std.Vec<EditOp>) -> std.Result<Snapshot, Conflict> from {}
-```
-
-<p class="ref-owner" id="of-blood_core-Catalog"><a href="#blood_core-Catalog">blood_core.Catalog</a></p>
-
-<div class="ref-item" id="blood_core-Catalog-assets"><a class="ref-name" href="#blood_core-Catalog-assets">blood_core.Catalog.assets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L101" target="_blank" rel="noopener" title="blood_core.Catalog.assets on GitHub">pkg/core/store.blood ↗</a></div>
-
-```blood sig
-fn blood_core.Catalog.assets(store: Self, at: Snapshot) -> std.Vec<AssetEntry> from {} fails { SourceFault }
-```
-
-<div class="ref-item" id="blood_core-Catalog-blob"><a class="ref-name" href="#blood_core-Catalog-blob">blood_core.Catalog.blob</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L102" target="_blank" rel="noopener" title="blood_core.Catalog.blob on GitHub">pkg/core/store.blood ↗</a></div>
-
-```blood sig
-fn blood_core.Catalog.blob(store: Self, id: ContentDigest) -> [u8] from store fails { SourceFault }
-```
-
-<div class="ref-item" id="blood_core-Catalog-definitions"><a class="ref-name" href="#blood_core-Catalog-definitions">blood_core.Catalog.definitions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L100" target="_blank" rel="noopener" title="blood_core.Catalog.definitions on GitHub">pkg/core/store.blood ↗</a></div>
-
-```blood sig
-fn blood_core.Catalog.definitions(store: Self, at: Snapshot) -> std.Vec<DefEntry> from {} fails { SourceFault }
-```
-
-<p class="ref-owner" id="of-blood_core-Query"><a href="#blood_core-Query">blood_core.Query</a></p>
-
-<div class="ref-item" id="blood_core-Query-evaluate"><a class="ref-name" href="#blood_core-Query-evaluate">blood_core.Query.evaluate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L91" target="_blank" rel="noopener" title="blood_core.Query.evaluate on GitHub">pkg/core/query.blood ↗</a></div>
-
-```blood sig
-fn blood_core.Query.evaluate(mut engine: Self, source: S, stage: T, probe: Probe) -> Proposal from {} fails { ReadFault, SourceFault }
-```
-
-<p class="ref-owner" id="of-blood_core-Reads"><a href="#blood_core-Reads">blood_core.Reads</a></p>
-
-<div class="ref-item" id="blood_core-Reads-observe"><a class="ref-name" href="#blood_core-Reads-observe">blood_core.Reads.observe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L43" target="_blank" rel="noopener" title="blood_core.Reads.observe on GitHub">pkg/core/query.blood ↗</a></div>
-
-```blood sig
-fn blood_core.Reads.observe(mut ctx: Self, selector: Selector) -> std.Option<Answer> from {} fails { ReadFault }
-```
-
-<div class="ref-item" id="blood_core-Reads-peer"><a class="ref-name" href="#blood_core-Reads-peer">blood_core.Reads.peer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L44" target="_blank" rel="noopener" title="blood_core.Reads.peer on GitHub">pkg/core/query.blood ↗</a></div>
-
-```blood sig
-fn blood_core.Reads.peer(mut ctx: Self, target: OutputKey)
-```
-
-<div class="ref-item" id="blood_core-Reads-untracked"><a class="ref-name" href="#blood_core-Reads-untracked">blood_core.Reads.untracked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L45" target="_blank" rel="noopener" title="blood_core.Reads.untracked on GitHub">pkg/core/query.blood ↗</a></div>
-
-```blood sig
-fn blood_core.Reads.untracked(mut ctx: Self, reason: Gap)
-```
-
-<p class="ref-owner" id="of-blood_core-SnapshotSource"><a href="#blood_core-SnapshotSource">blood_core.SnapshotSource</a></p>
-
-<div class="ref-item" id="blood_core-SnapshotSource-fetch"><a class="ref-name" href="#blood_core-SnapshotSource-fetch">blood_core.SnapshotSource.fetch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L46" target="_blank" rel="noopener" title="blood_core.SnapshotSource.fetch on GitHub">pkg/core/snapshot.blood ↗</a></div>
-
-```blood sig
-fn blood_core.SnapshotSource.fetch(source: Self, at: SnapshotId, key: InputKey) -> Input from source fails { SourceFault }
-```
-
-<div class="ref-item" id="blood_core-SnapshotSource-keys"><a class="ref-name" href="#blood_core-SnapshotSource-keys">blood_core.SnapshotSource.keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L45" target="_blank" rel="noopener" title="blood_core.SnapshotSource.keys on GitHub">pkg/core/snapshot.blood ↗</a></div>
-
-```blood sig
-fn blood_core.SnapshotSource.keys(source: Self, at: SnapshotId) -> std.Vec<InputKey> from {} fails { SourceFault }
-```
-
-<div class="ref-item" id="blood_core-SnapshotSource-pin"><a class="ref-name" href="#blood_core-SnapshotSource-pin">blood_core.SnapshotSource.pin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/snapshot.blood#L44" target="_blank" rel="noopener" title="blood_core.SnapshotSource.pin on GitHub">pkg/core/snapshot.blood ↗</a></div>
-
-```blood sig
-fn blood_core.SnapshotSource.pin(source: Self, base: std.Option<SnapshotId>) -> SnapshotView from {} fails { SourceFault }
-```
-
-<p class="ref-owner" id="of-blood_core-Stage"><a href="#blood_core-Stage">blood_core.Stage</a></p>
-
-<div class="ref-item" id="blood_core-Stage-produce"><a class="ref-name" href="#blood_core-Stage-produce">blood_core.Stage.produce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L50" target="_blank" rel="noopener" title="blood_core.Stage.produce on GitHub">pkg/core/query.blood ↗</a></div>
+<div class="ref-item" id="blood_core-Stage-produce" data-of="blood_core.Stage"><a class="ref-name" href="#blood_core-Stage-produce">blood_core.Stage.produce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/query.blood#L50" target="_blank" rel="noopener" title="blood_core.Stage.produce on GitHub">pkg/core/query.blood ↗</a></div>
 
 ```blood sig
 fn blood_core.Stage.produce(stage: Self, mut ctx: R, product: Product) -> std.Vec<Output> from {} fails { ReadFault }
 ```
+
+</div>
 
 
 ## Functions
@@ -680,65 +769,6 @@ pub fn unpacked_within<T: bind.Pack>(bytes: [u8], max_bytes: u64) -> T fails { M
 
 `unpacked` under the caller's own byte budget instead of the default 16 MiB cap.
 Still exactly one value: bytes past `max_bytes` or past the last argument are malformed.
-
-
-## Methods
-
-<p class="ref-owner" id="of-blood_core-ContentDigest"><a href="#blood_core-ContentDigest">blood_core.ContentDigest</a></p>
-
-<div class="ref-item" id="blood_core-ContentDigest-append_le"><a class="ref-name" href="#blood_core-ContentDigest-append_le">blood_core.ContentDigest.append_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L77" target="_blank" rel="noopener" title="blood_core.ContentDigest.append_le on GitHub">pkg/core/identity.blood ↗</a></div>
-
-```blood sig
-pub fn ContentDigest.append_le(h: ContentDigest, mut out: std.bytes.Bytes)
-```
-
-The 32-byte little-endian word layout every on-disk frame and trailer uses.
-
-<div class="ref-item" id="blood_core-ContentDigest-is_zero"><a class="ref-name" href="#blood_core-ContentDigest-is_zero">blood_core.ContentDigest.is_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L74" target="_blank" rel="noopener" title="blood_core.ContentDigest.is_zero on GitHub">pkg/core/identity.blood ↗</a></div>
-
-```blood sig
-pub fn ContentDigest.is_zero(h: ContentDigest) -> bool
-```
-
-<div class="ref-item" id="blood_core-ContentDigest-load_le"><a class="ref-name" href="#blood_core-ContentDigest-load_le">blood_core.ContentDigest.load_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L85" target="_blank" rel="noopener" title="blood_core.ContentDigest.load_le on GitHub">pkg/core/identity.blood ↗</a></div>
-
-```blood sig
-pub fn ContentDigest.load_le(raw: [u8], at: u64) -> Option<ContentDigest>
-```
-
-Reads the 32 bytes at `at`; `.None` when fewer remain.
-
-<div class="ref-item" id="blood_core-ContentDigest-zero"><a class="ref-name" href="#blood_core-ContentDigest-zero">blood_core.ContentDigest.zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/identity.blood#L72" target="_blank" rel="noopener" title="blood_core.ContentDigest.zero on GitHub">pkg/core/identity.blood ↗</a></div>
-
-```blood sig
-pub fn ContentDigest.zero() -> ContentDigest
-```
-
-The all-zero digest names no blob; stores use it for an empty root.
-
-<p class="ref-owner" id="of-blood_core-Snapshot"><a href="#blood_core-Snapshot">blood_core.Snapshot</a></p>
-
-<div class="ref-item" id="blood_core-Snapshot-id"><a class="ref-name" href="#blood_core-Snapshot-id">blood_core.Snapshot.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/store.blood#L21" target="_blank" rel="noopener" title="blood_core.Snapshot.id on GitHub">pkg/core/store.blood ↗</a></div>
-
-```blood sig
-pub fn Snapshot.id(s: Snapshot) -> SnapshotId
-```
-
-<p class="ref-owner" id="of-blood_core-WorkspacePath"><a href="#blood_core-WorkspacePath">blood_core.WorkspacePath</a></p>
-
-<div class="ref-item" id="blood_core-WorkspacePath-parse"><a class="ref-name" href="#blood_core-WorkspacePath-parse">blood_core.WorkspacePath.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L8" target="_blank" rel="noopener" title="blood_core.WorkspacePath.parse on GitHub">pkg/core/assets.blood ↗</a></div>
-
-```blood sig
-pub fn WorkspacePath.parse(text: str) -> Option<WorkspacePath>
-```
-
-One byte scan: no segment list is allocated, and an empty, dot or dot-dot segment fails.
-
-<div class="ref-item" id="blood_core-WorkspacePath-text"><a class="ref-name" href="#blood_core-WorkspacePath-text">blood_core.WorkspacePath.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/core/assets.blood#L25" target="_blank" rel="noopener" title="blood_core.WorkspacePath.text on GitHub">pkg/core/assets.blood ↗</a></div>
-
-```blood sig
-pub fn WorkspacePath.text(path: WorkspacePath) -> view str from { path }
-```
 
 
 ## Constants

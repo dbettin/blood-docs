@@ -122,6 +122,54 @@ pub struct LinearGradient { id: Span, href: Span, units: GradUnits, spread: Spre
 pub struct PathBuf { cmds: std.Vec<PathCmd> }
 ```
 
+<div class="ref-members" id="of-svg-PathBuf">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="svg-PathBuf-clear" data-of="svg.PathBuf"><a class="ref-name" href="#svg-PathBuf-clear">svg.PathBuf.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L57" target="_blank" rel="noopener" title="svg.PathBuf.clear on GitHub">pkg/svg/path.blood ↗</a></div>
+
+```blood sig
+pub fn PathBuf.clear(mut p: PathBuf)
+```
+
+<div class="ref-item" id="svg-PathBuf-close" data-of="svg.PathBuf"><a class="ref-name" href="#svg-PathBuf-close">svg.PathBuf.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L83" target="_blank" rel="noopener" title="svg.PathBuf.close on GitHub">pkg/svg/path.blood ↗</a></div>
+
+```blood sig
+pub fn PathBuf.close(mut p: PathBuf)
+```
+
+<div class="ref-item" id="svg-PathBuf-cubic_to" data-of="svg.PathBuf"><a class="ref-name" href="#svg-PathBuf-cubic_to">svg.PathBuf.cubic_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L78" target="_blank" rel="noopener" title="svg.PathBuf.cubic_to on GitHub">pkg/svg/path.blood ↗</a></div>
+
+```blood sig
+pub fn PathBuf.cubic_to(mut p: PathBuf, c1x: f64, c1y: f64, c2x: f64, c2y: f64, x: f64, y: f64)
+```
+
+<div class="ref-item" id="svg-PathBuf-is_empty" data-of="svg.PathBuf"><a class="ref-name" href="#svg-PathBuf-is_empty">svg.PathBuf.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L60" target="_blank" rel="noopener" title="svg.PathBuf.is_empty on GitHub">pkg/svg/path.blood ↗</a></div>
+
+```blood sig
+pub fn PathBuf.is_empty(p: PathBuf) -> bool
+```
+
+<div class="ref-item" id="svg-PathBuf-line_to" data-of="svg.PathBuf"><a class="ref-name" href="#svg-PathBuf-line_to">svg.PathBuf.line_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L68" target="_blank" rel="noopener" title="svg.PathBuf.line_to on GitHub">pkg/svg/path.blood ↗</a></div>
+
+```blood sig
+pub fn PathBuf.line_to(mut p: PathBuf, x: f64, y: f64)
+```
+
+<div class="ref-item" id="svg-PathBuf-move_to" data-of="svg.PathBuf"><a class="ref-name" href="#svg-PathBuf-move_to">svg.PathBuf.move_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L63" target="_blank" rel="noopener" title="svg.PathBuf.move_to on GitHub">pkg/svg/path.blood ↗</a></div>
+
+```blood sig
+pub fn PathBuf.move_to(mut p: PathBuf, x: f64, y: f64)
+```
+
+<div class="ref-item" id="svg-PathBuf-quad_to" data-of="svg.PathBuf"><a class="ref-name" href="#svg-PathBuf-quad_to">svg.PathBuf.quad_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L73" target="_blank" rel="noopener" title="svg.PathBuf.quad_to on GitHub">pkg/svg/path.blood ↗</a></div>
+
+```blood sig
+pub fn PathBuf.quad_to(mut p: PathBuf, cx: f64, cy: f64, x: f64, y: f64)
+```
+
+</div>
+
 <div class="ref-item" id="svg-Pt"><a class="ref-name" href="#svg-Pt">svg.Pt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/transform.blood#L16" target="_blank" rel="noopener" title="svg.Pt on GitHub">pkg/svg/transform.blood ↗</a></div>
 
 ```blood sig
@@ -158,6 +206,24 @@ pub struct Rgba8 { r: u8, g: u8, b: u8, a: u8 }
 pub struct Span { start: u64, end: u64 }
 ```
 
+<div class="ref-members" id="of-svg-Span">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="svg-Span-is_empty" data-of="svg.Span"><a class="ref-name" href="#svg-Span-is_empty">svg.Span.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/parse.blood#L23" target="_blank" rel="noopener" title="svg.Span.is_empty on GitHub">pkg/svg/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Span.is_empty(s: Span) -> bool
+```
+
+<div class="ref-item" id="svg-Span-len" data-of="svg.Span"><a class="ref-name" href="#svg-Span-len">svg.Span.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/parse.blood#L20" target="_blank" rel="noopener" title="svg.Span.len on GitHub">pkg/svg/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Span.len(s: Span) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="svg-StrokeScratch"><a class="ref-name" href="#svg-StrokeScratch">svg.StrokeScratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/stroke.blood#L35" target="_blank" rel="noopener" title="svg.StrokeScratch on GitHub">pkg/svg/stroke.blood ↗</a></div>
 
 ```blood sig
@@ -184,6 +250,39 @@ compatible with `pkg/image`'s `image.Image` and GPU texture uploads.
 ```blood sig
 pub struct Transform { a: f64, b: f64, c: f64, d: f64, e: f64, f: f64 }
 ```
+
+<div class="ref-members" id="of-svg-Transform">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="svg-Transform-apply" data-of="svg.Transform"><a class="ref-name" href="#svg-Transform-apply">svg.Transform.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/transform.blood#L74" target="_blank" rel="noopener" title="svg.Transform.apply on GitHub">pkg/svg/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.apply(t: Transform, x: f64, y: f64) -> Pt
+```
+
+<div class="ref-item" id="svg-Transform-invert" data-of="svg.Transform"><a class="ref-name" href="#svg-Transform-invert">svg.Transform.invert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/transform.blood#L105" target="_blank" rel="noopener" title="svg.Transform.invert on GitHub">pkg/svg/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.invert(t: Transform) -> Option<Transform>
+```
+
+<div class="ref-item" id="svg-Transform-is_finite" data-of="svg.Transform"><a class="ref-name" href="#svg-Transform-is_finite">svg.Transform.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/transform.blood#L79" target="_blank" rel="noopener" title="svg.Transform.is_finite on GitHub">pkg/svg/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.is_finite(t: Transform) -> bool
+```
+
+<div class="ref-item" id="svg-Transform-max_scale" data-of="svg.Transform"><a class="ref-name" href="#svg-Transform-max_scale">svg.Transform.max_scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/transform.blood#L86" target="_blank" rel="noopener" title="svg.Transform.max_scale on GitHub">pkg/svg/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.max_scale(t: Transform) -> f64
+```
+
+Largest singular value (operator norm) of the 2x2 linear part, scaled for overflow safety.
+Used for user-space flattening tolerance; clamps tiny/NaN values to `1e-6` and overflow to `std.f64.MAX`.
+
+</div>
 
 <div class="ref-item" id="svg-Viewport"><a class="ref-name" href="#svg-Viewport">svg.Viewport</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/svg.blood#L68" target="_blank" rel="noopener" title="svg.Viewport on GitHub">pkg/svg/svg.blood ↗</a></div>
 
@@ -589,96 +688,6 @@ pub fn tf_translate(tx: f64, ty: f64) -> Transform
 ```blood sig
 pub fn validate_canvas_size(width: u64, height: u64) -> u64 fails { Error }
 ```
-
-
-## Methods
-
-<p class="ref-owner" id="of-svg-PathBuf"><a href="#svg-PathBuf">svg.PathBuf</a></p>
-
-<div class="ref-item" id="svg-PathBuf-clear"><a class="ref-name" href="#svg-PathBuf-clear">svg.PathBuf.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L57" target="_blank" rel="noopener" title="svg.PathBuf.clear on GitHub">pkg/svg/path.blood ↗</a></div>
-
-```blood sig
-pub fn PathBuf.clear(mut p: PathBuf)
-```
-
-<div class="ref-item" id="svg-PathBuf-close"><a class="ref-name" href="#svg-PathBuf-close">svg.PathBuf.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L83" target="_blank" rel="noopener" title="svg.PathBuf.close on GitHub">pkg/svg/path.blood ↗</a></div>
-
-```blood sig
-pub fn PathBuf.close(mut p: PathBuf)
-```
-
-<div class="ref-item" id="svg-PathBuf-cubic_to"><a class="ref-name" href="#svg-PathBuf-cubic_to">svg.PathBuf.cubic_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L78" target="_blank" rel="noopener" title="svg.PathBuf.cubic_to on GitHub">pkg/svg/path.blood ↗</a></div>
-
-```blood sig
-pub fn PathBuf.cubic_to(mut p: PathBuf, c1x: f64, c1y: f64, c2x: f64, c2y: f64, x: f64, y: f64)
-```
-
-<div class="ref-item" id="svg-PathBuf-is_empty"><a class="ref-name" href="#svg-PathBuf-is_empty">svg.PathBuf.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L60" target="_blank" rel="noopener" title="svg.PathBuf.is_empty on GitHub">pkg/svg/path.blood ↗</a></div>
-
-```blood sig
-pub fn PathBuf.is_empty(p: PathBuf) -> bool
-```
-
-<div class="ref-item" id="svg-PathBuf-line_to"><a class="ref-name" href="#svg-PathBuf-line_to">svg.PathBuf.line_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L68" target="_blank" rel="noopener" title="svg.PathBuf.line_to on GitHub">pkg/svg/path.blood ↗</a></div>
-
-```blood sig
-pub fn PathBuf.line_to(mut p: PathBuf, x: f64, y: f64)
-```
-
-<div class="ref-item" id="svg-PathBuf-move_to"><a class="ref-name" href="#svg-PathBuf-move_to">svg.PathBuf.move_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L63" target="_blank" rel="noopener" title="svg.PathBuf.move_to on GitHub">pkg/svg/path.blood ↗</a></div>
-
-```blood sig
-pub fn PathBuf.move_to(mut p: PathBuf, x: f64, y: f64)
-```
-
-<div class="ref-item" id="svg-PathBuf-quad_to"><a class="ref-name" href="#svg-PathBuf-quad_to">svg.PathBuf.quad_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/path.blood#L73" target="_blank" rel="noopener" title="svg.PathBuf.quad_to on GitHub">pkg/svg/path.blood ↗</a></div>
-
-```blood sig
-pub fn PathBuf.quad_to(mut p: PathBuf, cx: f64, cy: f64, x: f64, y: f64)
-```
-
-<p class="ref-owner" id="of-svg-Span"><a href="#svg-Span">svg.Span</a></p>
-
-<div class="ref-item" id="svg-Span-is_empty"><a class="ref-name" href="#svg-Span-is_empty">svg.Span.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/parse.blood#L23" target="_blank" rel="noopener" title="svg.Span.is_empty on GitHub">pkg/svg/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Span.is_empty(s: Span) -> bool
-```
-
-<div class="ref-item" id="svg-Span-len"><a class="ref-name" href="#svg-Span-len">svg.Span.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/parse.blood#L20" target="_blank" rel="noopener" title="svg.Span.len on GitHub">pkg/svg/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Span.len(s: Span) -> u64
-```
-
-<p class="ref-owner" id="of-svg-Transform"><a href="#svg-Transform">svg.Transform</a></p>
-
-<div class="ref-item" id="svg-Transform-apply"><a class="ref-name" href="#svg-Transform-apply">svg.Transform.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/transform.blood#L74" target="_blank" rel="noopener" title="svg.Transform.apply on GitHub">pkg/svg/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.apply(t: Transform, x: f64, y: f64) -> Pt
-```
-
-<div class="ref-item" id="svg-Transform-invert"><a class="ref-name" href="#svg-Transform-invert">svg.Transform.invert</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/transform.blood#L105" target="_blank" rel="noopener" title="svg.Transform.invert on GitHub">pkg/svg/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.invert(t: Transform) -> Option<Transform>
-```
-
-<div class="ref-item" id="svg-Transform-is_finite"><a class="ref-name" href="#svg-Transform-is_finite">svg.Transform.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/transform.blood#L79" target="_blank" rel="noopener" title="svg.Transform.is_finite on GitHub">pkg/svg/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.is_finite(t: Transform) -> bool
-```
-
-<div class="ref-item" id="svg-Transform-max_scale"><a class="ref-name" href="#svg-Transform-max_scale">svg.Transform.max_scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/svg/transform.blood#L86" target="_blank" rel="noopener" title="svg.Transform.max_scale on GitHub">pkg/svg/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.max_scale(t: Transform) -> f64
-```
-
-Largest singular value (operator norm) of the 2x2 linear part, scaled for overflow safety.
-Used for user-space flattening tolerance; clamps tiny/NaN values to `1e-6` and overflow to `std.f64.MAX`.
 
 
 ## Trait implementations

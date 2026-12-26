@@ -34,16 +34,17 @@ Half-open `u64` range cursor `cur..end`.
 pub trait std.Iter<T>
 ```
 
+<div class="ref-members" id="of-std-Iter">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-std-Iter"><a href="#std-Iter">std.Iter</a></p>
-
-<div class="ref-item" id="std-Iter-next"><a class="ref-name" href="#std-Iter-next">std.Iter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/iter.blood#L17" target="_blank" rel="noopener" title="std.Iter.next on GitHub">std/iter.blood ↗</a></div>
+<div class="ref-item" id="std-Iter-next" data-of="std.Iter"><a class="ref-name" href="#std-Iter-next">std.Iter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/iter.blood#L17" target="_blank" rel="noopener" title="std.Iter.next on GitHub">std/iter.blood ↗</a></div>
 
 ```blood sig
 fn std.Iter.next(mut s: Self) -> Option<T> from {}
 ```
+
+</div>
 
 
 ## Functions

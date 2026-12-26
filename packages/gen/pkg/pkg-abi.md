@@ -40,6 +40,18 @@ pub trait C
 
 The C11 declaration of `Self` with its layout asserts: `abi.C.c_decl(Option<T>.None)`.
 
+<div class="ref-members" id="of-abi-C">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="abi-C-c_decl" data-of="abi.C"><a class="ref-name" href="#abi-C-c_decl">abi.C.c_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.C.c_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
+
+```blood sig
+fn abi.C.c_decl(probe: std.Option<Self>) -> str
+```
+
+</div>
+
 <div class="ref-item" id="abi-Hlsl"><a class="ref-name" href="#abi-Hlsl">abi.Hlsl</a><a class="ref-of" href="#of-abi-Hlsl">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood#L18" target="_blank" rel="noopener" title="abi.Hlsl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
 
 ```blood sig
@@ -48,6 +60,18 @@ pub trait Hlsl
 
 The HLSL declaration of `Self` verified against Blood's layout (SM 6.x `StructuredBuffer` / scalar-packed rules).
 
+<div class="ref-members" id="of-abi-Hlsl">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="abi-Hlsl-hlsl_decl" data-of="abi.Hlsl"><a class="ref-name" href="#abi-Hlsl-hlsl_decl">abi.Hlsl.hlsl_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.Hlsl.hlsl_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
+
+```blood sig
+fn abi.Hlsl.hlsl_decl(probe: std.Option<Self>) -> str
+```
+
+</div>
+
 <div class="ref-item" id="abi-Metal"><a class="ref-name" href="#abi-Metal">abi.Metal</a><a class="ref-of" href="#of-abi-Metal">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood#L12" target="_blank" rel="noopener" title="abi.Metal on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
 
 ```blood sig
@@ -55,6 +79,18 @@ pub trait Metal
 ```
 
 The Metal Shading Language declaration of `Self` with its layout asserts.
+
+<div class="ref-members" id="of-abi-Metal">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="abi-Metal-metal_decl" data-of="abi.Metal"><a class="ref-name" href="#abi-Metal-metal_decl">abi.Metal.metal_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.Metal.metal_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
+
+```blood sig
+fn abi.Metal.metal_decl(probe: std.Option<Self>) -> str
+```
+
+</div>
 
 <div class="ref-item" id="abi-Swift"><a class="ref-name" href="#abi-Swift">abi.Swift</a><a class="ref-of" href="#of-abi-Swift">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood#L255" target="_blank" rel="noopener" title="abi.Swift on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
 
@@ -68,6 +104,18 @@ The Swift binding declaration of `Self`, or of a function being derived: the one
 function is `fn name(params) -> ret as symbol` plus its `via` Blood path. Records cross as
 their flattened fields, so no `@repr` and no hand-written shim are required.
 
+<div class="ref-members" id="of-abi-Swift">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="abi-Swift-swift_decl" data-of="abi.Swift"><a class="ref-name" href="#abi-Swift-swift_decl">abi.Swift.swift_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.Swift.swift_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
+
+```blood sig
+fn abi.Swift.swift_decl(probe: std.Option<Self>) -> str
+```
+
+</div>
+
 <div class="ref-item" id="abi-Wgsl"><a class="ref-name" href="#abi-Wgsl">abi.Wgsl</a><a class="ref-of" href="#of-abi-Wgsl">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood#L15" target="_blank" rel="noopener" title="abi.Wgsl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
 
 ```blood sig
@@ -76,48 +124,17 @@ pub trait Wgsl
 
 The WGSL declaration of `Self` verified against Blood's layout (storage-buffer rules).
 
+<div class="ref-members" id="of-abi-Wgsl">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-abi-C"><a href="#abi-C">abi.C</a></p>
-
-<div class="ref-item" id="abi-C-c_decl"><a class="ref-name" href="#abi-C-c_decl">abi.C.c_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.C.c_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
-
-```blood sig
-fn abi.C.c_decl(probe: std.Option<Self>) -> str
-```
-
-<p class="ref-owner" id="of-abi-Hlsl"><a href="#abi-Hlsl">abi.Hlsl</a></p>
-
-<div class="ref-item" id="abi-Hlsl-hlsl_decl"><a class="ref-name" href="#abi-Hlsl-hlsl_decl">abi.Hlsl.hlsl_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.Hlsl.hlsl_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
-
-```blood sig
-fn abi.Hlsl.hlsl_decl(probe: std.Option<Self>) -> str
-```
-
-<p class="ref-owner" id="of-abi-Metal"><a href="#abi-Metal">abi.Metal</a></p>
-
-<div class="ref-item" id="abi-Metal-metal_decl"><a class="ref-name" href="#abi-Metal-metal_decl">abi.Metal.metal_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.Metal.metal_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
-
-```blood sig
-fn abi.Metal.metal_decl(probe: std.Option<Self>) -> str
-```
-
-<p class="ref-owner" id="of-abi-Swift"><a href="#abi-Swift">abi.Swift</a></p>
-
-<div class="ref-item" id="abi-Swift-swift_decl"><a class="ref-name" href="#abi-Swift-swift_decl">abi.Swift.swift_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.Swift.swift_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
-
-```blood sig
-fn abi.Swift.swift_decl(probe: std.Option<Self>) -> str
-```
-
-<p class="ref-owner" id="of-abi-Wgsl"><a href="#abi-Wgsl">abi.Wgsl</a></p>
-
-<div class="ref-item" id="abi-Wgsl-wgsl_decl"><a class="ref-name" href="#abi-Wgsl-wgsl_decl">abi.Wgsl.wgsl_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.Wgsl.wgsl_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
+<div class="ref-item" id="abi-Wgsl-wgsl_decl" data-of="abi.Wgsl"><a class="ref-name" href="#abi-Wgsl-wgsl_decl">abi.Wgsl.wgsl_decl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/abi/bridge_derive.blood" target="_blank" rel="noopener" title="abi.Wgsl.wgsl_decl on GitHub">pkg/abi/bridge_derive.blood ↗</a></div>
 
 ```blood sig
 fn abi.Wgsl.wgsl_decl(probe: std.Option<Self>) -> str
 ```
+
+</div>
 
 
 ## Functions

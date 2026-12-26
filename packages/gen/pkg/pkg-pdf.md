@@ -122,11 +122,59 @@ pub struct Doc { version: Version, file_size: u64, root_ref: std.Option<(u32, u1
 pub struct Lexer
 ```
 
+<div class="ref-members" id="of-pdf-Lexer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pdf-Lexer-new" data-of="pdf.Lexer"><a class="ref-name" href="#pdf-Lexer-new">pdf.Lexer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/lexer.blood#L40" target="_blank" rel="noopener" title="pdf.Lexer.new on GitHub">pkg/pdf/lexer.blood ↗</a></div>
+
+```blood sig
+pub fn Lexer.new(start: u64, end: u64) -> Lexer
+```
+
+</div>
+
 <div class="ref-item" id="pdf-ObjArena"><a class="ref-name" href="#pdf-ObjArena">pdf.ObjArena</a><a class="ref-of" href="#of-pdf-ObjArena">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L104" target="_blank" rel="noopener" title="pdf.ObjArena on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
 ```blood sig
 pub struct ObjArena
 ```
+
+<div class="ref-members" id="of-pdf-ObjArena">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pdf-ObjArena-entries" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-entries">pdf.ObjArena.entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L180" target="_blank" rel="noopener" title="pdf.ObjArena.entries on GitHub">pkg/pdf/obj.blood ↗</a></div>
+
+```blood sig
+pub fn ObjArena.entries(a: ObjArena) -> [DictEntry] from { a }
+```
+
+Read-only view of dictionary entries indexed by `Obj.Dict { start, len }`.
+
+<div class="ref-item" id="pdf-ObjArena-items" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-items">pdf.ObjArena.items</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L174" target="_blank" rel="noopener" title="pdf.ObjArena.items on GitHub">pkg/pdf/obj.blood ↗</a></div>
+
+```blood sig
+pub fn ObjArena.items(a: ObjArena) -> [ObjId] from { a }
+```
+
+Read-only view of array element ids indexed by `Obj.Array { start, len }`.
+
+<div class="ref-item" id="pdf-ObjArena-new" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-new">pdf.ObjArena.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L113" target="_blank" rel="noopener" title="pdf.ObjArena.new on GitHub">pkg/pdf/obj.blood ↗</a></div>
+
+```blood sig
+pub fn ObjArena.new() -> ObjArena
+```
+
+<div class="ref-item" id="pdf-ObjArena-pool" data-of="pdf.ObjArena"><a class="ref-name" href="#pdf-ObjArena-pool">pdf.ObjArena.pool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L168" target="_blank" rel="noopener" title="pdf.ObjArena.pool on GitHub">pkg/pdf/obj.blood ↗</a></div>
+
+```blood sig
+pub fn ObjArena.pool(a: ObjArena) -> [u8] from { a }
+```
+
+Read-only view of decoded object bytes referenced by `SpanSrc.Pool` spans.
+
+</div>
 
 <div class="ref-item" id="pdf-ObjId"><a class="ref-name" href="#pdf-ObjId">pdf.ObjId</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L80" target="_blank" rel="noopener" title="pdf.ObjId on GitHub">pkg/pdf/obj.blood ↗</a></div>
 
@@ -151,6 +199,18 @@ pub struct Version { major: u8, minor: u8 }
 ```blood sig
 pub struct Writer { out: std.bytes.Bytes, .. }
 ```
+
+<div class="ref-members" id="of-pdf-Writer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pdf-Writer-new" data-of="pdf.Writer"><a class="ref-name" href="#pdf-Writer-new">pdf.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/write.blood#L52" target="_blank" rel="noopener" title="pdf.Writer.new on GitHub">pkg/pdf/write.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.new(estimated_bytes: u64) -> Writer
+```
+
+</div>
 
 
 ## Enums
@@ -321,57 +381,6 @@ pub fn span_eq(main: [u8], pool: [u8], objstm: [u8], s: ByteSpan, lit: [u8]) -> 
 
 ```blood sig
 pub fn span_to_str_lossy(main: [u8], pool: [u8], objstm: [u8], s: ByteSpan) -> str
-```
-
-
-## Methods
-
-<p class="ref-owner" id="of-pdf-Lexer"><a href="#pdf-Lexer">pdf.Lexer</a></p>
-
-<div class="ref-item" id="pdf-Lexer-new"><a class="ref-name" href="#pdf-Lexer-new">pdf.Lexer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/lexer.blood#L40" target="_blank" rel="noopener" title="pdf.Lexer.new on GitHub">pkg/pdf/lexer.blood ↗</a></div>
-
-```blood sig
-pub fn Lexer.new(start: u64, end: u64) -> Lexer
-```
-
-<p class="ref-owner" id="of-pdf-ObjArena"><a href="#pdf-ObjArena">pdf.ObjArena</a></p>
-
-<div class="ref-item" id="pdf-ObjArena-entries"><a class="ref-name" href="#pdf-ObjArena-entries">pdf.ObjArena.entries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L180" target="_blank" rel="noopener" title="pdf.ObjArena.entries on GitHub">pkg/pdf/obj.blood ↗</a></div>
-
-```blood sig
-pub fn ObjArena.entries(a: ObjArena) -> [DictEntry] from { a }
-```
-
-Read-only view of dictionary entries indexed by `Obj.Dict { start, len }`.
-
-<div class="ref-item" id="pdf-ObjArena-items"><a class="ref-name" href="#pdf-ObjArena-items">pdf.ObjArena.items</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L174" target="_blank" rel="noopener" title="pdf.ObjArena.items on GitHub">pkg/pdf/obj.blood ↗</a></div>
-
-```blood sig
-pub fn ObjArena.items(a: ObjArena) -> [ObjId] from { a }
-```
-
-Read-only view of array element ids indexed by `Obj.Array { start, len }`.
-
-<div class="ref-item" id="pdf-ObjArena-new"><a class="ref-name" href="#pdf-ObjArena-new">pdf.ObjArena.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L113" target="_blank" rel="noopener" title="pdf.ObjArena.new on GitHub">pkg/pdf/obj.blood ↗</a></div>
-
-```blood sig
-pub fn ObjArena.new() -> ObjArena
-```
-
-<div class="ref-item" id="pdf-ObjArena-pool"><a class="ref-name" href="#pdf-ObjArena-pool">pdf.ObjArena.pool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/obj.blood#L168" target="_blank" rel="noopener" title="pdf.ObjArena.pool on GitHub">pkg/pdf/obj.blood ↗</a></div>
-
-```blood sig
-pub fn ObjArena.pool(a: ObjArena) -> [u8] from { a }
-```
-
-Read-only view of decoded object bytes referenced by `SpanSrc.Pool` spans.
-
-<p class="ref-owner" id="of-pdf-Writer"><a href="#pdf-Writer">pdf.Writer</a></p>
-
-<div class="ref-item" id="pdf-Writer-new"><a class="ref-name" href="#pdf-Writer-new">pdf.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pdf/write.blood#L52" target="_blank" rel="noopener" title="pdf.Writer.new on GitHub">pkg/pdf/write.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.new(estimated_bytes: u64) -> Writer
 ```
 
 

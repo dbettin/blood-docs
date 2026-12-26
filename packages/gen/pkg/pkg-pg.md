@@ -70,6 +70,52 @@ pub struct Bytea { bytes: std.Vec<u8> }
 
 Owned PostgreSQL `bytea` byte buffer with hex-format (`\x...`) text encoding.
 
+<div class="ref-members" id="of-pg-Bytea">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Bytea-from_slice" data-of="pg.Bytea"><a class="ref-name" href="#pg-Bytea-from_slice">pg.Bytea.from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L602" target="_blank" rel="noopener" title="pg.Bytea.from_slice on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Bytea.from_slice(data: [u8]) -> Bytea
+```
+
+Copies a byte slice into an owned `Bytea`.
+
+<div class="ref-item" id="pg-Bytea-new" data-of="pg.Bytea"><a class="ref-name" href="#pg-Bytea-new">pg.Bytea.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L599" target="_blank" rel="noopener" title="pg.Bytea.new on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Bytea.new(move bytes: Vec<u8>) -> Bytea
+```
+
+Wraps an owned `Vec<u8>` as `Bytea`.
+
+<div class="ref-item" id="pg-Bytea-parse" data-of="pg.Bytea"><a class="ref-name" href="#pg-Bytea-parse">pg.Bytea.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L605" target="_blank" rel="noopener" title="pg.Bytea.parse on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Bytea.parse(s: str) -> Bytea fails { Error }
+```
+
+Decodes a PostgreSQL text-format `bytea` literal (hex `\x...` or legacy octal/text format).
+
+<div class="ref-item" id="pg-Bytea-to_param" data-of="pg.Bytea"><a class="ref-name" href="#pg-Bytea-to_param">pg.Bytea.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L613" target="_blank" rel="noopener" title="pg.Bytea.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Bytea.to_param(b: Bytea) -> Param
+```
+
+Encodes `b` as a text-format `Param` tagged with `pg.BYTEA`.
+
+<div class="ref-item" id="pg-Bytea-to_text" data-of="pg.Bytea"><a class="ref-name" href="#pg-Bytea-to_text">pg.Bytea.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L610" target="_blank" rel="noopener" title="pg.Bytea.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Bytea.to_text(b: Bytea) -> str
+```
+
+Encodes `b` in PostgreSQL hex `bytea` format (`\x...`).
+
+</div>
+
 <div class="ref-item" id="pg-Config"><a class="ref-name" href="#pg-Config">pg.Config</a><a class="ref-of" href="#of-pg-Config">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/config.blood#L28" target="_blank" rel="noopener" title="pg.Config on GitHub">pkg/pg/config.blood ↗</a></div>
 
 ```blood sig
@@ -82,6 +128,26 @@ Parameters controlling a PostgreSQL client connection.
 - `options: str`: Session settings sent in `StartupMessage` under the `options` key (spelled like libpq's `options`, e.g. `"-c search_path=app -c statement_timeout=5000"`). Omitted when empty.
 - `max_pipeline_rx_bytes: u64`: Maximum receive bytes buffered while interleaving reads during a flush (`Conn.simple_query`, extended `Conn.exec` / `Conn.query`, `Conn.run_pipeline`, or a `COPY IN` batch). Strictly enforced on plain TCP; on TLS, `tls.io.Stream.read` decrypts one record at a time (up to 16 KiB plaintext), so `rx` may transiently exceed this cap by up to one TLS record before failing closed.
 
+<div class="ref-members" id="of-pg-Config">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Config-from_url" data-of="pg.Config"><a class="ref-name" href="#pg-Config-from_url">pg.Config.from_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/config.blood#L189" target="_blank" rel="noopener" title="pg.Config.from_url on GitHub">pkg/pg/config.blood ↗</a></div>
+
+```blood sig
+pub fn Config.from_url(url: str) -> Config fails { Error }
+```
+
+Parses a `postgres://` or `postgresql://` connection URI into a validated `Config`.
+
+Percent-decodes `user`, `password`, `database`, and query parameters (`sslmode`,
+`application_name`, `options`, `connect_timeout`; preserving literal `+` per RFC 3986 / libpq
+URI rules), strips brackets around IPv6 literals such as `[::1]`, defaults `port` to `5432`
+and `database` to `user`, and rejects missing host/user, invalid ports, invalid percent
+escapes, unknown `sslmode`, and control characters in startup fields.
+
+</div>
+
 <div class="ref-item" id="pg-Conn"><a class="ref-name" href="#pg-Conn">pg.Conn</a><a class="ref-of" href="#of-pg-Conn">30 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L287" target="_blank" rel="noopener" title="pg.Conn on GitHub">pkg/pg/conn.blood ↗</a></div>
 
 ```blood sig
@@ -89,6 +155,310 @@ pub linear struct Conn
 ```
 
 Live PostgreSQL v3.0 connection. Linear: callers must release it with `Conn.close`.
+
+<div class="ref-members" id="of-pg-Conn">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Conn-backend_pid" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-backend_pid">pg.Conn.backend_pid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L325" target="_blank" rel="noopener" title="pg.Conn.backend_pid on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.backend_pid(c: Conn) -> u32
+```
+
+Backend process ID reported by `BackendKeyData` (`0` if not received).
+
+<div class="ref-item" id="pg-Conn-cached_stmt_count" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-cached_stmt_count">pg.Conn.cached_stmt_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L328" target="_blank" rel="noopener" title="pg.Conn.cached_stmt_count on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.cached_stmt_count(c: Conn) -> u64
+```
+
+Number of prepared statements currently retained in the connection cache.
+
+<div class="ref-item" id="pg-Conn-check_idle" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-check_idle">pg.Conn.check_idle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L437" target="_blank" rel="noopener" title="pg.Conn.check_idle on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.check_idle(mut c: Conn) -> bool needs { std.sys.Net, std.sys.Poll }
+```
+
+Performs a bounded, best-effort non-blocking liveness check on an idle connection without
+sending a query.
+
+Processes immediately available async frames (`NoticeResponse`, `ParameterStatus`,
+`NotificationResponse`) into the connection's bounded inbox until the socket reports
+`WouldBlock`, up to 64 frames, 8 non-blocking reads, and
+`min(65_536, Config.max_pipeline_rx_bytes)` bytes read or buffered (`65_536` when
+`max_pipeline_rx_bytes == 0`; on TLS, `tls.io.Stream.read` decrypts one record of up to
+16 KiB plaintext at a time, so the byte budget may be exceeded by up to one record before
+failing closed). Incomplete async frames within budget remain buffered in the connection's
+receive buffer.
+
+Returns `false` if the connection is already closed or not in `TxStatus.Idle`. Marks the
+connection closed (`Conn.is_closed() == true`, so a subsequent `Conn.close()` skips sending
+`Terminate` and TLS `close_notify`) and returns `false` on EOF/reset, read/decode errors,
+malformed or oversized headers, any leading byte other than `'N'`, `'S'`, or `'A'` (including
+incomplete `ErrorResponse` or stray `ReadyForQuery` frames), or exhausting the frame, read,
+or byte budget before observing `WouldBlock`.
+
+<div class="ref-item" id="pg-Conn-clear_stmt_cache" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-clear_stmt_cache">pg.Conn.clear_stmt_cache</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L341" target="_blank" rel="noopener" title="pg.Conn.clear_stmt_cache on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.clear_stmt_cache(mut c: Conn)
+```
+
+Clears all cached prepared statements and queues server-side `Close` frames
+to be flushed on the next extended-query batch outside a failed transaction.
+
+<div class="ref-item" id="pg-Conn-close" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-close">pg.Conn.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L609" target="_blank" rel="noopener" title="pg.Conn.close on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.close(move c: Conn) needs { std.sys.Net, std.sys.Poll }
+```
+
+Sends `Terminate` (`'X'`) when the connection is still healthy and closes the transport.
+
+<div class="ref-item" id="pg-Conn-copy_in" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-copy_in">pg.Conn.copy_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L257" target="_blank" rel="noopener" title="pg.Conn.copy_in on GitHub">pkg/pg/copy.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.copy_in(mut c: Conn, sql: str, next_chunk: |mut Vec<u8>| -> bool from { next_chunk } fails E) -> u64 needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Runs a streaming `COPY ... FROM STDIN` statement without buffering the whole payload.
+Repeatedly clears `buf` and invokes `next_chunk(mut buf)`: return `true` to transmit `buf`
+as `CopyData` (`'d'`), or `false` when all data has been produced (any bytes written before
+returning `false` are ignored). Sends `CopyDone` (`'c'`) and drains to `ReadyForQuery` on
+completion; if `next_chunk` fails, sends `CopyFail` (`'f'`), drains to `ReadyForQuery`, and
+preserves the original error `E`.
+
+<div class="ref-item" id="pg-Conn-copy_in_chunks" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-copy_in_chunks">pg.Conn.copy_in_chunks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L291" target="_blank" rel="noopener" title="pg.Conn.copy_in_chunks on GitHub">pkg/pg/copy.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.copy_in_chunks(mut c: Conn, sql: str, chunks: [Vec<u8>]) -> u64 needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Runs a `COPY ... FROM STDIN` statement by sending each slice in `chunks` as `CopyData`,
+then `CopyDone`, returning the row count from `CommandComplete`.
+
+<div class="ref-item" id="pg-Conn-copy_out" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-copy_out">pg.Conn.copy_out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L120" target="_blank" rel="noopener" title="pg.Conn.copy_out on GitHub">pkg/pg/copy.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.copy_out(mut c: Conn, sql: str, on_chunk: |[u8]| -> () from { on_chunk } fails E) -> u64 needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Streams a `COPY ... TO STDOUT` statement, invoking `on_chunk` for each `CopyData` payload.
+Returns the row count parsed from `CommandComplete` (`0` if absent). If `on_chunk` fails, the
+remaining `COPY OUT` stream is drained to `ReadyForQuery` (or `c` is marked closed on I/O or
+protocol error) before propagating the callback's error.
+
+<div class="ref-item" id="pg-Conn-copy_out_chunks" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-copy_out_chunks">pg.Conn.copy_out_chunks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L152" target="_blank" rel="noopener" title="pg.Conn.copy_out_chunks on GitHub">pkg/pg/copy.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.copy_out_chunks(mut c: Conn, sql: str) -> Vec<Vec<u8>> needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes a `COPY ... TO STDOUT` statement and returns all `CopyData` chunks collected in memory.
+
+<div class="ref-item" id="pg-Conn-drain_notices" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-drain_notices">pg.Conn.drain_notices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L372" target="_blank" rel="noopener" title="pg.Conn.drain_notices on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.drain_notices(mut c: Conn) -> Vec<ServerError>
+```
+
+Returns and clears all queued `NoticeResponse` messages in FIFO order.
+
+<div class="ref-item" id="pg-Conn-drain_notifications" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-drain_notifications">pg.Conn.drain_notifications</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L381" target="_blank" rel="noopener" title="pg.Conn.drain_notifications on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.drain_notifications(mut c: Conn) -> Vec<Notification>
+```
+
+Returns and clears all queued `NotificationResponse` messages in FIFO order.
+
+<div class="ref-item" id="pg-Conn-dropped_notices" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-dropped_notices">pg.Conn.dropped_notices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L331" target="_blank" rel="noopener" title="pg.Conn.dropped_notices on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.dropped_notices(c: Conn) -> u64
+```
+
+Number of `NoticeResponse` entries dropped because the queue count or byte limit was reached.
+
+<div class="ref-item" id="pg-Conn-dropped_notifications" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-dropped_notifications">pg.Conn.dropped_notifications</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L334" target="_blank" rel="noopener" title="pg.Conn.dropped_notifications on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.dropped_notifications(c: Conn) -> u64
+```
+
+Number of `NotificationResponse` entries dropped because the queue count or byte limit was reached.
+
+<div class="ref-item" id="pg-Conn-dropped_params" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-dropped_params">pg.Conn.dropped_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L337" target="_blank" rel="noopener" title="pg.Conn.dropped_params on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.dropped_params(c: Conn) -> u64
+```
+
+Number of `ParameterStatus` entries dropped because the server parameter count or byte limit was reached.
+
+<div class="ref-item" id="pg-Conn-exec" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-exec">pg.Conn.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L678" target="_blank" rel="noopener" title="pg.Conn.exec on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.exec(mut c: Conn, sql: str, params: [Param], stmt_id: u64, prepare: PrepareMode) -> i64 needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes a parameterized statement via the extended query protocol and returns `rows_affected`.
+
+`stmt_id` is treated strictly as a lookup hash when `prepare` is `PrepareMode.Auto` and
+`stmt_id != 0`: hits require identical `sql` and parameter OIDs, and collisions execute unnamed.
+
+<div class="ref-item" id="pg-Conn-is_closed" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-is_closed">pg.Conn.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L314" target="_blank" rel="noopener" title="pg.Conn.is_closed on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.is_closed(c: Conn) -> bool
+```
+
+True once the connection hit an unrecoverable I/O or protocol framing failure.
+
+<div class="ref-item" id="pg-Conn-is_tls" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-is_tls">pg.Conn.is_tls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L317" target="_blank" rel="noopener" title="pg.Conn.is_tls on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.is_tls(c: Conn) -> bool
+```
+
+True when the connection was upgraded to TLS 1.3 via `SSLRequest`.
+
+<div class="ref-item" id="pg-Conn-listen" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-listen">pg.Conn.listen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L390" target="_blank" rel="noopener" title="pg.Conn.listen on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.listen(mut c: Conn, channel: str) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Subscribes this session to `channel` via `LISTEN "channel"`.
+
+<div class="ref-item" id="pg-Conn-notify" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-notify">pg.Conn.notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L407" target="_blank" rel="noopener" title="pg.Conn.notify on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.notify(mut c: Conn, channel: str, payload: str) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Sends a notification on `channel` with `payload` via `NOTIFY "channel", 'payload'`.
+
+<div class="ref-item" id="pg-Conn-poll_notification" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-poll_notification">pg.Conn.poll_notification</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L494" target="_blank" rel="noopener" title="pg.Conn.poll_notification on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.poll_notification(mut c: Conn) -> Option<Notification> needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Returns the next pending notification without blocking when no complete frame is available.
+Drains any already-queued notification first; otherwise reads immediately available bytes from
+the socket (plain TCP via `readable`, TLS via non-blocking `Stream.read`), buffering partial
+frames in `rx` and recording interleaved `NoticeResponse` / `ParameterStatus` messages.
+
+<div class="ref-item" id="pg-Conn-query" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-query">pg.Conn.query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L687" target="_blank" rel="noopener" title="pg.Conn.query on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.query(mut c: Conn, sql: str, params: [Param], stmt_id: u64, prepare: PrepareMode) -> QueryResult needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes a parameterized query via the extended query protocol and returns its `QueryResult`.
+
+`stmt_id` is treated strictly as a lookup hash when `prepare` is `PrepareMode.Auto` and
+`stmt_id != 0`: hits require identical `sql` and parameter OIDs, and collisions execute unnamed.
+
+<div class="ref-item" id="pg-Conn-run_pipeline" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-run_pipeline">pg.Conn.run_pipeline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L439" target="_blank" rel="noopener" title="pg.Conn.run_pipeline on GitHub">pkg/pg/pipeline.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.run_pipeline(mut c: Conn, move p: Pipeline) -> Vec<PipelineResult> needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes all operations in `p` in a single batch terminated by one `Sync` (`'S'`), interleaving
+non-blocking reads into `rx` (bounded by `Config.max_pipeline_rx_bytes`) while writing to avoid
+send/receive buffer deadlocks on large batches.
+
+Drains any pending deferred `Close` frames first (unless currently in a failed transaction).
+If an operation fails with `ErrorResponse` and the server returns `ReadyForQuery`, that slot
+receives `PipelineResult.Error(srv)` and every subsequent slot receives `PipelineResult.Aborted`.
+A `FATAL` followed by EOF (during pending closes, an op, or `Sync`) or a deferred `ErrorResponse`
+at `Sync` fails `run_pipeline` with `Error.Server(srv)`.
+
+<div class="ref-item" id="pg-Conn-savepoint" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-savepoint">pg.Conn.savepoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/tx.blood#L158" target="_blank" rel="noopener" title="pg.Conn.savepoint on GitHub">pkg/pg/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.savepoint<T>(mut c: Conn, name: str, body: |mut Conn| -> T from { body } fails E) -> T needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Runs `body` inside a named `SAVEPOINT` (validated and quoted via `quote_ident`).
+Releases the savepoint on normal return; on error issues `ROLLBACK TO SAVEPOINT` and (only if
+that succeeds without leaving `Failed`) `RELEASE SAVEPOINT`, marking `c` closed if either
+fails while preserving the original error `E`.
+
+<div class="ref-item" id="pg-Conn-server_param" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-server_param">pg.Conn.server_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L320" target="_blank" rel="noopener" title="pg.Conn.server_param on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.server_param(c: Conn, name: str) -> Option<str>
+```
+
+Looks up a server runtime parameter received via `ParameterStatus` (such as `server_version`).
+
+<div class="ref-item" id="pg-Conn-simple_query" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-simple_query">pg.Conn.simple_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L620" target="_blank" rel="noopener" title="pg.Conn.simple_query on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.simple_query(mut c: Conn, sql: str) -> Vec<QueryResult> needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Executes one or more SQL statements via the simple query protocol (`'Q'`).
+Always drains messages until `ReadyForQuery` so framing remains synchronized after errors.
+
+<div class="ref-item" id="pg-Conn-tx" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-tx">pg.Conn.tx</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/tx.blood#L110" target="_blank" rel="noopener" title="pg.Conn.tx on GitHub">pkg/pg/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.tx<T>(mut c: Conn, body: |mut Conn| -> T from { body } fails E) -> T needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Runs `body` inside `BEGIN` ... `COMMIT`. Requires `Conn.tx_status()` to be `Idle` on entry.
+Rejects false-success commits (such as a failed transaction block or a `COMMIT` whose
+`CommandComplete` tag is not `"COMMIT"`). Automatically issues `ROLLBACK` on error or failed
+commit, marking `c` closed if rollback fails or fails to restore `Idle`, while preserving the
+original error `E`.
+
+Inlines the guard directly rather than forwarding `body` to `tx_with`, because block-taking
+`@inline` callees cannot forward closure parameters as values during CFG expansion.
+
+<div class="ref-item" id="pg-Conn-tx_status" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-tx_status">pg.Conn.tx_status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L311" target="_blank" rel="noopener" title="pg.Conn.tx_status on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.tx_status(c: Conn) -> TxStatus
+```
+
+Current transaction status reported by the server's latest `ReadyForQuery`.
+
+<div class="ref-item" id="pg-Conn-tx_with" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-tx_with">pg.Conn.tx_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/tx.blood#L133" target="_blank" rel="noopener" title="pg.Conn.tx_with on GitHub">pkg/pg/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.tx_with<T>(mut c: Conn, options: TxOptions, body: |mut Conn| -> T from { body } fails E) -> T needs { std.sys.Net, std.sys.Poll } fails { Error, E }
+```
+
+Runs `body` inside a transaction started with `format_begin_sql(options)`. Requires
+`Conn.tx_status()` to be `Idle` on entry. Verifies `COMMIT` actually committed; rolls back on
+error (marking `c` closed if rollback fails or leaves the connection non-`Idle`) while
+preserving the original error `E`.
+
+<div class="ref-item" id="pg-Conn-unlisten" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-unlisten">pg.Conn.unlisten</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L396" target="_blank" rel="noopener" title="pg.Conn.unlisten on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.unlisten(mut c: Conn, channel: str) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Unsubscribes this session from `channel` via `UNLISTEN "channel"`.
+
+<div class="ref-item" id="pg-Conn-unlisten_all" data-of="pg.Conn"><a class="ref-name" href="#pg-Conn-unlisten_all">pg.Conn.unlisten_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L402" target="_blank" rel="noopener" title="pg.Conn.unlisten_all on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Conn.unlisten_all(mut c: Conn) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Unsubscribes this session from all channels via `UNLISTEN *`.
+
+</div>
 
 <div class="ref-item" id="pg-CopyIn"><a class="ref-name" href="#pg-CopyIn">pg.CopyIn</a><a class="ref-of" href="#of-pg-CopyIn">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L189" target="_blank" rel="noopener" title="pg.CopyIn on GitHub">pkg/pg/copy.blood ↗</a></div>
 
@@ -100,6 +470,45 @@ Linear push-style handle for an active `COPY ... FROM STDIN` stream.
 Owns `Conn` so callers cannot interleave queries mid-COPY; consume via `CopyIn.finish` or
 `CopyIn.abort` to reclaim the `Conn`.
 
+<div class="ref-members" id="of-pg-CopyIn">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-CopyIn-abort" data-of="pg.CopyIn"><a class="ref-name" href="#pg-CopyIn-abort">pg.CopyIn.abort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L240" target="_blank" rel="noopener" title="pg.CopyIn.abort on GitHub">pkg/pg/copy.blood ↗</a></div>
+
+```blood sig
+pub fn CopyIn.abort(move w: CopyIn, reason: str) -> Conn needs { std.sys.Net, std.sys.Poll }
+```
+
+Aborts `w` by sending `CopyFail` (`'f'`) (unless an I/O error already closed the connection)
+and draining to `ReadyForQuery`, returning `Conn`.
+
+<div class="ref-item" id="pg-CopyIn-finish" data-of="pg.CopyIn"><a class="ref-name" href="#pg-CopyIn-finish">pg.CopyIn.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L225" target="_blank" rel="noopener" title="pg.CopyIn.finish on GitHub">pkg/pg/copy.blood ↗</a></div>
+
+```blood sig
+pub fn CopyIn.finish(move w: CopyIn) -> (Conn, Result<u64, Error>) needs { std.sys.Net, std.sys.Poll }
+```
+
+Finishes `w` by sending `CopyDone` (`'c'`) and draining to `ReadyForQuery`, returning `Conn`.
+
+<div class="ref-item" id="pg-CopyIn-open" data-of="pg.CopyIn"><a class="ref-name" href="#pg-CopyIn-open">pg.CopyIn.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L201" target="_blank" rel="noopener" title="pg.CopyIn.open on GitHub">pkg/pg/copy.blood ↗</a></div>
+
+```blood sig
+pub fn CopyIn.open(move c: Conn, sql: str) -> CopyInOpen needs { std.sys.Net, std.sys.Poll }
+```
+
+Starts a `COPY ... FROM STDIN` session, taking ownership of `c` into a `CopyIn` handle.
+
+<div class="ref-item" id="pg-CopyIn-write" data-of="pg.CopyIn"><a class="ref-name" href="#pg-CopyIn-write">pg.CopyIn.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L213" target="_blank" rel="noopener" title="pg.CopyIn.write on GitHub">pkg/pg/copy.blood ↗</a></div>
+
+```blood sig
+pub fn CopyIn.write(mut w: CopyIn, data: [u8]) needs { std.sys.Net, std.sys.Poll } fails { Error }
+```
+
+Writes `data` as one or more `CopyData` (`'d'`) frames to the active `COPY IN` stream.
+
+</div>
+
 <div class="ref-item" id="pg-Date"><a class="ref-name" href="#pg-Date">pg.Date</a><a class="ref-of" href="#of-pg-Date">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L185" target="_blank" rel="noopener" title="pg.Date on GitHub">pkg/pg/types.blood ↗</a></div>
 
 ```blood sig
@@ -107,6 +516,71 @@ pub struct Date { days: i32 }
 ```
 
 PostgreSQL `date` represented as signed days since `1970-01-01`.
+
+<div class="ref-members" id="of-pg-Date">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Date-from_days" data-of="pg.Date"><a class="ref-name" href="#pg-Date-from_days">pg.Date.from_days</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L194" target="_blank" rel="noopener" title="pg.Date.from_days on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Date.from_days(days: i32) -> Date
+```
+
+Wraps a signed Unix epoch day count as `Date`.
+Values outside calendar years `1..=9999` format via `Date.to_text` as ISO-style
+`0000-MM-DD`, `-YYYY-MM-DD`, or `YYYYY-MM-DD` and do not round-trip through `Date.parse`;
+`Date.to_param` formats years `<= 0` with PostgreSQL's no-year-zero ` BC` suffix and years
+`>= 10000` without a leading sign.
+
+<div class="ref-item" id="pg-Date-from_ymd" data-of="pg.Date"><a class="ref-name" href="#pg-Date-from_ymd">pg.Date.from_ymd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L200" target="_blank" rel="noopener" title="pg.Date.from_ymd on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Date.from_ymd(year: i32, month: u8, day: u8) -> Date fails { Error }
+```
+
+Builds a validated `Date` from `(year, month, day)` for calendar years `1..=9999`
+(the strict 4-digit `YYYY-MM-DD` range accepted by `Date.parse`),
+rejecting invalid months/days. Use `Date.from_days` for raw `i32` Unix epoch-day
+offsets outside that range (those values do not round-trip through `Date.parse`).
+
+<div class="ref-item" id="pg-Date-parse" data-of="pg.Date"><a class="ref-name" href="#pg-Date-parse">pg.Date.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L213" target="_blank" rel="noopener" title="pg.Date.parse on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Date.parse(s: str) -> Date fails { Error }
+```
+
+Parses a strict `YYYY-MM-DD` PostgreSQL date with calendar validation (including leap years).
+
+<div class="ref-item" id="pg-Date-to_param" data-of="pg.Date"><a class="ref-name" href="#pg-Date-to_param">pg.Date.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L272" target="_blank" rel="noopener" title="pg.Date.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Date.to_param(d: Date) -> Param
+```
+
+Encodes `d` as a text-format `Param` tagged with `pg.DATE` (`YYYY-MM-DD`, with a ` BC`
+suffix for astronomical years `<= 0`, no year zero).
+
+<div class="ref-item" id="pg-Date-to_std" data-of="pg.Date"><a class="ref-name" href="#pg-Date-to_std">pg.Date.to_std</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L223" target="_blank" rel="noopener" title="pg.Date.to_std on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Date.to_std(d: Date) -> std.time.Date
+```
+
+Converts `d` to a `std.time.Date`.
+
+<div class="ref-item" id="pg-Date-to_text" data-of="pg.Date"><a class="ref-name" href="#pg-Date-to_text">pg.Date.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L231" target="_blank" rel="noopener" title="pg.Date.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Date.to_text(d: Date) -> str
+```
+
+Formats `d` as ISO 8601 via `std.time.format_date` (`YYYY-MM-DD` for `1..=9999`;
+`0000-MM-DD`, `-YYYY-MM-DD`, or `YYYYY-MM-DD` outside that range — values outside
+`1..=9999` do not round-trip through `Date.parse`; use `Date.to_param` for PostgreSQL BC
+wire formatting).
+
+</div>
 
 <div class="ref-item" id="pg-FieldDesc"><a class="ref-name" href="#pg-FieldDesc">pg.FieldDesc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/wire.blood#L28" target="_blank" rel="noopener" title="pg.FieldDesc on GitHub">pkg/pg/wire.blood ↗</a></div>
 
@@ -124,6 +598,46 @@ pub struct IntArray { items: std.Vec<i64> }
 
 Non-nullable 1-D PostgreSQL `bigint[]` (`int8[]`) array wrapper.
 
+<div class="ref-members" id="of-pg-IntArray">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-IntArray-new" data-of="pg.IntArray"><a class="ref-name" href="#pg-IntArray-new">pg.IntArray.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L624" target="_blank" rel="noopener" title="pg.IntArray.new on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn IntArray.new(move items: Vec<i64>) -> IntArray
+```
+
+Wraps `Vec<i64>` as `IntArray`.
+
+<div class="ref-item" id="pg-IntArray-parse" data-of="pg.IntArray"><a class="ref-name" href="#pg-IntArray-parse">pg.IntArray.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L629" target="_blank" rel="noopener" title="pg.IntArray.parse on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn IntArray.parse(s: str) -> IntArray fails { Error }
+```
+
+Decodes a 1-D PostgreSQL integer array literal (`{1,-2,3}`), rejecting `NULL` and malformed
+elements. Accepts optional explicit 1-D dimension bounds (`[lb:ub]=` or `[n]=`), validating
+the element count and discarding the lower bound.
+
+<div class="ref-item" id="pg-IntArray-to_param" data-of="pg.IntArray"><a class="ref-name" href="#pg-IntArray-to_param">pg.IntArray.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L637" target="_blank" rel="noopener" title="pg.IntArray.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn IntArray.to_param(a: IntArray) -> Param
+```
+
+Encodes `a` as a text-format `Param` tagged with `pg.INT8_ARRAY`.
+
+<div class="ref-item" id="pg-IntArray-to_text" data-of="pg.IntArray"><a class="ref-name" href="#pg-IntArray-to_text">pg.IntArray.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L634" target="_blank" rel="noopener" title="pg.IntArray.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn IntArray.to_text(a: IntArray) -> str
+```
+
+Encodes `a` as a 1-D PostgreSQL integer array literal.
+
+</div>
+
 <div class="ref-item" id="pg-Jsonb"><a class="ref-name" href="#pg-Jsonb">pg.Jsonb</a><a class="ref-of" href="#of-pg-Jsonb">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L15" target="_blank" rel="noopener" title="pg.Jsonb on GitHub">pkg/pg/types.blood ↗</a></div>
 
 ```blood sig
@@ -131,6 +645,52 @@ pub struct Jsonb
 ```
 
 Validated PostgreSQL `jsonb` value holding RFC 8259 JSON text (no raw NUL bytes).
+
+<div class="ref-members" id="of-pg-Jsonb">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Jsonb-from_binary" data-of="pg.Jsonb"><a class="ref-name" href="#pg-Jsonb-from_binary">pg.Jsonb.from_binary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L41" target="_blank" rel="noopener" title="pg.Jsonb.from_binary on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Jsonb.from_binary(data: [u8]) -> Jsonb fails { Error }
+```
+
+Decodes a PostgreSQL binary-format `jsonb` payload (leading version byte `1` + UTF-8 JSON).
+
+<div class="ref-item" id="pg-Jsonb-parse" data-of="pg.Jsonb"><a class="ref-name" href="#pg-Jsonb-parse">pg.Jsonb.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L35" target="_blank" rel="noopener" title="pg.Jsonb.parse on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Jsonb.parse(s: str) -> Jsonb fails { Error }
+```
+
+Validates RFC 8259 JSON syntax (rejecting trailing tokens and embedded NUL bytes) into `Jsonb`.
+
+<div class="ref-item" id="pg-Jsonb-to_binary" data-of="pg.Jsonb"><a class="ref-name" href="#pg-Jsonb-to_binary">pg.Jsonb.to_binary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L56" target="_blank" rel="noopener" title="pg.Jsonb.to_binary on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Jsonb.to_binary(j: Jsonb) -> Vec<u8>
+```
+
+Encodes `j` in PostgreSQL binary `jsonb` format (version byte `1` followed by UTF-8 JSON).
+
+<div class="ref-item" id="pg-Jsonb-to_param" data-of="pg.Jsonb"><a class="ref-name" href="#pg-Jsonb-to_param">pg.Jsonb.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L64" target="_blank" rel="noopener" title="pg.Jsonb.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Jsonb.to_param(j: Jsonb) -> Param
+```
+
+Encodes `j` as a text-format `Param` tagged with `pg.JSONB`.
+
+<div class="ref-item" id="pg-Jsonb-to_text" data-of="pg.Jsonb"><a class="ref-name" href="#pg-Jsonb-to_text">pg.Jsonb.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L53" target="_blank" rel="noopener" title="pg.Jsonb.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Jsonb.to_text(j: Jsonb) -> str
+```
+
+Returns the text-format JSON representation.
+
+</div>
 
 <div class="ref-item" id="pg-Notification"><a class="ref-name" href="#pg-Notification">pg.Notification</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/wire.blood#L40" target="_blank" rel="noopener" title="pg.Notification on GitHub">pkg/pg/wire.blood ↗</a></div>
 
@@ -149,6 +709,53 @@ pub struct Numeric
 Exact PostgreSQL `numeric` value stored as a validated canonical decimal string
 (no `f64` rounding; preserves fractional scale, normalizes sign, leading zeros, `NaN`, and `Infinity`).
 
+<div class="ref-members" id="of-pg-Numeric">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Numeric-is_infinite" data-of="pg.Numeric"><a class="ref-name" href="#pg-Numeric-is_infinite">pg.Numeric.is_infinite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L578" target="_blank" rel="noopener" title="pg.Numeric.is_infinite on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Numeric.is_infinite(n: Numeric) -> bool
+```
+
+True when `n` is `Infinity` or `-Infinity`.
+
+<div class="ref-item" id="pg-Numeric-is_nan" data-of="pg.Numeric"><a class="ref-name" href="#pg-Numeric-is_nan">pg.Numeric.is_nan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L575" target="_blank" rel="noopener" title="pg.Numeric.is_nan on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Numeric.is_nan(n: Numeric) -> bool
+```
+
+True when `n` is `NaN`.
+
+<div class="ref-item" id="pg-Numeric-parse" data-of="pg.Numeric"><a class="ref-name" href="#pg-Numeric-parse">pg.Numeric.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L489" target="_blank" rel="noopener" title="pg.Numeric.parse on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Numeric.parse(s: str) -> Numeric fails { Error }
+```
+
+Parses and validates a PostgreSQL `numeric` literal (`[+-]?digits[.digits]`, `NaN`, `[+-]?Infinity`).
+Rejects empty strings, whitespace, multiple dots, exponents, and non-digit characters.
+
+<div class="ref-item" id="pg-Numeric-to_param" data-of="pg.Numeric"><a class="ref-name" href="#pg-Numeric-to_param">pg.Numeric.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L588" target="_blank" rel="noopener" title="pg.Numeric.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Numeric.to_param(n: Numeric) -> Param
+```
+
+Encodes `n` as a text-format `Param` tagged with `pg.NUMERIC`.
+
+<div class="ref-item" id="pg-Numeric-to_text" data-of="pg.Numeric"><a class="ref-name" href="#pg-Numeric-to_text">pg.Numeric.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L581" target="_blank" rel="noopener" title="pg.Numeric.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Numeric.to_text(n: Numeric) -> str
+```
+
+Returns the canonical decimal string representation.
+
+</div>
+
 <div class="ref-item" id="pg-Param"><a class="ref-name" href="#pg-Param">pg.Param</a><a class="ref-of" href="#of-pg-Param">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/wire.blood#L48" target="_blank" rel="noopener" title="pg.Param on GitHub">pkg/pg/wire.blood ↗</a></div>
 
 ```blood sig
@@ -156,6 +763,36 @@ pub struct Param { oid: u32, binary: bool, bytes: std.Option<std.Vec<u8>> }
 ```
 
 Bound parameter for extended-query calls (`Conn.exec` / `Conn.query`).
+
+<div class="ref-members" id="of-pg-Param">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Param-ext" data-of="pg.Param"><a class="ref-name" href="#pg-Param-ext">pg.Param.ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L21" target="_blank" rel="noopener" title="pg.Param.ext on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Param.ext(oid: u32, binary: bool, move bytes: Option<Vec<u8>>) -> Param
+```
+
+Constructs a `Param` with an explicit type OID, format flag, and raw payload bytes.
+
+<div class="ref-item" id="pg-Param-null" data-of="pg.Param"><a class="ref-name" href="#pg-Param-null">pg.Param.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L16" target="_blank" rel="noopener" title="pg.Param.null on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Param.null() -> Param
+```
+
+Constructs a `NULL` `Param` with `UNSPECIFIED` OID.
+
+<div class="ref-item" id="pg-Param-text" data-of="pg.Param"><a class="ref-name" href="#pg-Param-text">pg.Param.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L11" target="_blank" rel="noopener" title="pg.Param.text on GitHub">pkg/pg/conn.blood ↗</a></div>
+
+```blood sig
+pub fn Param.text(s: str) -> Param
+```
+
+Constructs a text-encoded `Param` with `UNSPECIFIED` OID.
+
+</div>
 
 <div class="ref-item" id="pg-Pipeline"><a class="ref-name" href="#pg-Pipeline">pg.Pipeline</a><a class="ref-of" href="#of-pg-Pipeline">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L16" target="_blank" rel="noopener" title="pg.Pipeline on GitHub">pkg/pg/pipeline.blood ↗</a></div>
 
@@ -165,6 +802,76 @@ pub linear struct Pipeline
 
 Linear batch of extended-protocol operations executed in one network round-trip.
 Consume via `Conn.run_pipeline` or drop via `Pipeline.discard`.
+
+<div class="ref-members" id="of-pg-Pipeline">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Pipeline-add_exec" data-of="pg.Pipeline"><a class="ref-name" href="#pg-Pipeline-add_exec">pg.Pipeline.add_exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L39" target="_blank" rel="noopener" title="pg.Pipeline.add_exec on GitHub">pkg/pg/pipeline.blood ↗</a></div>
+
+```blood sig
+pub fn Pipeline.add_exec(mut p: Pipeline, sql: str, move params: Vec<Param>)
+```
+
+Appends an unnamed statement execution (`stmt_id = 0`, `PrepareMode.None`).
+
+<div class="ref-item" id="pg-Pipeline-add_exec_stmt" data-of="pg.Pipeline"><a class="ref-name" href="#pg-Pipeline-add_exec_stmt">pg.Pipeline.add_exec_stmt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L49" target="_blank" rel="noopener" title="pg.Pipeline.add_exec_stmt on GitHub">pkg/pg/pipeline.blood ↗</a></div>
+
+```blood sig
+pub fn Pipeline.add_exec_stmt(mut p: Pipeline, sql: str, move params: Vec<Param>, stmt_id: u64, prepare: PrepareMode)
+```
+
+Appends a statement execution participating in `Conn`'s prepared-statement cache.
+
+<div class="ref-item" id="pg-Pipeline-add_query" data-of="pg.Pipeline"><a class="ref-name" href="#pg-Pipeline-add_query">pg.Pipeline.add_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L44" target="_blank" rel="noopener" title="pg.Pipeline.add_query on GitHub">pkg/pg/pipeline.blood ↗</a></div>
+
+```blood sig
+pub fn Pipeline.add_query(mut p: Pipeline, sql: str, move params: Vec<Param>)
+```
+
+Appends an unnamed query (`stmt_id = 0`, `PrepareMode.None`).
+
+<div class="ref-item" id="pg-Pipeline-add_query_stmt" data-of="pg.Pipeline"><a class="ref-name" href="#pg-Pipeline-add_query_stmt">pg.Pipeline.add_query_stmt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L54" target="_blank" rel="noopener" title="pg.Pipeline.add_query_stmt on GitHub">pkg/pg/pipeline.blood ↗</a></div>
+
+```blood sig
+pub fn Pipeline.add_query_stmt(mut p: Pipeline, sql: str, move params: Vec<Param>, stmt_id: u64, prepare: PrepareMode)
+```
+
+Appends a query participating in `Conn`'s prepared-statement cache.
+
+<div class="ref-item" id="pg-Pipeline-discard" data-of="pg.Pipeline"><a class="ref-name" href="#pg-Pipeline-discard">pg.Pipeline.discard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L64" target="_blank" rel="noopener" title="pg.Pipeline.discard on GitHub">pkg/pg/pipeline.blood ↗</a></div>
+
+```blood sig
+pub fn Pipeline.discard(move p: Pipeline)
+```
+
+Discards an unexecuted `Pipeline` without touching any connection.
+
+<div class="ref-item" id="pg-Pipeline-is_empty" data-of="pg.Pipeline"><a class="ref-name" href="#pg-Pipeline-is_empty">pg.Pipeline.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L36" target="_blank" rel="noopener" title="pg.Pipeline.is_empty on GitHub">pkg/pg/pipeline.blood ↗</a></div>
+
+```blood sig
+pub fn Pipeline.is_empty(p: Pipeline) -> bool
+```
+
+True when `p` contains no queued operations.
+
+<div class="ref-item" id="pg-Pipeline-len" data-of="pg.Pipeline"><a class="ref-name" href="#pg-Pipeline-len">pg.Pipeline.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L33" target="_blank" rel="noopener" title="pg.Pipeline.len on GitHub">pkg/pg/pipeline.blood ↗</a></div>
+
+```blood sig
+pub fn Pipeline.len(p: Pipeline) -> u64
+```
+
+Number of queued operations in `p`.
+
+<div class="ref-item" id="pg-Pipeline-new" data-of="pg.Pipeline"><a class="ref-name" href="#pg-Pipeline-new">pg.Pipeline.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L30" target="_blank" rel="noopener" title="pg.Pipeline.new on GitHub">pkg/pg/pipeline.blood ↗</a></div>
+
+```blood sig
+pub fn Pipeline.new() -> Pipeline
+```
+
+Creates an empty `Pipeline`.
+
+</div>
 
 <div class="ref-item" id="pg-QueryResult"><a class="ref-name" href="#pg-QueryResult">pg.QueryResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L27" target="_blank" rel="noopener" title="pg.QueryResult on GitHub">pkg/pg/conn.blood ↗</a></div>
 
@@ -183,6 +890,48 @@ pub struct ScramClient
 Stateful client handshake for `SCRAM-SHA-256` (RFC 5802 / RFC 7677).
 Usernames and passwords are sent and hashed as UTF-8 bytes without RFC 4013 SASLprep (NFKC) normalization until `std` provides NFKC.
 
+<div class="ref-members" id="of-pg-ScramClient">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-ScramClient-client_first" data-of="pg.ScramClient"><a class="ref-name" href="#pg-ScramClient-client_first">pg.ScramClient.client_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/scram.blood#L86" target="_blank" rel="noopener" title="pg.ScramClient.client_first on GitHub">pkg/pg/scram.blood ↗</a></div>
+
+```blood sig
+pub fn ScramClient.client_first(nonce: str) -> (ScramClient, str) fails { Error }
+```
+
+Begins a `SCRAM-SHA-256` exchange with an empty SASL authorization/username (`n,,n=,r=<nonce>`),
+matching PostgreSQL's convention of using the `StartupMessage` user instead.
+
+<div class="ref-item" id="pg-ScramClient-client_first_with_user" data-of="pg.ScramClient"><a class="ref-name" href="#pg-ScramClient-client_first_with_user">pg.ScramClient.client_first_with_user</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/scram.blood#L91" target="_blank" rel="noopener" title="pg.ScramClient.client_first_with_user on GitHub">pkg/pg/scram.blood ↗</a></div>
+
+```blood sig
+pub fn ScramClient.client_first_with_user(user: str, nonce: str) -> (ScramClient, str) fails { Error }
+```
+
+Begins a `SCRAM-SHA-256` exchange with an explicit SASL username (`n,,n=<escaped>,r=<nonce>`).
+
+<div class="ref-item" id="pg-ScramClient-handle_server_first" data-of="pg.ScramClient"><a class="ref-name" href="#pg-ScramClient-handle_server_first">pg.ScramClient.handle_server_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/scram.blood#L124" target="_blank" rel="noopener" title="pg.ScramClient.handle_server_first on GitHub">pkg/pg/scram.blood ↗</a></div>
+
+```blood sig
+pub fn ScramClient.handle_server_first(mut sc: ScramClient, password: str, msg: str) -> str fails { Error }
+```
+
+Processes a `server-first-message` (`r=...,s=...,i=...`), verifies that the server nonce
+strictly extends `client_nonce`, validates the base64 salt and iteration count, stores the
+expected `ServerSignature`, and returns the `client-final-message`.
+
+<div class="ref-item" id="pg-ScramClient-verify_server_final" data-of="pg.ScramClient"><a class="ref-name" href="#pg-ScramClient-verify_server_final">pg.ScramClient.verify_server_final</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/scram.blood#L210" target="_blank" rel="noopener" title="pg.ScramClient.verify_server_final on GitHub">pkg/pg/scram.blood ↗</a></div>
+
+```blood sig
+pub fn ScramClient.verify_server_final(mut sc: ScramClient, msg: str) fails { Error }
+```
+
+Verifies a `server-final-message` (`v=<base64>`) against the expected `ServerSignature`
+using constant-time comparison (`std.crypto.ct_eq`).
+
+</div>
+
 <div class="ref-item" id="pg-ServerError"><a class="ref-name" href="#pg-ServerError">pg.ServerError</a><a class="ref-of" href="#of-pg-ServerError">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L6" target="_blank" rel="noopener" title="pg.ServerError on GitHub">pkg/pg/error.blood ↗</a></div>
 
 ```blood sig
@@ -190,6 +939,68 @@ pub struct ServerError { severity: str, code: str, message: str, detail: str, hi
 ```
 
 Fields decoded from a PostgreSQL `ErrorResponse` (`'E'`) or `NoticeResponse` (`'N'`).
+
+<div class="ref-members" id="of-pg-ServerError">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-ServerError-is_check" data-of="pg.ServerError"><a class="ref-name" href="#pg-ServerError-is_check">pg.ServerError.is_check</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L29" target="_blank" rel="noopener" title="pg.ServerError.is_check on GitHub">pkg/pg/error.blood ↗</a></div>
+
+```blood sig
+pub fn ServerError.is_check(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `23514` (`check_violation`).
+
+<div class="ref-item" id="pg-ServerError-is_deadlock" data-of="pg.ServerError"><a class="ref-name" href="#pg-ServerError-is_deadlock">pg.ServerError.is_deadlock</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L35" target="_blank" rel="noopener" title="pg.ServerError.is_deadlock on GitHub">pkg/pg/error.blood ↗</a></div>
+
+```blood sig
+pub fn ServerError.is_deadlock(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `40P01` (`deadlock_detected`).
+
+<div class="ref-item" id="pg-ServerError-is_foreign_key" data-of="pg.ServerError"><a class="ref-name" href="#pg-ServerError-is_foreign_key">pg.ServerError.is_foreign_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L23" target="_blank" rel="noopener" title="pg.ServerError.is_foreign_key on GitHub">pkg/pg/error.blood ↗</a></div>
+
+```blood sig
+pub fn ServerError.is_foreign_key(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `23503` (`foreign_key_violation`).
+
+<div class="ref-item" id="pg-ServerError-is_invalid_password" data-of="pg.ServerError"><a class="ref-name" href="#pg-ServerError-is_invalid_password">pg.ServerError.is_invalid_password</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L38" target="_blank" rel="noopener" title="pg.ServerError.is_invalid_password on GitHub">pkg/pg/error.blood ↗</a></div>
+
+```blood sig
+pub fn ServerError.is_invalid_password(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `28P01` (`invalid_password`).
+
+<div class="ref-item" id="pg-ServerError-is_not_null" data-of="pg.ServerError"><a class="ref-name" href="#pg-ServerError-is_not_null">pg.ServerError.is_not_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L26" target="_blank" rel="noopener" title="pg.ServerError.is_not_null on GitHub">pkg/pg/error.blood ↗</a></div>
+
+```blood sig
+pub fn ServerError.is_not_null(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `23502` (`not_null_violation`).
+
+<div class="ref-item" id="pg-ServerError-is_serialization_failure" data-of="pg.ServerError"><a class="ref-name" href="#pg-ServerError-is_serialization_failure">pg.ServerError.is_serialization_failure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L32" target="_blank" rel="noopener" title="pg.ServerError.is_serialization_failure on GitHub">pkg/pg/error.blood ↗</a></div>
+
+```blood sig
+pub fn ServerError.is_serialization_failure(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `40001` (`serialization_failure`).
+
+<div class="ref-item" id="pg-ServerError-is_unique" data-of="pg.ServerError"><a class="ref-name" href="#pg-ServerError-is_unique">pg.ServerError.is_unique</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L20" target="_blank" rel="noopener" title="pg.ServerError.is_unique on GitHub">pkg/pg/error.blood ↗</a></div>
+
+```blood sig
+pub fn ServerError.is_unique(e: ServerError) -> bool
+```
+
+True when the SQLSTATE is `23505` (`unique_violation`).
+
+</div>
 
 <div class="ref-item" id="pg-StartupParams"><a class="ref-name" href="#pg-StartupParams">pg.StartupParams</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/wire.blood#L196" target="_blank" rel="noopener" title="pg.StartupParams on GitHub">pkg/pg/wire.blood ↗</a></div>
 
@@ -208,6 +1019,45 @@ pub linear struct TcpTransport
 
 Linear wrapper around an open TCP socket descriptor.
 
+<div class="ref-members" id="of-pg-TcpTransport">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-TcpTransport-close" data-of="pg.TcpTransport"><a class="ref-name" href="#pg-TcpTransport-close">pg.TcpTransport.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/transport.blood#L99" target="_blank" rel="noopener" title="pg.TcpTransport.close on GitHub">pkg/pg/transport.blood ↗</a></div>
+
+```blood sig
+pub fn TcpTransport.close(move t: TcpTransport) needs { std.sys.Net }
+```
+
+Closes the underlying socket descriptor, suppressing close-time errors.
+
+<div class="ref-item" id="pg-TcpTransport-new" data-of="pg.TcpTransport"><a class="ref-name" href="#pg-TcpTransport-new">pg.TcpTransport.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/transport.blood#L18" target="_blank" rel="noopener" title="pg.TcpTransport.new on GitHub">pkg/pg/transport.blood ↗</a></div>
+
+```blood sig
+pub fn TcpTransport.new(move fd: std.os.Fd) -> TcpTransport
+```
+
+Wraps an already-connected `std.os.Fd` as a `TcpTransport`.
+
+<div class="ref-item" id="pg-TcpTransport-read_some" data-of="pg.TcpTransport"><a class="ref-name" href="#pg-TcpTransport-read_some">pg.TcpTransport.read_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/transport.blood#L80" target="_blank" rel="noopener" title="pg.TcpTransport.read_some on GitHub">pkg/pg/transport.blood ↗</a></div>
+
+```blood sig
+pub fn TcpTransport.read_some(t: TcpTransport, mut dst: std.bytes.Bytes, max_bytes: u64) -> u64 needs { std.sys.Net } fails { Error }
+```
+
+Reads up to `max_bytes` from the socket onto the end of `dst`, retrying `EINTR`.
+Returns `0` on clean peer EOF.
+
+<div class="ref-item" id="pg-TcpTransport-write_all" data-of="pg.TcpTransport"><a class="ref-name" href="#pg-TcpTransport-write_all">pg.TcpTransport.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/transport.blood#L69" target="_blank" rel="noopener" title="pg.TcpTransport.write_all on GitHub">pkg/pg/transport.blood ↗</a></div>
+
+```blood sig
+pub fn TcpTransport.write_all(t: TcpTransport, data: [u8]) needs { std.sys.Net } fails { Error }
+```
+
+Writes every byte of `data` to the socket (`std.sys.Net.send` retries `EINTR` internally).
+
+</div>
+
 <div class="ref-item" id="pg-TextArray"><a class="ref-name" href="#pg-TextArray">pg.TextArray</a><a class="ref-of" href="#of-pg-TextArray">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L643" target="_blank" rel="noopener" title="pg.TextArray on GitHub">pkg/pg/types.blood ↗</a></div>
 
 ```blood sig
@@ -216,6 +1066,47 @@ pub struct TextArray { items: std.Vec<str> }
 
 Non-nullable 1-D PostgreSQL `text[]` array wrapper (reusing `codec.blood` quoting/parsing).
 
+<div class="ref-members" id="of-pg-TextArray">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-TextArray-new" data-of="pg.TextArray"><a class="ref-name" href="#pg-TextArray-new">pg.TextArray.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L648" target="_blank" rel="noopener" title="pg.TextArray.new on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn TextArray.new(move items: Vec<str>) -> TextArray
+```
+
+Wraps `Vec<str>` as `TextArray`.
+
+<div class="ref-item" id="pg-TextArray-parse" data-of="pg.TextArray"><a class="ref-name" href="#pg-TextArray-parse">pg.TextArray.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L654" target="_blank" rel="noopener" title="pg.TextArray.parse on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn TextArray.parse(s: str) -> TextArray fails { Error }
+```
+
+Decodes a 1-D PostgreSQL `text[]` literal, rejecting unquoted `NULL` elements while preserving
+quoted `"NULL"` and escaped commas/braces/quotes/backslashes. Accepts optional explicit 1-D
+dimension bounds (`[lb:ub]=` or `[n]=`), validating the element count and discarding the lower
+bound.
+
+<div class="ref-item" id="pg-TextArray-to_param" data-of="pg.TextArray"><a class="ref-name" href="#pg-TextArray-to_param">pg.TextArray.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L672" target="_blank" rel="noopener" title="pg.TextArray.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn TextArray.to_param(a: TextArray) -> Param
+```
+
+Encodes `a` as a text-format `Param` tagged with `pg.TEXT_ARRAY`.
+
+<div class="ref-item" id="pg-TextArray-to_text" data-of="pg.TextArray"><a class="ref-name" href="#pg-TextArray-to_text">pg.TextArray.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L667" target="_blank" rel="noopener" title="pg.TextArray.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn TextArray.to_text(a: TextArray) -> str
+```
+
+Encodes `a` as a 1-D PostgreSQL `text[]` literal, quoting `NULL`, empty strings, and delimiters.
+
+</div>
+
 <div class="ref-item" id="pg-Timestamptz"><a class="ref-name" href="#pg-Timestamptz">pg.Timestamptz</a><a class="ref-of" href="#of-pg-Timestamptz">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L283" target="_blank" rel="noopener" title="pg.Timestamptz on GitHub">pkg/pg/types.blood ↗</a></div>
 
 ```blood sig
@@ -223,6 +1114,73 @@ pub struct Timestamptz { micros: i64 }
 ```
 
 PostgreSQL `timestamptz` stored as microseconds since `1970-01-01T00:00:00Z`.
+
+<div class="ref-members" id="of-pg-Timestamptz">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Timestamptz-from_micros" data-of="pg.Timestamptz"><a class="ref-name" href="#pg-Timestamptz-from_micros">pg.Timestamptz.from_micros</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L288" target="_blank" rel="noopener" title="pg.Timestamptz.from_micros on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamptz.from_micros(micros: i64) -> Timestamptz
+```
+
+Wraps a signed Unix epoch microsecond count as `Timestamptz`.
+
+<div class="ref-item" id="pg-Timestamptz-from_timestamp" data-of="pg.Timestamptz"><a class="ref-name" href="#pg-Timestamptz-from_timestamp">pg.Timestamptz.from_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L292" target="_blank" rel="noopener" title="pg.Timestamptz.from_timestamp on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamptz.from_timestamp(ts: std.time.Timestamp) -> Timestamptz
+```
+
+Converts a `std.time.Timestamp` (nanoseconds) into `Timestamptz` using floor division toward
+negative infinity so sub-microsecond timestamps truncate consistently.
+
+<div class="ref-item" id="pg-Timestamptz-parse" data-of="pg.Timestamptz"><a class="ref-name" href="#pg-Timestamptz-parse">pg.Timestamptz.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L308" target="_blank" rel="noopener" title="pg.Timestamptz.parse on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamptz.parse(s: str) -> Timestamptz fails { Error }
+```
+
+Parses RFC 3339 or PostgreSQL text-format `timestamptz` (`YYYY-MM-DD[ Tt]HH:MM:SS[.frac](Z|±HH[:MM[:SS]])`).
+Requires an explicit timezone suffix and rejects malformed dates, times, overflow, or a
+converted UTC year outside `0001..=9999`.
+
+<div class="ref-item" id="pg-Timestamptz-push_text" data-of="pg.Timestamptz"><a class="ref-name" href="#pg-Timestamptz-push_text">pg.Timestamptz.push_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L441" target="_blank" rel="noopener" title="pg.Timestamptz.push_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamptz.push_text(t: Timestamptz, mut out: str)
+```
+
+Appends `t` formatted as RFC 3339 UTC (`YYYY-MM-DDTHH:MM:SS[.frac]Z`, trimming trailing zeros).
+
+<div class="ref-item" id="pg-Timestamptz-to_param" data-of="pg.Timestamptz"><a class="ref-name" href="#pg-Timestamptz-to_param">pg.Timestamptz.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L464" target="_blank" rel="noopener" title="pg.Timestamptz.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamptz.to_param(t: Timestamptz) -> Param
+```
+
+Encodes `t` as a text-format `Param` tagged with `pg.TIMESTAMPTZ`
+(`YYYY-MM-DDTHH:MM:SS[.frac]Z`, or `YYYY-MM-DD HH:MM:SS[.frac]+00 BC` for astronomical years `<= 0`).
+
+<div class="ref-item" id="pg-Timestamptz-to_text" data-of="pg.Timestamptz"><a class="ref-name" href="#pg-Timestamptz-to_text">pg.Timestamptz.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L452" target="_blank" rel="noopener" title="pg.Timestamptz.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamptz.to_text(t: Timestamptz) -> str
+```
+
+Formats `t` as RFC 3339 UTC (`YYYY-MM-DDTHH:MM:SS[.frac]Z`).
+
+<div class="ref-item" id="pg-Timestamptz-to_timestamp" data-of="pg.Timestamptz"><a class="ref-name" href="#pg-Timestamptz-to_timestamp">pg.Timestamptz.to_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L298" target="_blank" rel="noopener" title="pg.Timestamptz.to_timestamp on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamptz.to_timestamp(t: Timestamptz) -> std.time.Timestamp fails { Error }
+```
+
+Converts `t` into a `std.time.Timestamp` (nanoseconds), failing if out of `i64` ns range
+(roughly years 1677..2262).
+
+</div>
 
 <div class="ref-item" id="pg-TxOptions"><a class="ref-name" href="#pg-TxOptions">pg.TxOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/tx.blood#L15" target="_blank" rel="noopener" title="pg.TxOptions on GitHub">pkg/pg/tx.blood ↗</a></div>
 
@@ -239,6 +1197,61 @@ pub struct Uuid { bytes: [u8; 16] }
 ```
 
 128-bit PostgreSQL `uuid` stored in network byte order.
+
+<div class="ref-members" id="of-pg-Uuid">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="pg-Uuid-from_bytes" data-of="pg.Uuid"><a class="ref-name" href="#pg-Uuid-from_bytes">pg.Uuid.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L78" target="_blank" rel="noopener" title="pg.Uuid.from_bytes on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Uuid.from_bytes(bytes: [u8; 16]) -> Uuid
+```
+
+Wraps a 16-byte big-endian UUID array.
+
+<div class="ref-item" id="pg-Uuid-nil" data-of="pg.Uuid"><a class="ref-name" href="#pg-Uuid-nil">pg.Uuid.nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L75" target="_blank" rel="noopener" title="pg.Uuid.nil on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Uuid.nil() -> Uuid
+```
+
+The all-zero nil UUID (`00000000-0000-0000-0000-000000000000`).
+
+<div class="ref-item" id="pg-Uuid-parse" data-of="pg.Uuid"><a class="ref-name" href="#pg-Uuid-parse">pg.Uuid.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L88" target="_blank" rel="noopener" title="pg.Uuid.parse on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Uuid.parse(s: str) -> Uuid fails { Error }
+```
+
+Parses a UUID from either canonical hyphenated form (`8-4-4-4-12`) or 32 contiguous hex digits,
+accepting uppercase or lowercase hex. Rejects braces, misplaced hyphens, and wrong lengths.
+
+<div class="ref-item" id="pg-Uuid-push_text" data-of="pg.Uuid"><a class="ref-name" href="#pg-Uuid-push_text">pg.Uuid.push_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L122" target="_blank" rel="noopener" title="pg.Uuid.push_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Uuid.push_text(u: Uuid, mut out: str)
+```
+
+Appends the canonical hyphenated lowercase UUID string to `out`.
+
+<div class="ref-item" id="pg-Uuid-to_param" data-of="pg.Uuid"><a class="ref-name" href="#pg-Uuid-to_param">pg.Uuid.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L136" target="_blank" rel="noopener" title="pg.Uuid.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Uuid.to_param(u: Uuid) -> Param
+```
+
+Encodes `u` as a text-format `Param` tagged with `pg.UUID`.
+
+<div class="ref-item" id="pg-Uuid-to_text" data-of="pg.Uuid"><a class="ref-name" href="#pg-Uuid-to_text">pg.Uuid.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L127" target="_blank" rel="noopener" title="pg.Uuid.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
+
+```blood sig
+pub fn Uuid.to_text(u: Uuid) -> str
+```
+
+Formats `u` as canonical lowercase `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`.
+
+</div>
 
 
 ## Enums
@@ -736,958 +1749,6 @@ pub fn validate_config(config: Config) fails { Error }
 ```
 
 Validates a `Config` before dialing or sending a `StartupMessage`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-pg-Bytea"><a href="#pg-Bytea">pg.Bytea</a></p>
-
-<div class="ref-item" id="pg-Bytea-from_slice"><a class="ref-name" href="#pg-Bytea-from_slice">pg.Bytea.from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L602" target="_blank" rel="noopener" title="pg.Bytea.from_slice on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Bytea.from_slice(data: [u8]) -> Bytea
-```
-
-Copies a byte slice into an owned `Bytea`.
-
-<div class="ref-item" id="pg-Bytea-new"><a class="ref-name" href="#pg-Bytea-new">pg.Bytea.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L599" target="_blank" rel="noopener" title="pg.Bytea.new on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Bytea.new(move bytes: Vec<u8>) -> Bytea
-```
-
-Wraps an owned `Vec<u8>` as `Bytea`.
-
-<div class="ref-item" id="pg-Bytea-parse"><a class="ref-name" href="#pg-Bytea-parse">pg.Bytea.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L605" target="_blank" rel="noopener" title="pg.Bytea.parse on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Bytea.parse(s: str) -> Bytea fails { Error }
-```
-
-Decodes a PostgreSQL text-format `bytea` literal (hex `\x...` or legacy octal/text format).
-
-<div class="ref-item" id="pg-Bytea-to_param"><a class="ref-name" href="#pg-Bytea-to_param">pg.Bytea.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L613" target="_blank" rel="noopener" title="pg.Bytea.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Bytea.to_param(b: Bytea) -> Param
-```
-
-Encodes `b` as a text-format `Param` tagged with `pg.BYTEA`.
-
-<div class="ref-item" id="pg-Bytea-to_text"><a class="ref-name" href="#pg-Bytea-to_text">pg.Bytea.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L610" target="_blank" rel="noopener" title="pg.Bytea.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Bytea.to_text(b: Bytea) -> str
-```
-
-Encodes `b` in PostgreSQL hex `bytea` format (`\x...`).
-
-<p class="ref-owner" id="of-pg-Config"><a href="#pg-Config">pg.Config</a></p>
-
-<div class="ref-item" id="pg-Config-from_url"><a class="ref-name" href="#pg-Config-from_url">pg.Config.from_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/config.blood#L189" target="_blank" rel="noopener" title="pg.Config.from_url on GitHub">pkg/pg/config.blood ↗</a></div>
-
-```blood sig
-pub fn Config.from_url(url: str) -> Config fails { Error }
-```
-
-Parses a `postgres://` or `postgresql://` connection URI into a validated `Config`.
-
-Percent-decodes `user`, `password`, `database`, and query parameters (`sslmode`,
-`application_name`, `options`, `connect_timeout`; preserving literal `+` per RFC 3986 / libpq
-URI rules), strips brackets around IPv6 literals such as `[::1]`, defaults `port` to `5432`
-and `database` to `user`, and rejects missing host/user, invalid ports, invalid percent
-escapes, unknown `sslmode`, and control characters in startup fields.
-
-<p class="ref-owner" id="of-pg-Conn"><a href="#pg-Conn">pg.Conn</a></p>
-
-<div class="ref-item" id="pg-Conn-backend_pid"><a class="ref-name" href="#pg-Conn-backend_pid">pg.Conn.backend_pid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L325" target="_blank" rel="noopener" title="pg.Conn.backend_pid on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.backend_pid(c: Conn) -> u32
-```
-
-Backend process ID reported by `BackendKeyData` (`0` if not received).
-
-<div class="ref-item" id="pg-Conn-cached_stmt_count"><a class="ref-name" href="#pg-Conn-cached_stmt_count">pg.Conn.cached_stmt_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L328" target="_blank" rel="noopener" title="pg.Conn.cached_stmt_count on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.cached_stmt_count(c: Conn) -> u64
-```
-
-Number of prepared statements currently retained in the connection cache.
-
-<div class="ref-item" id="pg-Conn-check_idle"><a class="ref-name" href="#pg-Conn-check_idle">pg.Conn.check_idle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L437" target="_blank" rel="noopener" title="pg.Conn.check_idle on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.check_idle(mut c: Conn) -> bool needs { std.sys.Net, std.sys.Poll }
-```
-
-Performs a bounded, best-effort non-blocking liveness check on an idle connection without
-sending a query.
-
-Processes immediately available async frames (`NoticeResponse`, `ParameterStatus`,
-`NotificationResponse`) into the connection's bounded inbox until the socket reports
-`WouldBlock`, up to 64 frames, 8 non-blocking reads, and
-`min(65_536, Config.max_pipeline_rx_bytes)` bytes read or buffered (`65_536` when
-`max_pipeline_rx_bytes == 0`; on TLS, `tls.io.Stream.read` decrypts one record of up to
-16 KiB plaintext at a time, so the byte budget may be exceeded by up to one record before
-failing closed). Incomplete async frames within budget remain buffered in the connection's
-receive buffer.
-
-Returns `false` if the connection is already closed or not in `TxStatus.Idle`. Marks the
-connection closed (`Conn.is_closed() == true`, so a subsequent `Conn.close()` skips sending
-`Terminate` and TLS `close_notify`) and returns `false` on EOF/reset, read/decode errors,
-malformed or oversized headers, any leading byte other than `'N'`, `'S'`, or `'A'` (including
-incomplete `ErrorResponse` or stray `ReadyForQuery` frames), or exhausting the frame, read,
-or byte budget before observing `WouldBlock`.
-
-<div class="ref-item" id="pg-Conn-clear_stmt_cache"><a class="ref-name" href="#pg-Conn-clear_stmt_cache">pg.Conn.clear_stmt_cache</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L341" target="_blank" rel="noopener" title="pg.Conn.clear_stmt_cache on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.clear_stmt_cache(mut c: Conn)
-```
-
-Clears all cached prepared statements and queues server-side `Close` frames
-to be flushed on the next extended-query batch outside a failed transaction.
-
-<div class="ref-item" id="pg-Conn-close"><a class="ref-name" href="#pg-Conn-close">pg.Conn.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L609" target="_blank" rel="noopener" title="pg.Conn.close on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.close(move c: Conn) needs { std.sys.Net, std.sys.Poll }
-```
-
-Sends `Terminate` (`'X'`) when the connection is still healthy and closes the transport.
-
-<div class="ref-item" id="pg-Conn-copy_in"><a class="ref-name" href="#pg-Conn-copy_in">pg.Conn.copy_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L257" target="_blank" rel="noopener" title="pg.Conn.copy_in on GitHub">pkg/pg/copy.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.copy_in(mut c: Conn, sql: str, next_chunk: |mut Vec<u8>| -> bool from { next_chunk } fails E) -> u64 needs { std.sys.Net, std.sys.Poll } fails { Error, E }
-```
-
-Runs a streaming `COPY ... FROM STDIN` statement without buffering the whole payload.
-Repeatedly clears `buf` and invokes `next_chunk(mut buf)`: return `true` to transmit `buf`
-as `CopyData` (`'d'`), or `false` when all data has been produced (any bytes written before
-returning `false` are ignored). Sends `CopyDone` (`'c'`) and drains to `ReadyForQuery` on
-completion; if `next_chunk` fails, sends `CopyFail` (`'f'`), drains to `ReadyForQuery`, and
-preserves the original error `E`.
-
-<div class="ref-item" id="pg-Conn-copy_in_chunks"><a class="ref-name" href="#pg-Conn-copy_in_chunks">pg.Conn.copy_in_chunks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L291" target="_blank" rel="noopener" title="pg.Conn.copy_in_chunks on GitHub">pkg/pg/copy.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.copy_in_chunks(mut c: Conn, sql: str, chunks: [Vec<u8>]) -> u64 needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Runs a `COPY ... FROM STDIN` statement by sending each slice in `chunks` as `CopyData`,
-then `CopyDone`, returning the row count from `CommandComplete`.
-
-<div class="ref-item" id="pg-Conn-copy_out"><a class="ref-name" href="#pg-Conn-copy_out">pg.Conn.copy_out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L120" target="_blank" rel="noopener" title="pg.Conn.copy_out on GitHub">pkg/pg/copy.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.copy_out(mut c: Conn, sql: str, on_chunk: |[u8]| -> () from { on_chunk } fails E) -> u64 needs { std.sys.Net, std.sys.Poll } fails { Error, E }
-```
-
-Streams a `COPY ... TO STDOUT` statement, invoking `on_chunk` for each `CopyData` payload.
-Returns the row count parsed from `CommandComplete` (`0` if absent). If `on_chunk` fails, the
-remaining `COPY OUT` stream is drained to `ReadyForQuery` (or `c` is marked closed on I/O or
-protocol error) before propagating the callback's error.
-
-<div class="ref-item" id="pg-Conn-copy_out_chunks"><a class="ref-name" href="#pg-Conn-copy_out_chunks">pg.Conn.copy_out_chunks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L152" target="_blank" rel="noopener" title="pg.Conn.copy_out_chunks on GitHub">pkg/pg/copy.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.copy_out_chunks(mut c: Conn, sql: str) -> Vec<Vec<u8>> needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Executes a `COPY ... TO STDOUT` statement and returns all `CopyData` chunks collected in memory.
-
-<div class="ref-item" id="pg-Conn-drain_notices"><a class="ref-name" href="#pg-Conn-drain_notices">pg.Conn.drain_notices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L372" target="_blank" rel="noopener" title="pg.Conn.drain_notices on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.drain_notices(mut c: Conn) -> Vec<ServerError>
-```
-
-Returns and clears all queued `NoticeResponse` messages in FIFO order.
-
-<div class="ref-item" id="pg-Conn-drain_notifications"><a class="ref-name" href="#pg-Conn-drain_notifications">pg.Conn.drain_notifications</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L381" target="_blank" rel="noopener" title="pg.Conn.drain_notifications on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.drain_notifications(mut c: Conn) -> Vec<Notification>
-```
-
-Returns and clears all queued `NotificationResponse` messages in FIFO order.
-
-<div class="ref-item" id="pg-Conn-dropped_notices"><a class="ref-name" href="#pg-Conn-dropped_notices">pg.Conn.dropped_notices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L331" target="_blank" rel="noopener" title="pg.Conn.dropped_notices on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.dropped_notices(c: Conn) -> u64
-```
-
-Number of `NoticeResponse` entries dropped because the queue count or byte limit was reached.
-
-<div class="ref-item" id="pg-Conn-dropped_notifications"><a class="ref-name" href="#pg-Conn-dropped_notifications">pg.Conn.dropped_notifications</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L334" target="_blank" rel="noopener" title="pg.Conn.dropped_notifications on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.dropped_notifications(c: Conn) -> u64
-```
-
-Number of `NotificationResponse` entries dropped because the queue count or byte limit was reached.
-
-<div class="ref-item" id="pg-Conn-dropped_params"><a class="ref-name" href="#pg-Conn-dropped_params">pg.Conn.dropped_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L337" target="_blank" rel="noopener" title="pg.Conn.dropped_params on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.dropped_params(c: Conn) -> u64
-```
-
-Number of `ParameterStatus` entries dropped because the server parameter count or byte limit was reached.
-
-<div class="ref-item" id="pg-Conn-exec"><a class="ref-name" href="#pg-Conn-exec">pg.Conn.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L678" target="_blank" rel="noopener" title="pg.Conn.exec on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.exec(mut c: Conn, sql: str, params: [Param], stmt_id: u64, prepare: PrepareMode) -> i64 needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Executes a parameterized statement via the extended query protocol and returns `rows_affected`.
-
-`stmt_id` is treated strictly as a lookup hash when `prepare` is `PrepareMode.Auto` and
-`stmt_id != 0`: hits require identical `sql` and parameter OIDs, and collisions execute unnamed.
-
-<div class="ref-item" id="pg-Conn-is_closed"><a class="ref-name" href="#pg-Conn-is_closed">pg.Conn.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L314" target="_blank" rel="noopener" title="pg.Conn.is_closed on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.is_closed(c: Conn) -> bool
-```
-
-True once the connection hit an unrecoverable I/O or protocol framing failure.
-
-<div class="ref-item" id="pg-Conn-is_tls"><a class="ref-name" href="#pg-Conn-is_tls">pg.Conn.is_tls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L317" target="_blank" rel="noopener" title="pg.Conn.is_tls on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.is_tls(c: Conn) -> bool
-```
-
-True when the connection was upgraded to TLS 1.3 via `SSLRequest`.
-
-<div class="ref-item" id="pg-Conn-listen"><a class="ref-name" href="#pg-Conn-listen">pg.Conn.listen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L390" target="_blank" rel="noopener" title="pg.Conn.listen on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.listen(mut c: Conn, channel: str) needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Subscribes this session to `channel` via `LISTEN "channel"`.
-
-<div class="ref-item" id="pg-Conn-notify"><a class="ref-name" href="#pg-Conn-notify">pg.Conn.notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L407" target="_blank" rel="noopener" title="pg.Conn.notify on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.notify(mut c: Conn, channel: str, payload: str) needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Sends a notification on `channel` with `payload` via `NOTIFY "channel", 'payload'`.
-
-<div class="ref-item" id="pg-Conn-poll_notification"><a class="ref-name" href="#pg-Conn-poll_notification">pg.Conn.poll_notification</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L494" target="_blank" rel="noopener" title="pg.Conn.poll_notification on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.poll_notification(mut c: Conn) -> Option<Notification> needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Returns the next pending notification without blocking when no complete frame is available.
-Drains any already-queued notification first; otherwise reads immediately available bytes from
-the socket (plain TCP via `readable`, TLS via non-blocking `Stream.read`), buffering partial
-frames in `rx` and recording interleaved `NoticeResponse` / `ParameterStatus` messages.
-
-<div class="ref-item" id="pg-Conn-query"><a class="ref-name" href="#pg-Conn-query">pg.Conn.query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L687" target="_blank" rel="noopener" title="pg.Conn.query on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.query(mut c: Conn, sql: str, params: [Param], stmt_id: u64, prepare: PrepareMode) -> QueryResult needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Executes a parameterized query via the extended query protocol and returns its `QueryResult`.
-
-`stmt_id` is treated strictly as a lookup hash when `prepare` is `PrepareMode.Auto` and
-`stmt_id != 0`: hits require identical `sql` and parameter OIDs, and collisions execute unnamed.
-
-<div class="ref-item" id="pg-Conn-run_pipeline"><a class="ref-name" href="#pg-Conn-run_pipeline">pg.Conn.run_pipeline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L439" target="_blank" rel="noopener" title="pg.Conn.run_pipeline on GitHub">pkg/pg/pipeline.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.run_pipeline(mut c: Conn, move p: Pipeline) -> Vec<PipelineResult> needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Executes all operations in `p` in a single batch terminated by one `Sync` (`'S'`), interleaving
-non-blocking reads into `rx` (bounded by `Config.max_pipeline_rx_bytes`) while writing to avoid
-send/receive buffer deadlocks on large batches.
-
-Drains any pending deferred `Close` frames first (unless currently in a failed transaction).
-If an operation fails with `ErrorResponse` and the server returns `ReadyForQuery`, that slot
-receives `PipelineResult.Error(srv)` and every subsequent slot receives `PipelineResult.Aborted`.
-A `FATAL` followed by EOF (during pending closes, an op, or `Sync`) or a deferred `ErrorResponse`
-at `Sync` fails `run_pipeline` with `Error.Server(srv)`.
-
-<div class="ref-item" id="pg-Conn-savepoint"><a class="ref-name" href="#pg-Conn-savepoint">pg.Conn.savepoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/tx.blood#L158" target="_blank" rel="noopener" title="pg.Conn.savepoint on GitHub">pkg/pg/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.savepoint<T>(mut c: Conn, name: str, body: |mut Conn| -> T from { body } fails E) -> T needs { std.sys.Net, std.sys.Poll } fails { Error, E }
-```
-
-Runs `body` inside a named `SAVEPOINT` (validated and quoted via `quote_ident`).
-Releases the savepoint on normal return; on error issues `ROLLBACK TO SAVEPOINT` and (only if
-that succeeds without leaving `Failed`) `RELEASE SAVEPOINT`, marking `c` closed if either
-fails while preserving the original error `E`.
-
-<div class="ref-item" id="pg-Conn-server_param"><a class="ref-name" href="#pg-Conn-server_param">pg.Conn.server_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L320" target="_blank" rel="noopener" title="pg.Conn.server_param on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.server_param(c: Conn, name: str) -> Option<str>
-```
-
-Looks up a server runtime parameter received via `ParameterStatus` (such as `server_version`).
-
-<div class="ref-item" id="pg-Conn-simple_query"><a class="ref-name" href="#pg-Conn-simple_query">pg.Conn.simple_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L620" target="_blank" rel="noopener" title="pg.Conn.simple_query on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.simple_query(mut c: Conn, sql: str) -> Vec<QueryResult> needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Executes one or more SQL statements via the simple query protocol (`'Q'`).
-Always drains messages until `ReadyForQuery` so framing remains synchronized after errors.
-
-<div class="ref-item" id="pg-Conn-tx"><a class="ref-name" href="#pg-Conn-tx">pg.Conn.tx</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/tx.blood#L110" target="_blank" rel="noopener" title="pg.Conn.tx on GitHub">pkg/pg/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.tx<T>(mut c: Conn, body: |mut Conn| -> T from { body } fails E) -> T needs { std.sys.Net, std.sys.Poll } fails { Error, E }
-```
-
-Runs `body` inside `BEGIN` ... `COMMIT`. Requires `Conn.tx_status()` to be `Idle` on entry.
-Rejects false-success commits (such as a failed transaction block or a `COMMIT` whose
-`CommandComplete` tag is not `"COMMIT"`). Automatically issues `ROLLBACK` on error or failed
-commit, marking `c` closed if rollback fails or fails to restore `Idle`, while preserving the
-original error `E`.
-
-Inlines the guard directly rather than forwarding `body` to `tx_with`, because block-taking
-`@inline` callees cannot forward closure parameters as values during CFG expansion.
-
-<div class="ref-item" id="pg-Conn-tx_status"><a class="ref-name" href="#pg-Conn-tx_status">pg.Conn.tx_status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L311" target="_blank" rel="noopener" title="pg.Conn.tx_status on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.tx_status(c: Conn) -> TxStatus
-```
-
-Current transaction status reported by the server's latest `ReadyForQuery`.
-
-<div class="ref-item" id="pg-Conn-tx_with"><a class="ref-name" href="#pg-Conn-tx_with">pg.Conn.tx_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/tx.blood#L133" target="_blank" rel="noopener" title="pg.Conn.tx_with on GitHub">pkg/pg/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.tx_with<T>(mut c: Conn, options: TxOptions, body: |mut Conn| -> T from { body } fails E) -> T needs { std.sys.Net, std.sys.Poll } fails { Error, E }
-```
-
-Runs `body` inside a transaction started with `format_begin_sql(options)`. Requires
-`Conn.tx_status()` to be `Idle` on entry. Verifies `COMMIT` actually committed; rolls back on
-error (marking `c` closed if rollback fails or leaves the connection non-`Idle`) while
-preserving the original error `E`.
-
-<div class="ref-item" id="pg-Conn-unlisten"><a class="ref-name" href="#pg-Conn-unlisten">pg.Conn.unlisten</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L396" target="_blank" rel="noopener" title="pg.Conn.unlisten on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.unlisten(mut c: Conn, channel: str) needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Unsubscribes this session from `channel` via `UNLISTEN "channel"`.
-
-<div class="ref-item" id="pg-Conn-unlisten_all"><a class="ref-name" href="#pg-Conn-unlisten_all">pg.Conn.unlisten_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L402" target="_blank" rel="noopener" title="pg.Conn.unlisten_all on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Conn.unlisten_all(mut c: Conn) needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Unsubscribes this session from all channels via `UNLISTEN *`.
-
-<p class="ref-owner" id="of-pg-CopyIn"><a href="#pg-CopyIn">pg.CopyIn</a></p>
-
-<div class="ref-item" id="pg-CopyIn-abort"><a class="ref-name" href="#pg-CopyIn-abort">pg.CopyIn.abort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L240" target="_blank" rel="noopener" title="pg.CopyIn.abort on GitHub">pkg/pg/copy.blood ↗</a></div>
-
-```blood sig
-pub fn CopyIn.abort(move w: CopyIn, reason: str) -> Conn needs { std.sys.Net, std.sys.Poll }
-```
-
-Aborts `w` by sending `CopyFail` (`'f'`) (unless an I/O error already closed the connection)
-and draining to `ReadyForQuery`, returning `Conn`.
-
-<div class="ref-item" id="pg-CopyIn-finish"><a class="ref-name" href="#pg-CopyIn-finish">pg.CopyIn.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L225" target="_blank" rel="noopener" title="pg.CopyIn.finish on GitHub">pkg/pg/copy.blood ↗</a></div>
-
-```blood sig
-pub fn CopyIn.finish(move w: CopyIn) -> (Conn, Result<u64, Error>) needs { std.sys.Net, std.sys.Poll }
-```
-
-Finishes `w` by sending `CopyDone` (`'c'`) and draining to `ReadyForQuery`, returning `Conn`.
-
-<div class="ref-item" id="pg-CopyIn-open"><a class="ref-name" href="#pg-CopyIn-open">pg.CopyIn.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L201" target="_blank" rel="noopener" title="pg.CopyIn.open on GitHub">pkg/pg/copy.blood ↗</a></div>
-
-```blood sig
-pub fn CopyIn.open(move c: Conn, sql: str) -> CopyInOpen needs { std.sys.Net, std.sys.Poll }
-```
-
-Starts a `COPY ... FROM STDIN` session, taking ownership of `c` into a `CopyIn` handle.
-
-<div class="ref-item" id="pg-CopyIn-write"><a class="ref-name" href="#pg-CopyIn-write">pg.CopyIn.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/copy.blood#L213" target="_blank" rel="noopener" title="pg.CopyIn.write on GitHub">pkg/pg/copy.blood ↗</a></div>
-
-```blood sig
-pub fn CopyIn.write(mut w: CopyIn, data: [u8]) needs { std.sys.Net, std.sys.Poll } fails { Error }
-```
-
-Writes `data` as one or more `CopyData` (`'d'`) frames to the active `COPY IN` stream.
-
-<p class="ref-owner" id="of-pg-Date"><a href="#pg-Date">pg.Date</a></p>
-
-<div class="ref-item" id="pg-Date-from_days"><a class="ref-name" href="#pg-Date-from_days">pg.Date.from_days</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L194" target="_blank" rel="noopener" title="pg.Date.from_days on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Date.from_days(days: i32) -> Date
-```
-
-Wraps a signed Unix epoch day count as `Date`.
-Values outside calendar years `1..=9999` format via `Date.to_text` as ISO-style
-`0000-MM-DD`, `-YYYY-MM-DD`, or `YYYYY-MM-DD` and do not round-trip through `Date.parse`;
-`Date.to_param` formats years `<= 0` with PostgreSQL's no-year-zero ` BC` suffix and years
-`>= 10000` without a leading sign.
-
-<div class="ref-item" id="pg-Date-from_ymd"><a class="ref-name" href="#pg-Date-from_ymd">pg.Date.from_ymd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L200" target="_blank" rel="noopener" title="pg.Date.from_ymd on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Date.from_ymd(year: i32, month: u8, day: u8) -> Date fails { Error }
-```
-
-Builds a validated `Date` from `(year, month, day)` for calendar years `1..=9999`
-(the strict 4-digit `YYYY-MM-DD` range accepted by `Date.parse`),
-rejecting invalid months/days. Use `Date.from_days` for raw `i32` Unix epoch-day
-offsets outside that range (those values do not round-trip through `Date.parse`).
-
-<div class="ref-item" id="pg-Date-parse"><a class="ref-name" href="#pg-Date-parse">pg.Date.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L213" target="_blank" rel="noopener" title="pg.Date.parse on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Date.parse(s: str) -> Date fails { Error }
-```
-
-Parses a strict `YYYY-MM-DD` PostgreSQL date with calendar validation (including leap years).
-
-<div class="ref-item" id="pg-Date-to_param"><a class="ref-name" href="#pg-Date-to_param">pg.Date.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L272" target="_blank" rel="noopener" title="pg.Date.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Date.to_param(d: Date) -> Param
-```
-
-Encodes `d` as a text-format `Param` tagged with `pg.DATE` (`YYYY-MM-DD`, with a ` BC`
-suffix for astronomical years `<= 0`, no year zero).
-
-<div class="ref-item" id="pg-Date-to_std"><a class="ref-name" href="#pg-Date-to_std">pg.Date.to_std</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L223" target="_blank" rel="noopener" title="pg.Date.to_std on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Date.to_std(d: Date) -> std.time.Date
-```
-
-Converts `d` to a `std.time.Date`.
-
-<div class="ref-item" id="pg-Date-to_text"><a class="ref-name" href="#pg-Date-to_text">pg.Date.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L231" target="_blank" rel="noopener" title="pg.Date.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Date.to_text(d: Date) -> str
-```
-
-Formats `d` as ISO 8601 via `std.time.format_date` (`YYYY-MM-DD` for `1..=9999`;
-`0000-MM-DD`, `-YYYY-MM-DD`, or `YYYYY-MM-DD` outside that range — values outside
-`1..=9999` do not round-trip through `Date.parse`; use `Date.to_param` for PostgreSQL BC
-wire formatting).
-
-<p class="ref-owner" id="of-pg-IntArray"><a href="#pg-IntArray">pg.IntArray</a></p>
-
-<div class="ref-item" id="pg-IntArray-new"><a class="ref-name" href="#pg-IntArray-new">pg.IntArray.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L624" target="_blank" rel="noopener" title="pg.IntArray.new on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn IntArray.new(move items: Vec<i64>) -> IntArray
-```
-
-Wraps `Vec<i64>` as `IntArray`.
-
-<div class="ref-item" id="pg-IntArray-parse"><a class="ref-name" href="#pg-IntArray-parse">pg.IntArray.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L629" target="_blank" rel="noopener" title="pg.IntArray.parse on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn IntArray.parse(s: str) -> IntArray fails { Error }
-```
-
-Decodes a 1-D PostgreSQL integer array literal (`{1,-2,3}`), rejecting `NULL` and malformed
-elements. Accepts optional explicit 1-D dimension bounds (`[lb:ub]=` or `[n]=`), validating
-the element count and discarding the lower bound.
-
-<div class="ref-item" id="pg-IntArray-to_param"><a class="ref-name" href="#pg-IntArray-to_param">pg.IntArray.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L637" target="_blank" rel="noopener" title="pg.IntArray.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn IntArray.to_param(a: IntArray) -> Param
-```
-
-Encodes `a` as a text-format `Param` tagged with `pg.INT8_ARRAY`.
-
-<div class="ref-item" id="pg-IntArray-to_text"><a class="ref-name" href="#pg-IntArray-to_text">pg.IntArray.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L634" target="_blank" rel="noopener" title="pg.IntArray.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn IntArray.to_text(a: IntArray) -> str
-```
-
-Encodes `a` as a 1-D PostgreSQL integer array literal.
-
-<p class="ref-owner" id="of-pg-Jsonb"><a href="#pg-Jsonb">pg.Jsonb</a></p>
-
-<div class="ref-item" id="pg-Jsonb-from_binary"><a class="ref-name" href="#pg-Jsonb-from_binary">pg.Jsonb.from_binary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L41" target="_blank" rel="noopener" title="pg.Jsonb.from_binary on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Jsonb.from_binary(data: [u8]) -> Jsonb fails { Error }
-```
-
-Decodes a PostgreSQL binary-format `jsonb` payload (leading version byte `1` + UTF-8 JSON).
-
-<div class="ref-item" id="pg-Jsonb-parse"><a class="ref-name" href="#pg-Jsonb-parse">pg.Jsonb.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L35" target="_blank" rel="noopener" title="pg.Jsonb.parse on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Jsonb.parse(s: str) -> Jsonb fails { Error }
-```
-
-Validates RFC 8259 JSON syntax (rejecting trailing tokens and embedded NUL bytes) into `Jsonb`.
-
-<div class="ref-item" id="pg-Jsonb-to_binary"><a class="ref-name" href="#pg-Jsonb-to_binary">pg.Jsonb.to_binary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L56" target="_blank" rel="noopener" title="pg.Jsonb.to_binary on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Jsonb.to_binary(j: Jsonb) -> Vec<u8>
-```
-
-Encodes `j` in PostgreSQL binary `jsonb` format (version byte `1` followed by UTF-8 JSON).
-
-<div class="ref-item" id="pg-Jsonb-to_param"><a class="ref-name" href="#pg-Jsonb-to_param">pg.Jsonb.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L64" target="_blank" rel="noopener" title="pg.Jsonb.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Jsonb.to_param(j: Jsonb) -> Param
-```
-
-Encodes `j` as a text-format `Param` tagged with `pg.JSONB`.
-
-<div class="ref-item" id="pg-Jsonb-to_text"><a class="ref-name" href="#pg-Jsonb-to_text">pg.Jsonb.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L53" target="_blank" rel="noopener" title="pg.Jsonb.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Jsonb.to_text(j: Jsonb) -> str
-```
-
-Returns the text-format JSON representation.
-
-<p class="ref-owner" id="of-pg-Numeric"><a href="#pg-Numeric">pg.Numeric</a></p>
-
-<div class="ref-item" id="pg-Numeric-is_infinite"><a class="ref-name" href="#pg-Numeric-is_infinite">pg.Numeric.is_infinite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L578" target="_blank" rel="noopener" title="pg.Numeric.is_infinite on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Numeric.is_infinite(n: Numeric) -> bool
-```
-
-True when `n` is `Infinity` or `-Infinity`.
-
-<div class="ref-item" id="pg-Numeric-is_nan"><a class="ref-name" href="#pg-Numeric-is_nan">pg.Numeric.is_nan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L575" target="_blank" rel="noopener" title="pg.Numeric.is_nan on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Numeric.is_nan(n: Numeric) -> bool
-```
-
-True when `n` is `NaN`.
-
-<div class="ref-item" id="pg-Numeric-parse"><a class="ref-name" href="#pg-Numeric-parse">pg.Numeric.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L489" target="_blank" rel="noopener" title="pg.Numeric.parse on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Numeric.parse(s: str) -> Numeric fails { Error }
-```
-
-Parses and validates a PostgreSQL `numeric` literal (`[+-]?digits[.digits]`, `NaN`, `[+-]?Infinity`).
-Rejects empty strings, whitespace, multiple dots, exponents, and non-digit characters.
-
-<div class="ref-item" id="pg-Numeric-to_param"><a class="ref-name" href="#pg-Numeric-to_param">pg.Numeric.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L588" target="_blank" rel="noopener" title="pg.Numeric.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Numeric.to_param(n: Numeric) -> Param
-```
-
-Encodes `n` as a text-format `Param` tagged with `pg.NUMERIC`.
-
-<div class="ref-item" id="pg-Numeric-to_text"><a class="ref-name" href="#pg-Numeric-to_text">pg.Numeric.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L581" target="_blank" rel="noopener" title="pg.Numeric.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Numeric.to_text(n: Numeric) -> str
-```
-
-Returns the canonical decimal string representation.
-
-<p class="ref-owner" id="of-pg-Param"><a href="#pg-Param">pg.Param</a></p>
-
-<div class="ref-item" id="pg-Param-ext"><a class="ref-name" href="#pg-Param-ext">pg.Param.ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L21" target="_blank" rel="noopener" title="pg.Param.ext on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Param.ext(oid: u32, binary: bool, move bytes: Option<Vec<u8>>) -> Param
-```
-
-Constructs a `Param` with an explicit type OID, format flag, and raw payload bytes.
-
-<div class="ref-item" id="pg-Param-null"><a class="ref-name" href="#pg-Param-null">pg.Param.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L16" target="_blank" rel="noopener" title="pg.Param.null on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Param.null() -> Param
-```
-
-Constructs a `NULL` `Param` with `UNSPECIFIED` OID.
-
-<div class="ref-item" id="pg-Param-text"><a class="ref-name" href="#pg-Param-text">pg.Param.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/conn.blood#L11" target="_blank" rel="noopener" title="pg.Param.text on GitHub">pkg/pg/conn.blood ↗</a></div>
-
-```blood sig
-pub fn Param.text(s: str) -> Param
-```
-
-Constructs a text-encoded `Param` with `UNSPECIFIED` OID.
-
-<p class="ref-owner" id="of-pg-Pipeline"><a href="#pg-Pipeline">pg.Pipeline</a></p>
-
-<div class="ref-item" id="pg-Pipeline-add_exec"><a class="ref-name" href="#pg-Pipeline-add_exec">pg.Pipeline.add_exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L39" target="_blank" rel="noopener" title="pg.Pipeline.add_exec on GitHub">pkg/pg/pipeline.blood ↗</a></div>
-
-```blood sig
-pub fn Pipeline.add_exec(mut p: Pipeline, sql: str, move params: Vec<Param>)
-```
-
-Appends an unnamed statement execution (`stmt_id = 0`, `PrepareMode.None`).
-
-<div class="ref-item" id="pg-Pipeline-add_exec_stmt"><a class="ref-name" href="#pg-Pipeline-add_exec_stmt">pg.Pipeline.add_exec_stmt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L49" target="_blank" rel="noopener" title="pg.Pipeline.add_exec_stmt on GitHub">pkg/pg/pipeline.blood ↗</a></div>
-
-```blood sig
-pub fn Pipeline.add_exec_stmt(mut p: Pipeline, sql: str, move params: Vec<Param>, stmt_id: u64, prepare: PrepareMode)
-```
-
-Appends a statement execution participating in `Conn`'s prepared-statement cache.
-
-<div class="ref-item" id="pg-Pipeline-add_query"><a class="ref-name" href="#pg-Pipeline-add_query">pg.Pipeline.add_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L44" target="_blank" rel="noopener" title="pg.Pipeline.add_query on GitHub">pkg/pg/pipeline.blood ↗</a></div>
-
-```blood sig
-pub fn Pipeline.add_query(mut p: Pipeline, sql: str, move params: Vec<Param>)
-```
-
-Appends an unnamed query (`stmt_id = 0`, `PrepareMode.None`).
-
-<div class="ref-item" id="pg-Pipeline-add_query_stmt"><a class="ref-name" href="#pg-Pipeline-add_query_stmt">pg.Pipeline.add_query_stmt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L54" target="_blank" rel="noopener" title="pg.Pipeline.add_query_stmt on GitHub">pkg/pg/pipeline.blood ↗</a></div>
-
-```blood sig
-pub fn Pipeline.add_query_stmt(mut p: Pipeline, sql: str, move params: Vec<Param>, stmt_id: u64, prepare: PrepareMode)
-```
-
-Appends a query participating in `Conn`'s prepared-statement cache.
-
-<div class="ref-item" id="pg-Pipeline-discard"><a class="ref-name" href="#pg-Pipeline-discard">pg.Pipeline.discard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L64" target="_blank" rel="noopener" title="pg.Pipeline.discard on GitHub">pkg/pg/pipeline.blood ↗</a></div>
-
-```blood sig
-pub fn Pipeline.discard(move p: Pipeline)
-```
-
-Discards an unexecuted `Pipeline` without touching any connection.
-
-<div class="ref-item" id="pg-Pipeline-is_empty"><a class="ref-name" href="#pg-Pipeline-is_empty">pg.Pipeline.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L36" target="_blank" rel="noopener" title="pg.Pipeline.is_empty on GitHub">pkg/pg/pipeline.blood ↗</a></div>
-
-```blood sig
-pub fn Pipeline.is_empty(p: Pipeline) -> bool
-```
-
-True when `p` contains no queued operations.
-
-<div class="ref-item" id="pg-Pipeline-len"><a class="ref-name" href="#pg-Pipeline-len">pg.Pipeline.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L33" target="_blank" rel="noopener" title="pg.Pipeline.len on GitHub">pkg/pg/pipeline.blood ↗</a></div>
-
-```blood sig
-pub fn Pipeline.len(p: Pipeline) -> u64
-```
-
-Number of queued operations in `p`.
-
-<div class="ref-item" id="pg-Pipeline-new"><a class="ref-name" href="#pg-Pipeline-new">pg.Pipeline.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/pipeline.blood#L30" target="_blank" rel="noopener" title="pg.Pipeline.new on GitHub">pkg/pg/pipeline.blood ↗</a></div>
-
-```blood sig
-pub fn Pipeline.new() -> Pipeline
-```
-
-Creates an empty `Pipeline`.
-
-<p class="ref-owner" id="of-pg-ScramClient"><a href="#pg-ScramClient">pg.ScramClient</a></p>
-
-<div class="ref-item" id="pg-ScramClient-client_first"><a class="ref-name" href="#pg-ScramClient-client_first">pg.ScramClient.client_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/scram.blood#L86" target="_blank" rel="noopener" title="pg.ScramClient.client_first on GitHub">pkg/pg/scram.blood ↗</a></div>
-
-```blood sig
-pub fn ScramClient.client_first(nonce: str) -> (ScramClient, str) fails { Error }
-```
-
-Begins a `SCRAM-SHA-256` exchange with an empty SASL authorization/username (`n,,n=,r=<nonce>`),
-matching PostgreSQL's convention of using the `StartupMessage` user instead.
-
-<div class="ref-item" id="pg-ScramClient-client_first_with_user"><a class="ref-name" href="#pg-ScramClient-client_first_with_user">pg.ScramClient.client_first_with_user</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/scram.blood#L91" target="_blank" rel="noopener" title="pg.ScramClient.client_first_with_user on GitHub">pkg/pg/scram.blood ↗</a></div>
-
-```blood sig
-pub fn ScramClient.client_first_with_user(user: str, nonce: str) -> (ScramClient, str) fails { Error }
-```
-
-Begins a `SCRAM-SHA-256` exchange with an explicit SASL username (`n,,n=<escaped>,r=<nonce>`).
-
-<div class="ref-item" id="pg-ScramClient-handle_server_first"><a class="ref-name" href="#pg-ScramClient-handle_server_first">pg.ScramClient.handle_server_first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/scram.blood#L124" target="_blank" rel="noopener" title="pg.ScramClient.handle_server_first on GitHub">pkg/pg/scram.blood ↗</a></div>
-
-```blood sig
-pub fn ScramClient.handle_server_first(mut sc: ScramClient, password: str, msg: str) -> str fails { Error }
-```
-
-Processes a `server-first-message` (`r=...,s=...,i=...`), verifies that the server nonce
-strictly extends `client_nonce`, validates the base64 salt and iteration count, stores the
-expected `ServerSignature`, and returns the `client-final-message`.
-
-<div class="ref-item" id="pg-ScramClient-verify_server_final"><a class="ref-name" href="#pg-ScramClient-verify_server_final">pg.ScramClient.verify_server_final</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/scram.blood#L210" target="_blank" rel="noopener" title="pg.ScramClient.verify_server_final on GitHub">pkg/pg/scram.blood ↗</a></div>
-
-```blood sig
-pub fn ScramClient.verify_server_final(mut sc: ScramClient, msg: str) fails { Error }
-```
-
-Verifies a `server-final-message` (`v=<base64>`) against the expected `ServerSignature`
-using constant-time comparison (`std.crypto.ct_eq`).
-
-<p class="ref-owner" id="of-pg-ServerError"><a href="#pg-ServerError">pg.ServerError</a></p>
-
-<div class="ref-item" id="pg-ServerError-is_check"><a class="ref-name" href="#pg-ServerError-is_check">pg.ServerError.is_check</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L29" target="_blank" rel="noopener" title="pg.ServerError.is_check on GitHub">pkg/pg/error.blood ↗</a></div>
-
-```blood sig
-pub fn ServerError.is_check(e: ServerError) -> bool
-```
-
-True when the SQLSTATE is `23514` (`check_violation`).
-
-<div class="ref-item" id="pg-ServerError-is_deadlock"><a class="ref-name" href="#pg-ServerError-is_deadlock">pg.ServerError.is_deadlock</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L35" target="_blank" rel="noopener" title="pg.ServerError.is_deadlock on GitHub">pkg/pg/error.blood ↗</a></div>
-
-```blood sig
-pub fn ServerError.is_deadlock(e: ServerError) -> bool
-```
-
-True when the SQLSTATE is `40P01` (`deadlock_detected`).
-
-<div class="ref-item" id="pg-ServerError-is_foreign_key"><a class="ref-name" href="#pg-ServerError-is_foreign_key">pg.ServerError.is_foreign_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L23" target="_blank" rel="noopener" title="pg.ServerError.is_foreign_key on GitHub">pkg/pg/error.blood ↗</a></div>
-
-```blood sig
-pub fn ServerError.is_foreign_key(e: ServerError) -> bool
-```
-
-True when the SQLSTATE is `23503` (`foreign_key_violation`).
-
-<div class="ref-item" id="pg-ServerError-is_invalid_password"><a class="ref-name" href="#pg-ServerError-is_invalid_password">pg.ServerError.is_invalid_password</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L38" target="_blank" rel="noopener" title="pg.ServerError.is_invalid_password on GitHub">pkg/pg/error.blood ↗</a></div>
-
-```blood sig
-pub fn ServerError.is_invalid_password(e: ServerError) -> bool
-```
-
-True when the SQLSTATE is `28P01` (`invalid_password`).
-
-<div class="ref-item" id="pg-ServerError-is_not_null"><a class="ref-name" href="#pg-ServerError-is_not_null">pg.ServerError.is_not_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L26" target="_blank" rel="noopener" title="pg.ServerError.is_not_null on GitHub">pkg/pg/error.blood ↗</a></div>
-
-```blood sig
-pub fn ServerError.is_not_null(e: ServerError) -> bool
-```
-
-True when the SQLSTATE is `23502` (`not_null_violation`).
-
-<div class="ref-item" id="pg-ServerError-is_serialization_failure"><a class="ref-name" href="#pg-ServerError-is_serialization_failure">pg.ServerError.is_serialization_failure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L32" target="_blank" rel="noopener" title="pg.ServerError.is_serialization_failure on GitHub">pkg/pg/error.blood ↗</a></div>
-
-```blood sig
-pub fn ServerError.is_serialization_failure(e: ServerError) -> bool
-```
-
-True when the SQLSTATE is `40001` (`serialization_failure`).
-
-<div class="ref-item" id="pg-ServerError-is_unique"><a class="ref-name" href="#pg-ServerError-is_unique">pg.ServerError.is_unique</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/error.blood#L20" target="_blank" rel="noopener" title="pg.ServerError.is_unique on GitHub">pkg/pg/error.blood ↗</a></div>
-
-```blood sig
-pub fn ServerError.is_unique(e: ServerError) -> bool
-```
-
-True when the SQLSTATE is `23505` (`unique_violation`).
-
-<p class="ref-owner" id="of-pg-TcpTransport"><a href="#pg-TcpTransport">pg.TcpTransport</a></p>
-
-<div class="ref-item" id="pg-TcpTransport-close"><a class="ref-name" href="#pg-TcpTransport-close">pg.TcpTransport.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/transport.blood#L99" target="_blank" rel="noopener" title="pg.TcpTransport.close on GitHub">pkg/pg/transport.blood ↗</a></div>
-
-```blood sig
-pub fn TcpTransport.close(move t: TcpTransport) needs { std.sys.Net }
-```
-
-Closes the underlying socket descriptor, suppressing close-time errors.
-
-<div class="ref-item" id="pg-TcpTransport-new"><a class="ref-name" href="#pg-TcpTransport-new">pg.TcpTransport.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/transport.blood#L18" target="_blank" rel="noopener" title="pg.TcpTransport.new on GitHub">pkg/pg/transport.blood ↗</a></div>
-
-```blood sig
-pub fn TcpTransport.new(move fd: std.os.Fd) -> TcpTransport
-```
-
-Wraps an already-connected `std.os.Fd` as a `TcpTransport`.
-
-<div class="ref-item" id="pg-TcpTransport-read_some"><a class="ref-name" href="#pg-TcpTransport-read_some">pg.TcpTransport.read_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/transport.blood#L80" target="_blank" rel="noopener" title="pg.TcpTransport.read_some on GitHub">pkg/pg/transport.blood ↗</a></div>
-
-```blood sig
-pub fn TcpTransport.read_some(t: TcpTransport, mut dst: std.bytes.Bytes, max_bytes: u64) -> u64 needs { std.sys.Net } fails { Error }
-```
-
-Reads up to `max_bytes` from the socket onto the end of `dst`, retrying `EINTR`.
-Returns `0` on clean peer EOF.
-
-<div class="ref-item" id="pg-TcpTransport-write_all"><a class="ref-name" href="#pg-TcpTransport-write_all">pg.TcpTransport.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/transport.blood#L69" target="_blank" rel="noopener" title="pg.TcpTransport.write_all on GitHub">pkg/pg/transport.blood ↗</a></div>
-
-```blood sig
-pub fn TcpTransport.write_all(t: TcpTransport, data: [u8]) needs { std.sys.Net } fails { Error }
-```
-
-Writes every byte of `data` to the socket (`std.sys.Net.send` retries `EINTR` internally).
-
-<p class="ref-owner" id="of-pg-TextArray"><a href="#pg-TextArray">pg.TextArray</a></p>
-
-<div class="ref-item" id="pg-TextArray-new"><a class="ref-name" href="#pg-TextArray-new">pg.TextArray.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L648" target="_blank" rel="noopener" title="pg.TextArray.new on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn TextArray.new(move items: Vec<str>) -> TextArray
-```
-
-Wraps `Vec<str>` as `TextArray`.
-
-<div class="ref-item" id="pg-TextArray-parse"><a class="ref-name" href="#pg-TextArray-parse">pg.TextArray.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L654" target="_blank" rel="noopener" title="pg.TextArray.parse on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn TextArray.parse(s: str) -> TextArray fails { Error }
-```
-
-Decodes a 1-D PostgreSQL `text[]` literal, rejecting unquoted `NULL` elements while preserving
-quoted `"NULL"` and escaped commas/braces/quotes/backslashes. Accepts optional explicit 1-D
-dimension bounds (`[lb:ub]=` or `[n]=`), validating the element count and discarding the lower
-bound.
-
-<div class="ref-item" id="pg-TextArray-to_param"><a class="ref-name" href="#pg-TextArray-to_param">pg.TextArray.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L672" target="_blank" rel="noopener" title="pg.TextArray.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn TextArray.to_param(a: TextArray) -> Param
-```
-
-Encodes `a` as a text-format `Param` tagged with `pg.TEXT_ARRAY`.
-
-<div class="ref-item" id="pg-TextArray-to_text"><a class="ref-name" href="#pg-TextArray-to_text">pg.TextArray.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L667" target="_blank" rel="noopener" title="pg.TextArray.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn TextArray.to_text(a: TextArray) -> str
-```
-
-Encodes `a` as a 1-D PostgreSQL `text[]` literal, quoting `NULL`, empty strings, and delimiters.
-
-<p class="ref-owner" id="of-pg-Timestamptz"><a href="#pg-Timestamptz">pg.Timestamptz</a></p>
-
-<div class="ref-item" id="pg-Timestamptz-from_micros"><a class="ref-name" href="#pg-Timestamptz-from_micros">pg.Timestamptz.from_micros</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L288" target="_blank" rel="noopener" title="pg.Timestamptz.from_micros on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamptz.from_micros(micros: i64) -> Timestamptz
-```
-
-Wraps a signed Unix epoch microsecond count as `Timestamptz`.
-
-<div class="ref-item" id="pg-Timestamptz-from_timestamp"><a class="ref-name" href="#pg-Timestamptz-from_timestamp">pg.Timestamptz.from_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L292" target="_blank" rel="noopener" title="pg.Timestamptz.from_timestamp on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamptz.from_timestamp(ts: std.time.Timestamp) -> Timestamptz
-```
-
-Converts a `std.time.Timestamp` (nanoseconds) into `Timestamptz` using floor division toward
-negative infinity so sub-microsecond timestamps truncate consistently.
-
-<div class="ref-item" id="pg-Timestamptz-parse"><a class="ref-name" href="#pg-Timestamptz-parse">pg.Timestamptz.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L308" target="_blank" rel="noopener" title="pg.Timestamptz.parse on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamptz.parse(s: str) -> Timestamptz fails { Error }
-```
-
-Parses RFC 3339 or PostgreSQL text-format `timestamptz` (`YYYY-MM-DD[ Tt]HH:MM:SS[.frac](Z|±HH[:MM[:SS]])`).
-Requires an explicit timezone suffix and rejects malformed dates, times, overflow, or a
-converted UTC year outside `0001..=9999`.
-
-<div class="ref-item" id="pg-Timestamptz-push_text"><a class="ref-name" href="#pg-Timestamptz-push_text">pg.Timestamptz.push_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L441" target="_blank" rel="noopener" title="pg.Timestamptz.push_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamptz.push_text(t: Timestamptz, mut out: str)
-```
-
-Appends `t` formatted as RFC 3339 UTC (`YYYY-MM-DDTHH:MM:SS[.frac]Z`, trimming trailing zeros).
-
-<div class="ref-item" id="pg-Timestamptz-to_param"><a class="ref-name" href="#pg-Timestamptz-to_param">pg.Timestamptz.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L464" target="_blank" rel="noopener" title="pg.Timestamptz.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamptz.to_param(t: Timestamptz) -> Param
-```
-
-Encodes `t` as a text-format `Param` tagged with `pg.TIMESTAMPTZ`
-(`YYYY-MM-DDTHH:MM:SS[.frac]Z`, or `YYYY-MM-DD HH:MM:SS[.frac]+00 BC` for astronomical years `<= 0`).
-
-<div class="ref-item" id="pg-Timestamptz-to_text"><a class="ref-name" href="#pg-Timestamptz-to_text">pg.Timestamptz.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L452" target="_blank" rel="noopener" title="pg.Timestamptz.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamptz.to_text(t: Timestamptz) -> str
-```
-
-Formats `t` as RFC 3339 UTC (`YYYY-MM-DDTHH:MM:SS[.frac]Z`).
-
-<div class="ref-item" id="pg-Timestamptz-to_timestamp"><a class="ref-name" href="#pg-Timestamptz-to_timestamp">pg.Timestamptz.to_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L298" target="_blank" rel="noopener" title="pg.Timestamptz.to_timestamp on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamptz.to_timestamp(t: Timestamptz) -> std.time.Timestamp fails { Error }
-```
-
-Converts `t` into a `std.time.Timestamp` (nanoseconds), failing if out of `i64` ns range
-(roughly years 1677..2262).
-
-<p class="ref-owner" id="of-pg-Uuid"><a href="#pg-Uuid">pg.Uuid</a></p>
-
-<div class="ref-item" id="pg-Uuid-from_bytes"><a class="ref-name" href="#pg-Uuid-from_bytes">pg.Uuid.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L78" target="_blank" rel="noopener" title="pg.Uuid.from_bytes on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Uuid.from_bytes(bytes: [u8; 16]) -> Uuid
-```
-
-Wraps a 16-byte big-endian UUID array.
-
-<div class="ref-item" id="pg-Uuid-nil"><a class="ref-name" href="#pg-Uuid-nil">pg.Uuid.nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L75" target="_blank" rel="noopener" title="pg.Uuid.nil on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Uuid.nil() -> Uuid
-```
-
-The all-zero nil UUID (`00000000-0000-0000-0000-000000000000`).
-
-<div class="ref-item" id="pg-Uuid-parse"><a class="ref-name" href="#pg-Uuid-parse">pg.Uuid.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L88" target="_blank" rel="noopener" title="pg.Uuid.parse on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Uuid.parse(s: str) -> Uuid fails { Error }
-```
-
-Parses a UUID from either canonical hyphenated form (`8-4-4-4-12`) or 32 contiguous hex digits,
-accepting uppercase or lowercase hex. Rejects braces, misplaced hyphens, and wrong lengths.
-
-<div class="ref-item" id="pg-Uuid-push_text"><a class="ref-name" href="#pg-Uuid-push_text">pg.Uuid.push_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L122" target="_blank" rel="noopener" title="pg.Uuid.push_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Uuid.push_text(u: Uuid, mut out: str)
-```
-
-Appends the canonical hyphenated lowercase UUID string to `out`.
-
-<div class="ref-item" id="pg-Uuid-to_param"><a class="ref-name" href="#pg-Uuid-to_param">pg.Uuid.to_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L136" target="_blank" rel="noopener" title="pg.Uuid.to_param on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Uuid.to_param(u: Uuid) -> Param
-```
-
-Encodes `u` as a text-format `Param` tagged with `pg.UUID`.
-
-<div class="ref-item" id="pg-Uuid-to_text"><a class="ref-name" href="#pg-Uuid-to_text">pg.Uuid.to_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/pg/types.blood#L127" target="_blank" rel="noopener" title="pg.Uuid.to_text on GitHub">pkg/pg/types.blood ↗</a></div>
-
-```blood sig
-pub fn Uuid.to_text(u: Uuid) -> str
-```
-
-Formats `u` as canonical lowercase `xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx`.
 
 
 ## Constants

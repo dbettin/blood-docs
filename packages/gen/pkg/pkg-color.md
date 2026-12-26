@@ -69,6 +69,20 @@ pub struct ColorMatrix { x: [f64; 3], y: [f64; 3], z: [f64; 3] }
 
 Row-major `3x3` `f64` matrix acting on column vectors.
 
+<div class="ref-members" id="of-color-ColorMatrix">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-ColorMatrix-apply" data-of="color.ColorMatrix"><a class="ref-name" href="#color-ColorMatrix-apply">color.ColorMatrix.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/primaries.blood#L63" target="_blank" rel="noopener" title="color.ColorMatrix.apply on GitHub">pkg/color/primaries.blood ↗</a></div>
+
+```blood sig
+pub fn ColorMatrix.apply(m: ColorMatrix, rgb: Rgb) -> Rgb
+```
+
+Multiply `m` by cleaned `rgb`, saturating outputs to the finite `f32` range.
+
+</div>
+
 <div class="ref-item" id="color-CubeError"><a class="ref-name" href="#color-CubeError">color.CubeError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/cube.blood#L29" target="_blank" rel="noopener" title="color.CubeError on GitHub">pkg/color/cube.blood ↗</a></div>
 
 ```blood sig
@@ -85,6 +99,41 @@ pub struct CubeLut
 
 Validated 1D or 3D Adobe `.cube` lookup table stored in red-fastest order.
 
+<div class="ref-members" id="of-color-CubeLut">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-CubeLut-parse" data-of="color.CubeLut"><a class="ref-name" href="#color-CubeLut-parse">color.CubeLut.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/cube.blood#L246" target="_blank" rel="noopener" title="color.CubeLut.parse on GitHub">pkg/color/cube.blood ↗</a></div>
+
+```blood sig
+pub fn CubeLut.parse(source: str) -> CubeLut fails { CubeError }
+```
+
+Parse a single-table 1D or 3D `.cube` string. Accepts LF, CRLF and CR, an optional UTF-8 BOM,
+full-line or trailing `#` comments, and Resolve `LUT_1D_INPUT_RANGE` / `LUT_3D_INPUT_RANGE`
+headers as uniform domain bounds (mismatched dimension fails `InvalidDomain`; combining with
+`DOMAIN_MIN` or `DOMAIN_MAX` fails `DuplicateHeader`).
+
+<div class="ref-item" id="color-CubeLut-parse_3d" data-of="color.CubeLut"><a class="ref-name" href="#color-CubeLut-parse_3d">color.CubeLut.parse_3d</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/cube.blood#L252" target="_blank" rel="noopener" title="color.CubeLut.parse_3d on GitHub">pkg/color/cube.blood ↗</a></div>
+
+```blood sig
+pub fn CubeLut.parse_3d(source: str, max_side: u64) -> (u64, Rgb, Rgb, Vec<Rgb>) fails { CubeError }
+```
+
+Bound the side before reserving any rows. Hand off the validated 3D grid in file order
+(red fastest), without copying its samples or exposing mutable `CubeLut` internals.
+
+<div class="ref-item" id="color-CubeLut-sample" data-of="color.CubeLut"><a class="ref-name" href="#color-CubeLut-sample">color.CubeLut.sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/cube.blood#L356" target="_blank" rel="noopener" title="color.CubeLut.sample on GitHub">pkg/color/cube.blood ↗</a></div>
+
+```blood sig
+pub fn CubeLut.sample(lut: CubeLut, c: Rgb, mode: Interpolation) -> Rgb
+```
+
+Sample `lut` at `c` in `O(1)` without allocating. Inputs clamp to the LUT domain (`NaN`
+picks `domain_min`). A 1D table ignores `mode` and interpolates each channel independently.
+
+</div>
+
 <div class="ref-item" id="color-Curve"><a class="ref-name" href="#color-Curve">color.Curve</a><a class="ref-of" href="#of-color-Curve">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/curve.blood#L22" target="_blank" rel="noopener" title="color.Curve on GitHub">pkg/color/curve.blood ↗</a></div>
 
 ```blood sig
@@ -92,6 +141,36 @@ pub struct Curve
 ```
 
 Compiled monotone piecewise cubic Hermite curve (Fritsch–Butland tangents).
+
+<div class="ref-members" id="of-color-Curve">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-Curve-apply" data-of="color.Curve"><a class="ref-name" href="#color-Curve-apply">color.Curve.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/curve.blood#L135" target="_blank" rel="noopener" title="color.Curve.apply on GitHub">pkg/color/curve.blood ↗</a></div>
+
+```blood sig
+pub fn Curve.apply(curve: Curve, c: Rgb) -> Rgb
+```
+
+Apply `curve` independently to all three channels of `c`.
+
+<div class="ref-item" id="color-Curve-new" data-of="color.Curve"><a class="ref-name" href="#color-Curve-new">color.Curve.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/curve.blood#L32" target="_blank" rel="noopener" title="color.Curve.new on GitHub">pkg/color/curve.blood ↗</a></div>
+
+```blood sig
+pub fn Curve.new(points: [Knot]) -> Curve fails { CurveError }
+```
+
+Compile at least two finite knots with strictly increasing `x`. Errors use zero-based indices.
+
+<div class="ref-item" id="color-Curve-sample" data-of="color.Curve"><a class="ref-name" href="#color-Curve-sample">color.Curve.sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/curve.blood#L93" target="_blank" rel="noopener" title="color.Curve.sample on GitHub">pkg/color/curve.blood ↗</a></div>
+
+```blood sig
+pub fn Curve.sample(curve: Curve, value: f32) -> f32
+```
+
+Evaluate `curve` at `value` in `O(log n)` without allocating. Non-finite inputs sample `0.0`.
+
+</div>
 
 <div class="ref-item" id="color-CurveError"><a class="ref-name" href="#color-CurveError">color.CurveError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/curve.blood#L16" target="_blank" rel="noopener" title="color.CurveError on GitHub">pkg/color/curve.blood ↗</a></div>
 
@@ -119,6 +198,20 @@ Map the input range to the output range with a signed `1/gamma` power between th
 Continues outside both endpoints. A collapsed, reversed or non-finite input range bypasses
 the adjustment; a reversed output range makes a negative.
 
+<div class="ref-members" id="of-color-Levels">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-Levels-apply" data-of="color.Levels"><a class="ref-name" href="#color-Levels-apply">color.Levels.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/correction.blood#L94" target="_blank" rel="noopener" title="color.Levels.apply on GitHub">pkg/color/correction.blood ↗</a></div>
+
+```blood sig
+pub fn Levels.apply(l: Levels, rgb: Rgb) -> Rgb
+```
+
+Apply the levels mapping to `rgb`.
+
+</div>
+
 <div class="ref-item" id="color-LiftGammaGain"><a class="ref-name" href="#color-LiftGammaGain">color.LiftGammaGain</a><a class="ref-of" href="#of-color-LiftGammaGain">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/correction.blood#L42" target="_blank" rel="noopener" title="color.LiftGammaGain on GitHub">pkg/color/correction.blood ↗</a></div>
 
 ```blood sig
@@ -127,6 +220,20 @@ pub struct LiftGammaGain { lift: Rgb, gamma: Rgb, gain: Rgb }
 
 Independent shadow and highlight wheels, followed by a midtone power. Before gamma,
 input zero lands on `lift` and input one on `gain`, even when the two wheels differ.
+
+<div class="ref-members" id="of-color-LiftGammaGain">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-LiftGammaGain-apply" data-of="color.LiftGammaGain"><a class="ref-name" href="#color-LiftGammaGain-apply">color.LiftGammaGain.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/correction.blood#L58" target="_blank" rel="noopener" title="color.LiftGammaGain.apply on GitHub">pkg/color/correction.blood ↗</a></div>
+
+```blood sig
+pub fn LiftGammaGain.apply(w: LiftGammaGain, rgb: Rgb) -> Rgb
+```
+
+Apply lift, gain and midtone gamma to `rgb`.
+
+</div>
 
 <div class="ref-item" id="color-Perceptual"><a class="ref-name" href="#color-Perceptual">color.Perceptual</a><a class="ref-of" href="#of-color-Perceptual">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/correction.blood#L185" target="_blank" rel="noopener" title="color.Perceptual on GitHub">pkg/color/correction.blood ↗</a></div>
 
@@ -137,6 +244,20 @@ pub struct Perceptual { hue_deg: f32, saturation: f32, lightness: f32, vibrance:
 Hue rotation in degrees, chroma multiplier (`0..4`), additive Oklab lightness (`-1..1`),
 then vibrance (`-1..1`). Set just one or combine all four in one Oklab round trip.
 
+<div class="ref-members" id="of-color-Perceptual">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-Perceptual-apply" data-of="color.Perceptual"><a class="ref-name" href="#color-Perceptual-apply">color.Perceptual.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/correction.blood#L194" target="_blank" rel="noopener" title="color.Perceptual.apply on GitHub">pkg/color/correction.blood ↗</a></div>
+
+```blood sig
+pub fn Perceptual.apply(p: Perceptual, rgb: Rgb) -> Rgb
+```
+
+Apply the perceptual adjustment to linear Rec.709 `rgb`.
+
+</div>
+
 <div class="ref-item" id="color-Rgb"><a class="ref-name" href="#color-Rgb">color.Rgb</a><a class="ref-of" href="#of-color-Rgb">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L10" target="_blank" rel="noopener" title="color.Rgb on GitHub">pkg/color/color.blood ↗</a></div>
 
 ```blood sig
@@ -144,6 +265,64 @@ pub struct Rgb { r: f32, g: f32, b: f32 }
 ```
 
 Straight linear RGB (three `f32` channels, no alpha).
+
+<div class="ref-members" id="of-color-Rgb">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-Rgb-clean" data-of="color.Rgb"><a class="ref-name" href="#color-Rgb-clean">color.Rgb.clean</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L36" target="_blank" rel="noopener" title="color.Rgb.clean on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgb.clean(c: Rgb) -> Rgb
+```
+
+Replace any non-finite (`NaN`, `±inf`) channel with `0.0`.
+
+<div class="ref-item" id="color-Rgb-from_srgb_u8" data-of="color.Rgb"><a class="ref-name" href="#color-Rgb-from_srgb_u8">color.Rgb.from_srgb_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L46" target="_blank" rel="noopener" title="color.Rgb.from_srgb_u8 on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgb.from_srgb_u8(r: u8, g: u8, b: u8) -> Rgb
+```
+
+Decode three sRGB `0..=255` bytes into linear sRGB `Rgb`.
+
+<div class="ref-item" id="color-Rgb-new" data-of="color.Rgb"><a class="ref-name" href="#color-Rgb-new">color.Rgb.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L32" target="_blank" rel="noopener" title="color.Rgb.new on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgb.new(r: f32, g: f32, b: f32) -> Rgb
+```
+
+Construct an `Rgb` from linear `f32` channels.
+
+<div class="ref-item" id="color-Rgb-relative_luminance" data-of="color.Rgb"><a class="ref-name" href="#color-Rgb-relative_luminance">color.Rgb.relative_luminance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L67" target="_blank" rel="noopener" title="color.Rgb.relative_luminance on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgb.relative_luminance(c: Rgb) -> f64
+```
+
+WCAG 2.1 relative luminance of linear sRGB `c` in `[0.0, 1.0]`, using the normative
+`0.2126 / 0.7152 / 0.0722` weights (distinct from `Primaries.to_xyz`'s full-precision Y row).
+Non-finite channels (`NaN`, `+/-Inf`) become `0.0` via `Rgb.clean`, and finite channels clamp
+to `[0.0, 1.0]`.
+
+<div class="ref-item" id="color-Rgb-to_srgb_u8" data-of="color.Rgb"><a class="ref-name" href="#color-Rgb-to_srgb_u8">color.Rgb.to_srgb_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L53" target="_blank" rel="noopener" title="color.Rgb.to_srgb_u8 on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgb.to_srgb_u8(c: Rgb) -> [u8; 3]
+```
+
+Encode linear sRGB `Rgb` into three sRGB `0..=255` bytes, clamping outside `[0.0, 1.0]`
+and mapping non-finite channels to `0`.
+
+<div class="ref-item" id="color-Rgb-with_alpha" data-of="color.Rgb"><a class="ref-name" href="#color-Rgb-with_alpha">color.Rgb.with_alpha</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L42" target="_blank" rel="noopener" title="color.Rgb.with_alpha on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgb.with_alpha(c: Rgb, a: f32) -> Rgba
+```
+
+Attach a linear alpha channel to `c`.
+
+</div>
 
 <div class="ref-item" id="color-Rgba"><a class="ref-name" href="#color-Rgba">color.Rgba</a><a class="ref-of" href="#of-color-Rgba">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L15" target="_blank" rel="noopener" title="color.Rgba on GitHub">pkg/color/color.blood ↗</a></div>
 
@@ -153,6 +332,62 @@ pub struct Rgba { r: f32, g: f32, b: f32, a: f32 }
 
 Linear RGBA (four `f32` channels). Straight alpha unless converted with `Rgba.premultiply`.
 Matches `ui.Color`'s field layout and names.
+
+<div class="ref-members" id="of-color-Rgba">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-Rgba-clean" data-of="color.Rgba"><a class="ref-name" href="#color-Rgba-clean">color.Rgba.clean</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L100" target="_blank" rel="noopener" title="color.Rgba.clean on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgba.clean(c: Rgba) -> Rgba
+```
+
+Replace any non-finite (`NaN`, `±inf`) channel with `0.0`.
+
+<div class="ref-item" id="color-Rgba-clear" data-of="color.Rgba"><a class="ref-name" href="#color-Rgba-clear">color.Rgba.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L92" target="_blank" rel="noopener" title="color.Rgba.clear on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgba.clear() -> Rgba
+```
+
+Transparent black (`0, 0, 0, 0`).
+
+<div class="ref-item" id="color-Rgba-new" data-of="color.Rgba"><a class="ref-name" href="#color-Rgba-new">color.Rgba.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L88" target="_blank" rel="noopener" title="color.Rgba.new on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgba.new(r: f32, g: f32, b: f32, a: f32) -> Rgba
+```
+
+Construct an `Rgba` from linear `f32` channels.
+
+<div class="ref-item" id="color-Rgba-premultiply" data-of="color.Rgba"><a class="ref-name" href="#color-Rgba-premultiply">color.Rgba.premultiply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L107" target="_blank" rel="noopener" title="color.Rgba.premultiply on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgba.premultiply(c: Rgba) -> Rgba
+```
+
+Premultiply straight linear `Rgba` by its alpha. Non-finite channels become zero first
+(avoiding `inf * 0 = NaN`); products saturate to the finite `f32` range.
+
+<div class="ref-item" id="color-Rgba-rgb" data-of="color.Rgba"><a class="ref-name" href="#color-Rgba-rgb">color.Rgba.rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L96" target="_blank" rel="noopener" title="color.Rgba.rgb on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgba.rgb(c: Rgba) -> Rgb
+```
+
+Drop the alpha channel, returning the `Rgb` triplet unchanged.
+
+<div class="ref-item" id="color-Rgba-unpremultiply" data-of="color.Rgba"><a class="ref-name" href="#color-Rgba-unpremultiply">color.Rgba.unpremultiply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L116" target="_blank" rel="noopener" title="color.Rgba.unpremultiply on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Rgba.unpremultiply(c: Rgba) -> Rgba
+```
+
+Convert premultiplied linear `Rgba` back to straight alpha. Non-finite channels become zero;
+zero or negative alpha returns `Rgba.clear()`; quotients saturate to the finite `f32` range.
+
+</div>
 
 
 ## Enums
@@ -164,6 +399,20 @@ pub enum ColorSpace { LinearRec709, LinearSrgb, LinearDisplayP3, LinearRec2020, 
 ```
 
 Explicit linear RGB working color space, aligned one-to-one with `Primaries`.
+
+<div class="ref-members" id="of-color-ColorSpace">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-ColorSpace-primaries" data-of="color.ColorSpace"><a class="ref-name" href="#color-ColorSpace-primaries">color.ColorSpace.primaries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/primaries.blood#L23" target="_blank" rel="noopener" title="color.ColorSpace.primaries on GitHub">pkg/color/primaries.blood ↗</a></div>
+
+```blood sig
+pub fn ColorSpace.primaries(space: ColorSpace) -> Primaries
+```
+
+Return the primary chromaticity set and reference white of `space`.
+
+</div>
 
 <div class="ref-item" id="color-CubeIssue"><a class="ref-name" href="#color-CubeIssue">color.CubeIssue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/cube.blood#L13" target="_blank" rel="noopener" title="color.CubeIssue on GitHub">pkg/color/cube.blood ↗</a></div>
 
@@ -197,6 +446,28 @@ pub enum Primaries { Rec709, Srgb, DisplayP3, Rec2020, AcesAP0, AcesAP1 }
 
 RGB primary chromaticities paired with their native reference white (D65 or ACES D60).
 
+<div class="ref-members" id="of-color-Primaries">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-Primaries-conversion" data-of="color.Primaries"><a class="ref-name" href="#color-Primaries-conversion">color.Primaries.conversion</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/primaries.blood#L151" target="_blank" rel="noopener" title="color.Primaries.conversion on GitHub">pkg/color/primaries.blood ↗</a></div>
+
+```blood sig
+pub fn Primaries.conversion(src: Primaries, dst: Primaries) -> ColorMatrix
+```
+
+Linear source RGB to linear destination RGB, including D65 ↔ ACES white adaptation.
+
+<div class="ref-item" id="color-Primaries-to_xyz" data-of="color.Primaries"><a class="ref-name" href="#color-Primaries-to_xyz">color.Primaries.to_xyz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/primaries.blood#L145" target="_blank" rel="noopener" title="color.Primaries.to_xyz on GitHub">pkg/color/primaries.blood ↗</a></div>
+
+```blood sig
+pub fn Primaries.to_xyz(p: Primaries) -> ColorMatrix
+```
+
+Solve `P s = white` for the three scales. `P diag(s)` takes RGB to native-white XYZ.
+
+</div>
+
 <div class="ref-item" id="color-Transfer"><a class="ref-name" href="#color-Transfer">color.Transfer</a><a class="ref-of" href="#of-color-Transfer">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L125" target="_blank" rel="noopener" title="color.Transfer on GitHub">pkg/color/color.blood ↗</a></div>
 
 ```blood sig
@@ -207,6 +478,44 @@ Electro-optical / opto-electronic transfer function, independent of primaries.
 
 - `Pq`: ST 2084: 1 linear = 10,000 cd/m², 0.01 linear = 100 cd/m².
 - `Hlg`: BT.2100 scene OETF, not the display OOTF. 1/12 linear encodes to 0.5.
+
+<div class="ref-members" id="of-color-Transfer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="color-Transfer-decode" data-of="color.Transfer"><a class="ref-name" href="#color-Transfer-decode">color.Transfer.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L184" target="_blank" rel="noopener" title="color.Transfer.decode on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Transfer.decode(t: Transfer, signal: f64) -> f64
+```
+
+Signal to linear light. PQ codes below black decode to zero. Saturate only at `f32` range.
+
+<div class="ref-item" id="color-Transfer-decode_rgb" data-of="color.Transfer"><a class="ref-name" href="#color-Transfer-decode_rgb">color.Transfer.decode_rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L212" target="_blank" rel="noopener" title="color.Transfer.decode_rgb on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Transfer.decode_rgb(t: Transfer, c: Rgb) -> Rgb
+```
+
+Decode all three channels of `c` from signal to linear light.
+
+<div class="ref-item" id="color-Transfer-encode" data-of="color.Transfer"><a class="ref-name" href="#color-Transfer-encode">color.Transfer.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L163" target="_blank" rel="noopener" title="color.Transfer.encode on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Transfer.encode(t: Transfer, linear: f64) -> f64
+```
+
+Linear light to signal. PQ black is `c1^m2`, not an arbitrary black offset.
+
+<div class="ref-item" id="color-Transfer-encode_rgb" data-of="color.Transfer"><a class="ref-name" href="#color-Transfer-encode_rgb">color.Transfer.encode_rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L206" target="_blank" rel="noopener" title="color.Transfer.encode_rgb on GitHub">pkg/color/color.blood ↗</a></div>
+
+```blood sig
+pub fn Transfer.encode_rgb(t: Transfer, c: Rgb) -> Rgb
+```
+
+Encode all three channels of `c` from linear light to signal.
+
+</div>
 
 
 ## Functions
@@ -350,274 +659,6 @@ pub fn white_balance(kelvin: f32, tint: f32) -> ColorMatrix
 
 Linear Rec.709 camera balance. Anchor the Planckian offsets at D65 (`6500 K`, tint `0`).
 Higher `kelvin` warms the result; `tint` `-1..1` shifts green to magenta (`±0.03` illuminant `y`).
-
-
-## Methods
-
-<p class="ref-owner" id="of-color-ColorMatrix"><a href="#color-ColorMatrix">color.ColorMatrix</a></p>
-
-<div class="ref-item" id="color-ColorMatrix-apply"><a class="ref-name" href="#color-ColorMatrix-apply">color.ColorMatrix.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/primaries.blood#L63" target="_blank" rel="noopener" title="color.ColorMatrix.apply on GitHub">pkg/color/primaries.blood ↗</a></div>
-
-```blood sig
-pub fn ColorMatrix.apply(m: ColorMatrix, rgb: Rgb) -> Rgb
-```
-
-Multiply `m` by cleaned `rgb`, saturating outputs to the finite `f32` range.
-
-<p class="ref-owner" id="of-color-ColorSpace"><a href="#color-ColorSpace">color.ColorSpace</a></p>
-
-<div class="ref-item" id="color-ColorSpace-primaries"><a class="ref-name" href="#color-ColorSpace-primaries">color.ColorSpace.primaries</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/primaries.blood#L23" target="_blank" rel="noopener" title="color.ColorSpace.primaries on GitHub">pkg/color/primaries.blood ↗</a></div>
-
-```blood sig
-pub fn ColorSpace.primaries(space: ColorSpace) -> Primaries
-```
-
-Return the primary chromaticity set and reference white of `space`.
-
-<p class="ref-owner" id="of-color-CubeLut"><a href="#color-CubeLut">color.CubeLut</a></p>
-
-<div class="ref-item" id="color-CubeLut-parse"><a class="ref-name" href="#color-CubeLut-parse">color.CubeLut.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/cube.blood#L246" target="_blank" rel="noopener" title="color.CubeLut.parse on GitHub">pkg/color/cube.blood ↗</a></div>
-
-```blood sig
-pub fn CubeLut.parse(source: str) -> CubeLut fails { CubeError }
-```
-
-Parse a single-table 1D or 3D `.cube` string. Accepts LF, CRLF and CR, an optional UTF-8 BOM,
-full-line or trailing `#` comments, and Resolve `LUT_1D_INPUT_RANGE` / `LUT_3D_INPUT_RANGE`
-headers as uniform domain bounds (mismatched dimension fails `InvalidDomain`; combining with
-`DOMAIN_MIN` or `DOMAIN_MAX` fails `DuplicateHeader`).
-
-<div class="ref-item" id="color-CubeLut-parse_3d"><a class="ref-name" href="#color-CubeLut-parse_3d">color.CubeLut.parse_3d</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/cube.blood#L252" target="_blank" rel="noopener" title="color.CubeLut.parse_3d on GitHub">pkg/color/cube.blood ↗</a></div>
-
-```blood sig
-pub fn CubeLut.parse_3d(source: str, max_side: u64) -> (u64, Rgb, Rgb, Vec<Rgb>) fails { CubeError }
-```
-
-Bound the side before reserving any rows. Hand off the validated 3D grid in file order
-(red fastest), without copying its samples or exposing mutable `CubeLut` internals.
-
-<div class="ref-item" id="color-CubeLut-sample"><a class="ref-name" href="#color-CubeLut-sample">color.CubeLut.sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/cube.blood#L356" target="_blank" rel="noopener" title="color.CubeLut.sample on GitHub">pkg/color/cube.blood ↗</a></div>
-
-```blood sig
-pub fn CubeLut.sample(lut: CubeLut, c: Rgb, mode: Interpolation) -> Rgb
-```
-
-Sample `lut` at `c` in `O(1)` without allocating. Inputs clamp to the LUT domain (`NaN`
-picks `domain_min`). A 1D table ignores `mode` and interpolates each channel independently.
-
-<p class="ref-owner" id="of-color-Curve"><a href="#color-Curve">color.Curve</a></p>
-
-<div class="ref-item" id="color-Curve-apply"><a class="ref-name" href="#color-Curve-apply">color.Curve.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/curve.blood#L135" target="_blank" rel="noopener" title="color.Curve.apply on GitHub">pkg/color/curve.blood ↗</a></div>
-
-```blood sig
-pub fn Curve.apply(curve: Curve, c: Rgb) -> Rgb
-```
-
-Apply `curve` independently to all three channels of `c`.
-
-<div class="ref-item" id="color-Curve-new"><a class="ref-name" href="#color-Curve-new">color.Curve.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/curve.blood#L32" target="_blank" rel="noopener" title="color.Curve.new on GitHub">pkg/color/curve.blood ↗</a></div>
-
-```blood sig
-pub fn Curve.new(points: [Knot]) -> Curve fails { CurveError }
-```
-
-Compile at least two finite knots with strictly increasing `x`. Errors use zero-based indices.
-
-<div class="ref-item" id="color-Curve-sample"><a class="ref-name" href="#color-Curve-sample">color.Curve.sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/curve.blood#L93" target="_blank" rel="noopener" title="color.Curve.sample on GitHub">pkg/color/curve.blood ↗</a></div>
-
-```blood sig
-pub fn Curve.sample(curve: Curve, value: f32) -> f32
-```
-
-Evaluate `curve` at `value` in `O(log n)` without allocating. Non-finite inputs sample `0.0`.
-
-<p class="ref-owner" id="of-color-Levels"><a href="#color-Levels">color.Levels</a></p>
-
-<div class="ref-item" id="color-Levels-apply"><a class="ref-name" href="#color-Levels-apply">color.Levels.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/correction.blood#L94" target="_blank" rel="noopener" title="color.Levels.apply on GitHub">pkg/color/correction.blood ↗</a></div>
-
-```blood sig
-pub fn Levels.apply(l: Levels, rgb: Rgb) -> Rgb
-```
-
-Apply the levels mapping to `rgb`.
-
-<p class="ref-owner" id="of-color-LiftGammaGain"><a href="#color-LiftGammaGain">color.LiftGammaGain</a></p>
-
-<div class="ref-item" id="color-LiftGammaGain-apply"><a class="ref-name" href="#color-LiftGammaGain-apply">color.LiftGammaGain.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/correction.blood#L58" target="_blank" rel="noopener" title="color.LiftGammaGain.apply on GitHub">pkg/color/correction.blood ↗</a></div>
-
-```blood sig
-pub fn LiftGammaGain.apply(w: LiftGammaGain, rgb: Rgb) -> Rgb
-```
-
-Apply lift, gain and midtone gamma to `rgb`.
-
-<p class="ref-owner" id="of-color-Perceptual"><a href="#color-Perceptual">color.Perceptual</a></p>
-
-<div class="ref-item" id="color-Perceptual-apply"><a class="ref-name" href="#color-Perceptual-apply">color.Perceptual.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/correction.blood#L194" target="_blank" rel="noopener" title="color.Perceptual.apply on GitHub">pkg/color/correction.blood ↗</a></div>
-
-```blood sig
-pub fn Perceptual.apply(p: Perceptual, rgb: Rgb) -> Rgb
-```
-
-Apply the perceptual adjustment to linear Rec.709 `rgb`.
-
-<p class="ref-owner" id="of-color-Primaries"><a href="#color-Primaries">color.Primaries</a></p>
-
-<div class="ref-item" id="color-Primaries-conversion"><a class="ref-name" href="#color-Primaries-conversion">color.Primaries.conversion</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/primaries.blood#L151" target="_blank" rel="noopener" title="color.Primaries.conversion on GitHub">pkg/color/primaries.blood ↗</a></div>
-
-```blood sig
-pub fn Primaries.conversion(src: Primaries, dst: Primaries) -> ColorMatrix
-```
-
-Linear source RGB to linear destination RGB, including D65 ↔ ACES white adaptation.
-
-<div class="ref-item" id="color-Primaries-to_xyz"><a class="ref-name" href="#color-Primaries-to_xyz">color.Primaries.to_xyz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/primaries.blood#L145" target="_blank" rel="noopener" title="color.Primaries.to_xyz on GitHub">pkg/color/primaries.blood ↗</a></div>
-
-```blood sig
-pub fn Primaries.to_xyz(p: Primaries) -> ColorMatrix
-```
-
-Solve `P s = white` for the three scales. `P diag(s)` takes RGB to native-white XYZ.
-
-<p class="ref-owner" id="of-color-Rgb"><a href="#color-Rgb">color.Rgb</a></p>
-
-<div class="ref-item" id="color-Rgb-clean"><a class="ref-name" href="#color-Rgb-clean">color.Rgb.clean</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L36" target="_blank" rel="noopener" title="color.Rgb.clean on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgb.clean(c: Rgb) -> Rgb
-```
-
-Replace any non-finite (`NaN`, `±inf`) channel with `0.0`.
-
-<div class="ref-item" id="color-Rgb-from_srgb_u8"><a class="ref-name" href="#color-Rgb-from_srgb_u8">color.Rgb.from_srgb_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L46" target="_blank" rel="noopener" title="color.Rgb.from_srgb_u8 on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgb.from_srgb_u8(r: u8, g: u8, b: u8) -> Rgb
-```
-
-Decode three sRGB `0..=255` bytes into linear sRGB `Rgb`.
-
-<div class="ref-item" id="color-Rgb-new"><a class="ref-name" href="#color-Rgb-new">color.Rgb.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L32" target="_blank" rel="noopener" title="color.Rgb.new on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgb.new(r: f32, g: f32, b: f32) -> Rgb
-```
-
-Construct an `Rgb` from linear `f32` channels.
-
-<div class="ref-item" id="color-Rgb-relative_luminance"><a class="ref-name" href="#color-Rgb-relative_luminance">color.Rgb.relative_luminance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L67" target="_blank" rel="noopener" title="color.Rgb.relative_luminance on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgb.relative_luminance(c: Rgb) -> f64
-```
-
-WCAG 2.1 relative luminance of linear sRGB `c` in `[0.0, 1.0]`, using the normative
-`0.2126 / 0.7152 / 0.0722` weights (distinct from `Primaries.to_xyz`'s full-precision Y row).
-Non-finite channels (`NaN`, `+/-Inf`) become `0.0` via `Rgb.clean`, and finite channels clamp
-to `[0.0, 1.0]`.
-
-<div class="ref-item" id="color-Rgb-to_srgb_u8"><a class="ref-name" href="#color-Rgb-to_srgb_u8">color.Rgb.to_srgb_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L53" target="_blank" rel="noopener" title="color.Rgb.to_srgb_u8 on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgb.to_srgb_u8(c: Rgb) -> [u8; 3]
-```
-
-Encode linear sRGB `Rgb` into three sRGB `0..=255` bytes, clamping outside `[0.0, 1.0]`
-and mapping non-finite channels to `0`.
-
-<div class="ref-item" id="color-Rgb-with_alpha"><a class="ref-name" href="#color-Rgb-with_alpha">color.Rgb.with_alpha</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L42" target="_blank" rel="noopener" title="color.Rgb.with_alpha on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgb.with_alpha(c: Rgb, a: f32) -> Rgba
-```
-
-Attach a linear alpha channel to `c`.
-
-<p class="ref-owner" id="of-color-Rgba"><a href="#color-Rgba">color.Rgba</a></p>
-
-<div class="ref-item" id="color-Rgba-clean"><a class="ref-name" href="#color-Rgba-clean">color.Rgba.clean</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L100" target="_blank" rel="noopener" title="color.Rgba.clean on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgba.clean(c: Rgba) -> Rgba
-```
-
-Replace any non-finite (`NaN`, `±inf`) channel with `0.0`.
-
-<div class="ref-item" id="color-Rgba-clear"><a class="ref-name" href="#color-Rgba-clear">color.Rgba.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L92" target="_blank" rel="noopener" title="color.Rgba.clear on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgba.clear() -> Rgba
-```
-
-Transparent black (`0, 0, 0, 0`).
-
-<div class="ref-item" id="color-Rgba-new"><a class="ref-name" href="#color-Rgba-new">color.Rgba.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L88" target="_blank" rel="noopener" title="color.Rgba.new on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgba.new(r: f32, g: f32, b: f32, a: f32) -> Rgba
-```
-
-Construct an `Rgba` from linear `f32` channels.
-
-<div class="ref-item" id="color-Rgba-premultiply"><a class="ref-name" href="#color-Rgba-premultiply">color.Rgba.premultiply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L107" target="_blank" rel="noopener" title="color.Rgba.premultiply on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgba.premultiply(c: Rgba) -> Rgba
-```
-
-Premultiply straight linear `Rgba` by its alpha. Non-finite channels become zero first
-(avoiding `inf * 0 = NaN`); products saturate to the finite `f32` range.
-
-<div class="ref-item" id="color-Rgba-rgb"><a class="ref-name" href="#color-Rgba-rgb">color.Rgba.rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L96" target="_blank" rel="noopener" title="color.Rgba.rgb on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgba.rgb(c: Rgba) -> Rgb
-```
-
-Drop the alpha channel, returning the `Rgb` triplet unchanged.
-
-<div class="ref-item" id="color-Rgba-unpremultiply"><a class="ref-name" href="#color-Rgba-unpremultiply">color.Rgba.unpremultiply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L116" target="_blank" rel="noopener" title="color.Rgba.unpremultiply on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Rgba.unpremultiply(c: Rgba) -> Rgba
-```
-
-Convert premultiplied linear `Rgba` back to straight alpha. Non-finite channels become zero;
-zero or negative alpha returns `Rgba.clear()`; quotients saturate to the finite `f32` range.
-
-<p class="ref-owner" id="of-color-Transfer"><a href="#color-Transfer">color.Transfer</a></p>
-
-<div class="ref-item" id="color-Transfer-decode"><a class="ref-name" href="#color-Transfer-decode">color.Transfer.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L184" target="_blank" rel="noopener" title="color.Transfer.decode on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Transfer.decode(t: Transfer, signal: f64) -> f64
-```
-
-Signal to linear light. PQ codes below black decode to zero. Saturate only at `f32` range.
-
-<div class="ref-item" id="color-Transfer-decode_rgb"><a class="ref-name" href="#color-Transfer-decode_rgb">color.Transfer.decode_rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L212" target="_blank" rel="noopener" title="color.Transfer.decode_rgb on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Transfer.decode_rgb(t: Transfer, c: Rgb) -> Rgb
-```
-
-Decode all three channels of `c` from signal to linear light.
-
-<div class="ref-item" id="color-Transfer-encode"><a class="ref-name" href="#color-Transfer-encode">color.Transfer.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L163" target="_blank" rel="noopener" title="color.Transfer.encode on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Transfer.encode(t: Transfer, linear: f64) -> f64
-```
-
-Linear light to signal. PQ black is `c1^m2`, not an arbitrary black offset.
-
-<div class="ref-item" id="color-Transfer-encode_rgb"><a class="ref-name" href="#color-Transfer-encode_rgb">color.Transfer.encode_rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/color/color.blood#L206" target="_blank" rel="noopener" title="color.Transfer.encode_rgb on GitHub">pkg/color/color.blood ↗</a></div>
-
-```blood sig
-pub fn Transfer.encode_rgb(t: Transfer, c: Rgb) -> Rgb
-```
-
-Encode all three channels of `c` from linear light to signal.
 
 
 ## Constants

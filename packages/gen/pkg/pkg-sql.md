@@ -400,6 +400,135 @@ stamped with a process-unique batch ID so slots cannot be read against another b
 `BatchResults`. Deferred errors on queued `Query` values are recorded first-error-wins and
 returned by `Batch.run` before calling `Db`.
 
+<div class="ref-members" id="of-sql-Batch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Batch-discard" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-discard">sql.Batch.discard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L270" target="_blank" rel="noopener" title="sql.Batch.discard on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.discard(move b: Batch)
+```
+
+Consume and abandon `b` without executing any queued operations or calling `Db`.
+
+<div class="ref-item" id="sql-Batch-exec" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-exec">sql.Batch.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L166" target="_blank" rel="noopener" title="sql.Batch.exec on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.exec(mut b: Batch, q: Query) -> ExecSlot
+```
+
+Queue a non-query statement (`BatchKind.Exec`) and return its typed `ExecSlot`.
+
+<div class="ref-item" id="sql-Batch-is_empty" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-is_empty">sql.Batch.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L147" target="_blank" rel="noopener" title="sql.Batch.is_empty on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.is_empty(b: Batch) -> bool
+```
+
+Whether zero operations have been queued on `b`.
+
+<div class="ref-item" id="sql-Batch-len" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-len">sql.Batch.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L143" target="_blank" rel="noopener" title="sql.Batch.len on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.len(b: Batch) -> u64
+```
+
+Number of operations queued on `b`.
+
+<div class="ref-item" id="sql-Batch-query_all" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-query_all">sql.Batch.query_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L173" target="_blank" rel="noopener" title="sql.Batch.query_all on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.query_all<T: Row>(mut b: Batch, q: Query) -> RowsSlot<T>
+```
+
+Queue a query (`BatchKind.Query`) whose rows will be decoded into `Vec<T>`.
+
+<div class="ref-item" id="sql-Batch-query_one" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-query_one">sql.Batch.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L187" target="_blank" rel="noopener" title="sql.Batch.query_one on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.query_one<T: Row>(mut b: Batch, q: Query) -> OneSlot<T>
+```
+
+Queue a query (`BatchKind.Query`) expecting exactly one row decoded into `T`.
+
+<div class="ref-item" id="sql-Batch-query_opt" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-query_opt">sql.Batch.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L180" target="_blank" rel="noopener" title="sql.Batch.query_opt on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.query_opt<T: Row>(mut b: Batch, q: Query) -> OptSlot<T>
+```
+
+Queue a query (`BatchKind.Query`) expecting zero or one row decoded into `Option<T>`.
+
+<div class="ref-item" id="sql-Batch-returning_all" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-returning_all">sql.Batch.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L213" target="_blank" rel="noopener" title="sql.Batch.returning_all on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.returning_all<T: Row>(mut b: Batch, q: Query) -> RowsSlot<T>
+```
+
+Queue a DML statement with `RETURNING` (`BatchKind.Returning`) whose rows will be decoded into
+`Vec<T>`. Rejected with `Error.Usage` by `Batch.run` when `!Db.dialect().caps().has_returning`.
+
+<div class="ref-item" id="sql-Batch-returning_one" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-returning_one">sql.Batch.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L196" target="_blank" rel="noopener" title="sql.Batch.returning_one on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.returning_one<T: Row>(mut b: Batch, q: Query) -> OneSlot<T>
+```
+
+Queue a DML statement with `RETURNING` (`BatchKind.Returning`) expecting exactly one row
+decoded into `T`. `Batch.run` fails with `Error.Usage` before calling `Db.run_batch` when
+`!Db.dialect().caps().has_returning` (such as `Dialect.Mysql`).
+
+<div class="ref-item" id="sql-Batch-returning_opt" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-returning_opt">sql.Batch.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L205" target="_blank" rel="noopener" title="sql.Batch.returning_opt on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.returning_opt<T: Row>(mut b: Batch, q: Query) -> OptSlot<T>
+```
+
+Queue a DML statement with `RETURNING` (`BatchKind.Returning`) expecting zero or one row
+decoded into `Option<T>`. Rejected with `Error.Usage` by `Batch.run` when
+`!Db.dialect().caps().has_returning`.
+
+<div class="ref-item" id="sql-Batch-run" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-run">sql.Batch.run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L258" target="_blank" rel="noopener" title="sql.Batch.run on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.run(move b: Batch) -> BatchResults needs { Db } fails { Error }
+```
+
+Consume `b`, build every queued `Query` for `Db.dialect()`, and submit them in a single
+`Db.run_batch(TxScope.Auto, ...)` call, forwarding each query's effective `stmt_id` (`0` for
+`PrepareMode.Never` or `PrepareMode.Auto` on dynamic-shape queries; deterministic non-zero
+wyhash digest otherwise).
+
+- If any queued `Query` held a deferred error, fails with the first exact `Error` without
+  calling `Db`.
+- If `b` is empty, still calls `Db.run_batch(TxScope.Auto, [])` so a poisoned `InTx` or pool
+  still fails with `Error.Transaction`.
+- If `b` contains any `returning_*` operation and `!Db.dialect().caps().has_returning`, fails
+  with `Error.Usage` before calling `Db.run_batch`.
+- Fails with `Error.Internal` if `Db.run_batch` returns a different number of `BatchOut`
+  entries than queued operations.
+
+<div class="ref-item" id="sql-Batch-run_in" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-run_in">sql.Batch.run_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L264" target="_blank" rel="noopener" title="sql.Batch.run_in on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.run_in(move b: Batch, tx: Tx) -> BatchResults needs { Db } fails { Error }
+```
+
+Like `Batch.run`, executing `b` inside the active transaction `tx` via
+`Db.run_batch(TxScope.In(tx.id()), ...)`.
+
+<div class="ref-item" id="sql-Batch-with_capacity" data-of="sql.Batch"><a class="ref-name" href="#sql-Batch-with_capacity">sql.Batch.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L130" target="_blank" rel="noopener" title="sql.Batch.with_capacity on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn Batch.with_capacity(cap: u64) -> Batch
+```
+
+Start a new empty linear `Batch` with upfront capacity reserved for up to `cap` operations
+(clamped to 4,096; the batch still grows as needed).
+
+</div>
+
 <div class="ref-item" id="sql-BatchOp"><a class="ref-name" href="#sql-BatchOp">sql.BatchOp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L66" target="_blank" rel="noopener" title="sql.BatchOp on GitHub">pkg/sql/db.blood ↗</a></div>
 
 ```blood sig
@@ -418,6 +547,70 @@ pub struct BatchResults
 
 Owned outputs returned by `Batch.run`, keyed by the typed slots produced by the same `Batch`.
 
+<div class="ref-members" id="of-sql-BatchResults">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-BatchResults-exec" data-of="sql.BatchResults"><a class="ref-name" href="#sql-BatchResults-exec">sql.BatchResults.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L290" target="_blank" rel="noopener" title="sql.BatchResults.exec on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn BatchResults.exec(r: BatchResults, slot: ExecSlot) -> i64 fails { Error }
+```
+
+Read the affected row count recorded for `slot`.
+Fails with `Error.Usage` if `slot` came from another batch, is out of bounds, or points to
+a non-`Exec` `BatchOut`.
+
+<div class="ref-item" id="sql-BatchResults-is_empty" data-of="sql.BatchResults"><a class="ref-name" href="#sql-BatchResults-is_empty">sql.BatchResults.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L280" target="_blank" rel="noopener" title="sql.BatchResults.is_empty on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn BatchResults.is_empty(r: BatchResults) -> bool
+```
+
+Whether `r` contains zero operation outputs.
+
+<div class="ref-item" id="sql-BatchResults-len" data-of="sql.BatchResults"><a class="ref-name" href="#sql-BatchResults-len">sql.BatchResults.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L276" target="_blank" rel="noopener" title="sql.BatchResults.len on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn BatchResults.len(r: BatchResults) -> u64
+```
+
+Number of operation outputs stored in `r`.
+
+<div class="ref-item" id="sql-BatchResults-one" data-of="sql.BatchResults"><a class="ref-name" href="#sql-BatchResults-one">sql.BatchResults.one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L325" target="_blank" rel="noopener" title="sql.BatchResults.one on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn BatchResults.one<T: Row>(r: BatchResults, slot: OneSlot<T>) -> T fails { Error }
+```
+
+Decode the single row recorded for `slot` into `T`.
+Fails with `Error.NotFound` on 0 rows, `Error.Decode` on >1 row or decode failure, and
+`Error.Usage` if `slot` came from another batch, is out of bounds, or points to a
+non-`Rows` `BatchOut`.
+
+<div class="ref-item" id="sql-BatchResults-opt" data-of="sql.BatchResults"><a class="ref-name" href="#sql-BatchResults-opt">sql.BatchResults.opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L313" target="_blank" rel="noopener" title="sql.BatchResults.opt on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn BatchResults.opt<T: Row>(r: BatchResults, slot: OptSlot<T>) -> Option<T> fails { Error }
+```
+
+Decode at most one row recorded for `slot` into `Option<T>`.
+Returns `None` on 0 rows, fails with `Error.Decode` on >1 row or decode failure, and fails
+with `Error.Usage` if `slot` came from another batch, is out of bounds, or points to a
+non-`Rows` `BatchOut`.
+
+<div class="ref-item" id="sql-BatchResults-rows" data-of="sql.BatchResults"><a class="ref-name" href="#sql-BatchResults-rows">sql.BatchResults.rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L301" target="_blank" rel="noopener" title="sql.BatchResults.rows on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn BatchResults.rows<T: Row>(r: BatchResults, slot: RowsSlot<T>) -> Vec<T> fails { Error }
+```
+
+Decode every row recorded for `slot` into `Vec<T>`.
+Fails with `Error.Usage` if `slot` came from another batch, is out of bounds, or points to
+a non-`Rows` `BatchOut`, and with `Error.Decode` on column or value decode failure.
+
+</div>
+
 <div class="ref-item" id="sql-Col"><a class="ref-name" href="#sql-Col">sql.Col</a><a class="ref-of" href="#of-sql-Col">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L21" target="_blank" rel="noopener" title="sql.Col on GitHub">pkg/sql/table.blood ↗</a></div>
 
 ```blood sig
@@ -426,6 +619,49 @@ pub struct Col<T>
 
 Typed SQL column handle carrying its table name and column name.
 The phantom type parameter `T` preserves the originating Blood field type without storing a `T`.
+
+<div class="ref-members" id="of-sql-Col">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Col-name" data-of="sql.Col"><a class="ref-name" href="#sql-Col-name">sql.Col.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L49" target="_blank" rel="noopener" title="sql.Col.name on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+pub fn Col.name<T>(c: Col<T>) -> str from {}
+```
+
+Unquoted SQL column name for `c`.
+
+<div class="ref-item" id="sql-Col-new" data-of="sql.Col"><a class="ref-name" href="#sql-Col-new">sql.Col.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L28" target="_blank" rel="noopener" title="sql.Col.new on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+pub fn Col.new<T>(table: str, name: str) -> Col<T> fails { Error }
+```
+
+Construct a typed `Col<T>` after validating both `table` and `name` via `validate_ident`.
+Fails with `Error.Usage` if either identifier is invalid.
+
+<div class="ref-item" id="sql-Col-of" data-of="sql.Col"><a class="ref-name" href="#sql-Col-of">sql.Col.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L64" target="_blank" rel="noopener" title="sql.Col.of on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+pub fn Col.of<T>(c: Col<T>, alias: str) -> Query from {}
+```
+
+Emit a validated, alias-qualified column fragment whose identifier quotes are deferred to
+`Query.build` (`` `alias`.`name` `` on `Dialect.Mysql`, `"alias"."name"` elsewhere).
+Keeps static shape for automatic prepared-statement caching; pass a fixed literal alias rather
+than unbounded runtime strings.
+Records `Error.Usage` on the returned `Query` if `alias` or `c.name` fails `validate_ident`.
+
+<div class="ref-item" id="sql-Col-table" data-of="sql.Col"><a class="ref-name" href="#sql-Col-table">sql.Col.table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L55" target="_blank" rel="noopener" title="sql.Col.table on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+pub fn Col.table<T>(c: Col<T>) -> str from {}
+```
+
+Unquoted SQL table name for `c`.
+
+</div>
 
 <div class="ref-item" id="sql-ColumnDef"><a class="ref-name" href="#sql-ColumnDef">sql.ColumnDef</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L177" target="_blank" rel="noopener" title="sql.ColumnDef on GitHub">pkg/sql/table.blood ↗</a></div>
 
@@ -457,6 +693,20 @@ pub struct ExecSlot
 Typed handle for an `exec` operation queued on a specific `Batch`.
 Decode via `BatchResults.exec`.
 
+<div class="ref-members" id="of-sql-ExecSlot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-ExecSlot-index" data-of="sql.ExecSlot"><a class="ref-name" href="#sql-ExecSlot-index">sql.ExecSlot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L28" target="_blank" rel="noopener" title="sql.ExecSlot.index on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn ExecSlot.index(s: ExecSlot) -> u64
+```
+
+Zero-based position of `s` within its originating `Batch`.
+
+</div>
+
 <div class="ref-item" id="sql-Migration"><a class="ref-name" href="#sql-Migration">sql.Migration</a><a class="ref-of" href="#of-sql-Migration">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/migrate.blood#L6" target="_blank" rel="noopener" title="sql.Migration on GitHub">pkg/sql/migrate.blood ↗</a></div>
 
 ```blood sig
@@ -464,6 +714,20 @@ pub struct Migration { version: i64, name: str, up: str }
 ```
 
 One forward-only embedded schema migration.
+
+<div class="ref-members" id="of-sql-Migration">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Migration-checksum" data-of="sql.Migration"><a class="ref-name" href="#sql-Migration-checksum">sql.Migration.checksum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/migrate.blood#L14" target="_blank" rel="noopener" title="sql.Migration.checksum on GitHub">pkg/sql/migrate.blood ↗</a></div>
+
+```blood sig
+pub fn Migration.checksum(up: str) -> str
+```
+
+Compute the lowercase 64-character SHA-256 hex checksum of a migration script.
+
+</div>
 
 <div class="ref-item" id="sql-OneSlot"><a class="ref-name" href="#sql-OneSlot">sql.OneSlot</a><a class="ref-of" href="#of-sql-OneSlot">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L60" target="_blank" rel="noopener" title="sql.OneSlot on GitHub">pkg/sql/batch.blood ↗</a></div>
 
@@ -475,6 +739,20 @@ Typed handle for a `query_one` or `returning_one` operation queued on a specific
 The phantom type parameter `T` carries the `Row` target type without storing a `T`.
 Decode via `BatchResults.one`.
 
+<div class="ref-members" id="of-sql-OneSlot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-OneSlot-index" data-of="sql.OneSlot"><a class="ref-name" href="#sql-OneSlot-index">sql.OneSlot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L67" target="_blank" rel="noopener" title="sql.OneSlot.index on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn OneSlot.index<T>(s: OneSlot<T>) -> u64
+```
+
+Zero-based position of `s` within its originating `Batch`.
+
+</div>
+
 <div class="ref-item" id="sql-OptSlot"><a class="ref-name" href="#sql-OptSlot">sql.OptSlot</a><a class="ref-of" href="#of-sql-OptSlot">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L47" target="_blank" rel="noopener" title="sql.OptSlot on GitHub">pkg/sql/batch.blood ↗</a></div>
 
 ```blood sig
@@ -484,6 +762,20 @@ pub struct OptSlot<T>
 Typed handle for a `query_opt` or `returning_opt` operation queued on a specific `Batch`.
 The phantom type parameter `T` carries the `Row` target type without storing a `T`.
 Decode via `BatchResults.opt`.
+
+<div class="ref-members" id="of-sql-OptSlot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-OptSlot-index" data-of="sql.OptSlot"><a class="ref-name" href="#sql-OptSlot-index">sql.OptSlot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L54" target="_blank" rel="noopener" title="sql.OptSlot.index on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn OptSlot.index<T>(s: OptSlot<T>) -> u64
+```
+
+Zero-based position of `s` within its originating `Batch`.
+
+</div>
 
 <div class="ref-item" id="sql-PatchAttrs"><a class="ref-name" href="#sql-PatchAttrs">sql.PatchAttrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L143" target="_blank" rel="noopener" title="sql.PatchAttrs on GitHub">pkg/sql/patch.blood ↗</a></div>
 
@@ -523,6 +815,151 @@ and shared across forked tasks (linear by its `Shared` fields; left without `lin
 structural `Shareable` holds, matching `pkg/sql.sqlite.Pool`).
 Must be closed with `Pool.close` once all external `Lease` handles have been returned.
 
+<div class="ref-members" id="of-sql-pg-Pool">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-pg-Pool-acquire" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-acquire">sql.pg.Pool.acquire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L530" target="_blank" rel="noopener" title="sql.pg.Pool.acquire on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.acquire(p: Pool) -> Lease needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { sql.Error }
+```
+
+Check out a healthy, idle `Lease` from `p`, waiting up to a single `acquire_timeout_ms`
+deadline across any probe-failure retries. Expired idle entries are closed outside the pool
+lock. Any reused connection that is closed, fails the bounded non-blocking liveness check, is
+non-`Idle`, or fails `test_on_checkout` is discarded and replaced automatically.
+
+<div class="ref-item" id="sql-pg-Pool-acquire_with_roots" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-acquire_with_roots">sql.pg.Pool.acquire_with_roots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L548" target="_blank" rel="noopener" title="sql.pg.Pool.acquire_with_roots on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.acquire_with_roots(p: Pool) -> Lease needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { sql.Error }
+```
+
+Like `Pool.acquire`, requiring that `p` was opened with an explicit `tls.TrustStore` via
+`Pool.open_with_roots` so callers do not need `std.sys.TlsRoots`.
+Fails with `sql.Error.Usage` if `p` has no explicit `TrustStore`.
+
+<div class="ref-item" id="sql-pg-Pool-clear_stmt_caches" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-clear_stmt_caches">sql.pg.Pool.clear_stmt_caches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L340" target="_blank" rel="noopener" title="sql.pg.Pool.clear_stmt_caches on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.clear_stmt_caches(p: Pool)
+```
+
+Schedule prepared-statement cache clearing across all pooled connections on their next checkout.
+
+<div class="ref-item" id="sql-pg-Pool-close" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-close">sql.pg.Pool.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L384" target="_blank" rel="noopener" title="sql.pg.Pool.close on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.close(move p: Pool) needs { std.sys.Net, std.sys.Poll }
+```
+
+Close `p`, best-effort rolling back and closing any uncommitted active transactions, draining
+and closing all idle and retired connections, and consuming the pool.
+Traps if any external `Lease` (outside active transactions) is still checked out.
+
+<div class="ref-item" id="sql-pg-Pool-discard" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-discard">sql.pg.Pool.discard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L599" target="_blank" rel="noopener" title="sql.pg.Pool.discard on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.discard(p: Pool, move lease: Lease) needs { std.sys.Net, std.sys.Poll, std.sys.Clock }
+```
+
+Close `lease`'s connection and release its pool slot unconditionally (never returning it to
+the idle stack). Use after modifying session-scoped state such as `LISTEN`.
+
+<div class="ref-item" id="sql-pg-Pool-evict_expired" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-evict_expired">sql.pg.Pool.evict_expired</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L348" target="_blank" rel="noopener" title="sql.pg.Pool.evict_expired on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.evict_expired(p: Pool) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock }
+```
+
+Evict and close all idle connections expired as of `std.sys.Clock.now()` (respecting
+`min_idle` for `idle_ttl_ns`, never for `max_lifetime_ns`), returning the number closed.
+
+<div class="ref-item" id="sql-pg-Pool-last_server_error" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-last_server_error">sql.pg.Pool.last_server_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L330" target="_blank" rel="noopener" title="sql.pg.Pool.last_server_error on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.last_server_error(p: Pool) -> Option<pg.ServerError>
+```
+
+Returns the most recent `pg.ServerError` (including exact SQLSTATE, message, detail, hint,
+constraint, table, column, schema, and position) observed on `p`, if any.
+Shared across callers of the pool; concurrent errors overwrite the stored snapshot.
+A failed rollback (`Db.rollback`) while the transaction is already in `TxStatus.Failed`
+(whether automatic `defer` cleanup or an explicit call) and a failed `sql.Db.run_savepoint`
+rollback (`SavepointOp.Rollback`, also used by `sql.InTx`'s package-private `in_tx_savepoint`
+hook) while in `TxStatus.Failed` do not overwrite the stored snapshot (preserving
+the primary server error). Raw `Db.run` SQL (including `ROLLBACK TO SAVEPOINT sp_<digits>`),
+`SavepointOp.Save` / `SavepointOp.Release`, and failed `Db.rollback` or savepoint rollbacks from an active (non-failed)
+transaction still update the stored snapshot.
+
+<div class="ref-item" id="sql-pg-Pool-open" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-open">sql.pg.Pool.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L298" target="_blank" rel="noopener" title="sql.pg.Pool.open on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.open(config: PoolConfig) -> Pool fails { sql.Error }
+```
+
+Validate `config` and create a new lazy `Pool` using system TLS trust roots when TLS is
+negotiated. Connections are opened on demand during `acquire` (or via `warmup`).
+
+<div class="ref-item" id="sql-pg-Pool-open_url" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-open_url">sql.pg.Pool.open_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L303" target="_blank" rel="noopener" title="sql.pg.Pool.open_url on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.open_url(url: str) -> Pool fails { sql.Error }
+```
+
+Parse `url` via `pg.Config.from_url` and open a default-sized lazy `Pool`.
+
+<div class="ref-item" id="sql-pg-Pool-open_with_roots" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-open_with_roots">sql.pg.Pool.open_with_roots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L309" target="_blank" rel="noopener" title="sql.pg.Pool.open_with_roots on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.open_with_roots(config: PoolConfig, move roots: tls.TrustStore) -> Pool fails { sql.Error }
+```
+
+Validate `config` and create a new lazy `Pool` backed by an explicit `tls.TrustStore`.
+
+<div class="ref-item" id="sql-pg-Pool-release" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-release">sql.pg.Pool.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L593" target="_blank" rel="noopener" title="sql.pg.Pool.release on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.release(p: Pool, move lease: Lease) needs { std.sys.Net, std.sys.Poll, std.sys.Clock }
+```
+
+Return `lease` to `p`. If the connection is closed, non-`Idle` (`InTx` or `Failed`), or has
+exceeded `max_lifetime_ns`, it is closed and its slot is discarded rather than returned to the
+idle stack.
+
+<div class="ref-item" id="sql-pg-Pool-stats" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-stats">sql.pg.Pool.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L314" target="_blank" rel="noopener" title="sql.pg.Pool.stats on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.stats(p: Pool) -> pool.Stats
+```
+
+Returns a point-in-time snapshot of the underlying `pkg/pool` occupancy and counters.
+
+<div class="ref-item" id="sql-pg-Pool-warmup" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-warmup">sql.pg.Pool.warmup</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L608" target="_blank" rel="noopener" title="sql.pg.Pool.warmup on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.warmup(p: Pool) -> u64 needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { sql.Error }
+```
+
+Pre-open connections up to `min_idle` (capped by `max_size`), returning the number of newly
+opened connections. Holds existing idle leases while dialing new ones so already-idle
+connections are not re-counted as newly opened, stops without blocking on local `max_size`
+exhaustion, and releases all held leases before propagating driver/server dial errors
+(including `sql.Error.Busy` such as PostgreSQL `53300`).
+
+<div class="ref-item" id="sql-pg-Pool-warmup_with_roots" data-of="sql.pg.Pool"><a class="ref-name" href="#sql-pg-Pool-warmup_with_roots">sql.pg.Pool.warmup_with_roots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L639" target="_blank" rel="noopener" title="sql.pg.Pool.warmup_with_roots on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn Pool.warmup_with_roots(p: Pool) -> u64 needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { sql.Error }
+```
+
+Like `Pool.warmup`, requiring that `p` was opened with an explicit `tls.TrustStore` via
+`Pool.open_with_roots` so callers do not need `std.sys.TlsRoots`.
+Fails with `sql.Error.Usage` if `p` has no explicit `TrustStore`.
+
+</div>
+
 <div class="ref-item" id="sql-pg-PoolConfig"><a class="ref-name" href="#sql-pg-PoolConfig">sql.pg.PoolConfig</a><a class="ref-of" href="#of-sql-pg-PoolConfig">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L15" target="_blank" rel="noopener" title="sql.pg.PoolConfig on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
 
 ```blood sig
@@ -540,6 +977,29 @@ Configuration governing a bounded `Pool`.
 - `acquire_timeout_ms: u64`: Maximum wait time in milliseconds when acquiring from a full pool. `0` performs an immediate non-blocking acquire (failing `sql.Error.Busy` when full). Non-zero values wait up to this duration and fail `sql.Error.Timeout` on expiry.
 - `stmt_cache: sql.StmtCache`: Per-connection prepared-statement cache policy (defaults to LRU capacity `DEFAULT_STMT_CACHE_CAP`). Set to `sql.StmtCache.Off` when connecting through PgBouncer transaction pooling. Passing `Lru { cap: 0 }` fails with `sql.Error.Usage`.
 - `test_on_checkout: bool`: When `true`, additionally probes each reused idle connection with `SELECT 1` before returning it to catch half-open connections where no EOF or reset has arrived yet. Reused connections always undergo a bounded, best-effort non-blocking check (`pg.Conn.check_idle`) to discard connections with currently observable closure, unexpected frames, or excessive async traffic without a round trip. Defaults to `false`.
+
+<div class="ref-members" id="of-sql-pg-PoolConfig">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-pg-PoolConfig-from_pg" data-of="sql.pg.PoolConfig"><a class="ref-name" href="#sql-pg-PoolConfig-from_pg">sql.pg.PoolConfig.from_pg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L47" target="_blank" rel="noopener" title="sql.pg.PoolConfig.from_pg on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn PoolConfig.from_pg(config: pg.Config) -> PoolConfig
+```
+
+Construct a default `PoolConfig` around `config`, preserving explicit `prepare: .None`
+and `max_cached_stmts` (capped at `DEFAULT_STMT_CACHE_CAP`) opt-outs for PgBouncer safety.
+
+<div class="ref-item" id="sql-pg-PoolConfig-to_pool_config" data-of="sql.pg.PoolConfig"><a class="ref-name" href="#sql-pg-PoolConfig-to_pool_config">sql.pg.PoolConfig.to_pool_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L60" target="_blank" rel="noopener" title="sql.pg.PoolConfig.to_pool_config on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
+
+```blood sig
+pub fn PoolConfig.to_pool_config(config: PoolConfig) -> pool.Config
+```
+
+Project `config`'s sizing and expiration fields into a `pool.Config`.
+
+</div>
 
 <div class="ref-item" id="sql-Query"><a class="ref-name" href="#sql-Query">sql.Query</a><a class="ref-of" href="#of-sql-Query">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L53" target="_blank" rel="noopener" title="sql.Query on GitHub">pkg/sql/query.blood ↗</a></div>
 
@@ -568,6 +1028,188 @@ Derived `Eq` and `Show` include the private `prepare` and `static_shape` fields
 with private guard markers (e.g. `and_all([frag("a = 1"), frag("b = 2")]) !=
 frag("(a = 1) AND (b = 2)")`).
 
+<div class="ref-members" id="of-sql-Query">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Query-build" data-of="sql.Query"><a class="ref-name" href="#sql-Query-build">sql.Query.build</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L577" target="_blank" rel="noopener" title="sql.Query.build on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.build(q: Query, dialect: Dialect) -> (str, Vec<Val>) fails { Error }
+```
+
+Render `q` into a dialect-native `(sql, params)` pair without consuming `q`.
+Emits `?` for `Dialect.Sqlite`/`Dialect.Mysql` and 1-based monotonic `$1`, `$2`, ... for
+`Dialect.Postgres`/`Dialect.Duckdb`, and quotes deferred identifiers with backticks on
+`Dialect.Mysql` and double quotes elsewhere, with checked 1-based `u64` placeholder numbering.
+Identifier slots do not increment placeholder indices or append to `params`.
+Literal text (including `?` inside SQL string literals) is copied verbatim. Clause-joiner
+delimiter guards (from `and_all`, `or_all`, `where_all`, `where_any`, `set_all`,
+`order_by`, `join_queries`) are checked incrementally under `dialect` during rendering,
+inserting `"\n"` after an unterminated trailing line comment before `)` or `sep` and failing
+with `Error.Syntax { at }` (0-based byte offset in the rendered SQL string) on an unclosed
+literal, identifier, dollar-quote, or block comment. Because lexical state is scanned
+incrementally from the start of the rendered SQL, preceding outer quotes/comments and tokens
+split across adjacent parts (`--`, `/*`, `$tag$`, `E'...'`, doubled quotes) are tracked
+accurately, and an inner guard does not inject `"\n"` inside a line comment opened in an
+enclosing guard or unguarded prefix. Fails with any deferred error recorded on `q`.
+
+<div class="ref-item" id="sql-Query-exec" data-of="sql.Query"><a class="ref-name" href="#sql-Query-exec">sql.Query.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L691" target="_blank" rel="noopener" title="sql.Query.exec on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.exec(q: Query) -> i64 needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()` and execute it via `Db.run(TxScope.Auto, BatchKind.Exec, ...)`,
+returning the affected row count. Forwards `query_effective_stmt_id` (`0` for `PrepareMode.Never`
+or `PrepareMode.Auto` on dynamic-shape queries). Fails immediately without calling `Db` on deferred error.
+
+<div class="ref-item" id="sql-Query-is_empty" data-of="sql.Query"><a class="ref-name" href="#sql-Query-is_empty">sql.Query.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L459" target="_blank" rel="noopener" title="sql.Query.is_empty on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.is_empty(q: Query) -> bool
+```
+
+True when `q` has no literal SQL text, no holes (no bound parameters or deferred identifiers;
+clause-joiner guard markers are emitted only when at least two non-empty parts remain), and no
+deferred error.
+
+<div class="ref-item" id="sql-Query-is_ok" data-of="sql.Query"><a class="ref-name" href="#sql-Query-is_ok">sql.Query.is_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L446" target="_blank" rel="noopener" title="sql.Query.is_ok on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.is_ok(q: Query) -> bool
+```
+
+True when `q` holds no deferred encoding or validation error.
+
+<div class="ref-item" id="sql-Query-param_count" data-of="sql.Query"><a class="ref-name" href="#sql-Query-param_count">sql.Query.param_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L451" target="_blank" rel="noopener" title="sql.Query.param_count on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.param_count(q: Query) -> u64
+```
+
+Number of bound value parameters in `q`, excluding deferred identifier slots (`0` when `q`
+holds a deferred error).
+
+<div class="ref-item" id="sql-Query-prepare" data-of="sql.Query"><a class="ref-name" href="#sql-Query-prepare">sql.Query.prepare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L798" target="_blank" rel="noopener" title="sql.Query.prepare on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.prepare(q: Query) -> Stmt needs { Db } fails { Error }
+```
+
+Render `q` for `Db.dialect()` into a reusable `Stmt` with a deterministic non-zero `stmt_id`
+(or `0` when `q` has `PrepareMode.Never`). Because calling `prepare` explicitly opts into
+statement reuse, `PrepareMode.Auto` and `PrepareMode.Always` both hash the rendered SQL even
+when `q` contains dynamic-shape fragments such as `sql.ident`.
+
+Fails with `q`'s deferred error, or `Error.Usage` if `q` carries already-bound parameters
+(`q.param_count() > 0`, since `Stmt` runners supply fresh `params` on each call), before
+calling `Db.dialect()`. Then delegates to `q.build(Db.dialect())`, which enforces clause-joiner
+delimiter guards (inserting `"\n"` after an unterminated trailing line comment before `)` or
+`sep`, and failing eagerly with `Error.Syntax { at }` on an unclosed literal, identifier,
+dollar-quote, or block comment). All other SQL syntax and emptiness are validated by the active
+`Db` at execution time.
+
+<div class="ref-item" id="sql-Query-prepare_mode" data-of="sql.Query"><a class="ref-name" href="#sql-Query-prepare_mode">sql.Query.prepare_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L442" target="_blank" rel="noopener" title="sql.Query.prepare_mode on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.prepare_mode(q: Query) -> PrepareMode
+```
+
+Return the prepared-statement strategy attached to `q` (`PrepareMode.Auto` by default).
+
+<div class="ref-item" id="sql-Query-query_as" data-of="sql.Query"><a class="ref-name" href="#sql-Query-query_as">sql.Query.query_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L697" target="_blank" rel="noopener" title="sql.Query.query_as on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.query_as<T: Row>(q: Query) -> Vec<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it, and decode every row into `T`.
+Fails immediately without calling `Db` if `q` holds a deferred error.
+
+<div class="ref-item" id="sql-Query-query_one" data-of="sql.Query"><a class="ref-name" href="#sql-Query-query_one">sql.Query.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L704" target="_blank" rel="noopener" title="sql.Query.query_one on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.query_one<T: Row>(q: Query) -> T needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it, and decode the single returned row into `T`.
+Fails immediately without calling `Db` if `q` holds a deferred error.
+
+<div class="ref-item" id="sql-Query-query_opt" data-of="sql.Query"><a class="ref-name" href="#sql-Query-query_opt">sql.Query.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L711" target="_blank" rel="noopener" title="sql.Query.query_opt on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.query_opt<T: Row>(q: Query) -> Option<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it, and decode at most one returned row into `T`.
+Fails immediately without calling `Db` if `q` holds a deferred error.
+
+<div class="ref-item" id="sql-Query-returning_all" data-of="sql.Query"><a class="ref-name" href="#sql-Query-returning_all">sql.Query.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L752" target="_blank" rel="noopener" title="sql.Query.returning_all on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.returning_all<T: Row>(q: Query) -> Vec<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()` and execute it via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`,
+decoding every returned row and forwarding its effective `stmt_id`.
+Fails immediately without calling `Db` if `q` holds a deferred error.
+
+<div class="ref-item" id="sql-Query-returning_one" data-of="sql.Query"><a class="ref-name" href="#sql-Query-returning_one">sql.Query.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L736" target="_blank" rel="noopener" title="sql.Query.returning_one on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.returning_one<T: Row>(q: Query) -> T needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()` and execute it via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`,
+decoding the single returned row and forwarding its effective `stmt_id`.
+Fails immediately without calling `Db` if `q` holds a deferred error.
+
+<div class="ref-item" id="sql-Query-returning_opt" data-of="sql.Query"><a class="ref-name" href="#sql-Query-returning_opt">sql.Query.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L744" target="_blank" rel="noopener" title="sql.Query.returning_opt on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.returning_opt<T: Row>(q: Query) -> Option<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()` and execute it via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`,
+decoding at most one returned row and forwarding its effective `stmt_id`.
+Fails immediately without calling `Db` if `q` holds a deferred error.
+
+<div class="ref-item" id="sql-Query-scalar" data-of="sql.Query"><a class="ref-name" href="#sql-Query-scalar">sql.Query.scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L720" target="_blank" rel="noopener" title="sql.Query.scalar on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.scalar<T: FromVal>(q: Query) -> T needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it, and decode the single cell into `T`.
+Expects exactly one row and one column (accepting empty `Rows.columns` metadata and rejecting
+`columns.len() > 1`, matching `sql.scalar`). Fails with `Error.NotFound` on 0 rows and
+`Error.Decode` on more than 1 row, !=1 column, or a `FromVal` decode error.
+
+<div class="ref-item" id="sql-Query-scalar_opt" data-of="sql.Query"><a class="ref-name" href="#sql-Query-scalar_opt">sql.Query.scalar_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L728" target="_blank" rel="noopener" title="sql.Query.scalar_opt on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.scalar_opt<T: FromVal>(q: Query) -> Option<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it, and decode zero or one single-column row into `T`.
+Returns `None` on 0 rows or a single `NULL` cell (matching `sql.scalar_opt`), and fails with
+`Error.Decode` on more than 1 row, !=1 column, or a `FromVal` decode error.
+
+<div class="ref-item" id="sql-Query-with_prepare" data-of="sql.Query"><a class="ref-name" href="#sql-Query-with_prepare">sql.Query.with_prepare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L435" target="_blank" rel="noopener" title="sql.Query.with_prepare on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Query.with_prepare(move q: Query, mode: PrepareMode) -> Query
+```
+
+Return `q` tagged with the prepared-statement strategy `mode` for `Db.run`, `Batch`, and
+`Query.prepare`. Passing `PrepareMode.Never` forces uncached execution (`stmt_id = 0`),
+`PrepareMode.Always` caches even dynamic-shape queries, and `PrepareMode.Auto` (default) caches
+only static-shape queries. Preserves all SQL text, holes, shape flag, and any deferred error
+without cloning.
+
+</div>
+
 <div class="ref-item" id="sql-QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder">sql.QueryBuilder</a><a class="ref-of" href="#of-sql-QueryBuilder">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L64" target="_blank" rel="noopener" title="sql.QueryBuilder on GitHub">pkg/sql/query.blood ↗</a></div>
 
 ```blood sig
@@ -577,6 +1219,102 @@ pub struct QueryBuilder
 Incremental builder backing the Tier 1 tagged-string protocol (`begin`/`lit`/`val`/`finish`).
 Consume with `finish` to produce a dialect-neutral `Query` without cloning.
 
+<div class="ref-members" id="of-sql-QueryBuilder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-QueryBuilder-col" data-of="sql.QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder-col">sql.QueryBuilder.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L174" target="_blank" rel="noopener" title="sql.QueryBuilder.col on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn QueryBuilder.col<C: Column>(mut b: QueryBuilder, x: C)
+```
+
+Append one column expression `x` to `b` via its `Column` implementation.
+Ignored once `b` holds a deferred error.
+
+<div class="ref-item" id="sql-QueryBuilder-finish" data-of="sql.QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder-finish">sql.QueryBuilder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L292" target="_blank" rel="noopener" title="sql.QueryBuilder.finish on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn QueryBuilder.finish(move b: QueryBuilder) -> Query
+```
+
+Consume `b` and return the completed dialect-neutral `Query` without cloning.
+Any deferred error recorded on `b` is preserved and surfaced by `Query.build` and runners.
+
+<div class="ref-item" id="sql-QueryBuilder-lit" data-of="sql.QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder-lit">sql.QueryBuilder.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L155" target="_blank" rel="noopener" title="sql.QueryBuilder.lit on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn QueryBuilder.lit(mut b: QueryBuilder, s: str)
+```
+
+Append a trusted literal SQL chunk `s` to `b`.
+Empty chunks are accepted as a no-op (the Tier 1 lowering emits all `n + 1` alternating
+literal chunks, including empty ones). Ignored once `b` holds a deferred error.
+
+<div class="ref-item" id="sql-QueryBuilder-push_ident" data-of="sql.QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder-push_ident">sql.QueryBuilder.push_ident</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L205" target="_blank" rel="noopener" title="sql.QueryBuilder.push_ident on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn QueryBuilder.push_ident(mut b: QueryBuilder, name: str)
+```
+
+Validate `name` with `validate_ident` and append a dialect-deferred SQL identifier slot
+(emitted with backticks on MySQL and double quotes on SQLite, PostgreSQL, and DuckDB by
+`Query.build`). Does not increment `param_count`. Marks the builder as dynamic-shape so
+execution skips automatic prepared-statement caching unless `with_prepare(PrepareMode.Always)`
+is set. Records `Error.Usage` (and ignores subsequent appends) if invalid.
+
+<div class="ref-item" id="sql-QueryBuilder-push_query" data-of="sql.QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder-push_query">sql.QueryBuilder.push_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L253" target="_blank" rel="noopener" title="sql.QueryBuilder.push_query on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn QueryBuilder.push_query(mut b: QueryBuilder, q: Query)
+```
+
+Splice a dialect-neutral `Query` fragment directly into `b` without altering literal text or
+rewriting placeholders, rebasing both bound-parameter and deferred-identifier cuts by `b`'s
+current byte length. Propagates any deferred error from `q` (preserving the first error on
+`b`) and verifies combined byte-length and cut invariants before mutating `b`. Statement
+metadata (`prepare`) on `q` is not copied into `b`, so composing fragments resets
+the resulting query to `PrepareMode.Auto` unless set on the final `Query`.
+Dynamic shape propagates (`b.static_shape = b.static_shape && q.static_shape`).
+
+<div class="ref-item" id="sql-QueryBuilder-push_to_val" data-of="sql.QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder-push_to_val">sql.QueryBuilder.push_to_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L233" target="_blank" rel="noopener" title="sql.QueryBuilder.push_to_val on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn QueryBuilder.push_to_val<T: ToVal>(mut b: QueryBuilder, x: T)
+```
+
+Encode `x` via `ToVal` and append it as a single bound parameter slot.
+Records the `Error` (and ignores subsequent appends) if encoding fails.
+
+<div class="ref-item" id="sql-QueryBuilder-push_val" data-of="sql.QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder-push_val">sql.QueryBuilder.push_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L182" target="_blank" rel="noopener" title="sql.QueryBuilder.push_val on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn QueryBuilder.push_val(mut b: QueryBuilder, move v: Val)
+```
+
+Append a pre-built `Val` as a single bound parameter slot without cloning.
+Ignored once `b` holds a deferred error.
+
+<div class="ref-item" id="sql-QueryBuilder-record_error" data-of="sql.QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder-record_error">sql.QueryBuilder.record_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L283" target="_blank" rel="noopener" title="sql.QueryBuilder.record_error on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn QueryBuilder.record_error(mut b: QueryBuilder, err: Error)
+```
+
+Record the first deferred `Error` on `b`; subsequent appends and errors are ignored.
+
+<div class="ref-item" id="sql-QueryBuilder-val" data-of="sql.QueryBuilder"><a class="ref-name" href="#sql-QueryBuilder-val">sql.QueryBuilder.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L166" target="_blank" rel="noopener" title="sql.QueryBuilder.val on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn QueryBuilder.val<T: Param>(mut b: QueryBuilder, x: T)
+```
+
+Append one interpolated argument `x` to `b` via its `Param` implementation.
+Takes `x` by read (`Convention.Read`) to match the Tier 1 lowering contract.
+Ignored once `b` holds a deferred error.
+
+</div>
+
 <div class="ref-item" id="sql-Record"><a class="ref-name" href="#sql-Record">sql.Record</a><a class="ref-of" href="#of-sql-Record">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L232" target="_blank" rel="noopener" title="sql.Record on GitHub">pkg/sql/value.blood ↗</a></div>
 
 ```blood sig
@@ -584,6 +1322,28 @@ pub struct Record { vals: std.Vec<Val> }
 ```
 
 One owned result row stored in column order.
+
+<div class="ref-members" id="of-sql-Record">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Record-is_empty" data-of="sql.Record"><a class="ref-name" href="#sql-Record-is_empty">sql.Record.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L242" target="_blank" rel="noopener" title="sql.Record.is_empty on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Record.is_empty(r: Record) -> bool
+```
+
+Whether `r` contains zero column values.
+
+<div class="ref-item" id="sql-Record-len" data-of="sql.Record"><a class="ref-name" href="#sql-Record-len">sql.Record.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L238" target="_blank" rel="noopener" title="sql.Record.len on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Record.len(r: Record) -> u64
+```
+
+Number of column values in `r`.
+
+</div>
 
 <div class="ref-item" id="sql-RowAttrs"><a class="ref-name" href="#sql-RowAttrs">sql.RowAttrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L6" target="_blank" rel="noopener" title="sql.RowAttrs on GitHub">pkg/sql/row.blood ↗</a></div>
 
@@ -602,6 +1362,36 @@ pub struct Rows { columns: std.Vec<str>, items: std.Vec<Record> }
 
 Owned result set returned by `Db.run` for `BatchKind.Query` and `BatchKind.Returning`.
 
+<div class="ref-members" id="of-sql-Rows">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Rows-column_index" data-of="sql.Rows"><a class="ref-name" href="#sql-Rows-column_index">sql.Rows.column_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L260" target="_blank" rel="noopener" title="sql.Rows.column_index on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Rows.column_index(rows: Rows, name: str) -> Option<u64>
+```
+
+Index of the first column named `name` in `rows.columns`, or `None` if absent.
+
+<div class="ref-item" id="sql-Rows-is_empty" data-of="sql.Rows"><a class="ref-name" href="#sql-Rows-is_empty">sql.Rows.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L257" target="_blank" rel="noopener" title="sql.Rows.is_empty on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Rows.is_empty(rows: Rows) -> bool
+```
+
+Whether `rows` contains zero rows.
+
+<div class="ref-item" id="sql-Rows-len" data-of="sql.Rows"><a class="ref-name" href="#sql-Rows-len">sql.Rows.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L253" target="_blank" rel="noopener" title="sql.Rows.len on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Rows.len(rows: Rows) -> u64
+```
+
+Number of rows in `rows`.
+
+</div>
+
 <div class="ref-item" id="sql-RowsSlot"><a class="ref-name" href="#sql-RowsSlot">sql.RowsSlot</a><a class="ref-of" href="#of-sql-RowsSlot">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L34" target="_blank" rel="noopener" title="sql.RowsSlot on GitHub">pkg/sql/batch.blood ↗</a></div>
 
 ```blood sig
@@ -612,6 +1402,20 @@ Typed handle for a `query_all` or `returning_all` operation queued on a specific
 The phantom type parameter `T` carries the `Row` target type without storing a `T`.
 Decode via `BatchResults.rows`.
 
+<div class="ref-members" id="of-sql-RowsSlot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-RowsSlot-index" data-of="sql.RowsSlot"><a class="ref-name" href="#sql-RowsSlot-index">sql.RowsSlot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L41" target="_blank" rel="noopener" title="sql.RowsSlot.index on GitHub">pkg/sql/batch.blood ↗</a></div>
+
+```blood sig
+pub fn RowsSlot.index<T>(s: RowsSlot<T>) -> u64
+```
+
+Zero-based position of `s` within its originating `Batch`.
+
+</div>
+
 <div class="ref-item" id="sql-Slot"><a class="ref-name" href="#sql-Slot">sql.Slot</a><a class="ref-of" href="#of-sql-Slot">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L17" target="_blank" rel="noopener" title="sql.Slot on GitHub">pkg/sql/params.blood ↗</a></div>
 
 ```blood sig
@@ -619,6 +1423,20 @@ pub struct Slot<P, T>
 ```
 
 Typed placeholder slot pinned to parameter struct `P` and field type `T`.
+
+<div class="ref-members" id="of-sql-Slot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Slot-index" data-of="sql.Slot"><a class="ref-name" href="#sql-Slot-index">sql.Slot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L23" target="_blank" rel="noopener" title="sql.Slot.index on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Slot.index<P, T>(s: Slot<P, T>) -> u64 from {}
+```
+
+Zero-based field index represented by `s`.
+
+</div>
 
 <div class="ref-item" id="sql-sqlite-CheckpointStatus"><a class="ref-name" href="#sql-sqlite-CheckpointStatus">sql.sqlite.CheckpointStatus</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L17" target="_blank" rel="noopener" title="sql.sqlite.CheckpointStatus on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
 
@@ -679,6 +1497,112 @@ Because `Db` has no `close_stmt` or `deallocate` operation — backend adapters 
 Inside `provide { sql.InTx(tx.id()) }`, `stmt_id` is preserved through `Db.run` (unless `0`
 from `PrepareMode.Never` or disabled pool-wide via `StmtCache.Off`).
 
+<div class="ref-members" id="of-sql-Stmt">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Stmt-exec" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-exec">sql.Stmt.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L817" target="_blank" rel="noopener" title="sql.Stmt.exec on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.exec(st: Stmt, params: [Val]) -> i64 needs { Db } fails { Error }
+```
+
+Execute `st` with `params` via `Db.run(TxScope.Auto, BatchKind.Exec, ...)`, returning the
+affected row count.
+
+<div class="ref-item" id="sql-Stmt-id" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-id">sql.Stmt.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L813" target="_blank" rel="noopener" title="sql.Stmt.id on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.id(st: Stmt) -> u64
+```
+
+Return the resolved statement identifier attached to `st` (`0` when created from a
+`PrepareMode.Never` query; deterministic non-zero wyhash digest otherwise).
+
+<div class="ref-item" id="sql-Stmt-query_as" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-query_as">sql.Stmt.query_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L822" target="_blank" rel="noopener" title="sql.Stmt.query_as on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.query_as<T: Row>(st: Stmt, params: [Val]) -> Vec<T> needs { Db } fails { Error }
+```
+
+Execute `st` with `params` via `Db.run` and decode every returned row into `T`.
+
+<div class="ref-item" id="sql-Stmt-query_one" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-query_one">sql.Stmt.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L829" target="_blank" rel="noopener" title="sql.Stmt.query_one on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.query_one<T: Row>(st: Stmt, params: [Val]) -> T needs { Db } fails { Error }
+```
+
+Execute `st` with `params` via `Db.run` and decode the single returned row into `T`.
+Fails with `Error.NotFound` on 0 rows and `Error.Decode` on more than 1 row.
+
+<div class="ref-item" id="sql-Stmt-query_opt" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-query_opt">sql.Stmt.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L836" target="_blank" rel="noopener" title="sql.Stmt.query_opt on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.query_opt<T: Row>(st: Stmt, params: [Val]) -> Option<T> needs { Db } fails { Error }
+```
+
+Execute `st` with `params` via `Db.run` and decode at most one returned row into `T`.
+Returns `None` on 0 rows and fails with `Error.Decode` on more than 1 row.
+
+<div class="ref-item" id="sql-Stmt-returning_all" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-returning_all">sql.Stmt.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L874" target="_blank" rel="noopener" title="sql.Stmt.returning_all on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.returning_all<T: Row>(st: Stmt, params: [Val]) -> Vec<T> needs { Db } fails { Error }
+```
+
+Execute `st` with `params` via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`, decoding every
+returned row.
+
+<div class="ref-item" id="sql-Stmt-returning_one" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-returning_one">sql.Stmt.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L860" target="_blank" rel="noopener" title="sql.Stmt.returning_one on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.returning_one<T: Row>(st: Stmt, params: [Val]) -> T needs { Db } fails { Error }
+```
+
+Execute `st` with `params` via `Db.run(TxScope.Auto, BatchKind.Returning, ...)` (so
+`sql.ReadOnly` rejects it and `sql.sqlite` routes it to the writer, while preserving `stmt_id`),
+decoding the single returned row.
+
+<div class="ref-item" id="sql-Stmt-returning_opt" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-returning_opt">sql.Stmt.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L867" target="_blank" rel="noopener" title="sql.Stmt.returning_opt on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.returning_opt<T: Row>(st: Stmt, params: [Val]) -> Option<T> needs { Db } fails { Error }
+```
+
+Execute `st` with `params` via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`, decoding at
+most one returned row.
+
+<div class="ref-item" id="sql-Stmt-scalar" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-scalar">sql.Stmt.scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L844" target="_blank" rel="noopener" title="sql.Stmt.scalar on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.scalar<T: FromVal>(st: Stmt, params: [Val]) -> T needs { Db } fails { Error }
+```
+
+Execute `st` with `params` via `Db.run` and decode the single cell into `T`.
+Expects exactly one row and one column (matching `sql.scalar`). Fails with `Error.NotFound`
+on 0 rows and `Error.Decode` on more than 1 row, !=1 column, or a `FromVal` decode error.
+
+<div class="ref-item" id="sql-Stmt-scalar_opt" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-scalar_opt">sql.Stmt.scalar_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L852" target="_blank" rel="noopener" title="sql.Stmt.scalar_opt on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.scalar_opt<T: FromVal>(st: Stmt, params: [Val]) -> Option<T> needs { Db } fails { Error }
+```
+
+Execute `st` with `params` via `Db.run` and decode zero or one single-column row into `T`.
+Returns `None` on 0 rows or a single `NULL` cell (matching `sql.scalar_opt`), and fails with
+`Error.Decode` on more than 1 row, !=1 column, or a `FromVal` decode error.
+
+<div class="ref-item" id="sql-Stmt-sql" data-of="sql.Stmt"><a class="ref-name" href="#sql-Stmt-sql">sql.Stmt.sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L808" target="_blank" rel="noopener" title="sql.Stmt.sql on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub fn Stmt.sql(st: Stmt) -> str
+```
+
+Return a cloned copy of the rendered SQL text stored in `st`.
+
+</div>
+
 <div class="ref-item" id="sql-TableAttrs"><a class="ref-name" href="#sql-TableAttrs">sql.TableAttrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L385" target="_blank" rel="noopener" title="sql.TableAttrs on GitHub">pkg/sql/table.blood ↗</a></div>
 
 ```blood sig
@@ -710,6 +1634,89 @@ holes) interleaved with `n` zero-based field indices (`slots`) into `P.encode_pa
 deferred build error (invalid identifier, parameterized fragment, or out-of-range slot index)
 is kept in `err` and surfaced by `bind`, `build`, and every execution helper without calling `Db`.
 
+<div class="ref-members" id="of-sql-Template">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Template-bind" data-of="sql.Template"><a class="ref-name" href="#sql-Template-bind">sql.Template.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L224" target="_blank" rel="noopener" title="sql.Template.bind on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Template.bind<P: Params>(t: Template<P>, p: P) -> Query from {}
+```
+
+Bind `p` to `t`, producing a dialect-neutral `Query`.
+Template errors are checked before encoding `p`. All fields of `P` are encoded once via
+`P.encode_params(p)` even when a slot is omitted from `t`, so an overflowing field (such as
+`u64.MAX`) fails deterministically regardless of which slots are referenced. Encoding failures
+and template errors are deferred on the returned `Query` and surfaced by `build` and every
+execution helper without calling `Db`.
+
+<div class="ref-item" id="sql-Template-build" data-of="sql.Template"><a class="ref-name" href="#sql-Template-build">sql.Template.build</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L270" target="_blank" rel="noopener" title="sql.Template.build on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Template.build<P: Params>(t: Template<P>, p: P, dialect: Dialect) -> (str, Vec<Val>) fails { Error }
+```
+
+Bind `p` to `t` and render the dialect-native `(sql, params)` pair.
+
+<div class="ref-item" id="sql-Template-exec" data-of="sql.Template"><a class="ref-name" href="#sql-Template-exec">sql.Template.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L275" target="_blank" rel="noopener" title="sql.Template.exec on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Template.exec<P: Params>(t: Template<P>, p: P) -> i64 needs { Db } fails { Error }
+```
+
+Bind `p` to `t` and execute via `Query.exec`, returning the affected row count.
+
+<div class="ref-item" id="sql-Template-is_ok" data-of="sql.Template"><a class="ref-name" href="#sql-Template-is_ok">sql.Template.is_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L208" target="_blank" rel="noopener" title="sql.Template.is_ok on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Template.is_ok<P>(t: Template<P>) -> bool from {}
+```
+
+True when `t` holds no deferred build error.
+
+<div class="ref-item" id="sql-Template-query_as" data-of="sql.Template"><a class="ref-name" href="#sql-Template-query_as">sql.Template.query_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L280" target="_blank" rel="noopener" title="sql.Template.query_as on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Template.query_as<P: Params, R: Row>(t: Template<P>, p: P) -> Vec<R> needs { Db } fails { Error }
+```
+
+Bind `p` to `t` and execute via `Query.query_as<R>`.
+
+<div class="ref-item" id="sql-Template-query_one" data-of="sql.Template"><a class="ref-name" href="#sql-Template-query_one">sql.Template.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L285" target="_blank" rel="noopener" title="sql.Template.query_one on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Template.query_one<P: Params, R: Row>(t: Template<P>, p: P) -> R needs { Db } fails { Error }
+```
+
+Bind `p` to `t` and execute via `Query.query_one<R>`.
+
+<div class="ref-item" id="sql-Template-query_opt" data-of="sql.Template"><a class="ref-name" href="#sql-Template-query_opt">sql.Template.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L290" target="_blank" rel="noopener" title="sql.Template.query_opt on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Template.query_opt<P: Params, R: Row>(t: Template<P>, p: P) -> Option<R> needs { Db } fails { Error }
+```
+
+Bind `p` to `t` and execute via `Query.query_opt<R>`.
+
+<div class="ref-item" id="sql-Template-scalar" data-of="sql.Template"><a class="ref-name" href="#sql-Template-scalar">sql.Template.scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L295" target="_blank" rel="noopener" title="sql.Template.scalar on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Template.scalar<P: Params, R: FromVal>(t: Template<P>, p: P) -> R needs { Db } fails { Error }
+```
+
+Bind `p` to `t` and execute via `Query.scalar<R>`.
+
+<div class="ref-item" id="sql-Template-slot_count" data-of="sql.Template"><a class="ref-name" href="#sql-Template-slot_count">sql.Template.slot_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L214" target="_blank" rel="noopener" title="sql.Template.slot_count on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn Template.slot_count<P>(t: Template<P>) -> u64 from {}
+```
+
+Number of placeholder occurrences in `t` (`0` when `t` holds a deferred error).
+
+</div>
+
 <div class="ref-item" id="sql-TemplateBuilder"><a class="ref-name" href="#sql-TemplateBuilder">sql.TemplateBuilder</a><a class="ref-of" href="#of-sql-TemplateBuilder">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L81" target="_blank" rel="noopener" title="sql.TemplateBuilder on GitHub">pkg/sql/params.blood ↗</a></div>
 
 ```blood sig
@@ -717,6 +1724,86 @@ pub struct TemplateBuilder<P>
 ```
 
 Incremental builder passed to the closure of `sql.tmpl<P>`.
+
+<div class="ref-members" id="of-sql-TemplateBuilder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-TemplateBuilder-col" data-of="sql.TemplateBuilder"><a class="ref-name" href="#sql-TemplateBuilder-col">sql.TemplateBuilder.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L122" target="_blank" rel="noopener" title="sql.TemplateBuilder.col on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn TemplateBuilder.col<P, T>(mut b: TemplateBuilder<P>, c: Col<T>)
+```
+
+Append a validated, static-shape, dialect-deferred column identifier from `c`.
+
+<div class="ref-item" id="sql-TemplateBuilder-finish" data-of="sql.TemplateBuilder"><a class="ref-name" href="#sql-TemplateBuilder-finish">sql.TemplateBuilder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L185" target="_blank" rel="noopener" title="sql.TemplateBuilder.finish on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn TemplateBuilder.finish<P>(move b: TemplateBuilder<P>) -> Template<P>
+```
+
+Consume `b` and produce the compiled `Template<P>` without cloning.
+
+<div class="ref-item" id="sql-TemplateBuilder-fragment" data-of="sql.TemplateBuilder"><a class="ref-name" href="#sql-TemplateBuilder-fragment">sql.TemplateBuilder.fragment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L135" target="_blank" rel="noopener" title="sql.TemplateBuilder.fragment on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn TemplateBuilder.fragment<P>(mut b: TemplateBuilder<P>, q: Query)
+```
+
+Append a parameter-free `Query` fragment (such as `Todo.table()`, `Todo.cols()`,
+`Todo.cols_as("t")`, `Col.of(c, "t")`, `sql.ident(...)`, or `sql.frag(...)`), preserving
+any dialect-deferred identifier holes.
+Propagates any deferred error on `q` (first error wins) and records `Error.Usage` if `q`
+carries bound params.
+
+<div class="ref-item" id="sql-TemplateBuilder-ident" data-of="sql.TemplateBuilder"><a class="ref-name" href="#sql-TemplateBuilder-ident">sql.TemplateBuilder.ident</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L112" target="_blank" rel="noopener" title="sql.TemplateBuilder.ident on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn TemplateBuilder.ident<P>(mut b: TemplateBuilder<P>, name: str)
+```
+
+Append a validated SQL identifier whose quote delimiter is deferred to `Query.build`
+(`` `name` `` on `Dialect.Mysql`, `"name"` elsewhere).
+Marks the segment dynamic-shape (matching `QueryBuilder.push_ident`) so bound queries skip
+automatic prepared-statement caching unless `with_prepare(PrepareMode.Always)` is set.
+Records `Error.Usage` if `name` fails `validate_ident`.
+
+<div class="ref-item" id="sql-TemplateBuilder-lit" data-of="sql.TemplateBuilder"><a class="ref-name" href="#sql-TemplateBuilder-lit">sql.TemplateBuilder.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L101" target="_blank" rel="noopener" title="sql.TemplateBuilder.lit on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn TemplateBuilder.lit<P>(mut b: TemplateBuilder<P>, s: str)
+```
+
+Append a trusted literal SQL chunk `s`. Ignored once `b` holds a deferred error.
+
+<div class="ref-item" id="sql-TemplateBuilder-new" data-of="sql.TemplateBuilder"><a class="ref-name" href="#sql-TemplateBuilder-new">sql.TemplateBuilder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L90" target="_blank" rel="noopener" title="sql.TemplateBuilder.new on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn TemplateBuilder.new<P>() -> TemplateBuilder<P> from {}
+```
+
+Create an empty `TemplateBuilder<P>`.
+
+<div class="ref-item" id="sql-TemplateBuilder-record_error" data-of="sql.TemplateBuilder"><a class="ref-name" href="#sql-TemplateBuilder-record_error">sql.TemplateBuilder.record_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L172" target="_blank" rel="noopener" title="sql.TemplateBuilder.record_error on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn TemplateBuilder.record_error<P>(mut b: TemplateBuilder<P>, err: Error)
+```
+
+Record the first deferred `Error` on `b`; subsequent appends and errors are ignored.
+
+<div class="ref-item" id="sql-TemplateBuilder-slot" data-of="sql.TemplateBuilder"><a class="ref-name" href="#sql-TemplateBuilder-slot">sql.TemplateBuilder.slot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L155" target="_blank" rel="noopener" title="sql.TemplateBuilder.slot on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub fn TemplateBuilder.slot<P: Params, T>(mut b: TemplateBuilder<P>, s: Slot<P, T>)
+```
+
+Append a placeholder referencing field slot `s` of `P`.
+May be called multiple times with the same slot and in any order.
+Records `Error.Usage` if `s.index >= P.param_count()`.
+
+</div>
 
 <div class="ref-item" id="sql-Tx"><a class="ref-name" href="#sql-Tx">sql.Tx</a><a class="ref-of" href="#of-sql-Tx">12 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L6" target="_blank" rel="noopener" title="sql.Tx on GitHub">pkg/sql/tx.blood ↗</a></div>
 
@@ -726,6 +1813,117 @@ pub linear struct Tx
 
 Linear handle identifying an active transaction opened via `tx_with`.
 Guaranteed to be consumed by `tx_with`'s `defer` rollback guard.
+
+<div class="ref-members" id="of-sql-Tx">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Tx-exec" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-exec">sql.Tx.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L133" target="_blank" rel="noopener" title="sql.Tx.exec on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.exec(tx: Tx, q: Query) -> i64 needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it inside `tx` (forwarding its effective `stmt_id`),
+and return the affected row count.
+
+<div class="ref-item" id="sql-Tx-id" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-id">sql.Tx.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L13" target="_blank" rel="noopener" title="sql.Tx.id on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.id(tx: Tx) -> u64
+```
+
+Return the underlying backend transaction identifier (for passing to `sql.InTx`).
+
+<div class="ref-item" id="sql-Tx-patch_one" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-patch_one">sql.Tx.patch_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L274" target="_blank" rel="noopener" title="sql.Tx.patch_one on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.patch_one<T: Table + Row, P: Patch, I: ToVal>(tx: Tx, id: I, patch: P) -> T needs { Db } fails { Error }
+```
+
+Like `patch_one`, executing inside `tx`.
+
+<div class="ref-item" id="sql-Tx-patch_opt" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-patch_opt">sql.Tx.patch_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L283" target="_blank" rel="noopener" title="sql.Tx.patch_opt on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.patch_opt<T: Table + Row, P: Patch, I: ToVal>(tx: Tx, id: I, patch: P) -> Option<T> needs { Db } fails { Error }
+```
+
+Like `patch_opt`, executing inside `tx`.
+
+<div class="ref-item" id="sql-Tx-query_as" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-query_as">sql.Tx.query_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L98" target="_blank" rel="noopener" title="sql.Tx.query_as on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.query_as<T: Row>(tx: Tx, q: Query) -> Vec<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it inside `tx` (forwarding its effective `stmt_id`),
+and decode every returned row into `T`. Fails without calling `Db` on a deferred error.
+
+<div class="ref-item" id="sql-Tx-query_one" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-query_one">sql.Tx.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L104" target="_blank" rel="noopener" title="sql.Tx.query_one on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.query_one<T: Row>(tx: Tx, q: Query) -> T needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it inside `tx`, and decode the single returned row into `T`.
+
+<div class="ref-item" id="sql-Tx-query_opt" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-query_opt">sql.Tx.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L110" target="_blank" rel="noopener" title="sql.Tx.query_opt on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.query_opt<T: Row>(tx: Tx, q: Query) -> Option<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it inside `tx`, and decode at most one returned row into `T`.
+
+<div class="ref-item" id="sql-Tx-returning_all" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-returning_all">sql.Tx.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L153" target="_blank" rel="noopener" title="sql.Tx.returning_all on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.returning_all<T: Row>(tx: Tx, q: Query) -> Vec<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute a `RETURNING` statement inside `tx`, and decode every
+returned row.
+
+<div class="ref-item" id="sql-Tx-returning_one" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-returning_one">sql.Tx.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L139" target="_blank" rel="noopener" title="sql.Tx.returning_one on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.returning_one<T: Row>(tx: Tx, q: Query) -> T needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute a `RETURNING` statement inside `tx`, and decode the
+single returned row.
+
+<div class="ref-item" id="sql-Tx-returning_opt" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-returning_opt">sql.Tx.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L146" target="_blank" rel="noopener" title="sql.Tx.returning_opt on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.returning_opt<T: Row>(tx: Tx, q: Query) -> Option<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute a `RETURNING` statement inside `tx`, and decode at most
+one returned row.
+
+<div class="ref-item" id="sql-Tx-scalar" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-scalar">sql.Tx.scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L118" target="_blank" rel="noopener" title="sql.Tx.scalar on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.scalar<T: FromVal>(tx: Tx, q: Query) -> T needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it inside `tx` expecting one row with one column, decoded
+via `FromVal`. Accepts empty `Rows.columns` metadata and rejects `columns.len() > 1`. Fails
+with `Error.NotFound` on 0 rows and `Error.Decode` on >1 row, !=1 column, or decode error.
+
+<div class="ref-item" id="sql-Tx-scalar_opt" data-of="sql.Tx"><a class="ref-name" href="#sql-Tx-scalar_opt">sql.Tx.scalar_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L126" target="_blank" rel="noopener" title="sql.Tx.scalar_opt on GitHub">pkg/sql/tx.blood ↗</a></div>
+
+```blood sig
+pub fn Tx.scalar_opt<T: FromVal>(tx: Tx, q: Query) -> Option<T> needs { Db } fails { Error }
+```
+
+Build `q` for `Db.dialect()`, execute it inside `tx` expecting zero or one row with one column,
+decoded via `FromVal`. Returns `None` on 0 rows or a `NULL` cell; fails with `Error.Decode`
+on >1 row, !=1 column, or a `FromVal` decode error.
+
+</div>
 
 <div class="ref-item" id="sql-Update"><a class="ref-name" href="#sql-Update">sql.Update</a><a class="ref-of" href="#of-sql-Update">18 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L31" target="_blank" rel="noopener" title="sql.Update on GitHub">pkg/sql/update.blood ↗</a></div>
 
@@ -738,6 +1936,196 @@ Validates table, column, and `RETURNING` identifiers via `validate_ident` (emitt
 dialect-quoted: backticks on MySQL, double quotes elsewhere), rejects duplicate `SET` columns,
 rejects empty `SET` lists, and rejects
 unbounded `UPDATE` statements lacking a `WHERE` clause unless `allow_unbounded` is called.
+
+<div class="ref-members" id="of-sql-Update">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Update-allow_unbounded" data-of="sql.Update"><a class="ref-name" href="#sql-Update-allow_unbounded">sql.Update.allow_unbounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L335" target="_blank" rel="noopener" title="sql.Update.allow_unbounded on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.allow_unbounded(mut u: Update)
+```
+
+Explicitly permit building an `UPDATE` with zero `WHERE` clauses.
+
+<div class="ref-item" id="sql-Update-build" data-of="sql.Update"><a class="ref-name" href="#sql-Update-build">sql.Update.build</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L483" target="_blank" rel="noopener" title="sql.Update.build on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.build(u: Update, dialect: Dialect) -> (str, Vec<Val>) fails { Error }
+```
+
+Build the parameterized `UPDATE` statement for `dialect` without consuming `u`.
+Fails with `Error.Usage` if zero columns are set, if no `WHERE` clause was added without
+calling `allow_unbounded`, if `dialect` is `Sqlite`, `Mysql`, or `Duckdb` and two `SET`
+columns differ only by ASCII case, if `RETURNING` is requested when
+`!dialect.caps().has_returning` (such as `Dialect.Mysql`), or if `set_default` is used when
+`!dialect.caps().has_set_default` (such as `Dialect.Sqlite`). Also fails with
+`Error.Syntax { at }` (offset relative to the rendered fragment) if a `where_query` fragment
+contains an unterminated literal, identifier, dollar-quote, or block comment.
+
+<div class="ref-item" id="sql-Update-exec" data-of="sql.Update"><a class="ref-name" href="#sql-Update-exec">sql.Update.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L489" target="_blank" rel="noopener" title="sql.Update.exec on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.exec(u: Update) -> i64 needs { Db } fails { Error }
+```
+
+Build `u` for `Db.dialect()` and execute it via `Db.run`, auto-caching the statement when
+`u` is static-shape (no dynamic-shape `where_query` predicates).
+
+<div class="ref-item" id="sql-Update-is_empty" data-of="sql.Update"><a class="ref-name" href="#sql-Update-is_empty">sql.Update.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L359" target="_blank" rel="noopener" title="sql.Update.is_empty on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.is_empty(u: Update) -> bool
+```
+
+True when zero `SET` assignments have been recorded.
+
+<div class="ref-item" id="sql-Update-new" data-of="sql.Update"><a class="ref-name" href="#sql-Update-new">sql.Update.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L44" target="_blank" rel="noopener" title="sql.Update.new on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.new(table: str) -> Update fails { Error }
+```
+
+Start a new `UPDATE` targeting `table`. Fails with `Error.Usage` if `table` is invalid.
+
+<div class="ref-item" id="sql-Update-returning" data-of="sql.Update"><a class="ref-name" href="#sql-Update-returning">sql.Update.returning</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L341" target="_blank" rel="noopener" title="sql.Update.returning on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.returning(mut u: Update, cols: [str]) fails { Error }
+```
+
+Append `RETURNING "c1", "c2", ...`. Fails with `Error.Usage` if `cols` is empty or
+contains an invalid identifier.
+
+<div class="ref-item" id="sql-Update-returning_all" data-of="sql.Update"><a class="ref-name" href="#sql-Update-returning_all">sql.Update.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L515" target="_blank" rel="noopener" title="sql.Update.returning_all on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.returning_all<T: Row>(u: Update) -> Vec<T> needs { Db } fails { Error }
+```
+
+Build `u` for `Db.dialect()` and execute it with `RETURNING` via `Db.run`, auto-caching when
+`u` is static-shape. Defaults to `RETURNING <T.columns()>` when neither `returning` nor
+`returning_star` was set.
+
+<div class="ref-item" id="sql-Update-returning_one" data-of="sql.Update"><a class="ref-name" href="#sql-Update-returning_one">sql.Update.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L497" target="_blank" rel="noopener" title="sql.Update.returning_one on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.returning_one<T: Row>(u: Update) -> T needs { Db } fails { Error }
+```
+
+Build `u` for `Db.dialect()` and execute it with `RETURNING` via `Db.run`, auto-caching when
+`u` is static-shape. Defaults to `RETURNING <T.columns()>` when neither `returning` nor
+`returning_star` was set.
+
+<div class="ref-item" id="sql-Update-returning_opt" data-of="sql.Update"><a class="ref-name" href="#sql-Update-returning_opt">sql.Update.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L506" target="_blank" rel="noopener" title="sql.Update.returning_opt on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.returning_opt<T: Row>(u: Update) -> Option<T> needs { Db } fails { Error }
+```
+
+Build `u` for `Db.dialect()` and execute it with `RETURNING` via `Db.run`, auto-caching when
+`u` is static-shape. Defaults to `RETURNING <T.columns()>` when neither `returning` nor
+`returning_star` was set.
+
+<div class="ref-item" id="sql-Update-returning_star" data-of="sql.Update"><a class="ref-name" href="#sql-Update-returning_star">sql.Update.returning_star</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L353" target="_blank" rel="noopener" title="sql.Update.returning_star on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.returning_star(mut u: Update)
+```
+
+Append `RETURNING *`.
+
+<div class="ref-item" id="sql-Update-set" data-of="sql.Update"><a class="ref-name" href="#sql-Update-set">sql.Update.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L124" target="_blank" rel="noopener" title="sql.Update.set on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.set(mut u: Update, col: str, move val: Val) fails { Error }
+```
+
+Assign `"col" = <placeholder>` bound to `val`.
+Fails with `Error.Usage` if `col` is invalid or was already assigned in `u`.
+
+<div class="ref-item" id="sql-Update-set_count" data-of="sql.Update"><a class="ref-name" href="#sql-Update-set_count">sql.Update.set_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L363" target="_blank" rel="noopener" title="sql.Update.set_count on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.set_count(u: Update) -> u64
+```
+
+Number of recorded `SET` assignments.
+
+<div class="ref-item" id="sql-Update-set_default" data-of="sql.Update"><a class="ref-name" href="#sql-Update-set_default">sql.Update.set_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L137" target="_blank" rel="noopener" title="sql.Update.set_default on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.set_default(mut u: Update, col: str) fails { Error }
+```
+
+Assign `"col" = DEFAULT` (or backtick-quoted on MySQL) without consuming a bind parameter slot.
+Fails with `Error.Usage` if `col` is invalid or was already assigned in `u`. Building for a
+dialect where `!dialect.caps().has_set_default` (such as SQLite) fails with `Error.Usage`.
+
+<div class="ref-item" id="sql-Update-set_if_some" data-of="sql.Update"><a class="ref-name" href="#sql-Update-set_if_some">sql.Update.set_if_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L212" target="_blank" rel="noopener" title="sql.Update.set_if_some on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.set_if_some<T: ToVal>(mut u: Update, col: str, opt: Option<T>) fails { Error }
+```
+
+Assign `col` when `opt` is `.Some(v)`; skips `.None` (still validating `col`).
+
+<div class="ref-item" id="sql-Update-set_null" data-of="sql.Update"><a class="ref-name" href="#sql-Update-set_null">sql.Update.set_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L130" target="_blank" rel="noopener" title="sql.Update.set_null on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.set_null(mut u: Update, col: str) fails { Error }
+```
+
+Assign `"col" = NULL` without consuming a bind parameter slot.
+Fails with `Error.Usage` if `col` is invalid or was already assigned in `u`.
+
+<div class="ref-item" id="sql-Update-set_patch" data-of="sql.Update"><a class="ref-name" href="#sql-Update-set_patch">sql.Update.set_patch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L149" target="_blank" rel="noopener" title="sql.Update.set_patch on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.set_patch<F: PatchField>(mut u: Update, col: str, p: F, not_null: bool = false) fails { Error }
+```
+
+Apply a `PatchField` (`std.FieldPatch<T>` or `sql.FieldPatch<T>`) for `col`.
+`.Unchanged` skips the column (still validating `col`). `.Default` (on `sql.FieldPatch<T>`)
+emits `"col" = DEFAULT` with no bind slot (rejected at build time on dialects where
+`!dialect.caps().has_set_default`, such as SQLite). When `not_null` is `false` (default),
+`.Clear` and any `.Set` encoding to `Val.Null` (such as `.Set(.None)` on `Option<T>`) emit
+`"col" = NULL` with no bind slot; when `not_null` is `true`, they fail with
+`Error.Constraint` (while `.Default` stays allowed). `.Set(v)` binds the converted `Val`.
+
+<div class="ref-item" id="sql-Update-where_eq" data-of="sql.Update"><a class="ref-name" href="#sql-Update-where_eq">sql.Update.where_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L229" target="_blank" rel="noopener" title="sql.Update.where_eq on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.where_eq(mut u: Update, col: str, move val: Val) fails { Error }
+```
+
+Append a `"col" = <placeholder>` predicate joined with `AND`.
+
+<div class="ref-item" id="sql-Update-where_query" data-of="sql.Update"><a class="ref-name" href="#sql-Update-where_query">sql.Update.where_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L322" target="_blank" rel="noopener" title="sql.Update.where_query on GitHub">pkg/sql/update.blood ↗</a></div>
+
+```blood sig
+pub fn Update.where_query(mut u: Update, q: Query) fails { Error }
+```
+
+Append a dialect-neutral `Query` `WHERE` predicate joined with `AND` (wrapped in
+parentheses when more than one `WHERE` predicate is present).
+Fails with `q`'s deferred error (if any), or `Error.Usage` if `q` is empty or contains
+only ASCII whitespace with no bound parameters or deferred identifiers (clause-joiner guard
+markers do not count; comment-only predicates are not rejected eagerly).
+During `build`, each rendered fragment is scanned with `dialect`'s quoting and comment rules:
+unterminated literals, identifiers, dollar-quotes, or block comments (non-nested on
+SQLite/MySQL, nested on PostgreSQL/DuckDB) fail with `Error.Syntax { at }` (offset relative
+to the rendered fragment), and an unterminated trailing line comment (`--`, requiring trailing
+whitespace/control/EOF on MySQL; plus `#` on MySQL; `--` also ends at `\r` on
+PostgreSQL/DuckDB) is terminated with `\n` so it cannot swallow `)`, `AND`, or `RETURNING`.
+Assumes default server settings (MySQL `ANSI_QUOTES` and `NO_BACKSLASH_ESCAPES` off, with
+`/*!...*/` scanned as opaque non-nested block comments; PostgreSQL/DuckDB
+`standard_conforming_strings = on`). Dynamic shape propagates so `Update` runners skip automatic
+prepared-statement caching when `q` is dynamic-shape; `q`'s per-query `PrepareMode` is ignored
+(matching `QueryBuilder.push_query`).
+
+</div>
 
 
 ## Enums
@@ -766,6 +2154,20 @@ pub enum Dialect { Sqlite, Postgres, Mysql, Duckdb }
 
 SQL backend dialect exposed by a `Db` layer.
 
+<div class="ref-members" id="of-sql-Dialect">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Dialect-caps" data-of="sql.Dialect"><a class="ref-name" href="#sql-Dialect-caps">sql.Dialect.caps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/error.blood#L29" target="_blank" rel="noopener" title="sql.Dialect.caps on GitHub">pkg/sql/error.blood ↗</a></div>
+
+```blood sig
+pub fn Dialect.caps(d: Dialect) -> DialectCaps
+```
+
+Return the static capability descriptor for `d`.
+
+</div>
+
 <div class="ref-item" id="sql-Dir"><a class="ref-name" href="#sql-Dir">sql.Dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/clause.blood#L302" target="_blank" rel="noopener" title="sql.Dir on GitHub">pkg/sql/clause.blood ↗</a></div>
 
 ```blood sig
@@ -792,6 +2194,52 @@ Four-state SQL column patch extending `std.FieldPatch<T>` with `.Default`
 (emitting `SET "col" = DEFAULT` or backtick-quoted on MySQL).
 Use `std.FieldPatch<T>` when sharing a struct directly with `std.Json`; use
 `sql.FieldPatch<T>` when a column may also be reset to its SQL `DEFAULT`.
+
+<div class="ref-members" id="of-sql-FieldPatch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-FieldPatch-from_std" data-of="sql.FieldPatch"><a class="ref-name" href="#sql-FieldPatch-from_std">sql.FieldPatch.from_std</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L119" target="_blank" rel="noopener" title="sql.FieldPatch.from_std on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub fn FieldPatch.from_std<T: ?Discard>(move p: std.FieldPatch<T>) -> FieldPatch<T>
+```
+
+Widen a three-state `std.FieldPatch<T>` into a `sql.FieldPatch<T>`.
+
+<div class="ref-item" id="sql-FieldPatch-is_clear" data-of="sql.FieldPatch"><a class="ref-name" href="#sql-FieldPatch-is_clear">sql.FieldPatch.is_clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L101" target="_blank" rel="noopener" title="sql.FieldPatch.is_clear on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub fn FieldPatch.is_clear<T: ?Discard>(p: FieldPatch<T>) -> bool
+```
+
+True iff `p` is `FieldPatch.Clear`.
+
+<div class="ref-item" id="sql-FieldPatch-is_default" data-of="sql.FieldPatch"><a class="ref-name" href="#sql-FieldPatch-is_default">sql.FieldPatch.is_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L107" target="_blank" rel="noopener" title="sql.FieldPatch.is_default on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub fn FieldPatch.is_default<T: ?Discard>(p: FieldPatch<T>) -> bool
+```
+
+True iff `p` is `FieldPatch.Default`.
+
+<div class="ref-item" id="sql-FieldPatch-is_set" data-of="sql.FieldPatch"><a class="ref-name" href="#sql-FieldPatch-is_set">sql.FieldPatch.is_set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L113" target="_blank" rel="noopener" title="sql.FieldPatch.is_set on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub fn FieldPatch.is_set<T: ?Discard>(p: FieldPatch<T>) -> bool
+```
+
+True iff `p` is `FieldPatch.Set`.
+
+<div class="ref-item" id="sql-FieldPatch-is_unchanged" data-of="sql.FieldPatch"><a class="ref-name" href="#sql-FieldPatch-is_unchanged">sql.FieldPatch.is_unchanged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L95" target="_blank" rel="noopener" title="sql.FieldPatch.is_unchanged on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub fn FieldPatch.is_unchanged<T: ?Discard>(p: FieldPatch<T>) -> bool
+```
+
+True iff `p` is `FieldPatch.Unchanged`.
+
+</div>
 
 <div class="ref-item" id="sql-Nulls"><a class="ref-name" href="#sql-Nulls">sql.Nulls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/clause.blood#L310" target="_blank" rel="noopener" title="sql.Nulls on GitHub">pkg/sql/clause.blood ↗</a></div>
 
@@ -866,6 +2314,21 @@ Per-connection prepared-statement cache policy shared across backend adapters.
 Use `Off` when connecting through transaction-pooled proxies such as PgBouncer without
 protocol-level prepared-statement multiplexing.
 
+<div class="ref-members" id="of-sql-StmtCache">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-StmtCache-cap" data-of="sql.StmtCache"><a class="ref-name" href="#sql-StmtCache-cap">sql.StmtCache.cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L16" target="_blank" rel="noopener" title="sql.StmtCache.cap on GitHub">pkg/sql/db.blood ↗</a></div>
+
+```blood sig
+pub fn StmtCache.cap(cache: StmtCache) -> u64 fails { Error }
+```
+
+Return the maximum number of cached statements permitted by `cache` (`0` when `Off`).
+Fails with `Error.Usage` for `Lru { cap: 0 }` — pass `StmtCache.Off` instead.
+
+</div>
+
 <div class="ref-item" id="sql-TxMode"><a class="ref-name" href="#sql-TxMode">sql.TxMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/error.blood#L80" target="_blank" rel="noopener" title="sql.TxMode on GitHub">pkg/sql/error.blood ↗</a></div>
 
 ```blood sig
@@ -894,6 +2357,69 @@ pub enum Val { Null, Bool (bool), Int (i64), Real (f64), Text (str), Bytes (std.
 UTF-8 application-level SQL value.
 Backends validate UTF-8 at the boundary; raw non-UTF-8 text stays on backend-specific APIs.
 
+<div class="ref-members" id="of-sql-Val">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Val-as_bool" data-of="sql.Val"><a class="ref-name" href="#sql-Val-as_bool">sql.Val.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L59" target="_blank" rel="noopener" title="sql.Val.as_bool on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Val.as_bool(v: Val) -> Option<bool>
+```
+
+Extract a boolean from `Val.Bool`, or from `Val.Int(0)` / `Val.Int(1)` for backends without
+a dedicated boolean storage class (such as SQLite). Other integers and variants return `None`.
+
+<div class="ref-item" id="sql-Val-as_bytes" data-of="sql.Val"><a class="ref-name" href="#sql-Val-as_bytes">sql.Val.as_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L100" target="_blank" rel="noopener" title="sql.Val.as_bytes on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Val.as_bytes(v: Val) -> Option<[u8]>
+```
+
+Borrow the byte slice of `Val.Bytes`, without coercing other variants.
+
+<div class="ref-item" id="sql-Val-as_ext" data-of="sql.Val"><a class="ref-name" href="#sql-Val-as_ext">sql.Val.as_ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L109" target="_blank" rel="noopener" title="sql.Val.as_ext on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Val.as_ext(v: Val) -> Option<(Dialect, u32, bool, [u8])>
+```
+
+Borrow the fields of `Val.Ext` as `(dialect, tag, binary, bytes)`, without coercing other variants.
+
+<div class="ref-item" id="sql-Val-as_f64" data-of="sql.Val"><a class="ref-name" href="#sql-Val-as_f64">sql.Val.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L82" target="_blank" rel="noopener" title="sql.Val.as_f64 on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Val.as_f64(v: Val) -> Option<f64>
+```
+
+Extract the `f64` payload from `Val.Real`, without coercing other variants.
+
+<div class="ref-item" id="sql-Val-as_i64" data-of="sql.Val"><a class="ref-name" href="#sql-Val-as_i64">sql.Val.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L73" target="_blank" rel="noopener" title="sql.Val.as_i64 on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Val.as_i64(v: Val) -> Option<i64>
+```
+
+Extract the `i64` payload from `Val.Int`, without coercing other variants.
+
+<div class="ref-item" id="sql-Val-as_str" data-of="sql.Val"><a class="ref-name" href="#sql-Val-as_str">sql.Val.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L91" target="_blank" rel="noopener" title="sql.Val.as_str on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Val.as_str(v: Val) -> Option<view str>
+```
+
+Borrow the UTF-8 string of `Val.Text`, without coercing other variants or cloning.
+
+<div class="ref-item" id="sql-Val-is_null" data-of="sql.Val"><a class="ref-name" href="#sql-Val-is_null">sql.Val.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L54" target="_blank" rel="noopener" title="sql.Val.is_null on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub fn Val.is_null(v: Val) -> bool
+```
+
+Whether `v` is `Val.Null`.
+
+</div>
+
 
 ## Traits
 
@@ -913,6 +2439,18 @@ for scalar `ToVal` types such as `str` or `i64` — so passing a bare string lik
 Validation failures are recorded on `b` via `QueryBuilder.push_ident`, `QueryBuilder.push_query`,
 or `QueryBuilder.record_error`.
 
+<div class="ref-members" id="of-sql-Column">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Column-write_col" data-of="sql.Column"><a class="ref-name" href="#sql-Column-write_col">sql.Column.write_col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L122" target="_blank" rel="noopener" title="sql.Column.write_col on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+fn sql.Column.write_col(x: Self, mut b: QueryBuilder) from {}
+```
+
+</div>
+
 <div class="ref-item" id="sql-FromVal"><a class="ref-name" href="#sql-FromVal">sql.FromVal</a><a class="ref-of" href="#of-sql-FromVal">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L117" target="_blank" rel="noopener" title="sql.FromVal on GitHub">pkg/sql/value.blood ↗</a></div>
 
 ```blood sig
@@ -920,6 +2458,18 @@ pub trait FromVal
 ```
 
 Pure single-cell decoder from a `Val`.
+
+<div class="ref-members" id="of-sql-FromVal">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-FromVal-from_val" data-of="sql.FromVal"><a class="ref-name" href="#sql-FromVal-from_val">sql.FromVal.from_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L118" target="_blank" rel="noopener" title="sql.FromVal.from_val on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+fn sql.FromVal.from_val(v: Val) -> Self from {} fails { Error }
+```
+
+</div>
 
 <div class="ref-item" id="sql-Param"><a class="ref-name" href="#sql-Param">sql.Param</a><a class="ref-of" href="#of-sql-Param">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L108" target="_blank" rel="noopener" title="sql.Param on GitHub">pkg/sql/query.blood ↗</a></div>
 
@@ -939,6 +2489,18 @@ nested fragments, `frag`, `unsafe_raw`, `ident`, `list`, and `bind`). Because Bl
 line delegating to `b.push_to_val(x)` or pass `sql.bind(x)`. For borrowed `view str` slices,
 pass `slice.to_owned()` (matching `ToVal` and `sql.text`).
 
+<div class="ref-members" id="of-sql-Param">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Param-write_sql" data-of="sql.Param"><a class="ref-name" href="#sql-Param-write_sql">sql.Param.write_sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L109" target="_blank" rel="noopener" title="sql.Param.write_sql on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+fn sql.Param.write_sql(x: Self, mut b: QueryBuilder) from {}
+```
+
+</div>
+
 <div class="ref-item" id="sql-Params"><a class="ref-name" href="#sql-Params">sql.Params</a><a class="ref-of" href="#of-sql-Params">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L62" target="_blank" rel="noopener" title="sql.Params on GitHub">pkg/sql/params.blood ↗</a></div>
 
 ```blood sig
@@ -947,6 +2509,24 @@ pub trait Params
 
 Named parameter struct encoder derived via `@derive(sql.Params)`.
 Deriving `sql.Params` also emits `{T}.Slots` and `fn {T}.slots() -> {T}.Slots`.
+
+<div class="ref-members" id="of-sql-Params">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Params-encode_params" data-of="sql.Params"><a class="ref-name" href="#sql-Params-encode_params">sql.Params.encode_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L64" target="_blank" rel="noopener" title="sql.Params.encode_params on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+fn sql.Params.encode_params(p: Self) -> std.Vec<Val> from {} fails { Error }
+```
+
+<div class="ref-item" id="sql-Params-param_count" data-of="sql.Params"><a class="ref-name" href="#sql-Params-param_count">sql.Params.param_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L63" target="_blank" rel="noopener" title="sql.Params.param_count on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+fn sql.Params.param_count() -> u64 from {}
+```
+
+</div>
 
 <div class="ref-item" id="sql-Patch"><a class="ref-name" href="#sql-Patch">sql.Patch</a><a class="ref-of" href="#of-sql-Patch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L177" target="_blank" rel="noopener" title="sql.Patch on GitHub">pkg/sql/patch.blood ↗</a></div>
 
@@ -963,6 +2543,18 @@ with `Error.Constraint` unless opted out with `@sql.Patch(not_null: false)`. `Op
 fields (and fields with `@sql.Patch(not_null: false)`) emit `NULL` with no bind slot for
 `.Clear` (and `.Set(.None)` on `Option<T>`).
 
+<div class="ref-members" id="of-sql-Patch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Patch-apply" data-of="sql.Patch"><a class="ref-name" href="#sql-Patch-apply">sql.Patch.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L178" target="_blank" rel="noopener" title="sql.Patch.apply on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+fn sql.Patch.apply(patch: Self, mut up: Update) fails { Error }
+```
+
+</div>
+
 <div class="ref-item" id="sql-PatchField"><a class="ref-name" href="#sql-PatchField">sql.PatchField</a><a class="ref-of" href="#of-sql-PatchField">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L150" target="_blank" rel="noopener" title="sql.PatchField on GitHub">pkg/sql/patch.blood ↗</a></div>
 
 ```blood sig
@@ -971,6 +2563,18 @@ pub trait PatchField
 
 Single-column patch value accepted by `Update.set_patch` and `sql.internal.apply_patch_field`.
 Implemented for `std.FieldPatch<T>` (3-state) and `sql.FieldPatch<T>` (4-state with `.Default`).
+
+<div class="ref-members" id="of-sql-PatchField">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-PatchField-apply_field" data-of="sql.PatchField"><a class="ref-name" href="#sql-PatchField-apply_field">sql.PatchField.apply_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L151" target="_blank" rel="noopener" title="sql.PatchField.apply_field on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+fn sql.PatchField.apply_field(p: Self, mut up: Update, col: str, not_null: bool) fails { Error }
+```
+
+</div>
 
 <div class="ref-item" id="sql-Row"><a class="ref-name" href="#sql-Row">sql.Row</a><a class="ref-of" href="#of-sql-Row">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L14" target="_blank" rel="noopener" title="sql.Row on GitHub">pkg/sql/row.blood ↗</a></div>
 
@@ -982,6 +2586,24 @@ Pure row decoder derived via `@derive(sql.Row)`.
 `columns` returns the requested SQL column names in `from_indexed` map order;
 `from_indexed` decodes one `Record` using the pre-resolved column-index table.
 
+<div class="ref-members" id="of-sql-Row">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Row-columns" data-of="sql.Row"><a class="ref-name" href="#sql-Row-columns">sql.Row.columns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L15" target="_blank" rel="noopener" title="sql.Row.columns on GitHub">pkg/sql/row.blood ↗</a></div>
+
+```blood sig
+fn sql.Row.columns() -> std.Vec<str>
+```
+
+<div class="ref-item" id="sql-Row-from_indexed" data-of="sql.Row"><a class="ref-name" href="#sql-Row-from_indexed">sql.Row.from_indexed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L16" target="_blank" rel="noopener" title="sql.Row.from_indexed on GitHub">pkg/sql/row.blood ↗</a></div>
+
+```blood sig
+fn sql.Row.from_indexed(r: Record, map: [u32]) -> Self from {} fails { Error }
+```
+
+</div>
+
 <div class="ref-item" id="sql-Table"><a class="ref-name" href="#sql-Table">sql.Table</a><a class="ref-of" href="#of-sql-Table">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L439" target="_blank" rel="noopener" title="sql.Table on GitHub">pkg/sql/table.blood ↗</a></div>
 
 ```blood sig
@@ -991,6 +2613,54 @@ pub trait Table
 Table schema trait derived via `@derive(sql.Table)`.
 Deriving `sql.Table` also emits `{T}.Cols`, schema/DDL helpers, single-table CRUD helpers
 (`find`, `insert`, `update`, `delete`), and `impl sql.Row for {T}`.
+
+<div class="ref-members" id="of-sql-Table">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Table-cols" data-of="sql.Table"><a class="ref-name" href="#sql-Table-cols">sql.Table.cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L443" target="_blank" rel="noopener" title="sql.Table.cols on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.cols() -> Query from {}
+```
+
+<div class="ref-item" id="sql-Table-cols_as" data-of="sql.Table"><a class="ref-name" href="#sql-Table-cols_as">sql.Table.cols_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L444" target="_blank" rel="noopener" title="sql.Table.cols_as on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.cols_as(alias: str) -> Query from {}
+```
+
+<div class="ref-item" id="sql-Table-column_defs" data-of="sql.Table"><a class="ref-name" href="#sql-Table-column_defs">sql.Table.column_defs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L445" target="_blank" rel="noopener" title="sql.Table.column_defs on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.column_defs() -> std.Vec<ColumnDef> from {}
+```
+
+<div class="ref-item" id="sql-Table-create_table_sql" data-of="sql.Table"><a class="ref-name" href="#sql-Table-create_table_sql">sql.Table.create_table_sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L446" target="_blank" rel="noopener" title="sql.Table.create_table_sql on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.create_table_sql(dialect: Dialect) -> str from {}
+```
+
+<div class="ref-item" id="sql-Table-pk_column" data-of="sql.Table"><a class="ref-name" href="#sql-Table-pk_column">sql.Table.pk_column</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L441" target="_blank" rel="noopener" title="sql.Table.pk_column on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.pk_column() -> str from {}
+```
+
+<div class="ref-item" id="sql-Table-table" data-of="sql.Table"><a class="ref-name" href="#sql-Table-table">sql.Table.table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L442" target="_blank" rel="noopener" title="sql.Table.table on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.table() -> Query from {}
+```
+
+<div class="ref-item" id="sql-Table-table_name" data-of="sql.Table"><a class="ref-name" href="#sql-Table-table_name">sql.Table.table_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L440" target="_blank" rel="noopener" title="sql.Table.table_name on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.table_name() -> str from {}
+```
+
+</div>
 
 <div class="ref-item" id="sql-ToVal"><a class="ref-name" href="#sql-ToVal">sql.ToVal</a><a class="ref-of" href="#of-sql-ToVal">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L9" target="_blank" rel="noopener" title="sql.ToVal on GitHub">pkg/sql/patch.blood ↗</a></div>
 
@@ -1002,128 +2672,17 @@ Pure single-cell encoder into a `Val`.
 Rejects values outside `Val`'s signed 64-bit integer range (such as `u64 > std.i64.MAX`) with
 `Error.Usage`.
 
+<div class="ref-members" id="of-sql-ToVal">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-sql-Column"><a href="#sql-Column">sql.Column</a></p>
-
-<div class="ref-item" id="sql-Column-write_col"><a class="ref-name" href="#sql-Column-write_col">sql.Column.write_col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L122" target="_blank" rel="noopener" title="sql.Column.write_col on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-fn sql.Column.write_col(x: Self, mut b: QueryBuilder) from {}
-```
-
-<p class="ref-owner" id="of-sql-FromVal"><a href="#sql-FromVal">sql.FromVal</a></p>
-
-<div class="ref-item" id="sql-FromVal-from_val"><a class="ref-name" href="#sql-FromVal-from_val">sql.FromVal.from_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L118" target="_blank" rel="noopener" title="sql.FromVal.from_val on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-fn sql.FromVal.from_val(v: Val) -> Self from {} fails { Error }
-```
-
-<p class="ref-owner" id="of-sql-Param"><a href="#sql-Param">sql.Param</a></p>
-
-<div class="ref-item" id="sql-Param-write_sql"><a class="ref-name" href="#sql-Param-write_sql">sql.Param.write_sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L109" target="_blank" rel="noopener" title="sql.Param.write_sql on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-fn sql.Param.write_sql(x: Self, mut b: QueryBuilder) from {}
-```
-
-<p class="ref-owner" id="of-sql-Params"><a href="#sql-Params">sql.Params</a></p>
-
-<div class="ref-item" id="sql-Params-encode_params"><a class="ref-name" href="#sql-Params-encode_params">sql.Params.encode_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L64" target="_blank" rel="noopener" title="sql.Params.encode_params on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-fn sql.Params.encode_params(p: Self) -> std.Vec<Val> from {} fails { Error }
-```
-
-<div class="ref-item" id="sql-Params-param_count"><a class="ref-name" href="#sql-Params-param_count">sql.Params.param_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L63" target="_blank" rel="noopener" title="sql.Params.param_count on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-fn sql.Params.param_count() -> u64 from {}
-```
-
-<p class="ref-owner" id="of-sql-Patch"><a href="#sql-Patch">sql.Patch</a></p>
-
-<div class="ref-item" id="sql-Patch-apply"><a class="ref-name" href="#sql-Patch-apply">sql.Patch.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L178" target="_blank" rel="noopener" title="sql.Patch.apply on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-fn sql.Patch.apply(patch: Self, mut up: Update) fails { Error }
-```
-
-<p class="ref-owner" id="of-sql-PatchField"><a href="#sql-PatchField">sql.PatchField</a></p>
-
-<div class="ref-item" id="sql-PatchField-apply_field"><a class="ref-name" href="#sql-PatchField-apply_field">sql.PatchField.apply_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L151" target="_blank" rel="noopener" title="sql.PatchField.apply_field on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-fn sql.PatchField.apply_field(p: Self, mut up: Update, col: str, not_null: bool) fails { Error }
-```
-
-<p class="ref-owner" id="of-sql-Row"><a href="#sql-Row">sql.Row</a></p>
-
-<div class="ref-item" id="sql-Row-columns"><a class="ref-name" href="#sql-Row-columns">sql.Row.columns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L15" target="_blank" rel="noopener" title="sql.Row.columns on GitHub">pkg/sql/row.blood ↗</a></div>
-
-```blood sig
-fn sql.Row.columns() -> std.Vec<str>
-```
-
-<div class="ref-item" id="sql-Row-from_indexed"><a class="ref-name" href="#sql-Row-from_indexed">sql.Row.from_indexed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L16" target="_blank" rel="noopener" title="sql.Row.from_indexed on GitHub">pkg/sql/row.blood ↗</a></div>
-
-```blood sig
-fn sql.Row.from_indexed(r: Record, map: [u32]) -> Self from {} fails { Error }
-```
-
-<p class="ref-owner" id="of-sql-Table"><a href="#sql-Table">sql.Table</a></p>
-
-<div class="ref-item" id="sql-Table-cols"><a class="ref-name" href="#sql-Table-cols">sql.Table.cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L443" target="_blank" rel="noopener" title="sql.Table.cols on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.cols() -> Query from {}
-```
-
-<div class="ref-item" id="sql-Table-cols_as"><a class="ref-name" href="#sql-Table-cols_as">sql.Table.cols_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L444" target="_blank" rel="noopener" title="sql.Table.cols_as on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.cols_as(alias: str) -> Query from {}
-```
-
-<div class="ref-item" id="sql-Table-column_defs"><a class="ref-name" href="#sql-Table-column_defs">sql.Table.column_defs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L445" target="_blank" rel="noopener" title="sql.Table.column_defs on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.column_defs() -> std.Vec<ColumnDef> from {}
-```
-
-<div class="ref-item" id="sql-Table-create_table_sql"><a class="ref-name" href="#sql-Table-create_table_sql">sql.Table.create_table_sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L446" target="_blank" rel="noopener" title="sql.Table.create_table_sql on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.create_table_sql(dialect: Dialect) -> str from {}
-```
-
-<div class="ref-item" id="sql-Table-pk_column"><a class="ref-name" href="#sql-Table-pk_column">sql.Table.pk_column</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L441" target="_blank" rel="noopener" title="sql.Table.pk_column on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.pk_column() -> str from {}
-```
-
-<div class="ref-item" id="sql-Table-table"><a class="ref-name" href="#sql-Table-table">sql.Table.table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L442" target="_blank" rel="noopener" title="sql.Table.table on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.table() -> Query from {}
-```
-
-<div class="ref-item" id="sql-Table-table_name"><a class="ref-name" href="#sql-Table-table_name">sql.Table.table_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L440" target="_blank" rel="noopener" title="sql.Table.table_name on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.table_name() -> str from {}
-```
-
-<p class="ref-owner" id="of-sql-ToVal"><a href="#sql-ToVal">sql.ToVal</a></p>
-
-<div class="ref-item" id="sql-ToVal-to_val"><a class="ref-name" href="#sql-ToVal-to_val">sql.ToVal.to_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L10" target="_blank" rel="noopener" title="sql.ToVal.to_val on GitHub">pkg/sql/patch.blood ↗</a></div>
+<div class="ref-item" id="sql-ToVal-to_val" data-of="sql.ToVal"><a class="ref-name" href="#sql-ToVal-to_val">sql.ToVal.to_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L10" target="_blank" rel="noopener" title="sql.ToVal.to_val on GitHub">pkg/sql/patch.blood ↗</a></div>
 
 ```blood sig
 fn sql.ToVal.to_val(v: Self) -> Val from {} fails { Error }
 ```
+
+</div>
 
 
 ## Services
@@ -1153,6 +2712,77 @@ and `In(tx_id)` scopes honor `stmt_id`.
 
 Typed helpers live on `Query`, `Tx`, `Batch`, and the free functions below.
 
+<div class="ref-members" id="of-sql-Db">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="sql-Db-begin" data-of="sql.Db"><a class="ref-name" href="#sql-Db-begin">sql.Db.begin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L139" target="_blank" rel="noopener" title="sql.Db.begin on GitHub">pkg/sql/db.blood ↗</a></div>
+
+```blood sig
+fn sql.Db.begin(mode: TxMode) -> u64 fails { Error }
+```
+
+<div class="ref-item" id="sql-Db-commit" data-of="sql.Db"><a class="ref-name" href="#sql-Db-commit">sql.Db.commit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L140" target="_blank" rel="noopener" title="sql.Db.commit on GitHub">pkg/sql/db.blood ↗</a></div>
+
+```blood sig
+fn sql.Db.commit(tx_id: u64) fails { Error }
+```
+
+<div class="ref-item" id="sql-Db-dialect" data-of="sql.Db"><a class="ref-name" href="#sql-Db-dialect">sql.Db.dialect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L120" target="_blank" rel="noopener" title="sql.Db.dialect on GitHub">pkg/sql/db.blood ↗</a></div>
+
+```blood sig
+fn sql.Db.dialect() -> Dialect
+```
+
+<div class="ref-item" id="sql-Db-exec_script" data-of="sql.Db"><a class="ref-name" href="#sql-Db-exec_script">sql.Db.exec_script</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L138" target="_blank" rel="noopener" title="sql.Db.exec_script on GitHub">pkg/sql/db.blood ↗</a></div>
+
+```blood sig
+fn sql.Db.exec_script(s: str) fails { Error }
+```
+
+<div class="ref-item" id="sql-Db-rollback" data-of="sql.Db"><a class="ref-name" href="#sql-Db-rollback">sql.Db.rollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L141" target="_blank" rel="noopener" title="sql.Db.rollback on GitHub">pkg/sql/db.blood ↗</a></div>
+
+```blood sig
+fn sql.Db.rollback(tx_id: u64) fails { Error }
+```
+
+<div class="ref-item" id="sql-Db-run" data-of="sql.Db"><a class="ref-name" href="#sql-Db-run">sql.Db.run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L125" target="_blank" rel="noopener" title="sql.Db.run on GitHub">pkg/sql/db.blood ↗</a></div>
+
+```blood sig
+fn sql.Db.run(tx: TxScope, kind: BatchKind, s: str, params: [Val], stmt_id: u64) -> BatchOut fails { Error }
+```
+
+Execute one parameterized statement under `tx` and `kind`.
+`BatchKind.Exec` must return `BatchOut.Exec`; `Query` and `Returning` must return
+`BatchOut.Rows`. `stmt_id == 0` bypasses prepared-statement caching.
+
+<div class="ref-item" id="sql-Db-run_batch" data-of="sql.Db"><a class="ref-name" href="#sql-Db-run_batch">sql.Db.run_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L130" target="_blank" rel="noopener" title="sql.Db.run_batch on GitHub">pkg/sql/db.blood ↗</a></div>
+
+```blood sig
+fn sql.Db.run_batch(tx: TxScope, ops: [BatchOp]) -> std.Vec<BatchOut> fails { Error }
+```
+
+Execute `ops` under `tx` and return one `BatchOut` per operation in matching order,
+short-circuiting on the first failure. Backends may override this to share a connection
+lock or pipeline.
+
+<div class="ref-item" id="sql-Db-run_savepoint" data-of="sql.Db"><a class="ref-name" href="#sql-Db-run_savepoint">sql.Db.run_savepoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L151" target="_blank" rel="noopener" title="sql.Db.run_savepoint on GitHub">pkg/sql/db.blood ↗</a></div>
+
+```blood sig
+fn sql.Db.run_savepoint(tx_id: u64, op: SavepointOp, seq: u64) fails { Error }
+```
+
+Execute a savepoint lifecycle statement (`SAVEPOINT sp_<seq>`, `RELEASE SAVEPOINT sp_<seq>`,
+`ROLLBACK TO SAVEPOINT sp_<seq>`), rejecting `seq == 0` with `Error.Usage`. Backends may
+override this to customize savepoint handling (for example, `sql.pg` preserving
+`last_server_error` on failed rollbacks while `TxStatus.Failed`). Direct calls are enforced
+normally by `ReadOnly` (rejected with `Error.Usage`), `QueryBudget` (charged 1 query),
+`SlowLog` (timed and logged when slow), and `InTx` (checks poisoned and scope status first,
+rejects `seq == 0` or live managed savepoint sequence numbers with `Error.Usage`, and
+forwards directly to the enclosing `Db.run_savepoint` so backend overrides stay active).
+
+</div>
+
 <div class="ref-item" id="sql-pg-Pg"><a class="ref-name" href="#sql-pg-Pg">sql.pg.Pg</a><a class="ref-of" href="#of-sql-pg-Pg">5 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L10" target="_blank" rel="noopener" title="sql.pg.Pg on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
 
 ```blood sig
@@ -1166,6 +2796,65 @@ Provided alongside `sql.Db` by every `sql.pg` layer (`Open`, `OpenWithRoots`,
 streaming `COPY`, check out a `Lease` directly via `Pool.acquire` (and call
 `unlisten_all` or `Pool.discard` before releasing) or open a `pg.Conn` directly.
 
+<div class="ref-members" id="of-sql-pg-Pg">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="sql-pg-Pg-begin_with" data-of="sql.pg.Pg"><a class="ref-name" href="#sql-pg-Pg-begin_with">sql.pg.Pg.begin_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L14" target="_blank" rel="noopener" title="sql.pg.Pg.begin_with on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
+
+```blood sig
+fn sql.pg.Pg.begin_with(options: pg.TxOptions) -> u64 fails { sql.Error }
+```
+
+Start a transaction with explicit PostgreSQL `pg.TxOptions` (isolation level, `READ ONLY`,
+`DEFERRABLE`) and return its monotonic non-zero `tx_id` for use with `sql.Db.run` /
+`sql.Db.run_batch` (with `.In(tx_id)`), `sql.Db.commit`, `sql.Db.rollback`, or `sql.InTx`.
+
+<div class="ref-item" id="sql-pg-Pg-clear_stmt_caches" data-of="sql.pg.Pg"><a class="ref-name" href="#sql-pg-Pg-clear_stmt_caches">sql.pg.Pg.clear_stmt_caches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L37" target="_blank" rel="noopener" title="sql.pg.Pg.clear_stmt_caches on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
+
+```blood sig
+fn sql.pg.Pg.clear_stmt_caches()
+```
+
+Schedule per-connection prepared-statement cache invalidation across the pool.
+Each pooled connection clears its cache (queuing deferred `Close('S', ...)` frames) on its
+next checkout.
+
+<div class="ref-item" id="sql-pg-Pg-last_server_error" data-of="sql.pg.Pg"><a class="ref-name" href="#sql-pg-Pg-last_server_error">sql.pg.Pg.last_server_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L32" target="_blank" rel="noopener" title="sql.pg.Pg.last_server_error on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
+
+```blood sig
+fn sql.pg.Pg.last_server_error() -> std.Option<pg.ServerError>
+```
+
+Return the most recent `pg.ServerError` (including exact SQLSTATE, message, detail, hint,
+constraint, table, column, schema, and position) observed on this pool, if any.
+Shared across callers of the pool; concurrent errors overwrite the stored snapshot.
+A failed rollback (`Db.rollback`) while the transaction is already in `TxStatus.Failed`
+(whether automatic `defer` cleanup or an explicit call) and a failed `sql.Db.run_savepoint`
+rollback (`SavepointOp.Rollback`, also used by `sql.InTx`'s package-private `in_tx_savepoint`
+hook) while in `TxStatus.Failed` do not overwrite the stored snapshot (preserving
+the primary server error). Raw `Db.run` SQL (including `ROLLBACK TO SAVEPOINT sp_<digits>`),
+`SavepointOp.Save` / `SavepointOp.Release`, and failed `Db.rollback` or savepoint rollbacks
+from an active (non-failed) transaction still update the stored snapshot.
+
+<div class="ref-item" id="sql-pg-Pg-notify" data-of="sql.pg.Pg"><a class="ref-name" href="#sql-pg-Pg-notify">sql.pg.Pg.notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L17" target="_blank" rel="noopener" title="sql.pg.Pg.notify on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
+
+```blood sig
+fn sql.pg.Pg.notify(channel: str, payload: str) fails { sql.Error }
+```
+
+Send a PostgreSQL `NOTIFY "channel", 'payload'` on a pooled connection.
+
+<div class="ref-item" id="sql-pg-Pg-stats" data-of="sql.pg.Pg"><a class="ref-name" href="#sql-pg-Pg-stats">sql.pg.Pg.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L20" target="_blank" rel="noopener" title="sql.pg.Pg.stats on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
+
+```blood sig
+fn sql.pg.Pg.stats() -> pool.Stats
+```
+
+Return a point-in-time snapshot of the underlying `pkg/pool` occupancy and counters.
+
+</div>
+
 <div class="ref-item" id="sql-QueryBudgetCtrl"><a class="ref-name" href="#sql-QueryBudgetCtrl">sql.QueryBudgetCtrl</a><a class="ref-of" href="#of-sql-QueryBudgetCtrl">3 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/middleware.blood#L71" target="_blank" rel="noopener" title="sql.QueryBudgetCtrl on GitHub">pkg/sql/middleware.blood ↗</a></div>
 
 ```blood sig
@@ -1173,6 +2862,36 @@ pub service QueryBudgetCtrl
 ```
 
 Inspection service paired with `QueryBudget` inside `provide { sql.QueryBudget(max) }`.
+
+<div class="ref-members" id="of-sql-QueryBudgetCtrl">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="sql-QueryBudgetCtrl-limit" data-of="sql.QueryBudgetCtrl"><a class="ref-name" href="#sql-QueryBudgetCtrl-limit">sql.QueryBudgetCtrl.limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/middleware.blood#L77" target="_blank" rel="noopener" title="sql.QueryBudgetCtrl.limit on GitHub">pkg/sql/middleware.blood ↗</a></div>
+
+```blood sig
+fn sql.QueryBudgetCtrl.limit() -> u64
+```
+
+Configured maximum number of statement calls for this budget scope.
+
+<div class="ref-item" id="sql-QueryBudgetCtrl-remaining" data-of="sql.QueryBudgetCtrl"><a class="ref-name" href="#sql-QueryBudgetCtrl-remaining">sql.QueryBudgetCtrl.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/middleware.blood#L75" target="_blank" rel="noopener" title="sql.QueryBudgetCtrl.remaining on GitHub">pkg/sql/middleware.blood ↗</a></div>
+
+```blood sig
+fn sql.QueryBudgetCtrl.remaining() -> u64
+```
+
+Remaining statement calls allowed before `Error.Usage` is raised.
+
+<div class="ref-item" id="sql-QueryBudgetCtrl-used" data-of="sql.QueryBudgetCtrl"><a class="ref-name" href="#sql-QueryBudgetCtrl-used">sql.QueryBudgetCtrl.used</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/middleware.blood#L73" target="_blank" rel="noopener" title="sql.QueryBudgetCtrl.used on GitHub">pkg/sql/middleware.blood ↗</a></div>
+
+```blood sig
+fn sql.QueryBudgetCtrl.used() -> u64
+```
+
+Number of statement calls charged against this budget so far.
+
+</div>
 
 <div class="ref-item" id="sql-RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl">sql.RecorderCtrl</a><a class="ref-of" href="#of-sql-RecorderCtrl">16 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L22" target="_blank" rel="noopener" title="sql.RecorderCtrl on GitHub">pkg/sql/recorder.blood ↗</a></div>
 
@@ -1182,6 +2901,140 @@ pub service RecorderCtrl
 
 Fixture-queuing and inspection service paired with `Recorder` inside
 `provide { sql.Recorder(dialect) }`.
+
+<div class="ref-members" id="of-sql-RecorderCtrl">
+
+<p class="ref-sub">Operations</p>
+
+<div class="ref-item" id="sql-RecorderCtrl-call_count" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-call_count">sql.RecorderCtrl.call_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L50" target="_blank" rel="noopener" title="sql.RecorderCtrl.call_count on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.call_count() -> u64
+```
+
+Number of recorded calls since creation or the last `clear_calls` / `reset`.
+
+<div class="ref-item" id="sql-RecorderCtrl-calls" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-calls">sql.RecorderCtrl.calls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L48" target="_blank" rel="noopener" title="sql.RecorderCtrl.calls on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.calls() -> std.Vec<RecordedCall>
+```
+
+Return cloned copies of all recorded calls in invocation order.
+
+<div class="ref-item" id="sql-RecorderCtrl-clear_calls" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-clear_calls">sql.RecorderCtrl.clear_calls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L52" target="_blank" rel="noopener" title="sql.RecorderCtrl.clear_calls on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.clear_calls()
+```
+
+Discard recorded calls while keeping queued responses and the next transaction ID.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_begin" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_begin">sql.RecorderCtrl.push_begin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L36" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_begin on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_begin(tx_id: u64)
+```
+
+Enqueue a specific transaction ID for the next `begin`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_begin_err" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_begin_err">sql.RecorderCtrl.push_begin_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L38" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_begin_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_begin_err(err: Error)
+```
+
+Enqueue a `Error` for the next `begin`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_commit_err" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_commit_err">sql.RecorderCtrl.push_commit_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L42" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_commit_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_commit_err(err: Error)
+```
+
+Enqueue a `Error` for the next `commit`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_commit_ok" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_commit_ok">sql.RecorderCtrl.push_commit_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L40" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_commit_ok on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_commit_ok()
+```
+
+Enqueue a successful outcome for the next `commit`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_exec" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_exec">sql.RecorderCtrl.push_exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L28" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_exec on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_exec(affected: i64)
+```
+
+Enqueue an affected-row count for the next `BatchKind.Exec` `run`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_exec_err" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_exec_err">sql.RecorderCtrl.push_exec_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L30" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_exec_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_exec_err(err: Error)
+```
+
+Enqueue a `Error` for the next `BatchKind.Exec` `run`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_rollback_err" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_rollback_err">sql.RecorderCtrl.push_rollback_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L46" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_rollback_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_rollback_err(err: Error)
+```
+
+Enqueue a `Error` for the next `rollback`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_rollback_ok" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_rollback_ok">sql.RecorderCtrl.push_rollback_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L44" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_rollback_ok on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_rollback_ok()
+```
+
+Enqueue a successful outcome for the next `rollback`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_rows" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_rows">sql.RecorderCtrl.push_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L24" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_rows on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_rows(rows: Rows)
+```
+
+Enqueue a `Rows` result for the next `BatchKind.Query` or `BatchKind.Returning` `run`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_rows_err" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_rows_err">sql.RecorderCtrl.push_rows_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L26" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_rows_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_rows_err(err: Error)
+```
+
+Enqueue a `Error` for the next `BatchKind.Query` or `BatchKind.Returning` `run`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_script_err" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_script_err">sql.RecorderCtrl.push_script_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L34" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_script_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_script_err(err: Error)
+```
+
+Enqueue a `Error` for the next `exec_script`.
+
+<div class="ref-item" id="sql-RecorderCtrl-push_script_ok" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-push_script_ok">sql.RecorderCtrl.push_script_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L32" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_script_ok on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.push_script_ok()
+```
+
+Enqueue a successful outcome for the next `exec_script`.
+
+<div class="ref-item" id="sql-RecorderCtrl-reset" data-of="sql.RecorderCtrl"><a class="ref-name" href="#sql-RecorderCtrl-reset">sql.RecorderCtrl.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L54" target="_blank" rel="noopener" title="sql.RecorderCtrl.reset on GitHub">pkg/sql/recorder.blood ↗</a></div>
+
+```blood sig
+fn sql.RecorderCtrl.reset()
+```
+
+Discard recorded calls and queued responses, and reset the next transaction ID to `1`.
+
+</div>
 
 <div class="ref-item" id="sql-sqlite-Sqlite"><a class="ref-name" href="#sql-sqlite-Sqlite">sql.sqlite.Sqlite</a><a class="ref-of" href="#of-sql-sqlite-Sqlite">7 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L32" target="_blank" rel="noopener" title="sql.sqlite.Sqlite on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
 
@@ -1199,290 +3052,11 @@ the sole writer connection otherwise.
 `pragma_*` and `wal_checkpoint*` acquire the sole writer connection (respecting `busy_ms`), so
 call them outside an open `sql.tx` or `Db.begin` transaction to avoid `sql.Error.Busy`.
 
+<div class="ref-members" id="of-sql-sqlite-Sqlite">
 
-## Service operations
+<p class="ref-sub">Operations</p>
 
-<p class="ref-owner" id="of-sql-Db"><a href="#sql-Db">sql.Db</a></p>
-
-<div class="ref-item" id="sql-Db-begin"><a class="ref-name" href="#sql-Db-begin">sql.Db.begin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L139" target="_blank" rel="noopener" title="sql.Db.begin on GitHub">pkg/sql/db.blood ↗</a></div>
-
-```blood sig
-fn sql.Db.begin(mode: TxMode) -> u64 fails { Error }
-```
-
-<div class="ref-item" id="sql-Db-commit"><a class="ref-name" href="#sql-Db-commit">sql.Db.commit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L140" target="_blank" rel="noopener" title="sql.Db.commit on GitHub">pkg/sql/db.blood ↗</a></div>
-
-```blood sig
-fn sql.Db.commit(tx_id: u64) fails { Error }
-```
-
-<div class="ref-item" id="sql-Db-dialect"><a class="ref-name" href="#sql-Db-dialect">sql.Db.dialect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L120" target="_blank" rel="noopener" title="sql.Db.dialect on GitHub">pkg/sql/db.blood ↗</a></div>
-
-```blood sig
-fn sql.Db.dialect() -> Dialect
-```
-
-<div class="ref-item" id="sql-Db-exec_script"><a class="ref-name" href="#sql-Db-exec_script">sql.Db.exec_script</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L138" target="_blank" rel="noopener" title="sql.Db.exec_script on GitHub">pkg/sql/db.blood ↗</a></div>
-
-```blood sig
-fn sql.Db.exec_script(s: str) fails { Error }
-```
-
-<div class="ref-item" id="sql-Db-rollback"><a class="ref-name" href="#sql-Db-rollback">sql.Db.rollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L141" target="_blank" rel="noopener" title="sql.Db.rollback on GitHub">pkg/sql/db.blood ↗</a></div>
-
-```blood sig
-fn sql.Db.rollback(tx_id: u64) fails { Error }
-```
-
-<div class="ref-item" id="sql-Db-run"><a class="ref-name" href="#sql-Db-run">sql.Db.run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L125" target="_blank" rel="noopener" title="sql.Db.run on GitHub">pkg/sql/db.blood ↗</a></div>
-
-```blood sig
-fn sql.Db.run(tx: TxScope, kind: BatchKind, s: str, params: [Val], stmt_id: u64) -> BatchOut fails { Error }
-```
-
-Execute one parameterized statement under `tx` and `kind`.
-`BatchKind.Exec` must return `BatchOut.Exec`; `Query` and `Returning` must return
-`BatchOut.Rows`. `stmt_id == 0` bypasses prepared-statement caching.
-
-<div class="ref-item" id="sql-Db-run_batch"><a class="ref-name" href="#sql-Db-run_batch">sql.Db.run_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L130" target="_blank" rel="noopener" title="sql.Db.run_batch on GitHub">pkg/sql/db.blood ↗</a></div>
-
-```blood sig
-fn sql.Db.run_batch(tx: TxScope, ops: [BatchOp]) -> std.Vec<BatchOut> fails { Error }
-```
-
-Execute `ops` under `tx` and return one `BatchOut` per operation in matching order,
-short-circuiting on the first failure. Backends may override this to share a connection
-lock or pipeline.
-
-<div class="ref-item" id="sql-Db-run_savepoint"><a class="ref-name" href="#sql-Db-run_savepoint">sql.Db.run_savepoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L151" target="_blank" rel="noopener" title="sql.Db.run_savepoint on GitHub">pkg/sql/db.blood ↗</a></div>
-
-```blood sig
-fn sql.Db.run_savepoint(tx_id: u64, op: SavepointOp, seq: u64) fails { Error }
-```
-
-Execute a savepoint lifecycle statement (`SAVEPOINT sp_<seq>`, `RELEASE SAVEPOINT sp_<seq>`,
-`ROLLBACK TO SAVEPOINT sp_<seq>`), rejecting `seq == 0` with `Error.Usage`. Backends may
-override this to customize savepoint handling (for example, `sql.pg` preserving
-`last_server_error` on failed rollbacks while `TxStatus.Failed`). Direct calls are enforced
-normally by `ReadOnly` (rejected with `Error.Usage`), `QueryBudget` (charged 1 query),
-`SlowLog` (timed and logged when slow), and `InTx` (checks poisoned and scope status first,
-rejects `seq == 0` or live managed savepoint sequence numbers with `Error.Usage`, and
-forwards directly to the enclosing `Db.run_savepoint` so backend overrides stay active).
-
-<p class="ref-owner" id="of-sql-pg-Pg"><a href="#sql-pg-Pg">sql.pg.Pg</a></p>
-
-<div class="ref-item" id="sql-pg-Pg-begin_with"><a class="ref-name" href="#sql-pg-Pg-begin_with">sql.pg.Pg.begin_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L14" target="_blank" rel="noopener" title="sql.pg.Pg.begin_with on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
-
-```blood sig
-fn sql.pg.Pg.begin_with(options: pg.TxOptions) -> u64 fails { sql.Error }
-```
-
-Start a transaction with explicit PostgreSQL `pg.TxOptions` (isolation level, `READ ONLY`,
-`DEFERRABLE`) and return its monotonic non-zero `tx_id` for use with `sql.Db.run` /
-`sql.Db.run_batch` (with `.In(tx_id)`), `sql.Db.commit`, `sql.Db.rollback`, or `sql.InTx`.
-
-<div class="ref-item" id="sql-pg-Pg-clear_stmt_caches"><a class="ref-name" href="#sql-pg-Pg-clear_stmt_caches">sql.pg.Pg.clear_stmt_caches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L37" target="_blank" rel="noopener" title="sql.pg.Pg.clear_stmt_caches on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
-
-```blood sig
-fn sql.pg.Pg.clear_stmt_caches()
-```
-
-Schedule per-connection prepared-statement cache invalidation across the pool.
-Each pooled connection clears its cache (queuing deferred `Close('S', ...)` frames) on its
-next checkout.
-
-<div class="ref-item" id="sql-pg-Pg-last_server_error"><a class="ref-name" href="#sql-pg-Pg-last_server_error">sql.pg.Pg.last_server_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L32" target="_blank" rel="noopener" title="sql.pg.Pg.last_server_error on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
-
-```blood sig
-fn sql.pg.Pg.last_server_error() -> std.Option<pg.ServerError>
-```
-
-Return the most recent `pg.ServerError` (including exact SQLSTATE, message, detail, hint,
-constraint, table, column, schema, and position) observed on this pool, if any.
-Shared across callers of the pool; concurrent errors overwrite the stored snapshot.
-A failed rollback (`Db.rollback`) while the transaction is already in `TxStatus.Failed`
-(whether automatic `defer` cleanup or an explicit call) and a failed `sql.Db.run_savepoint`
-rollback (`SavepointOp.Rollback`, also used by `sql.InTx`'s package-private `in_tx_savepoint`
-hook) while in `TxStatus.Failed` do not overwrite the stored snapshot (preserving
-the primary server error). Raw `Db.run` SQL (including `ROLLBACK TO SAVEPOINT sp_<digits>`),
-`SavepointOp.Save` / `SavepointOp.Release`, and failed `Db.rollback` or savepoint rollbacks
-from an active (non-failed) transaction still update the stored snapshot.
-
-<div class="ref-item" id="sql-pg-Pg-notify"><a class="ref-name" href="#sql-pg-Pg-notify">sql.pg.Pg.notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L17" target="_blank" rel="noopener" title="sql.pg.Pg.notify on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
-
-```blood sig
-fn sql.pg.Pg.notify(channel: str, payload: str) fails { sql.Error }
-```
-
-Send a PostgreSQL `NOTIFY "channel", 'payload'` on a pooled connection.
-
-<div class="ref-item" id="sql-pg-Pg-stats"><a class="ref-name" href="#sql-pg-Pg-stats">sql.pg.Pg.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/peer.blood#L20" target="_blank" rel="noopener" title="sql.pg.Pg.stats on GitHub">pkg/sql/pg/peer.blood ↗</a></div>
-
-```blood sig
-fn sql.pg.Pg.stats() -> pool.Stats
-```
-
-Return a point-in-time snapshot of the underlying `pkg/pool` occupancy and counters.
-
-<p class="ref-owner" id="of-sql-QueryBudgetCtrl"><a href="#sql-QueryBudgetCtrl">sql.QueryBudgetCtrl</a></p>
-
-<div class="ref-item" id="sql-QueryBudgetCtrl-limit"><a class="ref-name" href="#sql-QueryBudgetCtrl-limit">sql.QueryBudgetCtrl.limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/middleware.blood#L77" target="_blank" rel="noopener" title="sql.QueryBudgetCtrl.limit on GitHub">pkg/sql/middleware.blood ↗</a></div>
-
-```blood sig
-fn sql.QueryBudgetCtrl.limit() -> u64
-```
-
-Configured maximum number of statement calls for this budget scope.
-
-<div class="ref-item" id="sql-QueryBudgetCtrl-remaining"><a class="ref-name" href="#sql-QueryBudgetCtrl-remaining">sql.QueryBudgetCtrl.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/middleware.blood#L75" target="_blank" rel="noopener" title="sql.QueryBudgetCtrl.remaining on GitHub">pkg/sql/middleware.blood ↗</a></div>
-
-```blood sig
-fn sql.QueryBudgetCtrl.remaining() -> u64
-```
-
-Remaining statement calls allowed before `Error.Usage` is raised.
-
-<div class="ref-item" id="sql-QueryBudgetCtrl-used"><a class="ref-name" href="#sql-QueryBudgetCtrl-used">sql.QueryBudgetCtrl.used</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/middleware.blood#L73" target="_blank" rel="noopener" title="sql.QueryBudgetCtrl.used on GitHub">pkg/sql/middleware.blood ↗</a></div>
-
-```blood sig
-fn sql.QueryBudgetCtrl.used() -> u64
-```
-
-Number of statement calls charged against this budget so far.
-
-<p class="ref-owner" id="of-sql-RecorderCtrl"><a href="#sql-RecorderCtrl">sql.RecorderCtrl</a></p>
-
-<div class="ref-item" id="sql-RecorderCtrl-call_count"><a class="ref-name" href="#sql-RecorderCtrl-call_count">sql.RecorderCtrl.call_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L50" target="_blank" rel="noopener" title="sql.RecorderCtrl.call_count on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.call_count() -> u64
-```
-
-Number of recorded calls since creation or the last `clear_calls` / `reset`.
-
-<div class="ref-item" id="sql-RecorderCtrl-calls"><a class="ref-name" href="#sql-RecorderCtrl-calls">sql.RecorderCtrl.calls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L48" target="_blank" rel="noopener" title="sql.RecorderCtrl.calls on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.calls() -> std.Vec<RecordedCall>
-```
-
-Return cloned copies of all recorded calls in invocation order.
-
-<div class="ref-item" id="sql-RecorderCtrl-clear_calls"><a class="ref-name" href="#sql-RecorderCtrl-clear_calls">sql.RecorderCtrl.clear_calls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L52" target="_blank" rel="noopener" title="sql.RecorderCtrl.clear_calls on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.clear_calls()
-```
-
-Discard recorded calls while keeping queued responses and the next transaction ID.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_begin"><a class="ref-name" href="#sql-RecorderCtrl-push_begin">sql.RecorderCtrl.push_begin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L36" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_begin on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_begin(tx_id: u64)
-```
-
-Enqueue a specific transaction ID for the next `begin`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_begin_err"><a class="ref-name" href="#sql-RecorderCtrl-push_begin_err">sql.RecorderCtrl.push_begin_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L38" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_begin_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_begin_err(err: Error)
-```
-
-Enqueue a `Error` for the next `begin`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_commit_err"><a class="ref-name" href="#sql-RecorderCtrl-push_commit_err">sql.RecorderCtrl.push_commit_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L42" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_commit_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_commit_err(err: Error)
-```
-
-Enqueue a `Error` for the next `commit`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_commit_ok"><a class="ref-name" href="#sql-RecorderCtrl-push_commit_ok">sql.RecorderCtrl.push_commit_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L40" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_commit_ok on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_commit_ok()
-```
-
-Enqueue a successful outcome for the next `commit`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_exec"><a class="ref-name" href="#sql-RecorderCtrl-push_exec">sql.RecorderCtrl.push_exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L28" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_exec on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_exec(affected: i64)
-```
-
-Enqueue an affected-row count for the next `BatchKind.Exec` `run`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_exec_err"><a class="ref-name" href="#sql-RecorderCtrl-push_exec_err">sql.RecorderCtrl.push_exec_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L30" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_exec_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_exec_err(err: Error)
-```
-
-Enqueue a `Error` for the next `BatchKind.Exec` `run`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_rollback_err"><a class="ref-name" href="#sql-RecorderCtrl-push_rollback_err">sql.RecorderCtrl.push_rollback_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L46" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_rollback_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_rollback_err(err: Error)
-```
-
-Enqueue a `Error` for the next `rollback`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_rollback_ok"><a class="ref-name" href="#sql-RecorderCtrl-push_rollback_ok">sql.RecorderCtrl.push_rollback_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L44" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_rollback_ok on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_rollback_ok()
-```
-
-Enqueue a successful outcome for the next `rollback`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_rows"><a class="ref-name" href="#sql-RecorderCtrl-push_rows">sql.RecorderCtrl.push_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L24" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_rows on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_rows(rows: Rows)
-```
-
-Enqueue a `Rows` result for the next `BatchKind.Query` or `BatchKind.Returning` `run`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_rows_err"><a class="ref-name" href="#sql-RecorderCtrl-push_rows_err">sql.RecorderCtrl.push_rows_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L26" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_rows_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_rows_err(err: Error)
-```
-
-Enqueue a `Error` for the next `BatchKind.Query` or `BatchKind.Returning` `run`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_script_err"><a class="ref-name" href="#sql-RecorderCtrl-push_script_err">sql.RecorderCtrl.push_script_err</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L34" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_script_err on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_script_err(err: Error)
-```
-
-Enqueue a `Error` for the next `exec_script`.
-
-<div class="ref-item" id="sql-RecorderCtrl-push_script_ok"><a class="ref-name" href="#sql-RecorderCtrl-push_script_ok">sql.RecorderCtrl.push_script_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L32" target="_blank" rel="noopener" title="sql.RecorderCtrl.push_script_ok on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.push_script_ok()
-```
-
-Enqueue a successful outcome for the next `exec_script`.
-
-<div class="ref-item" id="sql-RecorderCtrl-reset"><a class="ref-name" href="#sql-RecorderCtrl-reset">sql.RecorderCtrl.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/recorder.blood#L54" target="_blank" rel="noopener" title="sql.RecorderCtrl.reset on GitHub">pkg/sql/recorder.blood ↗</a></div>
-
-```blood sig
-fn sql.RecorderCtrl.reset()
-```
-
-Discard recorded calls and queued responses, and reset the next transaction ID to `1`.
-
-<p class="ref-owner" id="of-sql-sqlite-Sqlite"><a href="#sql-sqlite-Sqlite">sql.sqlite.Sqlite</a></p>
-
-<div class="ref-item" id="sql-sqlite-Sqlite-changes"><a class="ref-name" href="#sql-sqlite-Sqlite-changes">sql.sqlite.Sqlite.changes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L54" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.changes on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
+<div class="ref-item" id="sql-sqlite-Sqlite-changes" data-of="sql.sqlite.Sqlite"><a class="ref-name" href="#sql-sqlite-Sqlite-changes">sql.sqlite.Sqlite.changes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L54" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.changes on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
 
 ```blood sig
 fn sql.sqlite.Sqlite.changes() -> i64 fails { sql.Error }
@@ -1491,7 +3065,7 @@ fn sql.sqlite.Sqlite.changes() -> i64 fails { sql.Error }
 Return `bsqlite.Database.changes()` from the caller's active transaction or, when called
 outside a transaction, from the writer connection.
 
-<div class="ref-item" id="sql-sqlite-Sqlite-last_insert_rowid"><a class="ref-name" href="#sql-sqlite-Sqlite-last_insert_rowid">sql.sqlite.Sqlite.last_insert_rowid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L50" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.last_insert_rowid on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
+<div class="ref-item" id="sql-sqlite-Sqlite-last_insert_rowid" data-of="sql.sqlite.Sqlite"><a class="ref-name" href="#sql-sqlite-Sqlite-last_insert_rowid">sql.sqlite.Sqlite.last_insert_rowid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L50" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.last_insert_rowid on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
 
 ```blood sig
 fn sql.sqlite.Sqlite.last_insert_rowid() -> i64 fails { sql.Error }
@@ -1500,7 +3074,7 @@ fn sql.sqlite.Sqlite.last_insert_rowid() -> i64 fails { sql.Error }
 Return `bsqlite.Database.last_insert_rowid()` from the caller's active transaction or, when
 called outside a transaction, from the writer connection.
 
-<div class="ref-item" id="sql-sqlite-Sqlite-pragma_exec"><a class="ref-name" href="#sql-sqlite-Sqlite-pragma_exec">sql.sqlite.Sqlite.pragma_exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L46" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.pragma_exec on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
+<div class="ref-item" id="sql-sqlite-Sqlite-pragma_exec" data-of="sql.sqlite.Sqlite"><a class="ref-name" href="#sql-sqlite-Sqlite-pragma_exec">sql.sqlite.Sqlite.pragma_exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L46" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.pragma_exec on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
 
 ```blood sig
 fn sql.sqlite.Sqlite.pragma_exec(pragma: str) fails { sql.Error }
@@ -1510,7 +3084,7 @@ Execute a single `PRAGMA <pragma>` statement on the writer connection, discardin
 `pragma` must omit the leading `PRAGMA` keyword (for example `"user_version = 7"` or
 `"cache_size = -4000"`) and may not contain `;` or NUL bytes.
 
-<div class="ref-item" id="sql-sqlite-Sqlite-pragma_i64"><a class="ref-name" href="#sql-sqlite-Sqlite-pragma_i64">sql.sqlite.Sqlite.pragma_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L36" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.pragma_i64 on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
+<div class="ref-item" id="sql-sqlite-Sqlite-pragma_i64" data-of="sql.sqlite.Sqlite"><a class="ref-name" href="#sql-sqlite-Sqlite-pragma_i64">sql.sqlite.Sqlite.pragma_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L36" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.pragma_i64 on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
 
 ```blood sig
 fn sql.sqlite.Sqlite.pragma_i64(name: str) -> i64 fails { sql.Error }
@@ -1520,7 +3094,7 @@ Read a single-row, single-integer `PRAGMA <name>` on the writer connection.
 `name` is validated via `sql.validate_ident` (fails `sql.Error.Usage` if invalid or
 unsupported, `sql.Error.NotFound` on 0 rows, `sql.Error.Decode` on non-integer or !=1 cell).
 
-<div class="ref-item" id="sql-sqlite-Sqlite-pragma_str"><a class="ref-name" href="#sql-sqlite-Sqlite-pragma_str">sql.sqlite.Sqlite.pragma_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L41" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.pragma_str on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
+<div class="ref-item" id="sql-sqlite-Sqlite-pragma_str" data-of="sql.sqlite.Sqlite"><a class="ref-name" href="#sql-sqlite-Sqlite-pragma_str">sql.sqlite.Sqlite.pragma_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L41" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.pragma_str on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
 
 ```blood sig
 fn sql.sqlite.Sqlite.pragma_str(name: str) -> str fails { sql.Error }
@@ -1530,7 +3104,7 @@ Read a single-row, single-text `PRAGMA <name>` on the writer connection.
 `name` is validated via `sql.validate_ident` (fails `sql.Error.Usage` if invalid or
 unsupported, `sql.Error.NotFound` on 0 rows, `sql.Error.Decode` on non-text or !=1 cell).
 
-<div class="ref-item" id="sql-sqlite-Sqlite-wal_checkpoint"><a class="ref-name" href="#sql-sqlite-Sqlite-wal_checkpoint">sql.sqlite.Sqlite.wal_checkpoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L60" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.wal_checkpoint on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
+<div class="ref-item" id="sql-sqlite-Sqlite-wal_checkpoint" data-of="sql.sqlite.Sqlite"><a class="ref-name" href="#sql-sqlite-Sqlite-wal_checkpoint">sql.sqlite.Sqlite.wal_checkpoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L60" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.wal_checkpoint on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
 
 ```blood sig
 fn sql.sqlite.Sqlite.wal_checkpoint() -> CheckpointStatus fails { sql.Error }
@@ -1538,13 +3112,15 @@ fn sql.sqlite.Sqlite.wal_checkpoint() -> CheckpointStatus fails { sql.Error }
 
 Run `PRAGMA wal_checkpoint(PASSIVE)` on the writer connection.
 
-<div class="ref-item" id="sql-sqlite-Sqlite-wal_checkpoint_mode"><a class="ref-name" href="#sql-sqlite-Sqlite-wal_checkpoint_mode">sql.sqlite.Sqlite.wal_checkpoint_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L57" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.wal_checkpoint_mode on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
+<div class="ref-item" id="sql-sqlite-Sqlite-wal_checkpoint_mode" data-of="sql.sqlite.Sqlite"><a class="ref-name" href="#sql-sqlite-Sqlite-wal_checkpoint_mode">sql.sqlite.Sqlite.wal_checkpoint_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/sqlite/sqlite.blood#L57" target="_blank" rel="noopener" title="sql.sqlite.Sqlite.wal_checkpoint_mode on GitHub">pkg/sql/sqlite/sqlite.blood ↗</a></div>
 
 ```blood sig
 fn sql.sqlite.Sqlite.wal_checkpoint_mode(mode: CheckpointMode) -> CheckpointStatus fails { sql.Error }
 ```
 
 Run `PRAGMA wal_checkpoint` with an explicit `CheckpointMode` on the writer connection.
+
+</div>
 
 
 ## Layers
@@ -2777,1439 +4353,6 @@ pub fn where_clause(pred: Query) -> Query
 
 Prefix `pred` with `"WHERE "`, or return an empty `Query` when `pred.is_empty()` is true.
 Propagates any deferred error on `pred`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-sql-Batch"><a href="#sql-Batch">sql.Batch</a></p>
-
-<div class="ref-item" id="sql-Batch-discard"><a class="ref-name" href="#sql-Batch-discard">sql.Batch.discard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L270" target="_blank" rel="noopener" title="sql.Batch.discard on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.discard(move b: Batch)
-```
-
-Consume and abandon `b` without executing any queued operations or calling `Db`.
-
-<div class="ref-item" id="sql-Batch-exec"><a class="ref-name" href="#sql-Batch-exec">sql.Batch.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L166" target="_blank" rel="noopener" title="sql.Batch.exec on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.exec(mut b: Batch, q: Query) -> ExecSlot
-```
-
-Queue a non-query statement (`BatchKind.Exec`) and return its typed `ExecSlot`.
-
-<div class="ref-item" id="sql-Batch-is_empty"><a class="ref-name" href="#sql-Batch-is_empty">sql.Batch.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L147" target="_blank" rel="noopener" title="sql.Batch.is_empty on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.is_empty(b: Batch) -> bool
-```
-
-Whether zero operations have been queued on `b`.
-
-<div class="ref-item" id="sql-Batch-len"><a class="ref-name" href="#sql-Batch-len">sql.Batch.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L143" target="_blank" rel="noopener" title="sql.Batch.len on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.len(b: Batch) -> u64
-```
-
-Number of operations queued on `b`.
-
-<div class="ref-item" id="sql-Batch-query_all"><a class="ref-name" href="#sql-Batch-query_all">sql.Batch.query_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L173" target="_blank" rel="noopener" title="sql.Batch.query_all on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.query_all<T: Row>(mut b: Batch, q: Query) -> RowsSlot<T>
-```
-
-Queue a query (`BatchKind.Query`) whose rows will be decoded into `Vec<T>`.
-
-<div class="ref-item" id="sql-Batch-query_one"><a class="ref-name" href="#sql-Batch-query_one">sql.Batch.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L187" target="_blank" rel="noopener" title="sql.Batch.query_one on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.query_one<T: Row>(mut b: Batch, q: Query) -> OneSlot<T>
-```
-
-Queue a query (`BatchKind.Query`) expecting exactly one row decoded into `T`.
-
-<div class="ref-item" id="sql-Batch-query_opt"><a class="ref-name" href="#sql-Batch-query_opt">sql.Batch.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L180" target="_blank" rel="noopener" title="sql.Batch.query_opt on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.query_opt<T: Row>(mut b: Batch, q: Query) -> OptSlot<T>
-```
-
-Queue a query (`BatchKind.Query`) expecting zero or one row decoded into `Option<T>`.
-
-<div class="ref-item" id="sql-Batch-returning_all"><a class="ref-name" href="#sql-Batch-returning_all">sql.Batch.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L213" target="_blank" rel="noopener" title="sql.Batch.returning_all on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.returning_all<T: Row>(mut b: Batch, q: Query) -> RowsSlot<T>
-```
-
-Queue a DML statement with `RETURNING` (`BatchKind.Returning`) whose rows will be decoded into
-`Vec<T>`. Rejected with `Error.Usage` by `Batch.run` when `!Db.dialect().caps().has_returning`.
-
-<div class="ref-item" id="sql-Batch-returning_one"><a class="ref-name" href="#sql-Batch-returning_one">sql.Batch.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L196" target="_blank" rel="noopener" title="sql.Batch.returning_one on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.returning_one<T: Row>(mut b: Batch, q: Query) -> OneSlot<T>
-```
-
-Queue a DML statement with `RETURNING` (`BatchKind.Returning`) expecting exactly one row
-decoded into `T`. `Batch.run` fails with `Error.Usage` before calling `Db.run_batch` when
-`!Db.dialect().caps().has_returning` (such as `Dialect.Mysql`).
-
-<div class="ref-item" id="sql-Batch-returning_opt"><a class="ref-name" href="#sql-Batch-returning_opt">sql.Batch.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L205" target="_blank" rel="noopener" title="sql.Batch.returning_opt on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.returning_opt<T: Row>(mut b: Batch, q: Query) -> OptSlot<T>
-```
-
-Queue a DML statement with `RETURNING` (`BatchKind.Returning`) expecting zero or one row
-decoded into `Option<T>`. Rejected with `Error.Usage` by `Batch.run` when
-`!Db.dialect().caps().has_returning`.
-
-<div class="ref-item" id="sql-Batch-run"><a class="ref-name" href="#sql-Batch-run">sql.Batch.run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L258" target="_blank" rel="noopener" title="sql.Batch.run on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.run(move b: Batch) -> BatchResults needs { Db } fails { Error }
-```
-
-Consume `b`, build every queued `Query` for `Db.dialect()`, and submit them in a single
-`Db.run_batch(TxScope.Auto, ...)` call, forwarding each query's effective `stmt_id` (`0` for
-`PrepareMode.Never` or `PrepareMode.Auto` on dynamic-shape queries; deterministic non-zero
-wyhash digest otherwise).
-
-- If any queued `Query` held a deferred error, fails with the first exact `Error` without
-  calling `Db`.
-- If `b` is empty, still calls `Db.run_batch(TxScope.Auto, [])` so a poisoned `InTx` or pool
-  still fails with `Error.Transaction`.
-- If `b` contains any `returning_*` operation and `!Db.dialect().caps().has_returning`, fails
-  with `Error.Usage` before calling `Db.run_batch`.
-- Fails with `Error.Internal` if `Db.run_batch` returns a different number of `BatchOut`
-  entries than queued operations.
-
-<div class="ref-item" id="sql-Batch-run_in"><a class="ref-name" href="#sql-Batch-run_in">sql.Batch.run_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L264" target="_blank" rel="noopener" title="sql.Batch.run_in on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.run_in(move b: Batch, tx: Tx) -> BatchResults needs { Db } fails { Error }
-```
-
-Like `Batch.run`, executing `b` inside the active transaction `tx` via
-`Db.run_batch(TxScope.In(tx.id()), ...)`.
-
-<div class="ref-item" id="sql-Batch-with_capacity"><a class="ref-name" href="#sql-Batch-with_capacity">sql.Batch.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L130" target="_blank" rel="noopener" title="sql.Batch.with_capacity on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn Batch.with_capacity(cap: u64) -> Batch
-```
-
-Start a new empty linear `Batch` with upfront capacity reserved for up to `cap` operations
-(clamped to 4,096; the batch still grows as needed).
-
-<p class="ref-owner" id="of-sql-BatchResults"><a href="#sql-BatchResults">sql.BatchResults</a></p>
-
-<div class="ref-item" id="sql-BatchResults-exec"><a class="ref-name" href="#sql-BatchResults-exec">sql.BatchResults.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L290" target="_blank" rel="noopener" title="sql.BatchResults.exec on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn BatchResults.exec(r: BatchResults, slot: ExecSlot) -> i64 fails { Error }
-```
-
-Read the affected row count recorded for `slot`.
-Fails with `Error.Usage` if `slot` came from another batch, is out of bounds, or points to
-a non-`Exec` `BatchOut`.
-
-<div class="ref-item" id="sql-BatchResults-is_empty"><a class="ref-name" href="#sql-BatchResults-is_empty">sql.BatchResults.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L280" target="_blank" rel="noopener" title="sql.BatchResults.is_empty on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn BatchResults.is_empty(r: BatchResults) -> bool
-```
-
-Whether `r` contains zero operation outputs.
-
-<div class="ref-item" id="sql-BatchResults-len"><a class="ref-name" href="#sql-BatchResults-len">sql.BatchResults.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L276" target="_blank" rel="noopener" title="sql.BatchResults.len on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn BatchResults.len(r: BatchResults) -> u64
-```
-
-Number of operation outputs stored in `r`.
-
-<div class="ref-item" id="sql-BatchResults-one"><a class="ref-name" href="#sql-BatchResults-one">sql.BatchResults.one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L325" target="_blank" rel="noopener" title="sql.BatchResults.one on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn BatchResults.one<T: Row>(r: BatchResults, slot: OneSlot<T>) -> T fails { Error }
-```
-
-Decode the single row recorded for `slot` into `T`.
-Fails with `Error.NotFound` on 0 rows, `Error.Decode` on >1 row or decode failure, and
-`Error.Usage` if `slot` came from another batch, is out of bounds, or points to a
-non-`Rows` `BatchOut`.
-
-<div class="ref-item" id="sql-BatchResults-opt"><a class="ref-name" href="#sql-BatchResults-opt">sql.BatchResults.opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L313" target="_blank" rel="noopener" title="sql.BatchResults.opt on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn BatchResults.opt<T: Row>(r: BatchResults, slot: OptSlot<T>) -> Option<T> fails { Error }
-```
-
-Decode at most one row recorded for `slot` into `Option<T>`.
-Returns `None` on 0 rows, fails with `Error.Decode` on >1 row or decode failure, and fails
-with `Error.Usage` if `slot` came from another batch, is out of bounds, or points to a
-non-`Rows` `BatchOut`.
-
-<div class="ref-item" id="sql-BatchResults-rows"><a class="ref-name" href="#sql-BatchResults-rows">sql.BatchResults.rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L301" target="_blank" rel="noopener" title="sql.BatchResults.rows on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn BatchResults.rows<T: Row>(r: BatchResults, slot: RowsSlot<T>) -> Vec<T> fails { Error }
-```
-
-Decode every row recorded for `slot` into `Vec<T>`.
-Fails with `Error.Usage` if `slot` came from another batch, is out of bounds, or points to
-a non-`Rows` `BatchOut`, and with `Error.Decode` on column or value decode failure.
-
-<p class="ref-owner" id="of-sql-Col"><a href="#sql-Col">sql.Col</a></p>
-
-<div class="ref-item" id="sql-Col-name"><a class="ref-name" href="#sql-Col-name">sql.Col.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L49" target="_blank" rel="noopener" title="sql.Col.name on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-pub fn Col.name<T>(c: Col<T>) -> str from {}
-```
-
-Unquoted SQL column name for `c`.
-
-<div class="ref-item" id="sql-Col-new"><a class="ref-name" href="#sql-Col-new">sql.Col.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L28" target="_blank" rel="noopener" title="sql.Col.new on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-pub fn Col.new<T>(table: str, name: str) -> Col<T> fails { Error }
-```
-
-Construct a typed `Col<T>` after validating both `table` and `name` via `validate_ident`.
-Fails with `Error.Usage` if either identifier is invalid.
-
-<div class="ref-item" id="sql-Col-of"><a class="ref-name" href="#sql-Col-of">sql.Col.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L64" target="_blank" rel="noopener" title="sql.Col.of on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-pub fn Col.of<T>(c: Col<T>, alias: str) -> Query from {}
-```
-
-Emit a validated, alias-qualified column fragment whose identifier quotes are deferred to
-`Query.build` (`` `alias`.`name` `` on `Dialect.Mysql`, `"alias"."name"` elsewhere).
-Keeps static shape for automatic prepared-statement caching; pass a fixed literal alias rather
-than unbounded runtime strings.
-Records `Error.Usage` on the returned `Query` if `alias` or `c.name` fails `validate_ident`.
-
-<div class="ref-item" id="sql-Col-table"><a class="ref-name" href="#sql-Col-table">sql.Col.table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L55" target="_blank" rel="noopener" title="sql.Col.table on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-pub fn Col.table<T>(c: Col<T>) -> str from {}
-```
-
-Unquoted SQL table name for `c`.
-
-<p class="ref-owner" id="of-sql-Dialect"><a href="#sql-Dialect">sql.Dialect</a></p>
-
-<div class="ref-item" id="sql-Dialect-caps"><a class="ref-name" href="#sql-Dialect-caps">sql.Dialect.caps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/error.blood#L29" target="_blank" rel="noopener" title="sql.Dialect.caps on GitHub">pkg/sql/error.blood ↗</a></div>
-
-```blood sig
-pub fn Dialect.caps(d: Dialect) -> DialectCaps
-```
-
-Return the static capability descriptor for `d`.
-
-<p class="ref-owner" id="of-sql-ExecSlot"><a href="#sql-ExecSlot">sql.ExecSlot</a></p>
-
-<div class="ref-item" id="sql-ExecSlot-index"><a class="ref-name" href="#sql-ExecSlot-index">sql.ExecSlot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L28" target="_blank" rel="noopener" title="sql.ExecSlot.index on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn ExecSlot.index(s: ExecSlot) -> u64
-```
-
-Zero-based position of `s` within its originating `Batch`.
-
-<p class="ref-owner" id="of-sql-FieldPatch"><a href="#sql-FieldPatch">sql.FieldPatch</a></p>
-
-<div class="ref-item" id="sql-FieldPatch-from_std"><a class="ref-name" href="#sql-FieldPatch-from_std">sql.FieldPatch.from_std</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L119" target="_blank" rel="noopener" title="sql.FieldPatch.from_std on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub fn FieldPatch.from_std<T: ?Discard>(move p: std.FieldPatch<T>) -> FieldPatch<T>
-```
-
-Widen a three-state `std.FieldPatch<T>` into a `sql.FieldPatch<T>`.
-
-<div class="ref-item" id="sql-FieldPatch-is_clear"><a class="ref-name" href="#sql-FieldPatch-is_clear">sql.FieldPatch.is_clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L101" target="_blank" rel="noopener" title="sql.FieldPatch.is_clear on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub fn FieldPatch.is_clear<T: ?Discard>(p: FieldPatch<T>) -> bool
-```
-
-True iff `p` is `FieldPatch.Clear`.
-
-<div class="ref-item" id="sql-FieldPatch-is_default"><a class="ref-name" href="#sql-FieldPatch-is_default">sql.FieldPatch.is_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L107" target="_blank" rel="noopener" title="sql.FieldPatch.is_default on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub fn FieldPatch.is_default<T: ?Discard>(p: FieldPatch<T>) -> bool
-```
-
-True iff `p` is `FieldPatch.Default`.
-
-<div class="ref-item" id="sql-FieldPatch-is_set"><a class="ref-name" href="#sql-FieldPatch-is_set">sql.FieldPatch.is_set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L113" target="_blank" rel="noopener" title="sql.FieldPatch.is_set on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub fn FieldPatch.is_set<T: ?Discard>(p: FieldPatch<T>) -> bool
-```
-
-True iff `p` is `FieldPatch.Set`.
-
-<div class="ref-item" id="sql-FieldPatch-is_unchanged"><a class="ref-name" href="#sql-FieldPatch-is_unchanged">sql.FieldPatch.is_unchanged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L95" target="_blank" rel="noopener" title="sql.FieldPatch.is_unchanged on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub fn FieldPatch.is_unchanged<T: ?Discard>(p: FieldPatch<T>) -> bool
-```
-
-True iff `p` is `FieldPatch.Unchanged`.
-
-<p class="ref-owner" id="of-sql-Migration"><a href="#sql-Migration">sql.Migration</a></p>
-
-<div class="ref-item" id="sql-Migration-checksum"><a class="ref-name" href="#sql-Migration-checksum">sql.Migration.checksum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/migrate.blood#L14" target="_blank" rel="noopener" title="sql.Migration.checksum on GitHub">pkg/sql/migrate.blood ↗</a></div>
-
-```blood sig
-pub fn Migration.checksum(up: str) -> str
-```
-
-Compute the lowercase 64-character SHA-256 hex checksum of a migration script.
-
-<p class="ref-owner" id="of-sql-OneSlot"><a href="#sql-OneSlot">sql.OneSlot</a></p>
-
-<div class="ref-item" id="sql-OneSlot-index"><a class="ref-name" href="#sql-OneSlot-index">sql.OneSlot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L67" target="_blank" rel="noopener" title="sql.OneSlot.index on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn OneSlot.index<T>(s: OneSlot<T>) -> u64
-```
-
-Zero-based position of `s` within its originating `Batch`.
-
-<p class="ref-owner" id="of-sql-OptSlot"><a href="#sql-OptSlot">sql.OptSlot</a></p>
-
-<div class="ref-item" id="sql-OptSlot-index"><a class="ref-name" href="#sql-OptSlot-index">sql.OptSlot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L54" target="_blank" rel="noopener" title="sql.OptSlot.index on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn OptSlot.index<T>(s: OptSlot<T>) -> u64
-```
-
-Zero-based position of `s` within its originating `Batch`.
-
-<p class="ref-owner" id="of-sql-pg-Pool"><a href="#sql-pg-Pool">sql.pg.Pool</a></p>
-
-<div class="ref-item" id="sql-pg-Pool-acquire"><a class="ref-name" href="#sql-pg-Pool-acquire">sql.pg.Pool.acquire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L530" target="_blank" rel="noopener" title="sql.pg.Pool.acquire on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.acquire(p: Pool) -> Lease needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { sql.Error }
-```
-
-Check out a healthy, idle `Lease` from `p`, waiting up to a single `acquire_timeout_ms`
-deadline across any probe-failure retries. Expired idle entries are closed outside the pool
-lock. Any reused connection that is closed, fails the bounded non-blocking liveness check, is
-non-`Idle`, or fails `test_on_checkout` is discarded and replaced automatically.
-
-<div class="ref-item" id="sql-pg-Pool-acquire_with_roots"><a class="ref-name" href="#sql-pg-Pool-acquire_with_roots">sql.pg.Pool.acquire_with_roots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L548" target="_blank" rel="noopener" title="sql.pg.Pool.acquire_with_roots on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.acquire_with_roots(p: Pool) -> Lease needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { sql.Error }
-```
-
-Like `Pool.acquire`, requiring that `p` was opened with an explicit `tls.TrustStore` via
-`Pool.open_with_roots` so callers do not need `std.sys.TlsRoots`.
-Fails with `sql.Error.Usage` if `p` has no explicit `TrustStore`.
-
-<div class="ref-item" id="sql-pg-Pool-clear_stmt_caches"><a class="ref-name" href="#sql-pg-Pool-clear_stmt_caches">sql.pg.Pool.clear_stmt_caches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L340" target="_blank" rel="noopener" title="sql.pg.Pool.clear_stmt_caches on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.clear_stmt_caches(p: Pool)
-```
-
-Schedule prepared-statement cache clearing across all pooled connections on their next checkout.
-
-<div class="ref-item" id="sql-pg-Pool-close"><a class="ref-name" href="#sql-pg-Pool-close">sql.pg.Pool.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L384" target="_blank" rel="noopener" title="sql.pg.Pool.close on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.close(move p: Pool) needs { std.sys.Net, std.sys.Poll }
-```
-
-Close `p`, best-effort rolling back and closing any uncommitted active transactions, draining
-and closing all idle and retired connections, and consuming the pool.
-Traps if any external `Lease` (outside active transactions) is still checked out.
-
-<div class="ref-item" id="sql-pg-Pool-discard"><a class="ref-name" href="#sql-pg-Pool-discard">sql.pg.Pool.discard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L599" target="_blank" rel="noopener" title="sql.pg.Pool.discard on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.discard(p: Pool, move lease: Lease) needs { std.sys.Net, std.sys.Poll, std.sys.Clock }
-```
-
-Close `lease`'s connection and release its pool slot unconditionally (never returning it to
-the idle stack). Use after modifying session-scoped state such as `LISTEN`.
-
-<div class="ref-item" id="sql-pg-Pool-evict_expired"><a class="ref-name" href="#sql-pg-Pool-evict_expired">sql.pg.Pool.evict_expired</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L348" target="_blank" rel="noopener" title="sql.pg.Pool.evict_expired on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.evict_expired(p: Pool) -> u64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock }
-```
-
-Evict and close all idle connections expired as of `std.sys.Clock.now()` (respecting
-`min_idle` for `idle_ttl_ns`, never for `max_lifetime_ns`), returning the number closed.
-
-<div class="ref-item" id="sql-pg-Pool-last_server_error"><a class="ref-name" href="#sql-pg-Pool-last_server_error">sql.pg.Pool.last_server_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L330" target="_blank" rel="noopener" title="sql.pg.Pool.last_server_error on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.last_server_error(p: Pool) -> Option<pg.ServerError>
-```
-
-Returns the most recent `pg.ServerError` (including exact SQLSTATE, message, detail, hint,
-constraint, table, column, schema, and position) observed on `p`, if any.
-Shared across callers of the pool; concurrent errors overwrite the stored snapshot.
-A failed rollback (`Db.rollback`) while the transaction is already in `TxStatus.Failed`
-(whether automatic `defer` cleanup or an explicit call) and a failed `sql.Db.run_savepoint`
-rollback (`SavepointOp.Rollback`, also used by `sql.InTx`'s package-private `in_tx_savepoint`
-hook) while in `TxStatus.Failed` do not overwrite the stored snapshot (preserving
-the primary server error). Raw `Db.run` SQL (including `ROLLBACK TO SAVEPOINT sp_<digits>`),
-`SavepointOp.Save` / `SavepointOp.Release`, and failed `Db.rollback` or savepoint rollbacks from an active (non-failed)
-transaction still update the stored snapshot.
-
-<div class="ref-item" id="sql-pg-Pool-open"><a class="ref-name" href="#sql-pg-Pool-open">sql.pg.Pool.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L298" target="_blank" rel="noopener" title="sql.pg.Pool.open on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.open(config: PoolConfig) -> Pool fails { sql.Error }
-```
-
-Validate `config` and create a new lazy `Pool` using system TLS trust roots when TLS is
-negotiated. Connections are opened on demand during `acquire` (or via `warmup`).
-
-<div class="ref-item" id="sql-pg-Pool-open_url"><a class="ref-name" href="#sql-pg-Pool-open_url">sql.pg.Pool.open_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L303" target="_blank" rel="noopener" title="sql.pg.Pool.open_url on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.open_url(url: str) -> Pool fails { sql.Error }
-```
-
-Parse `url` via `pg.Config.from_url` and open a default-sized lazy `Pool`.
-
-<div class="ref-item" id="sql-pg-Pool-open_with_roots"><a class="ref-name" href="#sql-pg-Pool-open_with_roots">sql.pg.Pool.open_with_roots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L309" target="_blank" rel="noopener" title="sql.pg.Pool.open_with_roots on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.open_with_roots(config: PoolConfig, move roots: tls.TrustStore) -> Pool fails { sql.Error }
-```
-
-Validate `config` and create a new lazy `Pool` backed by an explicit `tls.TrustStore`.
-
-<div class="ref-item" id="sql-pg-Pool-release"><a class="ref-name" href="#sql-pg-Pool-release">sql.pg.Pool.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L593" target="_blank" rel="noopener" title="sql.pg.Pool.release on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.release(p: Pool, move lease: Lease) needs { std.sys.Net, std.sys.Poll, std.sys.Clock }
-```
-
-Return `lease` to `p`. If the connection is closed, non-`Idle` (`InTx` or `Failed`), or has
-exceeded `max_lifetime_ns`, it is closed and its slot is discarded rather than returned to the
-idle stack.
-
-<div class="ref-item" id="sql-pg-Pool-stats"><a class="ref-name" href="#sql-pg-Pool-stats">sql.pg.Pool.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L314" target="_blank" rel="noopener" title="sql.pg.Pool.stats on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.stats(p: Pool) -> pool.Stats
-```
-
-Returns a point-in-time snapshot of the underlying `pkg/pool` occupancy and counters.
-
-<div class="ref-item" id="sql-pg-Pool-warmup"><a class="ref-name" href="#sql-pg-Pool-warmup">sql.pg.Pool.warmup</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L608" target="_blank" rel="noopener" title="sql.pg.Pool.warmup on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.warmup(p: Pool) -> u64 needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { sql.Error }
-```
-
-Pre-open connections up to `min_idle` (capped by `max_size`), returning the number of newly
-opened connections. Holds existing idle leases while dialing new ones so already-idle
-connections are not re-counted as newly opened, stops without blocking on local `max_size`
-exhaustion, and releases all held leases before propagating driver/server dial errors
-(including `sql.Error.Busy` such as PostgreSQL `53300`).
-
-<div class="ref-item" id="sql-pg-Pool-warmup_with_roots"><a class="ref-name" href="#sql-pg-Pool-warmup_with_roots">sql.pg.Pool.warmup_with_roots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L639" target="_blank" rel="noopener" title="sql.pg.Pool.warmup_with_roots on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn Pool.warmup_with_roots(p: Pool) -> u64 needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { sql.Error }
-```
-
-Like `Pool.warmup`, requiring that `p` was opened with an explicit `tls.TrustStore` via
-`Pool.open_with_roots` so callers do not need `std.sys.TlsRoots`.
-Fails with `sql.Error.Usage` if `p` has no explicit `TrustStore`.
-
-<p class="ref-owner" id="of-sql-pg-PoolConfig"><a href="#sql-pg-PoolConfig">sql.pg.PoolConfig</a></p>
-
-<div class="ref-item" id="sql-pg-PoolConfig-from_pg"><a class="ref-name" href="#sql-pg-PoolConfig-from_pg">sql.pg.PoolConfig.from_pg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L47" target="_blank" rel="noopener" title="sql.pg.PoolConfig.from_pg on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn PoolConfig.from_pg(config: pg.Config) -> PoolConfig
-```
-
-Construct a default `PoolConfig` around `config`, preserving explicit `prepare: .None`
-and `max_cached_stmts` (capped at `DEFAULT_STMT_CACHE_CAP`) opt-outs for PgBouncer safety.
-
-<div class="ref-item" id="sql-pg-PoolConfig-to_pool_config"><a class="ref-name" href="#sql-pg-PoolConfig-to_pool_config">sql.pg.PoolConfig.to_pool_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/pg/pool.blood#L60" target="_blank" rel="noopener" title="sql.pg.PoolConfig.to_pool_config on GitHub">pkg/sql/pg/pool.blood ↗</a></div>
-
-```blood sig
-pub fn PoolConfig.to_pool_config(config: PoolConfig) -> pool.Config
-```
-
-Project `config`'s sizing and expiration fields into a `pool.Config`.
-
-<p class="ref-owner" id="of-sql-Query"><a href="#sql-Query">sql.Query</a></p>
-
-<div class="ref-item" id="sql-Query-build"><a class="ref-name" href="#sql-Query-build">sql.Query.build</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L577" target="_blank" rel="noopener" title="sql.Query.build on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.build(q: Query, dialect: Dialect) -> (str, Vec<Val>) fails { Error }
-```
-
-Render `q` into a dialect-native `(sql, params)` pair without consuming `q`.
-Emits `?` for `Dialect.Sqlite`/`Dialect.Mysql` and 1-based monotonic `$1`, `$2`, ... for
-`Dialect.Postgres`/`Dialect.Duckdb`, and quotes deferred identifiers with backticks on
-`Dialect.Mysql` and double quotes elsewhere, with checked 1-based `u64` placeholder numbering.
-Identifier slots do not increment placeholder indices or append to `params`.
-Literal text (including `?` inside SQL string literals) is copied verbatim. Clause-joiner
-delimiter guards (from `and_all`, `or_all`, `where_all`, `where_any`, `set_all`,
-`order_by`, `join_queries`) are checked incrementally under `dialect` during rendering,
-inserting `"\n"` after an unterminated trailing line comment before `)` or `sep` and failing
-with `Error.Syntax { at }` (0-based byte offset in the rendered SQL string) on an unclosed
-literal, identifier, dollar-quote, or block comment. Because lexical state is scanned
-incrementally from the start of the rendered SQL, preceding outer quotes/comments and tokens
-split across adjacent parts (`--`, `/*`, `$tag$`, `E'...'`, doubled quotes) are tracked
-accurately, and an inner guard does not inject `"\n"` inside a line comment opened in an
-enclosing guard or unguarded prefix. Fails with any deferred error recorded on `q`.
-
-<div class="ref-item" id="sql-Query-exec"><a class="ref-name" href="#sql-Query-exec">sql.Query.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L691" target="_blank" rel="noopener" title="sql.Query.exec on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.exec(q: Query) -> i64 needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()` and execute it via `Db.run(TxScope.Auto, BatchKind.Exec, ...)`,
-returning the affected row count. Forwards `query_effective_stmt_id` (`0` for `PrepareMode.Never`
-or `PrepareMode.Auto` on dynamic-shape queries). Fails immediately without calling `Db` on deferred error.
-
-<div class="ref-item" id="sql-Query-is_empty"><a class="ref-name" href="#sql-Query-is_empty">sql.Query.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L459" target="_blank" rel="noopener" title="sql.Query.is_empty on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.is_empty(q: Query) -> bool
-```
-
-True when `q` has no literal SQL text, no holes (no bound parameters or deferred identifiers;
-clause-joiner guard markers are emitted only when at least two non-empty parts remain), and no
-deferred error.
-
-<div class="ref-item" id="sql-Query-is_ok"><a class="ref-name" href="#sql-Query-is_ok">sql.Query.is_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L446" target="_blank" rel="noopener" title="sql.Query.is_ok on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.is_ok(q: Query) -> bool
-```
-
-True when `q` holds no deferred encoding or validation error.
-
-<div class="ref-item" id="sql-Query-param_count"><a class="ref-name" href="#sql-Query-param_count">sql.Query.param_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L451" target="_blank" rel="noopener" title="sql.Query.param_count on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.param_count(q: Query) -> u64
-```
-
-Number of bound value parameters in `q`, excluding deferred identifier slots (`0` when `q`
-holds a deferred error).
-
-<div class="ref-item" id="sql-Query-prepare"><a class="ref-name" href="#sql-Query-prepare">sql.Query.prepare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L798" target="_blank" rel="noopener" title="sql.Query.prepare on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.prepare(q: Query) -> Stmt needs { Db } fails { Error }
-```
-
-Render `q` for `Db.dialect()` into a reusable `Stmt` with a deterministic non-zero `stmt_id`
-(or `0` when `q` has `PrepareMode.Never`). Because calling `prepare` explicitly opts into
-statement reuse, `PrepareMode.Auto` and `PrepareMode.Always` both hash the rendered SQL even
-when `q` contains dynamic-shape fragments such as `sql.ident`.
-
-Fails with `q`'s deferred error, or `Error.Usage` if `q` carries already-bound parameters
-(`q.param_count() > 0`, since `Stmt` runners supply fresh `params` on each call), before
-calling `Db.dialect()`. Then delegates to `q.build(Db.dialect())`, which enforces clause-joiner
-delimiter guards (inserting `"\n"` after an unterminated trailing line comment before `)` or
-`sep`, and failing eagerly with `Error.Syntax { at }` on an unclosed literal, identifier,
-dollar-quote, or block comment). All other SQL syntax and emptiness are validated by the active
-`Db` at execution time.
-
-<div class="ref-item" id="sql-Query-prepare_mode"><a class="ref-name" href="#sql-Query-prepare_mode">sql.Query.prepare_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L442" target="_blank" rel="noopener" title="sql.Query.prepare_mode on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.prepare_mode(q: Query) -> PrepareMode
-```
-
-Return the prepared-statement strategy attached to `q` (`PrepareMode.Auto` by default).
-
-<div class="ref-item" id="sql-Query-query_as"><a class="ref-name" href="#sql-Query-query_as">sql.Query.query_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L697" target="_blank" rel="noopener" title="sql.Query.query_as on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.query_as<T: Row>(q: Query) -> Vec<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it, and decode every row into `T`.
-Fails immediately without calling `Db` if `q` holds a deferred error.
-
-<div class="ref-item" id="sql-Query-query_one"><a class="ref-name" href="#sql-Query-query_one">sql.Query.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L704" target="_blank" rel="noopener" title="sql.Query.query_one on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.query_one<T: Row>(q: Query) -> T needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it, and decode the single returned row into `T`.
-Fails immediately without calling `Db` if `q` holds a deferred error.
-
-<div class="ref-item" id="sql-Query-query_opt"><a class="ref-name" href="#sql-Query-query_opt">sql.Query.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L711" target="_blank" rel="noopener" title="sql.Query.query_opt on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.query_opt<T: Row>(q: Query) -> Option<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it, and decode at most one returned row into `T`.
-Fails immediately without calling `Db` if `q` holds a deferred error.
-
-<div class="ref-item" id="sql-Query-returning_all"><a class="ref-name" href="#sql-Query-returning_all">sql.Query.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L752" target="_blank" rel="noopener" title="sql.Query.returning_all on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.returning_all<T: Row>(q: Query) -> Vec<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()` and execute it via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`,
-decoding every returned row and forwarding its effective `stmt_id`.
-Fails immediately without calling `Db` if `q` holds a deferred error.
-
-<div class="ref-item" id="sql-Query-returning_one"><a class="ref-name" href="#sql-Query-returning_one">sql.Query.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L736" target="_blank" rel="noopener" title="sql.Query.returning_one on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.returning_one<T: Row>(q: Query) -> T needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()` and execute it via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`,
-decoding the single returned row and forwarding its effective `stmt_id`.
-Fails immediately without calling `Db` if `q` holds a deferred error.
-
-<div class="ref-item" id="sql-Query-returning_opt"><a class="ref-name" href="#sql-Query-returning_opt">sql.Query.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L744" target="_blank" rel="noopener" title="sql.Query.returning_opt on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.returning_opt<T: Row>(q: Query) -> Option<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()` and execute it via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`,
-decoding at most one returned row and forwarding its effective `stmt_id`.
-Fails immediately without calling `Db` if `q` holds a deferred error.
-
-<div class="ref-item" id="sql-Query-scalar"><a class="ref-name" href="#sql-Query-scalar">sql.Query.scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L720" target="_blank" rel="noopener" title="sql.Query.scalar on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.scalar<T: FromVal>(q: Query) -> T needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it, and decode the single cell into `T`.
-Expects exactly one row and one column (accepting empty `Rows.columns` metadata and rejecting
-`columns.len() > 1`, matching `sql.scalar`). Fails with `Error.NotFound` on 0 rows and
-`Error.Decode` on more than 1 row, !=1 column, or a `FromVal` decode error.
-
-<div class="ref-item" id="sql-Query-scalar_opt"><a class="ref-name" href="#sql-Query-scalar_opt">sql.Query.scalar_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L728" target="_blank" rel="noopener" title="sql.Query.scalar_opt on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.scalar_opt<T: FromVal>(q: Query) -> Option<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it, and decode zero or one single-column row into `T`.
-Returns `None` on 0 rows or a single `NULL` cell (matching `sql.scalar_opt`), and fails with
-`Error.Decode` on more than 1 row, !=1 column, or a `FromVal` decode error.
-
-<div class="ref-item" id="sql-Query-with_prepare"><a class="ref-name" href="#sql-Query-with_prepare">sql.Query.with_prepare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L435" target="_blank" rel="noopener" title="sql.Query.with_prepare on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Query.with_prepare(move q: Query, mode: PrepareMode) -> Query
-```
-
-Return `q` tagged with the prepared-statement strategy `mode` for `Db.run`, `Batch`, and
-`Query.prepare`. Passing `PrepareMode.Never` forces uncached execution (`stmt_id = 0`),
-`PrepareMode.Always` caches even dynamic-shape queries, and `PrepareMode.Auto` (default) caches
-only static-shape queries. Preserves all SQL text, holes, shape flag, and any deferred error
-without cloning.
-
-<p class="ref-owner" id="of-sql-QueryBuilder"><a href="#sql-QueryBuilder">sql.QueryBuilder</a></p>
-
-<div class="ref-item" id="sql-QueryBuilder-col"><a class="ref-name" href="#sql-QueryBuilder-col">sql.QueryBuilder.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L174" target="_blank" rel="noopener" title="sql.QueryBuilder.col on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn QueryBuilder.col<C: Column>(mut b: QueryBuilder, x: C)
-```
-
-Append one column expression `x` to `b` via its `Column` implementation.
-Ignored once `b` holds a deferred error.
-
-<div class="ref-item" id="sql-QueryBuilder-finish"><a class="ref-name" href="#sql-QueryBuilder-finish">sql.QueryBuilder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L292" target="_blank" rel="noopener" title="sql.QueryBuilder.finish on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn QueryBuilder.finish(move b: QueryBuilder) -> Query
-```
-
-Consume `b` and return the completed dialect-neutral `Query` without cloning.
-Any deferred error recorded on `b` is preserved and surfaced by `Query.build` and runners.
-
-<div class="ref-item" id="sql-QueryBuilder-lit"><a class="ref-name" href="#sql-QueryBuilder-lit">sql.QueryBuilder.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L155" target="_blank" rel="noopener" title="sql.QueryBuilder.lit on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn QueryBuilder.lit(mut b: QueryBuilder, s: str)
-```
-
-Append a trusted literal SQL chunk `s` to `b`.
-Empty chunks are accepted as a no-op (the Tier 1 lowering emits all `n + 1` alternating
-literal chunks, including empty ones). Ignored once `b` holds a deferred error.
-
-<div class="ref-item" id="sql-QueryBuilder-push_ident"><a class="ref-name" href="#sql-QueryBuilder-push_ident">sql.QueryBuilder.push_ident</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L205" target="_blank" rel="noopener" title="sql.QueryBuilder.push_ident on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn QueryBuilder.push_ident(mut b: QueryBuilder, name: str)
-```
-
-Validate `name` with `validate_ident` and append a dialect-deferred SQL identifier slot
-(emitted with backticks on MySQL and double quotes on SQLite, PostgreSQL, and DuckDB by
-`Query.build`). Does not increment `param_count`. Marks the builder as dynamic-shape so
-execution skips automatic prepared-statement caching unless `with_prepare(PrepareMode.Always)`
-is set. Records `Error.Usage` (and ignores subsequent appends) if invalid.
-
-<div class="ref-item" id="sql-QueryBuilder-push_query"><a class="ref-name" href="#sql-QueryBuilder-push_query">sql.QueryBuilder.push_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L253" target="_blank" rel="noopener" title="sql.QueryBuilder.push_query on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn QueryBuilder.push_query(mut b: QueryBuilder, q: Query)
-```
-
-Splice a dialect-neutral `Query` fragment directly into `b` without altering literal text or
-rewriting placeholders, rebasing both bound-parameter and deferred-identifier cuts by `b`'s
-current byte length. Propagates any deferred error from `q` (preserving the first error on
-`b`) and verifies combined byte-length and cut invariants before mutating `b`. Statement
-metadata (`prepare`) on `q` is not copied into `b`, so composing fragments resets
-the resulting query to `PrepareMode.Auto` unless set on the final `Query`.
-Dynamic shape propagates (`b.static_shape = b.static_shape && q.static_shape`).
-
-<div class="ref-item" id="sql-QueryBuilder-push_to_val"><a class="ref-name" href="#sql-QueryBuilder-push_to_val">sql.QueryBuilder.push_to_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L233" target="_blank" rel="noopener" title="sql.QueryBuilder.push_to_val on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn QueryBuilder.push_to_val<T: ToVal>(mut b: QueryBuilder, x: T)
-```
-
-Encode `x` via `ToVal` and append it as a single bound parameter slot.
-Records the `Error` (and ignores subsequent appends) if encoding fails.
-
-<div class="ref-item" id="sql-QueryBuilder-push_val"><a class="ref-name" href="#sql-QueryBuilder-push_val">sql.QueryBuilder.push_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L182" target="_blank" rel="noopener" title="sql.QueryBuilder.push_val on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn QueryBuilder.push_val(mut b: QueryBuilder, move v: Val)
-```
-
-Append a pre-built `Val` as a single bound parameter slot without cloning.
-Ignored once `b` holds a deferred error.
-
-<div class="ref-item" id="sql-QueryBuilder-record_error"><a class="ref-name" href="#sql-QueryBuilder-record_error">sql.QueryBuilder.record_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L283" target="_blank" rel="noopener" title="sql.QueryBuilder.record_error on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn QueryBuilder.record_error(mut b: QueryBuilder, err: Error)
-```
-
-Record the first deferred `Error` on `b`; subsequent appends and errors are ignored.
-
-<div class="ref-item" id="sql-QueryBuilder-val"><a class="ref-name" href="#sql-QueryBuilder-val">sql.QueryBuilder.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L166" target="_blank" rel="noopener" title="sql.QueryBuilder.val on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn QueryBuilder.val<T: Param>(mut b: QueryBuilder, x: T)
-```
-
-Append one interpolated argument `x` to `b` via its `Param` implementation.
-Takes `x` by read (`Convention.Read`) to match the Tier 1 lowering contract.
-Ignored once `b` holds a deferred error.
-
-<p class="ref-owner" id="of-sql-Record"><a href="#sql-Record">sql.Record</a></p>
-
-<div class="ref-item" id="sql-Record-is_empty"><a class="ref-name" href="#sql-Record-is_empty">sql.Record.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L242" target="_blank" rel="noopener" title="sql.Record.is_empty on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Record.is_empty(r: Record) -> bool
-```
-
-Whether `r` contains zero column values.
-
-<div class="ref-item" id="sql-Record-len"><a class="ref-name" href="#sql-Record-len">sql.Record.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L238" target="_blank" rel="noopener" title="sql.Record.len on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Record.len(r: Record) -> u64
-```
-
-Number of column values in `r`.
-
-<p class="ref-owner" id="of-sql-Rows"><a href="#sql-Rows">sql.Rows</a></p>
-
-<div class="ref-item" id="sql-Rows-column_index"><a class="ref-name" href="#sql-Rows-column_index">sql.Rows.column_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L260" target="_blank" rel="noopener" title="sql.Rows.column_index on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Rows.column_index(rows: Rows, name: str) -> Option<u64>
-```
-
-Index of the first column named `name` in `rows.columns`, or `None` if absent.
-
-<div class="ref-item" id="sql-Rows-is_empty"><a class="ref-name" href="#sql-Rows-is_empty">sql.Rows.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L257" target="_blank" rel="noopener" title="sql.Rows.is_empty on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Rows.is_empty(rows: Rows) -> bool
-```
-
-Whether `rows` contains zero rows.
-
-<div class="ref-item" id="sql-Rows-len"><a class="ref-name" href="#sql-Rows-len">sql.Rows.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L253" target="_blank" rel="noopener" title="sql.Rows.len on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Rows.len(rows: Rows) -> u64
-```
-
-Number of rows in `rows`.
-
-<p class="ref-owner" id="of-sql-RowsSlot"><a href="#sql-RowsSlot">sql.RowsSlot</a></p>
-
-<div class="ref-item" id="sql-RowsSlot-index"><a class="ref-name" href="#sql-RowsSlot-index">sql.RowsSlot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/batch.blood#L41" target="_blank" rel="noopener" title="sql.RowsSlot.index on GitHub">pkg/sql/batch.blood ↗</a></div>
-
-```blood sig
-pub fn RowsSlot.index<T>(s: RowsSlot<T>) -> u64
-```
-
-Zero-based position of `s` within its originating `Batch`.
-
-<p class="ref-owner" id="of-sql-Slot"><a href="#sql-Slot">sql.Slot</a></p>
-
-<div class="ref-item" id="sql-Slot-index"><a class="ref-name" href="#sql-Slot-index">sql.Slot.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L23" target="_blank" rel="noopener" title="sql.Slot.index on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Slot.index<P, T>(s: Slot<P, T>) -> u64 from {}
-```
-
-Zero-based field index represented by `s`.
-
-<p class="ref-owner" id="of-sql-Stmt"><a href="#sql-Stmt">sql.Stmt</a></p>
-
-<div class="ref-item" id="sql-Stmt-exec"><a class="ref-name" href="#sql-Stmt-exec">sql.Stmt.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L817" target="_blank" rel="noopener" title="sql.Stmt.exec on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.exec(st: Stmt, params: [Val]) -> i64 needs { Db } fails { Error }
-```
-
-Execute `st` with `params` via `Db.run(TxScope.Auto, BatchKind.Exec, ...)`, returning the
-affected row count.
-
-<div class="ref-item" id="sql-Stmt-id"><a class="ref-name" href="#sql-Stmt-id">sql.Stmt.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L813" target="_blank" rel="noopener" title="sql.Stmt.id on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.id(st: Stmt) -> u64
-```
-
-Return the resolved statement identifier attached to `st` (`0` when created from a
-`PrepareMode.Never` query; deterministic non-zero wyhash digest otherwise).
-
-<div class="ref-item" id="sql-Stmt-query_as"><a class="ref-name" href="#sql-Stmt-query_as">sql.Stmt.query_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L822" target="_blank" rel="noopener" title="sql.Stmt.query_as on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.query_as<T: Row>(st: Stmt, params: [Val]) -> Vec<T> needs { Db } fails { Error }
-```
-
-Execute `st` with `params` via `Db.run` and decode every returned row into `T`.
-
-<div class="ref-item" id="sql-Stmt-query_one"><a class="ref-name" href="#sql-Stmt-query_one">sql.Stmt.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L829" target="_blank" rel="noopener" title="sql.Stmt.query_one on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.query_one<T: Row>(st: Stmt, params: [Val]) -> T needs { Db } fails { Error }
-```
-
-Execute `st` with `params` via `Db.run` and decode the single returned row into `T`.
-Fails with `Error.NotFound` on 0 rows and `Error.Decode` on more than 1 row.
-
-<div class="ref-item" id="sql-Stmt-query_opt"><a class="ref-name" href="#sql-Stmt-query_opt">sql.Stmt.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L836" target="_blank" rel="noopener" title="sql.Stmt.query_opt on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.query_opt<T: Row>(st: Stmt, params: [Val]) -> Option<T> needs { Db } fails { Error }
-```
-
-Execute `st` with `params` via `Db.run` and decode at most one returned row into `T`.
-Returns `None` on 0 rows and fails with `Error.Decode` on more than 1 row.
-
-<div class="ref-item" id="sql-Stmt-returning_all"><a class="ref-name" href="#sql-Stmt-returning_all">sql.Stmt.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L874" target="_blank" rel="noopener" title="sql.Stmt.returning_all on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.returning_all<T: Row>(st: Stmt, params: [Val]) -> Vec<T> needs { Db } fails { Error }
-```
-
-Execute `st` with `params` via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`, decoding every
-returned row.
-
-<div class="ref-item" id="sql-Stmt-returning_one"><a class="ref-name" href="#sql-Stmt-returning_one">sql.Stmt.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L860" target="_blank" rel="noopener" title="sql.Stmt.returning_one on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.returning_one<T: Row>(st: Stmt, params: [Val]) -> T needs { Db } fails { Error }
-```
-
-Execute `st` with `params` via `Db.run(TxScope.Auto, BatchKind.Returning, ...)` (so
-`sql.ReadOnly` rejects it and `sql.sqlite` routes it to the writer, while preserving `stmt_id`),
-decoding the single returned row.
-
-<div class="ref-item" id="sql-Stmt-returning_opt"><a class="ref-name" href="#sql-Stmt-returning_opt">sql.Stmt.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L867" target="_blank" rel="noopener" title="sql.Stmt.returning_opt on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.returning_opt<T: Row>(st: Stmt, params: [Val]) -> Option<T> needs { Db } fails { Error }
-```
-
-Execute `st` with `params` via `Db.run(TxScope.Auto, BatchKind.Returning, ...)`, decoding at
-most one returned row.
-
-<div class="ref-item" id="sql-Stmt-scalar"><a class="ref-name" href="#sql-Stmt-scalar">sql.Stmt.scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L844" target="_blank" rel="noopener" title="sql.Stmt.scalar on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.scalar<T: FromVal>(st: Stmt, params: [Val]) -> T needs { Db } fails { Error }
-```
-
-Execute `st` with `params` via `Db.run` and decode the single cell into `T`.
-Expects exactly one row and one column (matching `sql.scalar`). Fails with `Error.NotFound`
-on 0 rows and `Error.Decode` on more than 1 row, !=1 column, or a `FromVal` decode error.
-
-<div class="ref-item" id="sql-Stmt-scalar_opt"><a class="ref-name" href="#sql-Stmt-scalar_opt">sql.Stmt.scalar_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L852" target="_blank" rel="noopener" title="sql.Stmt.scalar_opt on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.scalar_opt<T: FromVal>(st: Stmt, params: [Val]) -> Option<T> needs { Db } fails { Error }
-```
-
-Execute `st` with `params` via `Db.run` and decode zero or one single-column row into `T`.
-Returns `None` on 0 rows or a single `NULL` cell (matching `sql.scalar_opt`), and fails with
-`Error.Decode` on more than 1 row, !=1 column, or a `FromVal` decode error.
-
-<div class="ref-item" id="sql-Stmt-sql"><a class="ref-name" href="#sql-Stmt-sql">sql.Stmt.sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L808" target="_blank" rel="noopener" title="sql.Stmt.sql on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub fn Stmt.sql(st: Stmt) -> str
-```
-
-Return a cloned copy of the rendered SQL text stored in `st`.
-
-<p class="ref-owner" id="of-sql-StmtCache"><a href="#sql-StmtCache">sql.StmtCache</a></p>
-
-<div class="ref-item" id="sql-StmtCache-cap"><a class="ref-name" href="#sql-StmtCache-cap">sql.StmtCache.cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/db.blood#L16" target="_blank" rel="noopener" title="sql.StmtCache.cap on GitHub">pkg/sql/db.blood ↗</a></div>
-
-```blood sig
-pub fn StmtCache.cap(cache: StmtCache) -> u64 fails { Error }
-```
-
-Return the maximum number of cached statements permitted by `cache` (`0` when `Off`).
-Fails with `Error.Usage` for `Lru { cap: 0 }` — pass `StmtCache.Off` instead.
-
-<p class="ref-owner" id="of-sql-Template"><a href="#sql-Template">sql.Template</a></p>
-
-<div class="ref-item" id="sql-Template-bind"><a class="ref-name" href="#sql-Template-bind">sql.Template.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L224" target="_blank" rel="noopener" title="sql.Template.bind on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Template.bind<P: Params>(t: Template<P>, p: P) -> Query from {}
-```
-
-Bind `p` to `t`, producing a dialect-neutral `Query`.
-Template errors are checked before encoding `p`. All fields of `P` are encoded once via
-`P.encode_params(p)` even when a slot is omitted from `t`, so an overflowing field (such as
-`u64.MAX`) fails deterministically regardless of which slots are referenced. Encoding failures
-and template errors are deferred on the returned `Query` and surfaced by `build` and every
-execution helper without calling `Db`.
-
-<div class="ref-item" id="sql-Template-build"><a class="ref-name" href="#sql-Template-build">sql.Template.build</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L270" target="_blank" rel="noopener" title="sql.Template.build on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Template.build<P: Params>(t: Template<P>, p: P, dialect: Dialect) -> (str, Vec<Val>) fails { Error }
-```
-
-Bind `p` to `t` and render the dialect-native `(sql, params)` pair.
-
-<div class="ref-item" id="sql-Template-exec"><a class="ref-name" href="#sql-Template-exec">sql.Template.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L275" target="_blank" rel="noopener" title="sql.Template.exec on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Template.exec<P: Params>(t: Template<P>, p: P) -> i64 needs { Db } fails { Error }
-```
-
-Bind `p` to `t` and execute via `Query.exec`, returning the affected row count.
-
-<div class="ref-item" id="sql-Template-is_ok"><a class="ref-name" href="#sql-Template-is_ok">sql.Template.is_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L208" target="_blank" rel="noopener" title="sql.Template.is_ok on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Template.is_ok<P>(t: Template<P>) -> bool from {}
-```
-
-True when `t` holds no deferred build error.
-
-<div class="ref-item" id="sql-Template-query_as"><a class="ref-name" href="#sql-Template-query_as">sql.Template.query_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L280" target="_blank" rel="noopener" title="sql.Template.query_as on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Template.query_as<P: Params, R: Row>(t: Template<P>, p: P) -> Vec<R> needs { Db } fails { Error }
-```
-
-Bind `p` to `t` and execute via `Query.query_as<R>`.
-
-<div class="ref-item" id="sql-Template-query_one"><a class="ref-name" href="#sql-Template-query_one">sql.Template.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L285" target="_blank" rel="noopener" title="sql.Template.query_one on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Template.query_one<P: Params, R: Row>(t: Template<P>, p: P) -> R needs { Db } fails { Error }
-```
-
-Bind `p` to `t` and execute via `Query.query_one<R>`.
-
-<div class="ref-item" id="sql-Template-query_opt"><a class="ref-name" href="#sql-Template-query_opt">sql.Template.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L290" target="_blank" rel="noopener" title="sql.Template.query_opt on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Template.query_opt<P: Params, R: Row>(t: Template<P>, p: P) -> Option<R> needs { Db } fails { Error }
-```
-
-Bind `p` to `t` and execute via `Query.query_opt<R>`.
-
-<div class="ref-item" id="sql-Template-scalar"><a class="ref-name" href="#sql-Template-scalar">sql.Template.scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L295" target="_blank" rel="noopener" title="sql.Template.scalar on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Template.scalar<P: Params, R: FromVal>(t: Template<P>, p: P) -> R needs { Db } fails { Error }
-```
-
-Bind `p` to `t` and execute via `Query.scalar<R>`.
-
-<div class="ref-item" id="sql-Template-slot_count"><a class="ref-name" href="#sql-Template-slot_count">sql.Template.slot_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L214" target="_blank" rel="noopener" title="sql.Template.slot_count on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn Template.slot_count<P>(t: Template<P>) -> u64 from {}
-```
-
-Number of placeholder occurrences in `t` (`0` when `t` holds a deferred error).
-
-<p class="ref-owner" id="of-sql-TemplateBuilder"><a href="#sql-TemplateBuilder">sql.TemplateBuilder</a></p>
-
-<div class="ref-item" id="sql-TemplateBuilder-col"><a class="ref-name" href="#sql-TemplateBuilder-col">sql.TemplateBuilder.col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L122" target="_blank" rel="noopener" title="sql.TemplateBuilder.col on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn TemplateBuilder.col<P, T>(mut b: TemplateBuilder<P>, c: Col<T>)
-```
-
-Append a validated, static-shape, dialect-deferred column identifier from `c`.
-
-<div class="ref-item" id="sql-TemplateBuilder-finish"><a class="ref-name" href="#sql-TemplateBuilder-finish">sql.TemplateBuilder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L185" target="_blank" rel="noopener" title="sql.TemplateBuilder.finish on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn TemplateBuilder.finish<P>(move b: TemplateBuilder<P>) -> Template<P>
-```
-
-Consume `b` and produce the compiled `Template<P>` without cloning.
-
-<div class="ref-item" id="sql-TemplateBuilder-fragment"><a class="ref-name" href="#sql-TemplateBuilder-fragment">sql.TemplateBuilder.fragment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L135" target="_blank" rel="noopener" title="sql.TemplateBuilder.fragment on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn TemplateBuilder.fragment<P>(mut b: TemplateBuilder<P>, q: Query)
-```
-
-Append a parameter-free `Query` fragment (such as `Todo.table()`, `Todo.cols()`,
-`Todo.cols_as("t")`, `Col.of(c, "t")`, `sql.ident(...)`, or `sql.frag(...)`), preserving
-any dialect-deferred identifier holes.
-Propagates any deferred error on `q` (first error wins) and records `Error.Usage` if `q`
-carries bound params.
-
-<div class="ref-item" id="sql-TemplateBuilder-ident"><a class="ref-name" href="#sql-TemplateBuilder-ident">sql.TemplateBuilder.ident</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L112" target="_blank" rel="noopener" title="sql.TemplateBuilder.ident on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn TemplateBuilder.ident<P>(mut b: TemplateBuilder<P>, name: str)
-```
-
-Append a validated SQL identifier whose quote delimiter is deferred to `Query.build`
-(`` `name` `` on `Dialect.Mysql`, `"name"` elsewhere).
-Marks the segment dynamic-shape (matching `QueryBuilder.push_ident`) so bound queries skip
-automatic prepared-statement caching unless `with_prepare(PrepareMode.Always)` is set.
-Records `Error.Usage` if `name` fails `validate_ident`.
-
-<div class="ref-item" id="sql-TemplateBuilder-lit"><a class="ref-name" href="#sql-TemplateBuilder-lit">sql.TemplateBuilder.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L101" target="_blank" rel="noopener" title="sql.TemplateBuilder.lit on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn TemplateBuilder.lit<P>(mut b: TemplateBuilder<P>, s: str)
-```
-
-Append a trusted literal SQL chunk `s`. Ignored once `b` holds a deferred error.
-
-<div class="ref-item" id="sql-TemplateBuilder-new"><a class="ref-name" href="#sql-TemplateBuilder-new">sql.TemplateBuilder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L90" target="_blank" rel="noopener" title="sql.TemplateBuilder.new on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn TemplateBuilder.new<P>() -> TemplateBuilder<P> from {}
-```
-
-Create an empty `TemplateBuilder<P>`.
-
-<div class="ref-item" id="sql-TemplateBuilder-record_error"><a class="ref-name" href="#sql-TemplateBuilder-record_error">sql.TemplateBuilder.record_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L172" target="_blank" rel="noopener" title="sql.TemplateBuilder.record_error on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn TemplateBuilder.record_error<P>(mut b: TemplateBuilder<P>, err: Error)
-```
-
-Record the first deferred `Error` on `b`; subsequent appends and errors are ignored.
-
-<div class="ref-item" id="sql-TemplateBuilder-slot"><a class="ref-name" href="#sql-TemplateBuilder-slot">sql.TemplateBuilder.slot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L155" target="_blank" rel="noopener" title="sql.TemplateBuilder.slot on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub fn TemplateBuilder.slot<P: Params, T>(mut b: TemplateBuilder<P>, s: Slot<P, T>)
-```
-
-Append a placeholder referencing field slot `s` of `P`.
-May be called multiple times with the same slot and in any order.
-Records `Error.Usage` if `s.index >= P.param_count()`.
-
-<p class="ref-owner" id="of-sql-Tx"><a href="#sql-Tx">sql.Tx</a></p>
-
-<div class="ref-item" id="sql-Tx-exec"><a class="ref-name" href="#sql-Tx-exec">sql.Tx.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L133" target="_blank" rel="noopener" title="sql.Tx.exec on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.exec(tx: Tx, q: Query) -> i64 needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it inside `tx` (forwarding its effective `stmt_id`),
-and return the affected row count.
-
-<div class="ref-item" id="sql-Tx-id"><a class="ref-name" href="#sql-Tx-id">sql.Tx.id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L13" target="_blank" rel="noopener" title="sql.Tx.id on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.id(tx: Tx) -> u64
-```
-
-Return the underlying backend transaction identifier (for passing to `sql.InTx`).
-
-<div class="ref-item" id="sql-Tx-patch_one"><a class="ref-name" href="#sql-Tx-patch_one">sql.Tx.patch_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L274" target="_blank" rel="noopener" title="sql.Tx.patch_one on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.patch_one<T: Table + Row, P: Patch, I: ToVal>(tx: Tx, id: I, patch: P) -> T needs { Db } fails { Error }
-```
-
-Like `patch_one`, executing inside `tx`.
-
-<div class="ref-item" id="sql-Tx-patch_opt"><a class="ref-name" href="#sql-Tx-patch_opt">sql.Tx.patch_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L283" target="_blank" rel="noopener" title="sql.Tx.patch_opt on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.patch_opt<T: Table + Row, P: Patch, I: ToVal>(tx: Tx, id: I, patch: P) -> Option<T> needs { Db } fails { Error }
-```
-
-Like `patch_opt`, executing inside `tx`.
-
-<div class="ref-item" id="sql-Tx-query_as"><a class="ref-name" href="#sql-Tx-query_as">sql.Tx.query_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L98" target="_blank" rel="noopener" title="sql.Tx.query_as on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.query_as<T: Row>(tx: Tx, q: Query) -> Vec<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it inside `tx` (forwarding its effective `stmt_id`),
-and decode every returned row into `T`. Fails without calling `Db` on a deferred error.
-
-<div class="ref-item" id="sql-Tx-query_one"><a class="ref-name" href="#sql-Tx-query_one">sql.Tx.query_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L104" target="_blank" rel="noopener" title="sql.Tx.query_one on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.query_one<T: Row>(tx: Tx, q: Query) -> T needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it inside `tx`, and decode the single returned row into `T`.
-
-<div class="ref-item" id="sql-Tx-query_opt"><a class="ref-name" href="#sql-Tx-query_opt">sql.Tx.query_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L110" target="_blank" rel="noopener" title="sql.Tx.query_opt on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.query_opt<T: Row>(tx: Tx, q: Query) -> Option<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it inside `tx`, and decode at most one returned row into `T`.
-
-<div class="ref-item" id="sql-Tx-returning_all"><a class="ref-name" href="#sql-Tx-returning_all">sql.Tx.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L153" target="_blank" rel="noopener" title="sql.Tx.returning_all on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.returning_all<T: Row>(tx: Tx, q: Query) -> Vec<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute a `RETURNING` statement inside `tx`, and decode every
-returned row.
-
-<div class="ref-item" id="sql-Tx-returning_one"><a class="ref-name" href="#sql-Tx-returning_one">sql.Tx.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L139" target="_blank" rel="noopener" title="sql.Tx.returning_one on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.returning_one<T: Row>(tx: Tx, q: Query) -> T needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute a `RETURNING` statement inside `tx`, and decode the
-single returned row.
-
-<div class="ref-item" id="sql-Tx-returning_opt"><a class="ref-name" href="#sql-Tx-returning_opt">sql.Tx.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L146" target="_blank" rel="noopener" title="sql.Tx.returning_opt on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.returning_opt<T: Row>(tx: Tx, q: Query) -> Option<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute a `RETURNING` statement inside `tx`, and decode at most
-one returned row.
-
-<div class="ref-item" id="sql-Tx-scalar"><a class="ref-name" href="#sql-Tx-scalar">sql.Tx.scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L118" target="_blank" rel="noopener" title="sql.Tx.scalar on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.scalar<T: FromVal>(tx: Tx, q: Query) -> T needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it inside `tx` expecting one row with one column, decoded
-via `FromVal`. Accepts empty `Rows.columns` metadata and rejects `columns.len() > 1`. Fails
-with `Error.NotFound` on 0 rows and `Error.Decode` on >1 row, !=1 column, or decode error.
-
-<div class="ref-item" id="sql-Tx-scalar_opt"><a class="ref-name" href="#sql-Tx-scalar_opt">sql.Tx.scalar_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/tx.blood#L126" target="_blank" rel="noopener" title="sql.Tx.scalar_opt on GitHub">pkg/sql/tx.blood ↗</a></div>
-
-```blood sig
-pub fn Tx.scalar_opt<T: FromVal>(tx: Tx, q: Query) -> Option<T> needs { Db } fails { Error }
-```
-
-Build `q` for `Db.dialect()`, execute it inside `tx` expecting zero or one row with one column,
-decoded via `FromVal`. Returns `None` on 0 rows or a `NULL` cell; fails with `Error.Decode`
-on >1 row, !=1 column, or a `FromVal` decode error.
-
-<p class="ref-owner" id="of-sql-Update"><a href="#sql-Update">sql.Update</a></p>
-
-<div class="ref-item" id="sql-Update-allow_unbounded"><a class="ref-name" href="#sql-Update-allow_unbounded">sql.Update.allow_unbounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L335" target="_blank" rel="noopener" title="sql.Update.allow_unbounded on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.allow_unbounded(mut u: Update)
-```
-
-Explicitly permit building an `UPDATE` with zero `WHERE` clauses.
-
-<div class="ref-item" id="sql-Update-build"><a class="ref-name" href="#sql-Update-build">sql.Update.build</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L483" target="_blank" rel="noopener" title="sql.Update.build on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.build(u: Update, dialect: Dialect) -> (str, Vec<Val>) fails { Error }
-```
-
-Build the parameterized `UPDATE` statement for `dialect` without consuming `u`.
-Fails with `Error.Usage` if zero columns are set, if no `WHERE` clause was added without
-calling `allow_unbounded`, if `dialect` is `Sqlite`, `Mysql`, or `Duckdb` and two `SET`
-columns differ only by ASCII case, if `RETURNING` is requested when
-`!dialect.caps().has_returning` (such as `Dialect.Mysql`), or if `set_default` is used when
-`!dialect.caps().has_set_default` (such as `Dialect.Sqlite`). Also fails with
-`Error.Syntax { at }` (offset relative to the rendered fragment) if a `where_query` fragment
-contains an unterminated literal, identifier, dollar-quote, or block comment.
-
-<div class="ref-item" id="sql-Update-exec"><a class="ref-name" href="#sql-Update-exec">sql.Update.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L489" target="_blank" rel="noopener" title="sql.Update.exec on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.exec(u: Update) -> i64 needs { Db } fails { Error }
-```
-
-Build `u` for `Db.dialect()` and execute it via `Db.run`, auto-caching the statement when
-`u` is static-shape (no dynamic-shape `where_query` predicates).
-
-<div class="ref-item" id="sql-Update-is_empty"><a class="ref-name" href="#sql-Update-is_empty">sql.Update.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L359" target="_blank" rel="noopener" title="sql.Update.is_empty on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.is_empty(u: Update) -> bool
-```
-
-True when zero `SET` assignments have been recorded.
-
-<div class="ref-item" id="sql-Update-new"><a class="ref-name" href="#sql-Update-new">sql.Update.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L44" target="_blank" rel="noopener" title="sql.Update.new on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.new(table: str) -> Update fails { Error }
-```
-
-Start a new `UPDATE` targeting `table`. Fails with `Error.Usage` if `table` is invalid.
-
-<div class="ref-item" id="sql-Update-returning"><a class="ref-name" href="#sql-Update-returning">sql.Update.returning</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L341" target="_blank" rel="noopener" title="sql.Update.returning on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.returning(mut u: Update, cols: [str]) fails { Error }
-```
-
-Append `RETURNING "c1", "c2", ...`. Fails with `Error.Usage` if `cols` is empty or
-contains an invalid identifier.
-
-<div class="ref-item" id="sql-Update-returning_all"><a class="ref-name" href="#sql-Update-returning_all">sql.Update.returning_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L515" target="_blank" rel="noopener" title="sql.Update.returning_all on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.returning_all<T: Row>(u: Update) -> Vec<T> needs { Db } fails { Error }
-```
-
-Build `u` for `Db.dialect()` and execute it with `RETURNING` via `Db.run`, auto-caching when
-`u` is static-shape. Defaults to `RETURNING <T.columns()>` when neither `returning` nor
-`returning_star` was set.
-
-<div class="ref-item" id="sql-Update-returning_one"><a class="ref-name" href="#sql-Update-returning_one">sql.Update.returning_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L497" target="_blank" rel="noopener" title="sql.Update.returning_one on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.returning_one<T: Row>(u: Update) -> T needs { Db } fails { Error }
-```
-
-Build `u` for `Db.dialect()` and execute it with `RETURNING` via `Db.run`, auto-caching when
-`u` is static-shape. Defaults to `RETURNING <T.columns()>` when neither `returning` nor
-`returning_star` was set.
-
-<div class="ref-item" id="sql-Update-returning_opt"><a class="ref-name" href="#sql-Update-returning_opt">sql.Update.returning_opt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L506" target="_blank" rel="noopener" title="sql.Update.returning_opt on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.returning_opt<T: Row>(u: Update) -> Option<T> needs { Db } fails { Error }
-```
-
-Build `u` for `Db.dialect()` and execute it with `RETURNING` via `Db.run`, auto-caching when
-`u` is static-shape. Defaults to `RETURNING <T.columns()>` when neither `returning` nor
-`returning_star` was set.
-
-<div class="ref-item" id="sql-Update-returning_star"><a class="ref-name" href="#sql-Update-returning_star">sql.Update.returning_star</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L353" target="_blank" rel="noopener" title="sql.Update.returning_star on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.returning_star(mut u: Update)
-```
-
-Append `RETURNING *`.
-
-<div class="ref-item" id="sql-Update-set"><a class="ref-name" href="#sql-Update-set">sql.Update.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L124" target="_blank" rel="noopener" title="sql.Update.set on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.set(mut u: Update, col: str, move val: Val) fails { Error }
-```
-
-Assign `"col" = <placeholder>` bound to `val`.
-Fails with `Error.Usage` if `col` is invalid or was already assigned in `u`.
-
-<div class="ref-item" id="sql-Update-set_count"><a class="ref-name" href="#sql-Update-set_count">sql.Update.set_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L363" target="_blank" rel="noopener" title="sql.Update.set_count on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.set_count(u: Update) -> u64
-```
-
-Number of recorded `SET` assignments.
-
-<div class="ref-item" id="sql-Update-set_default"><a class="ref-name" href="#sql-Update-set_default">sql.Update.set_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L137" target="_blank" rel="noopener" title="sql.Update.set_default on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.set_default(mut u: Update, col: str) fails { Error }
-```
-
-Assign `"col" = DEFAULT` (or backtick-quoted on MySQL) without consuming a bind parameter slot.
-Fails with `Error.Usage` if `col` is invalid or was already assigned in `u`. Building for a
-dialect where `!dialect.caps().has_set_default` (such as SQLite) fails with `Error.Usage`.
-
-<div class="ref-item" id="sql-Update-set_if_some"><a class="ref-name" href="#sql-Update-set_if_some">sql.Update.set_if_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L212" target="_blank" rel="noopener" title="sql.Update.set_if_some on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.set_if_some<T: ToVal>(mut u: Update, col: str, opt: Option<T>) fails { Error }
-```
-
-Assign `col` when `opt` is `.Some(v)`; skips `.None` (still validating `col`).
-
-<div class="ref-item" id="sql-Update-set_null"><a class="ref-name" href="#sql-Update-set_null">sql.Update.set_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L130" target="_blank" rel="noopener" title="sql.Update.set_null on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.set_null(mut u: Update, col: str) fails { Error }
-```
-
-Assign `"col" = NULL` without consuming a bind parameter slot.
-Fails with `Error.Usage` if `col` is invalid or was already assigned in `u`.
-
-<div class="ref-item" id="sql-Update-set_patch"><a class="ref-name" href="#sql-Update-set_patch">sql.Update.set_patch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L149" target="_blank" rel="noopener" title="sql.Update.set_patch on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.set_patch<F: PatchField>(mut u: Update, col: str, p: F, not_null: bool = false) fails { Error }
-```
-
-Apply a `PatchField` (`std.FieldPatch<T>` or `sql.FieldPatch<T>`) for `col`.
-`.Unchanged` skips the column (still validating `col`). `.Default` (on `sql.FieldPatch<T>`)
-emits `"col" = DEFAULT` with no bind slot (rejected at build time on dialects where
-`!dialect.caps().has_set_default`, such as SQLite). When `not_null` is `false` (default),
-`.Clear` and any `.Set` encoding to `Val.Null` (such as `.Set(.None)` on `Option<T>`) emit
-`"col" = NULL` with no bind slot; when `not_null` is `true`, they fail with
-`Error.Constraint` (while `.Default` stays allowed). `.Set(v)` binds the converted `Val`.
-
-<div class="ref-item" id="sql-Update-where_eq"><a class="ref-name" href="#sql-Update-where_eq">sql.Update.where_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L229" target="_blank" rel="noopener" title="sql.Update.where_eq on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.where_eq(mut u: Update, col: str, move val: Val) fails { Error }
-```
-
-Append a `"col" = <placeholder>` predicate joined with `AND`.
-
-<div class="ref-item" id="sql-Update-where_query"><a class="ref-name" href="#sql-Update-where_query">sql.Update.where_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/update.blood#L322" target="_blank" rel="noopener" title="sql.Update.where_query on GitHub">pkg/sql/update.blood ↗</a></div>
-
-```blood sig
-pub fn Update.where_query(mut u: Update, q: Query) fails { Error }
-```
-
-Append a dialect-neutral `Query` `WHERE` predicate joined with `AND` (wrapped in
-parentheses when more than one `WHERE` predicate is present).
-Fails with `q`'s deferred error (if any), or `Error.Usage` if `q` is empty or contains
-only ASCII whitespace with no bound parameters or deferred identifiers (clause-joiner guard
-markers do not count; comment-only predicates are not rejected eagerly).
-During `build`, each rendered fragment is scanned with `dialect`'s quoting and comment rules:
-unterminated literals, identifiers, dollar-quotes, or block comments (non-nested on
-SQLite/MySQL, nested on PostgreSQL/DuckDB) fail with `Error.Syntax { at }` (offset relative
-to the rendered fragment), and an unterminated trailing line comment (`--`, requiring trailing
-whitespace/control/EOF on MySQL; plus `#` on MySQL; `--` also ends at `\r` on
-PostgreSQL/DuckDB) is terminated with `\n` so it cannot swallow `)`, `AND`, or `RETURNING`.
-Assumes default server settings (MySQL `ANSI_QUOTES` and `NO_BACKSLASH_ESCAPES` off, with
-`/*!...*/` scanned as opaque non-nested block comments; PostgreSQL/DuckDB
-`standard_conforming_strings = on`). Dynamic shape propagates so `Update` runners skip automatic
-prepared-statement caching when `q` is dynamic-shape; `q`'s per-query `PrepareMode` is ignored
-(matching `QueryBuilder.push_query`).
-
-<p class="ref-owner" id="of-sql-Val"><a href="#sql-Val">sql.Val</a></p>
-
-<div class="ref-item" id="sql-Val-as_bool"><a class="ref-name" href="#sql-Val-as_bool">sql.Val.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L59" target="_blank" rel="noopener" title="sql.Val.as_bool on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Val.as_bool(v: Val) -> Option<bool>
-```
-
-Extract a boolean from `Val.Bool`, or from `Val.Int(0)` / `Val.Int(1)` for backends without
-a dedicated boolean storage class (such as SQLite). Other integers and variants return `None`.
-
-<div class="ref-item" id="sql-Val-as_bytes"><a class="ref-name" href="#sql-Val-as_bytes">sql.Val.as_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L100" target="_blank" rel="noopener" title="sql.Val.as_bytes on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Val.as_bytes(v: Val) -> Option<[u8]>
-```
-
-Borrow the byte slice of `Val.Bytes`, without coercing other variants.
-
-<div class="ref-item" id="sql-Val-as_ext"><a class="ref-name" href="#sql-Val-as_ext">sql.Val.as_ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L109" target="_blank" rel="noopener" title="sql.Val.as_ext on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Val.as_ext(v: Val) -> Option<(Dialect, u32, bool, [u8])>
-```
-
-Borrow the fields of `Val.Ext` as `(dialect, tag, binary, bytes)`, without coercing other variants.
-
-<div class="ref-item" id="sql-Val-as_f64"><a class="ref-name" href="#sql-Val-as_f64">sql.Val.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L82" target="_blank" rel="noopener" title="sql.Val.as_f64 on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Val.as_f64(v: Val) -> Option<f64>
-```
-
-Extract the `f64` payload from `Val.Real`, without coercing other variants.
-
-<div class="ref-item" id="sql-Val-as_i64"><a class="ref-name" href="#sql-Val-as_i64">sql.Val.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L73" target="_blank" rel="noopener" title="sql.Val.as_i64 on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Val.as_i64(v: Val) -> Option<i64>
-```
-
-Extract the `i64` payload from `Val.Int`, without coercing other variants.
-
-<div class="ref-item" id="sql-Val-as_str"><a class="ref-name" href="#sql-Val-as_str">sql.Val.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L91" target="_blank" rel="noopener" title="sql.Val.as_str on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Val.as_str(v: Val) -> Option<view str>
-```
-
-Borrow the UTF-8 string of `Val.Text`, without coercing other variants or cloning.
-
-<div class="ref-item" id="sql-Val-is_null"><a class="ref-name" href="#sql-Val-is_null">sql.Val.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L54" target="_blank" rel="noopener" title="sql.Val.is_null on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub fn Val.is_null(v: Val) -> bool
-```
-
-Whether `v` is `Val.Null`.
 
 
 ## Constants

@@ -297,6 +297,28 @@ pub struct JsonCursor
 Resume serialization of the same immutable value after flushing `out`.
 Only interrupted containers need stack entries, in innermost-first order.
 
+<div class="ref-members" id="of-toml-JsonCursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="toml-JsonCursor-fill" data-of="toml.JsonCursor"><a class="ref-name" href="#toml-JsonCursor-fill">toml.JsonCursor.fill</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/json.blood#L46" target="_blank" rel="noopener" title="toml.JsonCursor.fill on GitHub">pkg/toml/json.blood ↗</a></div>
+
+```blood sig
+pub fn JsonCursor.fill(mut c: JsonCursor, v: Value, threshold: u64, mut out: std.bytes.Bytes) -> bool
+```
+
+Append complete tokens until the next member would start at or beyond
+`threshold` bytes. Returns true when done. Pass a positive threshold and
+clear `out` between calls; a single scalar or key may exceed the threshold.
+
+<div class="ref-item" id="toml-JsonCursor-new" data-of="toml.JsonCursor"><a class="ref-name" href="#toml-JsonCursor-new">toml.JsonCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/json.blood#L41" target="_blank" rel="noopener" title="toml.JsonCursor.new on GitHub">pkg/toml/json.blood ↗</a></div>
+
+```blood sig
+pub fn JsonCursor.new(tagged: bool) -> JsonCursor
+```
+
+</div>
+
 <div class="ref-item" id="toml-KeyRef"><a class="ref-name" href="#toml-KeyRef">toml.KeyRef</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/parse/doc.blood#L21" target="_blank" rel="noopener" title="toml.KeyRef on GitHub">pkg/toml/parse/doc.blood ↗</a></div>
 
 ```blood sig
@@ -336,6 +358,24 @@ pub struct Span { start: u64, end: u64 }
 ```
 
 A half-open byte range `[start, end)` in the original source bytes.
+
+<div class="ref-members" id="of-toml-Span">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="toml-Span-is_empty" data-of="toml.Span"><a class="ref-name" href="#toml-Span-is_empty">toml.Span.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/cst.blood#L20" target="_blank" rel="noopener" title="toml.Span.is_empty on GitHub">pkg/toml/cst.blood ↗</a></div>
+
+```blood sig
+pub fn Span.is_empty(sp: Span) -> bool
+```
+
+<div class="ref-item" id="toml-Span-len" data-of="toml.Span"><a class="ref-name" href="#toml-Span-len">toml.Span.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/cst.blood#L15" target="_blank" rel="noopener" title="toml.Span.len on GitHub">pkg/toml/cst.blood ↗</a></div>
+
+```blood sig
+pub fn Span.len(sp: Span) -> u64
+```
+
+</div>
 
 <div class="ref-item" id="toml-TableArray"><a class="ref-name" href="#toml-TableArray">toml.TableArray</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/parse/doc.blood#L224" target="_blank" rel="noopener" title="toml.TableArray on GitHub">pkg/toml/parse/doc.blood ↗</a></div>
 
@@ -447,6 +487,18 @@ One item inside a section body.
 enum toml.Lexeme { Source { from: u64, to: u64 }, Decoded { text: str } }
 ```
 
+<div class="ref-members" id="of-toml-Lexeme">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="toml-Lexeme-own" data-of="toml.Lexeme"><a class="ref-name" href="#toml-Lexeme-own">toml.Lexeme.own</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/parse/string.blood#L11" target="_blank" rel="noopener" title="toml.Lexeme.own on GitHub">pkg/toml/parse/string.blood ↗</a></div>
+
+```blood sig
+fn toml.Lexeme.own(move key: Lexeme, s: [u8]) -> str fails { Error }
+```
+
+</div>
+
 <div class="ref-item" id="toml-PathSeg"><a class="ref-name" href="#toml-PathSeg">toml.PathSeg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L131" target="_blank" rel="noopener" title="toml.PathSeg on GitHub">pkg/toml/value.blood ↗</a></div>
 
 ```blood sig
@@ -513,6 +565,18 @@ enum toml.StringFault { HexDigit { at: u64 }, Scalar { at: u64 }, Continuation {
 The fast paths discard the byte offset and reason. Only the exact parser
 needs to locate a line and column or build an error message.
 
+<div class="ref-members" id="of-toml-StringFault">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="toml-StringFault-diagnostic" data-of="toml.StringFault"><a class="ref-name" href="#toml-StringFault-diagnostic">toml.StringFault.diagnostic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/parse/string.blood#L32" target="_blank" rel="noopener" title="toml.StringFault.diagnostic on GitHub">pkg/toml/parse/string.blood ↗</a></div>
+
+```blood sig
+fn toml.StringFault.diagnostic(e: StringFault, s: [u8]) -> Error
+```
+
+</div>
+
 <div class="ref-item" id="toml-Value"><a class="ref-name" href="#toml-Value">toml.Value</a><a class="ref-of" href="#of-toml-Value">11 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L30" target="_blank" rel="noopener" title="toml.Value on GitHub">pkg/toml/value.blood ↗</a></div>
 
 ```blood sig
@@ -522,6 +586,102 @@ pub enum Value { Str { v: str }, Int { v: i64 }, Float { v: f64 }, Bool { v: boo
 A TOML value. Tables and arrays own their children, so the tree is finite and bounded by the
 parser's nesting cap.
 
+<div class="ref-members" id="of-toml-Value">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="toml-Value-get" data-of="toml.Value"><a class="ref-name" href="#toml-Value-get">toml.Value.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L73" target="_blank" rel="noopener" title="toml.Value.get on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get(v: Value, key: str) -> Option<Value>
+```
+
+The value under `key` in a table, or `None` when this is not a table or has no such member.
+
+<div class="ref-item" id="toml-Value-get_array" data-of="toml.Value"><a class="ref-name" href="#toml-Value-get_array">toml.Value.get_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L108" target="_blank" rel="noopener" title="toml.Value.get_array on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_array(v: Value, key: str) -> Option<Vec<Value>>
+```
+
+The array under `key`, when it is one.
+
+<div class="ref-item" id="toml-Value-get_bool" data-of="toml.Value"><a class="ref-name" href="#toml-Value-get_bool">toml.Value.get_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L94" target="_blank" rel="noopener" title="toml.Value.get_bool on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_bool(v: Value, key: str) -> Option<bool>
+```
+
+The boolean under `key`, when it is one.
+
+<div class="ref-item" id="toml-Value-get_datetime" data-of="toml.Value"><a class="ref-name" href="#toml-Value-get_datetime">toml.Value.get_datetime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L121" target="_blank" rel="noopener" title="toml.Value.get_datetime on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_datetime(v: Value, key: str) -> Option<(str, DateKind)>
+```
+
+Return the exact source spelling alongside its RFC 3339 shape.
+
+<div class="ref-item" id="toml-Value-get_float" data-of="toml.Value"><a class="ref-name" href="#toml-Value-get_float">toml.Value.get_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L114" target="_blank" rel="noopener" title="toml.Value.get_float on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_float(v: Value, key: str) -> Option<f64>
+```
+
+<div class="ref-item" id="toml-Value-get_int" data-of="toml.Value"><a class="ref-name" href="#toml-Value-get_int">toml.Value.get_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L87" target="_blank" rel="noopener" title="toml.Value.get_int on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_int(v: Value, key: str) -> Option<i64>
+```
+
+The integer under `key`, when it is one.
+
+<div class="ref-item" id="toml-Value-get_str" data-of="toml.Value"><a class="ref-name" href="#toml-Value-get_str">toml.Value.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L80" target="_blank" rel="noopener" title="toml.Value.get_str on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_str(v: Value, key: str) -> Option<str>
+```
+
+The string under `key`, when it is one.
+
+<div class="ref-item" id="toml-Value-get_table" data-of="toml.Value"><a class="ref-name" href="#toml-Value-get_table">toml.Value.get_table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L101" target="_blank" rel="noopener" title="toml.Value.get_table on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_table(v: Value, key: str) -> Option<Value>
+```
+
+The table under `key`, when it is one.
+
+<div class="ref-item" id="toml-Value-query" data-of="toml.Value"><a class="ref-name" href="#toml-Value-query">toml.Value.query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L321" target="_blank" rel="noopener" title="toml.Value.query on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.query(move v: Value, path: str) -> Option<Value> fails { Error }
+```
+
+Parse a dotted or bracket-indexed path and keep only the selected subtree. Malformed paths
+fail with coordinates in `path`; absent keys or indices return `None`.
+
+<div class="ref-item" id="toml-Value-select" data-of="toml.Value"><a class="ref-name" href="#toml-Value-select">toml.Value.select</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L312" target="_blank" rel="noopener" title="toml.Value.select on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.select(move v: Value, parts: [str]) -> Option<Value>
+```
+
+Consume a document and return just the chosen subtree, with no deep copies.
+Array indices are zero-based canonical unsigned decimals; a numeric table
+key is always literal. An empty list selects the whole document.
+
+<div class="ref-item" id="toml-Value-select_segments" data-of="toml.Value"><a class="ref-name" href="#toml-Value-select_segments">toml.Value.select_segments</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L299" target="_blank" rel="noopener" title="toml.Value.select_segments on GitHub">pkg/toml/value.blood ↗</a></div>
+
+```blood sig
+pub fn Value.select_segments(move v: Value, segs: [PathSeg]) -> Option<Value>
+```
+
+Consume a document and return just the chosen subtree, supporting both dotted keys and
+explicit bracket indices (including negative indices like `items[-1]`).
+
+</div>
+
 <div class="ref-item" id="toml-ValueFault"><a class="ref-name" href="#toml-ValueFault">toml.ValueFault</a><a class="ref-of" href="#of-toml-ValueFault">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/parse/value.blood#L16" target="_blank" rel="noopener" title="toml.ValueFault on GitHub">pkg/toml/parse/value.blood ↗</a></div>
 
 ```blood sig
@@ -530,6 +690,18 @@ enum toml.ValueFault { DateDigit { at: u64 }, Hour { at: u64 }, TimeColon { at: 
 
 Scanner failures carry only a byte offset and reason. Only the exact
 parser turns them into a diagnostic.
+
+<div class="ref-members" id="of-toml-ValueFault">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="toml-ValueFault-diagnostic" data-of="toml.ValueFault"><a class="ref-name" href="#toml-ValueFault-diagnostic">toml.ValueFault.diagnostic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/parse/value.blood#L54" target="_blank" rel="noopener" title="toml.ValueFault.diagnostic on GitHub">pkg/toml/parse/value.blood ↗</a></div>
+
+```blood sig
+fn toml.ValueFault.diagnostic(e: ValueFault, s: [u8]) -> Error
+```
+
+</div>
 
 
 ## Functions
@@ -1720,157 +1892,6 @@ pub fn write_toml_key_seg(mut out: std.bytes.Bytes, key: str)
 ```
 
 Append one TOML key segment: bare when valid, basic-quoted otherwise.
-
-
-## Methods
-
-<p class="ref-owner" id="of-toml-JsonCursor"><a href="#toml-JsonCursor">toml.JsonCursor</a></p>
-
-<div class="ref-item" id="toml-JsonCursor-fill"><a class="ref-name" href="#toml-JsonCursor-fill">toml.JsonCursor.fill</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/json.blood#L46" target="_blank" rel="noopener" title="toml.JsonCursor.fill on GitHub">pkg/toml/json.blood ↗</a></div>
-
-```blood sig
-pub fn JsonCursor.fill(mut c: JsonCursor, v: Value, threshold: u64, mut out: std.bytes.Bytes) -> bool
-```
-
-Append complete tokens until the next member would start at or beyond
-`threshold` bytes. Returns true when done. Pass a positive threshold and
-clear `out` between calls; a single scalar or key may exceed the threshold.
-
-<div class="ref-item" id="toml-JsonCursor-new"><a class="ref-name" href="#toml-JsonCursor-new">toml.JsonCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/json.blood#L41" target="_blank" rel="noopener" title="toml.JsonCursor.new on GitHub">pkg/toml/json.blood ↗</a></div>
-
-```blood sig
-pub fn JsonCursor.new(tagged: bool) -> JsonCursor
-```
-
-<p class="ref-owner" id="of-toml-Lexeme"><a href="#toml-Lexeme">toml.Lexeme</a></p>
-
-<div class="ref-item" id="toml-Lexeme-own"><a class="ref-name" href="#toml-Lexeme-own">toml.Lexeme.own</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/parse/string.blood#L11" target="_blank" rel="noopener" title="toml.Lexeme.own on GitHub">pkg/toml/parse/string.blood ↗</a></div>
-
-```blood sig
-fn toml.Lexeme.own(move key: Lexeme, s: [u8]) -> str fails { Error }
-```
-
-<p class="ref-owner" id="of-toml-Span"><a href="#toml-Span">toml.Span</a></p>
-
-<div class="ref-item" id="toml-Span-is_empty"><a class="ref-name" href="#toml-Span-is_empty">toml.Span.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/cst.blood#L20" target="_blank" rel="noopener" title="toml.Span.is_empty on GitHub">pkg/toml/cst.blood ↗</a></div>
-
-```blood sig
-pub fn Span.is_empty(sp: Span) -> bool
-```
-
-<div class="ref-item" id="toml-Span-len"><a class="ref-name" href="#toml-Span-len">toml.Span.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/cst.blood#L15" target="_blank" rel="noopener" title="toml.Span.len on GitHub">pkg/toml/cst.blood ↗</a></div>
-
-```blood sig
-pub fn Span.len(sp: Span) -> u64
-```
-
-<p class="ref-owner" id="of-toml-StringFault"><a href="#toml-StringFault">toml.StringFault</a></p>
-
-<div class="ref-item" id="toml-StringFault-diagnostic"><a class="ref-name" href="#toml-StringFault-diagnostic">toml.StringFault.diagnostic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/parse/string.blood#L32" target="_blank" rel="noopener" title="toml.StringFault.diagnostic on GitHub">pkg/toml/parse/string.blood ↗</a></div>
-
-```blood sig
-fn toml.StringFault.diagnostic(e: StringFault, s: [u8]) -> Error
-```
-
-<p class="ref-owner" id="of-toml-Value"><a href="#toml-Value">toml.Value</a></p>
-
-<div class="ref-item" id="toml-Value-get"><a class="ref-name" href="#toml-Value-get">toml.Value.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L73" target="_blank" rel="noopener" title="toml.Value.get on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get(v: Value, key: str) -> Option<Value>
-```
-
-The value under `key` in a table, or `None` when this is not a table or has no such member.
-
-<div class="ref-item" id="toml-Value-get_array"><a class="ref-name" href="#toml-Value-get_array">toml.Value.get_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L108" target="_blank" rel="noopener" title="toml.Value.get_array on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_array(v: Value, key: str) -> Option<Vec<Value>>
-```
-
-The array under `key`, when it is one.
-
-<div class="ref-item" id="toml-Value-get_bool"><a class="ref-name" href="#toml-Value-get_bool">toml.Value.get_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L94" target="_blank" rel="noopener" title="toml.Value.get_bool on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_bool(v: Value, key: str) -> Option<bool>
-```
-
-The boolean under `key`, when it is one.
-
-<div class="ref-item" id="toml-Value-get_datetime"><a class="ref-name" href="#toml-Value-get_datetime">toml.Value.get_datetime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L121" target="_blank" rel="noopener" title="toml.Value.get_datetime on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_datetime(v: Value, key: str) -> Option<(str, DateKind)>
-```
-
-Return the exact source spelling alongside its RFC 3339 shape.
-
-<div class="ref-item" id="toml-Value-get_float"><a class="ref-name" href="#toml-Value-get_float">toml.Value.get_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L114" target="_blank" rel="noopener" title="toml.Value.get_float on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_float(v: Value, key: str) -> Option<f64>
-```
-
-<div class="ref-item" id="toml-Value-get_int"><a class="ref-name" href="#toml-Value-get_int">toml.Value.get_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L87" target="_blank" rel="noopener" title="toml.Value.get_int on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_int(v: Value, key: str) -> Option<i64>
-```
-
-The integer under `key`, when it is one.
-
-<div class="ref-item" id="toml-Value-get_str"><a class="ref-name" href="#toml-Value-get_str">toml.Value.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L80" target="_blank" rel="noopener" title="toml.Value.get_str on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_str(v: Value, key: str) -> Option<str>
-```
-
-The string under `key`, when it is one.
-
-<div class="ref-item" id="toml-Value-get_table"><a class="ref-name" href="#toml-Value-get_table">toml.Value.get_table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L101" target="_blank" rel="noopener" title="toml.Value.get_table on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_table(v: Value, key: str) -> Option<Value>
-```
-
-The table under `key`, when it is one.
-
-<div class="ref-item" id="toml-Value-query"><a class="ref-name" href="#toml-Value-query">toml.Value.query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L321" target="_blank" rel="noopener" title="toml.Value.query on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.query(move v: Value, path: str) -> Option<Value> fails { Error }
-```
-
-Parse a dotted or bracket-indexed path and keep only the selected subtree. Malformed paths
-fail with coordinates in `path`; absent keys or indices return `None`.
-
-<div class="ref-item" id="toml-Value-select"><a class="ref-name" href="#toml-Value-select">toml.Value.select</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L312" target="_blank" rel="noopener" title="toml.Value.select on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.select(move v: Value, parts: [str]) -> Option<Value>
-```
-
-Consume a document and return just the chosen subtree, with no deep copies.
-Array indices are zero-based canonical unsigned decimals; a numeric table
-key is always literal. An empty list selects the whole document.
-
-<div class="ref-item" id="toml-Value-select_segments"><a class="ref-name" href="#toml-Value-select_segments">toml.Value.select_segments</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/value.blood#L299" target="_blank" rel="noopener" title="toml.Value.select_segments on GitHub">pkg/toml/value.blood ↗</a></div>
-
-```blood sig
-pub fn Value.select_segments(move v: Value, segs: [PathSeg]) -> Option<Value>
-```
-
-Consume a document and return just the chosen subtree, supporting both dotted keys and
-explicit bracket indices (including negative indices like `items[-1]`).
-
-<p class="ref-owner" id="of-toml-ValueFault"><a href="#toml-ValueFault">toml.ValueFault</a></p>
-
-<div class="ref-item" id="toml-ValueFault-diagnostic"><a class="ref-name" href="#toml-ValueFault-diagnostic">toml.ValueFault.diagnostic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/toml/parse/value.blood#L54" target="_blank" rel="noopener" title="toml.ValueFault.diagnostic on GitHub">pkg/toml/parse/value.blood ↗</a></div>
-
-```blood sig
-fn toml.ValueFault.diagnostic(e: ValueFault, s: [u8]) -> Error
-```
 
 
 ## Constants

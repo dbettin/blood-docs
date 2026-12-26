@@ -26,6 +26,64 @@ password (`user:password@host`) is rejected because `:` in the authority enters 
 first [`std.Malformed`](std-num.html#std-Malformed) error is latched on the builder so subsequent `lit` and `val` calls
 become no-ops, and `finish` consumes the builder to return the finished `str` or that error.
 
+<div class="ref-members" id="of-std-url-Builder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-url-Builder-finish" data-of="std.url.Builder"><a class="ref-name" href="#std-url-Builder-finish">std.url.Builder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L750" target="_blank" rel="noopener" title="std.url.Builder.finish on GitHub">std/url/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Builder.finish(move b: std.url.Builder) -> str fails { std.Malformed }
+```
+
+Consume `b` and return the completed URL string without cloning, failing with the first
+[`std.Malformed`](std-num.html#std-Malformed) encountered (or if the URL is empty or ends in an incomplete segment/host/port).
+
+<div class="ref-item" id="std-url-Builder-lit" data-of="std.url.Builder"><a class="ref-name" href="#std-url-Builder-lit">std.url.Builder.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L686" target="_blank" rel="noopener" title="std.url.Builder.lit on GitHub">std/url/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Builder.lit(mut b: std.url.Builder, s: str)
+```
+
+Append a literal URL chunk `s`, advancing and validating the active URL zone.
+Empty chunks are accepted as a no-op; once an error is latched, subsequent calls are ignored.
+
+<div class="ref-item" id="std-url-Builder-push_i64_part" data-of="std.url.Builder"><a class="ref-name" href="#std-url-Builder-push_i64_part">std.url.Builder.push_i64_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L738" target="_blank" rel="noopener" title="std.url.Builder.push_i64_part on GitHub">std/url/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Builder.push_i64_part(mut b: std.url.Builder, n: i64)
+```
+
+Format signed decimal `n` into a stack buffer and append it under `b`'s current zone rules.
+
+<div class="ref-item" id="std-url-Builder-push_str_part" data-of="std.url.Builder"><a class="ref-name" href="#std-url-Builder-push_str_part">std.url.Builder.push_str_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L714" target="_blank" rel="noopener" title="std.url.Builder.push_str_part on GitHub">std/url/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Builder.push_str_part(mut b: std.url.Builder, s: str)
+```
+
+Append an interpolated string slice `s` under `b`'s current zone encoding/validation rules.
+
+<div class="ref-item" id="std-url-Builder-push_u64_part" data-of="std.url.Builder"><a class="ref-name" href="#std-url-Builder-push_u64_part">std.url.Builder.push_u64_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L721" target="_blank" rel="noopener" title="std.url.Builder.push_u64_part on GitHub">std/url/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Builder.push_u64_part(mut b: std.url.Builder, n: u64)
+```
+
+Format unsigned decimal `n` into spare heap capacity (or a stack buffer) and append it under `b`'s current zone rules.
+
+<div class="ref-item" id="std-url-Builder-val" data-of="std.url.Builder"><a class="ref-name" href="#std-url-Builder-val">std.url.Builder.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L700" target="_blank" rel="noopener" title="std.url.Builder.val on GitHub">std/url/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Builder.val<T: std.url.ToPart>(mut b: std.url.Builder, v: T)
+```
+
+Append one interpolated value `v` by read convention via its [`std.url.ToPart`](std-url.html#std-url-ToPart) impl.
+Validates and records the hole before dispatching so zero-chunk impls preserve zone and
+empty-value guards. Ignored once an error is latched on `b`.
+
+</div>
+
 <div class="ref-item" id="std-url-IdnaOptions"><a class="ref-name" href="#std-url-IdnaOptions">std.url.IdnaOptions</a><a class="ref-of" href="#of-std-url-IdnaOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/idna.blood#L25" target="_blank" rel="noopener" title="std.url.IdnaOptions on GitHub">std/url/idna.blood ↗</a></div>
 
 ```blood sig
@@ -40,6 +98,21 @@ filtering (`verify_dns_length: true`, `use_std3_ascii_rules: false`, `check_hyph
 - `verify_dns_length: bool`: Enforce RFC 1034 / UTS #46 `VerifyDnsLength`: each label is `1..=63` ASCII bytes (in its A-label form) and the total ASCII domain excluding a single trailing `.` is `1..=253` bytes (at most `254` bytes with one trailing `.`). Rejects empty labels and `""` / `"."`.
 - `use_std3_ascii_rules: bool`: Enforce UTS #46 `UseSTD3ASCIIRules`: restrict ASCII bytes inside labels to ASCII letters, digits, and `-` (LDH). When `false`, ASCII controls (`0x00..=0x1F`, `0x7F`), space (`0x20`), and WHATWG forbidden domain characters (`# % / : < > ? @ [ \ ] ^ |`) are still rejected; C1 controls (`U+0080..=U+009F`) and `U+FFFD` are rejected in both modes.
 - `check_hyphens: bool`: Enforce UTS #46 `CheckHyphens`: reject labels starting or ending with `-`, and labels (other than valid `xn--` A-labels, whose decoded U-label is still checked) containing `--` at scalar indices 2 and 3.
+
+<div class="ref-members" id="of-std-url-IdnaOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-url-IdnaOptions-default" data-of="std.url.IdnaOptions"><a class="ref-name" href="#std-url-IdnaOptions-default">std.url.IdnaOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/idna.blood#L43" target="_blank" rel="noopener" title="std.url.IdnaOptions.default on GitHub">std/url/idna.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.IdnaOptions.default() -> std.url.IdnaOptions
+```
+
+Returns the default [`std.url.IdnaOptions`](std-url.html#std-url-IdnaOptions) (`verify_dns_length: true`,
+`use_std3_ascii_rules: false`, `check_hyphens: true`).
+
+</div>
 
 <div class="ref-item" id="std-url-Param"><a class="ref-name" href="#std-url-Param">std.url.Param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url.blood#L30" target="_blank" rel="noopener" title="std.url.Param on GitHub">std/url.blood ↗</a></div>
 
@@ -64,6 +137,53 @@ pub struct std.url.Url { text: str, scheme: str, userinfo: str, host: str, port:
 - `path: str`: Serialized path (`/`-prefixed for list paths, raw string for opaque paths, `""` for empty opaque or empty non-special list paths).
 - `query: std.Option<str>`: Without its `?`; `None` when there is no `?`, `Some("")` for a bare `?`. Encoded per the WHATWG query (or special-query) percent-encode set.
 - `fragment: std.Option<str>`: Without its `#`; `None` when there is no `#`, `Some("")` for a bare `#`. Encoded per the WHATWG fragment percent-encode set.
+
+<div class="ref-members" id="of-std-url-Url">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-url-Url-href" data-of="std.url.Url"><a class="ref-name" href="#std-url-Url-href">std.url.Url.href</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/whatwg.blood#L743" target="_blank" rel="noopener" title="std.url.Url.href on GitHub">std/url/whatwg.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Url.href(u: std.url.Url) -> str from {}
+```
+
+Returns the canonical WHATWG serialized URL string (`href`).
+
+<div class="ref-item" id="std-url-Url-origin" data-of="std.url.Url"><a class="ref-name" href="#std-url-Url-origin">std.url.Url.origin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/whatwg.blood#L763" target="_blank" rel="noopener" title="std.url.Url.origin on GitHub">std/url/whatwg.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Url.origin(u: std.url.Url) -> str from {}
+```
+
+Returns the serialized WHATWG origin of `u` (`"scheme://host[:port]"` for `ftp`, `http`,
+`https`, `ws`, `wss`, the inner `http`/`https` origin for `blob:`, or `"null"` otherwise).
+
+<div class="ref-item" id="std-url-Url-password" data-of="std.url.Url"><a class="ref-name" href="#std-url-Url-password">std.url.Url.password</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/whatwg.blood#L755" target="_blank" rel="noopener" title="std.url.Url.password on GitHub">std/url/whatwg.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Url.password(u: std.url.Url) -> view str from { u }
+```
+
+Returns the percent-encoded password component (empty when absent).
+
+<div class="ref-item" id="std-url-Url-resolve" data-of="std.url.Url"><a class="ref-name" href="#std-url-Url-resolve">std.url.Url.resolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/parse.blood#L909" target="_blank" rel="noopener" title="std.url.Url.resolve on GitHub">std/url/parse.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Url.resolve(base: std.url.Url, reference: str) -> std.url.Url from {} fails { std.Malformed }
+```
+
+Resolves `reference` against the already-parsed URL `base` per the WHATWG URL Standard.
+
+<div class="ref-item" id="std-url-Url-username" data-of="std.url.Url"><a class="ref-name" href="#std-url-Url-username">std.url.Url.username</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/whatwg.blood#L748" target="_blank" rel="noopener" title="std.url.Url.username on GitHub">std/url/whatwg.blood ↗</a></div>
+
+```blood sig
+pub fn std.url.Url.username(u: std.url.Url) -> view str from { u }
+```
+
+Returns the percent-encoded username component (empty when absent).
+
+</div>
 
 <div class="ref-item" id="std-url-View"><a class="ref-name" href="#std-url-View">std.url.View</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url.blood#L67" target="_blank" rel="noopener" title="std.url.View on GitHub">std/url.blood ↗</a></div>
 
@@ -117,16 +237,17 @@ intentionally omitted because a hole cannot rewrite surrounding delimiters such 
 [`std.url.Builder.val`](std-url.html#std-url-Builder-val) prepares the active hole once before invoking `write_url_part`,
 while direct calls through `write_url_part` or `push_*_part` prepare the hole when standalone.
 
+<div class="ref-members" id="of-std-url-ToPart">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-std-url-ToPart"><a href="#std-url-ToPart">std.url.ToPart</a></p>
-
-<div class="ref-item" id="std-url-ToPart-write_url_part"><a class="ref-name" href="#std-url-ToPart-write_url_part">std.url.ToPart.write_url_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L70" target="_blank" rel="noopener" title="std.url.ToPart.write_url_part on GitHub">std/url/builder.blood ↗</a></div>
+<div class="ref-item" id="std-url-ToPart-write_url_part" data-of="std.url.ToPart"><a class="ref-name" href="#std-url-ToPart-write_url_part">std.url.ToPart.write_url_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L70" target="_blank" rel="noopener" title="std.url.ToPart.write_url_part on GitHub">std/url/builder.blood ↗</a></div>
 
 ```blood sig
 fn std.url.ToPart.write_url_part(v: Self, mut b: Builder)
 ```
+
+</div>
 
 
 ## Functions
@@ -380,117 +501,6 @@ Resolves `reference` against `base` according to the WHATWG URL Standard.
 
 Fails `Malformed` if `base` cannot be parsed as an absolute URL or if `reference` cannot be
 resolved against `base` (for example, a non-`#` relative reference against an opaque-path base).
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-url-Builder"><a href="#std-url-Builder">std.url.Builder</a></p>
-
-<div class="ref-item" id="std-url-Builder-finish"><a class="ref-name" href="#std-url-Builder-finish">std.url.Builder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L750" target="_blank" rel="noopener" title="std.url.Builder.finish on GitHub">std/url/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Builder.finish(move b: std.url.Builder) -> str fails { std.Malformed }
-```
-
-Consume `b` and return the completed URL string without cloning, failing with the first
-[`std.Malformed`](std-num.html#std-Malformed) encountered (or if the URL is empty or ends in an incomplete segment/host/port).
-
-<div class="ref-item" id="std-url-Builder-lit"><a class="ref-name" href="#std-url-Builder-lit">std.url.Builder.lit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L686" target="_blank" rel="noopener" title="std.url.Builder.lit on GitHub">std/url/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Builder.lit(mut b: std.url.Builder, s: str)
-```
-
-Append a literal URL chunk `s`, advancing and validating the active URL zone.
-Empty chunks are accepted as a no-op; once an error is latched, subsequent calls are ignored.
-
-<div class="ref-item" id="std-url-Builder-push_i64_part"><a class="ref-name" href="#std-url-Builder-push_i64_part">std.url.Builder.push_i64_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L738" target="_blank" rel="noopener" title="std.url.Builder.push_i64_part on GitHub">std/url/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Builder.push_i64_part(mut b: std.url.Builder, n: i64)
-```
-
-Format signed decimal `n` into a stack buffer and append it under `b`'s current zone rules.
-
-<div class="ref-item" id="std-url-Builder-push_str_part"><a class="ref-name" href="#std-url-Builder-push_str_part">std.url.Builder.push_str_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L714" target="_blank" rel="noopener" title="std.url.Builder.push_str_part on GitHub">std/url/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Builder.push_str_part(mut b: std.url.Builder, s: str)
-```
-
-Append an interpolated string slice `s` under `b`'s current zone encoding/validation rules.
-
-<div class="ref-item" id="std-url-Builder-push_u64_part"><a class="ref-name" href="#std-url-Builder-push_u64_part">std.url.Builder.push_u64_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L721" target="_blank" rel="noopener" title="std.url.Builder.push_u64_part on GitHub">std/url/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Builder.push_u64_part(mut b: std.url.Builder, n: u64)
-```
-
-Format unsigned decimal `n` into spare heap capacity (or a stack buffer) and append it under `b`'s current zone rules.
-
-<div class="ref-item" id="std-url-Builder-val"><a class="ref-name" href="#std-url-Builder-val">std.url.Builder.val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L700" target="_blank" rel="noopener" title="std.url.Builder.val on GitHub">std/url/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Builder.val<T: std.url.ToPart>(mut b: std.url.Builder, v: T)
-```
-
-Append one interpolated value `v` by read convention via its [`std.url.ToPart`](std-url.html#std-url-ToPart) impl.
-Validates and records the hole before dispatching so zero-chunk impls preserve zone and
-empty-value guards. Ignored once an error is latched on `b`.
-
-<p class="ref-owner" id="of-std-url-IdnaOptions"><a href="#std-url-IdnaOptions">std.url.IdnaOptions</a></p>
-
-<div class="ref-item" id="std-url-IdnaOptions-default"><a class="ref-name" href="#std-url-IdnaOptions-default">std.url.IdnaOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/idna.blood#L43" target="_blank" rel="noopener" title="std.url.IdnaOptions.default on GitHub">std/url/idna.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.IdnaOptions.default() -> std.url.IdnaOptions
-```
-
-Returns the default [`std.url.IdnaOptions`](std-url.html#std-url-IdnaOptions) (`verify_dns_length: true`,
-`use_std3_ascii_rules: false`, `check_hyphens: true`).
-
-<p class="ref-owner" id="of-std-url-Url"><a href="#std-url-Url">std.url.Url</a></p>
-
-<div class="ref-item" id="std-url-Url-href"><a class="ref-name" href="#std-url-Url-href">std.url.Url.href</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/whatwg.blood#L743" target="_blank" rel="noopener" title="std.url.Url.href on GitHub">std/url/whatwg.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Url.href(u: std.url.Url) -> str from {}
-```
-
-Returns the canonical WHATWG serialized URL string (`href`).
-
-<div class="ref-item" id="std-url-Url-origin"><a class="ref-name" href="#std-url-Url-origin">std.url.Url.origin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/whatwg.blood#L763" target="_blank" rel="noopener" title="std.url.Url.origin on GitHub">std/url/whatwg.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Url.origin(u: std.url.Url) -> str from {}
-```
-
-Returns the serialized WHATWG origin of `u` (`"scheme://host[:port]"` for `ftp`, `http`,
-`https`, `ws`, `wss`, the inner `http`/`https` origin for `blob:`, or `"null"` otherwise).
-
-<div class="ref-item" id="std-url-Url-password"><a class="ref-name" href="#std-url-Url-password">std.url.Url.password</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/whatwg.blood#L755" target="_blank" rel="noopener" title="std.url.Url.password on GitHub">std/url/whatwg.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Url.password(u: std.url.Url) -> view str from { u }
-```
-
-Returns the percent-encoded password component (empty when absent).
-
-<div class="ref-item" id="std-url-Url-resolve"><a class="ref-name" href="#std-url-Url-resolve">std.url.Url.resolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/parse.blood#L909" target="_blank" rel="noopener" title="std.url.Url.resolve on GitHub">std/url/parse.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Url.resolve(base: std.url.Url, reference: str) -> std.url.Url from {} fails { std.Malformed }
-```
-
-Resolves `reference` against the already-parsed URL `base` per the WHATWG URL Standard.
-
-<div class="ref-item" id="std-url-Url-username"><a class="ref-name" href="#std-url-Url-username">std.url.Url.username</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/whatwg.blood#L748" target="_blank" rel="noopener" title="std.url.Url.username on GitHub">std/url/whatwg.blood ↗</a></div>
-
-```blood sig
-pub fn std.url.Url.username(u: std.url.Url) -> view str from { u }
-```
-
-Returns the percent-encoded username component (empty when absent).
 
 
 ## Trait implementations

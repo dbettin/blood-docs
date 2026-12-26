@@ -18,6 +18,34 @@ pub struct std.hash.Fnv64 { h: u64 }
 FNV-1a as a hasher: `write` continues the hash, so `finish` is what `fnv1a` answers for the
 same bytes and a table that stores FNV-1a digests keeps finding them.
 
+<div class="ref-members" id="of-std-hash-Fnv64">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-hash-Fnv64-finish" data-of="std.hash.Fnv64"><a class="ref-name" href="#std-hash-Fnv64-finish">std.hash.Fnv64.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L343" target="_blank" rel="noopener" title="std.hash.Fnv64.finish on GitHub">std/hash_fast.blood ↗</a></div>
+
+```blood sig
+pub fn std.hash.Fnv64.finish(h: std.hash.Fnv64) -> u64
+```
+
+The digest of everything written: this hasher and `std.hash.fnv1a` agree.
+
+<div class="ref-item" id="std-hash-Fnv64-new" data-of="std.hash.Fnv64"><a class="ref-name" href="#std-hash-Fnv64-new">std.hash.Fnv64.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L331" target="_blank" rel="noopener" title="std.hash.Fnv64.new on GitHub">std/hash_fast.blood ↗</a></div>
+
+```blood sig
+pub fn std.hash.Fnv64.new() -> std.hash.Fnv64
+```
+
+<div class="ref-item" id="std-hash-Fnv64-update" data-of="std.hash.Fnv64"><a class="ref-name" href="#std-hash-Fnv64-update">std.hash.Fnv64.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L337" target="_blank" rel="noopener" title="std.hash.Fnv64.update on GitHub">std/hash_fast.blood ↗</a></div>
+
+```blood sig
+pub fn std.hash.Fnv64.update(mut h: std.hash.Fnv64, bytes: [u8])
+```
+
+Adds `bytes` to the hash in progress.
+
+</div>
+
 <div class="ref-item" id="std-hash-WyHash"><a class="ref-name" href="#std-hash-WyHash">std.hash.WyHash</a><a class="ref-of" href="#of-std-hash-WyHash">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L382" target="_blank" rel="noopener" title="std.hash.WyHash on GitHub">std/hash_fast.blood ↗</a></div>
 
 ```blood sig
@@ -29,6 +57,34 @@ for `finish`, and the total length folded in at the end so a trailing zero stays
 key. This is wyhash's mixing core, not its one-shot function — the reference hashes a whole key
 in one call and has no streaming form — so it is this library's own fast 64-bit hash, not
 byte-equal to the reference's digest. Not for input an attacker picks.
+
+<div class="ref-members" id="of-std-hash-WyHash">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-hash-WyHash-finish" data-of="std.hash.WyHash"><a class="ref-name" href="#std-hash-WyHash-finish">std.hash.WyHash.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L402" target="_blank" rel="noopener" title="std.hash.WyHash.finish on GitHub">std/hash_fast.blood ↗</a></div>
+
+```blood sig
+pub fn std.hash.WyHash.finish(h: std.hash.WyHash) -> u64
+```
+
+The digest of everything written: this hasher and `std.hash.wyhash` agree.
+
+<div class="ref-item" id="std-hash-WyHash-new" data-of="std.hash.WyHash"><a class="ref-name" href="#std-hash-WyHash-new">std.hash.WyHash.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L390" target="_blank" rel="noopener" title="std.hash.WyHash.new on GitHub">std/hash_fast.blood ↗</a></div>
+
+```blood sig
+pub fn std.hash.WyHash.new(seed: u64) -> std.hash.WyHash
+```
+
+<div class="ref-item" id="std-hash-WyHash-update" data-of="std.hash.WyHash"><a class="ref-name" href="#std-hash-WyHash-update">std.hash.WyHash.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L396" target="_blank" rel="noopener" title="std.hash.WyHash.update on GitHub">std/hash_fast.blood ↗</a></div>
+
+```blood sig
+pub fn std.hash.WyHash.update(mut h: std.hash.WyHash, bytes: [u8])
+```
+
+Adds `bytes` to the hash in progress.
+
+</div>
 
 
 ## Traits
@@ -44,22 +100,23 @@ everything written so far and leaves the hasher as it was. A table finishes one 
 so what it takes is a hasher it can hand a key's parts to, and the choice between a fast one
 (`WyHash`) and a plain one (`Fnv64`) belongs at the call site rather than in the table.
 
+<div class="ref-members" id="of-std-hash-Hasher">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-std-hash-Hasher"><a href="#std-hash-Hasher">std.hash.Hasher</a></p>
-
-<div class="ref-item" id="std-hash-Hasher-finish"><a class="ref-name" href="#std-hash-Hasher-finish">std.hash.Hasher.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L320" target="_blank" rel="noopener" title="std.hash.Hasher.finish on GitHub">std/hash_fast.blood ↗</a></div>
+<div class="ref-item" id="std-hash-Hasher-finish" data-of="std.hash.Hasher"><a class="ref-name" href="#std-hash-Hasher-finish">std.hash.Hasher.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L320" target="_blank" rel="noopener" title="std.hash.Hasher.finish on GitHub">std/hash_fast.blood ↗</a></div>
 
 ```blood sig
 fn std.hash.Hasher.finish(h: Self) -> u64
 ```
 
-<div class="ref-item" id="std-hash-Hasher-update"><a class="ref-name" href="#std-hash-Hasher-update">std.hash.Hasher.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L319" target="_blank" rel="noopener" title="std.hash.Hasher.update on GitHub">std/hash_fast.blood ↗</a></div>
+<div class="ref-item" id="std-hash-Hasher-update" data-of="std.hash.Hasher"><a class="ref-name" href="#std-hash-Hasher-update">std.hash.Hasher.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L319" target="_blank" rel="noopener" title="std.hash.Hasher.update on GitHub">std/hash_fast.blood ↗</a></div>
 
 ```blood sig
 fn std.hash.Hasher.update(mut h: Self, bytes: [u8])
 ```
+
+</div>
 
 
 ## Functions
@@ -167,57 +224,6 @@ operands over every output bit, and it is what each of wyhash's steps is made of
 
 Note that `wymix(0, 0) == 0` (and `wymix(a, 0) == 0` for any `a`), so callers mixing potentially
 zero inputs should XOR in a non-zero salt first.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-hash-Fnv64"><a href="#std-hash-Fnv64">std.hash.Fnv64</a></p>
-
-<div class="ref-item" id="std-hash-Fnv64-finish"><a class="ref-name" href="#std-hash-Fnv64-finish">std.hash.Fnv64.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L343" target="_blank" rel="noopener" title="std.hash.Fnv64.finish on GitHub">std/hash_fast.blood ↗</a></div>
-
-```blood sig
-pub fn std.hash.Fnv64.finish(h: std.hash.Fnv64) -> u64
-```
-
-The digest of everything written: this hasher and `std.hash.fnv1a` agree.
-
-<div class="ref-item" id="std-hash-Fnv64-new"><a class="ref-name" href="#std-hash-Fnv64-new">std.hash.Fnv64.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L331" target="_blank" rel="noopener" title="std.hash.Fnv64.new on GitHub">std/hash_fast.blood ↗</a></div>
-
-```blood sig
-pub fn std.hash.Fnv64.new() -> std.hash.Fnv64
-```
-
-<div class="ref-item" id="std-hash-Fnv64-update"><a class="ref-name" href="#std-hash-Fnv64-update">std.hash.Fnv64.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L337" target="_blank" rel="noopener" title="std.hash.Fnv64.update on GitHub">std/hash_fast.blood ↗</a></div>
-
-```blood sig
-pub fn std.hash.Fnv64.update(mut h: std.hash.Fnv64, bytes: [u8])
-```
-
-Adds `bytes` to the hash in progress.
-
-<p class="ref-owner" id="of-std-hash-WyHash"><a href="#std-hash-WyHash">std.hash.WyHash</a></p>
-
-<div class="ref-item" id="std-hash-WyHash-finish"><a class="ref-name" href="#std-hash-WyHash-finish">std.hash.WyHash.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L402" target="_blank" rel="noopener" title="std.hash.WyHash.finish on GitHub">std/hash_fast.blood ↗</a></div>
-
-```blood sig
-pub fn std.hash.WyHash.finish(h: std.hash.WyHash) -> u64
-```
-
-The digest of everything written: this hasher and `std.hash.wyhash` agree.
-
-<div class="ref-item" id="std-hash-WyHash-new"><a class="ref-name" href="#std-hash-WyHash-new">std.hash.WyHash.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L390" target="_blank" rel="noopener" title="std.hash.WyHash.new on GitHub">std/hash_fast.blood ↗</a></div>
-
-```blood sig
-pub fn std.hash.WyHash.new(seed: u64) -> std.hash.WyHash
-```
-
-<div class="ref-item" id="std-hash-WyHash-update"><a class="ref-name" href="#std-hash-WyHash-update">std.hash.WyHash.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L396" target="_blank" rel="noopener" title="std.hash.WyHash.update on GitHub">std/hash_fast.blood ↗</a></div>
-
-```blood sig
-pub fn std.hash.WyHash.update(mut h: std.hash.WyHash, bytes: [u8])
-```
-
-Adds `bytes` to the hash in progress.
 
 
 ## Constants

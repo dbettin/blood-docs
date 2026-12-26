@@ -80,6 +80,274 @@ pub struct Cache<K, V>
 Bounded generic cache supporting `Policy.Lru` and `Policy.TinyLfu`, entry-count and
 weighted eviction, and TTL / TTI / per-entry custom TTL expiration.
 
+<div class="ref-members" id="of-cache-Cache">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cache-Cache-clear" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-clear">cache.Cache.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L241" target="_blank" rel="noopener" title="cache.Cache.clear on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.clear<K, V>(mut c: Cache<K, V>)
+```
+
+Removes all entries from `c`, retaining allocated buffers for reuse.
+
+<div class="ref-item" id="cache-Cache-config" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-config">cache.Cache.config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L205" target="_blank" rel="noopener" title="cache.Cache.config on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.config<K, V>(c: Cache<K, V>) -> Config
+```
+
+Returns the `Config` this cache was created with.
+
+<div class="ref-item" id="cache-Cache-contains" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-contains">cache.Cache.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1660" target="_blank" rel="noopener" title="cache.Cache.contains on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.contains<K: Eq + Hash, V>(c: Cache<K, V>, k: K) -> bool
+```
+
+Convenience `Cache.contains_at` at `now_ns = 0`.
+
+<div class="ref-item" id="cache-Cache-contains_at" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-contains_at">cache.Cache.contains_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1654" target="_blank" rel="noopener" title="cache.Cache.contains_at on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.contains_at<K: Eq + Hash, V>(c: Cache<K, V>, k: K, now_ns: u64) -> bool
+```
+
+Returns `true` if `k` is present and unexpired at `now_ns`, without mutating `c`.
+
+<div class="ref-item" id="cache-Cache-get" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-get">cache.Cache.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1589" target="_blank" rel="noopener" title="cache.Cache.get on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.get<K: Eq + Hash, V: Clone>(mut c: Cache<K, V>, k: K) -> Option<V>
+```
+
+Convenience `Cache.get_at` at `now_ns = 0` for caches without TTL/TTI expiration.
+
+<div class="ref-item" id="cache-Cache-get_at" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-get_at">cache.Cache.get_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1580" target="_blank" rel="noopener" title="cache.Cache.get_at on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.get_at<K: Eq + Hash, V: Clone>(mut c: Cache<K, V>, k: K, now_ns: u64) -> Option<V>
+```
+
+Looks up `k` at timestamp `now_ns`. If present and unexpired, updates recency/frequency
+(and TTI timestamp) and returns a cloned/copied value; if expired, removes it lazily and
+returns `None`.
+
+<div class="ref-item" id="cache-Cache-get_or_insert_at" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-get_or_insert_at">cache.Cache.get_or_insert_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1860" target="_blank" rel="noopener" title="cache.Cache.get_or_insert_at on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.get_or_insert_at<K: Eq + Hash, V: Clone>(mut c: Cache<K, V>, move k: K, now_ns: u64, make: || -> V fails E) -> V fails E
+```
+
+Looks up `k` at `now_ns`; on miss, invokes `make()`, inserts the result at `now_ns`, and
+returns a clone. If `make` fails, `c` is left unchanged aside from the recorded miss.
+
+<div class="ref-item" id="cache-Cache-is_empty" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-is_empty">cache.Cache.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L193" target="_blank" rel="noopener" title="cache.Cache.is_empty on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.is_empty<K, V>(c: Cache<K, V>) -> bool
+```
+
+Returns `true` when `c` holds zero stored entries.
+
+<div class="ref-item" id="cache-Cache-len" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-len">cache.Cache.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L187" target="_blank" rel="noopener" title="cache.Cache.len on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.len<K, V>(c: Cache<K, V>) -> u64
+```
+
+Number of currently stored entries (including any lazily expired entries not yet purged).
+
+<div class="ref-item" id="cache-Cache-new" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-new">cache.Cache.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L119" target="_blank" rel="noopener" title="cache.Cache.new on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.new<K: Eq + Hash, V>(config: Config) -> Cache<K, V> fails { Error }
+```
+
+Creates a new bounded `Cache` with `config`.
+
+Fails with `Error.InvalidConfig` if `config.validate()` fails.
+
+<div class="ref-item" id="cache-Cache-next_expiry_ns" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-next_expiry_ns">cache.Cache.next_expiry_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L856" target="_blank" rel="noopener" title="cache.Cache.next_expiry_ns on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.next_expiry_ns<K, V>(c: Cache<K, V>) -> Option<u64>
+```
+
+Returns the earliest known expiration timestamp (in nanoseconds) across all currently
+stored entries, or `None` if no entry has an expiration deadline.
+
+<div class="ref-item" id="cache-Cache-peek" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-peek">cache.Cache.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1638" target="_blank" rel="noopener" title="cache.Cache.peek on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.peek<K: Eq + Hash, V: Clone>(c: Cache<K, V>, k: K) -> Option<V>
+```
+
+Convenience `Cache.peek_at` at `now_ns = 0`.
+
+<div class="ref-item" id="cache-Cache-peek_at" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-peek_at">cache.Cache.peek_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1628" target="_blank" rel="noopener" title="cache.Cache.peek_at on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.peek_at<K: Eq + Hash, V: Clone>(c: Cache<K, V>, k: K, now_ns: u64) -> Option<V>
+```
+
+Looks up `k` at `now_ns` without modifying recency, frequency, TTI, or stats.
+Returns `None` if absent or expired at `now_ns`.
+
+<div class="ref-item" id="cache-Cache-peek_view_at" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-peek_view_at">cache.Cache.peek_view_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1644" target="_blank" rel="noopener" title="cache.Cache.peek_view_at on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.peek_view_at<K: Eq + Hash, V>(c: Cache<K, V>, k: K, now_ns: u64) -> Option<view V>
+```
+
+Borrows the value at `k` at `now_ns` without cloning or updating recency/TTI.
+
+<div class="ref-item" id="cache-Cache-pop_victim" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-pop_victim">cache.Cache.pop_victim</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1799" target="_blank" rel="noopener" title="cache.Cache.pop_victim on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.pop_victim<K, V>(mut c: Cache<K, V>) -> Option<(K, V)>
+```
+
+Removes and returns the next capacity-eviction victim `(K, V)` (LRU tail for `Policy.Lru`,
+or coldest Probation/Protected/Window tail for `Policy.TinyLfu`), or `None` if empty.
+
+<div class="ref-item" id="cache-Cache-purge_expired" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-purge_expired">cache.Cache.purge_expired</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L849" target="_blank" rel="noopener" title="cache.Cache.purge_expired on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.purge_expired<K, V>(mut c: Cache<K, V>, now_ns: u64) -> u64
+```
+
+Eagerly removes all entries whose TTL, TTI, or per-entry custom deadline has elapsed at
+`now_ns`, returning the number of expired entries removed.
+
+<div class="ref-item" id="cache-Cache-put" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-put">cache.Cache.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1674" target="_blank" rel="noopener" title="cache.Cache.put on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.put<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V) -> Option<V>
+```
+
+Convenience `Cache.put_at` at `now_ns = 0` with weight `1`.
+
+<div class="ref-item" id="cache-Cache-put_at" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-put_at">cache.Cache.put_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1667" target="_blank" rel="noopener" title="cache.Cache.put_at on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.put_at<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, now_ns: u64) -> Option<V>
+```
+
+Inserts or updates `(k, v)` with weight `1` at `now_ns`, returning the prior live value if
+`k` was already present and unexpired.
+
+<div class="ref-item" id="cache-Cache-put_weighted" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-put_weighted">cache.Cache.put_weighted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1697" target="_blank" rel="noopener" title="cache.Cache.put_weighted on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.put_weighted<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, weight: u64) -> Option<V>
+```
+
+Convenience `Cache.put_weighted_at` at `now_ns = 0`.
+
+<div class="ref-item" id="cache-Cache-put_weighted_at" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-put_weighted_at">cache.Cache.put_weighted_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1684" target="_blank" rel="noopener" title="cache.Cache.put_weighted_at on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.put_weighted_at<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, weight: u64, now_ns: u64) -> Option<V>
+```
+
+Inserts or updates `(k, v)` with explicit `weight` at `now_ns`.
+
+If `c.config.max_weight > 0` and `weight > c.config.max_weight`, any prior entry for `k` is
+removed and returned while the oversized new entry is rejected (`stats.rejected_oversized`).
+
+<div class="ref-item" id="cache-Cache-put_weighted_with_ttl" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-put_weighted_with_ttl">cache.Cache.put_weighted_with_ttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1726" target="_blank" rel="noopener" title="cache.Cache.put_weighted_with_ttl on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.put_weighted_with_ttl<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, weight: u64, ttl_ns: u64, now_ns: u64) -> Option<V>
+```
+
+Inserts or updates `(k, v)` with explicit `weight` and a per-entry TTL `ttl_ns` (see
+`Cache.put_with_ttl` for `ttl_ns == 0` semantics).
+
+<div class="ref-item" id="cache-Cache-put_with_ttl" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-put_with_ttl">cache.Cache.put_with_ttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1712" target="_blank" rel="noopener" title="cache.Cache.put_with_ttl on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.put_with_ttl<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, ttl_ns: u64, now_ns: u64) -> Option<V>
+```
+
+Inserts or updates `(k, v)` with a per-entry TTL `ttl_ns` (overriding `config.ttl_ns` for
+this entry; `config.tti_ns`, if set, still applies).
+A `ttl_ns` of `0` does not store the entry and removes any existing key without counting
+the unstored entry toward `evicted_expired`.
+
+<div class="ref-item" id="cache-Cache-remove" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-remove">cache.Cache.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1758" target="_blank" rel="noopener" title="cache.Cache.remove on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.remove<K: Eq + Hash, V>(mut c: Cache<K, V>, k: K) -> Option<V>
+```
+
+Convenience `Cache.remove_at` at `now_ns = 0`.
+
+<div class="ref-item" id="cache-Cache-remove_at" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-remove_at">cache.Cache.remove_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1740" target="_blank" rel="noopener" title="cache.Cache.remove_at on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.remove_at<K: Eq + Hash, V>(mut c: Cache<K, V>, k: K, now_ns: u64) -> Option<V>
+```
+
+Removes `k` from `c` at `now_ns`, returning its value if it was present and unexpired.
+
+<div class="ref-item" id="cache-Cache-reset_stats" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-reset_stats">cache.Cache.reset_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L228" target="_blank" rel="noopener" title="cache.Cache.reset_stats on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.reset_stats<K, V>(mut c: Cache<K, V>)
+```
+
+Resets cumulative statistics counters to zero without modifying stored entries.
+
+<div class="ref-item" id="cache-Cache-resize" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-resize">cache.Cache.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1813" target="_blank" rel="noopener" title="cache.Cache.resize on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.resize<K, V>(mut c: Cache<K, V>, new_max_entries: u64, new_max_weight: u64, now_ns: u64) -> u64 fails { Error }
+```
+
+Updates `max_entries` and `max_weight` bounds on `c`, purging expired entries at `now_ns`
+and evicting until the new bounds are satisfied. Returns the total entries removed.
+
+Fails with `Error.InvalidConfig` if the resulting bounds are invalid.
+
+<div class="ref-item" id="cache-Cache-stats" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-stats">cache.Cache.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L210" target="_blank" rel="noopener" title="cache.Cache.stats on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.stats<K, V>(c: Cache<K, V>) -> Stats
+```
+
+Returns point-in-time occupancy and lifetime counters for `c`.
+
+<div class="ref-item" id="cache-Cache-weight" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-weight">cache.Cache.weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L199" target="_blank" rel="noopener" title="cache.Cache.weight on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.weight<K, V>(c: Cache<K, V>) -> u64
+```
+
+Current sum of stored entry weights (equals `len` when `max_weight == 0`).
+
+<div class="ref-item" id="cache-Cache-with_capacity" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-with_capacity">cache.Cache.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1764" target="_blank" rel="noopener" title="cache.Cache.with_capacity on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.with_capacity<K: Eq + Hash, V>(config: Config, initial_entries: u64) -> Cache<K, V> fails { Error }
+```
+
+Creates a new bounded `Cache` and pre-allocates its arena and hash table for
+`initial_entries` entries so initial population performs zero reallocations.
+
+<div class="ref-item" id="cache-Cache-with_get_mut_at" data-of="cache.Cache"><a class="ref-name" href="#cache-Cache-with_get_mut_at">cache.Cache.with_get_mut_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1595" target="_blank" rel="noopener" title="cache.Cache.with_get_mut_at on GitHub">pkg/cache/cache.blood ↗</a></div>
+
+```blood sig
+pub fn Cache.with_get_mut_at<K: Eq + Hash, V, R>(mut c: Cache<K, V>, k: K, now_ns: u64, f: |mut V| -> R) -> Option<R>
+```
+
+Looks up `k` at `now_ns`, promotes/records access on hit, and runs `f` on the stored value
+in place without cloning `V`.
+
+</div>
+
 <div class="ref-item" id="cache-Config"><a class="ref-name" href="#cache-Config">cache.Config</a><a class="ref-of" href="#of-cache-Config">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/types.blood#L38" target="_blank" rel="noopener" title="cache.Config on GitHub">pkg/cache/types.blood ↗</a></div>
 
 ```blood sig
@@ -99,6 +367,21 @@ whether `ttl_ns` or `tti_ns` is set.
 - `tti_ns: u64`: Default time-to-idle in nanoseconds after read or write (`0` = disabled).
 - `policy: Policy`: Eviction/admission policy (`Policy.Lru` by default).
 
+<div class="ref-members" id="of-cache-Config">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cache-Config-validate" data-of="cache.Config"><a class="ref-name" href="#cache-Config-validate">cache.Config.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/types.blood#L63" target="_blank" rel="noopener" title="cache.Config.validate on GitHub">pkg/cache/types.blood ↗</a></div>
+
+```blood sig
+pub fn Config.validate(config: Config) fails { Error }
+```
+
+Validates `config`, failing with `Error.InvalidConfig` when neither `max_entries` nor
+`max_weight` is positive or when `max_entries > MAX_ENTRIES`.
+
+</div>
+
 <div class="ref-item" id="cache-Loading"><a class="ref-name" href="#cache-Loading">cache.Loading</a><a class="ref-of" href="#of-cache-Loading">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L242" target="_blank" rel="noopener" title="cache.Loading on GitHub">pkg/cache/loading.blood ↗</a></div>
 
 ```blood sig
@@ -117,6 +400,138 @@ inside their closures; `std.Clone` is compiler-derived and cannot run user code)
 be deterministic, consistent, non-reentrant, and non-trapping: a trap escaping `K.Eq` or
 `K.Hash` across a recoverable `@export` boundary leaves the permit stranded and wedges
 subsequent calls on this cache.
+
+<div class="ref-members" id="of-cache-Loading">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cache-Loading-close" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-close">cache.Loading.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1915" target="_blank" rel="noopener" title="cache.Loading.close on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.close<K: std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(c: Loading<K, V, E>)
+```
+
+Signals all `Loading.run_refresher` workers to exit after any in-progress load finishes
+and drains buffered refresh items. Idempotent. Subsequent stale hits prune any stale
+queued marker and refresh inline while concurrent callers receive the stale value; any
+remaining queued-flight metadata is swept once the last refresher exits (keeping `close`
+free of `Eq + Hash` bounds).
+
+Workers also exit when their enclosing task scope is cancelled (after any already-started
+`load` completes, leaving the cache open); inside a `defer`, where scope cancellation is
+suppressed, call `close` explicitly.
+
+<div class="ref-item" id="cache-Loading-get" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-get">cache.Loading.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L2000" target="_blank" rel="noopener" title="cache.Loading.get on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.get<K: Eq + Hash + Clone + std.Portable, V: std.Portable + std.Shareable, E: Clone + std.Portable>(c: Loading<K, V, E>, key: K, now_ns: u64, load: K -> std.Result<V, E>) -> std.Result<std.sync.Shared<V>, E> fails { std.tasks.Cancelled }
+```
+
+Returns the cached `Shared<V>` for `key` at `now_ns`, or invokes `load(key)` with weight
+`1` on a miss (coalescing concurrent callers on the same key).
+
+The caller must release any returned `Ok(Shared<V>)`. Loader failures and cached negative
+errors are returned as `Result.Err(E)`; pre-cancelled callers fail immediately with
+`std.tasks.Cancelled` without mutating cache state, counters, or enqueueing refreshes, and
+cancelled waiters fail with `std.tasks.Cancelled` without aborting the leader or caching
+`Cancelled`.
+
+<div class="ref-item" id="cache-Loading-get_weighted" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-get_weighted">cache.Loading.get_weighted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L2029" target="_blank" rel="noopener" title="cache.Loading.get_weighted on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.get_weighted<K: Eq + Hash + Clone + std.Portable, V: std.Portable + std.Shareable, E: Clone + std.Portable>(c: Loading<K, V, E>, key: K, now_ns: u64, load: K -> std.Result<(V, u64), E>) -> std.Result<std.sync.Shared<V>, E> fails { std.tasks.Cancelled }
+```
+
+Returns the cached `Shared<V>` for `key` at `now_ns`, or invokes `load(key)` returning
+`(value, weight)` on a miss (coalescing concurrent callers on the same key).
+
+In weight-only mode (`max_entries == 0`), a returned `weight` of `0` is charged as `1` so
+retained entries remain strictly bounded by `max_weight`. If `max_weight > 0` and
+`weight > max_weight`, or if `Policy.TinyLfu` rejects admission, the loaded `Shared<V>` is
+still returned to the leader and waiters without being retained.
+
+<div class="ref-item" id="cache-Loading-invalidate" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-invalidate">cache.Loading.invalidate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1955" target="_blank" rel="noopener" title="cache.Loading.invalidate on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.invalidate<K: Eq + Hash + std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(c: Loading<K, V, E>, key: K)
+```
+
+Removes `key` from the cache and detaches any in-flight load for `key` so a load started
+before this call cannot write its result back. Displaced values and call states are
+released outside the state lock.
+
+<div class="ref-item" id="cache-Loading-new" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-new">cache.Loading.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1808" target="_blank" rel="noopener" title="cache.Loading.new on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.new<K: Eq + Hash + std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(config: Loading.Config) -> Loading<K, V, E> fails { Error }
+```
+
+Creates a new bounded `Loading` cache with `config`.
+
+Fails with `Error.InvalidConfig` if `max_entries == 0 && max_weight == 0` or
+`max_entries > MAX_ENTRIES`. When `stale_ns == 0` or `refresh_queue == 0`, no background
+refresh channel is allocated and stale entries refresh inline.
+
+<div class="ref-item" id="cache-Loading-release" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-release">cache.Loading.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1931" target="_blank" rel="noopener" title="cache.Loading.release on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.release<K: std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(move c: Loading<K, V, E>)
+```
+
+Releases one handle to `c`. The last handle disposes every cached `Shared<V>`, in-flight
+call state, and buffered refresh item.
+
+<div class="ref-item" id="cache-Loading-run_refresher" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-run_refresher">cache.Loading.run_refresher</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L2059" target="_blank" rel="noopener" title="cache.Loading.run_refresher on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.run_refresher<K: Eq + Hash + Clone + std.Portable, V: std.Portable + std.Shareable, E: Clone + std.Portable>(c: Loading<K, V, E>, now: () -> u64, load: K -> std.Result<V, E>)
+```
+
+Drains queued stale refreshes until `Loading.close` or cancellation of the enclosing
+task scope (matching `std.sync.Channel.recv`), storing each refreshed value with weight
+`1` at the timestamp returned by `now()`.
+
+Returns immediately if `stale_ns == 0`, `refresh_queue == 0`, `c` is already closed, or
+the enclosing scope is already cancelled; if cancellation arrives mid-refresh, the
+already-started `load` finishes before the worker exits. When the last worker exits, remaining queued
+refresh items and claims are drained so subsequent stale lookups refresh inline (leaving
+`c` open if the exit was caused by scope cancellation rather than `close`). Inside a
+`defer`, where scope cancellation is suppressed, call `Loading.close` explicitly.
+Multiple workers may run concurrently over the same cache.
+
+<div class="ref-item" id="cache-Loading-run_refresher_weighted" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-run_refresher_weighted">cache.Loading.run_refresher_weighted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L2101" target="_blank" rel="noopener" title="cache.Loading.run_refresher_weighted on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.run_refresher_weighted<K: Eq + Hash + Clone + std.Portable, V: std.Portable + std.Shareable, E: Clone + std.Portable>(c: Loading<K, V, E>, now: () -> u64, load: K -> std.Result<(V, u64), E>)
+```
+
+Weighted variant of `Loading.run_refresher` where `load(key)` returns `(value, weight)`.
+
+In weight-only mode (`max_entries == 0`), a returned `weight` of `0` is charged as `1` so
+retained entries remain strictly bounded by `max_weight`. Exits on either `Loading.close`
+or cancellation of the enclosing task scope once any already-started `load` finishes
+(draining queued refresh
+claims when the last worker exits so subsequent callers refresh inline; inside a `defer`,
+where scope cancellation is suppressed, call `Loading.close` explicitly).
+
+<div class="ref-item" id="cache-Loading-share" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-share">cache.Loading.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1884" target="_blank" rel="noopener" title="cache.Loading.share on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.share<K: std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(c: Loading<K, V, E>) -> Loading<K, V, E>
+```
+
+Returns another handle to the same `Loading` cache. Release every handle with
+`Loading.release`.
+
+<div class="ref-item" id="cache-Loading-stats" data-of="cache.Loading"><a class="ref-name" href="#cache-Loading-stats">cache.Loading.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1972" target="_blank" rel="noopener" title="cache.Loading.stats on GitHub">pkg/cache/loading.blood ↗</a></div>
+
+```blood sig
+pub fn Loading.stats<K: std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(c: Loading<K, V, E>) -> Loading.Stats
+```
+
+Returns a point-in-time snapshot of cumulative counters for `c`.
+
+</div>
 
 <div class="ref-item" id="cache-Loading-Config"><a class="ref-name" href="#cache-Loading-Config">cache.Loading.Config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L62" target="_blank" rel="noopener" title="cache.Loading.Config on GitHub">pkg/cache/loading.blood ↗</a></div>
 
@@ -172,6 +587,240 @@ Bounded generic Least-Recently-Used cache holding at most `max_entries` live ent
 Most-recently-used entries sit at `head`; least-recently-used entries sit at `tail`.
 `Lru<K, V>` is `std.Portable` whenever `K: std.Portable` and `V: std.Portable`.
 
+<div class="ref-members" id="of-cache-Lru">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cache-Lru-capacity" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-capacity">cache.Lru.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L100" target="_blank" rel="noopener" title="cache.Lru.capacity on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.capacity<K, V>(c: Lru<K, V>) -> u64
+```
+
+Configured maximum entry capacity of `c`.
+
+<div class="ref-item" id="cache-Lru-clear" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-clear">cache.Lru.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L133" target="_blank" rel="noopener" title="cache.Lru.clear on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.clear<K, V>(mut c: Lru<K, V>)
+```
+
+Removes all entries from `c`, keeping allocated storage for reuse.
+
+<div class="ref-item" id="cache-Lru-contains" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-contains">cache.Lru.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L420" target="_blank" rel="noopener" title="cache.Lru.contains on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.contains<K: Eq + Hash, V>(c: Lru<K, V>, k: K) -> bool
+```
+
+Returns `true` if `k` is present in `c`, without changing recency order or stats.
+
+<div class="ref-item" id="cache-Lru-get" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-get">cache.Lru.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L371" target="_blank" rel="noopener" title="cache.Lru.get on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.get<K: Eq + Hash, V: Clone>(mut c: Lru<K, V>, k: K) -> Option<V>
+```
+
+Looks up `k`, promotes it to MRU on hit, and returns a cloned/copied value (or `None`).
+
+<div class="ref-item" id="cache-Lru-get_or_insert_with" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-get_or_insert_with">cache.Lru.get_or_insert_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L566" target="_blank" rel="noopener" title="cache.Lru.get_or_insert_with on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.get_or_insert_with<K: Eq + Hash, V: Clone>(mut c: Lru<K, V>, move k: K, make: || -> V fails E) -> V fails E
+```
+
+Looks up `k`, promoting and returning it on hit; on miss, invokes `make()`, inserts the
+resulting value at MRU (evicting if full), and returns a clone. If `make` fails, `c` is
+left unchanged (only `misses` increments).
+
+<div class="ref-item" id="cache-Lru-get_str" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-get_str">cache.Lru.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L499" target="_blank" rel="noopener" title="cache.Lru.get_str on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.get_str<V: Clone>(mut c: Lru<str, V>, key: view str) -> Option<V>
+```
+
+Looks up borrowed `key` without allocating it, promotes it to MRU on hit, and returns a
+cloned/copied value (or `None`).
+
+<div class="ref-item" id="cache-Lru-is_empty" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-is_empty">cache.Lru.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L94" target="_blank" rel="noopener" title="cache.Lru.is_empty on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.is_empty<K, V>(c: Lru<K, V>) -> bool
+```
+
+Returns `true` when `c` holds zero entries.
+
+<div class="ref-item" id="cache-Lru-keys_mru" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-keys_mru">cache.Lru.keys_mru</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L601" target="_blank" rel="noopener" title="cache.Lru.keys_mru on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.keys_mru<K: Clone, V>(c: Lru<K, V>) -> Vec<K>
+```
+
+Returns all keys in recency order from most-recently-used to least-recently-used.
+
+<div class="ref-item" id="cache-Lru-len" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-len">cache.Lru.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L88" target="_blank" rel="noopener" title="cache.Lru.len on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.len<K, V>(c: Lru<K, V>) -> u64
+```
+
+Number of live entries currently in `c`.
+
+<div class="ref-item" id="cache-Lru-new" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-new">cache.Lru.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L53" target="_blank" rel="noopener" title="cache.Lru.new on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.new<K: Eq + Hash, V>(max_entries: u64) -> Lru<K, V> fails { Error }
+```
+
+Creates a new bounded `Lru` cache holding at most `max_entries` entries.
+
+Fails with `Error.InvalidConfig` if `max_entries == 0` or `max_entries > MAX_ENTRIES`.
+Backing storage is allocated lazily on the first insert (or up front with
+`Lru.with_capacity`).
+
+<div class="ref-item" id="cache-Lru-peek" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-peek">cache.Lru.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L394" target="_blank" rel="noopener" title="cache.Lru.peek on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.peek<K: Eq + Hash, V: Clone>(c: Lru<K, V>, k: K) -> Option<V>
+```
+
+Looks up `k` without changing recency order or stats, returning a cloned/copied value.
+
+<div class="ref-item" id="cache-Lru-peek_lru" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-peek_lru">cache.Lru.peek_lru</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L543" target="_blank" rel="noopener" title="cache.Lru.peek_lru on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.peek_lru<K: Clone, V: Clone>(c: Lru<K, V>) -> Option<(K, V)>
+```
+
+Returns a cloned copy of the least-recently-used `(K, V)` pair without removing or
+promoting it, or `None` if empty.
+
+<div class="ref-item" id="cache-Lru-peek_mru" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-peek_mru">cache.Lru.peek_mru</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L554" target="_blank" rel="noopener" title="cache.Lru.peek_mru on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.peek_mru<K: Clone, V: Clone>(c: Lru<K, V>) -> Option<(K, V)>
+```
+
+Returns a cloned copy of the most-recently-used `(K, V)` pair without modifying `c`,
+or `None` if empty.
+
+<div class="ref-item" id="cache-Lru-peek_view" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-peek_view">cache.Lru.peek_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L407" target="_blank" rel="noopener" title="cache.Lru.peek_view on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.peek_view<K: Eq + Hash, V>(c: Lru<K, V>, k: K) -> Option<view V>
+```
+
+Borrows the value at `k` without cloning or updating recency order.
+
+<div class="ref-item" id="cache-Lru-pop_lru" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-pop_lru">cache.Lru.pop_lru</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L531" target="_blank" rel="noopener" title="cache.Lru.pop_lru on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.pop_lru<K, V>(mut c: Lru<K, V>) -> Option<(K, V)>
+```
+
+Removes and returns the least-recently-used `(K, V)` entry, or `None` if empty.
+
+<div class="ref-item" id="cache-Lru-promote" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-promote">cache.Lru.promote</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L428" target="_blank" rel="noopener" title="cache.Lru.promote on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.promote<K: Eq + Hash, V>(mut c: Lru<K, V>, k: K) -> bool
+```
+
+Moves `k` to MRU if present and returns `true`; returns `false` if absent.
+
+<div class="ref-item" id="cache-Lru-push" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-push">cache.Lru.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L451" target="_blank" rel="noopener" title="cache.Lru.push on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.push<K: Eq + Hash, V>(mut c: Lru<K, V>, move k: K, move v: V) -> Option<(K, V)>
+```
+
+Inserts `(k, v)` at MRU, returning `Some((evicted_k, evicted_v))` if an existing entry was
+displaced (either an overwritten old `(k, v)` or the evicted LRU tail), or `None` if the
+cache grew without displacement.
+
+<div class="ref-item" id="cache-Lru-put" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-put">cache.Lru.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L442" target="_blank" rel="noopener" title="cache.Lru.put on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.put<K: Eq + Hash, V>(mut c: Lru<K, V>, move k: K, move v: V) -> Option<V>
+```
+
+Inserts `(k, v)` at MRU, overwriting any existing value for `k` and returning the previous
+value. If `c` is already at `max_entries`, evicts the least-recently-used entry in place.
+
+<div class="ref-item" id="cache-Lru-put_str" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-put_str">cache.Lru.put_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L490" target="_blank" rel="noopener" title="cache.Lru.put_str on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.put_str<V>(mut c: Lru<str, V>, key: view str, move v: V) -> Option<V>
+```
+
+Inserts or updates a `str`-keyed `Lru` using a borrowed `view str`, allocating an owned
+key only on a miss (zero string allocation on overwrite hits).
+
+<div class="ref-item" id="cache-Lru-remove" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-remove">cache.Lru.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L506" target="_blank" rel="noopener" title="cache.Lru.remove on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.remove<K: Eq + Hash, V>(mut c: Lru<K, V>, k: K) -> Option<V>
+```
+
+Removes `k` from `c`, returning its owned value if present.
+
+<div class="ref-item" id="cache-Lru-remove_entry" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-remove_entry">cache.Lru.remove_entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L519" target="_blank" rel="noopener" title="cache.Lru.remove_entry on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.remove_entry<K: Eq + Hash, V>(mut c: Lru<K, V>, k: K) -> Option<(K, V)>
+```
+
+Removes `k` from `c`, returning both its owned key and value if present.
+
+<div class="ref-item" id="cache-Lru-reset_stats" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-reset_stats">cache.Lru.reset_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L123" target="_blank" rel="noopener" title="cache.Lru.reset_stats on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.reset_stats<K, V>(mut c: Lru<K, V>)
+```
+
+Resets cumulative hit/miss/eviction counters on `c` to zero without modifying entries.
+
+<div class="ref-item" id="cache-Lru-resize" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-resize">cache.Lru.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L586" target="_blank" rel="noopener" title="cache.Lru.resize on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.resize<K, V>(mut c: Lru<K, V>, new_max_entries: u64) -> u64 fails { Error }
+```
+
+Updates the maximum entry capacity of `c`, evicting least-recently-used entries until
+`c.len() <= new_max_entries`. Returns the number of entries evicted.
+
+Fails with `Error.InvalidConfig` if `new_max_entries == 0` or `new_max_entries > MAX_ENTRIES`.
+
+<div class="ref-item" id="cache-Lru-stats" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-stats">cache.Lru.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L105" target="_blank" rel="noopener" title="cache.Lru.stats on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.stats<K, V>(c: Lru<K, V>) -> Stats
+```
+
+Returns point-in-time occupancy and lifetime statistics for `c`.
+
+<div class="ref-item" id="cache-Lru-with_capacity" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-with_capacity">cache.Lru.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L77" target="_blank" rel="noopener" title="cache.Lru.with_capacity on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.with_capacity<K: Eq + Hash, V>(max_entries: u64) -> Lru<K, V> fails { Error }
+```
+
+Creates a new bounded `Lru` cache and pre-allocates its entry arena and hash table for
+`max_entries` entries so filling the cache performs zero reallocations.
+
+Fails with `Error.InvalidConfig` if `max_entries == 0` or `max_entries > MAX_ENTRIES`.
+
+<div class="ref-item" id="cache-Lru-with_get_mut" data-of="cache.Lru"><a class="ref-name" href="#cache-Lru-with_get_mut">cache.Lru.with_get_mut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L378" target="_blank" rel="noopener" title="cache.Lru.with_get_mut on GitHub">pkg/cache/lru.blood ↗</a></div>
+
+```blood sig
+pub fn Lru.with_get_mut<K: Eq + Hash, V, R>(mut c: Lru<K, V>, k: K, f: |mut V| -> R) -> Option<R>
+```
+
+Looks up `k`, promotes it to MRU on hit, and runs `f` on the stored value in place without
+cloning `V`. Returns `Some(r)` on hit or `None` on miss.
+
+</div>
+
 <div class="ref-item" id="cache-ShardedCache"><a class="ref-name" href="#cache-ShardedCache">cache.ShardedCache</a><a class="ref-of" href="#of-cache-ShardedCache">16 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L238" target="_blank" rel="noopener" title="cache.ShardedCache on GitHub">pkg/cache/sharded.blood ↗</a></div>
 
 ```blood sig
@@ -183,6 +832,142 @@ mutexes. Supports `Policy.Lru`, `Policy.TinyLfu`, weighted eviction, and TTL/TTI
 expiration per shard. `linear` (consume via `ShardedCache.close`); `Shareable + Portable`
 whenever `K: Portable` and `V: Portable`.
 
+<div class="ref-members" id="of-cache-ShardedCache">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cache-ShardedCache-clear" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-clear">cache.ShardedCache.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L404" target="_blank" rel="noopener" title="cache.ShardedCache.clear on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.clear<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>)
+```
+
+Clears all shards sequentially.
+
+<div class="ref-item" id="cache-ShardedCache-close" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-close">cache.ShardedCache.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L295" target="_blank" rel="noopener" title="cache.ShardedCache.close on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.close<K: std.Portable, V: std.Portable>(move c: ShardedCache<K, V>)
+```
+
+Consumes `c`, cleanly closing and freeing every shard mutex and its underlying `Cache`.
+
+<div class="ref-item" id="cache-ShardedCache-config" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-config">cache.ShardedCache.config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L308" target="_blank" rel="noopener" title="cache.ShardedCache.config on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.config<K, V>(c: ShardedCache<K, V>) -> Config
+```
+
+Global `Config` this sharded cache was created with.
+
+<div class="ref-item" id="cache-ShardedCache-len" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-len">cache.ShardedCache.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L345" target="_blank" rel="noopener" title="cache.ShardedCache.len on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.len<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>) -> u64
+```
+
+Approximate live entry count summed across all shards.
+
+<div class="ref-item" id="cache-ShardedCache-new" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-new">cache.ShardedCache.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L246" target="_blank" rel="noopener" title="cache.ShardedCache.new on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.new<K: Eq + Hash + std.Portable, V: std.Portable>(config: Config, shards: u64) -> ShardedCache<K, V> fails { Error }
+```
+
+Creates a `ShardedCache` splitting `config.max_entries` and `config.max_weight` across
+`shards` (power of two in `1..=MAX_SHARDS`; each enabled bound must be `>= shards`).
+
+<div class="ref-item" id="cache-ShardedCache-next_expiry_ns" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-next_expiry_ns">cache.ShardedCache.next_expiry_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L373" target="_blank" rel="noopener" title="cache.ShardedCache.next_expiry_ns on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.next_expiry_ns<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>) -> Option<u64>
+```
+
+Returns the earliest known expiration timestamp across all shards, or `None`.
+
+<div class="ref-item" id="cache-ShardedCache-purge_expired" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-purge_expired">cache.ShardedCache.purge_expired</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L389" target="_blank" rel="noopener" title="cache.ShardedCache.purge_expired on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.purge_expired<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>, now_ns: u64) -> u64
+```
+
+Eagerly purges expired entries across all shards at `now_ns`, returning total removed.
+
+<div class="ref-item" id="cache-ShardedCache-reset_stats" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-reset_stats">cache.ShardedCache.reset_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L365" target="_blank" rel="noopener" title="cache.ShardedCache.reset_stats on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.reset_stats<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>)
+```
+
+Resets cumulative statistics on every shard sequentially.
+
+<div class="ref-item" id="cache-ShardedCache-shard_at" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-shard_at">cache.ShardedCache.shard_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L321" target="_blank" rel="noopener" title="cache.ShardedCache.shard_at on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.shard_at<K, V>(c: ShardedCache<K, V>, index: u64) -> view std.sync.Mutex<Cache<K, V>> from { c }
+```
+
+Borrows the `std.sync.Mutex<Cache<K, V>>` for shard `index`. Traps if `index >= shard_count`.
+
+<div class="ref-item" id="cache-ShardedCache-shard_count" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-shard_count">cache.ShardedCache.shard_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L302" target="_blank" rel="noopener" title="cache.ShardedCache.shard_count on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.shard_count<K, V>(c: ShardedCache<K, V>) -> u64
+```
+
+Number of shards in `c`.
+
+<div class="ref-item" id="cache-ShardedCache-shard_for" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-shard_for">cache.ShardedCache.shard_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L329" target="_blank" rel="noopener" title="cache.ShardedCache.shard_for on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.shard_for<K: Hash, V>(c: ShardedCache<K, V>, k: K) -> view std.sync.Mutex<Cache<K, V>> from { c }
+```
+
+Borrows the `std.sync.Mutex<Cache<K, V>>` owning `k`.
+
+<div class="ref-item" id="cache-ShardedCache-shard_for_str" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-shard_for_str">cache.ShardedCache.shard_for_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L338" target="_blank" rel="noopener" title="cache.ShardedCache.shard_for_str on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.shard_for_str<V>(c: ShardedCache<str, V>, key: view str) -> view std.sync.Mutex<Cache<str, V>> from { c }
+```
+
+Borrows the `std.sync.Mutex<Cache<str, V>>` owning borrowed `view str` key `key`.
+
+<div class="ref-item" id="cache-ShardedCache-shard_index" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-shard_index">cache.ShardedCache.shard_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L315" target="_blank" rel="noopener" title="cache.ShardedCache.shard_index on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.shard_index<K: Hash, V>(c: ShardedCache<K, V>, k: K) -> u64
+```
+
+Returns the shard index (`0..c.shard_count()`) that owns `k`.
+
+<div class="ref-item" id="cache-ShardedCache-stats" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-stats">cache.ShardedCache.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L412" target="_blank" rel="noopener" title="cache.ShardedCache.stats on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.stats<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>) -> Stats
+```
+
+Aggregated statistics summed across all shards (non-atomic snapshot across shards).
+
+<div class="ref-item" id="cache-ShardedCache-weight" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-weight">cache.ShardedCache.weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L355" target="_blank" rel="noopener" title="cache.ShardedCache.weight on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.weight<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>) -> u64
+```
+
+Approximate live weight summed across all shards.
+
+<div class="ref-item" id="cache-ShardedCache-with_capacity" data-of="cache.ShardedCache"><a class="ref-name" href="#cache-ShardedCache-with_capacity">cache.ShardedCache.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L255" target="_blank" rel="noopener" title="cache.ShardedCache.with_capacity on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedCache.with_capacity<K: Eq + Hash + std.Portable, V: std.Portable>(config: Config, initial_entries: u64, shards: u64) -> ShardedCache<K, V> fails { Error }
+```
+
+Creates a `ShardedCache` and pre-allocates each shard's entry arena and hash table
+for its share of `initial_entries` entries.
+
+</div>
+
 <div class="ref-item" id="cache-ShardedLru"><a class="ref-name" href="#cache-ShardedLru">cache.ShardedLru</a><a class="ref-of" href="#of-cache-ShardedLru">13 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L80" target="_blank" rel="noopener" title="cache.ShardedLru on GitHub">pkg/cache/sharded.blood ↗</a></div>
 
 ```blood sig
@@ -192,6 +977,122 @@ pub struct ShardedLru<K, V>
 Concurrent sharded bounded LRU cache striped across `shards` 128-byte cache-line-padded
 mutexes. `linear` (consume via `ShardedLru.close`); `Shareable + Portable` whenever
 `K: Portable` and `V: Portable`.
+
+<div class="ref-members" id="of-cache-ShardedLru">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="cache-ShardedLru-capacity" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-capacity">cache.ShardedLru.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L152" target="_blank" rel="noopener" title="cache.ShardedLru.capacity on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.capacity<K, V>(c: ShardedLru<K, V>) -> u64
+```
+
+Total configured entry capacity across all shards.
+
+<div class="ref-item" id="cache-ShardedLru-clear" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-clear">cache.ShardedLru.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L194" target="_blank" rel="noopener" title="cache.ShardedLru.clear on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.clear<K: std.Portable, V: std.Portable>(c: ShardedLru<K, V>)
+```
+
+Clears every shard sequentially.
+
+<div class="ref-item" id="cache-ShardedLru-close" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-close">cache.ShardedLru.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L139" target="_blank" rel="noopener" title="cache.ShardedLru.close on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.close<K: std.Portable, V: std.Portable>(move c: ShardedLru<K, V>)
+```
+
+Consumes `c`, cleanly closing and freeing every shard mutex and its underlying `Lru`.
+
+<div class="ref-item" id="cache-ShardedLru-len" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-len">cache.ShardedLru.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L210" target="_blank" rel="noopener" title="cache.ShardedLru.len on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.len<K: std.Portable, V: std.Portable>(c: ShardedLru<K, V>) -> u64
+```
+
+Approximate live entry count summed across all shards.
+
+<div class="ref-item" id="cache-ShardedLru-new" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-new">cache.ShardedLru.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L123" target="_blank" rel="noopener" title="cache.ShardedLru.new on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.new<K: Eq + Hash + std.Portable, V: std.Portable>(max_entries: u64, shards: u64) -> ShardedLru<K, V> fails { Error }
+```
+
+Creates a `ShardedLru` partitioning `max_entries` across `shards` (power of two in
+`1..=MAX_SHARDS`, with `max_entries >= shards` and `max_entries <= MAX_ENTRIES`).
+
+<div class="ref-item" id="cache-ShardedLru-reset_stats" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-reset_stats">cache.ShardedLru.reset_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L202" target="_blank" rel="noopener" title="cache.ShardedLru.reset_stats on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.reset_stats<K: std.Portable, V: std.Portable>(c: ShardedLru<K, V>)
+```
+
+Resets cumulative statistics on every shard sequentially.
+
+<div class="ref-item" id="cache-ShardedLru-shard_at" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-shard_at">cache.ShardedLru.shard_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L165" target="_blank" rel="noopener" title="cache.ShardedLru.shard_at on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.shard_at<K, V>(c: ShardedLru<K, V>, index: u64) -> view std.sync.Mutex<Lru<K, V>> from { c }
+```
+
+Borrows the `std.sync.Mutex<Lru<K, V>>` for shard `index`. Traps if `index >= shard_count`.
+
+<div class="ref-item" id="cache-ShardedLru-shard_count" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-shard_count">cache.ShardedLru.shard_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L146" target="_blank" rel="noopener" title="cache.ShardedLru.shard_count on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.shard_count<K, V>(c: ShardedLru<K, V>) -> u64
+```
+
+Number of shards in `c`.
+
+<div class="ref-item" id="cache-ShardedLru-shard_for" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-shard_for">cache.ShardedLru.shard_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L178" target="_blank" rel="noopener" title="cache.ShardedLru.shard_for on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.shard_for<K: Hash, V>(c: ShardedLru<K, V>, k: K) -> view std.sync.Mutex<Lru<K, V>> from { c }
+```
+
+Borrows the `std.sync.Mutex<Lru<K, V>>` owning `k`, routed by `shard_index_from_hash`.
+
+Typical usage:
+```blood
+let v = std.sync.Mutex.with(c.shard_for(k), |mut s: cache.Lru<u64, u64>| { s.get(k) })
+```
+
+<div class="ref-item" id="cache-ShardedLru-shard_for_str" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-shard_for_str">cache.ShardedLru.shard_for_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L187" target="_blank" rel="noopener" title="cache.ShardedLru.shard_for_str on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.shard_for_str<V>(c: ShardedLru<str, V>, key: view str) -> view std.sync.Mutex<Lru<str, V>> from { c }
+```
+
+Borrows the `std.sync.Mutex<Lru<str, V>>` owning borrowed `view str` key `key`.
+
+<div class="ref-item" id="cache-ShardedLru-shard_index" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-shard_index">cache.ShardedLru.shard_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L159" target="_blank" rel="noopener" title="cache.ShardedLru.shard_index on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.shard_index<K: Hash, V>(c: ShardedLru<K, V>, k: K) -> u64
+```
+
+Returns the shard index (`0..c.shard_count()`) that owns `k`.
+
+<div class="ref-item" id="cache-ShardedLru-stats" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-stats">cache.ShardedLru.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L220" target="_blank" rel="noopener" title="cache.ShardedLru.stats on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.stats<K: std.Portable, V: std.Portable>(c: ShardedLru<K, V>) -> Stats
+```
+
+Aggregated statistics summed across all shards (non-atomic snapshot across shards).
+
+<div class="ref-item" id="cache-ShardedLru-with_capacity" data-of="cache.ShardedLru"><a class="ref-name" href="#cache-ShardedLru-with_capacity">cache.ShardedLru.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L131" target="_blank" rel="noopener" title="cache.ShardedLru.with_capacity on GitHub">pkg/cache/sharded.blood ↗</a></div>
+
+```blood sig
+pub fn ShardedLru.with_capacity<K: Eq + Hash + std.Portable, V: std.Portable>(max_entries: u64, shards: u64) -> ShardedLru<K, V> fails { Error }
+```
+
+Creates a `ShardedLru` and pre-allocates every shard's entry arena and hash table up front.
+
+</div>
 
 <div class="ref-item" id="cache-Stats"><a class="ref-name" href="#cache-Stats">cache.Stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/types.blood#L72" target="_blank" rel="noopener" title="cache.Stats on GitHub">pkg/cache/types.blood ↗</a></div>
 
@@ -237,886 +1138,6 @@ Eviction and admission policy for `Cache` and `ShardedCache`.
 
 - `Lru`: Exact O(1) Least-Recently-Used eviction. Lowest per-operation latency and fastest recovery after abrupt working-set shifts, but vulnerable to one-hit sequential scans.
 - `TinyLfu`: Window-TinyLFU: a 1% admission Window LRU fronting an 80%/20% Protected/Probation segmented LRU gated by a 4-bit Count-Min Sketch with periodic halving. Strongly scan-resistant and higher hit rate on skewed Zipfian workloads, at modest sketch overhead and slower adaptation after abrupt working-set shifts.
-
-
-## Methods
-
-<p class="ref-owner" id="of-cache-Cache"><a href="#cache-Cache">cache.Cache</a></p>
-
-<div class="ref-item" id="cache-Cache-clear"><a class="ref-name" href="#cache-Cache-clear">cache.Cache.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L241" target="_blank" rel="noopener" title="cache.Cache.clear on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.clear<K, V>(mut c: Cache<K, V>)
-```
-
-Removes all entries from `c`, retaining allocated buffers for reuse.
-
-<div class="ref-item" id="cache-Cache-config"><a class="ref-name" href="#cache-Cache-config">cache.Cache.config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L205" target="_blank" rel="noopener" title="cache.Cache.config on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.config<K, V>(c: Cache<K, V>) -> Config
-```
-
-Returns the `Config` this cache was created with.
-
-<div class="ref-item" id="cache-Cache-contains"><a class="ref-name" href="#cache-Cache-contains">cache.Cache.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1660" target="_blank" rel="noopener" title="cache.Cache.contains on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.contains<K: Eq + Hash, V>(c: Cache<K, V>, k: K) -> bool
-```
-
-Convenience `Cache.contains_at` at `now_ns = 0`.
-
-<div class="ref-item" id="cache-Cache-contains_at"><a class="ref-name" href="#cache-Cache-contains_at">cache.Cache.contains_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1654" target="_blank" rel="noopener" title="cache.Cache.contains_at on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.contains_at<K: Eq + Hash, V>(c: Cache<K, V>, k: K, now_ns: u64) -> bool
-```
-
-Returns `true` if `k` is present and unexpired at `now_ns`, without mutating `c`.
-
-<div class="ref-item" id="cache-Cache-get"><a class="ref-name" href="#cache-Cache-get">cache.Cache.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1589" target="_blank" rel="noopener" title="cache.Cache.get on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.get<K: Eq + Hash, V: Clone>(mut c: Cache<K, V>, k: K) -> Option<V>
-```
-
-Convenience `Cache.get_at` at `now_ns = 0` for caches without TTL/TTI expiration.
-
-<div class="ref-item" id="cache-Cache-get_at"><a class="ref-name" href="#cache-Cache-get_at">cache.Cache.get_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1580" target="_blank" rel="noopener" title="cache.Cache.get_at on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.get_at<K: Eq + Hash, V: Clone>(mut c: Cache<K, V>, k: K, now_ns: u64) -> Option<V>
-```
-
-Looks up `k` at timestamp `now_ns`. If present and unexpired, updates recency/frequency
-(and TTI timestamp) and returns a cloned/copied value; if expired, removes it lazily and
-returns `None`.
-
-<div class="ref-item" id="cache-Cache-get_or_insert_at"><a class="ref-name" href="#cache-Cache-get_or_insert_at">cache.Cache.get_or_insert_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1860" target="_blank" rel="noopener" title="cache.Cache.get_or_insert_at on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.get_or_insert_at<K: Eq + Hash, V: Clone>(mut c: Cache<K, V>, move k: K, now_ns: u64, make: || -> V fails E) -> V fails E
-```
-
-Looks up `k` at `now_ns`; on miss, invokes `make()`, inserts the result at `now_ns`, and
-returns a clone. If `make` fails, `c` is left unchanged aside from the recorded miss.
-
-<div class="ref-item" id="cache-Cache-is_empty"><a class="ref-name" href="#cache-Cache-is_empty">cache.Cache.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L193" target="_blank" rel="noopener" title="cache.Cache.is_empty on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.is_empty<K, V>(c: Cache<K, V>) -> bool
-```
-
-Returns `true` when `c` holds zero stored entries.
-
-<div class="ref-item" id="cache-Cache-len"><a class="ref-name" href="#cache-Cache-len">cache.Cache.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L187" target="_blank" rel="noopener" title="cache.Cache.len on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.len<K, V>(c: Cache<K, V>) -> u64
-```
-
-Number of currently stored entries (including any lazily expired entries not yet purged).
-
-<div class="ref-item" id="cache-Cache-new"><a class="ref-name" href="#cache-Cache-new">cache.Cache.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L119" target="_blank" rel="noopener" title="cache.Cache.new on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.new<K: Eq + Hash, V>(config: Config) -> Cache<K, V> fails { Error }
-```
-
-Creates a new bounded `Cache` with `config`.
-
-Fails with `Error.InvalidConfig` if `config.validate()` fails.
-
-<div class="ref-item" id="cache-Cache-next_expiry_ns"><a class="ref-name" href="#cache-Cache-next_expiry_ns">cache.Cache.next_expiry_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L856" target="_blank" rel="noopener" title="cache.Cache.next_expiry_ns on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.next_expiry_ns<K, V>(c: Cache<K, V>) -> Option<u64>
-```
-
-Returns the earliest known expiration timestamp (in nanoseconds) across all currently
-stored entries, or `None` if no entry has an expiration deadline.
-
-<div class="ref-item" id="cache-Cache-peek"><a class="ref-name" href="#cache-Cache-peek">cache.Cache.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1638" target="_blank" rel="noopener" title="cache.Cache.peek on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.peek<K: Eq + Hash, V: Clone>(c: Cache<K, V>, k: K) -> Option<V>
-```
-
-Convenience `Cache.peek_at` at `now_ns = 0`.
-
-<div class="ref-item" id="cache-Cache-peek_at"><a class="ref-name" href="#cache-Cache-peek_at">cache.Cache.peek_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1628" target="_blank" rel="noopener" title="cache.Cache.peek_at on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.peek_at<K: Eq + Hash, V: Clone>(c: Cache<K, V>, k: K, now_ns: u64) -> Option<V>
-```
-
-Looks up `k` at `now_ns` without modifying recency, frequency, TTI, or stats.
-Returns `None` if absent or expired at `now_ns`.
-
-<div class="ref-item" id="cache-Cache-peek_view_at"><a class="ref-name" href="#cache-Cache-peek_view_at">cache.Cache.peek_view_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1644" target="_blank" rel="noopener" title="cache.Cache.peek_view_at on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.peek_view_at<K: Eq + Hash, V>(c: Cache<K, V>, k: K, now_ns: u64) -> Option<view V>
-```
-
-Borrows the value at `k` at `now_ns` without cloning or updating recency/TTI.
-
-<div class="ref-item" id="cache-Cache-pop_victim"><a class="ref-name" href="#cache-Cache-pop_victim">cache.Cache.pop_victim</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1799" target="_blank" rel="noopener" title="cache.Cache.pop_victim on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.pop_victim<K, V>(mut c: Cache<K, V>) -> Option<(K, V)>
-```
-
-Removes and returns the next capacity-eviction victim `(K, V)` (LRU tail for `Policy.Lru`,
-or coldest Probation/Protected/Window tail for `Policy.TinyLfu`), or `None` if empty.
-
-<div class="ref-item" id="cache-Cache-purge_expired"><a class="ref-name" href="#cache-Cache-purge_expired">cache.Cache.purge_expired</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L849" target="_blank" rel="noopener" title="cache.Cache.purge_expired on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.purge_expired<K, V>(mut c: Cache<K, V>, now_ns: u64) -> u64
-```
-
-Eagerly removes all entries whose TTL, TTI, or per-entry custom deadline has elapsed at
-`now_ns`, returning the number of expired entries removed.
-
-<div class="ref-item" id="cache-Cache-put"><a class="ref-name" href="#cache-Cache-put">cache.Cache.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1674" target="_blank" rel="noopener" title="cache.Cache.put on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.put<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V) -> Option<V>
-```
-
-Convenience `Cache.put_at` at `now_ns = 0` with weight `1`.
-
-<div class="ref-item" id="cache-Cache-put_at"><a class="ref-name" href="#cache-Cache-put_at">cache.Cache.put_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1667" target="_blank" rel="noopener" title="cache.Cache.put_at on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.put_at<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, now_ns: u64) -> Option<V>
-```
-
-Inserts or updates `(k, v)` with weight `1` at `now_ns`, returning the prior live value if
-`k` was already present and unexpired.
-
-<div class="ref-item" id="cache-Cache-put_weighted"><a class="ref-name" href="#cache-Cache-put_weighted">cache.Cache.put_weighted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1697" target="_blank" rel="noopener" title="cache.Cache.put_weighted on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.put_weighted<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, weight: u64) -> Option<V>
-```
-
-Convenience `Cache.put_weighted_at` at `now_ns = 0`.
-
-<div class="ref-item" id="cache-Cache-put_weighted_at"><a class="ref-name" href="#cache-Cache-put_weighted_at">cache.Cache.put_weighted_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1684" target="_blank" rel="noopener" title="cache.Cache.put_weighted_at on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.put_weighted_at<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, weight: u64, now_ns: u64) -> Option<V>
-```
-
-Inserts or updates `(k, v)` with explicit `weight` at `now_ns`.
-
-If `c.config.max_weight > 0` and `weight > c.config.max_weight`, any prior entry for `k` is
-removed and returned while the oversized new entry is rejected (`stats.rejected_oversized`).
-
-<div class="ref-item" id="cache-Cache-put_weighted_with_ttl"><a class="ref-name" href="#cache-Cache-put_weighted_with_ttl">cache.Cache.put_weighted_with_ttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1726" target="_blank" rel="noopener" title="cache.Cache.put_weighted_with_ttl on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.put_weighted_with_ttl<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, weight: u64, ttl_ns: u64, now_ns: u64) -> Option<V>
-```
-
-Inserts or updates `(k, v)` with explicit `weight` and a per-entry TTL `ttl_ns` (see
-`Cache.put_with_ttl` for `ttl_ns == 0` semantics).
-
-<div class="ref-item" id="cache-Cache-put_with_ttl"><a class="ref-name" href="#cache-Cache-put_with_ttl">cache.Cache.put_with_ttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1712" target="_blank" rel="noopener" title="cache.Cache.put_with_ttl on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.put_with_ttl<K: Eq + Hash, V>(mut c: Cache<K, V>, move k: K, move v: V, ttl_ns: u64, now_ns: u64) -> Option<V>
-```
-
-Inserts or updates `(k, v)` with a per-entry TTL `ttl_ns` (overriding `config.ttl_ns` for
-this entry; `config.tti_ns`, if set, still applies).
-A `ttl_ns` of `0` does not store the entry and removes any existing key without counting
-the unstored entry toward `evicted_expired`.
-
-<div class="ref-item" id="cache-Cache-remove"><a class="ref-name" href="#cache-Cache-remove">cache.Cache.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1758" target="_blank" rel="noopener" title="cache.Cache.remove on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.remove<K: Eq + Hash, V>(mut c: Cache<K, V>, k: K) -> Option<V>
-```
-
-Convenience `Cache.remove_at` at `now_ns = 0`.
-
-<div class="ref-item" id="cache-Cache-remove_at"><a class="ref-name" href="#cache-Cache-remove_at">cache.Cache.remove_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1740" target="_blank" rel="noopener" title="cache.Cache.remove_at on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.remove_at<K: Eq + Hash, V>(mut c: Cache<K, V>, k: K, now_ns: u64) -> Option<V>
-```
-
-Removes `k` from `c` at `now_ns`, returning its value if it was present and unexpired.
-
-<div class="ref-item" id="cache-Cache-reset_stats"><a class="ref-name" href="#cache-Cache-reset_stats">cache.Cache.reset_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L228" target="_blank" rel="noopener" title="cache.Cache.reset_stats on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.reset_stats<K, V>(mut c: Cache<K, V>)
-```
-
-Resets cumulative statistics counters to zero without modifying stored entries.
-
-<div class="ref-item" id="cache-Cache-resize"><a class="ref-name" href="#cache-Cache-resize">cache.Cache.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1813" target="_blank" rel="noopener" title="cache.Cache.resize on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.resize<K, V>(mut c: Cache<K, V>, new_max_entries: u64, new_max_weight: u64, now_ns: u64) -> u64 fails { Error }
-```
-
-Updates `max_entries` and `max_weight` bounds on `c`, purging expired entries at `now_ns`
-and evicting until the new bounds are satisfied. Returns the total entries removed.
-
-Fails with `Error.InvalidConfig` if the resulting bounds are invalid.
-
-<div class="ref-item" id="cache-Cache-stats"><a class="ref-name" href="#cache-Cache-stats">cache.Cache.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L210" target="_blank" rel="noopener" title="cache.Cache.stats on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.stats<K, V>(c: Cache<K, V>) -> Stats
-```
-
-Returns point-in-time occupancy and lifetime counters for `c`.
-
-<div class="ref-item" id="cache-Cache-weight"><a class="ref-name" href="#cache-Cache-weight">cache.Cache.weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L199" target="_blank" rel="noopener" title="cache.Cache.weight on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.weight<K, V>(c: Cache<K, V>) -> u64
-```
-
-Current sum of stored entry weights (equals `len` when `max_weight == 0`).
-
-<div class="ref-item" id="cache-Cache-with_capacity"><a class="ref-name" href="#cache-Cache-with_capacity">cache.Cache.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1764" target="_blank" rel="noopener" title="cache.Cache.with_capacity on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.with_capacity<K: Eq + Hash, V>(config: Config, initial_entries: u64) -> Cache<K, V> fails { Error }
-```
-
-Creates a new bounded `Cache` and pre-allocates its arena and hash table for
-`initial_entries` entries so initial population performs zero reallocations.
-
-<div class="ref-item" id="cache-Cache-with_get_mut_at"><a class="ref-name" href="#cache-Cache-with_get_mut_at">cache.Cache.with_get_mut_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/cache.blood#L1595" target="_blank" rel="noopener" title="cache.Cache.with_get_mut_at on GitHub">pkg/cache/cache.blood ↗</a></div>
-
-```blood sig
-pub fn Cache.with_get_mut_at<K: Eq + Hash, V, R>(mut c: Cache<K, V>, k: K, now_ns: u64, f: |mut V| -> R) -> Option<R>
-```
-
-Looks up `k` at `now_ns`, promotes/records access on hit, and runs `f` on the stored value
-in place without cloning `V`.
-
-<p class="ref-owner" id="of-cache-Config"><a href="#cache-Config">cache.Config</a></p>
-
-<div class="ref-item" id="cache-Config-validate"><a class="ref-name" href="#cache-Config-validate">cache.Config.validate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/types.blood#L63" target="_blank" rel="noopener" title="cache.Config.validate on GitHub">pkg/cache/types.blood ↗</a></div>
-
-```blood sig
-pub fn Config.validate(config: Config) fails { Error }
-```
-
-Validates `config`, failing with `Error.InvalidConfig` when neither `max_entries` nor
-`max_weight` is positive or when `max_entries > MAX_ENTRIES`.
-
-<p class="ref-owner" id="of-cache-Loading"><a href="#cache-Loading">cache.Loading</a></p>
-
-<div class="ref-item" id="cache-Loading-close"><a class="ref-name" href="#cache-Loading-close">cache.Loading.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1915" target="_blank" rel="noopener" title="cache.Loading.close on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.close<K: std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(c: Loading<K, V, E>)
-```
-
-Signals all `Loading.run_refresher` workers to exit after any in-progress load finishes
-and drains buffered refresh items. Idempotent. Subsequent stale hits prune any stale
-queued marker and refresh inline while concurrent callers receive the stale value; any
-remaining queued-flight metadata is swept once the last refresher exits (keeping `close`
-free of `Eq + Hash` bounds).
-
-Workers also exit when their enclosing task scope is cancelled (after any already-started
-`load` completes, leaving the cache open); inside a `defer`, where scope cancellation is
-suppressed, call `close` explicitly.
-
-<div class="ref-item" id="cache-Loading-get"><a class="ref-name" href="#cache-Loading-get">cache.Loading.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L2000" target="_blank" rel="noopener" title="cache.Loading.get on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.get<K: Eq + Hash + Clone + std.Portable, V: std.Portable + std.Shareable, E: Clone + std.Portable>(c: Loading<K, V, E>, key: K, now_ns: u64, load: K -> std.Result<V, E>) -> std.Result<std.sync.Shared<V>, E> fails { std.tasks.Cancelled }
-```
-
-Returns the cached `Shared<V>` for `key` at `now_ns`, or invokes `load(key)` with weight
-`1` on a miss (coalescing concurrent callers on the same key).
-
-The caller must release any returned `Ok(Shared<V>)`. Loader failures and cached negative
-errors are returned as `Result.Err(E)`; pre-cancelled callers fail immediately with
-`std.tasks.Cancelled` without mutating cache state, counters, or enqueueing refreshes, and
-cancelled waiters fail with `std.tasks.Cancelled` without aborting the leader or caching
-`Cancelled`.
-
-<div class="ref-item" id="cache-Loading-get_weighted"><a class="ref-name" href="#cache-Loading-get_weighted">cache.Loading.get_weighted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L2029" target="_blank" rel="noopener" title="cache.Loading.get_weighted on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.get_weighted<K: Eq + Hash + Clone + std.Portable, V: std.Portable + std.Shareable, E: Clone + std.Portable>(c: Loading<K, V, E>, key: K, now_ns: u64, load: K -> std.Result<(V, u64), E>) -> std.Result<std.sync.Shared<V>, E> fails { std.tasks.Cancelled }
-```
-
-Returns the cached `Shared<V>` for `key` at `now_ns`, or invokes `load(key)` returning
-`(value, weight)` on a miss (coalescing concurrent callers on the same key).
-
-In weight-only mode (`max_entries == 0`), a returned `weight` of `0` is charged as `1` so
-retained entries remain strictly bounded by `max_weight`. If `max_weight > 0` and
-`weight > max_weight`, or if `Policy.TinyLfu` rejects admission, the loaded `Shared<V>` is
-still returned to the leader and waiters without being retained.
-
-<div class="ref-item" id="cache-Loading-invalidate"><a class="ref-name" href="#cache-Loading-invalidate">cache.Loading.invalidate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1955" target="_blank" rel="noopener" title="cache.Loading.invalidate on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.invalidate<K: Eq + Hash + std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(c: Loading<K, V, E>, key: K)
-```
-
-Removes `key` from the cache and detaches any in-flight load for `key` so a load started
-before this call cannot write its result back. Displaced values and call states are
-released outside the state lock.
-
-<div class="ref-item" id="cache-Loading-new"><a class="ref-name" href="#cache-Loading-new">cache.Loading.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1808" target="_blank" rel="noopener" title="cache.Loading.new on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.new<K: Eq + Hash + std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(config: Loading.Config) -> Loading<K, V, E> fails { Error }
-```
-
-Creates a new bounded `Loading` cache with `config`.
-
-Fails with `Error.InvalidConfig` if `max_entries == 0 && max_weight == 0` or
-`max_entries > MAX_ENTRIES`. When `stale_ns == 0` or `refresh_queue == 0`, no background
-refresh channel is allocated and stale entries refresh inline.
-
-<div class="ref-item" id="cache-Loading-release"><a class="ref-name" href="#cache-Loading-release">cache.Loading.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1931" target="_blank" rel="noopener" title="cache.Loading.release on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.release<K: std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(move c: Loading<K, V, E>)
-```
-
-Releases one handle to `c`. The last handle disposes every cached `Shared<V>`, in-flight
-call state, and buffered refresh item.
-
-<div class="ref-item" id="cache-Loading-run_refresher"><a class="ref-name" href="#cache-Loading-run_refresher">cache.Loading.run_refresher</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L2059" target="_blank" rel="noopener" title="cache.Loading.run_refresher on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.run_refresher<K: Eq + Hash + Clone + std.Portable, V: std.Portable + std.Shareable, E: Clone + std.Portable>(c: Loading<K, V, E>, now: () -> u64, load: K -> std.Result<V, E>)
-```
-
-Drains queued stale refreshes until `Loading.close` or cancellation of the enclosing
-task scope (matching `std.sync.Channel.recv`), storing each refreshed value with weight
-`1` at the timestamp returned by `now()`.
-
-Returns immediately if `stale_ns == 0`, `refresh_queue == 0`, `c` is already closed, or
-the enclosing scope is already cancelled; if cancellation arrives mid-refresh, the
-already-started `load` finishes before the worker exits. When the last worker exits, remaining queued
-refresh items and claims are drained so subsequent stale lookups refresh inline (leaving
-`c` open if the exit was caused by scope cancellation rather than `close`). Inside a
-`defer`, where scope cancellation is suppressed, call `Loading.close` explicitly.
-Multiple workers may run concurrently over the same cache.
-
-<div class="ref-item" id="cache-Loading-run_refresher_weighted"><a class="ref-name" href="#cache-Loading-run_refresher_weighted">cache.Loading.run_refresher_weighted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L2101" target="_blank" rel="noopener" title="cache.Loading.run_refresher_weighted on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.run_refresher_weighted<K: Eq + Hash + Clone + std.Portable, V: std.Portable + std.Shareable, E: Clone + std.Portable>(c: Loading<K, V, E>, now: () -> u64, load: K -> std.Result<(V, u64), E>)
-```
-
-Weighted variant of `Loading.run_refresher` where `load(key)` returns `(value, weight)`.
-
-In weight-only mode (`max_entries == 0`), a returned `weight` of `0` is charged as `1` so
-retained entries remain strictly bounded by `max_weight`. Exits on either `Loading.close`
-or cancellation of the enclosing task scope once any already-started `load` finishes
-(draining queued refresh
-claims when the last worker exits so subsequent callers refresh inline; inside a `defer`,
-where scope cancellation is suppressed, call `Loading.close` explicitly).
-
-<div class="ref-item" id="cache-Loading-share"><a class="ref-name" href="#cache-Loading-share">cache.Loading.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1884" target="_blank" rel="noopener" title="cache.Loading.share on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.share<K: std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(c: Loading<K, V, E>) -> Loading<K, V, E>
-```
-
-Returns another handle to the same `Loading` cache. Release every handle with
-`Loading.release`.
-
-<div class="ref-item" id="cache-Loading-stats"><a class="ref-name" href="#cache-Loading-stats">cache.Loading.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/loading.blood#L1972" target="_blank" rel="noopener" title="cache.Loading.stats on GitHub">pkg/cache/loading.blood ↗</a></div>
-
-```blood sig
-pub fn Loading.stats<K: std.Portable, V: std.Portable + std.Shareable, E: std.Portable>(c: Loading<K, V, E>) -> Loading.Stats
-```
-
-Returns a point-in-time snapshot of cumulative counters for `c`.
-
-<p class="ref-owner" id="of-cache-Lru"><a href="#cache-Lru">cache.Lru</a></p>
-
-<div class="ref-item" id="cache-Lru-capacity"><a class="ref-name" href="#cache-Lru-capacity">cache.Lru.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L100" target="_blank" rel="noopener" title="cache.Lru.capacity on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.capacity<K, V>(c: Lru<K, V>) -> u64
-```
-
-Configured maximum entry capacity of `c`.
-
-<div class="ref-item" id="cache-Lru-clear"><a class="ref-name" href="#cache-Lru-clear">cache.Lru.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L133" target="_blank" rel="noopener" title="cache.Lru.clear on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.clear<K, V>(mut c: Lru<K, V>)
-```
-
-Removes all entries from `c`, keeping allocated storage for reuse.
-
-<div class="ref-item" id="cache-Lru-contains"><a class="ref-name" href="#cache-Lru-contains">cache.Lru.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L420" target="_blank" rel="noopener" title="cache.Lru.contains on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.contains<K: Eq + Hash, V>(c: Lru<K, V>, k: K) -> bool
-```
-
-Returns `true` if `k` is present in `c`, without changing recency order or stats.
-
-<div class="ref-item" id="cache-Lru-get"><a class="ref-name" href="#cache-Lru-get">cache.Lru.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L371" target="_blank" rel="noopener" title="cache.Lru.get on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.get<K: Eq + Hash, V: Clone>(mut c: Lru<K, V>, k: K) -> Option<V>
-```
-
-Looks up `k`, promotes it to MRU on hit, and returns a cloned/copied value (or `None`).
-
-<div class="ref-item" id="cache-Lru-get_or_insert_with"><a class="ref-name" href="#cache-Lru-get_or_insert_with">cache.Lru.get_or_insert_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L566" target="_blank" rel="noopener" title="cache.Lru.get_or_insert_with on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.get_or_insert_with<K: Eq + Hash, V: Clone>(mut c: Lru<K, V>, move k: K, make: || -> V fails E) -> V fails E
-```
-
-Looks up `k`, promoting and returning it on hit; on miss, invokes `make()`, inserts the
-resulting value at MRU (evicting if full), and returns a clone. If `make` fails, `c` is
-left unchanged (only `misses` increments).
-
-<div class="ref-item" id="cache-Lru-get_str"><a class="ref-name" href="#cache-Lru-get_str">cache.Lru.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L499" target="_blank" rel="noopener" title="cache.Lru.get_str on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.get_str<V: Clone>(mut c: Lru<str, V>, key: view str) -> Option<V>
-```
-
-Looks up borrowed `key` without allocating it, promotes it to MRU on hit, and returns a
-cloned/copied value (or `None`).
-
-<div class="ref-item" id="cache-Lru-is_empty"><a class="ref-name" href="#cache-Lru-is_empty">cache.Lru.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L94" target="_blank" rel="noopener" title="cache.Lru.is_empty on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.is_empty<K, V>(c: Lru<K, V>) -> bool
-```
-
-Returns `true` when `c` holds zero entries.
-
-<div class="ref-item" id="cache-Lru-keys_mru"><a class="ref-name" href="#cache-Lru-keys_mru">cache.Lru.keys_mru</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L601" target="_blank" rel="noopener" title="cache.Lru.keys_mru on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.keys_mru<K: Clone, V>(c: Lru<K, V>) -> Vec<K>
-```
-
-Returns all keys in recency order from most-recently-used to least-recently-used.
-
-<div class="ref-item" id="cache-Lru-len"><a class="ref-name" href="#cache-Lru-len">cache.Lru.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L88" target="_blank" rel="noopener" title="cache.Lru.len on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.len<K, V>(c: Lru<K, V>) -> u64
-```
-
-Number of live entries currently in `c`.
-
-<div class="ref-item" id="cache-Lru-new"><a class="ref-name" href="#cache-Lru-new">cache.Lru.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L53" target="_blank" rel="noopener" title="cache.Lru.new on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.new<K: Eq + Hash, V>(max_entries: u64) -> Lru<K, V> fails { Error }
-```
-
-Creates a new bounded `Lru` cache holding at most `max_entries` entries.
-
-Fails with `Error.InvalidConfig` if `max_entries == 0` or `max_entries > MAX_ENTRIES`.
-Backing storage is allocated lazily on the first insert (or up front with
-`Lru.with_capacity`).
-
-<div class="ref-item" id="cache-Lru-peek"><a class="ref-name" href="#cache-Lru-peek">cache.Lru.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L394" target="_blank" rel="noopener" title="cache.Lru.peek on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.peek<K: Eq + Hash, V: Clone>(c: Lru<K, V>, k: K) -> Option<V>
-```
-
-Looks up `k` without changing recency order or stats, returning a cloned/copied value.
-
-<div class="ref-item" id="cache-Lru-peek_lru"><a class="ref-name" href="#cache-Lru-peek_lru">cache.Lru.peek_lru</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L543" target="_blank" rel="noopener" title="cache.Lru.peek_lru on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.peek_lru<K: Clone, V: Clone>(c: Lru<K, V>) -> Option<(K, V)>
-```
-
-Returns a cloned copy of the least-recently-used `(K, V)` pair without removing or
-promoting it, or `None` if empty.
-
-<div class="ref-item" id="cache-Lru-peek_mru"><a class="ref-name" href="#cache-Lru-peek_mru">cache.Lru.peek_mru</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L554" target="_blank" rel="noopener" title="cache.Lru.peek_mru on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.peek_mru<K: Clone, V: Clone>(c: Lru<K, V>) -> Option<(K, V)>
-```
-
-Returns a cloned copy of the most-recently-used `(K, V)` pair without modifying `c`,
-or `None` if empty.
-
-<div class="ref-item" id="cache-Lru-peek_view"><a class="ref-name" href="#cache-Lru-peek_view">cache.Lru.peek_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L407" target="_blank" rel="noopener" title="cache.Lru.peek_view on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.peek_view<K: Eq + Hash, V>(c: Lru<K, V>, k: K) -> Option<view V>
-```
-
-Borrows the value at `k` without cloning or updating recency order.
-
-<div class="ref-item" id="cache-Lru-pop_lru"><a class="ref-name" href="#cache-Lru-pop_lru">cache.Lru.pop_lru</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L531" target="_blank" rel="noopener" title="cache.Lru.pop_lru on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.pop_lru<K, V>(mut c: Lru<K, V>) -> Option<(K, V)>
-```
-
-Removes and returns the least-recently-used `(K, V)` entry, or `None` if empty.
-
-<div class="ref-item" id="cache-Lru-promote"><a class="ref-name" href="#cache-Lru-promote">cache.Lru.promote</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L428" target="_blank" rel="noopener" title="cache.Lru.promote on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.promote<K: Eq + Hash, V>(mut c: Lru<K, V>, k: K) -> bool
-```
-
-Moves `k` to MRU if present and returns `true`; returns `false` if absent.
-
-<div class="ref-item" id="cache-Lru-push"><a class="ref-name" href="#cache-Lru-push">cache.Lru.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L451" target="_blank" rel="noopener" title="cache.Lru.push on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.push<K: Eq + Hash, V>(mut c: Lru<K, V>, move k: K, move v: V) -> Option<(K, V)>
-```
-
-Inserts `(k, v)` at MRU, returning `Some((evicted_k, evicted_v))` if an existing entry was
-displaced (either an overwritten old `(k, v)` or the evicted LRU tail), or `None` if the
-cache grew without displacement.
-
-<div class="ref-item" id="cache-Lru-put"><a class="ref-name" href="#cache-Lru-put">cache.Lru.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L442" target="_blank" rel="noopener" title="cache.Lru.put on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.put<K: Eq + Hash, V>(mut c: Lru<K, V>, move k: K, move v: V) -> Option<V>
-```
-
-Inserts `(k, v)` at MRU, overwriting any existing value for `k` and returning the previous
-value. If `c` is already at `max_entries`, evicts the least-recently-used entry in place.
-
-<div class="ref-item" id="cache-Lru-put_str"><a class="ref-name" href="#cache-Lru-put_str">cache.Lru.put_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L490" target="_blank" rel="noopener" title="cache.Lru.put_str on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.put_str<V>(mut c: Lru<str, V>, key: view str, move v: V) -> Option<V>
-```
-
-Inserts or updates a `str`-keyed `Lru` using a borrowed `view str`, allocating an owned
-key only on a miss (zero string allocation on overwrite hits).
-
-<div class="ref-item" id="cache-Lru-remove"><a class="ref-name" href="#cache-Lru-remove">cache.Lru.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L506" target="_blank" rel="noopener" title="cache.Lru.remove on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.remove<K: Eq + Hash, V>(mut c: Lru<K, V>, k: K) -> Option<V>
-```
-
-Removes `k` from `c`, returning its owned value if present.
-
-<div class="ref-item" id="cache-Lru-remove_entry"><a class="ref-name" href="#cache-Lru-remove_entry">cache.Lru.remove_entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L519" target="_blank" rel="noopener" title="cache.Lru.remove_entry on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.remove_entry<K: Eq + Hash, V>(mut c: Lru<K, V>, k: K) -> Option<(K, V)>
-```
-
-Removes `k` from `c`, returning both its owned key and value if present.
-
-<div class="ref-item" id="cache-Lru-reset_stats"><a class="ref-name" href="#cache-Lru-reset_stats">cache.Lru.reset_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L123" target="_blank" rel="noopener" title="cache.Lru.reset_stats on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.reset_stats<K, V>(mut c: Lru<K, V>)
-```
-
-Resets cumulative hit/miss/eviction counters on `c` to zero without modifying entries.
-
-<div class="ref-item" id="cache-Lru-resize"><a class="ref-name" href="#cache-Lru-resize">cache.Lru.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L586" target="_blank" rel="noopener" title="cache.Lru.resize on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.resize<K, V>(mut c: Lru<K, V>, new_max_entries: u64) -> u64 fails { Error }
-```
-
-Updates the maximum entry capacity of `c`, evicting least-recently-used entries until
-`c.len() <= new_max_entries`. Returns the number of entries evicted.
-
-Fails with `Error.InvalidConfig` if `new_max_entries == 0` or `new_max_entries > MAX_ENTRIES`.
-
-<div class="ref-item" id="cache-Lru-stats"><a class="ref-name" href="#cache-Lru-stats">cache.Lru.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L105" target="_blank" rel="noopener" title="cache.Lru.stats on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.stats<K, V>(c: Lru<K, V>) -> Stats
-```
-
-Returns point-in-time occupancy and lifetime statistics for `c`.
-
-<div class="ref-item" id="cache-Lru-with_capacity"><a class="ref-name" href="#cache-Lru-with_capacity">cache.Lru.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L77" target="_blank" rel="noopener" title="cache.Lru.with_capacity on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.with_capacity<K: Eq + Hash, V>(max_entries: u64) -> Lru<K, V> fails { Error }
-```
-
-Creates a new bounded `Lru` cache and pre-allocates its entry arena and hash table for
-`max_entries` entries so filling the cache performs zero reallocations.
-
-Fails with `Error.InvalidConfig` if `max_entries == 0` or `max_entries > MAX_ENTRIES`.
-
-<div class="ref-item" id="cache-Lru-with_get_mut"><a class="ref-name" href="#cache-Lru-with_get_mut">cache.Lru.with_get_mut</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/lru.blood#L378" target="_blank" rel="noopener" title="cache.Lru.with_get_mut on GitHub">pkg/cache/lru.blood ↗</a></div>
-
-```blood sig
-pub fn Lru.with_get_mut<K: Eq + Hash, V, R>(mut c: Lru<K, V>, k: K, f: |mut V| -> R) -> Option<R>
-```
-
-Looks up `k`, promotes it to MRU on hit, and runs `f` on the stored value in place without
-cloning `V`. Returns `Some(r)` on hit or `None` on miss.
-
-<p class="ref-owner" id="of-cache-ShardedCache"><a href="#cache-ShardedCache">cache.ShardedCache</a></p>
-
-<div class="ref-item" id="cache-ShardedCache-clear"><a class="ref-name" href="#cache-ShardedCache-clear">cache.ShardedCache.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L404" target="_blank" rel="noopener" title="cache.ShardedCache.clear on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.clear<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>)
-```
-
-Clears all shards sequentially.
-
-<div class="ref-item" id="cache-ShardedCache-close"><a class="ref-name" href="#cache-ShardedCache-close">cache.ShardedCache.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L295" target="_blank" rel="noopener" title="cache.ShardedCache.close on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.close<K: std.Portable, V: std.Portable>(move c: ShardedCache<K, V>)
-```
-
-Consumes `c`, cleanly closing and freeing every shard mutex and its underlying `Cache`.
-
-<div class="ref-item" id="cache-ShardedCache-config"><a class="ref-name" href="#cache-ShardedCache-config">cache.ShardedCache.config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L308" target="_blank" rel="noopener" title="cache.ShardedCache.config on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.config<K, V>(c: ShardedCache<K, V>) -> Config
-```
-
-Global `Config` this sharded cache was created with.
-
-<div class="ref-item" id="cache-ShardedCache-len"><a class="ref-name" href="#cache-ShardedCache-len">cache.ShardedCache.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L345" target="_blank" rel="noopener" title="cache.ShardedCache.len on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.len<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>) -> u64
-```
-
-Approximate live entry count summed across all shards.
-
-<div class="ref-item" id="cache-ShardedCache-new"><a class="ref-name" href="#cache-ShardedCache-new">cache.ShardedCache.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L246" target="_blank" rel="noopener" title="cache.ShardedCache.new on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.new<K: Eq + Hash + std.Portable, V: std.Portable>(config: Config, shards: u64) -> ShardedCache<K, V> fails { Error }
-```
-
-Creates a `ShardedCache` splitting `config.max_entries` and `config.max_weight` across
-`shards` (power of two in `1..=MAX_SHARDS`; each enabled bound must be `>= shards`).
-
-<div class="ref-item" id="cache-ShardedCache-next_expiry_ns"><a class="ref-name" href="#cache-ShardedCache-next_expiry_ns">cache.ShardedCache.next_expiry_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L373" target="_blank" rel="noopener" title="cache.ShardedCache.next_expiry_ns on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.next_expiry_ns<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>) -> Option<u64>
-```
-
-Returns the earliest known expiration timestamp across all shards, or `None`.
-
-<div class="ref-item" id="cache-ShardedCache-purge_expired"><a class="ref-name" href="#cache-ShardedCache-purge_expired">cache.ShardedCache.purge_expired</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L389" target="_blank" rel="noopener" title="cache.ShardedCache.purge_expired on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.purge_expired<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>, now_ns: u64) -> u64
-```
-
-Eagerly purges expired entries across all shards at `now_ns`, returning total removed.
-
-<div class="ref-item" id="cache-ShardedCache-reset_stats"><a class="ref-name" href="#cache-ShardedCache-reset_stats">cache.ShardedCache.reset_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L365" target="_blank" rel="noopener" title="cache.ShardedCache.reset_stats on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.reset_stats<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>)
-```
-
-Resets cumulative statistics on every shard sequentially.
-
-<div class="ref-item" id="cache-ShardedCache-shard_at"><a class="ref-name" href="#cache-ShardedCache-shard_at">cache.ShardedCache.shard_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L321" target="_blank" rel="noopener" title="cache.ShardedCache.shard_at on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.shard_at<K, V>(c: ShardedCache<K, V>, index: u64) -> view std.sync.Mutex<Cache<K, V>> from { c }
-```
-
-Borrows the `std.sync.Mutex<Cache<K, V>>` for shard `index`. Traps if `index >= shard_count`.
-
-<div class="ref-item" id="cache-ShardedCache-shard_count"><a class="ref-name" href="#cache-ShardedCache-shard_count">cache.ShardedCache.shard_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L302" target="_blank" rel="noopener" title="cache.ShardedCache.shard_count on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.shard_count<K, V>(c: ShardedCache<K, V>) -> u64
-```
-
-Number of shards in `c`.
-
-<div class="ref-item" id="cache-ShardedCache-shard_for"><a class="ref-name" href="#cache-ShardedCache-shard_for">cache.ShardedCache.shard_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L329" target="_blank" rel="noopener" title="cache.ShardedCache.shard_for on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.shard_for<K: Hash, V>(c: ShardedCache<K, V>, k: K) -> view std.sync.Mutex<Cache<K, V>> from { c }
-```
-
-Borrows the `std.sync.Mutex<Cache<K, V>>` owning `k`.
-
-<div class="ref-item" id="cache-ShardedCache-shard_for_str"><a class="ref-name" href="#cache-ShardedCache-shard_for_str">cache.ShardedCache.shard_for_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L338" target="_blank" rel="noopener" title="cache.ShardedCache.shard_for_str on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.shard_for_str<V>(c: ShardedCache<str, V>, key: view str) -> view std.sync.Mutex<Cache<str, V>> from { c }
-```
-
-Borrows the `std.sync.Mutex<Cache<str, V>>` owning borrowed `view str` key `key`.
-
-<div class="ref-item" id="cache-ShardedCache-shard_index"><a class="ref-name" href="#cache-ShardedCache-shard_index">cache.ShardedCache.shard_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L315" target="_blank" rel="noopener" title="cache.ShardedCache.shard_index on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.shard_index<K: Hash, V>(c: ShardedCache<K, V>, k: K) -> u64
-```
-
-Returns the shard index (`0..c.shard_count()`) that owns `k`.
-
-<div class="ref-item" id="cache-ShardedCache-stats"><a class="ref-name" href="#cache-ShardedCache-stats">cache.ShardedCache.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L412" target="_blank" rel="noopener" title="cache.ShardedCache.stats on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.stats<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>) -> Stats
-```
-
-Aggregated statistics summed across all shards (non-atomic snapshot across shards).
-
-<div class="ref-item" id="cache-ShardedCache-weight"><a class="ref-name" href="#cache-ShardedCache-weight">cache.ShardedCache.weight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L355" target="_blank" rel="noopener" title="cache.ShardedCache.weight on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.weight<K: std.Portable, V: std.Portable>(c: ShardedCache<K, V>) -> u64
-```
-
-Approximate live weight summed across all shards.
-
-<div class="ref-item" id="cache-ShardedCache-with_capacity"><a class="ref-name" href="#cache-ShardedCache-with_capacity">cache.ShardedCache.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L255" target="_blank" rel="noopener" title="cache.ShardedCache.with_capacity on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedCache.with_capacity<K: Eq + Hash + std.Portable, V: std.Portable>(config: Config, initial_entries: u64, shards: u64) -> ShardedCache<K, V> fails { Error }
-```
-
-Creates a `ShardedCache` and pre-allocates each shard's entry arena and hash table
-for its share of `initial_entries` entries.
-
-<p class="ref-owner" id="of-cache-ShardedLru"><a href="#cache-ShardedLru">cache.ShardedLru</a></p>
-
-<div class="ref-item" id="cache-ShardedLru-capacity"><a class="ref-name" href="#cache-ShardedLru-capacity">cache.ShardedLru.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L152" target="_blank" rel="noopener" title="cache.ShardedLru.capacity on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.capacity<K, V>(c: ShardedLru<K, V>) -> u64
-```
-
-Total configured entry capacity across all shards.
-
-<div class="ref-item" id="cache-ShardedLru-clear"><a class="ref-name" href="#cache-ShardedLru-clear">cache.ShardedLru.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L194" target="_blank" rel="noopener" title="cache.ShardedLru.clear on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.clear<K: std.Portable, V: std.Portable>(c: ShardedLru<K, V>)
-```
-
-Clears every shard sequentially.
-
-<div class="ref-item" id="cache-ShardedLru-close"><a class="ref-name" href="#cache-ShardedLru-close">cache.ShardedLru.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L139" target="_blank" rel="noopener" title="cache.ShardedLru.close on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.close<K: std.Portable, V: std.Portable>(move c: ShardedLru<K, V>)
-```
-
-Consumes `c`, cleanly closing and freeing every shard mutex and its underlying `Lru`.
-
-<div class="ref-item" id="cache-ShardedLru-len"><a class="ref-name" href="#cache-ShardedLru-len">cache.ShardedLru.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L210" target="_blank" rel="noopener" title="cache.ShardedLru.len on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.len<K: std.Portable, V: std.Portable>(c: ShardedLru<K, V>) -> u64
-```
-
-Approximate live entry count summed across all shards.
-
-<div class="ref-item" id="cache-ShardedLru-new"><a class="ref-name" href="#cache-ShardedLru-new">cache.ShardedLru.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L123" target="_blank" rel="noopener" title="cache.ShardedLru.new on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.new<K: Eq + Hash + std.Portable, V: std.Portable>(max_entries: u64, shards: u64) -> ShardedLru<K, V> fails { Error }
-```
-
-Creates a `ShardedLru` partitioning `max_entries` across `shards` (power of two in
-`1..=MAX_SHARDS`, with `max_entries >= shards` and `max_entries <= MAX_ENTRIES`).
-
-<div class="ref-item" id="cache-ShardedLru-reset_stats"><a class="ref-name" href="#cache-ShardedLru-reset_stats">cache.ShardedLru.reset_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L202" target="_blank" rel="noopener" title="cache.ShardedLru.reset_stats on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.reset_stats<K: std.Portable, V: std.Portable>(c: ShardedLru<K, V>)
-```
-
-Resets cumulative statistics on every shard sequentially.
-
-<div class="ref-item" id="cache-ShardedLru-shard_at"><a class="ref-name" href="#cache-ShardedLru-shard_at">cache.ShardedLru.shard_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L165" target="_blank" rel="noopener" title="cache.ShardedLru.shard_at on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.shard_at<K, V>(c: ShardedLru<K, V>, index: u64) -> view std.sync.Mutex<Lru<K, V>> from { c }
-```
-
-Borrows the `std.sync.Mutex<Lru<K, V>>` for shard `index`. Traps if `index >= shard_count`.
-
-<div class="ref-item" id="cache-ShardedLru-shard_count"><a class="ref-name" href="#cache-ShardedLru-shard_count">cache.ShardedLru.shard_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L146" target="_blank" rel="noopener" title="cache.ShardedLru.shard_count on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.shard_count<K, V>(c: ShardedLru<K, V>) -> u64
-```
-
-Number of shards in `c`.
-
-<div class="ref-item" id="cache-ShardedLru-shard_for"><a class="ref-name" href="#cache-ShardedLru-shard_for">cache.ShardedLru.shard_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L178" target="_blank" rel="noopener" title="cache.ShardedLru.shard_for on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.shard_for<K: Hash, V>(c: ShardedLru<K, V>, k: K) -> view std.sync.Mutex<Lru<K, V>> from { c }
-```
-
-Borrows the `std.sync.Mutex<Lru<K, V>>` owning `k`, routed by `shard_index_from_hash`.
-
-Typical usage:
-```blood
-let v = std.sync.Mutex.with(c.shard_for(k), |mut s: cache.Lru<u64, u64>| { s.get(k) })
-```
-
-<div class="ref-item" id="cache-ShardedLru-shard_for_str"><a class="ref-name" href="#cache-ShardedLru-shard_for_str">cache.ShardedLru.shard_for_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L187" target="_blank" rel="noopener" title="cache.ShardedLru.shard_for_str on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.shard_for_str<V>(c: ShardedLru<str, V>, key: view str) -> view std.sync.Mutex<Lru<str, V>> from { c }
-```
-
-Borrows the `std.sync.Mutex<Lru<str, V>>` owning borrowed `view str` key `key`.
-
-<div class="ref-item" id="cache-ShardedLru-shard_index"><a class="ref-name" href="#cache-ShardedLru-shard_index">cache.ShardedLru.shard_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L159" target="_blank" rel="noopener" title="cache.ShardedLru.shard_index on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.shard_index<K: Hash, V>(c: ShardedLru<K, V>, k: K) -> u64
-```
-
-Returns the shard index (`0..c.shard_count()`) that owns `k`.
-
-<div class="ref-item" id="cache-ShardedLru-stats"><a class="ref-name" href="#cache-ShardedLru-stats">cache.ShardedLru.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L220" target="_blank" rel="noopener" title="cache.ShardedLru.stats on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.stats<K: std.Portable, V: std.Portable>(c: ShardedLru<K, V>) -> Stats
-```
-
-Aggregated statistics summed across all shards (non-atomic snapshot across shards).
-
-<div class="ref-item" id="cache-ShardedLru-with_capacity"><a class="ref-name" href="#cache-ShardedLru-with_capacity">cache.ShardedLru.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/cache/sharded.blood#L131" target="_blank" rel="noopener" title="cache.ShardedLru.with_capacity on GitHub">pkg/cache/sharded.blood ↗</a></div>
-
-```blood sig
-pub fn ShardedLru.with_capacity<K: Eq + Hash + std.Portable, V: std.Portable>(max_entries: u64, shards: u64) -> ShardedLru<K, V> fails { Error }
-```
-
-Creates a `ShardedLru` and pre-allocates every shard's entry arena and hash table up front.
 
 
 ## Constants

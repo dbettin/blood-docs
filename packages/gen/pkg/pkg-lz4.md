@@ -44,6 +44,18 @@ pub struct CompressScratch
 
 Reusable scratch buffers for allocation-free steady-state LZ4 compression.
 
+<div class="ref-members" id="of-lz4-CompressScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="lz4-CompressScratch-new" data-of="lz4.CompressScratch"><a class="ref-name" href="#lz4-CompressScratch-new">lz4.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L49" target="_blank" rel="noopener" title="lz4.CompressScratch.new on GitHub">pkg/lz4/lz4.blood ↗</a></div>
+
+```blood sig
+pub fn CompressScratch.new() -> CompressScratch
+```
+
+</div>
+
 <div class="ref-item" id="lz4-DecompressScratch"><a class="ref-name" href="#lz4-DecompressScratch">lz4.DecompressScratch</a><a class="ref-of" href="#of-lz4-DecompressScratch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L58" target="_blank" rel="noopener" title="lz4.DecompressScratch on GitHub">pkg/lz4/lz4.blood ↗</a></div>
 
 ```blood sig
@@ -51,6 +63,18 @@ pub struct DecompressScratch
 ```
 
 Reusable scratch buffer for allocation-free steady-state LZ4 frame decompression.
+
+<div class="ref-members" id="of-lz4-DecompressScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="lz4-DecompressScratch-new" data-of="lz4.DecompressScratch"><a class="ref-name" href="#lz4-DecompressScratch-new">lz4.DecompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L62" target="_blank" rel="noopener" title="lz4.DecompressScratch.new on GitHub">pkg/lz4/lz4.blood ↗</a></div>
+
+```blood sig
+pub fn DecompressScratch.new() -> DecompressScratch
+```
+
+</div>
 
 <div class="ref-item" id="lz4-FrameOptions"><a class="ref-name" href="#lz4-FrameOptions">lz4.FrameOptions</a><a class="ref-of" href="#of-lz4-FrameOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L32" target="_blank" rel="noopener" title="lz4.FrameOptions on GitHub">pkg/lz4/lz4.blood ↗</a></div>
 
@@ -60,6 +84,18 @@ pub struct FrameOptions { block_size: BlockSize, content_size: bool, content_che
 
 Options controlling LZ4 Frame Format v1.6.4 encoding.
 
+<div class="ref-members" id="of-lz4-FrameOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="lz4-FrameOptions-default" data-of="lz4.FrameOptions"><a class="ref-name" href="#lz4-FrameOptions-default">lz4.FrameOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L40" target="_blank" rel="noopener" title="lz4.FrameOptions.default on GitHub">pkg/lz4/lz4.blood ↗</a></div>
+
+```blood sig
+pub fn FrameOptions.default() -> FrameOptions
+```
+
+</div>
+
 <div class="ref-item" id="lz4-Xxh32"><a class="ref-name" href="#lz4-Xxh32">lz4.Xxh32</a><a class="ref-of" href="#of-lz4-Xxh32">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L94" target="_blank" rel="noopener" title="lz4.Xxh32 on GitHub">pkg/lz4/xxh32.blood ↗</a></div>
 
 ```blood sig
@@ -67,6 +103,30 @@ pub struct Xxh32
 ```
 
 Streaming XXH32 state for multi-block LZ4 frame content checksums.
+
+<div class="ref-members" id="of-lz4-Xxh32">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="lz4-Xxh32-finish" data-of="lz4.Xxh32"><a class="ref-name" href="#lz4-Xxh32-finish">lz4.Xxh32.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L183" target="_blank" rel="noopener" title="lz4.Xxh32.finish on GitHub">pkg/lz4/xxh32.blood ↗</a></div>
+
+```blood sig
+pub fn Xxh32.finish(st: Xxh32) -> u32
+```
+
+<div class="ref-item" id="lz4-Xxh32-new" data-of="lz4.Xxh32"><a class="ref-name" href="#lz4-Xxh32-new">lz4.Xxh32.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L105" target="_blank" rel="noopener" title="lz4.Xxh32.new on GitHub">pkg/lz4/xxh32.blood ↗</a></div>
+
+```blood sig
+pub fn Xxh32.new(seed: u32) -> Xxh32
+```
+
+<div class="ref-item" id="lz4-Xxh32-update" data-of="lz4.Xxh32"><a class="ref-name" href="#lz4-Xxh32-update">lz4.Xxh32.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L118" target="_blank" rel="noopener" title="lz4.Xxh32.update on GitHub">pkg/lz4/xxh32.blood ↗</a></div>
+
+```blood sig
+pub fn Xxh32.update(mut st: Xxh32, data: [u8])
+```
+
+</div>
 
 
 ## Enums
@@ -293,53 +353,6 @@ pub fn xxh32(data: [u8], seed: u32) -> u32
 ```
 
 Computes the 32-bit XXH32 digest of `data` with `seed`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-lz4-CompressScratch"><a href="#lz4-CompressScratch">lz4.CompressScratch</a></p>
-
-<div class="ref-item" id="lz4-CompressScratch-new"><a class="ref-name" href="#lz4-CompressScratch-new">lz4.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L49" target="_blank" rel="noopener" title="lz4.CompressScratch.new on GitHub">pkg/lz4/lz4.blood ↗</a></div>
-
-```blood sig
-pub fn CompressScratch.new() -> CompressScratch
-```
-
-<p class="ref-owner" id="of-lz4-DecompressScratch"><a href="#lz4-DecompressScratch">lz4.DecompressScratch</a></p>
-
-<div class="ref-item" id="lz4-DecompressScratch-new"><a class="ref-name" href="#lz4-DecompressScratch-new">lz4.DecompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L62" target="_blank" rel="noopener" title="lz4.DecompressScratch.new on GitHub">pkg/lz4/lz4.blood ↗</a></div>
-
-```blood sig
-pub fn DecompressScratch.new() -> DecompressScratch
-```
-
-<p class="ref-owner" id="of-lz4-FrameOptions"><a href="#lz4-FrameOptions">lz4.FrameOptions</a></p>
-
-<div class="ref-item" id="lz4-FrameOptions-default"><a class="ref-name" href="#lz4-FrameOptions-default">lz4.FrameOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/lz4.blood#L40" target="_blank" rel="noopener" title="lz4.FrameOptions.default on GitHub">pkg/lz4/lz4.blood ↗</a></div>
-
-```blood sig
-pub fn FrameOptions.default() -> FrameOptions
-```
-
-<p class="ref-owner" id="of-lz4-Xxh32"><a href="#lz4-Xxh32">lz4.Xxh32</a></p>
-
-<div class="ref-item" id="lz4-Xxh32-finish"><a class="ref-name" href="#lz4-Xxh32-finish">lz4.Xxh32.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L183" target="_blank" rel="noopener" title="lz4.Xxh32.finish on GitHub">pkg/lz4/xxh32.blood ↗</a></div>
-
-```blood sig
-pub fn Xxh32.finish(st: Xxh32) -> u32
-```
-
-<div class="ref-item" id="lz4-Xxh32-new"><a class="ref-name" href="#lz4-Xxh32-new">lz4.Xxh32.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L105" target="_blank" rel="noopener" title="lz4.Xxh32.new on GitHub">pkg/lz4/xxh32.blood ↗</a></div>
-
-```blood sig
-pub fn Xxh32.new(seed: u32) -> Xxh32
-```
-
-<div class="ref-item" id="lz4-Xxh32-update"><a class="ref-name" href="#lz4-Xxh32-update">lz4.Xxh32.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/lz4/xxh32.blood#L118" target="_blank" rel="noopener" title="lz4.Xxh32.update on GitHub">pkg/lz4/xxh32.blood ↗</a></div>
-
-```blood sig
-pub fn Xxh32.update(mut st: Xxh32, data: [u8])
-```
 
 
 ## Constants

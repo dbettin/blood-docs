@@ -83,6 +83,24 @@ Complete physical description of one calibrated OpenPBR-aligned material.
 Lengths (`pitch_m`, `tile_x_m`, `tile_y_m`, `height_scale_m`,
 `subsurface_radius_m`) are SI metres; `sigma_a_inv_m` is inverse metres.
 
+<div class="ref-members" id="of-materials-MatSpec">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="materials-MatSpec-is_physical" data-of="materials.MatSpec"><a class="ref-name" href="#materials-MatSpec-is_physical">materials.MatSpec.is_physical</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L177" target="_blank" rel="noopener" title="materials.MatSpec.is_physical on GitHub">pkg/materials/spec.blood ↗</a></div>
+
+```blood sig
+pub fn MatSpec.is_physical(s: MatSpec) -> bool
+```
+
+Returns `true` when `s` satisfies physical energy-conservation and range
+bounds: finite values, dielectric albedo in `[0.008, 0.88]`, conductor F0
+in `[0.01, 1.0]`, transmissive tint in `[0.008, 1.0]`, unit-interval
+weights/roughnesses, `base_ior` and `coat_ior` in `[1, 3]`, and positive
+physical tile dimensions.
+
+</div>
+
 <div class="ref-item" id="materials-Rgb"><a class="ref-name" href="#materials-Rgb">materials.Rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L13" target="_blank" rel="noopener" title="materials.Rgb on GitHub">pkg/materials/spec.blood ↗</a></div>
 
 ```blood sig
@@ -150,23 +168,6 @@ pub fn find(slug: str) -> Option<MatSpec>
 ```
 
 Looks up a calibrated material by its canonical `slug` without constructing unrelated specs.
-
-
-## Methods
-
-<p class="ref-owner" id="of-materials-MatSpec"><a href="#materials-MatSpec">materials.MatSpec</a></p>
-
-<div class="ref-item" id="materials-MatSpec-is_physical"><a class="ref-name" href="#materials-MatSpec-is_physical">materials.MatSpec.is_physical</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/materials/spec.blood#L177" target="_blank" rel="noopener" title="materials.MatSpec.is_physical on GitHub">pkg/materials/spec.blood ↗</a></div>
-
-```blood sig
-pub fn MatSpec.is_physical(s: MatSpec) -> bool
-```
-
-Returns `true` when `s` satisfies physical energy-conservation and range
-bounds: finite values, dielectric albedo in `[0.008, 0.88]`, conductor F0
-in `[0.01, 1.0]`, transmissive tint in `[0.008, 1.0]`, unit-interval
-weights/roughnesses, `base_ior` and `coat_ior` in `[1, 3]`, and positive
-physical tile dimensions.
 
 
 ## Trait implementations

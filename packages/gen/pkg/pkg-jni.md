@@ -32,6 +32,42 @@ pub linear struct GlobalRef
 
 Linear owning JNI global reference; consume via `delete_global_ref` or `GlobalRef.into_raw`.
 
+<div class="ref-members" id="of-jni-GlobalRef">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-GlobalRef-as_object" data-of="jni.GlobalRef"><a class="ref-name" href="#jni-GlobalRef-as_object">jni.GlobalRef.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L212" target="_blank" rel="noopener" title="jni.GlobalRef.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn GlobalRef.as_object(r: GlobalRef) -> JObject
+```
+
+<div class="ref-item" id="jni-GlobalRef-from_raw" data-of="jni.GlobalRef"><a class="ref-name" href="#jni-GlobalRef-from_raw">jni.GlobalRef.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L209" target="_blank" rel="noopener" title="jni.GlobalRef.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn GlobalRef.from_raw(raw: u64) -> GlobalRef needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-GlobalRef-into_raw" data-of="jni.GlobalRef"><a class="ref-name" href="#jni-GlobalRef-into_raw">jni.GlobalRef.into_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L213" target="_blank" rel="noopener" title="jni.GlobalRef.into_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn GlobalRef.into_raw(move r: GlobalRef) -> u64
+```
+
+<div class="ref-item" id="jni-GlobalRef-is_null" data-of="jni.GlobalRef"><a class="ref-name" href="#jni-GlobalRef-is_null">jni.GlobalRef.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L211" target="_blank" rel="noopener" title="jni.GlobalRef.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn GlobalRef.is_null(r: GlobalRef) -> bool
+```
+
+<div class="ref-item" id="jni-GlobalRef-raw" data-of="jni.GlobalRef"><a class="ref-name" href="#jni-GlobalRef-raw">jni.GlobalRef.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L210" target="_blank" rel="noopener" title="jni.GlobalRef.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn GlobalRef.raw(r: GlobalRef) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="jni-JavaVm"><a class="ref-name" href="#jni-JavaVm">jni.JavaVm</a><a class="ref-of" href="#of-jni-JavaVm">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L122" target="_blank" rel="noopener" title="jni.JavaVm on GitHub">pkg/jni/jni.blood ↗</a></div>
 
 ```blood sig
@@ -39,6 +75,36 @@ pub struct JavaVm
 ```
 
 Borrowed `JavaVM *` pointer (process-wide in JNI).
+
+<div class="ref-members" id="of-jni-JavaVm">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-JavaVm-from_raw" data-of="jni.JavaVm"><a class="ref-name" href="#jni-JavaVm-from_raw">jni.JavaVm.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L124" target="_blank" rel="noopener" title="jni.JavaVm.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JavaVm.from_raw(raw: u64) -> JavaVm needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-JavaVm-is_null" data-of="jni.JavaVm"><a class="ref-name" href="#jni-JavaVm-is_null">jni.JavaVm.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L126" target="_blank" rel="noopener" title="jni.JavaVm.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JavaVm.is_null(vm: JavaVm) -> bool
+```
+
+<div class="ref-item" id="jni-JavaVm-null" data-of="jni.JavaVm"><a class="ref-name" href="#jni-JavaVm-null">jni.JavaVm.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L127" target="_blank" rel="noopener" title="jni.JavaVm.null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JavaVm.null() -> JavaVm
+```
+
+<div class="ref-item" id="jni-JavaVm-raw" data-of="jni.JavaVm"><a class="ref-name" href="#jni-JavaVm-raw">jni.JavaVm.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L125" target="_blank" rel="noopener" title="jni.JavaVm.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JavaVm.raw(vm: JavaVm) -> u64
+```
+
+</div>
 
 <div class="ref-item" id="jni-JByteArray"><a class="ref-name" href="#jni-JByteArray">jni.JByteArray</a><a class="ref-of" href="#of-jni-JByteArray">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L164" target="_blank" rel="noopener" title="jni.JByteArray on GitHub">pkg/jni/jni.blood ↗</a></div>
 
@@ -48,6 +114,42 @@ pub struct JByteArray
 
 Non-owning `jbyteArray` handle.
 
+<div class="ref-members" id="of-jni-JByteArray">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-JByteArray-as_object" data-of="jni.JByteArray"><a class="ref-name" href="#jni-JByteArray-as_object">jni.JByteArray.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L170" target="_blank" rel="noopener" title="jni.JByteArray.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JByteArray.as_object(a: JByteArray) -> JObject
+```
+
+<div class="ref-item" id="jni-JByteArray-from_raw" data-of="jni.JByteArray"><a class="ref-name" href="#jni-JByteArray-from_raw">jni.JByteArray.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L166" target="_blank" rel="noopener" title="jni.JByteArray.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JByteArray.from_raw(raw: u64) -> JByteArray needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-JByteArray-is_null" data-of="jni.JByteArray"><a class="ref-name" href="#jni-JByteArray-is_null">jni.JByteArray.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L168" target="_blank" rel="noopener" title="jni.JByteArray.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JByteArray.is_null(a: JByteArray) -> bool
+```
+
+<div class="ref-item" id="jni-JByteArray-null" data-of="jni.JByteArray"><a class="ref-name" href="#jni-JByteArray-null">jni.JByteArray.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L169" target="_blank" rel="noopener" title="jni.JByteArray.null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JByteArray.null() -> JByteArray
+```
+
+<div class="ref-item" id="jni-JByteArray-raw" data-of="jni.JByteArray"><a class="ref-name" href="#jni-JByteArray-raw">jni.JByteArray.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L167" target="_blank" rel="noopener" title="jni.JByteArray.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JByteArray.raw(a: JByteArray) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="jni-JClass"><a class="ref-name" href="#jni-JClass">jni.JClass</a><a class="ref-of" href="#of-jni-JClass">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L132" target="_blank" rel="noopener" title="jni.JClass on GitHub">pkg/jni/jni.blood ↗</a></div>
 
 ```blood sig
@@ -55,6 +157,42 @@ pub struct JClass
 ```
 
 Non-owning `jclass` handle.
+
+<div class="ref-members" id="of-jni-JClass">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-JClass-as_object" data-of="jni.JClass"><a class="ref-name" href="#jni-JClass-as_object">jni.JClass.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L138" target="_blank" rel="noopener" title="jni.JClass.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JClass.as_object(c: JClass) -> JObject
+```
+
+<div class="ref-item" id="jni-JClass-from_raw" data-of="jni.JClass"><a class="ref-name" href="#jni-JClass-from_raw">jni.JClass.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L134" target="_blank" rel="noopener" title="jni.JClass.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JClass.from_raw(raw: u64) -> JClass needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-JClass-is_null" data-of="jni.JClass"><a class="ref-name" href="#jni-JClass-is_null">jni.JClass.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L136" target="_blank" rel="noopener" title="jni.JClass.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JClass.is_null(c: JClass) -> bool
+```
+
+<div class="ref-item" id="jni-JClass-null" data-of="jni.JClass"><a class="ref-name" href="#jni-JClass-null">jni.JClass.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L137" target="_blank" rel="noopener" title="jni.JClass.null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JClass.null() -> JClass
+```
+
+<div class="ref-item" id="jni-JClass-raw" data-of="jni.JClass"><a class="ref-name" href="#jni-JClass-raw">jni.JClass.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L135" target="_blank" rel="noopener" title="jni.JClass.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JClass.raw(c: JClass) -> u64
+```
+
+</div>
 
 <div class="ref-item" id="jni-JFieldId"><a class="ref-name" href="#jni-JFieldId">jni.JFieldId</a><a class="ref-of" href="#of-jni-JFieldId">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L185" target="_blank" rel="noopener" title="jni.JFieldId on GitHub">pkg/jni/jni.blood ↗</a></div>
 
@@ -64,6 +202,36 @@ pub struct JFieldId
 
 Non-owning `jfieldID` handle.
 
+<div class="ref-members" id="of-jni-JFieldId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-JFieldId-from_raw" data-of="jni.JFieldId"><a class="ref-name" href="#jni-JFieldId-from_raw">jni.JFieldId.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L187" target="_blank" rel="noopener" title="jni.JFieldId.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JFieldId.from_raw(raw: u64) -> JFieldId needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-JFieldId-is_null" data-of="jni.JFieldId"><a class="ref-name" href="#jni-JFieldId-is_null">jni.JFieldId.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L189" target="_blank" rel="noopener" title="jni.JFieldId.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JFieldId.is_null(f: JFieldId) -> bool
+```
+
+<div class="ref-item" id="jni-JFieldId-null" data-of="jni.JFieldId"><a class="ref-name" href="#jni-JFieldId-null">jni.JFieldId.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L190" target="_blank" rel="noopener" title="jni.JFieldId.null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JFieldId.null() -> JFieldId
+```
+
+<div class="ref-item" id="jni-JFieldId-raw" data-of="jni.JFieldId"><a class="ref-name" href="#jni-JFieldId-raw">jni.JFieldId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L188" target="_blank" rel="noopener" title="jni.JFieldId.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JFieldId.raw(f: JFieldId) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="jni-JMethodId"><a class="ref-name" href="#jni-JMethodId">jni.JMethodId</a><a class="ref-of" href="#of-jni-JMethodId">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L175" target="_blank" rel="noopener" title="jni.JMethodId on GitHub">pkg/jni/jni.blood ↗</a></div>
 
 ```blood sig
@@ -71,6 +239,36 @@ pub struct JMethodId
 ```
 
 Non-owning `jmethodID` handle.
+
+<div class="ref-members" id="of-jni-JMethodId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-JMethodId-from_raw" data-of="jni.JMethodId"><a class="ref-name" href="#jni-JMethodId-from_raw">jni.JMethodId.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L177" target="_blank" rel="noopener" title="jni.JMethodId.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JMethodId.from_raw(raw: u64) -> JMethodId needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-JMethodId-is_null" data-of="jni.JMethodId"><a class="ref-name" href="#jni-JMethodId-is_null">jni.JMethodId.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L179" target="_blank" rel="noopener" title="jni.JMethodId.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JMethodId.is_null(m: JMethodId) -> bool
+```
+
+<div class="ref-item" id="jni-JMethodId-null" data-of="jni.JMethodId"><a class="ref-name" href="#jni-JMethodId-null">jni.JMethodId.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L180" target="_blank" rel="noopener" title="jni.JMethodId.null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JMethodId.null() -> JMethodId
+```
+
+<div class="ref-item" id="jni-JMethodId-raw" data-of="jni.JMethodId"><a class="ref-name" href="#jni-JMethodId-raw">jni.JMethodId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L178" target="_blank" rel="noopener" title="jni.JMethodId.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JMethodId.raw(m: JMethodId) -> u64
+```
+
+</div>
 
 <div class="ref-item" id="jni-JniEnv"><a class="ref-name" href="#jni-JniEnv">jni.JniEnv</a><a class="ref-of" href="#of-jni-JniEnv">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L112" target="_blank" rel="noopener" title="jni.JniEnv on GitHub">pkg/jni/jni.blood ↗</a></div>
 
@@ -80,6 +278,36 @@ pub struct JniEnv
 
 Borrowed `JNIEnv *` pointer (thread-local in JNI).
 
+<div class="ref-members" id="of-jni-JniEnv">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-JniEnv-from_raw" data-of="jni.JniEnv"><a class="ref-name" href="#jni-JniEnv-from_raw">jni.JniEnv.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L114" target="_blank" rel="noopener" title="jni.JniEnv.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JniEnv.from_raw(raw: u64) -> JniEnv needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-JniEnv-is_null" data-of="jni.JniEnv"><a class="ref-name" href="#jni-JniEnv-is_null">jni.JniEnv.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L116" target="_blank" rel="noopener" title="jni.JniEnv.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JniEnv.is_null(e: JniEnv) -> bool
+```
+
+<div class="ref-item" id="jni-JniEnv-null" data-of="jni.JniEnv"><a class="ref-name" href="#jni-JniEnv-null">jni.JniEnv.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L117" target="_blank" rel="noopener" title="jni.JniEnv.null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JniEnv.null() -> JniEnv
+```
+
+<div class="ref-item" id="jni-JniEnv-raw" data-of="jni.JniEnv"><a class="ref-name" href="#jni-JniEnv-raw">jni.JniEnv.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L115" target="_blank" rel="noopener" title="jni.JniEnv.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JniEnv.raw(e: JniEnv) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="jni-JObject"><a class="ref-name" href="#jni-JObject">jni.JObject</a><a class="ref-of" href="#of-jni-JObject">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L143" target="_blank" rel="noopener" title="jni.JObject on GitHub">pkg/jni/jni.blood ↗</a></div>
 
 ```blood sig
@@ -88,6 +316,36 @@ pub struct JObject
 
 Non-owning `jobject` handle.
 
+<div class="ref-members" id="of-jni-JObject">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-JObject-from_raw" data-of="jni.JObject"><a class="ref-name" href="#jni-JObject-from_raw">jni.JObject.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L145" target="_blank" rel="noopener" title="jni.JObject.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JObject.from_raw(raw: u64) -> JObject needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-JObject-is_null" data-of="jni.JObject"><a class="ref-name" href="#jni-JObject-is_null">jni.JObject.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L147" target="_blank" rel="noopener" title="jni.JObject.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JObject.is_null(o: JObject) -> bool
+```
+
+<div class="ref-item" id="jni-JObject-null" data-of="jni.JObject"><a class="ref-name" href="#jni-JObject-null">jni.JObject.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L148" target="_blank" rel="noopener" title="jni.JObject.null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JObject.null() -> JObject
+```
+
+<div class="ref-item" id="jni-JObject-raw" data-of="jni.JObject"><a class="ref-name" href="#jni-JObject-raw">jni.JObject.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L146" target="_blank" rel="noopener" title="jni.JObject.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JObject.raw(o: JObject) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="jni-JString"><a class="ref-name" href="#jni-JString">jni.JString</a><a class="ref-of" href="#of-jni-JString">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L153" target="_blank" rel="noopener" title="jni.JString on GitHub">pkg/jni/jni.blood ↗</a></div>
 
 ```blood sig
@@ -95,6 +353,42 @@ pub struct JString
 ```
 
 Non-owning `jstring` handle.
+
+<div class="ref-members" id="of-jni-JString">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-JString-as_object" data-of="jni.JString"><a class="ref-name" href="#jni-JString-as_object">jni.JString.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L159" target="_blank" rel="noopener" title="jni.JString.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JString.as_object(s: JString) -> JObject
+```
+
+<div class="ref-item" id="jni-JString-from_raw" data-of="jni.JString"><a class="ref-name" href="#jni-JString-from_raw">jni.JString.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L155" target="_blank" rel="noopener" title="jni.JString.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JString.from_raw(raw: u64) -> JString needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-JString-is_null" data-of="jni.JString"><a class="ref-name" href="#jni-JString-is_null">jni.JString.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L157" target="_blank" rel="noopener" title="jni.JString.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JString.is_null(s: JString) -> bool
+```
+
+<div class="ref-item" id="jni-JString-null" data-of="jni.JString"><a class="ref-name" href="#jni-JString-null">jni.JString.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L158" target="_blank" rel="noopener" title="jni.JString.null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JString.null() -> JString
+```
+
+<div class="ref-item" id="jni-JString-raw" data-of="jni.JString"><a class="ref-name" href="#jni-JString-raw">jni.JString.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L156" target="_blank" rel="noopener" title="jni.JString.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JString.raw(s: JString) -> u64
+```
+
+</div>
 
 <div class="ref-item" id="jni-JValue"><a class="ref-name" href="#jni-JValue">jni.JValue</a><a class="ref-of" href="#of-jni-JValue">19 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L222" target="_blank" rel="noopener" title="jni.JValue on GitHub">pkg/jni/jni.blood ↗</a></div>
 
@@ -105,6 +399,126 @@ pub struct JValue
 8-byte JNI `jvalue` union slot on 64-bit little-endian targets (`aarch64` / `x86_64`).
 Narrower values occupy the low bytes with unused upper bits zeroed.
 
+<div class="ref-members" id="of-jni-JValue">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-JValue-as_bool" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-as_bool">jni.JValue.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L238" target="_blank" rel="noopener" title="jni.JValue.as_bool on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.as_bool(v: JValue) -> bool
+```
+
+<div class="ref-item" id="jni-JValue-as_f32" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-as_f32">jni.JValue.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L244" target="_blank" rel="noopener" title="jni.JValue.as_f32 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.as_f32(v: JValue) -> f32
+```
+
+<div class="ref-item" id="jni-JValue-as_f64" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-as_f64">jni.JValue.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L245" target="_blank" rel="noopener" title="jni.JValue.as_f64 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.as_f64(v: JValue) -> f64
+```
+
+<div class="ref-item" id="jni-JValue-as_i16" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-as_i16">jni.JValue.as_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L241" target="_blank" rel="noopener" title="jni.JValue.as_i16 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.as_i16(v: JValue) -> i16
+```
+
+<div class="ref-item" id="jni-JValue-as_i32" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-as_i32">jni.JValue.as_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L242" target="_blank" rel="noopener" title="jni.JValue.as_i32 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.as_i32(v: JValue) -> i32
+```
+
+<div class="ref-item" id="jni-JValue-as_i64" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-as_i64">jni.JValue.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L243" target="_blank" rel="noopener" title="jni.JValue.as_i64 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.as_i64(v: JValue) -> i64
+```
+
+<div class="ref-item" id="jni-JValue-as_i8" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-as_i8">jni.JValue.as_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L239" target="_blank" rel="noopener" title="jni.JValue.as_i8 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.as_i8(v: JValue) -> i8
+```
+
+<div class="ref-item" id="jni-JValue-as_u16" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-as_u16">jni.JValue.as_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L240" target="_blank" rel="noopener" title="jni.JValue.as_u16 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.as_u16(v: JValue) -> u16
+```
+
+<div class="ref-item" id="jni-JValue-from_bool" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-from_bool">jni.JValue.from_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L224" target="_blank" rel="noopener" title="jni.JValue.from_bool on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.from_bool(v: bool) -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-from_f32" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-from_f32">jni.JValue.from_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L232" target="_blank" rel="noopener" title="jni.JValue.from_f32 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.from_f32(v: f32) -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-from_f64" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-from_f64">jni.JValue.from_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L233" target="_blank" rel="noopener" title="jni.JValue.from_f64 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.from_f64(v: f64) -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-from_i16" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-from_i16">jni.JValue.from_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L229" target="_blank" rel="noopener" title="jni.JValue.from_i16 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.from_i16(v: i16) -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-from_i32" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-from_i32">jni.JValue.from_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L230" target="_blank" rel="noopener" title="jni.JValue.from_i32 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.from_i32(v: i32) -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-from_i64" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-from_i64">jni.JValue.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L231" target="_blank" rel="noopener" title="jni.JValue.from_i64 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.from_i64(v: i64) -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-from_i8" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-from_i8">jni.JValue.from_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L227" target="_blank" rel="noopener" title="jni.JValue.from_i8 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.from_i8(v: i8) -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-from_obj" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-from_obj">jni.JValue.from_obj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L234" target="_blank" rel="noopener" title="jni.JValue.from_obj on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.from_obj(v: JObject) -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-from_u16" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-from_u16">jni.JValue.from_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L228" target="_blank" rel="noopener" title="jni.JValue.from_u16 on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.from_u16(v: u16) -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-null" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-null">jni.JValue.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L235" target="_blank" rel="noopener" title="jni.JValue.null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.null() -> JValue
+```
+
+<div class="ref-item" id="jni-JValue-raw" data-of="jni.JValue"><a class="ref-name" href="#jni-JValue-raw">jni.JValue.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L236" target="_blank" rel="noopener" title="jni.JValue.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn JValue.raw(v: JValue) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="jni-LocalRef"><a class="ref-name" href="#jni-LocalRef">jni.LocalRef</a><a class="ref-of" href="#of-jni-LocalRef">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L194" target="_blank" rel="noopener" title="jni.LocalRef on GitHub">pkg/jni/jni.blood ↗</a></div>
 
 ```blood sig
@@ -112,6 +526,42 @@ pub linear struct LocalRef
 ```
 
 Linear owning JNI local reference; consume via `delete_local_ref` or `LocalRef.into_raw`.
+
+<div class="ref-members" id="of-jni-LocalRef">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jni-LocalRef-as_object" data-of="jni.LocalRef"><a class="ref-name" href="#jni-LocalRef-as_object">jni.LocalRef.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L199" target="_blank" rel="noopener" title="jni.LocalRef.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn LocalRef.as_object(r: LocalRef) -> JObject
+```
+
+<div class="ref-item" id="jni-LocalRef-from_raw" data-of="jni.LocalRef"><a class="ref-name" href="#jni-LocalRef-from_raw">jni.LocalRef.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L196" target="_blank" rel="noopener" title="jni.LocalRef.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn LocalRef.from_raw(raw: u64) -> LocalRef needs { std.Unsafe }
+```
+
+<div class="ref-item" id="jni-LocalRef-into_raw" data-of="jni.LocalRef"><a class="ref-name" href="#jni-LocalRef-into_raw">jni.LocalRef.into_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L200" target="_blank" rel="noopener" title="jni.LocalRef.into_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn LocalRef.into_raw(move r: LocalRef) -> u64
+```
+
+<div class="ref-item" id="jni-LocalRef-is_null" data-of="jni.LocalRef"><a class="ref-name" href="#jni-LocalRef-is_null">jni.LocalRef.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L198" target="_blank" rel="noopener" title="jni.LocalRef.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn LocalRef.is_null(r: LocalRef) -> bool
+```
+
+<div class="ref-item" id="jni-LocalRef-raw" data-of="jni.LocalRef"><a class="ref-name" href="#jni-LocalRef-raw">jni.LocalRef.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L197" target="_blank" rel="noopener" title="jni.LocalRef.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
+
+```blood sig
+pub fn LocalRef.raw(r: LocalRef) -> u64
+```
+
+</div>
 
 
 ## Enums
@@ -403,415 +853,6 @@ pub fn set_byte_array_region(env: JniEnv, arr: JByteArray, start: i32, data: [u8
 
 ```blood sig
 pub fn set_int_field(env: JniEnv, obj: JObject, field: JFieldId, value: i32) needs { std.Unsafe, JniCall } fails { JniError }
-```
-
-
-## Methods
-
-<p class="ref-owner" id="of-jni-GlobalRef"><a href="#jni-GlobalRef">jni.GlobalRef</a></p>
-
-<div class="ref-item" id="jni-GlobalRef-as_object"><a class="ref-name" href="#jni-GlobalRef-as_object">jni.GlobalRef.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L212" target="_blank" rel="noopener" title="jni.GlobalRef.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn GlobalRef.as_object(r: GlobalRef) -> JObject
-```
-
-<div class="ref-item" id="jni-GlobalRef-from_raw"><a class="ref-name" href="#jni-GlobalRef-from_raw">jni.GlobalRef.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L209" target="_blank" rel="noopener" title="jni.GlobalRef.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn GlobalRef.from_raw(raw: u64) -> GlobalRef needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-GlobalRef-into_raw"><a class="ref-name" href="#jni-GlobalRef-into_raw">jni.GlobalRef.into_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L213" target="_blank" rel="noopener" title="jni.GlobalRef.into_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn GlobalRef.into_raw(move r: GlobalRef) -> u64
-```
-
-<div class="ref-item" id="jni-GlobalRef-is_null"><a class="ref-name" href="#jni-GlobalRef-is_null">jni.GlobalRef.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L211" target="_blank" rel="noopener" title="jni.GlobalRef.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn GlobalRef.is_null(r: GlobalRef) -> bool
-```
-
-<div class="ref-item" id="jni-GlobalRef-raw"><a class="ref-name" href="#jni-GlobalRef-raw">jni.GlobalRef.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L210" target="_blank" rel="noopener" title="jni.GlobalRef.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn GlobalRef.raw(r: GlobalRef) -> u64
-```
-
-<p class="ref-owner" id="of-jni-JavaVm"><a href="#jni-JavaVm">jni.JavaVm</a></p>
-
-<div class="ref-item" id="jni-JavaVm-from_raw"><a class="ref-name" href="#jni-JavaVm-from_raw">jni.JavaVm.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L124" target="_blank" rel="noopener" title="jni.JavaVm.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JavaVm.from_raw(raw: u64) -> JavaVm needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-JavaVm-is_null"><a class="ref-name" href="#jni-JavaVm-is_null">jni.JavaVm.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L126" target="_blank" rel="noopener" title="jni.JavaVm.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JavaVm.is_null(vm: JavaVm) -> bool
-```
-
-<div class="ref-item" id="jni-JavaVm-null"><a class="ref-name" href="#jni-JavaVm-null">jni.JavaVm.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L127" target="_blank" rel="noopener" title="jni.JavaVm.null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JavaVm.null() -> JavaVm
-```
-
-<div class="ref-item" id="jni-JavaVm-raw"><a class="ref-name" href="#jni-JavaVm-raw">jni.JavaVm.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L125" target="_blank" rel="noopener" title="jni.JavaVm.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JavaVm.raw(vm: JavaVm) -> u64
-```
-
-<p class="ref-owner" id="of-jni-JByteArray"><a href="#jni-JByteArray">jni.JByteArray</a></p>
-
-<div class="ref-item" id="jni-JByteArray-as_object"><a class="ref-name" href="#jni-JByteArray-as_object">jni.JByteArray.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L170" target="_blank" rel="noopener" title="jni.JByteArray.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JByteArray.as_object(a: JByteArray) -> JObject
-```
-
-<div class="ref-item" id="jni-JByteArray-from_raw"><a class="ref-name" href="#jni-JByteArray-from_raw">jni.JByteArray.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L166" target="_blank" rel="noopener" title="jni.JByteArray.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JByteArray.from_raw(raw: u64) -> JByteArray needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-JByteArray-is_null"><a class="ref-name" href="#jni-JByteArray-is_null">jni.JByteArray.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L168" target="_blank" rel="noopener" title="jni.JByteArray.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JByteArray.is_null(a: JByteArray) -> bool
-```
-
-<div class="ref-item" id="jni-JByteArray-null"><a class="ref-name" href="#jni-JByteArray-null">jni.JByteArray.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L169" target="_blank" rel="noopener" title="jni.JByteArray.null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JByteArray.null() -> JByteArray
-```
-
-<div class="ref-item" id="jni-JByteArray-raw"><a class="ref-name" href="#jni-JByteArray-raw">jni.JByteArray.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L167" target="_blank" rel="noopener" title="jni.JByteArray.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JByteArray.raw(a: JByteArray) -> u64
-```
-
-<p class="ref-owner" id="of-jni-JClass"><a href="#jni-JClass">jni.JClass</a></p>
-
-<div class="ref-item" id="jni-JClass-as_object"><a class="ref-name" href="#jni-JClass-as_object">jni.JClass.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L138" target="_blank" rel="noopener" title="jni.JClass.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JClass.as_object(c: JClass) -> JObject
-```
-
-<div class="ref-item" id="jni-JClass-from_raw"><a class="ref-name" href="#jni-JClass-from_raw">jni.JClass.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L134" target="_blank" rel="noopener" title="jni.JClass.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JClass.from_raw(raw: u64) -> JClass needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-JClass-is_null"><a class="ref-name" href="#jni-JClass-is_null">jni.JClass.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L136" target="_blank" rel="noopener" title="jni.JClass.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JClass.is_null(c: JClass) -> bool
-```
-
-<div class="ref-item" id="jni-JClass-null"><a class="ref-name" href="#jni-JClass-null">jni.JClass.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L137" target="_blank" rel="noopener" title="jni.JClass.null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JClass.null() -> JClass
-```
-
-<div class="ref-item" id="jni-JClass-raw"><a class="ref-name" href="#jni-JClass-raw">jni.JClass.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L135" target="_blank" rel="noopener" title="jni.JClass.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JClass.raw(c: JClass) -> u64
-```
-
-<p class="ref-owner" id="of-jni-JFieldId"><a href="#jni-JFieldId">jni.JFieldId</a></p>
-
-<div class="ref-item" id="jni-JFieldId-from_raw"><a class="ref-name" href="#jni-JFieldId-from_raw">jni.JFieldId.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L187" target="_blank" rel="noopener" title="jni.JFieldId.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JFieldId.from_raw(raw: u64) -> JFieldId needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-JFieldId-is_null"><a class="ref-name" href="#jni-JFieldId-is_null">jni.JFieldId.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L189" target="_blank" rel="noopener" title="jni.JFieldId.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JFieldId.is_null(f: JFieldId) -> bool
-```
-
-<div class="ref-item" id="jni-JFieldId-null"><a class="ref-name" href="#jni-JFieldId-null">jni.JFieldId.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L190" target="_blank" rel="noopener" title="jni.JFieldId.null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JFieldId.null() -> JFieldId
-```
-
-<div class="ref-item" id="jni-JFieldId-raw"><a class="ref-name" href="#jni-JFieldId-raw">jni.JFieldId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L188" target="_blank" rel="noopener" title="jni.JFieldId.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JFieldId.raw(f: JFieldId) -> u64
-```
-
-<p class="ref-owner" id="of-jni-JMethodId"><a href="#jni-JMethodId">jni.JMethodId</a></p>
-
-<div class="ref-item" id="jni-JMethodId-from_raw"><a class="ref-name" href="#jni-JMethodId-from_raw">jni.JMethodId.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L177" target="_blank" rel="noopener" title="jni.JMethodId.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JMethodId.from_raw(raw: u64) -> JMethodId needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-JMethodId-is_null"><a class="ref-name" href="#jni-JMethodId-is_null">jni.JMethodId.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L179" target="_blank" rel="noopener" title="jni.JMethodId.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JMethodId.is_null(m: JMethodId) -> bool
-```
-
-<div class="ref-item" id="jni-JMethodId-null"><a class="ref-name" href="#jni-JMethodId-null">jni.JMethodId.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L180" target="_blank" rel="noopener" title="jni.JMethodId.null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JMethodId.null() -> JMethodId
-```
-
-<div class="ref-item" id="jni-JMethodId-raw"><a class="ref-name" href="#jni-JMethodId-raw">jni.JMethodId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L178" target="_blank" rel="noopener" title="jni.JMethodId.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JMethodId.raw(m: JMethodId) -> u64
-```
-
-<p class="ref-owner" id="of-jni-JniEnv"><a href="#jni-JniEnv">jni.JniEnv</a></p>
-
-<div class="ref-item" id="jni-JniEnv-from_raw"><a class="ref-name" href="#jni-JniEnv-from_raw">jni.JniEnv.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L114" target="_blank" rel="noopener" title="jni.JniEnv.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JniEnv.from_raw(raw: u64) -> JniEnv needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-JniEnv-is_null"><a class="ref-name" href="#jni-JniEnv-is_null">jni.JniEnv.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L116" target="_blank" rel="noopener" title="jni.JniEnv.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JniEnv.is_null(e: JniEnv) -> bool
-```
-
-<div class="ref-item" id="jni-JniEnv-null"><a class="ref-name" href="#jni-JniEnv-null">jni.JniEnv.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L117" target="_blank" rel="noopener" title="jni.JniEnv.null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JniEnv.null() -> JniEnv
-```
-
-<div class="ref-item" id="jni-JniEnv-raw"><a class="ref-name" href="#jni-JniEnv-raw">jni.JniEnv.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L115" target="_blank" rel="noopener" title="jni.JniEnv.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JniEnv.raw(e: JniEnv) -> u64
-```
-
-<p class="ref-owner" id="of-jni-JObject"><a href="#jni-JObject">jni.JObject</a></p>
-
-<div class="ref-item" id="jni-JObject-from_raw"><a class="ref-name" href="#jni-JObject-from_raw">jni.JObject.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L145" target="_blank" rel="noopener" title="jni.JObject.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JObject.from_raw(raw: u64) -> JObject needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-JObject-is_null"><a class="ref-name" href="#jni-JObject-is_null">jni.JObject.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L147" target="_blank" rel="noopener" title="jni.JObject.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JObject.is_null(o: JObject) -> bool
-```
-
-<div class="ref-item" id="jni-JObject-null"><a class="ref-name" href="#jni-JObject-null">jni.JObject.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L148" target="_blank" rel="noopener" title="jni.JObject.null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JObject.null() -> JObject
-```
-
-<div class="ref-item" id="jni-JObject-raw"><a class="ref-name" href="#jni-JObject-raw">jni.JObject.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L146" target="_blank" rel="noopener" title="jni.JObject.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JObject.raw(o: JObject) -> u64
-```
-
-<p class="ref-owner" id="of-jni-JString"><a href="#jni-JString">jni.JString</a></p>
-
-<div class="ref-item" id="jni-JString-as_object"><a class="ref-name" href="#jni-JString-as_object">jni.JString.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L159" target="_blank" rel="noopener" title="jni.JString.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JString.as_object(s: JString) -> JObject
-```
-
-<div class="ref-item" id="jni-JString-from_raw"><a class="ref-name" href="#jni-JString-from_raw">jni.JString.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L155" target="_blank" rel="noopener" title="jni.JString.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JString.from_raw(raw: u64) -> JString needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-JString-is_null"><a class="ref-name" href="#jni-JString-is_null">jni.JString.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L157" target="_blank" rel="noopener" title="jni.JString.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JString.is_null(s: JString) -> bool
-```
-
-<div class="ref-item" id="jni-JString-null"><a class="ref-name" href="#jni-JString-null">jni.JString.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L158" target="_blank" rel="noopener" title="jni.JString.null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JString.null() -> JString
-```
-
-<div class="ref-item" id="jni-JString-raw"><a class="ref-name" href="#jni-JString-raw">jni.JString.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L156" target="_blank" rel="noopener" title="jni.JString.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JString.raw(s: JString) -> u64
-```
-
-<p class="ref-owner" id="of-jni-JValue"><a href="#jni-JValue">jni.JValue</a></p>
-
-<div class="ref-item" id="jni-JValue-as_bool"><a class="ref-name" href="#jni-JValue-as_bool">jni.JValue.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L238" target="_blank" rel="noopener" title="jni.JValue.as_bool on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.as_bool(v: JValue) -> bool
-```
-
-<div class="ref-item" id="jni-JValue-as_f32"><a class="ref-name" href="#jni-JValue-as_f32">jni.JValue.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L244" target="_blank" rel="noopener" title="jni.JValue.as_f32 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.as_f32(v: JValue) -> f32
-```
-
-<div class="ref-item" id="jni-JValue-as_f64"><a class="ref-name" href="#jni-JValue-as_f64">jni.JValue.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L245" target="_blank" rel="noopener" title="jni.JValue.as_f64 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.as_f64(v: JValue) -> f64
-```
-
-<div class="ref-item" id="jni-JValue-as_i16"><a class="ref-name" href="#jni-JValue-as_i16">jni.JValue.as_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L241" target="_blank" rel="noopener" title="jni.JValue.as_i16 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.as_i16(v: JValue) -> i16
-```
-
-<div class="ref-item" id="jni-JValue-as_i32"><a class="ref-name" href="#jni-JValue-as_i32">jni.JValue.as_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L242" target="_blank" rel="noopener" title="jni.JValue.as_i32 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.as_i32(v: JValue) -> i32
-```
-
-<div class="ref-item" id="jni-JValue-as_i64"><a class="ref-name" href="#jni-JValue-as_i64">jni.JValue.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L243" target="_blank" rel="noopener" title="jni.JValue.as_i64 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.as_i64(v: JValue) -> i64
-```
-
-<div class="ref-item" id="jni-JValue-as_i8"><a class="ref-name" href="#jni-JValue-as_i8">jni.JValue.as_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L239" target="_blank" rel="noopener" title="jni.JValue.as_i8 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.as_i8(v: JValue) -> i8
-```
-
-<div class="ref-item" id="jni-JValue-as_u16"><a class="ref-name" href="#jni-JValue-as_u16">jni.JValue.as_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L240" target="_blank" rel="noopener" title="jni.JValue.as_u16 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.as_u16(v: JValue) -> u16
-```
-
-<div class="ref-item" id="jni-JValue-from_bool"><a class="ref-name" href="#jni-JValue-from_bool">jni.JValue.from_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L224" target="_blank" rel="noopener" title="jni.JValue.from_bool on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.from_bool(v: bool) -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-from_f32"><a class="ref-name" href="#jni-JValue-from_f32">jni.JValue.from_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L232" target="_blank" rel="noopener" title="jni.JValue.from_f32 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.from_f32(v: f32) -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-from_f64"><a class="ref-name" href="#jni-JValue-from_f64">jni.JValue.from_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L233" target="_blank" rel="noopener" title="jni.JValue.from_f64 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.from_f64(v: f64) -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-from_i16"><a class="ref-name" href="#jni-JValue-from_i16">jni.JValue.from_i16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L229" target="_blank" rel="noopener" title="jni.JValue.from_i16 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.from_i16(v: i16) -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-from_i32"><a class="ref-name" href="#jni-JValue-from_i32">jni.JValue.from_i32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L230" target="_blank" rel="noopener" title="jni.JValue.from_i32 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.from_i32(v: i32) -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-from_i64"><a class="ref-name" href="#jni-JValue-from_i64">jni.JValue.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L231" target="_blank" rel="noopener" title="jni.JValue.from_i64 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.from_i64(v: i64) -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-from_i8"><a class="ref-name" href="#jni-JValue-from_i8">jni.JValue.from_i8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L227" target="_blank" rel="noopener" title="jni.JValue.from_i8 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.from_i8(v: i8) -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-from_obj"><a class="ref-name" href="#jni-JValue-from_obj">jni.JValue.from_obj</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L234" target="_blank" rel="noopener" title="jni.JValue.from_obj on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.from_obj(v: JObject) -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-from_u16"><a class="ref-name" href="#jni-JValue-from_u16">jni.JValue.from_u16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L228" target="_blank" rel="noopener" title="jni.JValue.from_u16 on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.from_u16(v: u16) -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-null"><a class="ref-name" href="#jni-JValue-null">jni.JValue.null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L235" target="_blank" rel="noopener" title="jni.JValue.null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.null() -> JValue
-```
-
-<div class="ref-item" id="jni-JValue-raw"><a class="ref-name" href="#jni-JValue-raw">jni.JValue.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L236" target="_blank" rel="noopener" title="jni.JValue.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn JValue.raw(v: JValue) -> u64
-```
-
-<p class="ref-owner" id="of-jni-LocalRef"><a href="#jni-LocalRef">jni.LocalRef</a></p>
-
-<div class="ref-item" id="jni-LocalRef-as_object"><a class="ref-name" href="#jni-LocalRef-as_object">jni.LocalRef.as_object</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L199" target="_blank" rel="noopener" title="jni.LocalRef.as_object on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn LocalRef.as_object(r: LocalRef) -> JObject
-```
-
-<div class="ref-item" id="jni-LocalRef-from_raw"><a class="ref-name" href="#jni-LocalRef-from_raw">jni.LocalRef.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L196" target="_blank" rel="noopener" title="jni.LocalRef.from_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn LocalRef.from_raw(raw: u64) -> LocalRef needs { std.Unsafe }
-```
-
-<div class="ref-item" id="jni-LocalRef-into_raw"><a class="ref-name" href="#jni-LocalRef-into_raw">jni.LocalRef.into_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L200" target="_blank" rel="noopener" title="jni.LocalRef.into_raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn LocalRef.into_raw(move r: LocalRef) -> u64
-```
-
-<div class="ref-item" id="jni-LocalRef-is_null"><a class="ref-name" href="#jni-LocalRef-is_null">jni.LocalRef.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L198" target="_blank" rel="noopener" title="jni.LocalRef.is_null on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn LocalRef.is_null(r: LocalRef) -> bool
-```
-
-<div class="ref-item" id="jni-LocalRef-raw"><a class="ref-name" href="#jni-LocalRef-raw">jni.LocalRef.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jni/jni.blood#L197" target="_blank" rel="noopener" title="jni.LocalRef.raw on GitHub">pkg/jni/jni.blood ↗</a></div>
-
-```blood sig
-pub fn LocalRef.raw(r: LocalRef) -> u64
 ```
 
 

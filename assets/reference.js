@@ -11,7 +11,7 @@
   const folds = $$('.ref-kind', refList)
   if (box) {
     const field = $('input', box)
-    const rows = $$('li, tbody tr', refList).map((el) => [el, `${el.textContent} ${$('a', el)?.hash.replace(/-/g, '.') || ''}`.toLowerCase()])
+    const rows = $$('li, .entry, tbody tr', refList).map((el) => [el, `${el.textContent} ${$('a', el)?.hash.replace(/-/g, '.') || ''}`.toLowerCase()])
     const wasOpen = folds.map((f) => f.open)
     box.hidden = false
     field.addEventListener('input', () => {
@@ -19,8 +19,11 @@
       let n = 0
       for (const [el, text] of rows) { el.hidden = !words.every((w) => text.includes(w)); if (!el.hidden) n++ }
       folds.forEach((f, i) => {
-        $$('ul', f).forEach((ul) => { ul.hidden = ul.previousElementSibling.hidden = !$('li:not([hidden])', ul) })
-        f.hidden = !$('li:not([hidden])', f)
+        $$('.ref-type', f).forEach((t) => {
+          t.hidden = !$('li:not([hidden]), .entry:not([hidden])', t)
+          $('p', t).hidden = false
+        })
+        f.hidden = !$('li:not([hidden]), .ref-type:not([hidden])', f)
         f.open = words.length ? !f.hidden : wasOpen[i]
       })
       $('span', box).textContent = words.length ? (n ? `${n} of ${rows.length}` : 'nothing matches') : ''

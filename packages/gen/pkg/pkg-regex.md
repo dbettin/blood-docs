@@ -139,6 +139,67 @@ pub struct AhoCorasick
 A compiled Aho–Corasick automaton over non-empty exact byte literals, with a dense root row and
 a first-byte `mask64` skip for blocks that cannot start any literal (`first_n == 0` disables it).
 
+<div class="ref-members" id="of-regex-AhoCorasick">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-AhoCorasick-find_at" data-of="regex.AhoCorasick"><a class="ref-name" href="#regex-AhoCorasick-find_at">regex.AhoCorasick.find_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L591" target="_blank" rel="noopener" title="regex.AhoCorasick.find_at on GitHub">pkg/regex/aho.blood ↗</a></div>
+
+```blood sig
+pub fn AhoCorasick.find_at(a: AhoCorasick, m: Matcher, d: [u8], from: u64) -> Option<Span>
+```
+
+Leftmost-first match at or after byte `from`: the smallest start where any arm matches, and
+among the arms matching there the lowest arm index (alternation order), like the PikeVM.
+
+A `-w` matcher checks every arm's `(?<!\w)…(?!\w)` edges **before** the arm can become the
+best hit, so an arm the boundary rejects never hides another arm at the same start (`a|ab` on
+`"ab "` reports `ab`, `a b|a` on `"a bc"` reports `a`).
+
+<div class="ref-item" id="regex-AhoCorasick-find_at_mode" data-of="regex.AhoCorasick"><a class="ref-name" href="#regex-AhoCorasick-find_at_mode">regex.AhoCorasick.find_at_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L596" target="_blank" rel="noopener" title="regex.AhoCorasick.find_at_mode on GitHub">pkg/regex/aho.blood ↗</a></div>
+
+```blood sig
+pub fn AhoCorasick.find_at_mode(a: AhoCorasick, m: Matcher, d: [u8], from: u64, longest: bool) -> Option<Span>
+```
+
+<div class="ref-item" id="regex-AhoCorasick-find_bytes_at" data-of="regex.AhoCorasick"><a class="ref-name" href="#regex-AhoCorasick-find_bytes_at">regex.AhoCorasick.find_bytes_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L645" target="_blank" rel="noopener" title="regex.AhoCorasick.find_bytes_at on GitHub">pkg/regex/aho.blood ↗</a></div>
+
+```blood sig
+pub fn AhoCorasick.find_bytes_at(a: AhoCorasick, d: [u8], from: u64) -> Option<Span>
+```
+
+Leftmost-first match at or after byte `from` over plain byte haystacks: the smallest start
+where any arm matches, and among the arms matching there the lowest alternation index. No
+`Matcher` and no word boundaries — `bgrep` applies its own Unicode `-w` edges and re-asks
+other arms at the same start, exactly as it does after a Teddy hit.
+
+<div class="ref-item" id="regex-AhoCorasick-find_candidate_at" data-of="regex.AhoCorasick"><a class="ref-name" href="#regex-AhoCorasick-find_candidate_at">regex.AhoCorasick.find_candidate_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L656" target="_blank" rel="noopener" title="regex.AhoCorasick.find_candidate_at on GitHub">pkg/regex/aho.blood ↗</a></div>
+
+```blood sig
+pub fn AhoCorasick.find_candidate_at(a: AhoCorasick, m: Matcher, d: [u8], from: u64) -> u64
+```
+
+Earliest byte offset `>= from` where a match starts, or `d.len` when none does. A `-w` answer
+is a real match start, never a start whose boundary an arm already failed.
+
+<div class="ref-item" id="regex-AhoCorasick-len" data-of="regex.AhoCorasick"><a class="ref-name" href="#regex-AhoCorasick-len">regex.AhoCorasick.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L580" target="_blank" rel="noopener" title="regex.AhoCorasick.len on GitHub">pkg/regex/aho.blood ↗</a></div>
+
+```blood sig
+pub fn AhoCorasick.len(a: AhoCorasick) -> u64
+```
+
+Number of literals the automaton holds.
+
+<div class="ref-item" id="regex-AhoCorasick-min_len" data-of="regex.AhoCorasick"><a class="ref-name" href="#regex-AhoCorasick-min_len">regex.AhoCorasick.min_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L583" target="_blank" rel="noopener" title="regex.AhoCorasick.min_len on GitHub">pkg/regex/aho.blood ↗</a></div>
+
+```blood sig
+pub fn AhoCorasick.min_len(a: AhoCorasick) -> u64
+```
+
+Shortest literal byte length (`>= 1`).
+
+</div>
+
 <div class="ref-item" id="regex-Alphabet"><a class="ref-name" href="#regex-Alphabet">regex.Alphabet</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L563" target="_blank" rel="noopener" title="regex.Alphabet on GitHub">pkg/regex/regex.blood ↗</a></div>
 
 ```blood sig
@@ -158,6 +219,20 @@ pub struct ByteMask
 An ASCII byte-membership mask: bits `0..63` in `lo`, `64..127` in `hi`, and `wide` when any
 UTF-8 byte `>= 128` is permitted.
 
+<div class="ref-members" id="of-regex-ByteMask">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-ByteMask-allows" data-of="regex.ByteMask"><a class="ref-name" href="#regex-ByteMask-allows">regex.ByteMask.allows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/prefilter.blood#L40" target="_blank" rel="noopener" title="regex.ByteMask.allows on GitHub">pkg/regex/prefilter.blood ↗</a></div>
+
+```blood sig
+pub fn ByteMask.allows(m: ByteMask, b: u8) -> bool
+```
+
+Whether `b` is allowed by `m`.
+
+</div>
+
 <div class="ref-item" id="regex-Captures"><a class="ref-name" href="#regex-Captures">regex.Captures</a><a class="ref-of" href="#of-regex-Captures">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L213" target="_blank" rel="noopener" title="regex.Captures on GitHub">pkg/regex/pike.blood ↗</a></div>
 
 ```blood sig
@@ -166,6 +241,68 @@ pub struct Captures
 
 Captured byte spans of one match (`0` = full match, `1..=captures` = explicit groups).
 Patterns with up to 7 explicit groups store slots inline with zero heap allocation per match.
+
+<div class="ref-members" id="of-regex-Captures">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-Captures-get" data-of="regex.Captures"><a class="ref-name" href="#regex-Captures-get">regex.Captures.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L356" target="_blank" rel="noopener" title="regex.Captures.get on GitHub">pkg/regex/pike.blood ↗</a></div>
+
+```blood sig
+pub fn Captures.get(c: Captures, idx: u64) -> Option<Span>
+```
+
+Half-open byte `Span` of capture group `idx` (`0` = full match), or `None` if unmatched.
+
+<div class="ref-item" id="regex-Captures-group" data-of="regex.Captures"><a class="ref-name" href="#regex-Captures-group">regex.Captures.group</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L369" target="_blank" rel="noopener" title="regex.Captures.group on GitHub">pkg/regex/pike.blood ↗</a></div>
+
+```blood sig
+pub fn Captures.group(c: Captures, idx: u64) -> Option<(u64, u64)>
+```
+
+Half-open `(lo, hi)` byte bounds of capture group `idx`, or `None` if unmatched.
+
+<div class="ref-item" id="regex-Captures-len" data-of="regex.Captures"><a class="ref-name" href="#regex-Captures-len">regex.Captures.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L352" target="_blank" rel="noopener" title="regex.Captures.len on GitHub">pkg/regex/pike.blood ↗</a></div>
+
+```blood sig
+pub fn Captures.len(c: Captures) -> u64
+```
+
+Number of capture slots including group 0 (the entire match): `1 + explicit_captures`.
+
+<div class="ref-item" id="regex-Captures-name" data-of="regex.Captures"><a class="ref-name" href="#regex-Captures-name">regex.Captures.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L377" target="_blank" rel="noopener" title="regex.Captures.name on GitHub">pkg/regex/pike.blood ↗</a></div>
+
+```blood sig
+pub fn Captures.name(c: Captures, name: str) -> Option<Span>
+```
+
+Half-open byte `Span` of named capture group `name`, or `None` if unknown or unmatched.
+
+<div class="ref-item" id="regex-Captures-named" data-of="regex.Captures"><a class="ref-name" href="#regex-Captures-named">regex.Captures.named</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L385" target="_blank" rel="noopener" title="regex.Captures.named on GitHub">pkg/regex/pike.blood ↗</a></div>
+
+```blood sig
+pub fn Captures.named(c: Captures, name: str) -> Option<(u64, u64)>
+```
+
+Half-open `(lo, hi)` byte bounds of named capture group `name`, or `None` if unknown or unmatched.
+
+<div class="ref-item" id="regex-Captures-span" data-of="regex.Captures"><a class="ref-name" href="#regex-Captures-span">regex.Captures.span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L343" target="_blank" rel="noopener" title="regex.Captures.span on GitHub">pkg/regex/pike.blood ↗</a></div>
+
+```blood sig
+pub fn Captures.span(lo: u64, hi: u64) -> Captures
+```
+
+Single-span `Captures` binding group `0` (`$0`, `${0}`, `$00`, `${00}`) to `lo..hi` without heap allocation.
+
+<div class="ref-item" id="regex-Captures-text" data-of="regex.Captures"><a class="ref-name" href="#regex-Captures-text">regex.Captures.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L393" target="_blank" rel="noopener" title="regex.Captures.text on GitHub">pkg/regex/pike.blood ↗</a></div>
+
+```blood sig
+pub fn Captures.text(c: Captures, hay: str, idx: u64) -> Option<str>
+```
+
+Substring of `hay` matched by capture group `idx`, or `None` if unmatched or out of bounds.
+
+</div>
 
 <div class="ref-item" id="regex-Chars"><a class="ref-name" href="#regex-Chars">regex.Chars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse/sets.blood#L69" target="_blank" rel="noopener" title="regex.Chars on GitHub">pkg/regex/parse/sets.blood ↗</a></div>
 
@@ -207,6 +344,30 @@ pub struct Edge { raw: u16 }
 
 A scanner edge: the next row (shifted up 8, 0 to stop), whether taking it saves the cut,
 and whether it loops its row over the row's ASCII run.
+
+<div class="ref-members" id="of-regex-Edge">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-Edge-next" data-of="regex.Edge"><a class="ref-name" href="#regex-Edge-next">regex.Edge.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L570" target="_blank" rel="noopener" title="regex.Edge.next on GitHub">pkg/regex/regex.blood ↗</a></div>
+
+```blood sig
+pub fn Edge.next(e: Edge) -> u64
+```
+
+<div class="ref-item" id="regex-Edge-runs" data-of="regex.Edge"><a class="ref-name" href="#regex-Edge-runs">regex.Edge.runs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L572" target="_blank" rel="noopener" title="regex.Edge.runs on GitHub">pkg/regex/regex.blood ↗</a></div>
+
+```blood sig
+pub fn Edge.runs(e: Edge) -> bool
+```
+
+<div class="ref-item" id="regex-Edge-saves" data-of="regex.Edge"><a class="ref-name" href="#regex-Edge-saves">regex.Edge.saves</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L571" target="_blank" rel="noopener" title="regex.Edge.saves on GitHub">pkg/regex/regex.blood ↗</a></div>
+
+```blood sig
+pub fn Edge.saves(e: Edge) -> bool
+```
+
+</div>
 
 <div class="ref-item" id="regex-FastIcasePair"><a class="ref-name" href="#regex-FastIcasePair">regex.FastIcasePair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/fast_lit.blood#L55" target="_blank" rel="noopener" title="regex.FastIcasePair on GitHub">pkg/regex/fast_lit.blood ↗</a></div>
 
@@ -284,6 +445,233 @@ the next state already shifted into its row, so a step is one array load. `fwd` 
 the pattern does and `un` may start a match at any symbol. A positive run can encode these
 transitions with one counter in `prog.run`. `fast` means one class covers all wide scalars.
 
+<div class="ref-members" id="of-regex-Matcher">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-Matcher-capture_index" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-capture_index">regex.Matcher.capture_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L167" target="_blank" rel="noopener" title="regex.Matcher.capture_index on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.capture_index(m: Matcher, name: str) -> Option<u64>
+```
+
+1-based capture group index for `name`, or `None` if no group has that name.
+
+<div class="ref-item" id="regex-Matcher-capture_names" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-capture_names">regex.Matcher.capture_names</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L162" target="_blank" rel="noopener" title="regex.Matcher.capture_names on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.capture_names(m: Matcher) -> [str]
+```
+
+Capture group names in 1-based open-paren order (`""` if unnamed; slot `i` is group `i + 1`).
+
+<div class="ref-item" id="regex-Matcher-captures" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-captures">regex.Matcher.captures</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L8" target="_blank" rel="noopener" title="regex.Matcher.captures on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.captures(m: Matcher, hay: str) -> Option<Captures>
+```
+
+First leftmost-first match of `m` in `hay` with all capture group spans.
+
+<div class="ref-item" id="regex-Matcher-captures_all" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-captures_all">regex.Matcher.captures_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L113" target="_blank" rel="noopener" title="regex.Matcher.captures_all on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.captures_all(m: Matcher, hay: str) -> Vec<Captures>
+```
+
+Eagerly collects every non-overlapping leftmost-first match of `m` in `hay` (with capture
+group spans) into `Vec<Captures>`, suppressing empty matches immediately adjacent to the end
+of the previous non-empty match.
+
+<div class="ref-item" id="regex-Matcher-captures_at" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-captures_at">regex.Matcher.captures_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L95" target="_blank" rel="noopener" title="regex.Matcher.captures_at on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.captures_at(m: Matcher, hay: str, from: u64) -> Option<Captures>
+```
+
+First leftmost-first match of `m` in `hay` at or after byte `from`, with capture group spans.
+
+<div class="ref-item" id="regex-Matcher-compile" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-compile">regex.Matcher.compile</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L203" target="_blank" rel="noopener" title="regex.Matcher.compile on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.compile(pattern: str, options: CompileOptions) -> Matcher fails { Refused }
+```
+
+Parse `pattern` against the builtin pinned UCD 16.0.0 tables and compile it to a `Matcher`.
+Supports inline `(?-u)` / `(?u)` / `(?s)` flags under `Dialect.Default`, or POSIX.1-2017
+BRE/ERE under `Dialect.PosixBre` / `Dialect.PosixEre`; refuses unsupported syntax, unknown
+properties, or patterns exceeding the selected `options.budget`.
+
+<div class="ref-item" id="regex-Matcher-compile_with_unicode" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-compile_with_unicode">regex.Matcher.compile_with_unicode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L225" target="_blank" rel="noopener" title="regex.Matcher.compile_with_unicode on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.compile_with_unicode(pattern: str, tables: Unicode, options: CompileOptions) -> Matcher fails { Refused }
+```
+
+Parse `pattern` against caller-pinned `tables` (such as `regex.ascii()`) and compile it to a
+`Matcher`.
+
+<div class="ref-item" id="regex-Matcher-find_all_bytes_into" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-find_all_bytes_into">regex.Matcher.find_all_bytes_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L478" target="_blank" rel="noopener" title="regex.Matcher.find_all_bytes_into on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.find_all_bytes_into(m: Matcher, hay: [u8], mut out: buf<Span>)
+```
+
+Appends every non-overlapping match of `m` inside raw bytes `hay` to `out`, in the same order
+and with the same empty-match rules as `find_all_bytes`. Call `out.clear()` beforehand to
+reuse `out`'s backing buffer across lines or chunks; flat-DFA, counted-run, Teddy, and
+Aho-Corasick matchers allocate nothing once `out` has capacity, except twin-bearing `(?i)`
+wide matchers, which allocate `PikeWork` when U+017F or U+212A is present in `hay`.
+
+<div class="ref-item" id="regex-Matcher-find_all_bytes_into_scratch" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-find_all_bytes_into_scratch">regex.Matcher.find_all_bytes_into_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L484" target="_blank" rel="noopener" title="regex.Matcher.find_all_bytes_into_scratch on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.find_all_bytes_into_scratch(m: Matcher, hay: [u8], mut scratch: Scratch, mut out: buf<Span>)
+```
+
+Like `Matcher.find_all_bytes_into`, reusing `scratch` when `m` executes via the PikeVM
+(lazy, multiline, mixed-anchor, runtime fallback, or Unicode `\B` on non-ASCII bytes).
+
+<div class="ref-item" id="regex-Matcher-find_bytes_at" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-find_bytes_at">regex.Matcher.find_bytes_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L436" target="_blank" rel="noopener" title="regex.Matcher.find_bytes_at on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.find_bytes_at(m: Matcher, hay: [u8], from: u64) -> Option<Span>
+```
+
+Leftmost-longest valid UTF-8 match of `m` inside raw bytes `hay` starting at or after byte
+`from`, preserving full anchor and word-boundary context before `from` (`^` stays pinned to
+byte 0, `$` to `hay.len`, and `\b`/`\B` inspect bytes preceding `from`). Returns `None` when
+`from > hay.len`; `from == hay.len` still matches empty anchors such as `$` or `\b`. In Unicode
+mode, a `from` inside a valid multi-byte UTF-8 scalar advances to the next scalar boundary.
+
+<div class="ref-item" id="regex-Matcher-find_bytes_at_scratch" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-find_bytes_at_scratch">regex.Matcher.find_bytes_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L439" target="_blank" rel="noopener" title="regex.Matcher.find_bytes_at_scratch on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.find_bytes_at_scratch(m: Matcher, hay: [u8], from: u64, mut scratch: Scratch) -> Option<Span>
+```
+
+Like `Matcher.find_bytes_at`, reusing `scratch` when `m` executes via the PikeVM.
+
+<div class="ref-item" id="regex-Matcher-from_parsed" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-from_parsed">regex.Matcher.from_parsed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L255" target="_blank" rel="noopener" title="regex.Matcher.from_parsed on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.from_parsed(parsed: Parsed, options: CompileOptions) -> Matcher fails { Refused }
+```
+
+Compile an already-parsed `Parsed` tree to a `Matcher` without re-parsing.
+Applies `options.word`, `options.budget`, and `options.longest`; `options.unicode`,
+`options.ucp`, and `options.dialect` are parse-time options and do not alter `parsed`. Whole-word compilation
+(`word: true`) of a tree parsed against custom pinned `Unicode` tables in Unicode mode requires
+`Matcher.compile_with_unicode`.
+
+<div class="ref-item" id="regex-Matcher-has_fast_wide_class" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-has_fast_wide_class">regex.Matcher.has_fast_wide_class</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L150" target="_blank" rel="noopener" title="regex.Matcher.has_fast_wide_class on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.has_fast_wide_class(m: Matcher) -> bool
+```
+
+Whether all wide scalars share one DFA class, enabling the byte-scan fast path.
+
+<div class="ref-item" id="regex-Matcher-has_flat_dfa" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-has_flat_dfa">regex.Matcher.has_flat_dfa</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L710" target="_blank" rel="noopener" title="regex.Matcher.has_flat_dfa on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.has_flat_dfa(m: Matcher) -> bool
+```
+
+Whether `is_match`/`find` can search a whole buffer with flat transitions or a counted edge.
+
+<div class="ref-item" id="regex-Matcher-has_teddy" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-has_teddy">regex.Matcher.has_teddy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L715" target="_blank" rel="noopener" title="regex.Matcher.has_teddy on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.has_teddy(m: Matcher) -> bool
+```
+
+Whether `m` compiled a portable SIMD `Teddy` multi-literal prefilter (`2..=64` literals).
+
+<div class="ref-item" id="regex-Matcher-is_anchored" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-is_anchored">regex.Matcher.is_anchored</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L146" target="_blank" rel="noopener" title="regex.Matcher.is_anchored on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.is_anchored(m: Matcher) -> bool
+```
+
+Whether a search may only match at the beginning of the input.
+
+<div class="ref-item" id="regex-Matcher-is_match_bytes_at" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-is_match_bytes_at">regex.Matcher.is_match_bytes_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L368" target="_blank" rel="noopener" title="regex.Matcher.is_match_bytes_at on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.is_match_bytes_at(m: Matcher, hay: [u8], from: u64) -> bool
+```
+
+Whether `m`'s pattern matches any valid UTF-8 span inside the raw bytes `hay` starting at or
+after byte `from`, preserving full anchor and word-boundary context before `from` (`^` stays
+pinned to byte 0, `$` to `hay.len`, and `\b`/`\B` inspect bytes preceding `from`). Returns
+`false` when `from > hay.len`.
+
+<div class="ref-item" id="regex-Matcher-is_match_bytes_at_scratch" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-is_match_bytes_at_scratch">regex.Matcher.is_match_bytes_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L407" target="_blank" rel="noopener" title="regex.Matcher.is_match_bytes_at_scratch on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.is_match_bytes_at_scratch(m: Matcher, hay: [u8], from: u64, mut scratch: Scratch) -> bool
+```
+
+Like `Matcher.is_match_bytes_at`, reusing `scratch` and stopping at the first match
+without recording capture groups (including on leftmost-longest PikeVM matchers). Twin-bearing
+wide matchers still record the two whole-match slots inside each bounded fold-twin window.
+
+<div class="ref-item" id="regex-Matcher-matches" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-matches">regex.Matcher.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L172" target="_blank" rel="noopener" title="regex.Matcher.matches on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.matches(m: Matcher, s: str) -> bool
+```
+
+Whether all of `s` spells `m`'s pattern. Delegates to `matches_bytes`.
+
+<div class="ref-item" id="regex-Matcher-next_candidate" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-next_candidate">regex.Matcher.next_candidate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/scan.blood#L598" target="_blank" rel="noopener" title="regex.Matcher.next_candidate on GitHub">pkg/regex/match/scan.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.next_candidate(m: Matcher, data: [u8], from: u64, to: u64) -> u64 requires from <= to && to <= data.len
+```
+
+Earliest byte offset in `from..to` that can belong to a match, using the same sound Teddy
+and AST prefilters as the DFA. Any match starting inside `from..to` whose required byte sits
+at or past `to` spans `to - 1`, so required-byte prefilters scan to `data.len` and report
+`hit` when inside `from..to` or `to - 1` when at or past `to`; every match starting inside
+`from..to` is answered below `to`, at or before one of its own bytes. The answer may be a false positive,
+never a false negative. Line-oriented callers can verify only the records owning these candidates.
+
+<div class="ref-item" id="regex-Matcher-prefilter" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-prefilter">regex.Matcher.prefilter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L154" target="_blank" rel="noopener" title="regex.Matcher.prefilter on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.prefilter(m: Matcher) -> Prefilter
+```
+
+The sound required-byte filter available to a caller driving its own scan.
+
+<div class="ref-item" id="regex-Matcher-scratch" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-scratch">regex.Matcher.scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L344" target="_blank" rel="noopener" title="regex.Matcher.scratch on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.scratch(m: Matcher) -> Scratch
+```
+
+Reusable search scratch sized for `m` (empty when `m` does not route through the PikeVM).
+
+<div class="ref-item" id="regex-Matcher-teddy_is_full" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-teddy_is_full">regex.Matcher.teddy_is_full</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L720" target="_blank" rel="noopener" title="regex.Matcher.teddy_is_full on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.teddy_is_full(m: Matcher) -> bool
+```
+
+Whether `m` is a pure multi-literal alternation served directly by `Teddy`.
+
+<div class="ref-item" id="regex-Matcher-uses_pike" data-of="regex.Matcher"><a class="ref-name" href="#regex-Matcher-uses_pike">regex.Matcher.uses_pike</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L142" target="_blank" rel="noopener" title="regex.Matcher.uses_pike on GitHub">pkg/regex/match.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.uses_pike(m: Matcher) -> bool
+```
+
+Whether `m` routes matching through the general Pike engine instead of a deterministic scan.
+
+</div>
+
 <div class="ref-item" id="regex-MatchLimitExceeded"><a class="ref-name" href="#regex-MatchLimitExceeded">regex.MatchLimitExceeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L20" target="_blank" rel="noopener" title="regex.MatchLimitExceeded on GitHub">pkg/regex/pcre.blood ↗</a></div>
 
 ```blood sig
@@ -308,6 +696,70 @@ pub struct Parsed
 ```
 
 A pattern in the compiler's form: the tree `pat_tree` read, and the sets its atoms named.
+
+<div class="ref-members" id="of-regex-Parsed">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-Parsed-allows_line_mode" data-of="regex.Parsed"><a class="ref-name" href="#regex-Parsed-allows_line_mode">regex.Parsed.allows_line_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L260" target="_blank" rel="noopener" title="regex.Parsed.allows_line_mode on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn Parsed.allows_line_mode(parsed: Parsed, crlf: bool) -> bool
+```
+
+Whether `parsed` contains no line/text anchors (`^`/`$`/`\A`/`\z`), negative lookahead
+(`Part.Not`), or `\n` (and `\r` when `crlf` is set), so `-U` matches line-by-line search.
+
+<div class="ref-item" id="regex-Parsed-allows_whole_buf" data-of="regex.Parsed"><a class="ref-name" href="#regex-Parsed-allows_whole_buf">regex.Parsed.allows_whole_buf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L248" target="_blank" rel="noopener" title="regex.Parsed.allows_whole_buf on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn Parsed.allows_whole_buf(parsed: Parsed) -> bool
+```
+
+Whether `parsed` contains no anchors (`^`/`$`/`\A`/`\z`), word boundaries (`\b`/`\B`),
+or single-symbol negative lookahead (`Part.Not`, `(?!X)`), so scanning across raw newlines
+in a whole buffer yields the exact same matching lines as line-by-line matching.
+
+<div class="ref-item" id="regex-Parsed-clear_lazy" data-of="regex.Parsed"><a class="ref-name" href="#regex-Parsed-clear_lazy">regex.Parsed.clear_lazy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse.blood#L274" target="_blank" rel="noopener" title="regex.Parsed.clear_lazy on GitHub">pkg/regex/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Parsed.clear_lazy(mut parsed: Parsed)
+```
+
+Clear `has_lazy` so `Matcher.from_parsed` may build a flat DFA for presence checks
+(`is_match` / `matches`) instead of forcing PikeVM routing. The underlying `Part.Repeat` nodes
+keep their `lazy` flag so `prog` preserves lazy spans in `pike_find_all_bytes_raw` and
+`captures`; callers that rely on lazy `find` spans should leave `has_lazy` set.
+
+<div class="ref-item" id="regex-Parsed-has_text_anchor" data-of="regex.Parsed"><a class="ref-name" href="#regex-Parsed-has_text_anchor">regex.Parsed.has_text_anchor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse.blood#L260" target="_blank" rel="noopener" title="regex.Parsed.has_text_anchor on GitHub">pkg/regex/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Parsed.has_text_anchor(parsed: Parsed) -> bool
+```
+
+Whether any part asserts the start or end of the whole input, rather than a line.
+
+<div class="ref-item" id="regex-Parsed-info" data-of="regex.Parsed"><a class="ref-name" href="#regex-Parsed-info">regex.Parsed.info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse.blood#L240" target="_blank" rel="noopener" title="regex.Parsed.info on GitHub">pkg/regex/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Parsed.info(parsed: Parsed) -> PatternInfo
+```
+
+Structural properties derived directly from an already-parsed `Parsed` tree.
+
+<div class="ref-item" id="regex-Parsed-required_literal_sets" data-of="regex.Parsed"><a class="ref-name" href="#regex-Parsed-required_literal_sets">regex.Parsed.required_literal_sets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse.blood#L283" target="_blank" rel="noopener" title="regex.Parsed.required_literal_sets on GitHub">pkg/regex/parse.blood ↗</a></div>
+
+```blood sig
+pub fn Parsed.required_literal_sets(parsed: Parsed) -> Vec<Vec<str>>
+```
+
+Maximal mandatory contiguous exact-ASCII literal disjunctions (2..=8 unique non-empty arms,
+each at least 3 bytes and up to `LITERAL_LIMIT` bytes, containing no newline, capped at 64 sets)
+extracted directly from the parsed AST. Every match contains at least one arm from each
+returned set; inline `(?i)` and character classes come from resolved scalar sets, so Unicode
+fold orbits (`s`/`S`/`ſ`, `k`/`K`/`K`) and non-ASCII/raw-high-byte classes are excluded.
+
+</div>
 
 <div class="ref-item" id="regex-PatternInfo"><a class="ref-name" href="#regex-PatternInfo">regex.PatternInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse.blood#L58" target="_blank" rel="noopener" title="regex.PatternInfo on GitHub">pkg/regex/parse.blood ↗</a></div>
 
@@ -340,6 +792,245 @@ pub struct PcreMatcher
 
 Compiled bounded-backtracking PCRE matcher supporting lookarounds and backreferences.
 
+<div class="ref-members" id="of-regex-PcreMatcher">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-PcreMatcher-allows_line_mode" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-allows_line_mode">regex.PcreMatcher.allows_line_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L322" target="_blank" rel="noopener" title="regex.PcreMatcher.allows_line_mode on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.allows_line_mode(m: PcreMatcher, crlf: bool) -> bool
+```
+
+Whether `m` uses no line/text anchors, lookarounds, or backreferences and cannot match `\n`
+(nor `\r` when `crlf` is set), so `-U` matches standard line-by-line search.
+
+<div class="ref-item" id="regex-PcreMatcher-buf_candidate_is_start" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-buf_candidate_is_start">regex.PcreMatcher.buf_candidate_is_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L442" target="_blank" rel="noopener" title="regex.PcreMatcher.buf_candidate_is_start on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.buf_candidate_is_start(m: PcreMatcher) -> bool
+```
+
+Whether offsets returned by `find_buf_candidate` are exact sound match-start floors on their line.
+
+<div class="ref-item" id="regex-PcreMatcher-buf_prefilter_needs_scratch" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-buf_prefilter_needs_scratch">regex.PcreMatcher.buf_prefilter_needs_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L447" target="_blank" rel="noopener" title="regex.PcreMatcher.buf_prefilter_needs_scratch on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.buf_prefilter_needs_scratch(m: PcreMatcher) -> bool
+```
+
+Whether the scanner uses scratch to try the last winning alternative first.
+
+<div class="ref-item" id="regex-PcreMatcher-capture_index" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-capture_index">regex.PcreMatcher.capture_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L458" target="_blank" rel="noopener" title="regex.PcreMatcher.capture_index on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.capture_index(m: PcreMatcher, name: str) -> Option<u32>
+```
+
+1-based capture group index for `name`, or `None` if no capture group has that name.
+
+<div class="ref-item" id="regex-PcreMatcher-capture_names" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-capture_names">regex.PcreMatcher.capture_names</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L453" target="_blank" rel="noopener" title="regex.PcreMatcher.capture_names on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.capture_names(m: PcreMatcher) -> [str]
+```
+
+Capture group names in 1-based open-paren order (`""` if unnamed; index `i` is group `i + 1`).
+
+<div class="ref-item" id="regex-PcreMatcher-captures_at" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-captures_at">regex.PcreMatcher.captures_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L648" target="_blank" rel="noopener" title="regex.PcreMatcher.captures_at on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.captures_at(m: PcreMatcher, hay: [u8], at: u64) -> Option<Vec<Option<Span>>>
+```
+
+Leftmost-first match of `m` in `hay` at or after byte `at`, returning capture group spans
+(`0` = full match, `1..=captures` = explicit groups).
+
+<div class="ref-item" id="regex-PcreMatcher-captures_at_scratch" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-captures_at_scratch">regex.PcreMatcher.captures_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L588" target="_blank" rel="noopener" title="regex.PcreMatcher.captures_at_scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.captures_at_scratch(m: PcreMatcher, hay: [u8], at: u64, mut sc: PcreScratch) -> Option<Vec<Option<Span>>>
+```
+
+Leftmost-first match of `m` in `hay` at or after byte `at`, reusing `sc` and returning
+capture group spans (`0` = full match, `1..=captures` = explicit groups).
+
+<div class="ref-item" id="regex-PcreMatcher-count_all" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-count_all">regex.PcreMatcher.count_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L535" target="_blank" rel="noopener" title="regex.PcreMatcher.count_all on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.count_all(m: PcreMatcher, hay: [u8], drop_eof_after_nl: bool) -> u64
+```
+
+Count non-overlapping matches. An empty match touching the last nonempty match
+is suppressed; empty matches step by one byte to match `rg -P --count-matches`.
+
+<div class="ref-item" id="regex-PcreMatcher-find" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-find">regex.PcreMatcher.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L478" target="_blank" rel="noopener" title="regex.PcreMatcher.find on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.find(m: PcreMatcher, hay: [u8]) -> Option<Span>
+```
+
+Leftmost-first match of `m` in `hay`.
+
+<div class="ref-item" id="regex-PcreMatcher-find_at" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-find_at">regex.PcreMatcher.find_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L503" target="_blank" rel="noopener" title="regex.PcreMatcher.find_at on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.find_at(m: PcreMatcher, hay: [u8], at: u64) -> Option<Span>
+```
+
+Leftmost-first match at or after byte `at`. An empty match can land at the
+requested byte even inside a scalar. \G always tests the original `at`.
+
+<div class="ref-item" id="regex-PcreMatcher-find_at_scratch" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-find_at_scratch">regex.PcreMatcher.find_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L483" target="_blank" rel="noopener" title="regex.PcreMatcher.find_at_scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.find_at_scratch(m: PcreMatcher, hay: [u8], at: u64, mut sc: PcreScratch) -> Option<Span>
+```
+
+Leftmost-first match of `m` in `hay` starting at or after byte `at`, reusing `sc`.
+
+<div class="ref-item" id="regex-PcreMatcher-find_buf_candidate" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-find_buf_candidate">regex.PcreMatcher.find_buf_candidate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L546" target="_blank" rel="noopener" title="regex.PcreMatcher.find_buf_candidate on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.find_buf_candidate(m: PcreMatcher, data: [u8], from: u64, crlf: bool, mut sc: PcreScratch) -> u64
+```
+
+Earliest candidate byte offset `>= from` in `data` under `m`'s whole-buffer SIMD prefilter,
+or `data.len` if no candidate exists.
+
+<div class="ref-item" id="regex-PcreMatcher-find_buf_candidate_fast" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-find_buf_candidate_fast">regex.PcreMatcher.find_buf_candidate_fast</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L463" target="_blank" rel="noopener" title="regex.PcreMatcher.find_buf_candidate_fast on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.find_buf_candidate_fast(m: PcreMatcher, data: [u8], from: u64, crlf: bool) -> u64
+```
+
+Scratch-free whole-buffer candidate scanner for `Lit1`, `Lit2`, and `StartSkip` prefilters
+(avoids allocating `PcreScratch` on chunks containing zero prefilter hits).
+
+<div class="ref-item" id="regex-PcreMatcher-has_buf_prefilter" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-has_buf_prefilter">regex.PcreMatcher.has_buf_prefilter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L431" target="_blank" rel="noopener" title="regex.PcreMatcher.has_buf_prefilter on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.has_buf_prefilter(m: PcreMatcher, crlf: bool) -> bool
+```
+
+Whether `m` has a sound whole-buffer SIMD prefilter valid under `crlf` mode.
+
+<div class="ref-item" id="regex-PcreMatcher-has_multiline_match" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-has_multiline_match">regex.PcreMatcher.has_multiline_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L517" target="_blank" rel="noopener" title="regex.PcreMatcher.has_multiline_match on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.has_multiline_match(m: PcreMatcher, hay: [u8], drop_eof_after_nl: bool) -> bool
+```
+
+Whether `hay` contains at least one valid multiline match of `m` (ignoring a zero-width match
+at `hay.len` when `drop_eof_after_nl` is set).
+
+<div class="ref-item" id="regex-PcreMatcher-has_reset_start" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-has_reset_start">regex.PcreMatcher.has_reset_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L316" target="_blank" rel="noopener" title="regex.PcreMatcher.has_reset_start on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.has_reset_start(m: PcreMatcher) -> bool
+```
+
+Whether `m` contains a `\K` (`ResetStart`) match-start reset operator.
+
+<div class="ref-item" id="regex-PcreMatcher-is_match" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-is_match">regex.PcreMatcher.is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L469" target="_blank" rel="noopener" title="regex.PcreMatcher.is_match on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.is_match(m: PcreMatcher, hay: [u8]) -> bool
+```
+
+Whether `hay` contains a match of `m`.
+
+<div class="ref-item" id="regex-PcreMatcher-line_passes_prefilter" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-line_passes_prefilter">regex.PcreMatcher.line_passes_prefilter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L570" target="_blank" rel="noopener" title="regex.PcreMatcher.line_passes_prefilter on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.line_passes_prefilter(m: PcreMatcher, line: [u8]) -> bool
+```
+
+Fast candidate-line check (minimum byte length + secondary required literal) before invoking VM.
+
+<div class="ref-item" id="regex-PcreMatcher-min_line_bytes" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-min_line_bytes">regex.PcreMatcher.min_line_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L426" target="_blank" rel="noopener" title="regex.PcreMatcher.min_line_bytes on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.min_line_bytes(m: PcreMatcher) -> u64
+```
+
+Minimum line byte length required for `m` to match any single line.
+
+<div class="ref-item" id="regex-PcreMatcher-scratch" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-scratch">regex.PcreMatcher.scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L376" target="_blank" rel="noopener" title="regex.PcreMatcher.scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.scratch(m: PcreMatcher) -> PcreScratch
+```
+
+Allocate reusable VM scratch buffers sized for `m`. A later matcher can grow them.
+
+<div class="ref-item" id="regex-PcreMatcher-try_captures_at" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-try_captures_at">regex.PcreMatcher.try_captures_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L630" target="_blank" rel="noopener" title="regex.PcreMatcher.try_captures_at on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.try_captures_at(m: PcreMatcher, hay: [u8], at: u64) -> Option<Vec<Option<Span>>> fails { MatchLimitExceeded }
+```
+
+Leftmost-first match of `m` in `hay` at or after byte `at`, failing on `MatchLimitExceeded`.
+
+<div class="ref-item" id="regex-PcreMatcher-try_captures_at_scratch" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-try_captures_at_scratch">regex.PcreMatcher.try_captures_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L621" target="_blank" rel="noopener" title="regex.PcreMatcher.try_captures_at_scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.try_captures_at_scratch(m: PcreMatcher, hay: [u8], at: u64, mut sc: PcreScratch) -> Option<Vec<Option<Span>>> fails { MatchLimitExceeded }
+```
+
+Leftmost-first match of `m` in `hay` at or after byte `at`, reusing `sc` and failing on
+`MatchLimitExceeded`.
+
+<div class="ref-item" id="regex-PcreMatcher-try_count_all" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-try_count_all">regex.PcreMatcher.try_count_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L716" target="_blank" rel="noopener" title="regex.PcreMatcher.try_count_all on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.try_count_all(m: PcreMatcher, hay: [u8], drop_eof_after_nl: bool) -> u64 fails { MatchLimitExceeded }
+```
+
+Fallible `count_all` propagating `MatchLimitExceeded`.
+
+<div class="ref-item" id="regex-PcreMatcher-try_find" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-try_find">regex.PcreMatcher.try_find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L663" target="_blank" rel="noopener" title="regex.PcreMatcher.try_find on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.try_find(m: PcreMatcher, hay: [u8]) -> Option<Span> fails { MatchLimitExceeded }
+```
+
+Leftmost-first match of `m` in `hay`, failing explicitly on `MatchLimitExceeded`.
+
+<div class="ref-item" id="regex-PcreMatcher-try_find_at" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-try_find_at">regex.PcreMatcher.try_find_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L677" target="_blank" rel="noopener" title="regex.PcreMatcher.try_find_at on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.try_find_at(m: PcreMatcher, hay: [u8], at: u64) -> Option<Span> fails { MatchLimitExceeded }
+```
+
+Leftmost-first match of `m` in `hay` starting at or after byte `at`, failing on `MatchLimitExceeded`.
+
+<div class="ref-item" id="regex-PcreMatcher-try_find_at_scratch" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-try_find_at_scratch">regex.PcreMatcher.try_find_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L668" target="_blank" rel="noopener" title="regex.PcreMatcher.try_find_at_scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.try_find_at_scratch(m: PcreMatcher, hay: [u8], at: u64, mut sc: PcreScratch) -> Option<Span> fails { MatchLimitExceeded }
+```
+
+Leftmost-first match of `m` in `hay` starting at or after byte `at`, reusing `sc` and failing on `MatchLimitExceeded`.
+
+<div class="ref-item" id="regex-PcreMatcher-try_has_multiline_match" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-try_has_multiline_match">regex.PcreMatcher.try_has_multiline_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L692" target="_blank" rel="noopener" title="regex.PcreMatcher.try_has_multiline_match on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.try_has_multiline_match(m: PcreMatcher, hay: [u8], drop_eof_after_nl: bool) -> bool fails { MatchLimitExceeded }
+```
+
+Fallible `has_multiline_match` propagating `MatchLimitExceeded`.
+
+<div class="ref-item" id="regex-PcreMatcher-try_is_match" data-of="regex.PcreMatcher"><a class="ref-name" href="#regex-PcreMatcher-try_is_match">regex.PcreMatcher.try_is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L653" target="_blank" rel="noopener" title="regex.PcreMatcher.try_is_match on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreMatcher.try_is_match(m: PcreMatcher, hay: [u8]) -> bool fails { MatchLimitExceeded }
+```
+
+Whether `hay` contains a match of `m`, failing explicitly on `MatchLimitExceeded`.
+
+</div>
+
 <div class="ref-item" id="regex-PcreOptions"><a class="ref-name" href="#regex-PcreOptions">regex.PcreOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L278" target="_blank" rel="noopener" title="regex.PcreOptions on GitHub">pkg/regex/pcre.blood ↗</a></div>
 
 ```blood sig
@@ -356,6 +1047,21 @@ pub struct PcreScratch
 
 Reusable VM scratch buffers for zero-allocation repeated `PcreMatcher` searches.
 
+<div class="ref-members" id="of-regex-PcreScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-PcreScratch-budget_exceeded" data-of="regex.PcreScratch"><a class="ref-name" href="#regex-PcreScratch-budget_exceeded">regex.PcreScratch.budget_exceeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L241" target="_blank" rel="noopener" title="regex.PcreScratch.budget_exceeded on GitHub">pkg/regex/pcre.blood ↗</a></div>
+
+```blood sig
+pub fn PcreScratch.budget_exceeded(sc: PcreScratch) -> bool
+```
+
+Whether the most recent search using `sc` hit a work budget (`MatchLimitExceeded`): one start
+offset's step, instruction or trail budget, or the search-wide ceiling across all of them.
+
+</div>
+
 <div class="ref-item" id="regex-Pike"><a class="ref-name" href="#regex-Pike">regex.Pike</a><a class="ref-of" href="#of-regex-Pike">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L181" target="_blank" rel="noopener" title="regex.Pike on GitHub">pkg/regex/pike.blood ↗</a></div>
 
 ```blood sig
@@ -363,6 +1069,20 @@ pub struct Pike
 ```
 
 Standalone linear-time `O(m * n)` PikeVM engine bundled with its scalar `Alphabet`.
+
+<div class="ref-members" id="of-regex-Pike">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-Pike-work" data-of="regex.Pike"><a class="ref-name" href="#regex-Pike-work">regex.Pike.work</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L335" target="_blank" rel="noopener" title="regex.Pike.work on GitHub">pkg/regex/pike.blood ↗</a></div>
+
+```blood sig
+pub fn Pike.work(p: Pike) -> PikeWork
+```
+
+Allocate reusable `PikeWork` scratch space for `p` (zero allocations on warm reuse).
+
+</div>
 
 <div class="ref-item" id="regex-PikeWork"><a class="ref-name" href="#regex-PikeWork">regex.PikeWork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L187" target="_blank" rel="noopener" title="regex.PikeWork on GitHub">pkg/regex/pike.blood ↗</a></div>
 
@@ -414,6 +1134,31 @@ pub struct Run { lo: u64, hi: u64 }
 pub struct Scanner
 ```
 
+<div class="ref-members" id="of-regex-Scanner">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-Scanner-empty" data-of="regex.Scanner"><a class="ref-name" href="#regex-Scanner-empty">regex.Scanner.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L588" target="_blank" rel="noopener" title="regex.Scanner.empty on GitHub">pkg/regex/regex.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.empty() -> Scanner
+```
+
+A valid inert `Scanner` with two states and no accepting transitions. `end` stops at the
+starting offset for ASCII, EOF, and valid wide scalars (or `d.len` on invalid UTF-8);
+`end_open` returns `Cut.Pending` only at EOF or an incomplete valid UTF-8 prefix.
+
+<div class="ref-item" id="regex-Scanner-from_tables" data-of="regex.Scanner"><a class="ref-name" href="#regex-Scanner-from_tables">regex.Scanner.from_tables</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L603" target="_blank" rel="noopener" title="regex.Scanner.from_tables on GitHub">pkg/regex/regex.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.from_tables(first: [u16; 128], eof: u64, move edges: buf<Edge>, move pages: buf<u16>, move cells: buf<u8>, move runs: buf<Run>) -> Option<Scanner>
+```
+
+Construct a `Scanner` from serialized tables after validating every cross-table index, row
+alignment, class bound, and SWAR run invariant needed so `end` and `end_open` never trap.
+
+</div>
+
 <div class="ref-item" id="regex-Scratch"><a class="ref-name" href="#regex-Scratch">regex.Scratch</a><a class="ref-of" href="#of-regex-Scratch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L292" target="_blank" rel="noopener" title="regex.Scratch on GitHub">pkg/regex/match/find.blood ↗</a></div>
 
 ```blood sig
@@ -425,6 +1170,20 @@ mixed-anchor, runtime-fallback matchers, Unicode `\B` on non-ASCII bytes, and tw
 `(?i)` wide matchers when U+017F or U+212A is present). Flat-DFA, counted-run, Teddy, and
 twin-free Aho-Corasick searches allocate nothing internally and can call
 `Matcher.find_all_bytes_into` directly.
+
+<div class="ref-members" id="of-regex-Scratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-Scratch-new" data-of="regex.Scratch"><a class="ref-name" href="#regex-Scratch-new">regex.Scratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L339" target="_blank" rel="noopener" title="regex.Scratch.new on GitHub">pkg/regex/match/find.blood ↗</a></div>
+
+```blood sig
+pub fn Scratch.new() -> Scratch
+```
+
+Empty reusable search scratch (zero heap allocations; grows lazily on the first PikeVM search).
+
+</div>
 
 <div class="ref-item" id="regex-Span"><a class="ref-name" href="#regex-Span">regex.Span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L285" target="_blank" rel="noopener" title="regex.Span on GitHub">pkg/regex/match/find.blood ↗</a></div>
 
@@ -452,6 +1211,141 @@ pub struct Teddy
 Compiled portable SIMD multi-literal matcher (`2..=64` non-empty byte literals).
 Uses 8-bucket Slim tables for `2..=8` literals and 16-bucket dual-bank Fat tables for `9..=64`
 literals, backed by a flat byte slab and first-byte CSR verification table.
+
+<div class="ref-members" id="of-regex-Teddy">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="regex-Teddy-find" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-find">regex.Teddy.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L191" target="_blank" rel="noopener" title="regex.Teddy.find on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.find(t: Teddy, haystack: [u8]) -> Option<MultiMatch>
+```
+
+Earliest leftmost-first match in `haystack`.
+
+<div class="ref-item" id="regex-Teddy-find_all" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-find_all">regex.Teddy.find_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L220" target="_blank" rel="noopener" title="regex.Teddy.find_all on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.find_all(t: Teddy, haystack: [u8]) -> Vec<MultiMatch>
+```
+
+Every non-overlapping leftmost-first match of `t` in `haystack`, in order.
+
+<div class="ref-item" id="regex-Teddy-find_all_longest" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-find_all_longest">regex.Teddy.find_all_longest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L236" target="_blank" rel="noopener" title="regex.Teddy.find_all_longest on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.find_all_longest(t: Teddy, haystack: [u8]) -> Vec<MultiMatch>
+```
+
+Every non-overlapping leftmost-longest match of `t` in `haystack`, in order.
+
+<div class="ref-item" id="regex-Teddy-find_at" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-find_at">regex.Teddy.find_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L196" target="_blank" rel="noopener" title="regex.Teddy.find_at on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.find_at(t: Teddy, haystack: [u8], from: u64) -> Option<MultiMatch>
+```
+
+Earliest leftmost-first match in `haystack` starting at or after byte `from`.
+
+<div class="ref-item" id="regex-Teddy-find_candidate_at" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-find_candidate_at">regex.Teddy.find_candidate_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L212" target="_blank" rel="noopener" title="regex.Teddy.find_candidate_at on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.find_candidate_at(t: Teddy, haystack: [u8], from: u64) -> u64
+```
+
+Earliest byte offset `>= from` in `haystack` where any literal in `t` starts, or `haystack.len`.
+
+<div class="ref-item" id="regex-Teddy-find_longest_at" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-find_longest_at">regex.Teddy.find_longest_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L201" target="_blank" rel="noopener" title="regex.Teddy.find_longest_at on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.find_longest_at(t: Teddy, haystack: [u8], from: u64) -> Option<MultiMatch>
+```
+
+Earliest leftmost-longest match in `haystack` starting at or after byte `from`.
+
+<div class="ref-item" id="regex-Teddy-find_with_kind" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-find_with_kind">regex.Teddy.find_with_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L206" target="_blank" rel="noopener" title="regex.Teddy.find_with_kind on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.find_with_kind(t: Teddy, haystack: [u8], from: u64, kind: MatchKind) -> Option<MultiMatch>
+```
+
+Earliest match in `haystack` starting at or after byte `from` using `kind` tie-breaking.
+
+<div class="ref-item" id="regex-Teddy-from_bytes" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-from_bytes">regex.Teddy.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L118" target="_blank" rel="noopener" title="regex.Teddy.from_bytes on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.from_bytes(needles: [std.bytes.Bytes], ascii_case_insensitive: bool) -> Option<Teddy>
+```
+
+Build a `Teddy` multi-literal matcher from `2..=64` non-empty raw byte buffers (`0x00..0xFF`).
+
+<div class="ref-item" id="regex-Teddy-from_strs" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-from_strs">regex.Teddy.from_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L102" target="_blank" rel="noopener" title="regex.Teddy.from_strs on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.from_strs(needles: [str], ascii_case_insensitive: bool) -> Option<Teddy>
+```
+
+Build a `Teddy` multi-literal matcher from `2..=64` non-empty UTF-8 strings.
+Returns `None` if `needles.len` is outside `2..=64`, any needle is empty, or total bytes exceed `u32.MAX`.
+
+<div class="ref-item" id="regex-Teddy-from_vecs" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-from_vecs">regex.Teddy.from_vecs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L134" target="_blank" rel="noopener" title="regex.Teddy.from_vecs on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.from_vecs(needles: Vec<Vec<u8>>, ascii_case_insensitive: bool) -> Option<Teddy>
+```
+
+Build a `Teddy` multi-literal matcher from `2..=64` non-empty byte vectors (matches `bgrep`).
+
+<div class="ref-item" id="regex-Teddy-is_fat" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-is_fat">regex.Teddy.is_fat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L156" target="_blank" rel="noopener" title="regex.Teddy.is_fat on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.is_fat(t: Teddy) -> bool
+```
+
+Whether `t` uses 16-bucket dual-bank `FatTeddy` (`true` for `9..=64` literals) vs `SlimTeddy`.
+
+<div class="ref-item" id="regex-Teddy-is_folded" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-is_folded">regex.Teddy.is_folded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L159" target="_blank" rel="noopener" title="regex.Teddy.is_folded on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.is_folded(t: Teddy) -> bool
+```
+
+Whether `t` matches ASCII letters case-insensitively.
+
+<div class="ref-item" id="regex-Teddy-is_match" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-is_match">regex.Teddy.is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L186" target="_blank" rel="noopener" title="regex.Teddy.is_match on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.is_match(t: Teddy, haystack: [u8]) -> bool
+```
+
+Whether any literal in `t` appears anywhere in `haystack`.
+
+<div class="ref-item" id="regex-Teddy-len" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-len">regex.Teddy.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L150" target="_blank" rel="noopener" title="regex.Teddy.len on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.len(t: Teddy) -> u64
+```
+
+Number of literals stored in `t` (`2..=64`).
+
+<div class="ref-item" id="regex-Teddy-matches_whole" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-matches_whole">regex.Teddy.matches_whole</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L163" target="_blank" rel="noopener" title="regex.Teddy.matches_whole on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.matches_whole(t: Teddy, haystack: [u8]) -> bool
+```
+
+Whether any literal in `t` equals the entire `haystack`.
+
+<div class="ref-item" id="regex-Teddy-min_len" data-of="regex.Teddy"><a class="ref-name" href="#regex-Teddy-min_len">regex.Teddy.min_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L153" target="_blank" rel="noopener" title="regex.Teddy.min_len on GitHub">pkg/regex/teddy.blood ↗</a></div>
+
+```blood sig
+pub fn Teddy.min_len(t: Teddy) -> u64
+```
+
+Minimum literal byte length (`>= 1`).
+
+</div>
 
 <div class="ref-item" id="regex-ucd-Fold"><a class="ref-name" href="#regex-ucd-Fold">regex.ucd.Fold</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/ucd/ucd.blood" target="_blank" rel="noopener" title="regex.ucd.Fold on GitHub">pkg/regex/ucd/ucd.blood ↗</a></div>
 
@@ -1476,855 +2370,6 @@ pub fn validate_template(tpl: str, names: [str], captures: u64) fails { Refused 
 
 Validate replacement template `tpl` against `names` (1-based slice) and explicit `captures`
 count, refusing unclosed `${`, empty `${}`, out-of-range group indices, and unknown names.
-
-
-## Methods
-
-<p class="ref-owner" id="of-regex-AhoCorasick"><a href="#regex-AhoCorasick">regex.AhoCorasick</a></p>
-
-<div class="ref-item" id="regex-AhoCorasick-find_at"><a class="ref-name" href="#regex-AhoCorasick-find_at">regex.AhoCorasick.find_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L591" target="_blank" rel="noopener" title="regex.AhoCorasick.find_at on GitHub">pkg/regex/aho.blood ↗</a></div>
-
-```blood sig
-pub fn AhoCorasick.find_at(a: AhoCorasick, m: Matcher, d: [u8], from: u64) -> Option<Span>
-```
-
-Leftmost-first match at or after byte `from`: the smallest start where any arm matches, and
-among the arms matching there the lowest arm index (alternation order), like the PikeVM.
-
-A `-w` matcher checks every arm's `(?<!\w)…(?!\w)` edges **before** the arm can become the
-best hit, so an arm the boundary rejects never hides another arm at the same start (`a|ab` on
-`"ab "` reports `ab`, `a b|a` on `"a bc"` reports `a`).
-
-<div class="ref-item" id="regex-AhoCorasick-find_at_mode"><a class="ref-name" href="#regex-AhoCorasick-find_at_mode">regex.AhoCorasick.find_at_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L596" target="_blank" rel="noopener" title="regex.AhoCorasick.find_at_mode on GitHub">pkg/regex/aho.blood ↗</a></div>
-
-```blood sig
-pub fn AhoCorasick.find_at_mode(a: AhoCorasick, m: Matcher, d: [u8], from: u64, longest: bool) -> Option<Span>
-```
-
-<div class="ref-item" id="regex-AhoCorasick-find_bytes_at"><a class="ref-name" href="#regex-AhoCorasick-find_bytes_at">regex.AhoCorasick.find_bytes_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L645" target="_blank" rel="noopener" title="regex.AhoCorasick.find_bytes_at on GitHub">pkg/regex/aho.blood ↗</a></div>
-
-```blood sig
-pub fn AhoCorasick.find_bytes_at(a: AhoCorasick, d: [u8], from: u64) -> Option<Span>
-```
-
-Leftmost-first match at or after byte `from` over plain byte haystacks: the smallest start
-where any arm matches, and among the arms matching there the lowest alternation index. No
-`Matcher` and no word boundaries — `bgrep` applies its own Unicode `-w` edges and re-asks
-other arms at the same start, exactly as it does after a Teddy hit.
-
-<div class="ref-item" id="regex-AhoCorasick-find_candidate_at"><a class="ref-name" href="#regex-AhoCorasick-find_candidate_at">regex.AhoCorasick.find_candidate_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L656" target="_blank" rel="noopener" title="regex.AhoCorasick.find_candidate_at on GitHub">pkg/regex/aho.blood ↗</a></div>
-
-```blood sig
-pub fn AhoCorasick.find_candidate_at(a: AhoCorasick, m: Matcher, d: [u8], from: u64) -> u64
-```
-
-Earliest byte offset `>= from` where a match starts, or `d.len` when none does. A `-w` answer
-is a real match start, never a start whose boundary an arm already failed.
-
-<div class="ref-item" id="regex-AhoCorasick-len"><a class="ref-name" href="#regex-AhoCorasick-len">regex.AhoCorasick.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L580" target="_blank" rel="noopener" title="regex.AhoCorasick.len on GitHub">pkg/regex/aho.blood ↗</a></div>
-
-```blood sig
-pub fn AhoCorasick.len(a: AhoCorasick) -> u64
-```
-
-Number of literals the automaton holds.
-
-<div class="ref-item" id="regex-AhoCorasick-min_len"><a class="ref-name" href="#regex-AhoCorasick-min_len">regex.AhoCorasick.min_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/aho.blood#L583" target="_blank" rel="noopener" title="regex.AhoCorasick.min_len on GitHub">pkg/regex/aho.blood ↗</a></div>
-
-```blood sig
-pub fn AhoCorasick.min_len(a: AhoCorasick) -> u64
-```
-
-Shortest literal byte length (`>= 1`).
-
-<p class="ref-owner" id="of-regex-ByteMask"><a href="#regex-ByteMask">regex.ByteMask</a></p>
-
-<div class="ref-item" id="regex-ByteMask-allows"><a class="ref-name" href="#regex-ByteMask-allows">regex.ByteMask.allows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/prefilter.blood#L40" target="_blank" rel="noopener" title="regex.ByteMask.allows on GitHub">pkg/regex/prefilter.blood ↗</a></div>
-
-```blood sig
-pub fn ByteMask.allows(m: ByteMask, b: u8) -> bool
-```
-
-Whether `b` is allowed by `m`.
-
-<p class="ref-owner" id="of-regex-Captures"><a href="#regex-Captures">regex.Captures</a></p>
-
-<div class="ref-item" id="regex-Captures-get"><a class="ref-name" href="#regex-Captures-get">regex.Captures.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L356" target="_blank" rel="noopener" title="regex.Captures.get on GitHub">pkg/regex/pike.blood ↗</a></div>
-
-```blood sig
-pub fn Captures.get(c: Captures, idx: u64) -> Option<Span>
-```
-
-Half-open byte `Span` of capture group `idx` (`0` = full match), or `None` if unmatched.
-
-<div class="ref-item" id="regex-Captures-group"><a class="ref-name" href="#regex-Captures-group">regex.Captures.group</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L369" target="_blank" rel="noopener" title="regex.Captures.group on GitHub">pkg/regex/pike.blood ↗</a></div>
-
-```blood sig
-pub fn Captures.group(c: Captures, idx: u64) -> Option<(u64, u64)>
-```
-
-Half-open `(lo, hi)` byte bounds of capture group `idx`, or `None` if unmatched.
-
-<div class="ref-item" id="regex-Captures-len"><a class="ref-name" href="#regex-Captures-len">regex.Captures.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L352" target="_blank" rel="noopener" title="regex.Captures.len on GitHub">pkg/regex/pike.blood ↗</a></div>
-
-```blood sig
-pub fn Captures.len(c: Captures) -> u64
-```
-
-Number of capture slots including group 0 (the entire match): `1 + explicit_captures`.
-
-<div class="ref-item" id="regex-Captures-name"><a class="ref-name" href="#regex-Captures-name">regex.Captures.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L377" target="_blank" rel="noopener" title="regex.Captures.name on GitHub">pkg/regex/pike.blood ↗</a></div>
-
-```blood sig
-pub fn Captures.name(c: Captures, name: str) -> Option<Span>
-```
-
-Half-open byte `Span` of named capture group `name`, or `None` if unknown or unmatched.
-
-<div class="ref-item" id="regex-Captures-named"><a class="ref-name" href="#regex-Captures-named">regex.Captures.named</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L385" target="_blank" rel="noopener" title="regex.Captures.named on GitHub">pkg/regex/pike.blood ↗</a></div>
-
-```blood sig
-pub fn Captures.named(c: Captures, name: str) -> Option<(u64, u64)>
-```
-
-Half-open `(lo, hi)` byte bounds of named capture group `name`, or `None` if unknown or unmatched.
-
-<div class="ref-item" id="regex-Captures-span"><a class="ref-name" href="#regex-Captures-span">regex.Captures.span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L343" target="_blank" rel="noopener" title="regex.Captures.span on GitHub">pkg/regex/pike.blood ↗</a></div>
-
-```blood sig
-pub fn Captures.span(lo: u64, hi: u64) -> Captures
-```
-
-Single-span `Captures` binding group `0` (`$0`, `${0}`, `$00`, `${00}`) to `lo..hi` without heap allocation.
-
-<div class="ref-item" id="regex-Captures-text"><a class="ref-name" href="#regex-Captures-text">regex.Captures.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L393" target="_blank" rel="noopener" title="regex.Captures.text on GitHub">pkg/regex/pike.blood ↗</a></div>
-
-```blood sig
-pub fn Captures.text(c: Captures, hay: str, idx: u64) -> Option<str>
-```
-
-Substring of `hay` matched by capture group `idx`, or `None` if unmatched or out of bounds.
-
-<p class="ref-owner" id="of-regex-Edge"><a href="#regex-Edge">regex.Edge</a></p>
-
-<div class="ref-item" id="regex-Edge-next"><a class="ref-name" href="#regex-Edge-next">regex.Edge.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L570" target="_blank" rel="noopener" title="regex.Edge.next on GitHub">pkg/regex/regex.blood ↗</a></div>
-
-```blood sig
-pub fn Edge.next(e: Edge) -> u64
-```
-
-<div class="ref-item" id="regex-Edge-runs"><a class="ref-name" href="#regex-Edge-runs">regex.Edge.runs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L572" target="_blank" rel="noopener" title="regex.Edge.runs on GitHub">pkg/regex/regex.blood ↗</a></div>
-
-```blood sig
-pub fn Edge.runs(e: Edge) -> bool
-```
-
-<div class="ref-item" id="regex-Edge-saves"><a class="ref-name" href="#regex-Edge-saves">regex.Edge.saves</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L571" target="_blank" rel="noopener" title="regex.Edge.saves on GitHub">pkg/regex/regex.blood ↗</a></div>
-
-```blood sig
-pub fn Edge.saves(e: Edge) -> bool
-```
-
-<p class="ref-owner" id="of-regex-Matcher"><a href="#regex-Matcher">regex.Matcher</a></p>
-
-<div class="ref-item" id="regex-Matcher-capture_index"><a class="ref-name" href="#regex-Matcher-capture_index">regex.Matcher.capture_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L167" target="_blank" rel="noopener" title="regex.Matcher.capture_index on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.capture_index(m: Matcher, name: str) -> Option<u64>
-```
-
-1-based capture group index for `name`, or `None` if no group has that name.
-
-<div class="ref-item" id="regex-Matcher-capture_names"><a class="ref-name" href="#regex-Matcher-capture_names">regex.Matcher.capture_names</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L162" target="_blank" rel="noopener" title="regex.Matcher.capture_names on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.capture_names(m: Matcher) -> [str]
-```
-
-Capture group names in 1-based open-paren order (`""` if unnamed; slot `i` is group `i + 1`).
-
-<div class="ref-item" id="regex-Matcher-captures"><a class="ref-name" href="#regex-Matcher-captures">regex.Matcher.captures</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L8" target="_blank" rel="noopener" title="regex.Matcher.captures on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.captures(m: Matcher, hay: str) -> Option<Captures>
-```
-
-First leftmost-first match of `m` in `hay` with all capture group spans.
-
-<div class="ref-item" id="regex-Matcher-captures_all"><a class="ref-name" href="#regex-Matcher-captures_all">regex.Matcher.captures_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L113" target="_blank" rel="noopener" title="regex.Matcher.captures_all on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.captures_all(m: Matcher, hay: str) -> Vec<Captures>
-```
-
-Eagerly collects every non-overlapping leftmost-first match of `m` in `hay` (with capture
-group spans) into `Vec<Captures>`, suppressing empty matches immediately adjacent to the end
-of the previous non-empty match.
-
-<div class="ref-item" id="regex-Matcher-captures_at"><a class="ref-name" href="#regex-Matcher-captures_at">regex.Matcher.captures_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L95" target="_blank" rel="noopener" title="regex.Matcher.captures_at on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.captures_at(m: Matcher, hay: str, from: u64) -> Option<Captures>
-```
-
-First leftmost-first match of `m` in `hay` at or after byte `from`, with capture group spans.
-
-<div class="ref-item" id="regex-Matcher-compile"><a class="ref-name" href="#regex-Matcher-compile">regex.Matcher.compile</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L203" target="_blank" rel="noopener" title="regex.Matcher.compile on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.compile(pattern: str, options: CompileOptions) -> Matcher fails { Refused }
-```
-
-Parse `pattern` against the builtin pinned UCD 16.0.0 tables and compile it to a `Matcher`.
-Supports inline `(?-u)` / `(?u)` / `(?s)` flags under `Dialect.Default`, or POSIX.1-2017
-BRE/ERE under `Dialect.PosixBre` / `Dialect.PosixEre`; refuses unsupported syntax, unknown
-properties, or patterns exceeding the selected `options.budget`.
-
-<div class="ref-item" id="regex-Matcher-compile_with_unicode"><a class="ref-name" href="#regex-Matcher-compile_with_unicode">regex.Matcher.compile_with_unicode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L225" target="_blank" rel="noopener" title="regex.Matcher.compile_with_unicode on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.compile_with_unicode(pattern: str, tables: Unicode, options: CompileOptions) -> Matcher fails { Refused }
-```
-
-Parse `pattern` against caller-pinned `tables` (such as `regex.ascii()`) and compile it to a
-`Matcher`.
-
-<div class="ref-item" id="regex-Matcher-find_all_bytes_into"><a class="ref-name" href="#regex-Matcher-find_all_bytes_into">regex.Matcher.find_all_bytes_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L478" target="_blank" rel="noopener" title="regex.Matcher.find_all_bytes_into on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.find_all_bytes_into(m: Matcher, hay: [u8], mut out: buf<Span>)
-```
-
-Appends every non-overlapping match of `m` inside raw bytes `hay` to `out`, in the same order
-and with the same empty-match rules as `find_all_bytes`. Call `out.clear()` beforehand to
-reuse `out`'s backing buffer across lines or chunks; flat-DFA, counted-run, Teddy, and
-Aho-Corasick matchers allocate nothing once `out` has capacity, except twin-bearing `(?i)`
-wide matchers, which allocate `PikeWork` when U+017F or U+212A is present in `hay`.
-
-<div class="ref-item" id="regex-Matcher-find_all_bytes_into_scratch"><a class="ref-name" href="#regex-Matcher-find_all_bytes_into_scratch">regex.Matcher.find_all_bytes_into_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L484" target="_blank" rel="noopener" title="regex.Matcher.find_all_bytes_into_scratch on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.find_all_bytes_into_scratch(m: Matcher, hay: [u8], mut scratch: Scratch, mut out: buf<Span>)
-```
-
-Like `Matcher.find_all_bytes_into`, reusing `scratch` when `m` executes via the PikeVM
-(lazy, multiline, mixed-anchor, runtime fallback, or Unicode `\B` on non-ASCII bytes).
-
-<div class="ref-item" id="regex-Matcher-find_bytes_at"><a class="ref-name" href="#regex-Matcher-find_bytes_at">regex.Matcher.find_bytes_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L436" target="_blank" rel="noopener" title="regex.Matcher.find_bytes_at on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.find_bytes_at(m: Matcher, hay: [u8], from: u64) -> Option<Span>
-```
-
-Leftmost-longest valid UTF-8 match of `m` inside raw bytes `hay` starting at or after byte
-`from`, preserving full anchor and word-boundary context before `from` (`^` stays pinned to
-byte 0, `$` to `hay.len`, and `\b`/`\B` inspect bytes preceding `from`). Returns `None` when
-`from > hay.len`; `from == hay.len` still matches empty anchors such as `$` or `\b`. In Unicode
-mode, a `from` inside a valid multi-byte UTF-8 scalar advances to the next scalar boundary.
-
-<div class="ref-item" id="regex-Matcher-find_bytes_at_scratch"><a class="ref-name" href="#regex-Matcher-find_bytes_at_scratch">regex.Matcher.find_bytes_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L439" target="_blank" rel="noopener" title="regex.Matcher.find_bytes_at_scratch on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.find_bytes_at_scratch(m: Matcher, hay: [u8], from: u64, mut scratch: Scratch) -> Option<Span>
-```
-
-Like `Matcher.find_bytes_at`, reusing `scratch` when `m` executes via the PikeVM.
-
-<div class="ref-item" id="regex-Matcher-from_parsed"><a class="ref-name" href="#regex-Matcher-from_parsed">regex.Matcher.from_parsed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L255" target="_blank" rel="noopener" title="regex.Matcher.from_parsed on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.from_parsed(parsed: Parsed, options: CompileOptions) -> Matcher fails { Refused }
-```
-
-Compile an already-parsed `Parsed` tree to a `Matcher` without re-parsing.
-Applies `options.word`, `options.budget`, and `options.longest`; `options.unicode`,
-`options.ucp`, and `options.dialect` are parse-time options and do not alter `parsed`. Whole-word compilation
-(`word: true`) of a tree parsed against custom pinned `Unicode` tables in Unicode mode requires
-`Matcher.compile_with_unicode`.
-
-<div class="ref-item" id="regex-Matcher-has_fast_wide_class"><a class="ref-name" href="#regex-Matcher-has_fast_wide_class">regex.Matcher.has_fast_wide_class</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L150" target="_blank" rel="noopener" title="regex.Matcher.has_fast_wide_class on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.has_fast_wide_class(m: Matcher) -> bool
-```
-
-Whether all wide scalars share one DFA class, enabling the byte-scan fast path.
-
-<div class="ref-item" id="regex-Matcher-has_flat_dfa"><a class="ref-name" href="#regex-Matcher-has_flat_dfa">regex.Matcher.has_flat_dfa</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L710" target="_blank" rel="noopener" title="regex.Matcher.has_flat_dfa on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.has_flat_dfa(m: Matcher) -> bool
-```
-
-Whether `is_match`/`find` can search a whole buffer with flat transitions or a counted edge.
-
-<div class="ref-item" id="regex-Matcher-has_teddy"><a class="ref-name" href="#regex-Matcher-has_teddy">regex.Matcher.has_teddy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L715" target="_blank" rel="noopener" title="regex.Matcher.has_teddy on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.has_teddy(m: Matcher) -> bool
-```
-
-Whether `m` compiled a portable SIMD `Teddy` multi-literal prefilter (`2..=64` literals).
-
-<div class="ref-item" id="regex-Matcher-is_anchored"><a class="ref-name" href="#regex-Matcher-is_anchored">regex.Matcher.is_anchored</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L146" target="_blank" rel="noopener" title="regex.Matcher.is_anchored on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.is_anchored(m: Matcher) -> bool
-```
-
-Whether a search may only match at the beginning of the input.
-
-<div class="ref-item" id="regex-Matcher-is_match_bytes_at"><a class="ref-name" href="#regex-Matcher-is_match_bytes_at">regex.Matcher.is_match_bytes_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L368" target="_blank" rel="noopener" title="regex.Matcher.is_match_bytes_at on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.is_match_bytes_at(m: Matcher, hay: [u8], from: u64) -> bool
-```
-
-Whether `m`'s pattern matches any valid UTF-8 span inside the raw bytes `hay` starting at or
-after byte `from`, preserving full anchor and word-boundary context before `from` (`^` stays
-pinned to byte 0, `$` to `hay.len`, and `\b`/`\B` inspect bytes preceding `from`). Returns
-`false` when `from > hay.len`.
-
-<div class="ref-item" id="regex-Matcher-is_match_bytes_at_scratch"><a class="ref-name" href="#regex-Matcher-is_match_bytes_at_scratch">regex.Matcher.is_match_bytes_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L407" target="_blank" rel="noopener" title="regex.Matcher.is_match_bytes_at_scratch on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.is_match_bytes_at_scratch(m: Matcher, hay: [u8], from: u64, mut scratch: Scratch) -> bool
-```
-
-Like `Matcher.is_match_bytes_at`, reusing `scratch` and stopping at the first match
-without recording capture groups (including on leftmost-longest PikeVM matchers). Twin-bearing
-wide matchers still record the two whole-match slots inside each bounded fold-twin window.
-
-<div class="ref-item" id="regex-Matcher-matches"><a class="ref-name" href="#regex-Matcher-matches">regex.Matcher.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L172" target="_blank" rel="noopener" title="regex.Matcher.matches on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.matches(m: Matcher, s: str) -> bool
-```
-
-Whether all of `s` spells `m`'s pattern. Delegates to `matches_bytes`.
-
-<div class="ref-item" id="regex-Matcher-next_candidate"><a class="ref-name" href="#regex-Matcher-next_candidate">regex.Matcher.next_candidate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/scan.blood#L598" target="_blank" rel="noopener" title="regex.Matcher.next_candidate on GitHub">pkg/regex/match/scan.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.next_candidate(m: Matcher, data: [u8], from: u64, to: u64) -> u64 requires from <= to && to <= data.len
-```
-
-Earliest byte offset in `from..to` that can belong to a match, using the same sound Teddy
-and AST prefilters as the DFA. Any match starting inside `from..to` whose required byte sits
-at or past `to` spans `to - 1`, so required-byte prefilters scan to `data.len` and report
-`hit` when inside `from..to` or `to - 1` when at or past `to`; every match starting inside
-`from..to` is answered below `to`, at or before one of its own bytes. The answer may be a false positive,
-never a false negative. Line-oriented callers can verify only the records owning these candidates.
-
-<div class="ref-item" id="regex-Matcher-prefilter"><a class="ref-name" href="#regex-Matcher-prefilter">regex.Matcher.prefilter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L154" target="_blank" rel="noopener" title="regex.Matcher.prefilter on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.prefilter(m: Matcher) -> Prefilter
-```
-
-The sound required-byte filter available to a caller driving its own scan.
-
-<div class="ref-item" id="regex-Matcher-scratch"><a class="ref-name" href="#regex-Matcher-scratch">regex.Matcher.scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L344" target="_blank" rel="noopener" title="regex.Matcher.scratch on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.scratch(m: Matcher) -> Scratch
-```
-
-Reusable search scratch sized for `m` (empty when `m` does not route through the PikeVM).
-
-<div class="ref-item" id="regex-Matcher-teddy_is_full"><a class="ref-name" href="#regex-Matcher-teddy_is_full">regex.Matcher.teddy_is_full</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L720" target="_blank" rel="noopener" title="regex.Matcher.teddy_is_full on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.teddy_is_full(m: Matcher) -> bool
-```
-
-Whether `m` is a pure multi-literal alternation served directly by `Teddy`.
-
-<div class="ref-item" id="regex-Matcher-uses_pike"><a class="ref-name" href="#regex-Matcher-uses_pike">regex.Matcher.uses_pike</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match.blood#L142" target="_blank" rel="noopener" title="regex.Matcher.uses_pike on GitHub">pkg/regex/match.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.uses_pike(m: Matcher) -> bool
-```
-
-Whether `m` routes matching through the general Pike engine instead of a deterministic scan.
-
-<p class="ref-owner" id="of-regex-Parsed"><a href="#regex-Parsed">regex.Parsed</a></p>
-
-<div class="ref-item" id="regex-Parsed-allows_line_mode"><a class="ref-name" href="#regex-Parsed-allows_line_mode">regex.Parsed.allows_line_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L260" target="_blank" rel="noopener" title="regex.Parsed.allows_line_mode on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn Parsed.allows_line_mode(parsed: Parsed, crlf: bool) -> bool
-```
-
-Whether `parsed` contains no line/text anchors (`^`/`$`/`\A`/`\z`), negative lookahead
-(`Part.Not`), or `\n` (and `\r` when `crlf` is set), so `-U` matches line-by-line search.
-
-<div class="ref-item" id="regex-Parsed-allows_whole_buf"><a class="ref-name" href="#regex-Parsed-allows_whole_buf">regex.Parsed.allows_whole_buf</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L248" target="_blank" rel="noopener" title="regex.Parsed.allows_whole_buf on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn Parsed.allows_whole_buf(parsed: Parsed) -> bool
-```
-
-Whether `parsed` contains no anchors (`^`/`$`/`\A`/`\z`), word boundaries (`\b`/`\B`),
-or single-symbol negative lookahead (`Part.Not`, `(?!X)`), so scanning across raw newlines
-in a whole buffer yields the exact same matching lines as line-by-line matching.
-
-<div class="ref-item" id="regex-Parsed-clear_lazy"><a class="ref-name" href="#regex-Parsed-clear_lazy">regex.Parsed.clear_lazy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse.blood#L274" target="_blank" rel="noopener" title="regex.Parsed.clear_lazy on GitHub">pkg/regex/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Parsed.clear_lazy(mut parsed: Parsed)
-```
-
-Clear `has_lazy` so `Matcher.from_parsed` may build a flat DFA for presence checks
-(`is_match` / `matches`) instead of forcing PikeVM routing. The underlying `Part.Repeat` nodes
-keep their `lazy` flag so `prog` preserves lazy spans in `pike_find_all_bytes_raw` and
-`captures`; callers that rely on lazy `find` spans should leave `has_lazy` set.
-
-<div class="ref-item" id="regex-Parsed-has_text_anchor"><a class="ref-name" href="#regex-Parsed-has_text_anchor">regex.Parsed.has_text_anchor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse.blood#L260" target="_blank" rel="noopener" title="regex.Parsed.has_text_anchor on GitHub">pkg/regex/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Parsed.has_text_anchor(parsed: Parsed) -> bool
-```
-
-Whether any part asserts the start or end of the whole input, rather than a line.
-
-<div class="ref-item" id="regex-Parsed-info"><a class="ref-name" href="#regex-Parsed-info">regex.Parsed.info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse.blood#L240" target="_blank" rel="noopener" title="regex.Parsed.info on GitHub">pkg/regex/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Parsed.info(parsed: Parsed) -> PatternInfo
-```
-
-Structural properties derived directly from an already-parsed `Parsed` tree.
-
-<div class="ref-item" id="regex-Parsed-required_literal_sets"><a class="ref-name" href="#regex-Parsed-required_literal_sets">regex.Parsed.required_literal_sets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/parse.blood#L283" target="_blank" rel="noopener" title="regex.Parsed.required_literal_sets on GitHub">pkg/regex/parse.blood ↗</a></div>
-
-```blood sig
-pub fn Parsed.required_literal_sets(parsed: Parsed) -> Vec<Vec<str>>
-```
-
-Maximal mandatory contiguous exact-ASCII literal disjunctions (2..=8 unique non-empty arms,
-each at least 3 bytes and up to `LITERAL_LIMIT` bytes, containing no newline, capped at 64 sets)
-extracted directly from the parsed AST. Every match contains at least one arm from each
-returned set; inline `(?i)` and character classes come from resolved scalar sets, so Unicode
-fold orbits (`s`/`S`/`ſ`, `k`/`K`/`K`) and non-ASCII/raw-high-byte classes are excluded.
-
-<p class="ref-owner" id="of-regex-PcreMatcher"><a href="#regex-PcreMatcher">regex.PcreMatcher</a></p>
-
-<div class="ref-item" id="regex-PcreMatcher-allows_line_mode"><a class="ref-name" href="#regex-PcreMatcher-allows_line_mode">regex.PcreMatcher.allows_line_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L322" target="_blank" rel="noopener" title="regex.PcreMatcher.allows_line_mode on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.allows_line_mode(m: PcreMatcher, crlf: bool) -> bool
-```
-
-Whether `m` uses no line/text anchors, lookarounds, or backreferences and cannot match `\n`
-(nor `\r` when `crlf` is set), so `-U` matches standard line-by-line search.
-
-<div class="ref-item" id="regex-PcreMatcher-buf_candidate_is_start"><a class="ref-name" href="#regex-PcreMatcher-buf_candidate_is_start">regex.PcreMatcher.buf_candidate_is_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L442" target="_blank" rel="noopener" title="regex.PcreMatcher.buf_candidate_is_start on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.buf_candidate_is_start(m: PcreMatcher) -> bool
-```
-
-Whether offsets returned by `find_buf_candidate` are exact sound match-start floors on their line.
-
-<div class="ref-item" id="regex-PcreMatcher-buf_prefilter_needs_scratch"><a class="ref-name" href="#regex-PcreMatcher-buf_prefilter_needs_scratch">regex.PcreMatcher.buf_prefilter_needs_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L447" target="_blank" rel="noopener" title="regex.PcreMatcher.buf_prefilter_needs_scratch on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.buf_prefilter_needs_scratch(m: PcreMatcher) -> bool
-```
-
-Whether the scanner uses scratch to try the last winning alternative first.
-
-<div class="ref-item" id="regex-PcreMatcher-capture_index"><a class="ref-name" href="#regex-PcreMatcher-capture_index">regex.PcreMatcher.capture_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L458" target="_blank" rel="noopener" title="regex.PcreMatcher.capture_index on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.capture_index(m: PcreMatcher, name: str) -> Option<u32>
-```
-
-1-based capture group index for `name`, or `None` if no capture group has that name.
-
-<div class="ref-item" id="regex-PcreMatcher-capture_names"><a class="ref-name" href="#regex-PcreMatcher-capture_names">regex.PcreMatcher.capture_names</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L453" target="_blank" rel="noopener" title="regex.PcreMatcher.capture_names on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.capture_names(m: PcreMatcher) -> [str]
-```
-
-Capture group names in 1-based open-paren order (`""` if unnamed; index `i` is group `i + 1`).
-
-<div class="ref-item" id="regex-PcreMatcher-captures_at"><a class="ref-name" href="#regex-PcreMatcher-captures_at">regex.PcreMatcher.captures_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L648" target="_blank" rel="noopener" title="regex.PcreMatcher.captures_at on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.captures_at(m: PcreMatcher, hay: [u8], at: u64) -> Option<Vec<Option<Span>>>
-```
-
-Leftmost-first match of `m` in `hay` at or after byte `at`, returning capture group spans
-(`0` = full match, `1..=captures` = explicit groups).
-
-<div class="ref-item" id="regex-PcreMatcher-captures_at_scratch"><a class="ref-name" href="#regex-PcreMatcher-captures_at_scratch">regex.PcreMatcher.captures_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L588" target="_blank" rel="noopener" title="regex.PcreMatcher.captures_at_scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.captures_at_scratch(m: PcreMatcher, hay: [u8], at: u64, mut sc: PcreScratch) -> Option<Vec<Option<Span>>>
-```
-
-Leftmost-first match of `m` in `hay` at or after byte `at`, reusing `sc` and returning
-capture group spans (`0` = full match, `1..=captures` = explicit groups).
-
-<div class="ref-item" id="regex-PcreMatcher-count_all"><a class="ref-name" href="#regex-PcreMatcher-count_all">regex.PcreMatcher.count_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L535" target="_blank" rel="noopener" title="regex.PcreMatcher.count_all on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.count_all(m: PcreMatcher, hay: [u8], drop_eof_after_nl: bool) -> u64
-```
-
-Count non-overlapping matches. An empty match touching the last nonempty match
-is suppressed; empty matches step by one byte to match `rg -P --count-matches`.
-
-<div class="ref-item" id="regex-PcreMatcher-find"><a class="ref-name" href="#regex-PcreMatcher-find">regex.PcreMatcher.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L478" target="_blank" rel="noopener" title="regex.PcreMatcher.find on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.find(m: PcreMatcher, hay: [u8]) -> Option<Span>
-```
-
-Leftmost-first match of `m` in `hay`.
-
-<div class="ref-item" id="regex-PcreMatcher-find_at"><a class="ref-name" href="#regex-PcreMatcher-find_at">regex.PcreMatcher.find_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L503" target="_blank" rel="noopener" title="regex.PcreMatcher.find_at on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.find_at(m: PcreMatcher, hay: [u8], at: u64) -> Option<Span>
-```
-
-Leftmost-first match at or after byte `at`. An empty match can land at the
-requested byte even inside a scalar. \G always tests the original `at`.
-
-<div class="ref-item" id="regex-PcreMatcher-find_at_scratch"><a class="ref-name" href="#regex-PcreMatcher-find_at_scratch">regex.PcreMatcher.find_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L483" target="_blank" rel="noopener" title="regex.PcreMatcher.find_at_scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.find_at_scratch(m: PcreMatcher, hay: [u8], at: u64, mut sc: PcreScratch) -> Option<Span>
-```
-
-Leftmost-first match of `m` in `hay` starting at or after byte `at`, reusing `sc`.
-
-<div class="ref-item" id="regex-PcreMatcher-find_buf_candidate"><a class="ref-name" href="#regex-PcreMatcher-find_buf_candidate">regex.PcreMatcher.find_buf_candidate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L546" target="_blank" rel="noopener" title="regex.PcreMatcher.find_buf_candidate on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.find_buf_candidate(m: PcreMatcher, data: [u8], from: u64, crlf: bool, mut sc: PcreScratch) -> u64
-```
-
-Earliest candidate byte offset `>= from` in `data` under `m`'s whole-buffer SIMD prefilter,
-or `data.len` if no candidate exists.
-
-<div class="ref-item" id="regex-PcreMatcher-find_buf_candidate_fast"><a class="ref-name" href="#regex-PcreMatcher-find_buf_candidate_fast">regex.PcreMatcher.find_buf_candidate_fast</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L463" target="_blank" rel="noopener" title="regex.PcreMatcher.find_buf_candidate_fast on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.find_buf_candidate_fast(m: PcreMatcher, data: [u8], from: u64, crlf: bool) -> u64
-```
-
-Scratch-free whole-buffer candidate scanner for `Lit1`, `Lit2`, and `StartSkip` prefilters
-(avoids allocating `PcreScratch` on chunks containing zero prefilter hits).
-
-<div class="ref-item" id="regex-PcreMatcher-has_buf_prefilter"><a class="ref-name" href="#regex-PcreMatcher-has_buf_prefilter">regex.PcreMatcher.has_buf_prefilter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L431" target="_blank" rel="noopener" title="regex.PcreMatcher.has_buf_prefilter on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.has_buf_prefilter(m: PcreMatcher, crlf: bool) -> bool
-```
-
-Whether `m` has a sound whole-buffer SIMD prefilter valid under `crlf` mode.
-
-<div class="ref-item" id="regex-PcreMatcher-has_multiline_match"><a class="ref-name" href="#regex-PcreMatcher-has_multiline_match">regex.PcreMatcher.has_multiline_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L517" target="_blank" rel="noopener" title="regex.PcreMatcher.has_multiline_match on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.has_multiline_match(m: PcreMatcher, hay: [u8], drop_eof_after_nl: bool) -> bool
-```
-
-Whether `hay` contains at least one valid multiline match of `m` (ignoring a zero-width match
-at `hay.len` when `drop_eof_after_nl` is set).
-
-<div class="ref-item" id="regex-PcreMatcher-has_reset_start"><a class="ref-name" href="#regex-PcreMatcher-has_reset_start">regex.PcreMatcher.has_reset_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L316" target="_blank" rel="noopener" title="regex.PcreMatcher.has_reset_start on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.has_reset_start(m: PcreMatcher) -> bool
-```
-
-Whether `m` contains a `\K` (`ResetStart`) match-start reset operator.
-
-<div class="ref-item" id="regex-PcreMatcher-is_match"><a class="ref-name" href="#regex-PcreMatcher-is_match">regex.PcreMatcher.is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L469" target="_blank" rel="noopener" title="regex.PcreMatcher.is_match on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.is_match(m: PcreMatcher, hay: [u8]) -> bool
-```
-
-Whether `hay` contains a match of `m`.
-
-<div class="ref-item" id="regex-PcreMatcher-line_passes_prefilter"><a class="ref-name" href="#regex-PcreMatcher-line_passes_prefilter">regex.PcreMatcher.line_passes_prefilter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L570" target="_blank" rel="noopener" title="regex.PcreMatcher.line_passes_prefilter on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.line_passes_prefilter(m: PcreMatcher, line: [u8]) -> bool
-```
-
-Fast candidate-line check (minimum byte length + secondary required literal) before invoking VM.
-
-<div class="ref-item" id="regex-PcreMatcher-min_line_bytes"><a class="ref-name" href="#regex-PcreMatcher-min_line_bytes">regex.PcreMatcher.min_line_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre/prefilter.blood#L426" target="_blank" rel="noopener" title="regex.PcreMatcher.min_line_bytes on GitHub">pkg/regex/pcre/prefilter.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.min_line_bytes(m: PcreMatcher) -> u64
-```
-
-Minimum line byte length required for `m` to match any single line.
-
-<div class="ref-item" id="regex-PcreMatcher-scratch"><a class="ref-name" href="#regex-PcreMatcher-scratch">regex.PcreMatcher.scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L376" target="_blank" rel="noopener" title="regex.PcreMatcher.scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.scratch(m: PcreMatcher) -> PcreScratch
-```
-
-Allocate reusable VM scratch buffers sized for `m`. A later matcher can grow them.
-
-<div class="ref-item" id="regex-PcreMatcher-try_captures_at"><a class="ref-name" href="#regex-PcreMatcher-try_captures_at">regex.PcreMatcher.try_captures_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L630" target="_blank" rel="noopener" title="regex.PcreMatcher.try_captures_at on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.try_captures_at(m: PcreMatcher, hay: [u8], at: u64) -> Option<Vec<Option<Span>>> fails { MatchLimitExceeded }
-```
-
-Leftmost-first match of `m` in `hay` at or after byte `at`, failing on `MatchLimitExceeded`.
-
-<div class="ref-item" id="regex-PcreMatcher-try_captures_at_scratch"><a class="ref-name" href="#regex-PcreMatcher-try_captures_at_scratch">regex.PcreMatcher.try_captures_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L621" target="_blank" rel="noopener" title="regex.PcreMatcher.try_captures_at_scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.try_captures_at_scratch(m: PcreMatcher, hay: [u8], at: u64, mut sc: PcreScratch) -> Option<Vec<Option<Span>>> fails { MatchLimitExceeded }
-```
-
-Leftmost-first match of `m` in `hay` at or after byte `at`, reusing `sc` and failing on
-`MatchLimitExceeded`.
-
-<div class="ref-item" id="regex-PcreMatcher-try_count_all"><a class="ref-name" href="#regex-PcreMatcher-try_count_all">regex.PcreMatcher.try_count_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L716" target="_blank" rel="noopener" title="regex.PcreMatcher.try_count_all on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.try_count_all(m: PcreMatcher, hay: [u8], drop_eof_after_nl: bool) -> u64 fails { MatchLimitExceeded }
-```
-
-Fallible `count_all` propagating `MatchLimitExceeded`.
-
-<div class="ref-item" id="regex-PcreMatcher-try_find"><a class="ref-name" href="#regex-PcreMatcher-try_find">regex.PcreMatcher.try_find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L663" target="_blank" rel="noopener" title="regex.PcreMatcher.try_find on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.try_find(m: PcreMatcher, hay: [u8]) -> Option<Span> fails { MatchLimitExceeded }
-```
-
-Leftmost-first match of `m` in `hay`, failing explicitly on `MatchLimitExceeded`.
-
-<div class="ref-item" id="regex-PcreMatcher-try_find_at"><a class="ref-name" href="#regex-PcreMatcher-try_find_at">regex.PcreMatcher.try_find_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L677" target="_blank" rel="noopener" title="regex.PcreMatcher.try_find_at on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.try_find_at(m: PcreMatcher, hay: [u8], at: u64) -> Option<Span> fails { MatchLimitExceeded }
-```
-
-Leftmost-first match of `m` in `hay` starting at or after byte `at`, failing on `MatchLimitExceeded`.
-
-<div class="ref-item" id="regex-PcreMatcher-try_find_at_scratch"><a class="ref-name" href="#regex-PcreMatcher-try_find_at_scratch">regex.PcreMatcher.try_find_at_scratch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L668" target="_blank" rel="noopener" title="regex.PcreMatcher.try_find_at_scratch on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.try_find_at_scratch(m: PcreMatcher, hay: [u8], at: u64, mut sc: PcreScratch) -> Option<Span> fails { MatchLimitExceeded }
-```
-
-Leftmost-first match of `m` in `hay` starting at or after byte `at`, reusing `sc` and failing on `MatchLimitExceeded`.
-
-<div class="ref-item" id="regex-PcreMatcher-try_has_multiline_match"><a class="ref-name" href="#regex-PcreMatcher-try_has_multiline_match">regex.PcreMatcher.try_has_multiline_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L692" target="_blank" rel="noopener" title="regex.PcreMatcher.try_has_multiline_match on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.try_has_multiline_match(m: PcreMatcher, hay: [u8], drop_eof_after_nl: bool) -> bool fails { MatchLimitExceeded }
-```
-
-Fallible `has_multiline_match` propagating `MatchLimitExceeded`.
-
-<div class="ref-item" id="regex-PcreMatcher-try_is_match"><a class="ref-name" href="#regex-PcreMatcher-try_is_match">regex.PcreMatcher.try_is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L653" target="_blank" rel="noopener" title="regex.PcreMatcher.try_is_match on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreMatcher.try_is_match(m: PcreMatcher, hay: [u8]) -> bool fails { MatchLimitExceeded }
-```
-
-Whether `hay` contains a match of `m`, failing explicitly on `MatchLimitExceeded`.
-
-<p class="ref-owner" id="of-regex-PcreScratch"><a href="#regex-PcreScratch">regex.PcreScratch</a></p>
-
-<div class="ref-item" id="regex-PcreScratch-budget_exceeded"><a class="ref-name" href="#regex-PcreScratch-budget_exceeded">regex.PcreScratch.budget_exceeded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pcre.blood#L241" target="_blank" rel="noopener" title="regex.PcreScratch.budget_exceeded on GitHub">pkg/regex/pcre.blood ↗</a></div>
-
-```blood sig
-pub fn PcreScratch.budget_exceeded(sc: PcreScratch) -> bool
-```
-
-Whether the most recent search using `sc` hit a work budget (`MatchLimitExceeded`): one start
-offset's step, instruction or trail budget, or the search-wide ceiling across all of them.
-
-<p class="ref-owner" id="of-regex-Pike"><a href="#regex-Pike">regex.Pike</a></p>
-
-<div class="ref-item" id="regex-Pike-work"><a class="ref-name" href="#regex-Pike-work">regex.Pike.work</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/pike.blood#L335" target="_blank" rel="noopener" title="regex.Pike.work on GitHub">pkg/regex/pike.blood ↗</a></div>
-
-```blood sig
-pub fn Pike.work(p: Pike) -> PikeWork
-```
-
-Allocate reusable `PikeWork` scratch space for `p` (zero allocations on warm reuse).
-
-<p class="ref-owner" id="of-regex-Scanner"><a href="#regex-Scanner">regex.Scanner</a></p>
-
-<div class="ref-item" id="regex-Scanner-empty"><a class="ref-name" href="#regex-Scanner-empty">regex.Scanner.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L588" target="_blank" rel="noopener" title="regex.Scanner.empty on GitHub">pkg/regex/regex.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.empty() -> Scanner
-```
-
-A valid inert `Scanner` with two states and no accepting transitions. `end` stops at the
-starting offset for ASCII, EOF, and valid wide scalars (or `d.len` on invalid UTF-8);
-`end_open` returns `Cut.Pending` only at EOF or an incomplete valid UTF-8 prefix.
-
-<div class="ref-item" id="regex-Scanner-from_tables"><a class="ref-name" href="#regex-Scanner-from_tables">regex.Scanner.from_tables</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/regex.blood#L603" target="_blank" rel="noopener" title="regex.Scanner.from_tables on GitHub">pkg/regex/regex.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.from_tables(first: [u16; 128], eof: u64, move edges: buf<Edge>, move pages: buf<u16>, move cells: buf<u8>, move runs: buf<Run>) -> Option<Scanner>
-```
-
-Construct a `Scanner` from serialized tables after validating every cross-table index, row
-alignment, class bound, and SWAR run invariant needed so `end` and `end_open` never trap.
-
-<p class="ref-owner" id="of-regex-Scratch"><a href="#regex-Scratch">regex.Scratch</a></p>
-
-<div class="ref-item" id="regex-Scratch-new"><a class="ref-name" href="#regex-Scratch-new">regex.Scratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/match/find.blood#L339" target="_blank" rel="noopener" title="regex.Scratch.new on GitHub">pkg/regex/match/find.blood ↗</a></div>
-
-```blood sig
-pub fn Scratch.new() -> Scratch
-```
-
-Empty reusable search scratch (zero heap allocations; grows lazily on the first PikeVM search).
-
-<p class="ref-owner" id="of-regex-Teddy"><a href="#regex-Teddy">regex.Teddy</a></p>
-
-<div class="ref-item" id="regex-Teddy-find"><a class="ref-name" href="#regex-Teddy-find">regex.Teddy.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L191" target="_blank" rel="noopener" title="regex.Teddy.find on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.find(t: Teddy, haystack: [u8]) -> Option<MultiMatch>
-```
-
-Earliest leftmost-first match in `haystack`.
-
-<div class="ref-item" id="regex-Teddy-find_all"><a class="ref-name" href="#regex-Teddy-find_all">regex.Teddy.find_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L220" target="_blank" rel="noopener" title="regex.Teddy.find_all on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.find_all(t: Teddy, haystack: [u8]) -> Vec<MultiMatch>
-```
-
-Every non-overlapping leftmost-first match of `t` in `haystack`, in order.
-
-<div class="ref-item" id="regex-Teddy-find_all_longest"><a class="ref-name" href="#regex-Teddy-find_all_longest">regex.Teddy.find_all_longest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L236" target="_blank" rel="noopener" title="regex.Teddy.find_all_longest on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.find_all_longest(t: Teddy, haystack: [u8]) -> Vec<MultiMatch>
-```
-
-Every non-overlapping leftmost-longest match of `t` in `haystack`, in order.
-
-<div class="ref-item" id="regex-Teddy-find_at"><a class="ref-name" href="#regex-Teddy-find_at">regex.Teddy.find_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L196" target="_blank" rel="noopener" title="regex.Teddy.find_at on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.find_at(t: Teddy, haystack: [u8], from: u64) -> Option<MultiMatch>
-```
-
-Earliest leftmost-first match in `haystack` starting at or after byte `from`.
-
-<div class="ref-item" id="regex-Teddy-find_candidate_at"><a class="ref-name" href="#regex-Teddy-find_candidate_at">regex.Teddy.find_candidate_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L212" target="_blank" rel="noopener" title="regex.Teddy.find_candidate_at on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.find_candidate_at(t: Teddy, haystack: [u8], from: u64) -> u64
-```
-
-Earliest byte offset `>= from` in `haystack` where any literal in `t` starts, or `haystack.len`.
-
-<div class="ref-item" id="regex-Teddy-find_longest_at"><a class="ref-name" href="#regex-Teddy-find_longest_at">regex.Teddy.find_longest_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L201" target="_blank" rel="noopener" title="regex.Teddy.find_longest_at on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.find_longest_at(t: Teddy, haystack: [u8], from: u64) -> Option<MultiMatch>
-```
-
-Earliest leftmost-longest match in `haystack` starting at or after byte `from`.
-
-<div class="ref-item" id="regex-Teddy-find_with_kind"><a class="ref-name" href="#regex-Teddy-find_with_kind">regex.Teddy.find_with_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L206" target="_blank" rel="noopener" title="regex.Teddy.find_with_kind on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.find_with_kind(t: Teddy, haystack: [u8], from: u64, kind: MatchKind) -> Option<MultiMatch>
-```
-
-Earliest match in `haystack` starting at or after byte `from` using `kind` tie-breaking.
-
-<div class="ref-item" id="regex-Teddy-from_bytes"><a class="ref-name" href="#regex-Teddy-from_bytes">regex.Teddy.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L118" target="_blank" rel="noopener" title="regex.Teddy.from_bytes on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.from_bytes(needles: [std.bytes.Bytes], ascii_case_insensitive: bool) -> Option<Teddy>
-```
-
-Build a `Teddy` multi-literal matcher from `2..=64` non-empty raw byte buffers (`0x00..0xFF`).
-
-<div class="ref-item" id="regex-Teddy-from_strs"><a class="ref-name" href="#regex-Teddy-from_strs">regex.Teddy.from_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L102" target="_blank" rel="noopener" title="regex.Teddy.from_strs on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.from_strs(needles: [str], ascii_case_insensitive: bool) -> Option<Teddy>
-```
-
-Build a `Teddy` multi-literal matcher from `2..=64` non-empty UTF-8 strings.
-Returns `None` if `needles.len` is outside `2..=64`, any needle is empty, or total bytes exceed `u32.MAX`.
-
-<div class="ref-item" id="regex-Teddy-from_vecs"><a class="ref-name" href="#regex-Teddy-from_vecs">regex.Teddy.from_vecs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L134" target="_blank" rel="noopener" title="regex.Teddy.from_vecs on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.from_vecs(needles: Vec<Vec<u8>>, ascii_case_insensitive: bool) -> Option<Teddy>
-```
-
-Build a `Teddy` multi-literal matcher from `2..=64` non-empty byte vectors (matches `bgrep`).
-
-<div class="ref-item" id="regex-Teddy-is_fat"><a class="ref-name" href="#regex-Teddy-is_fat">regex.Teddy.is_fat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L156" target="_blank" rel="noopener" title="regex.Teddy.is_fat on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.is_fat(t: Teddy) -> bool
-```
-
-Whether `t` uses 16-bucket dual-bank `FatTeddy` (`true` for `9..=64` literals) vs `SlimTeddy`.
-
-<div class="ref-item" id="regex-Teddy-is_folded"><a class="ref-name" href="#regex-Teddy-is_folded">regex.Teddy.is_folded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L159" target="_blank" rel="noopener" title="regex.Teddy.is_folded on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.is_folded(t: Teddy) -> bool
-```
-
-Whether `t` matches ASCII letters case-insensitively.
-
-<div class="ref-item" id="regex-Teddy-is_match"><a class="ref-name" href="#regex-Teddy-is_match">regex.Teddy.is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L186" target="_blank" rel="noopener" title="regex.Teddy.is_match on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.is_match(t: Teddy, haystack: [u8]) -> bool
-```
-
-Whether any literal in `t` appears anywhere in `haystack`.
-
-<div class="ref-item" id="regex-Teddy-len"><a class="ref-name" href="#regex-Teddy-len">regex.Teddy.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L150" target="_blank" rel="noopener" title="regex.Teddy.len on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.len(t: Teddy) -> u64
-```
-
-Number of literals stored in `t` (`2..=64`).
-
-<div class="ref-item" id="regex-Teddy-matches_whole"><a class="ref-name" href="#regex-Teddy-matches_whole">regex.Teddy.matches_whole</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L163" target="_blank" rel="noopener" title="regex.Teddy.matches_whole on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.matches_whole(t: Teddy, haystack: [u8]) -> bool
-```
-
-Whether any literal in `t` equals the entire `haystack`.
-
-<div class="ref-item" id="regex-Teddy-min_len"><a class="ref-name" href="#regex-Teddy-min_len">regex.Teddy.min_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/regex/teddy.blood#L153" target="_blank" rel="noopener" title="regex.Teddy.min_len on GitHub">pkg/regex/teddy.blood ↗</a></div>
-
-```blood sig
-pub fn Teddy.min_len(t: Teddy) -> u64
-```
-
-Minimum literal byte length (`>= 1`).
 
 
 ## Constants

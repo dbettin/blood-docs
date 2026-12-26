@@ -83,6 +83,20 @@ pub struct CompressScratch
 
 Reusable scratch buffers for allocation-free steady-state Snappy compression.
 
+<div class="ref-members" id="of-snappy-CompressScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="snappy-CompressScratch-new" data-of="snappy.CompressScratch"><a class="ref-name" href="#snappy-CompressScratch-new">snappy.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L39" target="_blank" rel="noopener" title="snappy.CompressScratch.new on GitHub">pkg/snappy/snappy.blood ↗</a></div>
+
+```blood sig
+pub fn CompressScratch.new() -> CompressScratch
+```
+
+Allocates an empty reusable compression scratch state (buffers grow lazily on first use).
+
+</div>
+
 <div class="ref-item" id="snappy-DecompressScratch"><a class="ref-name" href="#snappy-DecompressScratch">snappy.DecompressScratch</a><a class="ref-of" href="#of-snappy-DecompressScratch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L47" target="_blank" rel="noopener" title="snappy.DecompressScratch on GitHub">pkg/snappy/snappy.blood ↗</a></div>
 
 ```blood sig
@@ -90,6 +104,20 @@ pub struct DecompressScratch
 ```
 
 Reusable scratch buffer for allocation-free steady-state Snappy decompression.
+
+<div class="ref-members" id="of-snappy-DecompressScratch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="snappy-DecompressScratch-new" data-of="snappy.DecompressScratch"><a class="ref-name" href="#snappy-DecompressScratch-new">snappy.DecompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L52" target="_blank" rel="noopener" title="snappy.DecompressScratch.new on GitHub">pkg/snappy/snappy.blood ↗</a></div>
+
+```blood sig
+pub fn DecompressScratch.new() -> DecompressScratch
+```
+
+Allocates an empty reusable decompression scratch state.
+
+</div>
 
 <div class="ref-item" id="snappy-FrameDecoder"><a class="ref-name" href="#snappy-FrameDecoder">snappy.FrameDecoder</a><a class="ref-of" href="#of-snappy-FrameDecoder">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L359" target="_blank" rel="noopener" title="snappy.FrameDecoder on GitHub">pkg/snappy/frame.blood ↗</a></div>
 
@@ -102,6 +130,46 @@ to 1 byte per call), concatenated streams, padding/skippable chunks, per-chunk m
 verification, early header/varint rejection, and a hard aggregate `max_out` cap across the
 stream.
 
+<div class="ref-members" id="of-snappy-FrameDecoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="snappy-FrameDecoder-feed_into" data-of="snappy.FrameDecoder"><a class="ref-name" href="#snappy-FrameDecoder-feed_into">snappy.FrameDecoder.feed_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L420" target="_blank" rel="noopener" title="snappy.FrameDecoder.feed_into on GitHub">pkg/snappy/frame.blood ↗</a></div>
+
+```blood sig
+pub fn FrameDecoder.feed_into(mut dec: FrameDecoder, src: [u8], mut out: Vec<u8>) -> u64 fails { Error }
+```
+
+Feeds framed input bytes `src`, appending decoded output onto `out` and returning bytes
+appended during this call. Restores both `out.len()` and `total_written()` on error.
+
+<div class="ref-item" id="snappy-FrameDecoder-finish" data-of="snappy.FrameDecoder"><a class="ref-name" href="#snappy-FrameDecoder-finish">snappy.FrameDecoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L541" target="_blank" rel="noopener" title="snappy.FrameDecoder.finish on GitHub">pkg/snappy/frame.blood ↗</a></div>
+
+```blood sig
+pub fn FrameDecoder.finish(move dec: FrameDecoder) fails { Error }
+```
+
+Verifies that the framed stream saw a valid stream identifier and ended on a clean chunk
+boundary, consuming the decoder.
+
+<div class="ref-item" id="snappy-FrameDecoder-new" data-of="snappy.FrameDecoder"><a class="ref-name" href="#snappy-FrameDecoder-new">snappy.FrameDecoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L376" target="_blank" rel="noopener" title="snappy.FrameDecoder.new on GitHub">pkg/snappy/frame.blood ↗</a></div>
+
+```blood sig
+pub fn FrameDecoder.new(max_out: u64) -> FrameDecoder
+```
+
+Creates a fresh streaming `FrameDecoder` capped at `max_out` total decoded bytes.
+
+<div class="ref-item" id="snappy-FrameDecoder-total_written" data-of="snappy.FrameDecoder"><a class="ref-name" href="#snappy-FrameDecoder-total_written">snappy.FrameDecoder.total_written</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L395" target="_blank" rel="noopener" title="snappy.FrameDecoder.total_written on GitHub">pkg/snappy/frame.blood ↗</a></div>
+
+```blood sig
+pub fn FrameDecoder.total_written(dec: FrameDecoder) -> u64
+```
+
+Total decoded bytes produced by this decoder so far.
+
+</div>
+
 <div class="ref-item" id="snappy-FrameEncoder"><a class="ref-name" href="#snappy-FrameEncoder">snappy.FrameEncoder</a><a class="ref-of" href="#of-snappy-FrameEncoder">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L272" target="_blank" rel="noopener" title="snappy.FrameEncoder on GitHub">pkg/snappy/frame.blood ↗</a></div>
 
 ```blood sig
@@ -111,6 +179,46 @@ pub struct FrameEncoder
 Streaming incremental Snappy framed encoder. Buffers partial input up to `MAX_FRAME_CHUNK`
 (`64 KiB`), emits the stream identifier once, and writes compressed or uncompressed chunks with
 masked CRC-32C checksums.
+
+<div class="ref-members" id="of-snappy-FrameEncoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="snappy-FrameEncoder-finish_into" data-of="snappy.FrameEncoder"><a class="ref-name" href="#snappy-FrameEncoder-finish_into">snappy.FrameEncoder.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L344" target="_blank" rel="noopener" title="snappy.FrameEncoder.finish_into on GitHub">pkg/snappy/frame.blood ↗</a></div>
+
+```blood sig
+pub fn FrameEncoder.finish_into(move enc: FrameEncoder, mut out: Vec<u8>) -> u64
+```
+
+Emits the stream identifier (if not yet written) and flushes any buffered bytes, consuming the
+encoder and returning bytes appended to `out`.
+
+<div class="ref-item" id="snappy-FrameEncoder-flush_into" data-of="snappy.FrameEncoder"><a class="ref-name" href="#snappy-FrameEncoder-flush_into">snappy.FrameEncoder.flush_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L332" target="_blank" rel="noopener" title="snappy.FrameEncoder.flush_into on GitHub">pkg/snappy/frame.blood ↗</a></div>
+
+```blood sig
+pub fn FrameEncoder.flush_into(mut enc: FrameEncoder, mut out: Vec<u8>) -> u64
+```
+
+Flushes any buffered bytes (< 64 KiB) as a framed chunk onto `out`, returning bytes appended.
+
+<div class="ref-item" id="snappy-FrameEncoder-new" data-of="snappy.FrameEncoder"><a class="ref-name" href="#snappy-FrameEncoder-new">snappy.FrameEncoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L279" target="_blank" rel="noopener" title="snappy.FrameEncoder.new on GitHub">pkg/snappy/frame.blood ↗</a></div>
+
+```blood sig
+pub fn FrameEncoder.new() -> FrameEncoder
+```
+
+Creates a fresh streaming `FrameEncoder`.
+
+<div class="ref-item" id="snappy-FrameEncoder-write_into" data-of="snappy.FrameEncoder"><a class="ref-name" href="#snappy-FrameEncoder-write_into">snappy.FrameEncoder.write_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L296" target="_blank" rel="noopener" title="snappy.FrameEncoder.write_into on GitHub">pkg/snappy/frame.blood ↗</a></div>
+
+```blood sig
+pub fn FrameEncoder.write_into(mut enc: FrameEncoder, src: [u8], mut out: Vec<u8>) -> u64
+```
+
+Feeds `src` into the encoder, appending any completed framed chunks onto `out` and returning
+bytes appended to `out`.
+
+</div>
 
 
 ## Enums
@@ -298,101 +406,6 @@ pub fn unmask_checksum(masked: u32) -> u32
 ```
 
 Reverses `mask_checksum` back to the raw CRC-32C value.
-
-
-## Methods
-
-<p class="ref-owner" id="of-snappy-CompressScratch"><a href="#snappy-CompressScratch">snappy.CompressScratch</a></p>
-
-<div class="ref-item" id="snappy-CompressScratch-new"><a class="ref-name" href="#snappy-CompressScratch-new">snappy.CompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L39" target="_blank" rel="noopener" title="snappy.CompressScratch.new on GitHub">pkg/snappy/snappy.blood ↗</a></div>
-
-```blood sig
-pub fn CompressScratch.new() -> CompressScratch
-```
-
-Allocates an empty reusable compression scratch state (buffers grow lazily on first use).
-
-<p class="ref-owner" id="of-snappy-DecompressScratch"><a href="#snappy-DecompressScratch">snappy.DecompressScratch</a></p>
-
-<div class="ref-item" id="snappy-DecompressScratch-new"><a class="ref-name" href="#snappy-DecompressScratch-new">snappy.DecompressScratch.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/snappy.blood#L52" target="_blank" rel="noopener" title="snappy.DecompressScratch.new on GitHub">pkg/snappy/snappy.blood ↗</a></div>
-
-```blood sig
-pub fn DecompressScratch.new() -> DecompressScratch
-```
-
-Allocates an empty reusable decompression scratch state.
-
-<p class="ref-owner" id="of-snappy-FrameDecoder"><a href="#snappy-FrameDecoder">snappy.FrameDecoder</a></p>
-
-<div class="ref-item" id="snappy-FrameDecoder-feed_into"><a class="ref-name" href="#snappy-FrameDecoder-feed_into">snappy.FrameDecoder.feed_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L420" target="_blank" rel="noopener" title="snappy.FrameDecoder.feed_into on GitHub">pkg/snappy/frame.blood ↗</a></div>
-
-```blood sig
-pub fn FrameDecoder.feed_into(mut dec: FrameDecoder, src: [u8], mut out: Vec<u8>) -> u64 fails { Error }
-```
-
-Feeds framed input bytes `src`, appending decoded output onto `out` and returning bytes
-appended during this call. Restores both `out.len()` and `total_written()` on error.
-
-<div class="ref-item" id="snappy-FrameDecoder-finish"><a class="ref-name" href="#snappy-FrameDecoder-finish">snappy.FrameDecoder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L541" target="_blank" rel="noopener" title="snappy.FrameDecoder.finish on GitHub">pkg/snappy/frame.blood ↗</a></div>
-
-```blood sig
-pub fn FrameDecoder.finish(move dec: FrameDecoder) fails { Error }
-```
-
-Verifies that the framed stream saw a valid stream identifier and ended on a clean chunk
-boundary, consuming the decoder.
-
-<div class="ref-item" id="snappy-FrameDecoder-new"><a class="ref-name" href="#snappy-FrameDecoder-new">snappy.FrameDecoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L376" target="_blank" rel="noopener" title="snappy.FrameDecoder.new on GitHub">pkg/snappy/frame.blood ↗</a></div>
-
-```blood sig
-pub fn FrameDecoder.new(max_out: u64) -> FrameDecoder
-```
-
-Creates a fresh streaming `FrameDecoder` capped at `max_out` total decoded bytes.
-
-<div class="ref-item" id="snappy-FrameDecoder-total_written"><a class="ref-name" href="#snappy-FrameDecoder-total_written">snappy.FrameDecoder.total_written</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L395" target="_blank" rel="noopener" title="snappy.FrameDecoder.total_written on GitHub">pkg/snappy/frame.blood ↗</a></div>
-
-```blood sig
-pub fn FrameDecoder.total_written(dec: FrameDecoder) -> u64
-```
-
-Total decoded bytes produced by this decoder so far.
-
-<p class="ref-owner" id="of-snappy-FrameEncoder"><a href="#snappy-FrameEncoder">snappy.FrameEncoder</a></p>
-
-<div class="ref-item" id="snappy-FrameEncoder-finish_into"><a class="ref-name" href="#snappy-FrameEncoder-finish_into">snappy.FrameEncoder.finish_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L344" target="_blank" rel="noopener" title="snappy.FrameEncoder.finish_into on GitHub">pkg/snappy/frame.blood ↗</a></div>
-
-```blood sig
-pub fn FrameEncoder.finish_into(move enc: FrameEncoder, mut out: Vec<u8>) -> u64
-```
-
-Emits the stream identifier (if not yet written) and flushes any buffered bytes, consuming the
-encoder and returning bytes appended to `out`.
-
-<div class="ref-item" id="snappy-FrameEncoder-flush_into"><a class="ref-name" href="#snappy-FrameEncoder-flush_into">snappy.FrameEncoder.flush_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L332" target="_blank" rel="noopener" title="snappy.FrameEncoder.flush_into on GitHub">pkg/snappy/frame.blood ↗</a></div>
-
-```blood sig
-pub fn FrameEncoder.flush_into(mut enc: FrameEncoder, mut out: Vec<u8>) -> u64
-```
-
-Flushes any buffered bytes (< 64 KiB) as a framed chunk onto `out`, returning bytes appended.
-
-<div class="ref-item" id="snappy-FrameEncoder-new"><a class="ref-name" href="#snappy-FrameEncoder-new">snappy.FrameEncoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L279" target="_blank" rel="noopener" title="snappy.FrameEncoder.new on GitHub">pkg/snappy/frame.blood ↗</a></div>
-
-```blood sig
-pub fn FrameEncoder.new() -> FrameEncoder
-```
-
-Creates a fresh streaming `FrameEncoder`.
-
-<div class="ref-item" id="snappy-FrameEncoder-write_into"><a class="ref-name" href="#snappy-FrameEncoder-write_into">snappy.FrameEncoder.write_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/snappy/frame.blood#L296" target="_blank" rel="noopener" title="snappy.FrameEncoder.write_into on GitHub">pkg/snappy/frame.blood ↗</a></div>
-
-```blood sig
-pub fn FrameEncoder.write_into(mut enc: FrameEncoder, src: [u8], mut out: Vec<u8>) -> u64
-```
-
-Feeds `src` into the encoder, appending any completed framed chunks onto `out` and returning
-bytes appended to `out`.
 
 
 ## Constants

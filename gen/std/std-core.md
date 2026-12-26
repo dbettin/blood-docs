@@ -22,16 +22,17 @@ one buffer, and a literal with no hole is just text (`std.text.show` makes a fre
 for an enum, each field through its own `Show`, or through the function a field names with
 `@std.Show(show: f)` (`fn f(x: <field type>, mut s: str)`).
 
+<div class="ref-members" id="of-std-Show">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-std-Show"><a href="#std-Show">std.Show</a></p>
-
-<div class="ref-item" id="std-Show-show"><a class="ref-name" href="#std-Show-show">std.Show.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/core.blood#L12" target="_blank" rel="noopener" title="std.Show.show on GitHub">std/core.blood ↗</a></div>
+<div class="ref-item" id="std-Show-show" data-of="std.Show"><a class="ref-name" href="#std-Show-show">std.Show.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/core.blood#L12" target="_blank" rel="noopener" title="std.Show.show on GitHub">std/core.blood ↗</a></div>
 
 ```blood sig
 fn std.Show.show(x: Self, mut s: str)
 ```
+
+</div>
 
 
 ## Functions

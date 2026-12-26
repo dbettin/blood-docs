@@ -328,6 +328,81 @@ A 32-bit axis-aligned 3D bounding box (24 bytes, `@repr(C)`).
 Bounds are closed (`[min, max]`) on each axis. Defaults to `Aabb.EMPTY`
 (`min = +inf`, `max = -inf`), so `Aabb {}.expand(p)` yields the single-point box `[p, p]`.
 
+<div class="ref-members" id="of-math-Aabb">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-Aabb-center" data-of="math.Aabb"><a class="ref-name" href="#math-Aabb-center">math.Aabb.center</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L97" target="_blank" rel="noopener" title="math.Aabb.center on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Aabb.center(b: Aabb) -> Vec3
+```
+
+Midpoint of `b`, computed in `f64` without overflow or subnormal underflow.
+Returns `Vec3.ZERO` when `b` is empty or non-finite.
+
+<div class="ref-item" id="math-Aabb-contains" data-of="math.Aabb"><a class="ref-name" href="#math-Aabb-contains">math.Aabb.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L78" target="_blank" rel="noopener" title="math.Aabb.contains on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Aabb.contains(b: Aabb, p: Vec3) -> bool
+```
+
+Whether point `p` lies inside the closed box `[b.min, b.max]`.
+Returns `false` when `b` is empty or any compared coordinate is `NaN`.
+
+<div class="ref-item" id="math-Aabb-expand" data-of="math.Aabb"><a class="ref-name" href="#math-Aabb-expand">math.Aabb.expand</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L66" target="_blank" rel="noopener" title="math.Aabb.expand on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Aabb.expand(b: Aabb, p: Vec3) -> Aabb
+```
+
+Returns the smallest `Aabb` containing `b` and point `p`.
+Expanding any empty box (`Aabb.EMPTY`, inverted, or `NaN` bounds) by a finite `p`
+yields the single-point box `[p, p]`. Non-finite points (including mixed NaNs) leave
+`b` unchanged.
+
+<div class="ref-item" id="math-Aabb-extents" data-of="math.Aabb"><a class="ref-name" href="#math-Aabb-extents">math.Aabb.extents</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L110" target="_blank" rel="noopener" title="math.Aabb.extents on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Aabb.extents(b: Aabb) -> Vec3
+```
+
+Full side lengths `b.max - b.min` (not half-extents) along each axis.
+Axes whose span exceeds `f32` range overflow to `+inf` even for finite boxes.
+Returns `Vec3.ZERO` when `b` is empty or non-finite.
+
+<div class="ref-item" id="math-Aabb-intersects" data-of="math.Aabb"><a class="ref-name" href="#math-Aabb-intersects">math.Aabb.intersects</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L87" target="_blank" rel="noopener" title="math.Aabb.intersects on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Aabb.intersects(a: Aabb, b: Aabb) -> bool
+```
+
+Whether closed boxes `a` and `b` share at least one point (touching faces/edges count).
+Returns `false` when either box is empty, inverted, or contains `NaN`.
+
+<div class="ref-item" id="math-Aabb-is_empty" data-of="math.Aabb"><a class="ref-name" href="#math-Aabb-is_empty">math.Aabb.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L57" target="_blank" rel="noopener" title="math.Aabb.is_empty on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Aabb.is_empty(b: Aabb) -> bool
+```
+
+Whether `b` contains no points (empty, inverted on any axis, or containing `NaN`).
+A finite single-point box `[p, p]` is closed and therefore non-empty.
+
+<div class="ref-item" id="math-Aabb-is_finite" data-of="math.Aabb"><a class="ref-name" href="#math-Aabb-is_finite">math.Aabb.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L52" target="_blank" rel="noopener" title="math.Aabb.is_finite on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Aabb.is_finite(b: Aabb) -> bool
+```
+
+<div class="ref-item" id="math-Aabb-new" data-of="math.Aabb"><a class="ref-name" href="#math-Aabb-new">math.Aabb.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L49" target="_blank" rel="noopener" title="math.Aabb.new on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Aabb.new(min: Vec3, max: Vec3) -> Aabb
+```
+
+</div>
+
 <div class="ref-item" id="math-ClosestPoints"><a class="ref-name" href="#math-ClosestPoints">math.ClosestPoints</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L191" target="_blank" rel="noopener" title="math.ClosestPoints on GitHub">pkg/math/geom.blood ↗</a></div>
 
 ```blood sig
@@ -347,6 +422,112 @@ pub struct Mat3 { x_axis: Vec3, y_axis: Vec3, z_axis: Vec3 }
 
 A 32-bit column-major 3x3 matrix (36 bytes, `@repr(C)`). Defaults to identity.
 
+<div class="ref-members" id="of-math-Mat3">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-Mat3-determinant" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-determinant">math.Mat3.determinant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L234" target="_blank" rel="noopener" title="math.Mat3.determinant on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.determinant(m: Mat3) -> f32
+```
+
+Determinant computed in `f64` so intermediate products of finite `f32` entries do not overflow
+(turning `inf - inf` into `NaN`) or underflow before rounding back to `f32`.
+
+<div class="ref-item" id="math-Mat3-from_axis_angle" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-from_axis_angle">math.Mat3.from_axis_angle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L178" target="_blank" rel="noopener" title="math.Mat3.from_axis_angle on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.from_axis_angle(axis: Vec3, angle: f32) -> Mat3
+```
+
+Right-handed rotation of `angle` radians about `axis`. Zero/non-finite axis or
+non-finite angle gives `Mat3.IDENTITY`.
+
+<div class="ref-item" id="math-Mat3-from_cols" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-from_cols">math.Mat3.from_cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L154" target="_blank" rel="noopener" title="math.Mat3.from_cols on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.from_cols(x_axis: Vec3, y_axis: Vec3, z_axis: Vec3) -> Mat3
+```
+
+<div class="ref-item" id="math-Mat3-from_diagonal" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-from_diagonal">math.Mat3.from_diagonal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L159" target="_blank" rel="noopener" title="math.Mat3.from_diagonal on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.from_diagonal(diag: Vec3) -> Mat3
+```
+
+<div class="ref-item" id="math-Mat3-from_mat4" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-from_mat4">math.Mat3.from_mat4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L168" target="_blank" rel="noopener" title="math.Mat3.from_mat4 on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.from_mat4(m: Mat4) -> Mat3
+```
+
+<div class="ref-item" id="math-Mat3-from_quat" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-from_quat">math.Mat3.from_quat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L173" target="_blank" rel="noopener" title="math.Mat3.from_quat on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.from_quat(rotation: Quat) -> Mat3
+```
+
+<div class="ref-item" id="math-Mat3-from_rotation_x" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-from_rotation_x">math.Mat3.from_rotation_x</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L184" target="_blank" rel="noopener" title="math.Mat3.from_rotation_x on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.from_rotation_x(angle: f32) -> Mat3
+```
+
+Rotation around the X axis by `angle` radians. Returns `Mat3.IDENTITY` if `angle` is non-finite.
+
+<div class="ref-item" id="math-Mat3-from_rotation_y" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-from_rotation_y">math.Mat3.from_rotation_y</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L192" target="_blank" rel="noopener" title="math.Mat3.from_rotation_y on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.from_rotation_y(angle: f32) -> Mat3
+```
+
+Rotation around the Y axis by `angle` radians. Returns `Mat3.IDENTITY` if `angle` is non-finite.
+
+<div class="ref-item" id="math-Mat3-from_rotation_z" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-from_rotation_z">math.Mat3.from_rotation_z</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L200" target="_blank" rel="noopener" title="math.Mat3.from_rotation_z on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.from_rotation_z(angle: f32) -> Mat3
+```
+
+Rotation around the Z axis by `angle` radians. Returns `Mat3.IDENTITY` if `angle` is non-finite.
+
+<div class="ref-item" id="math-Mat3-is_finite" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-is_finite">math.Mat3.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L207" target="_blank" rel="noopener" title="math.Mat3.is_finite on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.is_finite(m: Mat3) -> bool
+```
+
+<div class="ref-item" id="math-Mat3-mul" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-mul">math.Mat3.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L218" target="_blank" rel="noopener" title="math.Mat3.mul on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.mul(a: Mat3, b: Mat3) -> Mat3
+```
+
+Matrix product `a * b` (applies `b` first, then `a`).
+
+<div class="ref-item" id="math-Mat3-mul_vec3" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-mul_vec3">math.Mat3.mul_vec3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L212" target="_blank" rel="noopener" title="math.Mat3.mul_vec3 on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.mul_vec3(m: Mat3, v: Vec3) -> Vec3
+```
+
+<div class="ref-item" id="math-Mat3-transpose" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-transpose">math.Mat3.transpose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L223" target="_blank" rel="noopener" title="math.Mat3.transpose on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.transpose(m: Mat3) -> Mat3
+```
+
+<div class="ref-item" id="math-Mat3-try_inverse" data-of="math.Mat3"><a class="ref-name" href="#math-Mat3-try_inverse">math.Mat3.try_inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L483" target="_blank" rel="noopener" title="math.Mat3.try_inverse on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat3.try_inverse(m: Mat3) -> Option<Mat3>
+```
+
+Returns the inverse of `m`, or `.None` if `m` is singular, non-finite, or its inverse overflows.
+
+</div>
+
 <div class="ref-item" id="math-Mat4"><a class="ref-name" href="#math-Mat4">math.Mat4</a><a class="ref-of" href="#of-math-Mat4">27 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L512" target="_blank" rel="noopener" title="math.Mat4 on GitHub">pkg/math/mat.blood ↗</a></div>
 
 ```blood sig
@@ -355,6 +536,212 @@ pub struct Mat4 { x_axis: Vec4, y_axis: Vec4, z_axis: Vec4, w_axis: Vec4 }
 
 A 32-bit column-major 4x4 matrix (64 bytes, `@repr(C)`). Defaults to identity.
 
+<div class="ref-members" id="of-math-Mat4">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-Mat4-determinant" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-determinant">math.Mat4.determinant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L669" target="_blank" rel="noopener" title="math.Mat4.determinant on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.determinant(m: Mat4) -> f32
+```
+
+Determinant computed in `f64` so intermediate products of finite `f32` entries do not overflow
+(turning `inf - inf` into `NaN`) or underflow before rounding back to `f32`.
+
+<div class="ref-item" id="math-Mat4-from_axis_angle" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_axis_angle">math.Mat4.from_axis_angle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L582" target="_blank" rel="noopener" title="math.Mat4.from_axis_angle on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_axis_angle(axis: Vec3, angle: f32) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_cols" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_cols">math.Mat4.from_cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L534" target="_blank" rel="noopener" title="math.Mat4.from_cols on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_cols(x_axis: Vec4, y_axis: Vec4, z_axis: Vec4, w_axis: Vec4) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_mat3" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_mat3">math.Mat4.from_mat3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L539" target="_blank" rel="noopener" title="math.Mat4.from_mat3 on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_mat3(m: Mat3) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_mat3_translation" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_mat3_translation">math.Mat4.from_mat3_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L549" target="_blank" rel="noopener" title="math.Mat4.from_mat3_translation on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_mat3_translation(m: Mat3, translation: Vec3) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_quat" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_quat">math.Mat4.from_quat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L579" target="_blank" rel="noopener" title="math.Mat4.from_quat on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_quat(rotation: Quat) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_rotation_translation" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_rotation_translation">math.Mat4.from_rotation_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L596" target="_blank" rel="noopener" title="math.Mat4.from_rotation_translation on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_rotation_translation(rotation: Quat, translation: Vec3) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_rotation_x" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_rotation_x">math.Mat4.from_rotation_x</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L587" target="_blank" rel="noopener" title="math.Mat4.from_rotation_x on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_rotation_x(angle: f32) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_rotation_y" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_rotation_y">math.Mat4.from_rotation_y</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L590" target="_blank" rel="noopener" title="math.Mat4.from_rotation_y on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_rotation_y(angle: f32) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_rotation_z" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_rotation_z">math.Mat4.from_rotation_z</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L593" target="_blank" rel="noopener" title="math.Mat4.from_rotation_z on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_rotation_z(angle: f32) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_scale" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_scale">math.Mat4.from_scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L569" target="_blank" rel="noopener" title="math.Mat4.from_scale on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_scale(scale: Vec3) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-from_scale_rotation_translation" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_scale_rotation_translation">math.Mat4.from_scale_rotation_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L602" target="_blank" rel="noopener" title="math.Mat4.from_scale_rotation_translation on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_scale_rotation_translation(scale: Vec3, rotation: Quat, translation: Vec3) -> Mat4
+```
+
+Builds an affine TRS matrix applying `scale` first, then `rotation`, then `translation`.
+
+<div class="ref-item" id="math-Mat4-from_translation" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-from_translation">math.Mat4.from_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L559" target="_blank" rel="noopener" title="math.Mat4.from_translation on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.from_translation(translation: Vec3) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-is_finite" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-is_finite">math.Mat4.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L613" target="_blank" rel="noopener" title="math.Mat4.is_finite on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.is_finite(m: Mat4) -> bool
+```
+
+<div class="ref-item" id="math-Mat4-look_at_rh" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-look_at_rh">math.Mat4.look_at_rh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1041" target="_blank" rel="noopener" title="math.Mat4.look_at_rh on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.look_at_rh(eye: Vec3, center: Vec3, up: Vec3) -> Mat4
+```
+
+Right-handed view matrix looking from `eye` toward `center`.
+
+<div class="ref-item" id="math-Mat4-look_to_rh" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-look_to_rh">math.Mat4.look_to_rh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1011" target="_blank" rel="noopener" title="math.Mat4.look_to_rh on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.look_to_rh(eye: Vec3, dir: Vec3, up: Vec3) -> Mat4
+```
+
+Right-handed view matrix looking from `eye` along `dir` (`dir` maps to `-Z`).
+Degenerate, non-finite, or overflowing inputs return `Mat4.IDENTITY`; `up` zero or
+parallel to `dir` falls back to an orthonormal right-handed basis without roll blow-up.
+
+<div class="ref-item" id="math-Mat4-mul" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-mul">math.Mat4.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L647" target="_blank" rel="noopener" title="math.Mat4.mul on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.mul(a: Mat4, b: Mat4) -> Mat4
+```
+
+Matrix product `a * b` (applies `b` first, then `a`).
+
+<div class="ref-item" id="math-Mat4-mul_vec4" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-mul_vec4">math.Mat4.mul_vec4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L618" target="_blank" rel="noopener" title="math.Mat4.mul_vec4 on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.mul_vec4(m: Mat4, v: Vec4) -> Vec4
+```
+
+<div class="ref-item" id="math-Mat4-orthographic_rh_no" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-orthographic_rh_no">math.Mat4.orthographic_rh_no</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1161" target="_blank" rel="noopener" title="math.Mat4.orthographic_rh_no on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.orthographic_rh_no(left: f32, right: f32, bottom: f32, top: f32, z_near: f32, z_far: f32) -> Mat4
+```
+
+Right-handed orthographic projection mapping depth `[-z_near, -z_far]` to `[-1, 1]`.
+Returns `Mat4.IDENTITY` for degenerate or non-finite bounds.
+
+<div class="ref-item" id="math-Mat4-orthographic_rh_zo" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-orthographic_rh_zo">math.Mat4.orthographic_rh_zo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1155" target="_blank" rel="noopener" title="math.Mat4.orthographic_rh_zo on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.orthographic_rh_zo(left: f32, right: f32, bottom: f32, top: f32, z_near: f32, z_far: f32) -> Mat4
+```
+
+Right-handed orthographic projection mapping depth `[-z_near, -z_far]` to `[0, 1]`.
+Returns `Mat4.IDENTITY` for degenerate or non-finite bounds.
+
+<div class="ref-item" id="math-Mat4-perspective_infinite_reverse_rh" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-perspective_infinite_reverse_rh">math.Mat4.perspective_infinite_reverse_rh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1111" target="_blank" rel="noopener" title="math.Mat4.perspective_infinite_reverse_rh on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.perspective_infinite_reverse_rh(fov_y_rad: f32, aspect: f32, z_near: f32) -> Mat4
+```
+
+Right-handed infinite reverse-Z perspective projection mapping `-z_near` to `1` and `-inf` to `0`.
+Returns `Mat4.IDENTITY` for degenerate or non-finite parameters, or when any entry overflows
+`f32` (e.g. `cot(fov_y_rad / 2) / aspect`). A negative `aspect` otherwise mirrors the X axis.
+
+<div class="ref-item" id="math-Mat4-perspective_rh_no" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-perspective_rh_no">math.Mat4.perspective_rh_no</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1079" target="_blank" rel="noopener" title="math.Mat4.perspective_rh_no on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.perspective_rh_no(fov_y_rad: f32, aspect: f32, z_near: f32, z_far: f32) -> Mat4
+```
+
+Right-handed perspective projection mapping depth `[-z_near, -z_far]` to `[-1, 1]` (OpenGL).
+Returns `Mat4.IDENTITY` for degenerate or non-finite parameters, or when any entry overflows
+`f32` (e.g. `cot(fov_y_rad / 2) / aspect`). A negative `aspect` otherwise mirrors the X axis.
+
+<div class="ref-item" id="math-Mat4-perspective_rh_zo" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-perspective_rh_zo">math.Mat4.perspective_rh_zo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1049" target="_blank" rel="noopener" title="math.Mat4.perspective_rh_zo on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.perspective_rh_zo(fov_y_rad: f32, aspect: f32, z_near: f32, z_far: f32) -> Mat4
+```
+
+Right-handed perspective projection mapping depth `[-z_near, -z_far]` to `[0, 1]`
+(Metal, Vulkan, WebGPU, DX12). Swap `z_near` and `z_far` for finite reverse-Z.
+Returns `Mat4.IDENTITY` for degenerate or non-finite parameters, or when any entry overflows
+`f32` (e.g. `cot(fov_y_rad / 2) / aspect`). A negative `aspect` otherwise mirrors the X axis.
+
+<div class="ref-item" id="math-Mat4-transform_point3" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-transform_point3">math.Mat4.transform_point3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L627" target="_blank" rel="noopener" title="math.Mat4.transform_point3 on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.transform_point3(m: Mat4, p: Vec3) -> Vec3
+```
+
+Transforms a 3D point assuming an affine matrix (no perspective divide; use `mul_vec4` for projective matrices).
+
+<div class="ref-item" id="math-Mat4-transform_vector3" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-transform_vector3">math.Mat4.transform_vector3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L637" target="_blank" rel="noopener" title="math.Mat4.transform_vector3 on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.transform_vector3(m: Mat4, v: Vec3) -> Vec3
+```
+
+Transforms a 3D direction vector using the upper-left 3x3 linear part (ignores translation).
+
+<div class="ref-item" id="math-Mat4-transpose" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-transpose">math.Mat4.transpose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L657" target="_blank" rel="noopener" title="math.Mat4.transpose on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.transpose(m: Mat4) -> Mat4
+```
+
+<div class="ref-item" id="math-Mat4-try_inverse" data-of="math.Mat4"><a class="ref-name" href="#math-Mat4-try_inverse">math.Mat4.try_inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L976" target="_blank" rel="noopener" title="math.Mat4.try_inverse on GitHub">pkg/math/mat.blood ↗</a></div>
+
+```blood sig
+pub fn Mat4.try_inverse(m: Mat4) -> Option<Mat4>
+```
+
+Returns the inverse of `m`, or `.None` if `m` is singular, non-finite, or its inverse overflows.
+
+</div>
+
 <div class="ref-item" id="math-Quat"><a class="ref-name" href="#math-Quat">math.Quat</a><a class="ref-of" href="#of-math-Quat">25 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L43" target="_blank" rel="noopener" title="math.Quat on GitHub">pkg/math/quat.blood ↗</a></div>
 
 ```blood sig
@@ -362,6 +749,216 @@ pub struct Quat { x: f32, y: f32, z: f32, w: f32 }
 ```
 
 A 32-bit Hamilton quaternion `(x, y, z, w)` (16 bytes, `@repr(C)`). Defaults to identity.
+
+<div class="ref-members" id="of-math-Quat">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-Quat-canon" data-of="math.Quat"><a class="ref-name" href="#math-Quat-canon">math.Quat.canon</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L173" target="_blank" rel="noopener" title="math.Quat.canon on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.canon(q: Quat) -> Quat
+```
+
+Canonicalizes the double-cover sign so `q` and `-q` map to the same representative.
+
+Negates `q` when `w < 0`, breaking `w == 0` ties on the first non-zero component in
+`(x, y, z)` order. Preserves length (does not normalize) and leaves leading `NaN` intact.
+
+<div class="ref-item" id="math-Quat-conjugate" data-of="math.Quat"><a class="ref-name" href="#math-Quat-conjugate">math.Quat.conjugate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L166" target="_blank" rel="noopener" title="math.Quat.conjugate on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.conjugate(q: Quat) -> Quat
+```
+
+<div class="ref-item" id="math-Quat-dot" data-of="math.Quat"><a class="ref-name" href="#math-Quat-dot">math.Quat.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L147" target="_blank" rel="noopener" title="math.Quat.dot on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.dot(a: Quat, b: Quat) -> f32
+```
+
+<div class="ref-item" id="math-Quat-from_axis_angle" data-of="math.Quat"><a class="ref-name" href="#math-Quat-from_axis_angle">math.Quat.from_axis_angle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L59" target="_blank" rel="noopener" title="math.Quat.from_axis_angle on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.from_axis_angle(axis: Vec3, angle: f32) -> Quat
+```
+
+Right-handed rotation of `angle` radians about `axis`. Zero/non-finite axis or
+non-finite angle gives `Quat.IDENTITY`.
+
+<div class="ref-item" id="math-Quat-from_euler" data-of="math.Quat"><a class="ref-name" href="#math-Quat-from_euler">math.Quat.from_euler</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L94" target="_blank" rel="noopener" title="math.Quat.from_euler on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.from_euler(order: EulerRot, a: f32, b: f32, c: f32) -> Quat
+```
+
+Intrinsic Tait-Bryan rotation from angles in radians. Non-finite angles give `Quat.IDENTITY`.
+
+<div class="ref-item" id="math-Quat-from_rotation_arc" data-of="math.Quat"><a class="ref-name" href="#math-Quat-from_rotation_arc">math.Quat.from_rotation_arc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L114" target="_blank" rel="noopener" title="math.Quat.from_rotation_arc on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.from_rotation_arc(from: Vec3, to: Vec3) -> Quat
+```
+
+Shortest rotation mapping direction `from` onto direction `to` (both are normalized safely).
+Zero or non-finite inputs give `Quat.IDENTITY`; opposite directions return a 180-degree turn
+about an orthogonal axis.
+
+<div class="ref-item" id="math-Quat-from_rotation_x" data-of="math.Quat"><a class="ref-name" href="#math-Quat-from_rotation_x">math.Quat.from_rotation_x</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L71" target="_blank" rel="noopener" title="math.Quat.from_rotation_x on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.from_rotation_x(angle: f32) -> Quat
+```
+
+Rotation around the X axis by `angle` radians. Returns `Quat.IDENTITY` if `angle` is non-finite.
+
+<div class="ref-item" id="math-Quat-from_rotation_y" data-of="math.Quat"><a class="ref-name" href="#math-Quat-from_rotation_y">math.Quat.from_rotation_y</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L79" target="_blank" rel="noopener" title="math.Quat.from_rotation_y on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.from_rotation_y(angle: f32) -> Quat
+```
+
+Rotation around the Y axis by `angle` radians. Returns `Quat.IDENTITY` if `angle` is non-finite.
+
+<div class="ref-item" id="math-Quat-from_rotation_z" data-of="math.Quat"><a class="ref-name" href="#math-Quat-from_rotation_z">math.Quat.from_rotation_z</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L87" target="_blank" rel="noopener" title="math.Quat.from_rotation_z on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.from_rotation_z(angle: f32) -> Quat
+```
+
+Rotation around the Z axis by `angle` radians. Returns `Quat.IDENTITY` if `angle` is non-finite.
+
+<div class="ref-item" id="math-Quat-from_xyzw" data-of="math.Quat"><a class="ref-name" href="#math-Quat-from_xyzw">math.Quat.from_xyzw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L54" target="_blank" rel="noopener" title="math.Quat.from_xyzw on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.from_xyzw(x: f32, y: f32, z: f32, w: f32) -> Quat
+```
+
+<div class="ref-item" id="math-Quat-integrate" data-of="math.Quat"><a class="ref-name" href="#math-Quat-integrate">math.Quat.integrate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L232" target="_blank" rel="noopener" title="math.Quat.integrate on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.integrate(q: Quat, omega: Vec3, dt: f32) -> Quat
+```
+
+Advances `q` by world-space angular velocity `omega` (radians per second) over `dt`
+seconds via the exponential map (`exp(0.5 * omega * dt) * q`), returning a unit quaternion.
+
+Normalizes `q` first (zero or non-finite `q` becomes `Quat.IDENTITY`). Zero or non-finite
+`omega`/`dt`, or a rotation angle that overflows `f32`, returns the normalized `q` unchanged.
+
+<div class="ref-item" id="math-Quat-inverse" data-of="math.Quat"><a class="ref-name" href="#math-Quat-inverse">math.Quat.inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L203" target="_blank" rel="noopener" title="math.Quat.inverse on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.inverse(q: Quat) -> Quat
+```
+
+Inverse rotation (conjugate of the normalized quaternion); zero or non-finite gives `Quat.IDENTITY`.
+
+<div class="ref-item" id="math-Quat-is_finite" data-of="math.Quat"><a class="ref-name" href="#math-Quat-is_finite">math.Quat.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L142" target="_blank" rel="noopener" title="math.Quat.is_finite on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.is_finite(q: Quat) -> bool
+```
+
+<div class="ref-item" id="math-Quat-length" data-of="math.Quat"><a class="ref-name" href="#math-Quat-length">math.Quat.length</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L158" target="_blank" rel="noopener" title="math.Quat.length on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.length(q: Quat) -> f32
+```
+
+Euclidean norm, delegating to `Vec4.length` so intermediate squares do not overflow,
+underflow, or lose subnormal precision when the result fits in `f32`, and the `f32` overflow
+boundary (`2^128 - 2^103`) rounds exactly (not guaranteed single-rounded away from that
+boundary). Any `NaN` component yields `NaN` (including alongside infinity); `+inf` or `-inf`
+without `NaN` yields `+inf`; all-zero yields `+0.0`.
+
+<div class="ref-item" id="math-Quat-length_sq" data-of="math.Quat"><a class="ref-name" href="#math-Quat-length_sq">math.Quat.length_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L150" target="_blank" rel="noopener" title="math.Quat.length_sq on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.length_sq(q: Quat) -> f32
+```
+
+<div class="ref-item" id="math-Quat-mul" data-of="math.Quat"><a class="ref-name" href="#math-Quat-mul">math.Quat.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L207" target="_blank" rel="noopener" title="math.Quat.mul on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.mul(a: Quat, b: Quat) -> Quat
+```
+
+Hamilton product `a * b` (applies `b` first, then `a`).
+
+<div class="ref-item" id="math-Quat-mul_vec3" data-of="math.Quat"><a class="ref-name" href="#math-Quat-mul_vec3">math.Quat.mul_vec3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L218" target="_blank" rel="noopener" title="math.Quat.mul_vec3 on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.mul_vec3(q: Quat, v: Vec3) -> Vec3
+```
+
+Rotates `v` by `q`, normalizing `q` first; zero or non-finite `q` leaves `v` unchanged.
+
+<div class="ref-item" id="math-Quat-neg" data-of="math.Quat"><a class="ref-name" href="#math-Quat-neg">math.Quat.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L163" target="_blank" rel="noopener" title="math.Quat.neg on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.neg(q: Quat) -> Quat
+```
+
+<div class="ref-item" id="math-Quat-nlerp" data-of="math.Quat"><a class="ref-name" href="#math-Quat-nlerp">math.Quat.nlerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L254" target="_blank" rel="noopener" title="math.Quat.nlerp on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.nlerp(a: Quat, b: Quat, t: f32) -> Quat
+```
+
+Shortest-path normalized linear interpolation between `a` and `b`.
+
+<div class="ref-item" id="math-Quat-normalize_or_identity" data-of="math.Quat"><a class="ref-name" href="#math-Quat-normalize_or_identity">math.Quat.normalize_or_identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L199" target="_blank" rel="noopener" title="math.Quat.normalize_or_identity on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.normalize_or_identity(q: Quat) -> Quat
+```
+
+Normalizes `q`, returning `Quat.IDENTITY` for zero or any non-finite component.
+
+<div class="ref-item" id="math-Quat-normalize_or_zero" data-of="math.Quat"><a class="ref-name" href="#math-Quat-normalize_or_zero">math.Quat.normalize_or_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L195" target="_blank" rel="noopener" title="math.Quat.normalize_or_zero on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.normalize_or_zero(q: Quat) -> Quat
+```
+
+Normalizes `q`, returning `Quat.ZERO` for zero or any non-finite component.
+
+<div class="ref-item" id="math-Quat-slerp" data-of="math.Quat"><a class="ref-name" href="#math-Quat-slerp">math.Quat.slerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L273" target="_blank" rel="noopener" title="math.Quat.slerp on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.slerp(a: Quat, b: Quat, t: f32) -> Quat
+```
+
+Shortest-path spherical linear interpolation between `a` and `b`.
+Falls back to normalized linear interpolation when inputs are nearly identical.
+
+<div class="ref-item" id="math-Quat-to_mat3" data-of="math.Quat"><a class="ref-name" href="#math-Quat-to_mat3">math.Quat.to_mat3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L311" target="_blank" rel="noopener" title="math.Quat.to_mat3 on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.to_mat3(q: Quat) -> Mat3
+```
+
+Converts `q` to a 3x3 rotation matrix, normalizing first; zero or non-finite gives `Mat3.IDENTITY`.
+
+<div class="ref-item" id="math-Quat-to_mat4" data-of="math.Quat"><a class="ref-name" href="#math-Quat-to_mat4">math.Quat.to_mat4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L336" target="_blank" rel="noopener" title="math.Quat.to_mat4 on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.to_mat4(q: Quat) -> Mat4
+```
+
+Converts `q` to a 4x4 rotation matrix, normalizing first; zero or non-finite gives `Mat4.IDENTITY`.
+
+<div class="ref-item" id="math-Quat-try_normalize" data-of="math.Quat"><a class="ref-name" href="#math-Quat-try_normalize">math.Quat.try_normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L187" target="_blank" rel="noopener" title="math.Quat.try_normalize on GitHub">pkg/math/quat.blood ↗</a></div>
+
+```blood sig
+pub fn Quat.try_normalize(q: Quat) -> Option<Quat>
+```
+
+Normalizes via max-component scaling so extreme finite magnitudes do not overflow
+or underflow. Returns `.None` for zero or any non-finite component (including mixed NaNs).
+
+</div>
 
 <div class="ref-item" id="math-Ray"><a class="ref-name" href="#math-Ray">math.Ray</a><a class="ref-of" href="#of-math-Ray">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L121" target="_blank" rel="noopener" title="math.Ray on GitHub">pkg/math/geom.blood ↗</a></div>
 
@@ -373,6 +970,51 @@ A 32-bit 3D ray `origin + dir * t` for `t >= 0` (24 bytes, `@repr(C)`).
 
 `dir` need not be unit length; `t` is measured in multiples of `dir`. Defaults to the
 origin pointing along `-Z` (`Vec3.NEG_Z`, the package's right-handed forward axis).
+
+<div class="ref-members" id="of-math-Ray">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-Ray-at" data-of="math.Ray"><a class="ref-name" href="#math-Ray-at">math.Ray.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L135" target="_blank" rel="noopener" title="math.Ray.at on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Ray.at(r: Ray, t: f32) -> Vec3
+```
+
+Evaluates `r.origin + r.dir * t` in `f64` before narrowing to `f32`, avoiding
+spurious overflow when `dir * t` exceeds `f32` range but the sum is representable.
+
+<div class="ref-item" id="math-Ray-intersect_aabb" data-of="math.Ray"><a class="ref-name" href="#math-Ray-intersect_aabb">math.Ray.intersect_aabb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L168" target="_blank" rel="noopener" title="math.Ray.intersect_aabb on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Ray.intersect_aabb(r: Ray, b: Aabb) -> Option<f32>
+```
+
+Intersects `r` (`t >= 0`) with closed box `b` using the slab method in `f64`.
+
+Returns `.Some(t)` with the `f64` entry parameter `t_min >= 0.0` rounded to the nearest
+`f32` (`0.0` when `r.origin` is already inside or on `b`). Because `t` uses nearest-`f32`
+rounding (and `r.at(t)` narrows to `f32`), `r.at(t)` is not guaranteed to satisfy
+`b.contains(r.at(t))` and may lie slightly outside `b` (by `t`'s rounding error—up to
+0.5 ULP of `t`—scaled by `r.dir`, plus `f32` rounding in `r.at(t)`).
+
+Returns `.None` on miss, empty box, non-finite ray/box inputs, overflow above `f32`, or
+when a positive `t_min` rounds to `0.0` in `f32` and the smallest positive `f32`
+subnormal already exceeds `t_max` (otherwise that subnormal is returned).
+
+<div class="ref-item" id="math-Ray-is_finite" data-of="math.Ray"><a class="ref-name" href="#math-Ray-is_finite">math.Ray.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L130" target="_blank" rel="noopener" title="math.Ray.is_finite on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Ray.is_finite(r: Ray) -> bool
+```
+
+<div class="ref-item" id="math-Ray-new" data-of="math.Ray"><a class="ref-name" href="#math-Ray-new">math.Ray.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L127" target="_blank" rel="noopener" title="math.Ray.new on GitHub">pkg/math/geom.blood ↗</a></div>
+
+```blood sig
+pub fn Ray.new(origin: Vec3, dir: Vec3) -> Ray
+```
+
+</div>
 
 <div class="ref-item" id="math-tex-AssemblyInfo"><a class="ref-name" href="#math-tex-AssemblyInfo">math.tex.AssemblyInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L44" target="_blank" rel="noopener" title="math.tex.AssemblyInfo on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
@@ -411,6 +1053,18 @@ pub struct FallbackMetrics
 ```
 
 Deterministic proportional fallback metrics requiring no font file.
+
+<div class="ref-members" id="of-math-tex-FallbackMetrics">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-tex-FallbackMetrics-new" data-of="math.tex.FallbackMetrics"><a class="ref-name" href="#math-tex-FallbackMetrics-new">math.tex.FallbackMetrics.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L209" target="_blank" rel="noopener" title="math.tex.FallbackMetrics.new on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+pub fn FallbackMetrics.new() -> FallbackMetrics
+```
+
+</div>
 
 <div class="ref-item" id="math-tex-FontError"><a class="ref-name" href="#math-tex-FontError">math.tex.FontError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L419" target="_blank" rel="noopener" title="math.tex.FontError on GitHub">pkg/math/tex/types.blood ↗</a></div>
 
@@ -468,11 +1122,43 @@ pub struct LayoutOptions { mode: DisplayMode, font_size: f32 }
 
 Options controlling top-level layout style and base font size in points.
 
+<div class="ref-members" id="of-math-tex-LayoutOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-tex-LayoutOptions-display" data-of="math.tex.LayoutOptions"><a class="ref-name" href="#math-tex-LayoutOptions-display">math.tex.LayoutOptions.display</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L483" target="_blank" rel="noopener" title="math.tex.LayoutOptions.display on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn LayoutOptions.display(font_size: f32) -> LayoutOptions
+```
+
+<div class="ref-item" id="math-tex-LayoutOptions-inline" data-of="math.tex.LayoutOptions"><a class="ref-name" href="#math-tex-LayoutOptions-inline">math.tex.LayoutOptions.inline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L479" target="_blank" rel="noopener" title="math.tex.LayoutOptions.inline on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn LayoutOptions.inline(font_size: f32) -> LayoutOptions
+```
+
+</div>
+
 <div class="ref-item" id="math-tex-Lexer"><a class="ref-name" href="#math-tex-Lexer">math.tex.Lexer</a><a class="ref-of" href="#of-math-tex-Lexer">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/lexer.blood#L32" target="_blank" rel="noopener" title="math.tex.Lexer on GitHub">pkg/math/tex/lexer.blood ↗</a></div>
 
 ```blood sig
 pub struct Lexer { pos: u64, end: u64, emitted: u64 }
 ```
+
+<div class="ref-members" id="of-math-tex-Lexer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-tex-Lexer-new" data-of="math.tex.Lexer"><a class="ref-name" href="#math-tex-Lexer-new">math.tex.Lexer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/lexer.blood#L109" target="_blank" rel="noopener" title="math.tex.Lexer.new on GitHub">pkg/math/tex/lexer.blood ↗</a></div>
+
+```blood sig
+pub fn Lexer.new(data: [u8]) -> Lexer fails { ParseError }
+```
+
+Creates a validated lexer spanning all bytes of `data`.
+
+</div>
 
 <div class="ref-item" id="math-tex-Limits"><a class="ref-name" href="#math-tex-Limits">math.tex.Limits</a><a class="ref-of" href="#of-math-tex-Limits">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L29" target="_blank" rel="noopener" title="math.tex.Limits on GitHub">pkg/math/tex/types.blood ↗</a></div>
 
@@ -482,6 +1168,23 @@ pub struct Limits { max_input_bytes: u64, max_tokens: u64, max_nodes: u64, max_l
 
 Tighten-only resource bounds enforced by `expand_macros`, `parse`, `parse_bytes`, `layout`,
 and the `typeset*` entry points. Every field defaults to and is clamped to its `MAX_*` ceiling.
+
+<div class="ref-members" id="of-math-tex-Limits">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-tex-Limits-clamped" data-of="math.tex.Limits"><a class="ref-name" href="#math-tex-Limits-clamped">math.tex.Limits.clamped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L46" target="_blank" rel="noopener" title="math.tex.Limits.clamped on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn Limits.clamped(l: Limits) -> Limits
+```
+
+Clamps each field of `l` into its permitted tighten-only range.
+`max_macro_expansions` clamps into `0..=MAX_MACRO_EXPANSIONS` and `max_macro_depth` clamps
+into `0..=MAX_MACRO_DEPTH`; `0` is the literal cap ("at most 0"), not "unlimited".
+The other eight fields clamp into `1..=MAX_*`.
+
+</div>
 
 <div class="ref-item" id="math-tex-Macro"><a class="ref-name" href="#math-tex-Macro">math.tex.Macro</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L66" target="_blank" rel="noopener" title="math.tex.Macro on GitHub">pkg/math/tex/types.blood ↗</a></div>
 
@@ -505,6 +1208,28 @@ Laid-out equation geometry and positioned primitives (baseline-relative y-up in 
 - `item_colors: std.Vec<std.Option<Color>>`: Per-item colors; empty when no item is colored, otherwise parallel to `items` with `len() == items.len()`.
 - `tag: std.Option<Tag>`: Optional equation tag; `span` indexes into `MathBox.text`.
 
+<div class="ref-members" id="of-math-tex-MathBox">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-tex-MathBox-item_color" data-of="math.tex.MathBox"><a class="ref-name" href="#math-tex-MathBox-item_color">math.tex.MathBox.item_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L556" target="_blank" rel="noopener" title="math.tex.MathBox.item_color on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn MathBox.item_color(b: MathBox, index: u64) -> Option<Color>
+```
+
+Returns the explicit color for `items[index]`, or `.None` when uncolored or out of bounds.
+
+<div class="ref-item" id="math-tex-MathBox-text_at" data-of="math.tex.MathBox"><a class="ref-name" href="#math-tex-MathBox-text_at">math.tex.MathBox.text_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L544" target="_blank" rel="noopener" title="math.tex.MathBox.text_at on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn MathBox.text_at(b: MathBox, byte_off: u32, byte_len: u32) -> Option<str>
+```
+
+Returns the UTF-8 substring referenced by a `PlacedItem.Text`, or `None` when out of bounds.
+
+</div>
+
 <div class="ref-item" id="math-tex-MathConstants"><a class="ref-name" href="#math-tex-MathConstants">math.tex.MathConstants</a><a class="ref-of" href="#of-math-tex-MathConstants">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L86" target="_blank" rel="noopener" title="math.tex.MathConstants on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
@@ -513,6 +1238,20 @@ pub struct MathConstants { script_scale: f32, script_script_scale: f32, delimite
 
 Normalized OpenType `MATH` v1.0 `MathConstants` (lengths in em units; scale factors in 0..1).
 Passed by borrow (`> 64` bytes, so intentionally not `@derive(Copy)`).
+
+<div class="ref-members" id="of-math-tex-MathConstants">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-tex-MathConstants-default" data-of="math.tex.MathConstants"><a class="ref-name" href="#math-tex-MathConstants-default">math.tex.MathConstants.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L130" target="_blank" rel="noopener" title="math.tex.MathConstants.default on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+pub fn MathConstants.default() -> MathConstants
+```
+
+Default OpenType `MATH` proportions matching STIX Two Math (normalized to 1 em).
+
+</div>
 
 <div class="ref-item" id="math-tex-MathDoc"><a class="ref-name" href="#math-tex-MathDoc">math.tex.MathDoc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L346" target="_blank" rel="noopener" title="math.tex.MathDoc on GitHub">pkg/math/tex/types.blood ↗</a></div>
 
@@ -548,6 +1287,44 @@ pub struct MathFont { units_per_em: u16, ascender: i16, descender: i16, num_glyp
 ```
 
 Parsed SFNT + OpenType `MATH` v1.0 font metrics (retains no outline tables).
+
+<div class="ref-members" id="of-math-tex-MathFont">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-tex-MathFont-advance_width" data-of="math.tex.MathFont"><a class="ref-name" href="#math-tex-MathFont-advance_width">math.tex.MathFont.advance_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L449" target="_blank" rel="noopener" title="math.tex.MathFont.advance_width on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+pub fn MathFont.advance_width(f: MathFont, glyph_id: u16) -> f32
+```
+
+Returns the horizontal advance width of `glyph_id` normalized to em units.
+
+<div class="ref-item" id="math-tex-MathFont-italic_correction" data-of="math.tex.MathFont"><a class="ref-name" href="#math-tex-MathFont-italic_correction">math.tex.MathFont.italic_correction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L457" target="_blank" rel="noopener" title="math.tex.MathFont.italic_correction on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+pub fn MathFont.italic_correction(f: MathFont, glyph_id: u16) -> f32
+```
+
+Returns the `MATH` italics correction of `glyph_id` in em units (`0.0` if absent).
+
+<div class="ref-item" id="math-tex-MathFont-lookup_glyph" data-of="math.tex.MathFont"><a class="ref-name" href="#math-tex-MathFont-lookup_glyph">math.tex.MathFont.lookup_glyph</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L441" target="_blank" rel="noopener" title="math.tex.MathFont.lookup_glyph on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+pub fn MathFont.lookup_glyph(f: MathFont, codepoint: u32) -> u16
+```
+
+Maps a Unicode scalar value to its glyph ID (`0` = `.notdef`), preferring `cmap` format 12.
+
+<div class="ref-item" id="math-tex-MathFont-top_accent" data-of="math.tex.MathFont"><a class="ref-name" href="#math-tex-MathFont-top_accent">math.tex.MathFont.top_accent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L466" target="_blank" rel="noopener" title="math.tex.MathFont.top_accent on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+pub fn MathFont.top_accent(f: MathFont, glyph_id: u16) -> Option<f32>
+```
+
+Returns the `MATH` top accent attachment x-offset of `glyph_id` in em units, if present.
+
+</div>
 
 <div class="ref-item" id="math-tex-Node-Dimension"><a class="ref-name" href="#math-tex-Node-Dimension">math.tex.Node.Dimension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L236" target="_blank" rel="noopener" title="math.tex.Node.Dimension on GitHub">pkg/math/tex/types.blood ↗</a></div>
 
@@ -588,6 +1365,60 @@ pub struct StyleState { style: MathStyle, cramped: bool }
 ```
 
 Combined TeX style tier and cramped state per TeXbook Appendix G.
+
+<div class="ref-members" id="of-math-tex-StyleState">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-tex-StyleState-cramp" data-of="math.tex.StyleState"><a class="ref-name" href="#math-tex-StyleState-cramp">math.tex.StyleState.cramp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L505" target="_blank" rel="noopener" title="math.tex.StyleState.cramp on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn StyleState.cramp(s: StyleState) -> StyleState
+```
+
+<div class="ref-item" id="math-tex-StyleState-denominator" data-of="math.tex.StyleState"><a class="ref-name" href="#math-tex-StyleState-denominator">math.tex.StyleState.denominator</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L518" target="_blank" rel="noopener" title="math.tex.StyleState.denominator on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn StyleState.denominator(s: StyleState) -> StyleState
+```
+
+<div class="ref-item" id="math-tex-StyleState-from_mode" data-of="math.tex.StyleState"><a class="ref-name" href="#math-tex-StyleState-from_mode">math.tex.StyleState.from_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L487" target="_blank" rel="noopener" title="math.tex.StyleState.from_mode on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn StyleState.from_mode(mode: DisplayMode) -> StyleState
+```
+
+<div class="ref-item" id="math-tex-StyleState-is_display" data-of="math.tex.StyleState"><a class="ref-name" href="#math-tex-StyleState-is_display">math.tex.StyleState.is_display</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L494" target="_blank" rel="noopener" title="math.tex.StyleState.is_display on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn StyleState.is_display(s: StyleState) -> bool
+```
+
+<div class="ref-item" id="math-tex-StyleState-is_script" data-of="math.tex.StyleState"><a class="ref-name" href="#math-tex-StyleState-is_script">math.tex.StyleState.is_script</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L498" target="_blank" rel="noopener" title="math.tex.StyleState.is_script on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn StyleState.is_script(s: StyleState) -> bool
+```
+
+<div class="ref-item" id="math-tex-StyleState-numerator" data-of="math.tex.StyleState"><a class="ref-name" href="#math-tex-StyleState-numerator">math.tex.StyleState.numerator</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L509" target="_blank" rel="noopener" title="math.tex.StyleState.numerator on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn StyleState.numerator(s: StyleState) -> StyleState
+```
+
+<div class="ref-item" id="math-tex-StyleState-subscript" data-of="math.tex.StyleState"><a class="ref-name" href="#math-tex-StyleState-subscript">math.tex.StyleState.subscript</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L535" target="_blank" rel="noopener" title="math.tex.StyleState.subscript on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn StyleState.subscript(s: StyleState) -> StyleState
+```
+
+<div class="ref-item" id="math-tex-StyleState-superscript" data-of="math.tex.StyleState"><a class="ref-name" href="#math-tex-StyleState-superscript">math.tex.StyleState.superscript</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L527" target="_blank" rel="noopener" title="math.tex.StyleState.superscript on GitHub">pkg/math/tex/types.blood ↗</a></div>
+
+```blood sig
+pub fn StyleState.superscript(s: StyleState) -> StyleState
+```
+
+</div>
 
 <div class="ref-item" id="math-tex-SymbolEntry"><a class="ref-name" href="#math-tex-SymbolEntry">math.tex.SymbolEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/symbols.blood#L4" target="_blank" rel="noopener" title="math.tex.SymbolEntry on GitHub">pkg/math/tex/symbols.blood ↗</a></div>
 
@@ -633,6 +1464,138 @@ pub struct Transform { x_axis: Vec3, y_axis: Vec3, z_axis: Vec3, translation: Ve
 
 A 32-bit affine 3D transform (48 bytes, `@repr(C)`). Defaults to identity.
 
+<div class="ref-members" id="of-math-Transform">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-Transform-from_axis_angle" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_axis_angle">math.Transform.from_axis_angle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L56" target="_blank" rel="noopener" title="math.Transform.from_axis_angle on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_axis_angle(axis: Vec3, angle: f32) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-from_cols" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_cols">math.Transform.from_cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L26" target="_blank" rel="noopener" title="math.Transform.from_cols on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_cols(x_axis: Vec3, y_axis: Vec3, z_axis: Vec3, translation: Vec3) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-from_mat3_translation" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_mat3_translation">math.Transform.from_mat3_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L31" target="_blank" rel="noopener" title="math.Transform.from_mat3_translation on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_mat3_translation(matrix3: Mat3, translation: Vec3) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-from_quat" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_quat">math.Transform.from_quat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L51" target="_blank" rel="noopener" title="math.Transform.from_quat on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_quat(rotation: Quat) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-from_rotation_translation" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_rotation_translation">math.Transform.from_rotation_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L76" target="_blank" rel="noopener" title="math.Transform.from_rotation_translation on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_rotation_translation(rotation: Quat, translation: Vec3) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-from_rotation_x" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_rotation_x">math.Transform.from_rotation_x</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L61" target="_blank" rel="noopener" title="math.Transform.from_rotation_x on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_rotation_x(angle: f32) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-from_rotation_y" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_rotation_y">math.Transform.from_rotation_y</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L66" target="_blank" rel="noopener" title="math.Transform.from_rotation_y on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_rotation_y(angle: f32) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-from_rotation_z" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_rotation_z">math.Transform.from_rotation_z</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L71" target="_blank" rel="noopener" title="math.Transform.from_rotation_z on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_rotation_z(angle: f32) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-from_scale" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_scale">math.Transform.from_scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L41" target="_blank" rel="noopener" title="math.Transform.from_scale on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_scale(scale: Vec3) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-from_scale_rotation_translation" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_scale_rotation_translation">math.Transform.from_scale_rotation_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L82" target="_blank" rel="noopener" title="math.Transform.from_scale_rotation_translation on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_scale_rotation_translation(scale: Vec3, rotation: Quat, translation: Vec3) -> Transform
+```
+
+Builds an affine TRS transform applying `scale` first, then `rotation`, then `translation`.
+
+<div class="ref-item" id="math-Transform-from_translation" data-of="math.Transform"><a class="ref-name" href="#math-Transform-from_translation">math.Transform.from_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L36" target="_blank" rel="noopener" title="math.Transform.from_translation on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.from_translation(translation: Vec3) -> Transform
+```
+
+<div class="ref-item" id="math-Transform-inverse" data-of="math.Transform"><a class="ref-name" href="#math-Transform-inverse">math.Transform.inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L140" target="_blank" rel="noopener" title="math.Transform.inverse on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.inverse(t: Transform) -> Transform
+```
+
+Returns the inverse transform, or `Transform.IDENTITY` when singular or non-finite.
+
+<div class="ref-item" id="math-Transform-is_finite" data-of="math.Transform"><a class="ref-name" href="#math-Transform-is_finite">math.Transform.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L99" target="_blank" rel="noopener" title="math.Transform.is_finite on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.is_finite(t: Transform) -> bool
+```
+
+<div class="ref-item" id="math-Transform-matrix3" data-of="math.Transform"><a class="ref-name" href="#math-Transform-matrix3">math.Transform.matrix3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L93" target="_blank" rel="noopener" title="math.Transform.matrix3 on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.matrix3(t: Transform) -> Mat3
+```
+
+<div class="ref-item" id="math-Transform-mul" data-of="math.Transform"><a class="ref-name" href="#math-Transform-mul">math.Transform.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L117" target="_blank" rel="noopener" title="math.Transform.mul on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.mul(parent: Transform, child: Transform) -> Transform
+```
+
+Composes `parent` after `child` (`child` is applied first).
+
+<div class="ref-item" id="math-Transform-to_mat4" data-of="math.Transform"><a class="ref-name" href="#math-Transform-to_mat4">math.Transform.to_mat4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L96" target="_blank" rel="noopener" title="math.Transform.to_mat4 on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.to_mat4(t: Transform) -> Mat4
+```
+
+<div class="ref-item" id="math-Transform-transform_point3" data-of="math.Transform"><a class="ref-name" href="#math-Transform-transform_point3">math.Transform.transform_point3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L111" target="_blank" rel="noopener" title="math.Transform.transform_point3 on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.transform_point3(t: Transform, p: Vec3) -> Vec3
+```
+
+Transforms a 3D point (linear part plus translation).
+
+<div class="ref-item" id="math-Transform-transform_vector3" data-of="math.Transform"><a class="ref-name" href="#math-Transform-transform_vector3">math.Transform.transform_vector3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L105" target="_blank" rel="noopener" title="math.Transform.transform_vector3 on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.transform_vector3(t: Transform, v: Vec3) -> Vec3
+```
+
+Transforms a 3D direction vector using the linear part only (ignores translation).
+
+<div class="ref-item" id="math-Transform-try_inverse" data-of="math.Transform"><a class="ref-name" href="#math-Transform-try_inverse">math.Transform.try_inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L127" target="_blank" rel="noopener" title="math.Transform.try_inverse on GitHub">pkg/math/transform.blood ↗</a></div>
+
+```blood sig
+pub fn Transform.try_inverse(t: Transform) -> Option<Transform>
+```
+
+Returns the inverse transform, or `.None` if singular or non-finite.
+
+</div>
+
 <div class="ref-item" id="math-Vec2"><a class="ref-name" href="#math-Vec2">math.Vec2</a><a class="ref-of" href="#of-math-Vec2">26 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L21" target="_blank" rel="noopener" title="math.Vec2 on GitHub">pkg/math/vec.blood ↗</a></div>
 
 ```blood sig
@@ -640,6 +1603,193 @@ pub struct Vec2 { x: f32, y: f32 }
 ```
 
 A 32-bit 2D vector (8 bytes, `@repr(C)`).
+
+<div class="ref-members" id="of-math-Vec2">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-Vec2-abs" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-abs">math.Vec2.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L112" target="_blank" rel="noopener" title="math.Vec2.abs on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.abs(a: Vec2) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-add" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-add">math.Vec2.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L43" target="_blank" rel="noopener" title="math.Vec2.add on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.add(a: Vec2, b: Vec2) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-ceil" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-ceil">math.Vec2.ceil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L131" target="_blank" rel="noopener" title="math.Vec2.ceil on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.ceil(a: Vec2) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-clamp" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-clamp">math.Vec2.clamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L125" target="_blank" rel="noopener" title="math.Vec2.clamp on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.clamp(a: Vec2, lo: Vec2, hi: Vec2) -> Vec2
+```
+
+Component-wise clamp assuming `lo <= hi`. Evaluates `a.max(lo).min(hi)`, so a NaN component
+in `a` returns `lo` for `lo <= hi` (`-0.0` when `lo` is `+0.0` and `hi` is `-0.0`).
+
+<div class="ref-item" id="math-Vec2-distance" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-distance">math.Vec2.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L82" target="_blank" rel="noopener" title="math.Vec2.distance on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.distance(a: Vec2, b: Vec2) -> f32
+```
+
+<div class="ref-item" id="math-Vec2-distance_sq" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-distance_sq">math.Vec2.distance_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L79" target="_blank" rel="noopener" title="math.Vec2.distance_sq on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.distance_sq(a: Vec2, b: Vec2) -> f32
+```
+
+<div class="ref-item" id="math-Vec2-div" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-div">math.Vec2.div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L54" target="_blank" rel="noopener" title="math.Vec2.div on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.div(a: Vec2, b: Vec2) -> Vec2
+```
+
+Component-wise divide.
+
+<div class="ref-item" id="math-Vec2-dot" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-dot">math.Vec2.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L63" target="_blank" rel="noopener" title="math.Vec2.dot on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.dot(a: Vec2, b: Vec2) -> f32
+```
+
+<div class="ref-item" id="math-Vec2-extend" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-extend">math.Vec2.extend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L40" target="_blank" rel="noopener" title="math.Vec2.extend on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.extend(a: Vec2, z: f32) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec2-floor" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-floor">math.Vec2.floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L128" target="_blank" rel="noopener" title="math.Vec2.floor on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.floor(a: Vec2) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-fract" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-fract">math.Vec2.fract</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L138" target="_blank" rel="noopener" title="math.Vec2.fract on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.fract(a: Vec2) -> Vec2
+```
+
+Component-wise fractional part `x - trunc(x)`, matching `std.f32.fract` (e.g. `-2.75 -> -0.75`).
+
+<div class="ref-item" id="math-Vec2-is_finite" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-is_finite">math.Vec2.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L85" target="_blank" rel="noopener" title="math.Vec2.is_finite on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.is_finite(a: Vec2) -> bool
+```
+
+<div class="ref-item" id="math-Vec2-length" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-length">math.Vec2.length</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L72" target="_blank" rel="noopener" title="math.Vec2.length on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.length(a: Vec2) -> f32
+```
+
+Euclidean length computed in `f64` so intermediate `f32` squaring does not overflow or
+underflow when the rounded result fits in `f32`. `NaN` dominates `+inf`/`-inf`, and
+all-zero yields `+0.0`.
+
+<div class="ref-item" id="math-Vec2-length_sq" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-length_sq">math.Vec2.length_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L66" target="_blank" rel="noopener" title="math.Vec2.length_sq on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.length_sq(a: Vec2) -> f32
+```
+
+<div class="ref-item" id="math-Vec2-lerp" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-lerp">math.Vec2.lerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L107" target="_blank" rel="noopener" title="math.Vec2.lerp on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.lerp(a: Vec2, b: Vec2, t: f32) -> Vec2
+```
+
+Component-wise linear interpolation between `a` (`t = 0`) and `b` (`t = 1`) via
+`std.f32.lerp`, extrapolating outside `[0, 1]`.
+
+<div class="ref-item" id="math-Vec2-max" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-max">math.Vec2.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L120" target="_blank" rel="noopener" title="math.Vec2.max on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.max(a: Vec2, b: Vec2) -> Vec2
+```
+
+Component-wise IEEE-754 `maximumNumber` (returns the non-NaN operand; prefers `+0.0`).
+
+<div class="ref-item" id="math-Vec2-min" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-min">math.Vec2.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L116" target="_blank" rel="noopener" title="math.Vec2.min on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.min(a: Vec2, b: Vec2) -> Vec2
+```
+
+Component-wise IEEE-754 `minimumNumber` (returns the non-NaN operand; prefers `-0.0`).
+
+<div class="ref-item" id="math-Vec2-mul" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-mul">math.Vec2.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L50" target="_blank" rel="noopener" title="math.Vec2.mul on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.mul(a: Vec2, b: Vec2) -> Vec2
+```
+
+Component-wise multiply. Use `scale` for scalar multiplication.
+
+<div class="ref-item" id="math-Vec2-neg" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-neg">math.Vec2.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L60" target="_blank" rel="noopener" title="math.Vec2.neg on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.neg(a: Vec2) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-new" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-new">math.Vec2.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L34" target="_blank" rel="noopener" title="math.Vec2.new on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.new(x: f32, y: f32) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-normalize_or_zero" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-normalize_or_zero">math.Vec2.normalize_or_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L102" target="_blank" rel="noopener" title="math.Vec2.normalize_or_zero on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.normalize_or_zero(a: Vec2) -> Vec2
+```
+
+Normalizes `a`, returning `Vec2.ZERO` when `a` is zero or contains any non-finite component.
+
+<div class="ref-item" id="math-Vec2-round" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-round">math.Vec2.round</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L134" target="_blank" rel="noopener" title="math.Vec2.round on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.round(a: Vec2) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-scale" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-scale">math.Vec2.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L57" target="_blank" rel="noopener" title="math.Vec2.scale on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.scale(a: Vec2, s: f32) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-splat" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-splat">math.Vec2.splat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L37" target="_blank" rel="noopener" title="math.Vec2.splat on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.splat(v: f32) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-sub" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-sub">math.Vec2.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L46" target="_blank" rel="noopener" title="math.Vec2.sub on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.sub(a: Vec2, b: Vec2) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec2-try_normalize" data-of="math.Vec2"><a class="ref-name" href="#math-Vec2-try_normalize">math.Vec2.try_normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L90" target="_blank" rel="noopener" title="math.Vec2.try_normalize on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec2.try_normalize(a: Vec2) -> Option<Vec2>
+```
+
+Normalizes via max-component scaling so extreme finite magnitudes do not overflow
+or underflow. Returns `.None` for zero or any non-finite component (including mixed NaNs).
+
+</div>
 
 <div class="ref-item" id="math-Vec3"><a class="ref-name" href="#math-Vec3">math.Vec3</a><a class="ref-of" href="#of-math-Vec3">28 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L143" target="_blank" rel="noopener" title="math.Vec3 on GitHub">pkg/math/vec.blood ↗</a></div>
 
@@ -649,6 +1799,209 @@ pub struct Vec3 { x: f32, y: f32, z: f32 }
 
 A 32-bit 3D vector (12 bytes, tightly packed `@repr(C)`).
 
+<div class="ref-members" id="of-math-Vec3">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-Vec3-abs" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-abs">math.Vec3.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L288" target="_blank" rel="noopener" title="math.Vec3.abs on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.abs(a: Vec3) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-add" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-add">math.Vec3.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L171" target="_blank" rel="noopener" title="math.Vec3.add on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.add(a: Vec3, b: Vec3) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-ceil" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-ceil">math.Vec3.ceil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L313" target="_blank" rel="noopener" title="math.Vec3.ceil on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.ceil(a: Vec3) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-clamp" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-clamp">math.Vec3.clamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L305" target="_blank" rel="noopener" title="math.Vec3.clamp on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.clamp(a: Vec3, lo: Vec3, hi: Vec3) -> Vec3
+```
+
+Component-wise clamp assuming `lo <= hi`. Evaluates `a.max(lo).min(hi)`, so a NaN component
+in `a` returns `lo` for `lo <= hi` (`-0.0` when `lo` is `+0.0` and `hi` is `-0.0`).
+
+<div class="ref-item" id="math-Vec3-cross" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-cross">math.Vec3.cross</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L195" target="_blank" rel="noopener" title="math.Vec3.cross on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.cross(a: Vec3, b: Vec3) -> Vec3
+```
+
+Right-handed cross product (`Vec3.X.cross(Vec3.Y) == Vec3.Z`).
+
+<div class="ref-item" id="math-Vec3-distance" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-distance">math.Vec3.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L250" target="_blank" rel="noopener" title="math.Vec3.distance on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.distance(a: Vec3, b: Vec3) -> f32
+```
+
+<div class="ref-item" id="math-Vec3-distance_sq" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-distance_sq">math.Vec3.distance_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L247" target="_blank" rel="noopener" title="math.Vec3.distance_sq on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.distance_sq(a: Vec3, b: Vec3) -> f32
+```
+
+<div class="ref-item" id="math-Vec3-div" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-div">math.Vec3.div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L182" target="_blank" rel="noopener" title="math.Vec3.div on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.div(a: Vec3, b: Vec3) -> Vec3
+```
+
+Component-wise divide.
+
+<div class="ref-item" id="math-Vec3-dot" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-dot">math.Vec3.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L191" target="_blank" rel="noopener" title="math.Vec3.dot on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.dot(a: Vec3, b: Vec3) -> f32
+```
+
+<div class="ref-item" id="math-Vec3-extend" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-extend">math.Vec3.extend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L165" target="_blank" rel="noopener" title="math.Vec3.extend on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.extend(a: Vec3, w: f32) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec3-floor" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-floor">math.Vec3.floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L308" target="_blank" rel="noopener" title="math.Vec3.floor on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.floor(a: Vec3) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-fract" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-fract">math.Vec3.fract</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L324" target="_blank" rel="noopener" title="math.Vec3.fract on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.fract(a: Vec3) -> Vec3
+```
+
+Component-wise fractional part `x - trunc(x)`, matching `std.f32.fract` (e.g. `-2.75 -> -0.75`).
+
+<div class="ref-item" id="math-Vec3-is_finite" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-is_finite">math.Vec3.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L253" target="_blank" rel="noopener" title="math.Vec3.is_finite on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.is_finite(a: Vec3) -> bool
+```
+
+<div class="ref-item" id="math-Vec3-length" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-length">math.Vec3.length</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L232" target="_blank" rel="noopener" title="math.Vec3.length on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.length(a: Vec3) -> f32
+```
+
+Euclidean length computed in `f64` so intermediate `f32` squaring does not overflow or
+underflow when the rounded result fits in `f32`. Rounds the `f32` overflow boundary
+(`2^128 - 2^103`) exactly so finite inputs return `+inf` if and only if the exact rounded
+result overflows; away from that boundary, `f64` intermediate rounding is not guaranteed
+single-rounded. `NaN` dominates `+inf`/`-inf`, and all-zero yields `+0.0`.
+
+<div class="ref-item" id="math-Vec3-length_sq" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-length_sq">math.Vec3.length_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L204" target="_blank" rel="noopener" title="math.Vec3.length_sq on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.length_sq(a: Vec3) -> f32
+```
+
+<div class="ref-item" id="math-Vec3-lerp" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-lerp">math.Vec3.lerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L279" target="_blank" rel="noopener" title="math.Vec3.lerp on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.lerp(a: Vec3, b: Vec3, t: f32) -> Vec3
+```
+
+Component-wise linear interpolation between `a` (`t = 0`) and `b` (`t = 1`) via
+`std.f32.lerp`, extrapolating outside `[0, 1]`.
+
+<div class="ref-item" id="math-Vec3-max" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-max">math.Vec3.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L298" target="_blank" rel="noopener" title="math.Vec3.max on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.max(a: Vec3, b: Vec3) -> Vec3
+```
+
+Component-wise IEEE-754 `maximumNumber` (returns the non-NaN operand; prefers `+0.0`).
+
+<div class="ref-item" id="math-Vec3-min" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-min">math.Vec3.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L292" target="_blank" rel="noopener" title="math.Vec3.min on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.min(a: Vec3, b: Vec3) -> Vec3
+```
+
+Component-wise IEEE-754 `minimumNumber` (returns the non-NaN operand; prefers `-0.0`).
+
+<div class="ref-item" id="math-Vec3-mul" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-mul">math.Vec3.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L178" target="_blank" rel="noopener" title="math.Vec3.mul on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.mul(a: Vec3, b: Vec3) -> Vec3
+```
+
+Component-wise multiply. Use `scale` for scalar multiplication.
+
+<div class="ref-item" id="math-Vec3-neg" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-neg">math.Vec3.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L188" target="_blank" rel="noopener" title="math.Vec3.neg on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.neg(a: Vec3) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-new" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-new">math.Vec3.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L159" target="_blank" rel="noopener" title="math.Vec3.new on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.new(x: f32, y: f32, z: f32) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-normalize_or_zero" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-normalize_or_zero">math.Vec3.normalize_or_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L274" target="_blank" rel="noopener" title="math.Vec3.normalize_or_zero on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.normalize_or_zero(a: Vec3) -> Vec3
+```
+
+Normalizes `a`, returning `Vec3.ZERO` when `a` is zero or contains any non-finite component.
+
+<div class="ref-item" id="math-Vec3-round" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-round">math.Vec3.round</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L318" target="_blank" rel="noopener" title="math.Vec3.round on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.round(a: Vec3) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-scale" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-scale">math.Vec3.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L185" target="_blank" rel="noopener" title="math.Vec3.scale on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.scale(a: Vec3, s: f32) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-splat" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-splat">math.Vec3.splat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L162" target="_blank" rel="noopener" title="math.Vec3.splat on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.splat(v: f32) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-sub" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-sub">math.Vec3.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L174" target="_blank" rel="noopener" title="math.Vec3.sub on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.sub(a: Vec3, b: Vec3) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec3-truncate" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-truncate">math.Vec3.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L168" target="_blank" rel="noopener" title="math.Vec3.truncate on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.truncate(a: Vec3) -> Vec2
+```
+
+<div class="ref-item" id="math-Vec3-try_normalize" data-of="math.Vec3"><a class="ref-name" href="#math-Vec3-try_normalize">math.Vec3.try_normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L260" target="_blank" rel="noopener" title="math.Vec3.try_normalize on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec3.try_normalize(a: Vec3) -> Option<Vec3>
+```
+
+Normalizes via max-component scaling so extreme finite magnitudes do not overflow
+or underflow. Returns `.None` for zero or any non-finite component (including mixed NaNs).
+
+</div>
+
 <div class="ref-item" id="math-Vec4"><a class="ref-name" href="#math-Vec4">math.Vec4</a><a class="ref-of" href="#of-math-Vec4">26 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L331" target="_blank" rel="noopener" title="math.Vec4 on GitHub">pkg/math/vec.blood ↗</a></div>
 
 ```blood sig
@@ -656,6 +2009,195 @@ pub struct Vec4 { x: f32, y: f32, z: f32, w: f32 }
 ```
 
 A 32-bit 4D vector (16 bytes, `@repr(C)`).
+
+<div class="ref-members" id="of-math-Vec4">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-Vec4-abs" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-abs">math.Vec4.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L462" target="_blank" rel="noopener" title="math.Vec4.abs on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.abs(a: Vec4) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-add" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-add">math.Vec4.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L359" target="_blank" rel="noopener" title="math.Vec4.add on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.add(a: Vec4, b: Vec4) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-ceil" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-ceil">math.Vec4.ceil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L504" target="_blank" rel="noopener" title="math.Vec4.ceil on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.ceil(a: Vec4) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-clamp" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-clamp">math.Vec4.clamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L491" target="_blank" rel="noopener" title="math.Vec4.clamp on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.clamp(a: Vec4, lo: Vec4, hi: Vec4) -> Vec4
+```
+
+Component-wise clamp assuming `lo <= hi`. Evaluates `a.max(lo).min(hi)`, so a NaN component
+in `a` returns `lo` for `lo <= hi` (`-0.0` when `lo` is `+0.0` and `hi` is `-0.0`).
+
+<div class="ref-item" id="math-Vec4-distance" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-distance">math.Vec4.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L420" target="_blank" rel="noopener" title="math.Vec4.distance on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.distance(a: Vec4, b: Vec4) -> f32
+```
+
+<div class="ref-item" id="math-Vec4-distance_sq" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-distance_sq">math.Vec4.distance_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L417" target="_blank" rel="noopener" title="math.Vec4.distance_sq on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.distance_sq(a: Vec4, b: Vec4) -> f32
+```
+
+<div class="ref-item" id="math-Vec4-div" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-div">math.Vec4.div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L376" target="_blank" rel="noopener" title="math.Vec4.div on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.div(a: Vec4, b: Vec4) -> Vec4
+```
+
+Component-wise divide.
+
+<div class="ref-item" id="math-Vec4-dot" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-dot">math.Vec4.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L389" target="_blank" rel="noopener" title="math.Vec4.dot on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.dot(a: Vec4, b: Vec4) -> f32
+```
+
+<div class="ref-item" id="math-Vec4-floor" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-floor">math.Vec4.floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L494" target="_blank" rel="noopener" title="math.Vec4.floor on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.floor(a: Vec4) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-fract" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-fract">math.Vec4.fract</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L525" target="_blank" rel="noopener" title="math.Vec4.fract on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.fract(a: Vec4) -> Vec4
+```
+
+Component-wise fractional part `x - trunc(x)`, matching `std.f32.fract` (e.g. `-2.75 -> -0.75`).
+
+<div class="ref-item" id="math-Vec4-is_finite" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-is_finite">math.Vec4.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L423" target="_blank" rel="noopener" title="math.Vec4.is_finite on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.is_finite(a: Vec4) -> bool
+```
+
+<div class="ref-item" id="math-Vec4-length" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-length">math.Vec4.length</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L400" target="_blank" rel="noopener" title="math.Vec4.length on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.length(a: Vec4) -> f32
+```
+
+Euclidean length computed in `f64` so intermediate `f32` squaring does not overflow or
+underflow when the rounded result fits in `f32`. Rounds the `f32` overflow boundary
+(`2^128 - 2^103`) exactly so finite inputs return `+inf` if and only if the exact rounded
+result overflows; away from that boundary, `f64` intermediate rounding is not guaranteed
+single-rounded. `NaN` dominates `+inf`/`-inf`, and all-zero yields `+0.0`.
+
+<div class="ref-item" id="math-Vec4-length_sq" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-length_sq">math.Vec4.length_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L392" target="_blank" rel="noopener" title="math.Vec4.length_sq on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.length_sq(a: Vec4) -> f32
+```
+
+<div class="ref-item" id="math-Vec4-lerp" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-lerp">math.Vec4.lerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L452" target="_blank" rel="noopener" title="math.Vec4.lerp on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.lerp(a: Vec4, b: Vec4, t: f32) -> Vec4
+```
+
+Component-wise linear interpolation between `a` (`t = 0`) and `b` (`t = 1`) via
+`std.f32.lerp`, extrapolating outside `[0, 1]`.
+
+<div class="ref-item" id="math-Vec4-max" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-max">math.Vec4.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L479" target="_blank" rel="noopener" title="math.Vec4.max on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.max(a: Vec4, b: Vec4) -> Vec4
+```
+
+Component-wise IEEE-754 `maximumNumber` (returns the non-NaN operand; prefers `+0.0`).
+
+<div class="ref-item" id="math-Vec4-min" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-min">math.Vec4.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L468" target="_blank" rel="noopener" title="math.Vec4.min on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.min(a: Vec4, b: Vec4) -> Vec4
+```
+
+Component-wise IEEE-754 `minimumNumber` (returns the non-NaN operand; prefers `-0.0`).
+
+<div class="ref-item" id="math-Vec4-mul" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-mul">math.Vec4.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L370" target="_blank" rel="noopener" title="math.Vec4.mul on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.mul(a: Vec4, b: Vec4) -> Vec4
+```
+
+Component-wise multiply. Use `scale` for scalar multiplication.
+
+<div class="ref-item" id="math-Vec4-neg" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-neg">math.Vec4.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L386" target="_blank" rel="noopener" title="math.Vec4.neg on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.neg(a: Vec4) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-new" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-new">math.Vec4.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L350" target="_blank" rel="noopener" title="math.Vec4.new on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.new(x: f32, y: f32, z: f32, w: f32) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-normalize_or_zero" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-normalize_or_zero">math.Vec4.normalize_or_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L447" target="_blank" rel="noopener" title="math.Vec4.normalize_or_zero on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.normalize_or_zero(a: Vec4) -> Vec4
+```
+
+Normalizes `a`, returning `Vec4.ZERO` when `a` is zero or contains any non-finite component.
+
+<div class="ref-item" id="math-Vec4-round" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-round">math.Vec4.round</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L514" target="_blank" rel="noopener" title="math.Vec4.round on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.round(a: Vec4) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-scale" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-scale">math.Vec4.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L381" target="_blank" rel="noopener" title="math.Vec4.scale on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.scale(a: Vec4, s: f32) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-splat" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-splat">math.Vec4.splat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L353" target="_blank" rel="noopener" title="math.Vec4.splat on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.splat(v: f32) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-sub" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-sub">math.Vec4.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L364" target="_blank" rel="noopener" title="math.Vec4.sub on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.sub(a: Vec4, b: Vec4) -> Vec4
+```
+
+<div class="ref-item" id="math-Vec4-truncate" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-truncate">math.Vec4.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L356" target="_blank" rel="noopener" title="math.Vec4.truncate on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.truncate(a: Vec4) -> Vec3
+```
+
+<div class="ref-item" id="math-Vec4-try_normalize" data-of="math.Vec4"><a class="ref-name" href="#math-Vec4-try_normalize">math.Vec4.try_normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L430" target="_blank" rel="noopener" title="math.Vec4.try_normalize on GitHub">pkg/math/vec.blood ↗</a></div>
+
+```blood sig
+pub fn Vec4.try_normalize(a: Vec4) -> Option<Vec4>
+```
+
+Normalizes via max-component scaling so extreme finite magnitudes do not overflow
+or underflow. Returns `.None` for zero or any non-finite component (including mixed NaNs).
+
+</div>
 
 
 ## Enums
@@ -893,64 +2435,65 @@ pub trait MathMetrics
 Metrics interface consumed by `layout`. Implemented by `FallbackMetrics` and `MathFont`,
 and open for host adapters supplying tight OS-queried glyph bounding boxes.
 
+<div class="ref-members" id="of-math-tex-MathMetrics">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-math-tex-MathMetrics"><a href="#math-tex-MathMetrics">math.tex.MathMetrics</a></p>
-
-<div class="ref-item" id="math-tex-MathMetrics-assembly_info"><a class="ref-name" href="#math-tex-MathMetrics-assembly_info">math.tex.MathMetrics.assembly_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L201" target="_blank" rel="noopener" title="math.tex.MathMetrics.assembly_info on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+<div class="ref-item" id="math-tex-MathMetrics-assembly_info" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-assembly_info">math.tex.MathMetrics.assembly_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L201" target="_blank" rel="noopener" title="math.tex.MathMetrics.assembly_info on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
 fn math.tex.MathMetrics.assembly_info(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16) -> std.Option<AssemblyInfo>
 ```
 
-<div class="ref-item" id="math-tex-MathMetrics-assembly_part"><a class="ref-name" href="#math-tex-MathMetrics-assembly_part">math.tex.MathMetrics.assembly_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L202" target="_blank" rel="noopener" title="math.tex.MathMetrics.assembly_part on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+<div class="ref-item" id="math-tex-MathMetrics-assembly_part" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-assembly_part">math.tex.MathMetrics.assembly_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L202" target="_blank" rel="noopener" title="math.tex.MathMetrics.assembly_part on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
 fn math.tex.MathMetrics.assembly_part(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16, index: u64) -> std.Option<GlyphPartRecord>
 ```
 
-<div class="ref-item" id="math-tex-MathMetrics-constants"><a class="ref-name" href="#math-tex-MathMetrics-constants">math.tex.MathMetrics.constants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L194" target="_blank" rel="noopener" title="math.tex.MathMetrics.constants on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+<div class="ref-item" id="math-tex-MathMetrics-constants" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-constants">math.tex.MathMetrics.constants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L194" target="_blank" rel="noopener" title="math.tex.MathMetrics.constants on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
 fn math.tex.MathMetrics.constants(m: Self) -> MathConstants
 ```
 
-<div class="ref-item" id="math-tex-MathMetrics-glyph_metrics"><a class="ref-name" href="#math-tex-MathMetrics-glyph_metrics">math.tex.MathMetrics.glyph_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L195" target="_blank" rel="noopener" title="math.tex.MathMetrics.glyph_metrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+<div class="ref-item" id="math-tex-MathMetrics-glyph_metrics" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-glyph_metrics">math.tex.MathMetrics.glyph_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L195" target="_blank" rel="noopener" title="math.tex.MathMetrics.glyph_metrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
 fn math.tex.MathMetrics.glyph_metrics(m: Self, codepoint: u32) -> GlyphMetrics
 ```
 
-<div class="ref-item" id="math-tex-MathMetrics-glyph_metrics_by_id"><a class="ref-name" href="#math-tex-MathMetrics-glyph_metrics_by_id">math.tex.MathMetrics.glyph_metrics_by_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L196" target="_blank" rel="noopener" title="math.tex.MathMetrics.glyph_metrics_by_id on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+<div class="ref-item" id="math-tex-MathMetrics-glyph_metrics_by_id" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-glyph_metrics_by_id">math.tex.MathMetrics.glyph_metrics_by_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L196" target="_blank" rel="noopener" title="math.tex.MathMetrics.glyph_metrics_by_id on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
 fn math.tex.MathMetrics.glyph_metrics_by_id(m: Self, glyph_id: u16, fallback_cp: u32) -> GlyphMetrics
 ```
 
-<div class="ref-item" id="math-tex-MathMetrics-min_connector_overlap"><a class="ref-name" href="#math-tex-MathMetrics-min_connector_overlap">math.tex.MathMetrics.min_connector_overlap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L198" target="_blank" rel="noopener" title="math.tex.MathMetrics.min_connector_overlap on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+<div class="ref-item" id="math-tex-MathMetrics-min_connector_overlap" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-min_connector_overlap">math.tex.MathMetrics.min_connector_overlap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L198" target="_blank" rel="noopener" title="math.tex.MathMetrics.min_connector_overlap on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
 fn math.tex.MathMetrics.min_connector_overlap(m: Self) -> f32
 ```
 
-<div class="ref-item" id="math-tex-MathMetrics-text_metrics"><a class="ref-name" href="#math-tex-MathMetrics-text_metrics">math.tex.MathMetrics.text_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L197" target="_blank" rel="noopener" title="math.tex.MathMetrics.text_metrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+<div class="ref-item" id="math-tex-MathMetrics-text_metrics" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-text_metrics">math.tex.MathMetrics.text_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L197" target="_blank" rel="noopener" title="math.tex.MathMetrics.text_metrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
 fn math.tex.MathMetrics.text_metrics(m: Self, text: str) -> TextMetrics
 ```
 
-<div class="ref-item" id="math-tex-MathMetrics-variant"><a class="ref-name" href="#math-tex-MathMetrics-variant">math.tex.MathMetrics.variant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L200" target="_blank" rel="noopener" title="math.tex.MathMetrics.variant on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+<div class="ref-item" id="math-tex-MathMetrics-variant" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-variant">math.tex.MathMetrics.variant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L200" target="_blank" rel="noopener" title="math.tex.MathMetrics.variant on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
 fn math.tex.MathMetrics.variant(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16, index: u64) -> std.Option<GlyphVariantRecord>
 ```
 
-<div class="ref-item" id="math-tex-MathMetrics-variant_count"><a class="ref-name" href="#math-tex-MathMetrics-variant_count">math.tex.MathMetrics.variant_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L199" target="_blank" rel="noopener" title="math.tex.MathMetrics.variant_count on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+<div class="ref-item" id="math-tex-MathMetrics-variant_count" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-variant_count">math.tex.MathMetrics.variant_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L199" target="_blank" rel="noopener" title="math.tex.MathMetrics.variant_count on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
 
 ```blood sig
 fn math.tex.MathMetrics.variant_count(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16) -> u64
 ```
+
+</div>
 
 
 ## Functions
@@ -1165,1483 +2708,6 @@ pub fn typeset_with<M: MathMetrics>(src: str, options: LayoutOptions, metrics: M
 ```
 
 Parses and lays out `src` using `metrics`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-math-Aabb"><a href="#math-Aabb">math.Aabb</a></p>
-
-<div class="ref-item" id="math-Aabb-center"><a class="ref-name" href="#math-Aabb-center">math.Aabb.center</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L97" target="_blank" rel="noopener" title="math.Aabb.center on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Aabb.center(b: Aabb) -> Vec3
-```
-
-Midpoint of `b`, computed in `f64` without overflow or subnormal underflow.
-Returns `Vec3.ZERO` when `b` is empty or non-finite.
-
-<div class="ref-item" id="math-Aabb-contains"><a class="ref-name" href="#math-Aabb-contains">math.Aabb.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L78" target="_blank" rel="noopener" title="math.Aabb.contains on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Aabb.contains(b: Aabb, p: Vec3) -> bool
-```
-
-Whether point `p` lies inside the closed box `[b.min, b.max]`.
-Returns `false` when `b` is empty or any compared coordinate is `NaN`.
-
-<div class="ref-item" id="math-Aabb-expand"><a class="ref-name" href="#math-Aabb-expand">math.Aabb.expand</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L66" target="_blank" rel="noopener" title="math.Aabb.expand on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Aabb.expand(b: Aabb, p: Vec3) -> Aabb
-```
-
-Returns the smallest `Aabb` containing `b` and point `p`.
-Expanding any empty box (`Aabb.EMPTY`, inverted, or `NaN` bounds) by a finite `p`
-yields the single-point box `[p, p]`. Non-finite points (including mixed NaNs) leave
-`b` unchanged.
-
-<div class="ref-item" id="math-Aabb-extents"><a class="ref-name" href="#math-Aabb-extents">math.Aabb.extents</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L110" target="_blank" rel="noopener" title="math.Aabb.extents on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Aabb.extents(b: Aabb) -> Vec3
-```
-
-Full side lengths `b.max - b.min` (not half-extents) along each axis.
-Axes whose span exceeds `f32` range overflow to `+inf` even for finite boxes.
-Returns `Vec3.ZERO` when `b` is empty or non-finite.
-
-<div class="ref-item" id="math-Aabb-intersects"><a class="ref-name" href="#math-Aabb-intersects">math.Aabb.intersects</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L87" target="_blank" rel="noopener" title="math.Aabb.intersects on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Aabb.intersects(a: Aabb, b: Aabb) -> bool
-```
-
-Whether closed boxes `a` and `b` share at least one point (touching faces/edges count).
-Returns `false` when either box is empty, inverted, or contains `NaN`.
-
-<div class="ref-item" id="math-Aabb-is_empty"><a class="ref-name" href="#math-Aabb-is_empty">math.Aabb.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L57" target="_blank" rel="noopener" title="math.Aabb.is_empty on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Aabb.is_empty(b: Aabb) -> bool
-```
-
-Whether `b` contains no points (empty, inverted on any axis, or containing `NaN`).
-A finite single-point box `[p, p]` is closed and therefore non-empty.
-
-<div class="ref-item" id="math-Aabb-is_finite"><a class="ref-name" href="#math-Aabb-is_finite">math.Aabb.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L52" target="_blank" rel="noopener" title="math.Aabb.is_finite on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Aabb.is_finite(b: Aabb) -> bool
-```
-
-<div class="ref-item" id="math-Aabb-new"><a class="ref-name" href="#math-Aabb-new">math.Aabb.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L49" target="_blank" rel="noopener" title="math.Aabb.new on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Aabb.new(min: Vec3, max: Vec3) -> Aabb
-```
-
-<p class="ref-owner" id="of-math-Mat3"><a href="#math-Mat3">math.Mat3</a></p>
-
-<div class="ref-item" id="math-Mat3-determinant"><a class="ref-name" href="#math-Mat3-determinant">math.Mat3.determinant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L234" target="_blank" rel="noopener" title="math.Mat3.determinant on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.determinant(m: Mat3) -> f32
-```
-
-Determinant computed in `f64` so intermediate products of finite `f32` entries do not overflow
-(turning `inf - inf` into `NaN`) or underflow before rounding back to `f32`.
-
-<div class="ref-item" id="math-Mat3-from_axis_angle"><a class="ref-name" href="#math-Mat3-from_axis_angle">math.Mat3.from_axis_angle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L178" target="_blank" rel="noopener" title="math.Mat3.from_axis_angle on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.from_axis_angle(axis: Vec3, angle: f32) -> Mat3
-```
-
-Right-handed rotation of `angle` radians about `axis`. Zero/non-finite axis or
-non-finite angle gives `Mat3.IDENTITY`.
-
-<div class="ref-item" id="math-Mat3-from_cols"><a class="ref-name" href="#math-Mat3-from_cols">math.Mat3.from_cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L154" target="_blank" rel="noopener" title="math.Mat3.from_cols on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.from_cols(x_axis: Vec3, y_axis: Vec3, z_axis: Vec3) -> Mat3
-```
-
-<div class="ref-item" id="math-Mat3-from_diagonal"><a class="ref-name" href="#math-Mat3-from_diagonal">math.Mat3.from_diagonal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L159" target="_blank" rel="noopener" title="math.Mat3.from_diagonal on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.from_diagonal(diag: Vec3) -> Mat3
-```
-
-<div class="ref-item" id="math-Mat3-from_mat4"><a class="ref-name" href="#math-Mat3-from_mat4">math.Mat3.from_mat4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L168" target="_blank" rel="noopener" title="math.Mat3.from_mat4 on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.from_mat4(m: Mat4) -> Mat3
-```
-
-<div class="ref-item" id="math-Mat3-from_quat"><a class="ref-name" href="#math-Mat3-from_quat">math.Mat3.from_quat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L173" target="_blank" rel="noopener" title="math.Mat3.from_quat on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.from_quat(rotation: Quat) -> Mat3
-```
-
-<div class="ref-item" id="math-Mat3-from_rotation_x"><a class="ref-name" href="#math-Mat3-from_rotation_x">math.Mat3.from_rotation_x</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L184" target="_blank" rel="noopener" title="math.Mat3.from_rotation_x on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.from_rotation_x(angle: f32) -> Mat3
-```
-
-Rotation around the X axis by `angle` radians. Returns `Mat3.IDENTITY` if `angle` is non-finite.
-
-<div class="ref-item" id="math-Mat3-from_rotation_y"><a class="ref-name" href="#math-Mat3-from_rotation_y">math.Mat3.from_rotation_y</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L192" target="_blank" rel="noopener" title="math.Mat3.from_rotation_y on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.from_rotation_y(angle: f32) -> Mat3
-```
-
-Rotation around the Y axis by `angle` radians. Returns `Mat3.IDENTITY` if `angle` is non-finite.
-
-<div class="ref-item" id="math-Mat3-from_rotation_z"><a class="ref-name" href="#math-Mat3-from_rotation_z">math.Mat3.from_rotation_z</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L200" target="_blank" rel="noopener" title="math.Mat3.from_rotation_z on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.from_rotation_z(angle: f32) -> Mat3
-```
-
-Rotation around the Z axis by `angle` radians. Returns `Mat3.IDENTITY` if `angle` is non-finite.
-
-<div class="ref-item" id="math-Mat3-is_finite"><a class="ref-name" href="#math-Mat3-is_finite">math.Mat3.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L207" target="_blank" rel="noopener" title="math.Mat3.is_finite on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.is_finite(m: Mat3) -> bool
-```
-
-<div class="ref-item" id="math-Mat3-mul"><a class="ref-name" href="#math-Mat3-mul">math.Mat3.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L218" target="_blank" rel="noopener" title="math.Mat3.mul on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.mul(a: Mat3, b: Mat3) -> Mat3
-```
-
-Matrix product `a * b` (applies `b` first, then `a`).
-
-<div class="ref-item" id="math-Mat3-mul_vec3"><a class="ref-name" href="#math-Mat3-mul_vec3">math.Mat3.mul_vec3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L212" target="_blank" rel="noopener" title="math.Mat3.mul_vec3 on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.mul_vec3(m: Mat3, v: Vec3) -> Vec3
-```
-
-<div class="ref-item" id="math-Mat3-transpose"><a class="ref-name" href="#math-Mat3-transpose">math.Mat3.transpose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L223" target="_blank" rel="noopener" title="math.Mat3.transpose on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.transpose(m: Mat3) -> Mat3
-```
-
-<div class="ref-item" id="math-Mat3-try_inverse"><a class="ref-name" href="#math-Mat3-try_inverse">math.Mat3.try_inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L483" target="_blank" rel="noopener" title="math.Mat3.try_inverse on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat3.try_inverse(m: Mat3) -> Option<Mat3>
-```
-
-Returns the inverse of `m`, or `.None` if `m` is singular, non-finite, or its inverse overflows.
-
-<p class="ref-owner" id="of-math-Mat4"><a href="#math-Mat4">math.Mat4</a></p>
-
-<div class="ref-item" id="math-Mat4-determinant"><a class="ref-name" href="#math-Mat4-determinant">math.Mat4.determinant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L669" target="_blank" rel="noopener" title="math.Mat4.determinant on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.determinant(m: Mat4) -> f32
-```
-
-Determinant computed in `f64` so intermediate products of finite `f32` entries do not overflow
-(turning `inf - inf` into `NaN`) or underflow before rounding back to `f32`.
-
-<div class="ref-item" id="math-Mat4-from_axis_angle"><a class="ref-name" href="#math-Mat4-from_axis_angle">math.Mat4.from_axis_angle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L582" target="_blank" rel="noopener" title="math.Mat4.from_axis_angle on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_axis_angle(axis: Vec3, angle: f32) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_cols"><a class="ref-name" href="#math-Mat4-from_cols">math.Mat4.from_cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L534" target="_blank" rel="noopener" title="math.Mat4.from_cols on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_cols(x_axis: Vec4, y_axis: Vec4, z_axis: Vec4, w_axis: Vec4) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_mat3"><a class="ref-name" href="#math-Mat4-from_mat3">math.Mat4.from_mat3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L539" target="_blank" rel="noopener" title="math.Mat4.from_mat3 on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_mat3(m: Mat3) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_mat3_translation"><a class="ref-name" href="#math-Mat4-from_mat3_translation">math.Mat4.from_mat3_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L549" target="_blank" rel="noopener" title="math.Mat4.from_mat3_translation on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_mat3_translation(m: Mat3, translation: Vec3) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_quat"><a class="ref-name" href="#math-Mat4-from_quat">math.Mat4.from_quat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L579" target="_blank" rel="noopener" title="math.Mat4.from_quat on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_quat(rotation: Quat) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_rotation_translation"><a class="ref-name" href="#math-Mat4-from_rotation_translation">math.Mat4.from_rotation_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L596" target="_blank" rel="noopener" title="math.Mat4.from_rotation_translation on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_rotation_translation(rotation: Quat, translation: Vec3) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_rotation_x"><a class="ref-name" href="#math-Mat4-from_rotation_x">math.Mat4.from_rotation_x</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L587" target="_blank" rel="noopener" title="math.Mat4.from_rotation_x on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_rotation_x(angle: f32) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_rotation_y"><a class="ref-name" href="#math-Mat4-from_rotation_y">math.Mat4.from_rotation_y</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L590" target="_blank" rel="noopener" title="math.Mat4.from_rotation_y on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_rotation_y(angle: f32) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_rotation_z"><a class="ref-name" href="#math-Mat4-from_rotation_z">math.Mat4.from_rotation_z</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L593" target="_blank" rel="noopener" title="math.Mat4.from_rotation_z on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_rotation_z(angle: f32) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_scale"><a class="ref-name" href="#math-Mat4-from_scale">math.Mat4.from_scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L569" target="_blank" rel="noopener" title="math.Mat4.from_scale on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_scale(scale: Vec3) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-from_scale_rotation_translation"><a class="ref-name" href="#math-Mat4-from_scale_rotation_translation">math.Mat4.from_scale_rotation_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L602" target="_blank" rel="noopener" title="math.Mat4.from_scale_rotation_translation on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_scale_rotation_translation(scale: Vec3, rotation: Quat, translation: Vec3) -> Mat4
-```
-
-Builds an affine TRS matrix applying `scale` first, then `rotation`, then `translation`.
-
-<div class="ref-item" id="math-Mat4-from_translation"><a class="ref-name" href="#math-Mat4-from_translation">math.Mat4.from_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L559" target="_blank" rel="noopener" title="math.Mat4.from_translation on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.from_translation(translation: Vec3) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-is_finite"><a class="ref-name" href="#math-Mat4-is_finite">math.Mat4.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L613" target="_blank" rel="noopener" title="math.Mat4.is_finite on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.is_finite(m: Mat4) -> bool
-```
-
-<div class="ref-item" id="math-Mat4-look_at_rh"><a class="ref-name" href="#math-Mat4-look_at_rh">math.Mat4.look_at_rh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1041" target="_blank" rel="noopener" title="math.Mat4.look_at_rh on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.look_at_rh(eye: Vec3, center: Vec3, up: Vec3) -> Mat4
-```
-
-Right-handed view matrix looking from `eye` toward `center`.
-
-<div class="ref-item" id="math-Mat4-look_to_rh"><a class="ref-name" href="#math-Mat4-look_to_rh">math.Mat4.look_to_rh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1011" target="_blank" rel="noopener" title="math.Mat4.look_to_rh on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.look_to_rh(eye: Vec3, dir: Vec3, up: Vec3) -> Mat4
-```
-
-Right-handed view matrix looking from `eye` along `dir` (`dir` maps to `-Z`).
-Degenerate, non-finite, or overflowing inputs return `Mat4.IDENTITY`; `up` zero or
-parallel to `dir` falls back to an orthonormal right-handed basis without roll blow-up.
-
-<div class="ref-item" id="math-Mat4-mul"><a class="ref-name" href="#math-Mat4-mul">math.Mat4.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L647" target="_blank" rel="noopener" title="math.Mat4.mul on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.mul(a: Mat4, b: Mat4) -> Mat4
-```
-
-Matrix product `a * b` (applies `b` first, then `a`).
-
-<div class="ref-item" id="math-Mat4-mul_vec4"><a class="ref-name" href="#math-Mat4-mul_vec4">math.Mat4.mul_vec4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L618" target="_blank" rel="noopener" title="math.Mat4.mul_vec4 on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.mul_vec4(m: Mat4, v: Vec4) -> Vec4
-```
-
-<div class="ref-item" id="math-Mat4-orthographic_rh_no"><a class="ref-name" href="#math-Mat4-orthographic_rh_no">math.Mat4.orthographic_rh_no</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1161" target="_blank" rel="noopener" title="math.Mat4.orthographic_rh_no on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.orthographic_rh_no(left: f32, right: f32, bottom: f32, top: f32, z_near: f32, z_far: f32) -> Mat4
-```
-
-Right-handed orthographic projection mapping depth `[-z_near, -z_far]` to `[-1, 1]`.
-Returns `Mat4.IDENTITY` for degenerate or non-finite bounds.
-
-<div class="ref-item" id="math-Mat4-orthographic_rh_zo"><a class="ref-name" href="#math-Mat4-orthographic_rh_zo">math.Mat4.orthographic_rh_zo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1155" target="_blank" rel="noopener" title="math.Mat4.orthographic_rh_zo on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.orthographic_rh_zo(left: f32, right: f32, bottom: f32, top: f32, z_near: f32, z_far: f32) -> Mat4
-```
-
-Right-handed orthographic projection mapping depth `[-z_near, -z_far]` to `[0, 1]`.
-Returns `Mat4.IDENTITY` for degenerate or non-finite bounds.
-
-<div class="ref-item" id="math-Mat4-perspective_infinite_reverse_rh"><a class="ref-name" href="#math-Mat4-perspective_infinite_reverse_rh">math.Mat4.perspective_infinite_reverse_rh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1111" target="_blank" rel="noopener" title="math.Mat4.perspective_infinite_reverse_rh on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.perspective_infinite_reverse_rh(fov_y_rad: f32, aspect: f32, z_near: f32) -> Mat4
-```
-
-Right-handed infinite reverse-Z perspective projection mapping `-z_near` to `1` and `-inf` to `0`.
-Returns `Mat4.IDENTITY` for degenerate or non-finite parameters, or when any entry overflows
-`f32` (e.g. `cot(fov_y_rad / 2) / aspect`). A negative `aspect` otherwise mirrors the X axis.
-
-<div class="ref-item" id="math-Mat4-perspective_rh_no"><a class="ref-name" href="#math-Mat4-perspective_rh_no">math.Mat4.perspective_rh_no</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1079" target="_blank" rel="noopener" title="math.Mat4.perspective_rh_no on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.perspective_rh_no(fov_y_rad: f32, aspect: f32, z_near: f32, z_far: f32) -> Mat4
-```
-
-Right-handed perspective projection mapping depth `[-z_near, -z_far]` to `[-1, 1]` (OpenGL).
-Returns `Mat4.IDENTITY` for degenerate or non-finite parameters, or when any entry overflows
-`f32` (e.g. `cot(fov_y_rad / 2) / aspect`). A negative `aspect` otherwise mirrors the X axis.
-
-<div class="ref-item" id="math-Mat4-perspective_rh_zo"><a class="ref-name" href="#math-Mat4-perspective_rh_zo">math.Mat4.perspective_rh_zo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L1049" target="_blank" rel="noopener" title="math.Mat4.perspective_rh_zo on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.perspective_rh_zo(fov_y_rad: f32, aspect: f32, z_near: f32, z_far: f32) -> Mat4
-```
-
-Right-handed perspective projection mapping depth `[-z_near, -z_far]` to `[0, 1]`
-(Metal, Vulkan, WebGPU, DX12). Swap `z_near` and `z_far` for finite reverse-Z.
-Returns `Mat4.IDENTITY` for degenerate or non-finite parameters, or when any entry overflows
-`f32` (e.g. `cot(fov_y_rad / 2) / aspect`). A negative `aspect` otherwise mirrors the X axis.
-
-<div class="ref-item" id="math-Mat4-transform_point3"><a class="ref-name" href="#math-Mat4-transform_point3">math.Mat4.transform_point3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L627" target="_blank" rel="noopener" title="math.Mat4.transform_point3 on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.transform_point3(m: Mat4, p: Vec3) -> Vec3
-```
-
-Transforms a 3D point assuming an affine matrix (no perspective divide; use `mul_vec4` for projective matrices).
-
-<div class="ref-item" id="math-Mat4-transform_vector3"><a class="ref-name" href="#math-Mat4-transform_vector3">math.Mat4.transform_vector3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L637" target="_blank" rel="noopener" title="math.Mat4.transform_vector3 on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.transform_vector3(m: Mat4, v: Vec3) -> Vec3
-```
-
-Transforms a 3D direction vector using the upper-left 3x3 linear part (ignores translation).
-
-<div class="ref-item" id="math-Mat4-transpose"><a class="ref-name" href="#math-Mat4-transpose">math.Mat4.transpose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L657" target="_blank" rel="noopener" title="math.Mat4.transpose on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.transpose(m: Mat4) -> Mat4
-```
-
-<div class="ref-item" id="math-Mat4-try_inverse"><a class="ref-name" href="#math-Mat4-try_inverse">math.Mat4.try_inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/mat.blood#L976" target="_blank" rel="noopener" title="math.Mat4.try_inverse on GitHub">pkg/math/mat.blood ↗</a></div>
-
-```blood sig
-pub fn Mat4.try_inverse(m: Mat4) -> Option<Mat4>
-```
-
-Returns the inverse of `m`, or `.None` if `m` is singular, non-finite, or its inverse overflows.
-
-<p class="ref-owner" id="of-math-Quat"><a href="#math-Quat">math.Quat</a></p>
-
-<div class="ref-item" id="math-Quat-canon"><a class="ref-name" href="#math-Quat-canon">math.Quat.canon</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L173" target="_blank" rel="noopener" title="math.Quat.canon on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.canon(q: Quat) -> Quat
-```
-
-Canonicalizes the double-cover sign so `q` and `-q` map to the same representative.
-
-Negates `q` when `w < 0`, breaking `w == 0` ties on the first non-zero component in
-`(x, y, z)` order. Preserves length (does not normalize) and leaves leading `NaN` intact.
-
-<div class="ref-item" id="math-Quat-conjugate"><a class="ref-name" href="#math-Quat-conjugate">math.Quat.conjugate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L166" target="_blank" rel="noopener" title="math.Quat.conjugate on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.conjugate(q: Quat) -> Quat
-```
-
-<div class="ref-item" id="math-Quat-dot"><a class="ref-name" href="#math-Quat-dot">math.Quat.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L147" target="_blank" rel="noopener" title="math.Quat.dot on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.dot(a: Quat, b: Quat) -> f32
-```
-
-<div class="ref-item" id="math-Quat-from_axis_angle"><a class="ref-name" href="#math-Quat-from_axis_angle">math.Quat.from_axis_angle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L59" target="_blank" rel="noopener" title="math.Quat.from_axis_angle on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.from_axis_angle(axis: Vec3, angle: f32) -> Quat
-```
-
-Right-handed rotation of `angle` radians about `axis`. Zero/non-finite axis or
-non-finite angle gives `Quat.IDENTITY`.
-
-<div class="ref-item" id="math-Quat-from_euler"><a class="ref-name" href="#math-Quat-from_euler">math.Quat.from_euler</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L94" target="_blank" rel="noopener" title="math.Quat.from_euler on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.from_euler(order: EulerRot, a: f32, b: f32, c: f32) -> Quat
-```
-
-Intrinsic Tait-Bryan rotation from angles in radians. Non-finite angles give `Quat.IDENTITY`.
-
-<div class="ref-item" id="math-Quat-from_rotation_arc"><a class="ref-name" href="#math-Quat-from_rotation_arc">math.Quat.from_rotation_arc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L114" target="_blank" rel="noopener" title="math.Quat.from_rotation_arc on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.from_rotation_arc(from: Vec3, to: Vec3) -> Quat
-```
-
-Shortest rotation mapping direction `from` onto direction `to` (both are normalized safely).
-Zero or non-finite inputs give `Quat.IDENTITY`; opposite directions return a 180-degree turn
-about an orthogonal axis.
-
-<div class="ref-item" id="math-Quat-from_rotation_x"><a class="ref-name" href="#math-Quat-from_rotation_x">math.Quat.from_rotation_x</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L71" target="_blank" rel="noopener" title="math.Quat.from_rotation_x on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.from_rotation_x(angle: f32) -> Quat
-```
-
-Rotation around the X axis by `angle` radians. Returns `Quat.IDENTITY` if `angle` is non-finite.
-
-<div class="ref-item" id="math-Quat-from_rotation_y"><a class="ref-name" href="#math-Quat-from_rotation_y">math.Quat.from_rotation_y</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L79" target="_blank" rel="noopener" title="math.Quat.from_rotation_y on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.from_rotation_y(angle: f32) -> Quat
-```
-
-Rotation around the Y axis by `angle` radians. Returns `Quat.IDENTITY` if `angle` is non-finite.
-
-<div class="ref-item" id="math-Quat-from_rotation_z"><a class="ref-name" href="#math-Quat-from_rotation_z">math.Quat.from_rotation_z</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L87" target="_blank" rel="noopener" title="math.Quat.from_rotation_z on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.from_rotation_z(angle: f32) -> Quat
-```
-
-Rotation around the Z axis by `angle` radians. Returns `Quat.IDENTITY` if `angle` is non-finite.
-
-<div class="ref-item" id="math-Quat-from_xyzw"><a class="ref-name" href="#math-Quat-from_xyzw">math.Quat.from_xyzw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L54" target="_blank" rel="noopener" title="math.Quat.from_xyzw on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.from_xyzw(x: f32, y: f32, z: f32, w: f32) -> Quat
-```
-
-<div class="ref-item" id="math-Quat-integrate"><a class="ref-name" href="#math-Quat-integrate">math.Quat.integrate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L232" target="_blank" rel="noopener" title="math.Quat.integrate on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.integrate(q: Quat, omega: Vec3, dt: f32) -> Quat
-```
-
-Advances `q` by world-space angular velocity `omega` (radians per second) over `dt`
-seconds via the exponential map (`exp(0.5 * omega * dt) * q`), returning a unit quaternion.
-
-Normalizes `q` first (zero or non-finite `q` becomes `Quat.IDENTITY`). Zero or non-finite
-`omega`/`dt`, or a rotation angle that overflows `f32`, returns the normalized `q` unchanged.
-
-<div class="ref-item" id="math-Quat-inverse"><a class="ref-name" href="#math-Quat-inverse">math.Quat.inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L203" target="_blank" rel="noopener" title="math.Quat.inverse on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.inverse(q: Quat) -> Quat
-```
-
-Inverse rotation (conjugate of the normalized quaternion); zero or non-finite gives `Quat.IDENTITY`.
-
-<div class="ref-item" id="math-Quat-is_finite"><a class="ref-name" href="#math-Quat-is_finite">math.Quat.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L142" target="_blank" rel="noopener" title="math.Quat.is_finite on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.is_finite(q: Quat) -> bool
-```
-
-<div class="ref-item" id="math-Quat-length"><a class="ref-name" href="#math-Quat-length">math.Quat.length</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L158" target="_blank" rel="noopener" title="math.Quat.length on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.length(q: Quat) -> f32
-```
-
-Euclidean norm, delegating to `Vec4.length` so intermediate squares do not overflow,
-underflow, or lose subnormal precision when the result fits in `f32`, and the `f32` overflow
-boundary (`2^128 - 2^103`) rounds exactly (not guaranteed single-rounded away from that
-boundary). Any `NaN` component yields `NaN` (including alongside infinity); `+inf` or `-inf`
-without `NaN` yields `+inf`; all-zero yields `+0.0`.
-
-<div class="ref-item" id="math-Quat-length_sq"><a class="ref-name" href="#math-Quat-length_sq">math.Quat.length_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L150" target="_blank" rel="noopener" title="math.Quat.length_sq on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.length_sq(q: Quat) -> f32
-```
-
-<div class="ref-item" id="math-Quat-mul"><a class="ref-name" href="#math-Quat-mul">math.Quat.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L207" target="_blank" rel="noopener" title="math.Quat.mul on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.mul(a: Quat, b: Quat) -> Quat
-```
-
-Hamilton product `a * b` (applies `b` first, then `a`).
-
-<div class="ref-item" id="math-Quat-mul_vec3"><a class="ref-name" href="#math-Quat-mul_vec3">math.Quat.mul_vec3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L218" target="_blank" rel="noopener" title="math.Quat.mul_vec3 on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.mul_vec3(q: Quat, v: Vec3) -> Vec3
-```
-
-Rotates `v` by `q`, normalizing `q` first; zero or non-finite `q` leaves `v` unchanged.
-
-<div class="ref-item" id="math-Quat-neg"><a class="ref-name" href="#math-Quat-neg">math.Quat.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L163" target="_blank" rel="noopener" title="math.Quat.neg on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.neg(q: Quat) -> Quat
-```
-
-<div class="ref-item" id="math-Quat-nlerp"><a class="ref-name" href="#math-Quat-nlerp">math.Quat.nlerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L254" target="_blank" rel="noopener" title="math.Quat.nlerp on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.nlerp(a: Quat, b: Quat, t: f32) -> Quat
-```
-
-Shortest-path normalized linear interpolation between `a` and `b`.
-
-<div class="ref-item" id="math-Quat-normalize_or_identity"><a class="ref-name" href="#math-Quat-normalize_or_identity">math.Quat.normalize_or_identity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L199" target="_blank" rel="noopener" title="math.Quat.normalize_or_identity on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.normalize_or_identity(q: Quat) -> Quat
-```
-
-Normalizes `q`, returning `Quat.IDENTITY` for zero or any non-finite component.
-
-<div class="ref-item" id="math-Quat-normalize_or_zero"><a class="ref-name" href="#math-Quat-normalize_or_zero">math.Quat.normalize_or_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L195" target="_blank" rel="noopener" title="math.Quat.normalize_or_zero on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.normalize_or_zero(q: Quat) -> Quat
-```
-
-Normalizes `q`, returning `Quat.ZERO` for zero or any non-finite component.
-
-<div class="ref-item" id="math-Quat-slerp"><a class="ref-name" href="#math-Quat-slerp">math.Quat.slerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L273" target="_blank" rel="noopener" title="math.Quat.slerp on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.slerp(a: Quat, b: Quat, t: f32) -> Quat
-```
-
-Shortest-path spherical linear interpolation between `a` and `b`.
-Falls back to normalized linear interpolation when inputs are nearly identical.
-
-<div class="ref-item" id="math-Quat-to_mat3"><a class="ref-name" href="#math-Quat-to_mat3">math.Quat.to_mat3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L311" target="_blank" rel="noopener" title="math.Quat.to_mat3 on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.to_mat3(q: Quat) -> Mat3
-```
-
-Converts `q` to a 3x3 rotation matrix, normalizing first; zero or non-finite gives `Mat3.IDENTITY`.
-
-<div class="ref-item" id="math-Quat-to_mat4"><a class="ref-name" href="#math-Quat-to_mat4">math.Quat.to_mat4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L336" target="_blank" rel="noopener" title="math.Quat.to_mat4 on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.to_mat4(q: Quat) -> Mat4
-```
-
-Converts `q` to a 4x4 rotation matrix, normalizing first; zero or non-finite gives `Mat4.IDENTITY`.
-
-<div class="ref-item" id="math-Quat-try_normalize"><a class="ref-name" href="#math-Quat-try_normalize">math.Quat.try_normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/quat.blood#L187" target="_blank" rel="noopener" title="math.Quat.try_normalize on GitHub">pkg/math/quat.blood ↗</a></div>
-
-```blood sig
-pub fn Quat.try_normalize(q: Quat) -> Option<Quat>
-```
-
-Normalizes via max-component scaling so extreme finite magnitudes do not overflow
-or underflow. Returns `.None` for zero or any non-finite component (including mixed NaNs).
-
-<p class="ref-owner" id="of-math-Ray"><a href="#math-Ray">math.Ray</a></p>
-
-<div class="ref-item" id="math-Ray-at"><a class="ref-name" href="#math-Ray-at">math.Ray.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L135" target="_blank" rel="noopener" title="math.Ray.at on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Ray.at(r: Ray, t: f32) -> Vec3
-```
-
-Evaluates `r.origin + r.dir * t` in `f64` before narrowing to `f32`, avoiding
-spurious overflow when `dir * t` exceeds `f32` range but the sum is representable.
-
-<div class="ref-item" id="math-Ray-intersect_aabb"><a class="ref-name" href="#math-Ray-intersect_aabb">math.Ray.intersect_aabb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L168" target="_blank" rel="noopener" title="math.Ray.intersect_aabb on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Ray.intersect_aabb(r: Ray, b: Aabb) -> Option<f32>
-```
-
-Intersects `r` (`t >= 0`) with closed box `b` using the slab method in `f64`.
-
-Returns `.Some(t)` with the `f64` entry parameter `t_min >= 0.0` rounded to the nearest
-`f32` (`0.0` when `r.origin` is already inside or on `b`). Because `t` uses nearest-`f32`
-rounding (and `r.at(t)` narrows to `f32`), `r.at(t)` is not guaranteed to satisfy
-`b.contains(r.at(t))` and may lie slightly outside `b` (by `t`'s rounding error—up to
-0.5 ULP of `t`—scaled by `r.dir`, plus `f32` rounding in `r.at(t)`).
-
-Returns `.None` on miss, empty box, non-finite ray/box inputs, overflow above `f32`, or
-when a positive `t_min` rounds to `0.0` in `f32` and the smallest positive `f32`
-subnormal already exceeds `t_max` (otherwise that subnormal is returned).
-
-<div class="ref-item" id="math-Ray-is_finite"><a class="ref-name" href="#math-Ray-is_finite">math.Ray.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L130" target="_blank" rel="noopener" title="math.Ray.is_finite on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Ray.is_finite(r: Ray) -> bool
-```
-
-<div class="ref-item" id="math-Ray-new"><a class="ref-name" href="#math-Ray-new">math.Ray.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/geom.blood#L127" target="_blank" rel="noopener" title="math.Ray.new on GitHub">pkg/math/geom.blood ↗</a></div>
-
-```blood sig
-pub fn Ray.new(origin: Vec3, dir: Vec3) -> Ray
-```
-
-<p class="ref-owner" id="of-math-tex-FallbackMetrics"><a href="#math-tex-FallbackMetrics">math.tex.FallbackMetrics</a></p>
-
-<div class="ref-item" id="math-tex-FallbackMetrics-new"><a class="ref-name" href="#math-tex-FallbackMetrics-new">math.tex.FallbackMetrics.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L209" target="_blank" rel="noopener" title="math.tex.FallbackMetrics.new on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-pub fn FallbackMetrics.new() -> FallbackMetrics
-```
-
-<p class="ref-owner" id="of-math-tex-LayoutOptions"><a href="#math-tex-LayoutOptions">math.tex.LayoutOptions</a></p>
-
-<div class="ref-item" id="math-tex-LayoutOptions-display"><a class="ref-name" href="#math-tex-LayoutOptions-display">math.tex.LayoutOptions.display</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L483" target="_blank" rel="noopener" title="math.tex.LayoutOptions.display on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn LayoutOptions.display(font_size: f32) -> LayoutOptions
-```
-
-<div class="ref-item" id="math-tex-LayoutOptions-inline"><a class="ref-name" href="#math-tex-LayoutOptions-inline">math.tex.LayoutOptions.inline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L479" target="_blank" rel="noopener" title="math.tex.LayoutOptions.inline on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn LayoutOptions.inline(font_size: f32) -> LayoutOptions
-```
-
-<p class="ref-owner" id="of-math-tex-Lexer"><a href="#math-tex-Lexer">math.tex.Lexer</a></p>
-
-<div class="ref-item" id="math-tex-Lexer-new"><a class="ref-name" href="#math-tex-Lexer-new">math.tex.Lexer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/lexer.blood#L109" target="_blank" rel="noopener" title="math.tex.Lexer.new on GitHub">pkg/math/tex/lexer.blood ↗</a></div>
-
-```blood sig
-pub fn Lexer.new(data: [u8]) -> Lexer fails { ParseError }
-```
-
-Creates a validated lexer spanning all bytes of `data`.
-
-<p class="ref-owner" id="of-math-tex-Limits"><a href="#math-tex-Limits">math.tex.Limits</a></p>
-
-<div class="ref-item" id="math-tex-Limits-clamped"><a class="ref-name" href="#math-tex-Limits-clamped">math.tex.Limits.clamped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L46" target="_blank" rel="noopener" title="math.tex.Limits.clamped on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn Limits.clamped(l: Limits) -> Limits
-```
-
-Clamps each field of `l` into its permitted tighten-only range.
-`max_macro_expansions` clamps into `0..=MAX_MACRO_EXPANSIONS` and `max_macro_depth` clamps
-into `0..=MAX_MACRO_DEPTH`; `0` is the literal cap ("at most 0"), not "unlimited".
-The other eight fields clamp into `1..=MAX_*`.
-
-<p class="ref-owner" id="of-math-tex-MathBox"><a href="#math-tex-MathBox">math.tex.MathBox</a></p>
-
-<div class="ref-item" id="math-tex-MathBox-item_color"><a class="ref-name" href="#math-tex-MathBox-item_color">math.tex.MathBox.item_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L556" target="_blank" rel="noopener" title="math.tex.MathBox.item_color on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn MathBox.item_color(b: MathBox, index: u64) -> Option<Color>
-```
-
-Returns the explicit color for `items[index]`, or `.None` when uncolored or out of bounds.
-
-<div class="ref-item" id="math-tex-MathBox-text_at"><a class="ref-name" href="#math-tex-MathBox-text_at">math.tex.MathBox.text_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L544" target="_blank" rel="noopener" title="math.tex.MathBox.text_at on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn MathBox.text_at(b: MathBox, byte_off: u32, byte_len: u32) -> Option<str>
-```
-
-Returns the UTF-8 substring referenced by a `PlacedItem.Text`, or `None` when out of bounds.
-
-<p class="ref-owner" id="of-math-tex-MathConstants"><a href="#math-tex-MathConstants">math.tex.MathConstants</a></p>
-
-<div class="ref-item" id="math-tex-MathConstants-default"><a class="ref-name" href="#math-tex-MathConstants-default">math.tex.MathConstants.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L130" target="_blank" rel="noopener" title="math.tex.MathConstants.default on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-pub fn MathConstants.default() -> MathConstants
-```
-
-Default OpenType `MATH` proportions matching STIX Two Math (normalized to 1 em).
-
-<p class="ref-owner" id="of-math-tex-MathFont"><a href="#math-tex-MathFont">math.tex.MathFont</a></p>
-
-<div class="ref-item" id="math-tex-MathFont-advance_width"><a class="ref-name" href="#math-tex-MathFont-advance_width">math.tex.MathFont.advance_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L449" target="_blank" rel="noopener" title="math.tex.MathFont.advance_width on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-pub fn MathFont.advance_width(f: MathFont, glyph_id: u16) -> f32
-```
-
-Returns the horizontal advance width of `glyph_id` normalized to em units.
-
-<div class="ref-item" id="math-tex-MathFont-italic_correction"><a class="ref-name" href="#math-tex-MathFont-italic_correction">math.tex.MathFont.italic_correction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L457" target="_blank" rel="noopener" title="math.tex.MathFont.italic_correction on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-pub fn MathFont.italic_correction(f: MathFont, glyph_id: u16) -> f32
-```
-
-Returns the `MATH` italics correction of `glyph_id` in em units (`0.0` if absent).
-
-<div class="ref-item" id="math-tex-MathFont-lookup_glyph"><a class="ref-name" href="#math-tex-MathFont-lookup_glyph">math.tex.MathFont.lookup_glyph</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L441" target="_blank" rel="noopener" title="math.tex.MathFont.lookup_glyph on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-pub fn MathFont.lookup_glyph(f: MathFont, codepoint: u32) -> u16
-```
-
-Maps a Unicode scalar value to its glyph ID (`0` = `.notdef`), preferring `cmap` format 12.
-
-<div class="ref-item" id="math-tex-MathFont-top_accent"><a class="ref-name" href="#math-tex-MathFont-top_accent">math.tex.MathFont.top_accent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L466" target="_blank" rel="noopener" title="math.tex.MathFont.top_accent on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-pub fn MathFont.top_accent(f: MathFont, glyph_id: u16) -> Option<f32>
-```
-
-Returns the `MATH` top accent attachment x-offset of `glyph_id` in em units, if present.
-
-<p class="ref-owner" id="of-math-tex-StyleState"><a href="#math-tex-StyleState">math.tex.StyleState</a></p>
-
-<div class="ref-item" id="math-tex-StyleState-cramp"><a class="ref-name" href="#math-tex-StyleState-cramp">math.tex.StyleState.cramp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L505" target="_blank" rel="noopener" title="math.tex.StyleState.cramp on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn StyleState.cramp(s: StyleState) -> StyleState
-```
-
-<div class="ref-item" id="math-tex-StyleState-denominator"><a class="ref-name" href="#math-tex-StyleState-denominator">math.tex.StyleState.denominator</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L518" target="_blank" rel="noopener" title="math.tex.StyleState.denominator on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn StyleState.denominator(s: StyleState) -> StyleState
-```
-
-<div class="ref-item" id="math-tex-StyleState-from_mode"><a class="ref-name" href="#math-tex-StyleState-from_mode">math.tex.StyleState.from_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L487" target="_blank" rel="noopener" title="math.tex.StyleState.from_mode on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn StyleState.from_mode(mode: DisplayMode) -> StyleState
-```
-
-<div class="ref-item" id="math-tex-StyleState-is_display"><a class="ref-name" href="#math-tex-StyleState-is_display">math.tex.StyleState.is_display</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L494" target="_blank" rel="noopener" title="math.tex.StyleState.is_display on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn StyleState.is_display(s: StyleState) -> bool
-```
-
-<div class="ref-item" id="math-tex-StyleState-is_script"><a class="ref-name" href="#math-tex-StyleState-is_script">math.tex.StyleState.is_script</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L498" target="_blank" rel="noopener" title="math.tex.StyleState.is_script on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn StyleState.is_script(s: StyleState) -> bool
-```
-
-<div class="ref-item" id="math-tex-StyleState-numerator"><a class="ref-name" href="#math-tex-StyleState-numerator">math.tex.StyleState.numerator</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L509" target="_blank" rel="noopener" title="math.tex.StyleState.numerator on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn StyleState.numerator(s: StyleState) -> StyleState
-```
-
-<div class="ref-item" id="math-tex-StyleState-subscript"><a class="ref-name" href="#math-tex-StyleState-subscript">math.tex.StyleState.subscript</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L535" target="_blank" rel="noopener" title="math.tex.StyleState.subscript on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn StyleState.subscript(s: StyleState) -> StyleState
-```
-
-<div class="ref-item" id="math-tex-StyleState-superscript"><a class="ref-name" href="#math-tex-StyleState-superscript">math.tex.StyleState.superscript</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/types.blood#L527" target="_blank" rel="noopener" title="math.tex.StyleState.superscript on GitHub">pkg/math/tex/types.blood ↗</a></div>
-
-```blood sig
-pub fn StyleState.superscript(s: StyleState) -> StyleState
-```
-
-<p class="ref-owner" id="of-math-Transform"><a href="#math-Transform">math.Transform</a></p>
-
-<div class="ref-item" id="math-Transform-from_axis_angle"><a class="ref-name" href="#math-Transform-from_axis_angle">math.Transform.from_axis_angle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L56" target="_blank" rel="noopener" title="math.Transform.from_axis_angle on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_axis_angle(axis: Vec3, angle: f32) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-from_cols"><a class="ref-name" href="#math-Transform-from_cols">math.Transform.from_cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L26" target="_blank" rel="noopener" title="math.Transform.from_cols on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_cols(x_axis: Vec3, y_axis: Vec3, z_axis: Vec3, translation: Vec3) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-from_mat3_translation"><a class="ref-name" href="#math-Transform-from_mat3_translation">math.Transform.from_mat3_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L31" target="_blank" rel="noopener" title="math.Transform.from_mat3_translation on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_mat3_translation(matrix3: Mat3, translation: Vec3) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-from_quat"><a class="ref-name" href="#math-Transform-from_quat">math.Transform.from_quat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L51" target="_blank" rel="noopener" title="math.Transform.from_quat on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_quat(rotation: Quat) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-from_rotation_translation"><a class="ref-name" href="#math-Transform-from_rotation_translation">math.Transform.from_rotation_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L76" target="_blank" rel="noopener" title="math.Transform.from_rotation_translation on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_rotation_translation(rotation: Quat, translation: Vec3) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-from_rotation_x"><a class="ref-name" href="#math-Transform-from_rotation_x">math.Transform.from_rotation_x</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L61" target="_blank" rel="noopener" title="math.Transform.from_rotation_x on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_rotation_x(angle: f32) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-from_rotation_y"><a class="ref-name" href="#math-Transform-from_rotation_y">math.Transform.from_rotation_y</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L66" target="_blank" rel="noopener" title="math.Transform.from_rotation_y on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_rotation_y(angle: f32) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-from_rotation_z"><a class="ref-name" href="#math-Transform-from_rotation_z">math.Transform.from_rotation_z</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L71" target="_blank" rel="noopener" title="math.Transform.from_rotation_z on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_rotation_z(angle: f32) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-from_scale"><a class="ref-name" href="#math-Transform-from_scale">math.Transform.from_scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L41" target="_blank" rel="noopener" title="math.Transform.from_scale on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_scale(scale: Vec3) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-from_scale_rotation_translation"><a class="ref-name" href="#math-Transform-from_scale_rotation_translation">math.Transform.from_scale_rotation_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L82" target="_blank" rel="noopener" title="math.Transform.from_scale_rotation_translation on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_scale_rotation_translation(scale: Vec3, rotation: Quat, translation: Vec3) -> Transform
-```
-
-Builds an affine TRS transform applying `scale` first, then `rotation`, then `translation`.
-
-<div class="ref-item" id="math-Transform-from_translation"><a class="ref-name" href="#math-Transform-from_translation">math.Transform.from_translation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L36" target="_blank" rel="noopener" title="math.Transform.from_translation on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.from_translation(translation: Vec3) -> Transform
-```
-
-<div class="ref-item" id="math-Transform-inverse"><a class="ref-name" href="#math-Transform-inverse">math.Transform.inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L140" target="_blank" rel="noopener" title="math.Transform.inverse on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.inverse(t: Transform) -> Transform
-```
-
-Returns the inverse transform, or `Transform.IDENTITY` when singular or non-finite.
-
-<div class="ref-item" id="math-Transform-is_finite"><a class="ref-name" href="#math-Transform-is_finite">math.Transform.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L99" target="_blank" rel="noopener" title="math.Transform.is_finite on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.is_finite(t: Transform) -> bool
-```
-
-<div class="ref-item" id="math-Transform-matrix3"><a class="ref-name" href="#math-Transform-matrix3">math.Transform.matrix3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L93" target="_blank" rel="noopener" title="math.Transform.matrix3 on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.matrix3(t: Transform) -> Mat3
-```
-
-<div class="ref-item" id="math-Transform-mul"><a class="ref-name" href="#math-Transform-mul">math.Transform.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L117" target="_blank" rel="noopener" title="math.Transform.mul on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.mul(parent: Transform, child: Transform) -> Transform
-```
-
-Composes `parent` after `child` (`child` is applied first).
-
-<div class="ref-item" id="math-Transform-to_mat4"><a class="ref-name" href="#math-Transform-to_mat4">math.Transform.to_mat4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L96" target="_blank" rel="noopener" title="math.Transform.to_mat4 on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.to_mat4(t: Transform) -> Mat4
-```
-
-<div class="ref-item" id="math-Transform-transform_point3"><a class="ref-name" href="#math-Transform-transform_point3">math.Transform.transform_point3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L111" target="_blank" rel="noopener" title="math.Transform.transform_point3 on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.transform_point3(t: Transform, p: Vec3) -> Vec3
-```
-
-Transforms a 3D point (linear part plus translation).
-
-<div class="ref-item" id="math-Transform-transform_vector3"><a class="ref-name" href="#math-Transform-transform_vector3">math.Transform.transform_vector3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L105" target="_blank" rel="noopener" title="math.Transform.transform_vector3 on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.transform_vector3(t: Transform, v: Vec3) -> Vec3
-```
-
-Transforms a 3D direction vector using the linear part only (ignores translation).
-
-<div class="ref-item" id="math-Transform-try_inverse"><a class="ref-name" href="#math-Transform-try_inverse">math.Transform.try_inverse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/transform.blood#L127" target="_blank" rel="noopener" title="math.Transform.try_inverse on GitHub">pkg/math/transform.blood ↗</a></div>
-
-```blood sig
-pub fn Transform.try_inverse(t: Transform) -> Option<Transform>
-```
-
-Returns the inverse transform, or `.None` if singular or non-finite.
-
-<p class="ref-owner" id="of-math-Vec2"><a href="#math-Vec2">math.Vec2</a></p>
-
-<div class="ref-item" id="math-Vec2-abs"><a class="ref-name" href="#math-Vec2-abs">math.Vec2.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L112" target="_blank" rel="noopener" title="math.Vec2.abs on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.abs(a: Vec2) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-add"><a class="ref-name" href="#math-Vec2-add">math.Vec2.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L43" target="_blank" rel="noopener" title="math.Vec2.add on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.add(a: Vec2, b: Vec2) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-ceil"><a class="ref-name" href="#math-Vec2-ceil">math.Vec2.ceil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L131" target="_blank" rel="noopener" title="math.Vec2.ceil on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.ceil(a: Vec2) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-clamp"><a class="ref-name" href="#math-Vec2-clamp">math.Vec2.clamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L125" target="_blank" rel="noopener" title="math.Vec2.clamp on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.clamp(a: Vec2, lo: Vec2, hi: Vec2) -> Vec2
-```
-
-Component-wise clamp assuming `lo <= hi`. Evaluates `a.max(lo).min(hi)`, so a NaN component
-in `a` returns `lo` for `lo <= hi` (`-0.0` when `lo` is `+0.0` and `hi` is `-0.0`).
-
-<div class="ref-item" id="math-Vec2-distance"><a class="ref-name" href="#math-Vec2-distance">math.Vec2.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L82" target="_blank" rel="noopener" title="math.Vec2.distance on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.distance(a: Vec2, b: Vec2) -> f32
-```
-
-<div class="ref-item" id="math-Vec2-distance_sq"><a class="ref-name" href="#math-Vec2-distance_sq">math.Vec2.distance_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L79" target="_blank" rel="noopener" title="math.Vec2.distance_sq on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.distance_sq(a: Vec2, b: Vec2) -> f32
-```
-
-<div class="ref-item" id="math-Vec2-div"><a class="ref-name" href="#math-Vec2-div">math.Vec2.div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L54" target="_blank" rel="noopener" title="math.Vec2.div on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.div(a: Vec2, b: Vec2) -> Vec2
-```
-
-Component-wise divide.
-
-<div class="ref-item" id="math-Vec2-dot"><a class="ref-name" href="#math-Vec2-dot">math.Vec2.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L63" target="_blank" rel="noopener" title="math.Vec2.dot on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.dot(a: Vec2, b: Vec2) -> f32
-```
-
-<div class="ref-item" id="math-Vec2-extend"><a class="ref-name" href="#math-Vec2-extend">math.Vec2.extend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L40" target="_blank" rel="noopener" title="math.Vec2.extend on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.extend(a: Vec2, z: f32) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec2-floor"><a class="ref-name" href="#math-Vec2-floor">math.Vec2.floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L128" target="_blank" rel="noopener" title="math.Vec2.floor on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.floor(a: Vec2) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-fract"><a class="ref-name" href="#math-Vec2-fract">math.Vec2.fract</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L138" target="_blank" rel="noopener" title="math.Vec2.fract on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.fract(a: Vec2) -> Vec2
-```
-
-Component-wise fractional part `x - trunc(x)`, matching `std.f32.fract` (e.g. `-2.75 -> -0.75`).
-
-<div class="ref-item" id="math-Vec2-is_finite"><a class="ref-name" href="#math-Vec2-is_finite">math.Vec2.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L85" target="_blank" rel="noopener" title="math.Vec2.is_finite on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.is_finite(a: Vec2) -> bool
-```
-
-<div class="ref-item" id="math-Vec2-length"><a class="ref-name" href="#math-Vec2-length">math.Vec2.length</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L72" target="_blank" rel="noopener" title="math.Vec2.length on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.length(a: Vec2) -> f32
-```
-
-Euclidean length computed in `f64` so intermediate `f32` squaring does not overflow or
-underflow when the rounded result fits in `f32`. `NaN` dominates `+inf`/`-inf`, and
-all-zero yields `+0.0`.
-
-<div class="ref-item" id="math-Vec2-length_sq"><a class="ref-name" href="#math-Vec2-length_sq">math.Vec2.length_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L66" target="_blank" rel="noopener" title="math.Vec2.length_sq on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.length_sq(a: Vec2) -> f32
-```
-
-<div class="ref-item" id="math-Vec2-lerp"><a class="ref-name" href="#math-Vec2-lerp">math.Vec2.lerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L107" target="_blank" rel="noopener" title="math.Vec2.lerp on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.lerp(a: Vec2, b: Vec2, t: f32) -> Vec2
-```
-
-Component-wise linear interpolation between `a` (`t = 0`) and `b` (`t = 1`) via
-`std.f32.lerp`, extrapolating outside `[0, 1]`.
-
-<div class="ref-item" id="math-Vec2-max"><a class="ref-name" href="#math-Vec2-max">math.Vec2.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L120" target="_blank" rel="noopener" title="math.Vec2.max on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.max(a: Vec2, b: Vec2) -> Vec2
-```
-
-Component-wise IEEE-754 `maximumNumber` (returns the non-NaN operand; prefers `+0.0`).
-
-<div class="ref-item" id="math-Vec2-min"><a class="ref-name" href="#math-Vec2-min">math.Vec2.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L116" target="_blank" rel="noopener" title="math.Vec2.min on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.min(a: Vec2, b: Vec2) -> Vec2
-```
-
-Component-wise IEEE-754 `minimumNumber` (returns the non-NaN operand; prefers `-0.0`).
-
-<div class="ref-item" id="math-Vec2-mul"><a class="ref-name" href="#math-Vec2-mul">math.Vec2.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L50" target="_blank" rel="noopener" title="math.Vec2.mul on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.mul(a: Vec2, b: Vec2) -> Vec2
-```
-
-Component-wise multiply. Use `scale` for scalar multiplication.
-
-<div class="ref-item" id="math-Vec2-neg"><a class="ref-name" href="#math-Vec2-neg">math.Vec2.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L60" target="_blank" rel="noopener" title="math.Vec2.neg on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.neg(a: Vec2) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-new"><a class="ref-name" href="#math-Vec2-new">math.Vec2.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L34" target="_blank" rel="noopener" title="math.Vec2.new on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.new(x: f32, y: f32) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-normalize_or_zero"><a class="ref-name" href="#math-Vec2-normalize_or_zero">math.Vec2.normalize_or_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L102" target="_blank" rel="noopener" title="math.Vec2.normalize_or_zero on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.normalize_or_zero(a: Vec2) -> Vec2
-```
-
-Normalizes `a`, returning `Vec2.ZERO` when `a` is zero or contains any non-finite component.
-
-<div class="ref-item" id="math-Vec2-round"><a class="ref-name" href="#math-Vec2-round">math.Vec2.round</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L134" target="_blank" rel="noopener" title="math.Vec2.round on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.round(a: Vec2) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-scale"><a class="ref-name" href="#math-Vec2-scale">math.Vec2.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L57" target="_blank" rel="noopener" title="math.Vec2.scale on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.scale(a: Vec2, s: f32) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-splat"><a class="ref-name" href="#math-Vec2-splat">math.Vec2.splat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L37" target="_blank" rel="noopener" title="math.Vec2.splat on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.splat(v: f32) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-sub"><a class="ref-name" href="#math-Vec2-sub">math.Vec2.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L46" target="_blank" rel="noopener" title="math.Vec2.sub on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.sub(a: Vec2, b: Vec2) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec2-try_normalize"><a class="ref-name" href="#math-Vec2-try_normalize">math.Vec2.try_normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L90" target="_blank" rel="noopener" title="math.Vec2.try_normalize on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec2.try_normalize(a: Vec2) -> Option<Vec2>
-```
-
-Normalizes via max-component scaling so extreme finite magnitudes do not overflow
-or underflow. Returns `.None` for zero or any non-finite component (including mixed NaNs).
-
-<p class="ref-owner" id="of-math-Vec3"><a href="#math-Vec3">math.Vec3</a></p>
-
-<div class="ref-item" id="math-Vec3-abs"><a class="ref-name" href="#math-Vec3-abs">math.Vec3.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L288" target="_blank" rel="noopener" title="math.Vec3.abs on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.abs(a: Vec3) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-add"><a class="ref-name" href="#math-Vec3-add">math.Vec3.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L171" target="_blank" rel="noopener" title="math.Vec3.add on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.add(a: Vec3, b: Vec3) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-ceil"><a class="ref-name" href="#math-Vec3-ceil">math.Vec3.ceil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L313" target="_blank" rel="noopener" title="math.Vec3.ceil on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.ceil(a: Vec3) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-clamp"><a class="ref-name" href="#math-Vec3-clamp">math.Vec3.clamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L305" target="_blank" rel="noopener" title="math.Vec3.clamp on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.clamp(a: Vec3, lo: Vec3, hi: Vec3) -> Vec3
-```
-
-Component-wise clamp assuming `lo <= hi`. Evaluates `a.max(lo).min(hi)`, so a NaN component
-in `a` returns `lo` for `lo <= hi` (`-0.0` when `lo` is `+0.0` and `hi` is `-0.0`).
-
-<div class="ref-item" id="math-Vec3-cross"><a class="ref-name" href="#math-Vec3-cross">math.Vec3.cross</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L195" target="_blank" rel="noopener" title="math.Vec3.cross on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.cross(a: Vec3, b: Vec3) -> Vec3
-```
-
-Right-handed cross product (`Vec3.X.cross(Vec3.Y) == Vec3.Z`).
-
-<div class="ref-item" id="math-Vec3-distance"><a class="ref-name" href="#math-Vec3-distance">math.Vec3.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L250" target="_blank" rel="noopener" title="math.Vec3.distance on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.distance(a: Vec3, b: Vec3) -> f32
-```
-
-<div class="ref-item" id="math-Vec3-distance_sq"><a class="ref-name" href="#math-Vec3-distance_sq">math.Vec3.distance_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L247" target="_blank" rel="noopener" title="math.Vec3.distance_sq on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.distance_sq(a: Vec3, b: Vec3) -> f32
-```
-
-<div class="ref-item" id="math-Vec3-div"><a class="ref-name" href="#math-Vec3-div">math.Vec3.div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L182" target="_blank" rel="noopener" title="math.Vec3.div on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.div(a: Vec3, b: Vec3) -> Vec3
-```
-
-Component-wise divide.
-
-<div class="ref-item" id="math-Vec3-dot"><a class="ref-name" href="#math-Vec3-dot">math.Vec3.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L191" target="_blank" rel="noopener" title="math.Vec3.dot on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.dot(a: Vec3, b: Vec3) -> f32
-```
-
-<div class="ref-item" id="math-Vec3-extend"><a class="ref-name" href="#math-Vec3-extend">math.Vec3.extend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L165" target="_blank" rel="noopener" title="math.Vec3.extend on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.extend(a: Vec3, w: f32) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec3-floor"><a class="ref-name" href="#math-Vec3-floor">math.Vec3.floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L308" target="_blank" rel="noopener" title="math.Vec3.floor on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.floor(a: Vec3) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-fract"><a class="ref-name" href="#math-Vec3-fract">math.Vec3.fract</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L324" target="_blank" rel="noopener" title="math.Vec3.fract on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.fract(a: Vec3) -> Vec3
-```
-
-Component-wise fractional part `x - trunc(x)`, matching `std.f32.fract` (e.g. `-2.75 -> -0.75`).
-
-<div class="ref-item" id="math-Vec3-is_finite"><a class="ref-name" href="#math-Vec3-is_finite">math.Vec3.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L253" target="_blank" rel="noopener" title="math.Vec3.is_finite on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.is_finite(a: Vec3) -> bool
-```
-
-<div class="ref-item" id="math-Vec3-length"><a class="ref-name" href="#math-Vec3-length">math.Vec3.length</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L232" target="_blank" rel="noopener" title="math.Vec3.length on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.length(a: Vec3) -> f32
-```
-
-Euclidean length computed in `f64` so intermediate `f32` squaring does not overflow or
-underflow when the rounded result fits in `f32`. Rounds the `f32` overflow boundary
-(`2^128 - 2^103`) exactly so finite inputs return `+inf` if and only if the exact rounded
-result overflows; away from that boundary, `f64` intermediate rounding is not guaranteed
-single-rounded. `NaN` dominates `+inf`/`-inf`, and all-zero yields `+0.0`.
-
-<div class="ref-item" id="math-Vec3-length_sq"><a class="ref-name" href="#math-Vec3-length_sq">math.Vec3.length_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L204" target="_blank" rel="noopener" title="math.Vec3.length_sq on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.length_sq(a: Vec3) -> f32
-```
-
-<div class="ref-item" id="math-Vec3-lerp"><a class="ref-name" href="#math-Vec3-lerp">math.Vec3.lerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L279" target="_blank" rel="noopener" title="math.Vec3.lerp on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.lerp(a: Vec3, b: Vec3, t: f32) -> Vec3
-```
-
-Component-wise linear interpolation between `a` (`t = 0`) and `b` (`t = 1`) via
-`std.f32.lerp`, extrapolating outside `[0, 1]`.
-
-<div class="ref-item" id="math-Vec3-max"><a class="ref-name" href="#math-Vec3-max">math.Vec3.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L298" target="_blank" rel="noopener" title="math.Vec3.max on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.max(a: Vec3, b: Vec3) -> Vec3
-```
-
-Component-wise IEEE-754 `maximumNumber` (returns the non-NaN operand; prefers `+0.0`).
-
-<div class="ref-item" id="math-Vec3-min"><a class="ref-name" href="#math-Vec3-min">math.Vec3.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L292" target="_blank" rel="noopener" title="math.Vec3.min on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.min(a: Vec3, b: Vec3) -> Vec3
-```
-
-Component-wise IEEE-754 `minimumNumber` (returns the non-NaN operand; prefers `-0.0`).
-
-<div class="ref-item" id="math-Vec3-mul"><a class="ref-name" href="#math-Vec3-mul">math.Vec3.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L178" target="_blank" rel="noopener" title="math.Vec3.mul on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.mul(a: Vec3, b: Vec3) -> Vec3
-```
-
-Component-wise multiply. Use `scale` for scalar multiplication.
-
-<div class="ref-item" id="math-Vec3-neg"><a class="ref-name" href="#math-Vec3-neg">math.Vec3.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L188" target="_blank" rel="noopener" title="math.Vec3.neg on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.neg(a: Vec3) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-new"><a class="ref-name" href="#math-Vec3-new">math.Vec3.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L159" target="_blank" rel="noopener" title="math.Vec3.new on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.new(x: f32, y: f32, z: f32) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-normalize_or_zero"><a class="ref-name" href="#math-Vec3-normalize_or_zero">math.Vec3.normalize_or_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L274" target="_blank" rel="noopener" title="math.Vec3.normalize_or_zero on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.normalize_or_zero(a: Vec3) -> Vec3
-```
-
-Normalizes `a`, returning `Vec3.ZERO` when `a` is zero or contains any non-finite component.
-
-<div class="ref-item" id="math-Vec3-round"><a class="ref-name" href="#math-Vec3-round">math.Vec3.round</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L318" target="_blank" rel="noopener" title="math.Vec3.round on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.round(a: Vec3) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-scale"><a class="ref-name" href="#math-Vec3-scale">math.Vec3.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L185" target="_blank" rel="noopener" title="math.Vec3.scale on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.scale(a: Vec3, s: f32) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-splat"><a class="ref-name" href="#math-Vec3-splat">math.Vec3.splat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L162" target="_blank" rel="noopener" title="math.Vec3.splat on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.splat(v: f32) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-sub"><a class="ref-name" href="#math-Vec3-sub">math.Vec3.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L174" target="_blank" rel="noopener" title="math.Vec3.sub on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.sub(a: Vec3, b: Vec3) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec3-truncate"><a class="ref-name" href="#math-Vec3-truncate">math.Vec3.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L168" target="_blank" rel="noopener" title="math.Vec3.truncate on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.truncate(a: Vec3) -> Vec2
-```
-
-<div class="ref-item" id="math-Vec3-try_normalize"><a class="ref-name" href="#math-Vec3-try_normalize">math.Vec3.try_normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L260" target="_blank" rel="noopener" title="math.Vec3.try_normalize on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec3.try_normalize(a: Vec3) -> Option<Vec3>
-```
-
-Normalizes via max-component scaling so extreme finite magnitudes do not overflow
-or underflow. Returns `.None` for zero or any non-finite component (including mixed NaNs).
-
-<p class="ref-owner" id="of-math-Vec4"><a href="#math-Vec4">math.Vec4</a></p>
-
-<div class="ref-item" id="math-Vec4-abs"><a class="ref-name" href="#math-Vec4-abs">math.Vec4.abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L462" target="_blank" rel="noopener" title="math.Vec4.abs on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.abs(a: Vec4) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-add"><a class="ref-name" href="#math-Vec4-add">math.Vec4.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L359" target="_blank" rel="noopener" title="math.Vec4.add on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.add(a: Vec4, b: Vec4) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-ceil"><a class="ref-name" href="#math-Vec4-ceil">math.Vec4.ceil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L504" target="_blank" rel="noopener" title="math.Vec4.ceil on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.ceil(a: Vec4) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-clamp"><a class="ref-name" href="#math-Vec4-clamp">math.Vec4.clamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L491" target="_blank" rel="noopener" title="math.Vec4.clamp on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.clamp(a: Vec4, lo: Vec4, hi: Vec4) -> Vec4
-```
-
-Component-wise clamp assuming `lo <= hi`. Evaluates `a.max(lo).min(hi)`, so a NaN component
-in `a` returns `lo` for `lo <= hi` (`-0.0` when `lo` is `+0.0` and `hi` is `-0.0`).
-
-<div class="ref-item" id="math-Vec4-distance"><a class="ref-name" href="#math-Vec4-distance">math.Vec4.distance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L420" target="_blank" rel="noopener" title="math.Vec4.distance on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.distance(a: Vec4, b: Vec4) -> f32
-```
-
-<div class="ref-item" id="math-Vec4-distance_sq"><a class="ref-name" href="#math-Vec4-distance_sq">math.Vec4.distance_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L417" target="_blank" rel="noopener" title="math.Vec4.distance_sq on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.distance_sq(a: Vec4, b: Vec4) -> f32
-```
-
-<div class="ref-item" id="math-Vec4-div"><a class="ref-name" href="#math-Vec4-div">math.Vec4.div</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L376" target="_blank" rel="noopener" title="math.Vec4.div on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.div(a: Vec4, b: Vec4) -> Vec4
-```
-
-Component-wise divide.
-
-<div class="ref-item" id="math-Vec4-dot"><a class="ref-name" href="#math-Vec4-dot">math.Vec4.dot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L389" target="_blank" rel="noopener" title="math.Vec4.dot on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.dot(a: Vec4, b: Vec4) -> f32
-```
-
-<div class="ref-item" id="math-Vec4-floor"><a class="ref-name" href="#math-Vec4-floor">math.Vec4.floor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L494" target="_blank" rel="noopener" title="math.Vec4.floor on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.floor(a: Vec4) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-fract"><a class="ref-name" href="#math-Vec4-fract">math.Vec4.fract</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L525" target="_blank" rel="noopener" title="math.Vec4.fract on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.fract(a: Vec4) -> Vec4
-```
-
-Component-wise fractional part `x - trunc(x)`, matching `std.f32.fract` (e.g. `-2.75 -> -0.75`).
-
-<div class="ref-item" id="math-Vec4-is_finite"><a class="ref-name" href="#math-Vec4-is_finite">math.Vec4.is_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L423" target="_blank" rel="noopener" title="math.Vec4.is_finite on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.is_finite(a: Vec4) -> bool
-```
-
-<div class="ref-item" id="math-Vec4-length"><a class="ref-name" href="#math-Vec4-length">math.Vec4.length</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L400" target="_blank" rel="noopener" title="math.Vec4.length on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.length(a: Vec4) -> f32
-```
-
-Euclidean length computed in `f64` so intermediate `f32` squaring does not overflow or
-underflow when the rounded result fits in `f32`. Rounds the `f32` overflow boundary
-(`2^128 - 2^103`) exactly so finite inputs return `+inf` if and only if the exact rounded
-result overflows; away from that boundary, `f64` intermediate rounding is not guaranteed
-single-rounded. `NaN` dominates `+inf`/`-inf`, and all-zero yields `+0.0`.
-
-<div class="ref-item" id="math-Vec4-length_sq"><a class="ref-name" href="#math-Vec4-length_sq">math.Vec4.length_sq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L392" target="_blank" rel="noopener" title="math.Vec4.length_sq on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.length_sq(a: Vec4) -> f32
-```
-
-<div class="ref-item" id="math-Vec4-lerp"><a class="ref-name" href="#math-Vec4-lerp">math.Vec4.lerp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L452" target="_blank" rel="noopener" title="math.Vec4.lerp on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.lerp(a: Vec4, b: Vec4, t: f32) -> Vec4
-```
-
-Component-wise linear interpolation between `a` (`t = 0`) and `b` (`t = 1`) via
-`std.f32.lerp`, extrapolating outside `[0, 1]`.
-
-<div class="ref-item" id="math-Vec4-max"><a class="ref-name" href="#math-Vec4-max">math.Vec4.max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L479" target="_blank" rel="noopener" title="math.Vec4.max on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.max(a: Vec4, b: Vec4) -> Vec4
-```
-
-Component-wise IEEE-754 `maximumNumber` (returns the non-NaN operand; prefers `+0.0`).
-
-<div class="ref-item" id="math-Vec4-min"><a class="ref-name" href="#math-Vec4-min">math.Vec4.min</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L468" target="_blank" rel="noopener" title="math.Vec4.min on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.min(a: Vec4, b: Vec4) -> Vec4
-```
-
-Component-wise IEEE-754 `minimumNumber` (returns the non-NaN operand; prefers `-0.0`).
-
-<div class="ref-item" id="math-Vec4-mul"><a class="ref-name" href="#math-Vec4-mul">math.Vec4.mul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L370" target="_blank" rel="noopener" title="math.Vec4.mul on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.mul(a: Vec4, b: Vec4) -> Vec4
-```
-
-Component-wise multiply. Use `scale` for scalar multiplication.
-
-<div class="ref-item" id="math-Vec4-neg"><a class="ref-name" href="#math-Vec4-neg">math.Vec4.neg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L386" target="_blank" rel="noopener" title="math.Vec4.neg on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.neg(a: Vec4) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-new"><a class="ref-name" href="#math-Vec4-new">math.Vec4.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L350" target="_blank" rel="noopener" title="math.Vec4.new on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.new(x: f32, y: f32, z: f32, w: f32) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-normalize_or_zero"><a class="ref-name" href="#math-Vec4-normalize_or_zero">math.Vec4.normalize_or_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L447" target="_blank" rel="noopener" title="math.Vec4.normalize_or_zero on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.normalize_or_zero(a: Vec4) -> Vec4
-```
-
-Normalizes `a`, returning `Vec4.ZERO` when `a` is zero or contains any non-finite component.
-
-<div class="ref-item" id="math-Vec4-round"><a class="ref-name" href="#math-Vec4-round">math.Vec4.round</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L514" target="_blank" rel="noopener" title="math.Vec4.round on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.round(a: Vec4) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-scale"><a class="ref-name" href="#math-Vec4-scale">math.Vec4.scale</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L381" target="_blank" rel="noopener" title="math.Vec4.scale on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.scale(a: Vec4, s: f32) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-splat"><a class="ref-name" href="#math-Vec4-splat">math.Vec4.splat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L353" target="_blank" rel="noopener" title="math.Vec4.splat on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.splat(v: f32) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-sub"><a class="ref-name" href="#math-Vec4-sub">math.Vec4.sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L364" target="_blank" rel="noopener" title="math.Vec4.sub on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.sub(a: Vec4, b: Vec4) -> Vec4
-```
-
-<div class="ref-item" id="math-Vec4-truncate"><a class="ref-name" href="#math-Vec4-truncate">math.Vec4.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L356" target="_blank" rel="noopener" title="math.Vec4.truncate on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.truncate(a: Vec4) -> Vec3
-```
-
-<div class="ref-item" id="math-Vec4-try_normalize"><a class="ref-name" href="#math-Vec4-try_normalize">math.Vec4.try_normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/vec.blood#L430" target="_blank" rel="noopener" title="math.Vec4.try_normalize on GitHub">pkg/math/vec.blood ↗</a></div>
-
-```blood sig
-pub fn Vec4.try_normalize(a: Vec4) -> Option<Vec4>
-```
-
-Normalizes via max-component scaling so extreme finite magnitudes do not overflow
-or underflow. Returns `.None` for zero or any non-finite component (including mixed NaNs).
 
 
 ## Constants

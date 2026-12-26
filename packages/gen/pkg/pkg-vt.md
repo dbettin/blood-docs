@@ -58,6 +58,18 @@ pub struct AbsPoint { abs_row: u64, col: u64 }
 
 0-based grid coordinate in absolute `PageList` row space.
 
+<div class="ref-members" id="of-vt-AbsPoint">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-AbsPoint-new" data-of="vt.AbsPoint"><a class="ref-name" href="#vt-AbsPoint-new">vt.AbsPoint.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/select.blood#L12" target="_blank" rel="noopener" title="vt.AbsPoint.new on GitHub">pkg/vt/screen/select.blood ↗</a></div>
+
+```blood sig
+pub fn AbsPoint.new(abs_row: u64, col: u64) -> AbsPoint
+```
+
+</div>
+
 <div class="ref-item" id="vt-BgSpan"><a class="ref-name" href="#vt-BgSpan">vt.BgSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/snapshot.blood#L22" target="_blank" rel="noopener" title="vt.BgSpan on GitHub">pkg/vt/snapshot.blood ↗</a></div>
 
 ```blood sig
@@ -73,6 +85,146 @@ pub struct Cell
 ```
 
 Packed 8-byte cell. `raw == 0` is an empty cell with the default style.
+
+<div class="ref-members" id="of-vt-Cell">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Cell-bg_palette" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-bg_palette">vt.Cell.bg_palette</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L152" target="_blank" rel="noopener" title="vt.Cell.bg_palette on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.bg_palette(idx: u8) -> Cell
+```
+
+<div class="ref-item" id="vt-Cell-bg_rgb" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-bg_rgb">vt.Cell.bg_rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L157" target="_blank" rel="noopener" title="vt.Cell.bg_rgb on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.bg_rgb(r: u8, g: u8, b: u8) -> Cell
+```
+
+<div class="ref-item" id="vt-Cell-codepoint" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-codepoint">vt.Cell.codepoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L228" target="_blank" rel="noopener" title="vt.Cell.codepoint on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.codepoint(c: Cell) -> u32
+```
+
+Unicode scalar for `Codepoint` cells, or `0` for empty and non-codepoint cells.
+
+<div class="ref-item" id="vt-Cell-codepoint_styled" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-codepoint_styled">vt.Cell.codepoint_styled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L142" target="_blank" rel="noopener" title="vt.Cell.codepoint_styled on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.codepoint_styled(cp: u32, width: CellWidth, style_id: u16, has_link: bool) -> Cell
+```
+
+Packs a codepoint cell; non-scalar values (surrogates or `> 0x10FFFF`) become `U+FFFD`.
+
+<div class="ref-item" id="vt-Cell-content" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-content">vt.Cell.content</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L195" target="_blank" rel="noopener" title="vt.Cell.content on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.content(c: Cell) -> CellContent
+```
+
+<div class="ref-item" id="vt-Cell-empty" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-empty">vt.Cell.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L109" target="_blank" rel="noopener" title="vt.Cell.empty on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.empty() -> Cell
+```
+
+<div class="ref-item" id="vt-Cell-from_raw" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-from_raw">vt.Cell.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L114" target="_blank" rel="noopener" title="vt.Cell.from_raw on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.from_raw(raw: u64) -> Cell
+```
+
+<div class="ref-item" id="vt-Cell-grapheme_index" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-grapheme_index">vt.Cell.grapheme_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L238" target="_blank" rel="noopener" title="vt.Cell.grapheme_index on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.grapheme_index(c: Cell) -> u32
+```
+
+Per-page grapheme pool index for `Grapheme` cells, or `0` otherwise.
+
+<div class="ref-item" id="vt-Cell-grapheme_styled" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-grapheme_styled">vt.Cell.grapheme_styled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L147" target="_blank" rel="noopener" title="vt.Cell.grapheme_styled on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.grapheme_styled(idx: u32, width: CellWidth, style_id: u16, has_link: bool) -> Cell
+```
+
+<div class="ref-item" id="vt-Cell-has_hyperlink" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-has_hyperlink">vt.Cell.has_hyperlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L258" target="_blank" rel="noopener" title="vt.Cell.has_hyperlink on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.has_hyperlink(c: Cell) -> bool
+```
+
+<div class="ref-item" id="vt-Cell-is_empty" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-is_empty">vt.Cell.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L268" target="_blank" rel="noopener" title="vt.Cell.is_empty on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.is_empty(c: Cell) -> bool
+```
+
+<div class="ref-item" id="vt-Cell-is_protected" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-is_protected">vt.Cell.is_protected</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L263" target="_blank" rel="noopener" title="vt.Cell.is_protected on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.is_protected(c: Cell) -> bool
+```
+
+<div class="ref-item" id="vt-Cell-payload" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-payload">vt.Cell.payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L248" target="_blank" rel="noopener" title="vt.Cell.payload on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.payload(c: Cell) -> u32
+```
+
+Raw 24-bit payload (`0..=255` palette index for `BgPalette`, `0xRRGGBB` for `BgRgb`).
+
+<div class="ref-item" id="vt-Cell-raw" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-raw">vt.Cell.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L175" target="_blank" rel="noopener" title="vt.Cell.raw on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.raw(c: Cell) -> u64
+```
+
+<div class="ref-item" id="vt-Cell-semantic" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-semantic">vt.Cell.semantic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L278" target="_blank" rel="noopener" title="vt.Cell.semantic on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.semantic(c: Cell) -> SemanticKind
+```
+
+<div class="ref-item" id="vt-Cell-style_id" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-style_id">vt.Cell.style_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L253" target="_blank" rel="noopener" title="vt.Cell.style_id on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.style_id(c: Cell) -> u16
+```
+
+<div class="ref-item" id="vt-Cell-tag" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-tag">vt.Cell.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L185" target="_blank" rel="noopener" title="vt.Cell.tag on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.tag(c: Cell) -> ContentTag
+```
+
+<div class="ref-item" id="vt-Cell-tag_bits" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-tag_bits">vt.Cell.tag_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L180" target="_blank" rel="noopener" title="vt.Cell.tag_bits on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.tag_bits(c: Cell) -> u64
+```
+
+<div class="ref-item" id="vt-Cell-width" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-width">vt.Cell.width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L217" target="_blank" rel="noopener" title="vt.Cell.width on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.width(c: Cell) -> CellWidth
+```
+
+<div class="ref-item" id="vt-Cell-width_bits" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-width_bits">vt.Cell.width_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L212" target="_blank" rel="noopener" title="vt.Cell.width_bits on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.width_bits(c: Cell) -> u64
+```
+
+<div class="ref-item" id="vt-Cell-with_semantic" data-of="vt.Cell"><a class="ref-name" href="#vt-Cell-with_semantic">vt.Cell.with_semantic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L163" target="_blank" rel="noopener" title="vt.Cell.with_semantic on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn Cell.with_semantic(c: Cell, kind: SemanticKind) -> Cell
+```
+
+</div>
 
 <div class="ref-item" id="vt-CellRun"><a class="ref-name" href="#vt-CellRun">vt.CellRun</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/snapshot.blood#L39" target="_blank" rel="noopener" title="vt.CellRun on GitHub">pkg/vt/snapshot.blood ↗</a></div>
 
@@ -111,6 +263,18 @@ pub struct Config { size: GridSize, scrollback: Scrollback, color_scheme: ColorS
 
 Terminal creation parameters (defaults to 24 rows x 80 cols, `Scrollback.Lines(default_scrollback_lines())`, and `ColorScheme.Dark`).
 
+<div class="ref-members" id="of-vt-Config">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Config-new" data-of="vt.Config"><a class="ref-name" href="#vt-Config-new">vt.Config.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L54" target="_blank" rel="noopener" title="vt.Config.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Config.new(rows: u64, cols: u64) -> Config
+```
+
+</div>
+
 <div class="ref-item" id="vt-ContextSignal"><a class="ref-name" href="#vt-ContextSignal">vt.ContextSignal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/osc_ext.blood#L177" target="_blank" rel="noopener" title="vt.ContextSignal on GitHub">pkg/vt/protocol/osc_ext.blood ↗</a></div>
 
 ```blood sig
@@ -134,11 +298,99 @@ Fixed-size, zero-allocation CSI parameter and intermediate accumulator.
 - `has_val_mask: u32`: Bit `k` is 1 when at least one digit was seen for `params[k]`.
 - `private_prefix: u8`: Leading private marker (`?`, `>`, `=`, `<`), or `0` when absent.
 
+<div class="ref-members" id="of-vt-CsiParams">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-CsiParams-clear" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-clear">vt.CsiParams.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L67" target="_blank" rel="noopener" title="vt.CsiParams.clear on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.clear(mut p: CsiParams)
+```
+
+<div class="ref-item" id="vt-CsiParams-empty" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-empty">vt.CsiParams.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L53" target="_blank" rel="noopener" title="vt.CsiParams.empty on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.empty() -> CsiParams
+```
+
+<div class="ref-item" id="vt-CsiParams-has_value" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-has_value">vt.CsiParams.has_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L128" target="_blank" rel="noopener" title="vt.CsiParams.has_value on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.has_value(p: CsiParams, idx: u64) -> bool
+```
+
+<div class="ref-item" id="vt-CsiParams-is_sub" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-is_sub">vt.CsiParams.is_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L123" target="_blank" rel="noopener" title="vt.CsiParams.is_sub on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.is_sub(p: CsiParams, idx: u64) -> bool
+```
+
+<div class="ref-item" id="vt-CsiParams-param" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-param">vt.CsiParams.param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L134" target="_blank" rel="noopener" title="vt.CsiParams.param on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.param(p: CsiParams, idx: u64, default_val: u64) -> u64
+```
+
+Return parameter `idx`, or `default_val` when omitted (or `0` when `zero_is_default`).
+
+<div class="ref-item" id="vt-CsiParams-param_nz" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-param_nz">vt.CsiParams.param_nz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L143" target="_blank" rel="noopener" title="vt.CsiParams.param_nz on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.param_nz(p: CsiParams, idx: u64, default_val: u64) -> u64
+```
+
+<div class="ref-item" id="vt-CsiParams-primary_nz" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-primary_nz">vt.CsiParams.primary_nz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L166" target="_blank" rel="noopener" title="vt.CsiParams.primary_nz on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.primary_nz(p: CsiParams, nth: u64, default_val: u64) -> u64
+```
+
+<div class="ref-item" id="vt-CsiParams-primary_val" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-primary_val">vt.CsiParams.primary_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L149" target="_blank" rel="noopener" title="vt.CsiParams.primary_val on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.primary_val(p: CsiParams, nth: u64, default_val: u64) -> u64
+```
+
+Return the `n`-th `;`-delimited top-level parameter index, skipping `:` subparameters.
+
+<div class="ref-item" id="vt-CsiParams-push_digit" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-push_digit">vt.CsiParams.push_digit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L77" target="_blank" rel="noopener" title="vt.CsiParams.push_digit on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.push_digit(mut p: CsiParams, d: u8)
+```
+
+<div class="ref-item" id="vt-CsiParams-push_intermediate" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-push_intermediate">vt.CsiParams.push_intermediate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L114" target="_blank" rel="noopener" title="vt.CsiParams.push_intermediate on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.push_intermediate(mut p: CsiParams, b: u8)
+```
+
+<div class="ref-item" id="vt-CsiParams-push_sep" data-of="vt.CsiParams"><a class="ref-name" href="#vt-CsiParams-push_sep">vt.CsiParams.push_sep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L92" target="_blank" rel="noopener" title="vt.CsiParams.push_sep on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn CsiParams.push_sep(mut p: CsiParams, is_sub: bool)
+```
+
+</div>
+
 <div class="ref-item" id="vt-Cursor"><a class="ref-name" href="#vt-Cursor">vt.Cursor</a><a class="ref-of" href="#of-vt-Cursor">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L33" target="_blank" rel="noopener" title="vt.Cursor on GitHub">pkg/vt/screen.blood ↗</a></div>
 
 ```blood sig
 pub struct Cursor { row: u64, col: u64, shape: CursorShape, pending_wrap: bool, visible: bool, blink: bool }
 ```
+
+<div class="ref-members" id="of-vt-Cursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Cursor-default" data-of="vt.Cursor"><a class="ref-name" href="#vt-Cursor-default">vt.Cursor.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L42" target="_blank" rel="noopener" title="vt.Cursor.default on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Cursor.default() -> Cursor
+```
+
+</div>
 
 <div class="ref-item" id="vt-DcsHeader"><a class="ref-name" href="#vt-DcsHeader">vt.DcsHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/dcs.blood#L29" target="_blank" rel="noopener" title="vt.DcsHeader on GitHub">pkg/vt/protocol/dcs.blood ↗</a></div>
 
@@ -181,6 +433,68 @@ pub struct GlyphGlossary { entries: std.Vec<GlyphEntry>, .. }
 Per-terminal glyph glossary capped at `GLYPH_MAX_ENTRIES` with FIFO eviction.
 Allocates no heap memory when constructed empty. Overwriting an existing codepoint
 replaces its entry and moves it to the newest FIFO slot (matching Ghostty `Glossary`).
+
+<div class="ref-members" id="of-vt-GlyphGlossary">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-GlyphGlossary-clear_all" data-of="vt.GlyphGlossary"><a class="ref-name" href="#vt-GlyphGlossary-clear_all">vt.GlyphGlossary.clear_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L255" target="_blank" rel="noopener" title="vt.GlyphGlossary.clear_all on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
+
+```blood sig
+pub fn GlyphGlossary.clear_all(mut g: GlyphGlossary)
+```
+
+Removes all registrations and releases backing storage.
+
+<div class="ref-item" id="vt-GlyphGlossary-clear_one" data-of="vt.GlyphGlossary"><a class="ref-name" href="#vt-GlyphGlossary-clear_one">vt.GlyphGlossary.clear_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L244" target="_blank" rel="noopener" title="vt.GlyphGlossary.clear_one on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
+
+```blood sig
+pub fn GlyphGlossary.clear_one(mut g: GlyphGlossary, cp: u32) -> bool
+```
+
+Removes the registration for `cp` if present, returning `true` when an entry was removed.
+
+<div class="ref-item" id="vt-GlyphGlossary-contains" data-of="vt.GlyphGlossary"><a class="ref-name" href="#vt-GlyphGlossary-contains">vt.GlyphGlossary.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L230" target="_blank" rel="noopener" title="vt.GlyphGlossary.contains on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
+
+```blood sig
+pub fn GlyphGlossary.contains(g: GlyphGlossary, cp: u32) -> bool
+```
+
+Returns `true` when `cp` has a registered glyph in `g`.
+
+<div class="ref-item" id="vt-GlyphGlossary-len" data-of="vt.GlyphGlossary"><a class="ref-name" href="#vt-GlyphGlossary-len">vt.GlyphGlossary.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L225" target="_blank" rel="noopener" title="vt.GlyphGlossary.len on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
+
+```blood sig
+pub fn GlyphGlossary.len(g: GlyphGlossary) -> u64
+```
+
+Returns the number of registered glyphs currently stored.
+
+<div class="ref-item" id="vt-GlyphGlossary-new" data-of="vt.GlyphGlossary"><a class="ref-name" href="#vt-GlyphGlossary-new">vt.GlyphGlossary.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L213" target="_blank" rel="noopener" title="vt.GlyphGlossary.new on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
+
+```blood sig
+pub fn GlyphGlossary.new() -> GlyphGlossary
+```
+
+Creates an empty glossary with zero heap allocations.
+
+<div class="ref-item" id="vt-GlyphGlossary-revision" data-of="vt.GlyphGlossary"><a class="ref-name" href="#vt-GlyphGlossary-revision">vt.GlyphGlossary.revision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L219" target="_blank" rel="noopener" title="vt.GlyphGlossary.revision on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
+
+```blood sig
+pub fn GlyphGlossary.revision(g: GlyphGlossary) -> u64
+```
+
+Monotonic revision incremented on any glyph registration or removal.
+
+<div class="ref-item" id="vt-GlyphGlossary-width_override" data-of="vt.GlyphGlossary"><a class="ref-name" href="#vt-GlyphGlossary-width_override">vt.GlyphGlossary.width_override</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L235" target="_blank" rel="noopener" title="vt.GlyphGlossary.width_override on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
+
+```blood sig
+pub fn GlyphGlossary.width_override(g: GlyphGlossary, cp: u32) -> Option<u8>
+```
+
+Returns the registered cell width (`1` or `2`) for `cp`, or `.None` if absent.
+
+</div>
 
 <div class="ref-item" id="vt-GlyphOutline"><a class="ref-name" href="#vt-GlyphOutline">vt.GlyphOutline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L81" target="_blank" rel="noopener" title="vt.GlyphOutline on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
 
@@ -227,6 +541,63 @@ pub struct GraphemePool { scalars: std.Vec<u32>, spans: std.Vec<GraphemeSpan> }
 
 Per-page storage for multi-scalar grapheme clusters referenced by `TAG_GRAPHEME` cells.
 
+<div class="ref-members" id="of-vt-GraphemePool">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-GraphemePool-append" data-of="vt.GraphemePool"><a class="ref-name" href="#vt-GraphemePool-append">vt.GraphemePool.append</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L59" target="_blank" rel="noopener" title="vt.GraphemePool.append on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn GraphemePool.append(mut p: GraphemePool, idx: u32, extra: u32) -> u32
+```
+
+Append one scalar to an existing grapheme entry, returning the new index (or the same
+index unchanged if already at `MAX_GRAPHEME_SCALARS` or if the pool is full).
+
+<div class="ref-item" id="vt-GraphemePool-clear" data-of="vt.GraphemePool"><a class="ref-name" href="#vt-GraphemePool-clear">vt.GraphemePool.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L33" target="_blank" rel="noopener" title="vt.GraphemePool.clear on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn GraphemePool.clear(mut p: GraphemePool)
+```
+
+<div class="ref-item" id="vt-GraphemePool-get" data-of="vt.GraphemePool"><a class="ref-name" href="#vt-GraphemePool-get">vt.GraphemePool.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L101" target="_blank" rel="noopener" title="vt.GraphemePool.get on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn GraphemePool.get(p: GraphemePool, idx: u32) -> [u32]
+```
+
+Return the scalars for entry `idx` as a view (empty if out of bounds).
+
+<div class="ref-item" id="vt-GraphemePool-len" data-of="vt.GraphemePool"><a class="ref-name" href="#vt-GraphemePool-len">vt.GraphemePool.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L38" target="_blank" rel="noopener" title="vt.GraphemePool.len on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn GraphemePool.len(p: GraphemePool) -> u64
+```
+
+<div class="ref-item" id="vt-GraphemePool-new" data-of="vt.GraphemePool"><a class="ref-name" href="#vt-GraphemePool-new">vt.GraphemePool.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L26" target="_blank" rel="noopener" title="vt.GraphemePool.new on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn GraphemePool.new() -> GraphemePool
+```
+
+<div class="ref-item" id="vt-GraphemePool-push_pair" data-of="vt.GraphemePool"><a class="ref-name" href="#vt-GraphemePool-push_pair">vt.GraphemePool.push_pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L44" target="_blank" rel="noopener" title="vt.GraphemePool.push_pair on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn GraphemePool.push_pair(mut p: GraphemePool, base: u32, extra: u32) -> Option<u32>
+```
+
+Allocate a new 2-scalar grapheme entry `(base, extra)`. Returns `Option.None` if full.
+
+<div class="ref-item" id="vt-GraphemePool-push_slice" data-of="vt.GraphemePool"><a class="ref-name" href="#vt-GraphemePool-push_slice">vt.GraphemePool.push_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L84" target="_blank" rel="noopener" title="vt.GraphemePool.push_slice on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn GraphemePool.push_slice(mut p: GraphemePool, src: [u32]) -> Option<u32>
+```
+
+Copy a slice of scalars into this pool (used when copying rows across pages).
+
+</div>
+
 <div class="ref-item" id="vt-GridSize"><a class="ref-name" href="#vt-GridSize">vt.GridSize</a><a class="ref-of" href="#of-vt-GridSize">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L14" target="_blank" rel="noopener" title="vt.GridSize on GitHub">pkg/vt/terminal.blood ↗</a></div>
 
 ```blood sig
@@ -235,6 +606,18 @@ pub struct GridSize { rows: u64, cols: u64 }
 
 Terminal viewport dimensions in cells.
 
+<div class="ref-members" id="of-vt-GridSize">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-GridSize-new" data-of="vt.GridSize"><a class="ref-name" href="#vt-GridSize-new">vt.GridSize.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L20" target="_blank" rel="noopener" title="vt.GridSize.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn GridSize.new(rows: u64, cols: u64) -> GridSize
+```
+
+</div>
+
 <div class="ref-item" id="vt-HtmlFormatOptions"><a class="ref-name" href="#vt-HtmlFormatOptions">vt.HtmlFormatOptions</a><a class="ref-of" href="#of-vt-HtmlFormatOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/format/html.blood#L12" target="_blank" rel="noopener" title="vt.HtmlFormatOptions on GitHub">pkg/vt/format/html.blood ↗</a></div>
 
 ```blood sig
@@ -242,6 +625,20 @@ pub struct HtmlFormatOptions { max_scrollback: u64, include_palette_css: bool, i
 ```
 
 Options controlling full-screen and scrollback HTML serialization.
+
+<div class="ref-members" id="of-vt-HtmlFormatOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-HtmlFormatOptions-default" data-of="vt.HtmlFormatOptions"><a class="ref-name" href="#vt-HtmlFormatOptions-default">vt.HtmlFormatOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/format/html.blood#L22" target="_blank" rel="noopener" title="vt.HtmlFormatOptions.default on GitHub">pkg/vt/format/html.blood ↗</a></div>
+
+```blood sig
+pub fn HtmlFormatOptions.default(max_scrollback: u64) -> HtmlFormatOptions
+```
+
+Default HTML options with inline styles, outer screen wrapper, and trailing-space trimming.
+
+</div>
 
 <div class="ref-item" id="vt-Hyperlink"><a class="ref-name" href="#vt-Hyperlink">vt.Hyperlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L113" target="_blank" rel="noopener" title="vt.Hyperlink on GitHub">pkg/vt/page/pool.blood ↗</a></div>
 
@@ -274,6 +671,50 @@ pub struct KeyMods { shift: bool, alt: bool, ctrl: bool, super_key: bool, caps_l
 ```
 
 Active keyboard modifier flags.
+
+<div class="ref-members" id="of-vt-KeyMods">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-KeyMods-from_ui_bits" data-of="vt.KeyMods"><a class="ref-name" href="#vt-KeyMods-from_ui_bits">vt.KeyMods.from_ui_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L87" target="_blank" rel="noopener" title="vt.KeyMods.from_ui_bits on GitHub">pkg/vt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn KeyMods.from_ui_bits(bits: u8) -> KeyMods
+```
+
+Construct `KeyMods` from `ui.tokens.MOD_*` bits (lock flags default to `false`).
+
+<div class="ref-item" id="vt-KeyMods-none" data-of="vt.KeyMods"><a class="ref-name" href="#vt-KeyMods-none">vt.KeyMods.none</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L43" target="_blank" rel="noopener" title="vt.KeyMods.none on GitHub">pkg/vt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn KeyMods.none() -> KeyMods
+```
+
+<div class="ref-item" id="vt-KeyMods-to_kitty_bits" data-of="vt.KeyMods"><a class="ref-name" href="#vt-KeyMods-to_kitty_bits">vt.KeyMods.to_kitty_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L63" target="_blank" rel="noopener" title="vt.KeyMods.to_kitty_bits on GitHub">pkg/vt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn KeyMods.to_kitty_bits(m: KeyMods) -> u8
+```
+
+Encode modifiers to the Kitty keyboard protocol bitmask (0-based, before adding 1).
+
+<div class="ref-item" id="vt-KeyMods-to_ui_bits" data-of="vt.KeyMods"><a class="ref-name" href="#vt-KeyMods-to_ui_bits">vt.KeyMods.to_ui_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L76" target="_blank" rel="noopener" title="vt.KeyMods.to_ui_bits on GitHub">pkg/vt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn KeyMods.to_ui_bits(m: KeyMods) -> u8
+```
+
+Convert the four core modifiers to `ui.tokens.MOD_*` bits.
+
+<div class="ref-item" id="vt-KeyMods-with_alt_side" data-of="vt.KeyMods"><a class="ref-name" href="#vt-KeyMods-with_alt_side">vt.KeyMods.with_alt_side</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L57" target="_blank" rel="noopener" title="vt.KeyMods.with_alt_side on GitHub">pkg/vt/encode.blood ↗</a></div>
+
+```blood sig
+pub fn KeyMods.with_alt_side(m: KeyMods, side: KeySide) -> KeyMods
+```
+
+Return a copy of `m` with its Alt/Option side set to `side`.
+
+</div>
 
 <div class="ref-item" id="vt-KittyClipboard"><a class="ref-name" href="#vt-KittyClipboard">vt.KittyClipboard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/osc_ext.blood#L187" target="_blank" rel="noopener" title="vt.KittyClipboard on GitHub">pkg/vt/protocol/osc_ext.blood ↗</a></div>
 
@@ -335,6 +776,78 @@ pub struct KittyFlags
 
 Sealed 5-bit Kitty keyboard protocol progressive-enhancement mask.
 
+<div class="ref-members" id="of-vt-KittyFlags">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-KittyFlags-alternate_keys" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-alternate_keys">vt.KittyFlags.alternate_keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L136" target="_blank" rel="noopener" title="vt.KittyFlags.alternate_keys on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.alternate_keys(f: KittyFlags) -> bool
+```
+
+<div class="ref-item" id="vt-KittyFlags-apply" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-apply">vt.KittyFlags.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L151" target="_blank" rel="noopener" title="vt.KittyFlags.apply on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.apply(f: KittyFlags, op: KittyModeOp, other: KittyFlags) -> KittyFlags
+```
+
+<div class="ref-item" id="vt-KittyFlags-bits" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-bits">vt.KittyFlags.bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L111" target="_blank" rel="noopener" title="vt.KittyFlags.bits on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.bits(f: KittyFlags) -> u8
+```
+
+<div class="ref-item" id="vt-KittyFlags-disambiguate" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-disambiguate">vt.KittyFlags.disambiguate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L126" target="_blank" rel="noopener" title="vt.KittyFlags.disambiguate on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.disambiguate(f: KittyFlags) -> bool
+```
+
+<div class="ref-item" id="vt-KittyFlags-empty" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-empty">vt.KittyFlags.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L101" target="_blank" rel="noopener" title="vt.KittyFlags.empty on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.empty() -> KittyFlags
+```
+
+<div class="ref-item" id="vt-KittyFlags-event_types" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-event_types">vt.KittyFlags.event_types</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L131" target="_blank" rel="noopener" title="vt.KittyFlags.event_types on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.event_types(f: KittyFlags) -> bool
+```
+
+<div class="ref-item" id="vt-KittyFlags-from_bits" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-from_bits">vt.KittyFlags.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L106" target="_blank" rel="noopener" title="vt.KittyFlags.from_bits on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.from_bits(bits: u8) -> KittyFlags
+```
+
+<div class="ref-item" id="vt-KittyFlags-has" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-has">vt.KittyFlags.has</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L121" target="_blank" rel="noopener" title="vt.KittyFlags.has on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.has(f: KittyFlags, mask: u8) -> bool
+```
+
+<div class="ref-item" id="vt-KittyFlags-is_empty" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-is_empty">vt.KittyFlags.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L116" target="_blank" rel="noopener" title="vt.KittyFlags.is_empty on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.is_empty(f: KittyFlags) -> bool
+```
+
+<div class="ref-item" id="vt-KittyFlags-report_all" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-report_all">vt.KittyFlags.report_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L141" target="_blank" rel="noopener" title="vt.KittyFlags.report_all on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.report_all(f: KittyFlags) -> bool
+```
+
+<div class="ref-item" id="vt-KittyFlags-report_text" data-of="vt.KittyFlags"><a class="ref-name" href="#vt-KittyFlags-report_text">vt.KittyFlags.report_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L146" target="_blank" rel="noopener" title="vt.KittyFlags.report_text on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyFlags.report_text(f: KittyFlags) -> bool
+```
+
+</div>
+
 <div class="ref-item" id="vt-KittyFrame"><a class="ref-name" href="#vt-KittyFrame">vt.KittyFrame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L169" target="_blank" rel="noopener" title="vt.KittyFrame on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
 
 ```blood sig
@@ -352,6 +865,189 @@ pub struct KittyGraphicsStore { images: std.Vec<KittyImage>, placements: std.Vec
 Bounded pure-Blood Kitty graphics store (zero heap allocations when empty).
 `images` are shared across primary and alternate screens in ascending insertion/replacement
 order so index `0` is oldest for FIFO eviction; `placements` are keyed per `alt_screen`.
+
+<div class="ref-members" id="of-vt-KittyGraphicsStore">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-KittyGraphicsStore-advance_frame" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-advance_frame">vt.KittyGraphicsStore.advance_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3796" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.advance_frame on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.advance_frame(mut st: KittyGraphicsStore, image_id: u32) -> Option<u32>
+```
+
+Advances `current_frame` to the next non-gapless (`gap_ms > 0`) frame when `image_id` is
+`.Running` or `.Loading`, returning the new 1-based frame number. In `.Loading` mode,
+playback parks on the last frame instead of wrapping or counting a loop.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-advance_frame_at" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-advance_frame_at">vt.KittyGraphicsStore.advance_frame_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3805" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.advance_frame_at on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.advance_frame_at(mut st: KittyGraphicsStore, idx: u64) -> Option<u32>
+```
+
+Same as `advance_frame`, addressed directly by index into `st.images` to avoid linear lookup.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-apply_remapped_anchors" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-apply_remapped_anchors">vt.KittyGraphicsStore.apply_remapped_anchors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3701" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.apply_remapped_anchors on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.apply_remapped_anchors(mut st: KittyGraphicsStore, alt_screen: bool, placement_indices: [u64], new_abs_rows: [u64], new_row_ids: [RowId], new_cols: [u32], alive: [bool])
+```
+
+Applies remapped `.Absolute` anchor coordinates on `alt_screen` and removes entries with
+`alive[k] == false`, cascading removal to `.Relative` descendants while preserving stored images.
+Allocates no heap memory when `st` holds no placements or no entries are removed.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-clear_all" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-clear_all">vt.KittyGraphicsStore.clear_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3635" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.clear_all on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.clear_all(mut st: KittyGraphicsStore)
+```
+
+Drops all images, placements, and pending chunk state.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-clear_screen" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-clear_screen">vt.KittyGraphicsStore.clear_screen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3591" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.clear_screen on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.clear_screen(mut st: KittyGraphicsStore, alt_screen: bool)
+```
+
+Removes all placements belonging to `alt_screen`, preserving stored images and the other screen.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-collect_absolute_anchors" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-collect_absolute_anchors">vt.KittyGraphicsStore.collect_absolute_anchors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3680" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.collect_absolute_anchors on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.collect_absolute_anchors(st: KittyGraphicsStore, alt_screen: bool) -> Vec<(u64, u64, u32)>
+```
+
+Collects `(placement_idx, abs_row, col)` for every `.Absolute` placement on `alt_screen`.
+Allocates no heap memory when `st` holds no placements.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-execute" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-execute">vt.KittyGraphicsStore.execute</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3352" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.execute on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.execute(mut st: KittyGraphicsStore, payload: [u8], cursor_row: u32, cursor_col: u32, abs_row: u64, row_id: RowId, alt_screen: bool, grid: GridSize, pixel_size: Option<PixelSize>) -> KittyExecResult
+```
+
+Executes one Kitty graphics APC payload (bytes immediately after `ESC _ G`).
+
+<div class="ref-item" id="vt-KittyGraphicsStore-find_by_number" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-find_by_number">vt.KittyGraphicsStore.find_by_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3556" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.find_by_number on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.find_by_number(st: KittyGraphicsStore, num: u32) -> Option<u32>
+```
+
+Returns the image ID of the newest image carrying `number == num`, or `.None` if absent.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-get_image" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-get_image">vt.KittyGraphicsStore.get_image</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3544" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.get_image on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.get_image(st: KittyGraphicsStore, id: u32) -> Option<u64>
+```
+
+Returns the index in `st.images` of the image with `id`, or `.None` if absent.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-has_pending_transmission" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-has_pending_transmission">vt.KittyGraphicsStore.has_pending_transmission</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3521" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.has_pending_transmission on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.has_pending_transmission(st: KittyGraphicsStore) -> bool
+```
+
+Returns `true` when an incomplete multi-chunk (`m=1`) transmission is buffered in `st`.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-image_count" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-image_count">vt.KittyGraphicsStore.image_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3527" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.image_count on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.image_count(st: KittyGraphicsStore) -> u64
+```
+
+Number of currently stored images.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-new" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-new">vt.KittyGraphicsStore.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3330" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.new on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.new() -> KittyGraphicsStore
+```
+
+Creates an empty `KittyGraphicsStore` capped at `KITTY_DEFAULT_MAX_BYTES` (zero heap allocations).
+
+<div class="ref-item" id="vt-KittyGraphicsStore-place_rgba" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-place_rgba">vt.KittyGraphicsStore.place_rgba</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3446" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.place_rgba on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.place_rgba(mut st: KittyGraphicsStore, width: u32, height: u32, move rgba: Vec<u8>, cursor_col: u32, abs_row: u64, row_id: RowId, alt_screen: bool, grid: GridSize, pixel_size: Option<PixelSize>) -> KittyExecResult
+```
+
+Stores and places a decoded RGBA8888 image (such as a DEC Sixel bitmap) without emitting a
+Kitty APC reply or disturbing any in-progress chunked Kitty transmission.
+
+Allocated images share this store's image ID space (skipping any pending chunked Kitty
+explicit `image_id`) and FIFO eviction queue with Kitty images, so subsequent Kitty explicit-ID
+replacements or deletions apply uniformly. Honors `st.max_bytes` and `KITTY_MAX_PLACEMENTS`;
+if validation fails or the store has no room, the store is left unchanged and an empty result
+is returned.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-placement_count" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-placement_count">vt.KittyGraphicsStore.placement_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3533" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.placement_count on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.placement_count(st: KittyGraphicsStore) -> u64
+```
+
+Number of currently stored placements across both screens.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-placements_sorted" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-placements_sorted">vt.KittyGraphicsStore.placements_sorted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3567" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.placements_sorted on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.placements_sorted(st: KittyGraphicsStore, alt_screen: bool) -> Vec<KittyPlacement>
+```
+
+Returns all placements on `alt_screen` sorted by ascending `(z_index, image_id, placement_id)`.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-prune_before_abs_row" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-prune_before_abs_row">vt.KittyGraphicsStore.prune_before_abs_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3650" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.prune_before_abs_row on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.prune_before_abs_row(mut st: KittyGraphicsStore, min_abs_row: u64)
+```
+
+Removes primary-screen `.Absolute` placements with `abs_row < min_abs_row` and cascades
+removal to primary-screen `.Relative` descendants whose parent was removed, keeping
+virtual, surviving relative, alternate-screen placements, and stored images intact.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-remap_crop_pad" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-remap_crop_pad">vt.KittyGraphicsStore.remap_crop_pad</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3756" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.remap_crop_pad on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.remap_crop_pad(mut st: KittyGraphicsStore, alt_screen: bool, min_abs_row: u64, max_cols: u32)
+```
+
+Removes `.Absolute` placements on `alt_screen` with `abs_row < min_abs_row` or
+`col >= max_cols`, cascading removal to `.Relative` descendants while keeping virtual,
+surviving relative, other-screen placements, and stored images intact.
+Allocates no heap memory when `st` holds no placements or nothing is removed.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-revision" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-revision">vt.KittyGraphicsStore.revision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3515" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.revision on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.revision(st: KittyGraphicsStore) -> u64
+```
+
+Monotonic revision incremented on any image, placement, or animation-frame mutation.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-used_bytes" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-used_bytes">vt.KittyGraphicsStore.used_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3539" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.used_bytes on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.used_bytes(st: KittyGraphicsStore) -> u64
+```
+
+Total payload bytes across all stored images and animation frames.
+
+<div class="ref-item" id="vt-KittyGraphicsStore-with_limit" data-of="vt.KittyGraphicsStore"><a class="ref-name" href="#vt-KittyGraphicsStore-with_limit">vt.KittyGraphicsStore.with_limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3335" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.with_limit on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
+
+```blood sig
+pub fn KittyGraphicsStore.with_limit(max_bytes: u64) -> KittyGraphicsStore
+```
+
+Creates an empty `KittyGraphicsStore` capped at `max_bytes` (zero heap allocations).
+
+</div>
 
 <div class="ref-item" id="vt-KittyImage"><a class="ref-name" href="#vt-KittyImage">vt.KittyImage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L184" target="_blank" rel="noopener" title="vt.KittyImage on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
 
@@ -412,6 +1108,56 @@ Fixed-depth per-screen Kitty keyboard protocol flag stack (zero heap allocation)
 Pushing onto a full stack drops the oldest entry at index `0`.
 Inactive slots (`entries[len..]`) stay `0` so derived `Eq` and `Hash` remain canonical.
 
+<div class="ref-members" id="of-vt-KittyStack">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-KittyStack-current" data-of="vt.KittyStack"><a class="ref-name" href="#vt-KittyStack-current">vt.KittyStack.current</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L184" target="_blank" rel="noopener" title="vt.KittyStack.current on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyStack.current(s: KittyStack) -> KittyFlags
+```
+
+<div class="ref-item" id="vt-KittyStack-len" data-of="vt.KittyStack"><a class="ref-name" href="#vt-KittyStack-len">vt.KittyStack.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L181" target="_blank" rel="noopener" title="vt.KittyStack.len on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyStack.len(s: KittyStack) -> u8
+```
+
+Number of saved keyboard-protocol flag sets.
+
+<div class="ref-item" id="vt-KittyStack-new" data-of="vt.KittyStack"><a class="ref-name" href="#vt-KittyStack-new">vt.KittyStack.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L172" target="_blank" rel="noopener" title="vt.KittyStack.new on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyStack.new() -> KittyStack
+```
+
+<div class="ref-item" id="vt-KittyStack-pop" data-of="vt.KittyStack"><a class="ref-name" href="#vt-KittyStack-pop">vt.KittyStack.pop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L207" target="_blank" rel="noopener" title="vt.KittyStack.pop on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyStack.pop(mut s: KittyStack, count: u64)
+```
+
+<div class="ref-item" id="vt-KittyStack-push" data-of="vt.KittyStack"><a class="ref-name" href="#vt-KittyStack-push">vt.KittyStack.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L192" target="_blank" rel="noopener" title="vt.KittyStack.push on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyStack.push(mut s: KittyStack, flags: KittyFlags)
+```
+
+<div class="ref-item" id="vt-KittyStack-reset" data-of="vt.KittyStack"><a class="ref-name" href="#vt-KittyStack-reset">vt.KittyStack.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L234" target="_blank" rel="noopener" title="vt.KittyStack.reset on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyStack.reset(mut s: KittyStack)
+```
+
+<div class="ref-item" id="vt-KittyStack-set" data-of="vt.KittyStack"><a class="ref-name" href="#vt-KittyStack-set">vt.KittyStack.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L222" target="_blank" rel="noopener" title="vt.KittyStack.set on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn KittyStack.set(mut s: KittyStack, flags: KittyFlags, op: KittyModeOp)
+```
+
+</div>
+
 <div class="ref-item" id="vt-KittyTransferRequest"><a class="ref-name" href="#vt-KittyTransferRequest">vt.KittyTransferRequest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L261" target="_blank" rel="noopener" title="vt.KittyTransferRequest on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
 
 ```blood sig
@@ -439,6 +1185,83 @@ Slot `0` is an unused sentinel so `0` means unbound/empty, `0xFFFF` is a hash to
 and live IDs occupy `1..=MAX_PAGE_LINKS`. Dropping the final binding of a link immediately
 frees its slot and string bytes in `O(1)` amortized time and bumps `epoch` (skipping `0`).
 All buffers stay empty on unlinked pages.
+
+<div class="ref-members" id="of-vt-LinkPool">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-LinkPool-bind" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-bind">vt.LinkPool.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L280" target="_blank" rel="noopener" title="vt.LinkPool.bind on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.bind(mut p: LinkPool, cell_off: u32, link_id: u16)
+```
+
+Bind `cell_off` to an existing live 1-based `link_id` (`0` unbinds).
+
+<div class="ref-item" id="vt-LinkPool-clear" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-clear">vt.LinkPool.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L168" target="_blank" rel="noopener" title="vt.LinkPool.clear on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.clear(mut p: LinkPool)
+```
+
+<div class="ref-item" id="vt-LinkPool-copy_range" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-copy_range">vt.LinkPool.copy_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L432" target="_blank" rel="noopener" title="vt.LinkPool.copy_range on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.copy_range(mut p: LinkPool, dst_off: u64, src_off: u64, count: u64)
+```
+
+Shift/copy `count` cell link IDs from `src_off` to `dst_off` (handles overlap).
+
+<div class="ref-item" id="vt-LinkPool-get_for_cell" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-get_for_cell">vt.LinkPool.get_for_cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L468" target="_blank" rel="noopener" title="vt.LinkPool.get_for_cell on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.get_for_cell(p: LinkPool, cell_off: u32) -> Option<Hyperlink>
+```
+
+<div class="ref-item" id="vt-LinkPool-get_id_for_cell" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-get_id_for_cell">vt.LinkPool.get_id_for_cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L462" target="_blank" rel="noopener" title="vt.LinkPool.get_id_for_cell on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.get_id_for_cell(p: LinkPool, cell_off: u32) -> u16
+```
+
+<div class="ref-item" id="vt-LinkPool-intern_and_bind" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-intern_and_bind">vt.LinkPool.intern_and_bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L319" target="_blank" rel="noopener" title="vt.LinkPool.intern_and_bind on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.intern_and_bind(mut p: LinkPool, cell_off: u32, id: str, uri: str) -> Option<u16>
+```
+
+Atomically intern `(id, uri)` and bind it to `cell_off`, returning the 1-based ID or
+`Option.None` if `MAX_PAGE_LINKS` or `MAX_PAGE_LINK_BYTES` is full with live links.
+
+<div class="ref-item" id="vt-LinkPool-new" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-new">vt.LinkPool.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L153" target="_blank" rel="noopener" title="vt.LinkPool.new on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.new() -> LinkPool
+```
+
+<div class="ref-item" id="vt-LinkPool-rebuild_buckets" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-rebuild_buckets">vt.LinkPool.rebuild_buckets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L232" target="_blank" rel="noopener" title="vt.LinkPool.rebuild_buckets on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.rebuild_buckets(mut p: LinkPool) -> bool
+```
+
+Rebuild the open-addressed lookup buckets from `p.links` / `p.refcounts` (used after decode).
+Returns `false` without modifying `p.buckets` or `p.bucket_used` if any two live entries
+(`refcounts[i] > 0` for `i >= 1`) share the same `(id, uri)`.
+
+<div class="ref-item" id="vt-LinkPool-unbind" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-unbind">vt.LinkPool.unbind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L404" target="_blank" rel="noopener" title="vt.LinkPool.unbind on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.unbind(mut p: LinkPool, cell_off: u32)
+```
+
+<div class="ref-item" id="vt-LinkPool-unbind_range" data-of="vt.LinkPool"><a class="ref-name" href="#vt-LinkPool-unbind_range">vt.LinkPool.unbind_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L416" target="_blank" rel="noopener" title="vt.LinkPool.unbind_range on GitHub">pkg/vt/page/pool.blood ↗</a></div>
+
+```blood sig
+pub fn LinkPool.unbind_range(mut p: LinkPool, start_off: u32, end_off: u32)
+```
+
+</div>
 
 <div class="ref-item" id="vt-LinkSpan"><a class="ref-name" href="#vt-LinkSpan">vt.LinkSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/snapshot.blood#L30" target="_blank" rel="noopener" title="vt.LinkSpan on GitHub">pkg/vt/snapshot.blood ↗</a></div>
 
@@ -471,6 +1294,58 @@ resolved `mouse_tracking` / `mouse_encoding` enums via `set_mouse_tracking_bit` 
 - `bidi_implicit: bool`: ECMA-48 BDSM (mode 8): `true` = implicit (`CSI 8 h`, default), `false` = explicit (`CSI 8 l`).
 - `sixel_display: bool`: DEC Sixel Display Mode (DECSDM, `?80`, VT382 / xterm >= 369 polarity): `false` = sixel scrolling enabled (`CSI ? 80 l`, default), `true` = anchor at top-left `(0, 0)` without scrolling or moving the cursor (`CSI ? 80 h`).
 
+<div class="ref-members" id="of-vt-Modes">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Modes-default" data-of="vt.Modes"><a class="ref-name" href="#vt-Modes-default">vt.Modes.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L289" target="_blank" rel="noopener" title="vt.Modes.default on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn Modes.default() -> Modes
+```
+
+<div class="ref-item" id="vt-Modes-has_mouse_encoding_bit" data-of="vt.Modes"><a class="ref-name" href="#vt-Modes-has_mouse_encoding_bit">vt.Modes.has_mouse_encoding_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L406" target="_blank" rel="noopener" title="vt.Modes.has_mouse_encoding_bit on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn Modes.has_mouse_encoding_bit(m: Modes, mode: u64) -> bool
+```
+
+Return whether one DEC mouse encoding mode bit (`1005`, `1006`, `1015`, `1016`) is set.
+
+<div class="ref-item" id="vt-Modes-has_mouse_tracking_bit" data-of="vt.Modes"><a class="ref-name" href="#vt-Modes-has_mouse_tracking_bit">vt.Modes.has_mouse_tracking_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L361" target="_blank" rel="noopener" title="vt.Modes.has_mouse_tracking_bit on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn Modes.has_mouse_tracking_bit(m: Modes, mode: u64) -> bool
+```
+
+Return whether one DEC mouse tracking mode bit (`9`, `1000`, `1002`, `1003`) is set.
+
+<div class="ref-item" id="vt-Modes-set_mouse_encoding_bit" data-of="vt.Modes"><a class="ref-name" href="#vt-Modes-set_mouse_encoding_bit">vt.Modes.set_mouse_encoding_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L393" target="_blank" rel="noopener" title="vt.Modes.set_mouse_encoding_bit on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn Modes.set_mouse_encoding_bit(mut m: Modes, mode: u64, on: bool)
+```
+
+Toggle one DEC mouse encoding mode bit (`1005`, `1006`, `1015`, `1016`) and refresh `mouse_encoding`.
+
+<div class="ref-item" id="vt-Modes-set_mouse_tracking_bit" data-of="vt.Modes"><a class="ref-name" href="#vt-Modes-set_mouse_tracking_bit">vt.Modes.set_mouse_tracking_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L348" target="_blank" rel="noopener" title="vt.Modes.set_mouse_tracking_bit on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn Modes.set_mouse_tracking_bit(mut m: Modes, mode: u64, on: bool)
+```
+
+Toggle one DEC mouse tracking mode bit (`9`, `1000`, `1002`, `1003`) and refresh `mouse_tracking`.
+
+<div class="ref-item" id="vt-Modes-width_method" data-of="vt.Modes"><a class="ref-name" href="#vt-Modes-width_method">vt.Modes.width_method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L413" target="_blank" rel="noopener" title="vt.Modes.width_method on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn Modes.width_method(m: Modes) -> ui.tokens.WidthMethod
+```
+
+Effective display-width method derived from DEC mode 2027 (`grapheme_cluster`).
+
+</div>
+
 <div class="ref-item" id="vt-MouseEvent"><a class="ref-name" href="#vt-MouseEvent">vt.MouseEvent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L198" target="_blank" rel="noopener" title="vt.MouseEvent on GitHub">pkg/vt/encode.blood ↗</a></div>
 
 ```blood sig
@@ -499,6 +1374,60 @@ pub struct PackedColor
 
 Terminal color packed into a `u32` (high byte = tag, low 24 bits = index or RGB).
 
+<div class="ref-members" id="of-vt-PackedColor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-PackedColor-default" data-of="vt.PackedColor"><a class="ref-name" href="#vt-PackedColor-default">vt.PackedColor.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L99" target="_blank" rel="noopener" title="vt.PackedColor.default on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn PackedColor.default() -> PackedColor
+```
+
+<div class="ref-item" id="vt-PackedColor-from_color" data-of="vt.PackedColor"><a class="ref-name" href="#vt-PackedColor-from_color">vt.PackedColor.from_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L126" target="_blank" rel="noopener" title="vt.PackedColor.from_color on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn PackedColor.from_color(c: Color) -> PackedColor
+```
+
+<div class="ref-item" id="vt-PackedColor-from_raw" data-of="vt.PackedColor"><a class="ref-name" href="#vt-PackedColor-from_raw">vt.PackedColor.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L104" target="_blank" rel="noopener" title="vt.PackedColor.from_raw on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn PackedColor.from_raw(raw: u32) -> PackedColor
+```
+
+<div class="ref-item" id="vt-PackedColor-indexed" data-of="vt.PackedColor"><a class="ref-name" href="#vt-PackedColor-indexed">vt.PackedColor.indexed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L114" target="_blank" rel="noopener" title="vt.PackedColor.indexed on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn PackedColor.indexed(idx: u8) -> PackedColor
+```
+
+<div class="ref-item" id="vt-PackedColor-is_default" data-of="vt.PackedColor"><a class="ref-name" href="#vt-PackedColor-is_default">vt.PackedColor.is_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L135" target="_blank" rel="noopener" title="vt.PackedColor.is_default on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn PackedColor.is_default(c: PackedColor) -> bool
+```
+
+<div class="ref-item" id="vt-PackedColor-raw" data-of="vt.PackedColor"><a class="ref-name" href="#vt-PackedColor-raw">vt.PackedColor.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L109" target="_blank" rel="noopener" title="vt.PackedColor.raw on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn PackedColor.raw(c: PackedColor) -> u32
+```
+
+<div class="ref-item" id="vt-PackedColor-rgb" data-of="vt.PackedColor"><a class="ref-name" href="#vt-PackedColor-rgb">vt.PackedColor.rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L120" target="_blank" rel="noopener" title="vt.PackedColor.rgb on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn PackedColor.rgb(r: u8, g: u8, b: u8) -> PackedColor
+```
+
+<div class="ref-item" id="vt-PackedColor-to_color" data-of="vt.PackedColor"><a class="ref-name" href="#vt-PackedColor-to_color">vt.PackedColor.to_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L140" target="_blank" rel="noopener" title="vt.PackedColor.to_color on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn PackedColor.to_color(c: PackedColor) -> Color
+```
+
+</div>
+
 <div class="ref-item" id="vt-Page"><a class="ref-name" href="#vt-Page">vt.Page</a><a class="ref-of" href="#of-vt-Page">17 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L97" target="_blank" rel="noopener" title="vt.Page on GitHub">pkg/vt/page.blood ↗</a></div>
 
 ```blood sig
@@ -508,6 +1437,142 @@ pub struct Page { cells: buf<u64>, meta: buf<RowMeta>, start_row: u64, row_count
 One 256 KiB cell slab with row headers and per-page side tables.
 
 - `epoch: u64`: Generation counter bumped (skipping `0` to `1`) by `Page.reset`, cold-page retirement, and style or grapheme compaction; `reset_for_foreign_reuse` starts it at `1`.
+
+<div class="ref-members" id="of-vt-Page">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Page-append_grapheme" data-of="vt.Page"><a class="ref-name" href="#vt-Page-append_grapheme">vt.Page.append_grapheme</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L602" target="_blank" rel="noopener" title="vt.Page.append_grapheme on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.append_grapheme(mut p: Page, idx: u32, extra: u32, cols: u64) -> u32
+```
+
+Append one scalar to an existing grapheme entry on `p`, compacting if full.
+
+<div class="ref-item" id="vt-Page-empty" data-of="vt.Page"><a class="ref-name" href="#vt-Page-empty">vt.Page.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L140" target="_blank" rel="noopener" title="vt.Page.empty on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.empty() -> Page
+```
+
+Zero-capacity hollow `Page` performing zero heap allocations.
+
+<div class="ref-item" id="vt-Page-ensure_row_slots" data-of="vt.Page"><a class="ref-name" href="#vt-Page-ensure_row_slots">vt.Page.ensure_row_slots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L187" target="_blank" rel="noopener" title="vt.Page.ensure_row_slots on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.ensure_row_slots(mut p: Page, rows_cap: u64)
+```
+
+Materialize the identity `row_slots` permutation on first in-page scroll rotation.
+
+<div class="ref-item" id="vt-Page-has_row_slots" data-of="vt.Page"><a class="ref-name" href="#vt-Page-has_row_slots">vt.Page.has_row_slots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L164" target="_blank" rel="noopener" title="vt.Page.has_row_slots on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.has_row_slots(p: Page) -> bool
+```
+
+<div class="ref-item" id="vt-Page-intern_style" data-of="vt.Page"><a class="ref-name" href="#vt-Page-intern_style">vt.Page.intern_style</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L525" target="_blank" rel="noopener" title="vt.Page.intern_style on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.intern_style(mut p: Page, s: Style, cols: u64) -> u16
+```
+
+Intern `s` into `p.styles`, compacting live cell style ids on this single page if
+all 65,535 entries were exhausted by repeated in-place overwrites.
+
+<div class="ref-item" id="vt-Page-is_cold" data-of="vt.Page"><a class="ref-name" href="#vt-Page-is_cold">vt.Page.is_cold</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L159" target="_blank" rel="noopener" title="vt.Page.is_cold on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.is_cold(p: Page) -> bool
+```
+
+<div class="ref-item" id="vt-Page-is_live_used_trusted" data-of="vt.Page"><a class="ref-name" href="#vt-Page-is_live_used_trusted">vt.Page.is_live_used_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L174" target="_blank" rel="noopener" title="vt.Page.is_live_used_trusted on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.is_live_used_trusted(p: Page) -> bool
+```
+
+<div class="ref-item" id="vt-Page-mark_used_untrusted" data-of="vt.Page"><a class="ref-name" href="#vt-Page-mark_used_untrusted">vt.Page.mark_used_untrusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L179" target="_blank" rel="noopener" title="vt.Page.mark_used_untrusted on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.mark_used_untrusted(mut p: Page)
+```
+
+<div class="ref-item" id="vt-Page-new" data-of="vt.Page"><a class="ref-name" href="#vt-Page-new">vt.Page.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L121" target="_blank" rel="noopener" title="vt.Page.new on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.new(rows_cap: u64) -> Page
+```
+
+<div class="ref-item" id="vt-Page-push_grapheme_pair" data-of="vt.Page"><a class="ref-name" href="#vt-Page-push_grapheme_pair">vt.Page.push_grapheme_pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L587" target="_blank" rel="noopener" title="vt.Page.push_grapheme_pair on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.push_grapheme_pair(mut p: Page, base: u32, extra: u32, cols: u64) -> Option<u32>
+```
+
+Insert a 2-scalar grapheme on `p`, compacting live entries if `MAX_PAGE_GRAPHEMES` is full.
+
+<div class="ref-item" id="vt-Page-push_grapheme_slice" data-of="vt.Page"><a class="ref-name" href="#vt-Page-push_grapheme_slice">vt.Page.push_grapheme_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L574" target="_blank" rel="noopener" title="vt.Page.push_grapheme_slice on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.push_grapheme_slice(mut p: Page, src: [u32], cols: u64) -> Option<u32>
+```
+
+Insert a scalar slice on `p`, compacting live entries if `MAX_PAGE_GRAPHEMES` is full.
+
+<div class="ref-item" id="vt-Page-release_buffers" data-of="vt.Page"><a class="ref-name" href="#vt-Page-release_buffers">vt.Page.release_buffers</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L426" target="_blank" rel="noopener" title="vt.Page.release_buffers on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.release_buffers(mut p: Page)
+```
+
+Replace all resident cell, metadata, and side-table buffers with empty zero-capacity
+buffers so their backing allocations return to the runtime allocator immediately.
+Preserves `epoch` and monotonically bumps `links.epoch` (matching `LinkPool.clear`)
+so cached link bindings cannot ABA-collide when a pruned page slot is reacquired.
+
+<div class="ref-item" id="vt-Page-reset" data-of="vt.Page"><a class="ref-name" href="#vt-Page-reset">vt.Page.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L440" target="_blank" rel="noopener" title="vt.Page.reset on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.reset(mut p: Page)
+```
+
+<div class="ref-item" id="vt-Page-reset_for_cap" data-of="vt.Page"><a class="ref-name" href="#vt-Page-reset_for_cap">vt.Page.reset_for_cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L463" target="_blank" rel="noopener" title="vt.Page.reset_for_cap on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.reset_for_cap(mut p: Page, rows_cap: u64)
+```
+
+Reset `p` for reuse, dropping any `ColdPage` payload and reallocating `cells`/`meta`
+only when `p` was previously released (zero heap allocations on warm live pages).
+
+<div class="ref-item" id="vt-Page-row_slot" data-of="vt.Page"><a class="ref-name" href="#vt-Page-row_slot">vt.Page.row_slot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L169" target="_blank" rel="noopener" title="vt.Page.row_slot on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.row_slot(p: Page, rip: u64) -> u64
+```
+
+<div class="ref-item" id="vt-Page-scroll_general_meta" data-of="vt.Page"><a class="ref-name" href="#vt-Page-scroll_general_meta">vt.Page.scroll_general_meta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L364" target="_blank" rel="noopener" title="vt.Page.scroll_general_meta on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.scroll_general_meta(mut p: Page, rows_cap: u64, cols: u64, trip: u64, n: u64, shift: u64, fill_raw: u64, bf: u16, bu: u16, up: bool, cursor_rel: u64) -> (u64, u16)
+```
+
+General in-page scroll for `n > 1`, `!up`, or `shift == 0`. Rotates `row_slots`, shifts `meta`
+with a single hoisted `slice_mut`, clears evicted slots, and returns `(cur_slot, prev_flags)`.
+
+<div class="ref-item" id="vt-Page-scroll_up_one_meta" data-of="vt.Page"><a class="ref-name" href="#vt-Page-scroll_up_one_meta">vt.Page.scroll_up_one_meta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L232" target="_blank" rel="noopener" title="vt.Page.scroll_up_one_meta on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn Page.scroll_up_one_meta(mut p: Page, rows_cap: u64, cols: u64, trip: u64, shift: u64, fill_raw: u64, bf: u16, bu: u16, cursor_rel: u64) -> (u64, u16)
+```
+
+Fast in-page upward scroll by 1 row (`shift > 0`): rotates `row_slots` and shifts `meta`
+with single hoisted `slice_mut` borrows, clears the evicted slot, and returns
+`(cur_slot, prev_flags)` where `prev_flags` is the new `flags` of `trip + shift - 1`.
+
+</div>
 
 <div class="ref-item" id="vt-PageList"><a class="ref-name" href="#vt-PageList">vt.PageList</a><a class="ref-of" href="#of-vt-PageList">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L661" target="_blank" rel="noopener" title="vt.PageList on GitHub">pkg/vt/page.blood ↗</a></div>
 
@@ -520,6 +1585,92 @@ Ordered ring of fixed-size `Page`s holding contiguous logical lines
 
 - `max_total_rows: u64`: When non-zero, enforces a logical total-row limit smaller than `max_pages * rows_cap`.
 
+<div class="ref-members" id="of-vt-PageList">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-PageList-append_blank_row" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-append_blank_row">vt.PageList.append_blank_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L1065" target="_blank" rel="noopener" title="vt.PageList.append_blank_row on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.append_blank_row(mut pl: PageList, fill_raw: u64) -> u64
+```
+
+Append one freshly blanked row (filled with `fill_raw`) at the end of `pl`.
+Returns the number of oldest rows evicted if a page was recycled (else `0`).
+
+<div class="ref-item" id="vt-PageList-copy_row_within" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-copy_row_within">vt.PageList.copy_row_within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L1346" target="_blank" rel="noopener" title="vt.PageList.copy_row_within on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.copy_row_within(mut pl: PageList, dst_abs: u64, src_abs: u64)
+```
+
+Copy row `src_abs` to `dst_abs` within the same `PageList` (`src_abs != dst_abs`).
+
+<div class="ref-item" id="vt-PageList-drop_oldest" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-drop_oldest">vt.PageList.drop_oldest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L1137" target="_blank" rel="noopener" title="vt.PageList.drop_oldest on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.drop_oldest(mut pl: PageList, keep_rows: u64)
+```
+
+Discard all rows before the last `keep_rows` rows (used by `ED 3` and same-width resize).
+
+<div class="ref-item" id="vt-PageList-flush_sb0_ring" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-flush_sb0_ring">vt.PageList.flush_sb0_ring</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L853" target="_blank" rel="noopener" title="vt.PageList.flush_sb0_ring on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.flush_sb0_ring(mut pl: PageList)
+```
+
+Compact deferred single-page non-scrollback ring scrolls in place over `[top .. top + len)`,
+rotating `row_slots[top..end]` left by `defer_head` and restoring saved `RowMeta.id`s with
+bumped `RowMeta.gen`s. `start_row` and `row_count` stay untouched.
+
+<div class="ref-item" id="vt-PageList-locate" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-locate">vt.PageList.locate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L760" target="_blank" rel="noopener" title="vt.PageList.locate on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.locate(pl: PageList, abs_row: u64) -> RowLoc
+```
+
+<div class="ref-item" id="vt-PageList-materialize_all" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-materialize_all">vt.PageList.materialize_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L995" target="_blank" rel="noopener" title="vt.PageList.materialize_all on GitHub">pkg/vt/page/compress.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.materialize_all(mut pl: PageList)
+```
+
+Materialize every active `Cold` page in `pl` back to `Live`, reusing one scratch workspace.
+
+<div class="ref-item" id="vt-PageList-materialize_page" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-materialize_page">vt.PageList.materialize_page</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L985" target="_blank" rel="noopener" title="vt.PageList.materialize_page on GitHub">pkg/vt/page/compress.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.materialize_page(mut pl: PageList, pid: u64)
+```
+
+Materialize a single `Cold` page `pid` in place.
+
+<div class="ref-item" id="vt-PageList-materialize_page_with" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-materialize_page_with">vt.PageList.materialize_page_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L931" target="_blank" rel="noopener" title="vt.PageList.materialize_page_with on GitHub">pkg/vt/page/compress.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.materialize_page_with(mut pl: PageList, pid: u64, mut scratch: std.compress.zstd.DecompressScratch, mut raw_buf: Vec<u8>)
+```
+
+Materialize `pl.pages[pid]` in place if it is `Cold`, reusing `scratch` and `raw_buf`.
+
+<div class="ref-item" id="vt-PageList-new" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-new">vt.PageList.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L712" target="_blank" rel="noopener" title="vt.PageList.new on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.new(viewport_rows: u64, cols: u64, max_bytes: u64, has_scrollback: bool, initial_row_id: u64) -> PageList
+```
+
+<div class="ref-item" id="vt-PageList-sb0_defer_scroll_up_one" data-of="vt.PageList"><a class="ref-name" href="#vt-PageList-sb0_defer_scroll_up_one">vt.PageList.sb0_defer_scroll_up_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L874" target="_blank" rel="noopener" title="vt.PageList.sb0_defer_scroll_up_one on GitHub">pkg/vt/page.blood ↗</a></div>
+
+```blood sig
+pub fn PageList.sb0_defer_scroll_up_one(mut pl: PageList, top: u64, len: u64, fill_raw: u64, bf: u16, bu: u16) -> (u32, u32, u64, u16)
+```
+
+Amortized O(1) in-place modulo scroll by 1 row over `[top .. top + len)` on a single-page
+non-scrollback screen. Returns `(page_id, evicted_row_in_page, evicted_cell_off, prev_flags)`.
+
+</div>
+
 <div class="ref-item" id="vt-Palette"><a class="ref-name" href="#vt-Palette">vt.Palette</a><a class="ref-of" href="#of-vt-Palette">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L310" target="_blank" rel="noopener" title="vt.Palette on GitHub">pkg/vt/style.blood ↗</a></div>
 
 ```blood sig
@@ -528,6 +1679,42 @@ pub struct Palette { base_ansi: [Rgb; 16], base_fg: Rgb, base_bg: Rgb, base_curs
 
 Dynamic 256-color + foreground/background/cursor palette with lazy override storage.
 Stays heap-allocation-free until `Palette.set(.Palette(_), _)` is called.
+
+<div class="ref-members" id="of-vt-Palette">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Palette-default_dark" data-of="vt.Palette"><a class="ref-name" href="#vt-Palette-default_dark">vt.Palette.default_dark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L321" target="_blank" rel="noopener" title="vt.Palette.default_dark on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Palette.default_dark() -> Palette
+```
+
+<div class="ref-item" id="vt-Palette-get" data-of="vt.Palette"><a class="ref-name" href="#vt-Palette-get">vt.Palette.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L334" target="_blank" rel="noopener" title="vt.Palette.get on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Palette.get(p: Palette, target: ColorTarget) -> Rgb
+```
+
+<div class="ref-item" id="vt-Palette-reset" data-of="vt.Palette"><a class="ref-name" href="#vt-Palette-reset">vt.Palette.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L365" target="_blank" rel="noopener" title="vt.Palette.reset on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Palette.reset(mut p: Palette, target: ColorTarget)
+```
+
+<div class="ref-item" id="vt-Palette-reset_all" data-of="vt.Palette"><a class="ref-name" href="#vt-Palette-reset_all">vt.Palette.reset_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L379" target="_blank" rel="noopener" title="vt.Palette.reset_all on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Palette.reset_all(mut p: Palette)
+```
+
+<div class="ref-item" id="vt-Palette-set" data-of="vt.Palette"><a class="ref-name" href="#vt-Palette-set">vt.Palette.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L351" target="_blank" rel="noopener" title="vt.Palette.set on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Palette.set(mut p: Palette, target: ColorTarget, color: Rgb)
+```
+
+</div>
 
 <div class="ref-item" id="vt-Parser"><a class="ref-name" href="#vt-Parser">vt.Parser</a><a class="ref-of" href="#of-vt-Parser">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L172" target="_blank" rel="noopener" title="vt.Parser on GitHub">pkg/vt/parser.blood ↗</a></div>
 
@@ -541,6 +1728,49 @@ Persistent parser state carried across arbitrary `feed()` chunk boundaries.
 - `str_kind: u8`: APC dispatch state: `0`=ignore, `1`=await byte 0, `2`=Kitty `G`, `3..=6`=`5a1;`, `7`=Glyph.
 - `utf8_cp: u32`: In-flight UTF-8 multibyte accumulator (`utf8_need == 0` when idle).
 
+<div class="ref-members" id="of-vt-Parser">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Parser-new" data-of="vt.Parser"><a class="ref-name" href="#vt-Parser-new">vt.Parser.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L191" target="_blank" rel="noopener" title="vt.Parser.new on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.new() -> Parser
+```
+
+<div class="ref-item" id="vt-Parser-osc_push" data-of="vt.Parser"><a class="ref-name" href="#vt-Parser-osc_push">vt.Parser.osc_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L224" target="_blank" rel="noopener" title="vt.Parser.osc_push on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.osc_push(mut p: Parser, b: u8)
+```
+
+Push one byte into the capped OSC buffer; oversized payloads remain synchronized
+until `BEL`/`ST` and mark `osc_overflow` so truncated payloads are ignored.
+
+<div class="ref-item" id="vt-Parser-reset" data-of="vt.Parser"><a class="ref-name" href="#vt-Parser-reset">vt.Parser.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L209" target="_blank" rel="noopener" title="vt.Parser.reset on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.reset(mut p: Parser)
+```
+
+<div class="ref-item" id="vt-Parser-str_clear" data-of="vt.Parser"><a class="ref-name" href="#vt-Parser-str_clear">vt.Parser.str_clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L254" target="_blank" rel="noopener" title="vt.Parser.str_clear on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.str_clear(mut p: Parser)
+```
+
+Reset shared DCS/APC capture state, releasing backing storage above 64 KiB.
+
+<div class="ref-item" id="vt-Parser-str_push" data-of="vt.Parser"><a class="ref-name" href="#vt-Parser-str_push">vt.Parser.str_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L264" target="_blank" rel="noopener" title="vt.Parser.str_push on GitHub">pkg/vt/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.str_push(mut p: Parser, b: u8, limit: u64)
+```
+
+Append one byte into the shared DCS/APC buffer, latching `str_overflow` at `limit`.
+
+</div>
+
 <div class="ref-item" id="vt-PixelSize"><a class="ref-name" href="#vt-PixelSize">vt.PixelSize</a><a class="ref-of" href="#of-vt-PixelSize">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L26" target="_blank" rel="noopener" title="vt.PixelSize on GitHub">pkg/vt/terminal.blood ↗</a></div>
 
 ```blood sig
@@ -548,6 +1778,18 @@ pub struct PixelSize { width: u32, height: u32 }
 ```
 
 Terminal viewport dimensions in physical or logical pixels (for `CSI ? 2048` / `CSI 14 t`).
+
+<div class="ref-members" id="of-vt-PixelSize">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-PixelSize-new" data-of="vt.PixelSize"><a class="ref-name" href="#vt-PixelSize-new">vt.PixelSize.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L32" target="_blank" rel="noopener" title="vt.PixelSize.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn PixelSize.new(width: u32, height: u32) -> PixelSize
+```
+
+</div>
 
 <div class="ref-item" id="vt-PromptMark"><a class="ref-name" href="#vt-PromptMark">vt.PromptMark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L26" target="_blank" rel="noopener" title="vt.PromptMark on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
 
@@ -570,6 +1812,100 @@ Entries live in a lazily-allocated power-of-two ring buffer kept sorted in ascen
 chronologically oldest entry. `mono` is true iff `seqs` is strictly increasing in logical
 order, making chronological eviction O(1) on the common ascending-append path.
 
+<div class="ref-members" id="of-vt-PromptMarks">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-PromptMarks-clear" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-clear">vt.PromptMarks.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L78" target="_blank" rel="noopener" title="vt.PromptMarks.clear on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.clear(mut m: PromptMarks)
+```
+
+<div class="ref-item" id="vt-PromptMarks-evict_before" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-evict_before">vt.PromptMarks.evict_before</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L473" target="_blank" rel="noopener" title="vt.PromptMarks.evict_before on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.evict_before(mut m: PromptMarks, evicted_rows: u64)
+```
+
+Shift marks down by `evicted_rows` and drop any mark with `abs_row < evicted_rows`.
+
+<div class="ref-item" id="vt-PromptMarks-exit_code_at" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-exit_code_at">vt.PromptMarks.exit_code_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L621" target="_blank" rel="noopener" title="vt.PromptMarks.exit_code_at on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.exit_code_at(m: PromptMarks, index: u64) -> Option<i32>
+```
+
+Return the latest explicit `OSC 133 ; D ; <code>` exit code associated chronologically with
+the `.Prompt` entry at sorted `index`. Returns `.None` for non-`.Prompt` entries (including
+`.Output`, whose own code lives on `PromptPhase.Output`), unfinished prompts, and out-of-bounds
+`index`.
+
+<div class="ref-item" id="vt-PromptMarks-get" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-get">vt.PromptMarks.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L612" target="_blank" rel="noopener" title="vt.PromptMarks.get on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.get(m: PromptMarks, idx: u64) -> Option<PromptMark>
+```
+
+Return the mark at sorted `(abs_row, col, seq)` index `idx`, or `.None` if out of bounds.
+
+<div class="ref-item" id="vt-PromptMarks-len" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-len">vt.PromptMarks.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L88" target="_blank" rel="noopener" title="vt.PromptMarks.len on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.len(m: PromptMarks) -> u64
+```
+
+<div class="ref-item" id="vt-PromptMarks-new" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-new">vt.PromptMarks.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L63" target="_blank" rel="noopener" title="vt.PromptMarks.new on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.new() -> PromptMarks
+```
+
+<div class="ref-item" id="vt-PromptMarks-next_prompt" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-next_prompt">vt.PromptMarks.next_prompt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L646" target="_blank" rel="noopener" title="vt.PromptMarks.next_prompt on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.next_prompt(m: PromptMarks, abs_row: u64) -> Option<u64>
+```
+
+Return the smallest `abs_row` strictly greater than `abs_row` carrying a `Prompt` mark.
+
+<div class="ref-item" id="vt-PromptMarks-prev_prompt" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-prev_prompt">vt.PromptMarks.prev_prompt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L633" target="_blank" rel="noopener" title="vt.PromptMarks.prev_prompt on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.prev_prompt(m: PromptMarks, abs_row: u64) -> Option<u64>
+```
+
+Return the largest `abs_row` strictly less than `abs_row` carrying a `Prompt` mark.
+
+<div class="ref-item" id="vt-PromptMarks-record" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-record">vt.PromptMarks.record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L353" target="_blank" rel="noopener" title="vt.PromptMarks.record on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.record(mut m: PromptMarks, mark: PromptMark)
+```
+
+Insert `mark` in ascending `(abs_row, col, seq)` order, replacing an existing mark with the
+same `(abs_row, col)` and phase kind in place, and dropping the chronologically oldest entry
+when `len() == MAX_PROMPT_MARKS`.
+
+<div class="ref-item" id="vt-PromptMarks-remap" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-remap">vt.PromptMarks.remap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L555" target="_blank" rel="noopener" title="vt.PromptMarks.remap on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.remap(mut m: PromptMarks, targets: [Option<MarkTarget>])
+```
+
+Update every entry in place from `targets` (1:1 with `0..len()`), dropping `.None` entries,
+and restore ascending `(abs_row, col, seq)` order if remapping reordered any entries.
+
+<div class="ref-item" id="vt-PromptMarks-sequence_at" data-of="vt.PromptMarks"><a class="ref-name" href="#vt-PromptMarks-sequence_at">vt.PromptMarks.sequence_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L627" target="_blank" rel="noopener" title="vt.PromptMarks.sequence_at on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
+
+```blood sig
+pub fn PromptMarks.sequence_at(m: PromptMarks, index: u64) -> Option<u64>
+```
+
+Return the emission sequence number of the mark at sorted `index`, or `.None` if out of bounds.
+
+</div>
+
 <div class="ref-item" id="vt-ResizeMap"><a class="ref-name" href="#vt-ResizeMap">vt.ResizeMap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/ops.blood#L19" target="_blank" rel="noopener" title="vt.ResizeMap on GitHub">pkg/vt/ops.blood ↗</a></div>
 
 ```blood sig
@@ -586,6 +1922,18 @@ pub struct Rgb { r: u8, g: u8, b: u8 }
 
 24-bit sRGB color triplet.
 
+<div class="ref-members" id="of-vt-Rgb">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Rgb-new" data-of="vt.Rgb"><a class="ref-name" href="#vt-Rgb-new">vt.Rgb.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L43" target="_blank" rel="noopener" title="vt.Rgb.new on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Rgb.new(r: u8, g: u8, b: u8) -> Rgb
+```
+
+</div>
+
 <div class="ref-item" id="vt-RowGen"><a class="ref-name" href="#vt-RowGen">vt.RowGen</a><a class="ref-of" href="#of-vt-RowGen">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L318" target="_blank" rel="noopener" title="vt.RowGen on GitHub">pkg/vt/cell.blood ↗</a></div>
 
 ```blood sig
@@ -593,6 +1941,24 @@ pub struct RowGen
 ```
 
 Wrapping per-row mutation counter paired with `RowId` for row-cache invalidation.
+
+<div class="ref-members" id="of-vt-RowGen">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-RowGen-new" data-of="vt.RowGen"><a class="ref-name" href="#vt-RowGen-new">vt.RowGen.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L323" target="_blank" rel="noopener" title="vt.RowGen.new on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowGen.new(raw: u32) -> RowGen
+```
+
+<div class="ref-item" id="vt-RowGen-raw" data-of="vt.RowGen"><a class="ref-name" href="#vt-RowGen-raw">vt.RowGen.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L328" target="_blank" rel="noopener" title="vt.RowGen.raw on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowGen.raw(g: RowGen) -> u32
+```
+
+</div>
 
 <div class="ref-item" id="vt-RowId"><a class="ref-name" href="#vt-RowId">vt.RowId</a><a class="ref-of" href="#of-vt-RowId">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L302" target="_blank" rel="noopener" title="vt.RowId on GitHub">pkg/vt/cell.blood ↗</a></div>
 
@@ -602,6 +1968,24 @@ pub struct RowId
 
 Monotonic logical row identifier (disjoint between primary/alternate screens and resets).
 
+<div class="ref-members" id="of-vt-RowId">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-RowId-new" data-of="vt.RowId"><a class="ref-name" href="#vt-RowId-new">vt.RowId.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L307" target="_blank" rel="noopener" title="vt.RowId.new on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowId.new(raw: u64) -> RowId
+```
+
+<div class="ref-item" id="vt-RowId-raw" data-of="vt.RowId"><a class="ref-name" href="#vt-RowId-raw">vt.RowId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L312" target="_blank" rel="noopener" title="vt.RowId.raw on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowId.raw(id: RowId) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="vt-RowKey"><a class="ref-name" href="#vt-RowKey">vt.RowKey</a><a class="ref-of" href="#of-vt-RowKey">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L334" target="_blank" rel="noopener" title="vt.RowKey on GitHub">pkg/vt/cell.blood ↗</a></div>
 
 ```blood sig
@@ -609,6 +1993,18 @@ pub struct RowKey { id: RowId, gen: RowGen }
 ```
 
 Stable `(RowId, RowGen)` key for caching rendered row geometry and glyph runs.
+
+<div class="ref-members" id="of-vt-RowKey">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-RowKey-new" data-of="vt.RowKey"><a class="ref-name" href="#vt-RowKey-new">vt.RowKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L340" target="_blank" rel="noopener" title="vt.RowKey.new on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowKey.new(id: RowId, gen: RowGen) -> RowKey
+```
+
+</div>
 
 <div class="ref-item" id="vt-RowLoc"><a class="ref-name" href="#vt-RowLoc">vt.RowLoc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L90" target="_blank" rel="noopener" title="vt.RowLoc on GitHub">pkg/vt/page.blood ↗</a></div>
 
@@ -625,6 +2021,58 @@ pub struct RowMeta { id: u64, gen: u32, flags: u16, used_cols: u16 }
 ```
 
 16-byte per-row header stored alongside each page's cell slab.
+
+<div class="ref-members" id="of-vt-RowMeta">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-RowMeta-empty" data-of="vt.RowMeta"><a class="ref-name" href="#vt-RowMeta-empty">vt.RowMeta.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L361" target="_blank" rel="noopener" title="vt.RowMeta.empty on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowMeta.empty(id: u64) -> RowMeta
+```
+
+<div class="ref-item" id="vt-RowMeta-is_double_width" data-of="vt.RowMeta"><a class="ref-name" href="#vt-RowMeta-is_double_width">vt.RowMeta.is_double_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L59" target="_blank" rel="noopener" title="vt.RowMeta.is_double_width on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
+
+```blood sig
+pub fn RowMeta.is_double_width(m: RowMeta) -> bool
+```
+
+Return `true` when `m.flags` carries a double-width or double-height `LineSize`.
+
+<div class="ref-item" id="vt-RowMeta-is_wrapped" data-of="vt.RowMeta"><a class="ref-name" href="#vt-RowMeta-is_wrapped">vt.RowMeta.is_wrapped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L366" target="_blank" rel="noopener" title="vt.RowMeta.is_wrapped on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowMeta.is_wrapped(m: RowMeta) -> bool
+```
+
+<div class="ref-item" id="vt-RowMeta-key" data-of="vt.RowMeta"><a class="ref-name" href="#vt-RowMeta-key">vt.RowMeta.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L381" target="_blank" rel="noopener" title="vt.RowMeta.key on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowMeta.key(m: RowMeta) -> RowKey
+```
+
+<div class="ref-item" id="vt-RowMeta-line_size" data-of="vt.RowMeta"><a class="ref-name" href="#vt-RowMeta-line_size">vt.RowMeta.line_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L53" target="_blank" rel="noopener" title="vt.RowMeta.line_size on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
+
+```blood sig
+pub fn RowMeta.line_size(m: RowMeta) -> LineSize
+```
+
+Decode the `LineSize` stored in `m.flags`.
+
+<div class="ref-item" id="vt-RowMeta-row_gen" data-of="vt.RowMeta"><a class="ref-name" href="#vt-RowMeta-row_gen">vt.RowMeta.row_gen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L376" target="_blank" rel="noopener" title="vt.RowMeta.row_gen on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowMeta.row_gen(m: RowMeta) -> RowGen
+```
+
+<div class="ref-item" id="vt-RowMeta-row_id" data-of="vt.RowMeta"><a class="ref-name" href="#vt-RowMeta-row_id">vt.RowMeta.row_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L371" target="_blank" rel="noopener" title="vt.RowMeta.row_id on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn RowMeta.row_id(m: RowMeta) -> RowId
+```
+
+</div>
 
 <div class="ref-item" id="vt-RowSnapshot"><a class="ref-name" href="#vt-RowSnapshot">vt.RowSnapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/snapshot.blood#L49" target="_blank" rel="noopener" title="vt.RowSnapshot on GitHub">pkg/vt/snapshot.blood ↗</a></div>
 
@@ -659,6 +2107,245 @@ One terminal screen buffer (primary with scrollback, or alternate with zero scro
 - `cached_erase_raw: u64`: Cached BCE fill word for `style`.
 - `cached_row: std.Option<RowLoc>`: Cached location of the current cursor row (cleared on row move/scroll).
 - `has_double_width: bool`: Conservative flag set whenever any row is marked double-width/double-height.
+
+<div class="ref-members" id="of-vt-Screen">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Screen-active_is_dec_graphics" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-active_is_dec_graphics">vt.Screen.active_is_dec_graphics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L281" target="_blank" rel="noopener" title="vt.Screen.active_is_dec_graphics on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.active_is_dec_graphics(s: Screen) -> bool
+```
+
+<div class="ref-item" id="vt-Screen-bind_active_link_at" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-bind_active_link_at">vt.Screen.bind_active_link_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L391" target="_blank" rel="noopener" title="vt.Screen.bind_active_link_at on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.bind_active_link_at(mut s: Screen, page_id: u32, cell_off: u32) -> bool
+```
+
+Atomically bind `s.active_link` to `cell_off` on `page_id`, caching positive and negative
+lookups against `(page_id, links.epoch)` (which bumps whenever a link slot is freed or cleared).
+
+<div class="ref-item" id="vt-Screen-clear_all_tabs" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-clear_all_tabs">vt.Screen.clear_all_tabs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L533" target="_blank" rel="noopener" title="vt.Screen.clear_all_tabs on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.clear_all_tabs(mut s: Screen)
+```
+
+<div class="ref-item" id="vt-Screen-clear_dirty" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-clear_dirty">vt.Screen.clear_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L512" target="_blank" rel="noopener" title="vt.Screen.clear_dirty on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.clear_dirty(mut s: Screen)
+```
+
+<div class="ref-item" id="vt-Screen-clear_tab" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-clear_tab">vt.Screen.clear_tab</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L546" target="_blank" rel="noopener" title="vt.Screen.clear_tab on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.clear_tab(mut s: Screen, col: u64)
+```
+
+<div class="ref-item" id="vt-Screen-compress_cold_scrollback" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-compress_cold_scrollback">vt.Screen.compress_cold_scrollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L1184" target="_blank" rel="noopener" title="vt.Screen.compress_cold_scrollback on GitHub">pkg/vt/page/compress.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.compress_cold_scrollback(mut s: Screen, max_pages: u64) -> CompressReport
+```
+
+Incrementally compress up to `max_pages` oldest eligible cold scrollback pages on `s`.
+When `max_pages == 0`, performs no compression or pruning and reports `has_more` only
+(including whether excess resident pages beyond `CM_FREE_LIST_KEEP` remain on `s.pages.free`).
+
+<div class="ref-item" id="vt-Screen-cursor_row_loc" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-cursor_row_loc">vt.Screen.cursor_row_loc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L311" target="_blank" rel="noopener" title="vt.Screen.cursor_row_loc on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.cursor_row_loc(mut s: Screen) -> RowLoc
+```
+
+<div class="ref-item" id="vt-Screen-dirty_state" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-dirty_state">vt.Screen.dirty_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L223" target="_blank" rel="noopener" title="vt.Screen.dirty_state on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.dirty_state(s: Screen) -> DirtyState
+```
+
+Coarse dirty summary for snapshot builders.
+
+<div class="ref-item" id="vt-Screen-effective_left" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-effective_left">vt.Screen.effective_left</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L211" target="_blank" rel="noopener" title="vt.Screen.effective_left on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.effective_left(s: Screen, modes: Modes) -> u64
+```
+
+Active left column margin (`0` unless `DECLRMM` is enabled).
+
+<div class="ref-item" id="vt-Screen-effective_right" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-effective_right">vt.Screen.effective_right</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L217" target="_blank" rel="noopener" title="vt.Screen.effective_right on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.effective_right(s: Screen, modes: Modes) -> u64
+```
+
+Active inclusive right column margin (`cols - 1` unless `DECLRMM` is enabled).
+
+<div class="ref-item" id="vt-Screen-flush_sb0_ring" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-flush_sb0_ring">vt.Screen.flush_sb0_ring</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L324" target="_blank" rel="noopener" title="vt.Screen.flush_sb0_ring on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.flush_sb0_ring(mut s: Screen)
+```
+
+Flush any deferred single-page non-scrollback ring scrolls back into slot order,
+restoring stable `RowId`s, advancing `RowGen`s, and clearing `cached_row`.
+
+<div class="ref-item" id="vt-Screen-has_active_link" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-has_active_link">vt.Screen.has_active_link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L299" target="_blank" rel="noopener" title="vt.Screen.has_active_link on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.has_active_link(s: Screen) -> bool
+```
+
+<div class="ref-item" id="vt-Screen-has_single_shift" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-has_single_shift">vt.Screen.has_single_shift</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L294" target="_blank" rel="noopener" title="vt.Screen.has_single_shift on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.has_single_shift(s: Screen) -> bool
+```
+
+Reports whether a one-shot `SS2` or `SS3` charset override is pending.
+
+<div class="ref-item" id="vt-Screen-has_tab" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-has_tab">vt.Screen.has_tab</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L551" target="_blank" rel="noopener" title="vt.Screen.has_tab on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.has_tab(s: Screen, col: u64) -> bool
+```
+
+<div class="ref-item" id="vt-Screen-invalidate_row_cache" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-invalidate_row_cache">vt.Screen.invalidate_row_cache</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L263" target="_blank" rel="noopener" title="vt.Screen.invalidate_row_cache on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.invalidate_row_cache(mut s: Screen)
+```
+
+<div class="ref-item" id="vt-Screen-invalidate_style_cache" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-invalidate_style_cache">vt.Screen.invalidate_style_cache</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L268" target="_blank" rel="noopener" title="vt.Screen.invalidate_style_cache on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.invalidate_style_cache(mut s: Screen)
+```
+
+<div class="ref-item" id="vt-Screen-is_dirty" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-is_dirty">vt.Screen.is_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L524" target="_blank" rel="noopener" title="vt.Screen.is_dirty on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.is_dirty(s: Screen, row: u64) -> bool
+```
+
+<div class="ref-item" id="vt-Screen-live_abs_row" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-live_abs_row">vt.Screen.live_abs_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L256" target="_blank" rel="noopener" title="vt.Screen.live_abs_row on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.live_abs_row(s: Screen, row: u64) -> u64
+```
+
+Convert a live active-screen row `0..s.rows` (ignoring `scroll_offset`) to absolute row.
+
+<div class="ref-item" id="vt-Screen-mark_all_dirty" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-mark_all_dirty">vt.Screen.mark_all_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L495" target="_blank" rel="noopener" title="vt.Screen.mark_all_dirty on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.mark_all_dirty(mut s: Screen)
+```
+
+<div class="ref-item" id="vt-Screen-mark_dirty" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-mark_dirty">vt.Screen.mark_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L451" target="_blank" rel="noopener" title="vt.Screen.mark_dirty on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.mark_dirty(mut s: Screen, row: u64)
+```
+
+<div class="ref-item" id="vt-Screen-mark_dirty_loc" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-mark_dirty_loc">vt.Screen.mark_dirty_loc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L489" target="_blank" rel="noopener" title="vt.Screen.mark_dirty_loc on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.mark_dirty_loc(mut s: Screen, row: u64, loc: RowLoc, extra_flags: u16, end_col: u64)
+```
+
+<div class="ref-item" id="vt-Screen-mark_dirty_loc_n" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-mark_dirty_loc_n">vt.Screen.mark_dirty_loc_n</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L481" target="_blank" rel="noopener" title="vt.Screen.mark_dirty_loc_n on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.mark_dirty_loc_n(mut s: Screen, row: u64, loc: RowLoc, extra_flags: u16, end_col: u64, steps: u64)
+```
+
+<div class="ref-item" id="vt-Screen-materialize_viewport" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-materialize_viewport">vt.Screen.materialize_viewport</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L1073" target="_blank" rel="noopener" title="vt.Screen.materialize_viewport on GitHub">pkg/vt/page/compress.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.materialize_viewport(mut s: Screen)
+```
+
+Materialize any `Cold` page in the compression-protected band: the visible viewport plus one
+guard page above it, and the live viewport plus one guard page above it (`cm_protected_ranges`).
+Performs zero heap allocation when every protected page is already live.
+
+<div class="ref-item" id="vt-Screen-new" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-new">vt.Screen.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L143" target="_blank" rel="noopener" title="vt.Screen.new on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.new(rows: u64, cols: u64, max_bytes: u64, has_scrollback: bool, initial_row_id: u64) -> Screen
+```
+
+<div class="ref-item" id="vt-Screen-reset_tabs" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-reset_tabs">vt.Screen.reset_tabs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L529" target="_blank" rel="noopener" title="vt.Screen.reset_tabs on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.reset_tabs(mut s: Screen)
+```
+
+<div class="ref-item" id="vt-Screen-resolve_style_for_page" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-resolve_style_for_page">vt.Screen.resolve_style_for_page</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L366" target="_blank" rel="noopener" title="vt.Screen.resolve_style_for_page on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.resolve_style_for_page(mut s: Screen, page_id: u32) -> u16
+```
+
+Ensure `cached_style_id` and `cached_ascii_base` are valid for `page_id`.
+
+<div class="ref-item" id="vt-Screen-row_meta" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-row_meta">vt.Screen.row_meta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L235" target="_blank" rel="noopener" title="vt.Screen.row_meta on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.row_meta(s: Screen, abs_row: u64) -> RowMeta
+```
+
+Read the `RowMeta` header for an in-bounds `abs_row`; on a cold page this decodes the page per call, so scan large cold ranges with `format_terminal_plain`/`format_terminal_vt`/`search_step` or call `decompress_all_scrollback` first.
+
+<div class="ref-item" id="vt-Screen-scrollback_len" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-scrollback_len">vt.Screen.scrollback_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L205" target="_blank" rel="noopener" title="vt.Screen.scrollback_len on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.scrollback_len(s: Screen) -> u64
+```
+
+<div class="ref-item" id="vt-Screen-scrollback_stats" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-scrollback_stats">vt.Screen.scrollback_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L1282" target="_blank" rel="noopener" title="vt.Screen.scrollback_stats on GitHub">pkg/vt/page/compress.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.scrollback_stats(s: Screen) -> ScrollbackStats
+```
+
+Compute residency and compression statistics across `s`'s active page ring.
+
+<div class="ref-item" id="vt-Screen-selection_line_range" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-selection_line_range">vt.Screen.selection_line_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/select.blood#L175" target="_blank" rel="noopener" title="vt.Screen.selection_line_range on GitHub">pkg/vt/screen/select.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.selection_line_range(s: Screen, sel: Selection) -> Option<(u64, u64)>
+```
+
+Return the inclusive `(lo, hi)` absolute row range of the soft-wrapped logical lines
+covering `sel`, regardless of `sel.kind` (endpoint columns are ignored).
+
+Orders `sel` via `Selection.ordered`, returns `.None` when `s.pages.total_rows == 0` or
+the ordered start row is `>= s.pages.total_rows`, and clamps the ordered end row to
+`s.pages.total_rows - 1` before expanding across `ROW_WRAP` through a single-entry
+`PageReadCache` (zero heap allocation when `s.pages.cold_count == 0`).
+
+<div class="ref-item" id="vt-Screen-set_tab" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-set_tab">vt.Screen.set_tab</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L541" target="_blank" rel="noopener" title="vt.Screen.set_tab on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.set_tab(mut s: Screen, col: u64)
+```
+
+<div class="ref-item" id="vt-Screen-viewport_abs_row" data-of="vt.Screen"><a class="ref-name" href="#vt-Screen-viewport_abs_row">vt.Screen.viewport_abs_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L247" target="_blank" rel="noopener" title="vt.Screen.viewport_abs_row on GitHub">pkg/vt/screen.blood ↗</a></div>
+
+```blood sig
+pub fn Screen.viewport_abs_row(s: Screen, row: u64) -> u64
+```
+
+Convert a visible viewport row `0..s.rows` (accounting for `scroll_offset`) into an
+absolute row index in `s.pages`.
+
+</div>
 
 <div class="ref-item" id="vt-ScrollbackStats"><a class="ref-name" href="#vt-ScrollbackStats">vt.ScrollbackStats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L104" target="_blank" rel="noopener" title="vt.ScrollbackStats on GitHub">pkg/vt/page/compress.blood ↗</a></div>
 
@@ -706,6 +2393,20 @@ pub struct Selection { anchor: AbsPoint, focus: AbsPoint, kind: SelectionKind }
 
 Active inclusive-endpoint selection spanning `anchor` to `focus`.
 
+<div class="ref-members" id="of-vt-Selection">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Selection-ordered" data-of="vt.Selection"><a class="ref-name" href="#vt-Selection-ordered">vt.Selection.ordered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/select.blood#L35" target="_blank" rel="noopener" title="vt.Selection.ordered on GitHub">pkg/vt/screen/select.blood ↗</a></div>
+
+```blood sig
+pub fn Selection.ordered(s: Selection) -> (AbsPoint, AbsPoint)
+```
+
+Return `(start, end)` ordered lexicographically by `(abs_row, col)`.
+
+</div>
+
 <div class="ref-item" id="vt-SixelImage"><a class="ref-name" href="#vt-SixelImage">vt.SixelImage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/sixel.blood#L87" target="_blank" rel="noopener" title="vt.SixelImage on GitHub">pkg/vt/protocol/sixel.blood ↗</a></div>
 
 ```blood sig
@@ -750,6 +2451,18 @@ pub struct Snapshot { size: GridSize, generation: u64, screen: ActiveScreen, cur
 Reusable snapshot of the active viewport; pass back to `Terminal.snapshot_into` to reuse unchanged rows.
 Callers reusing a `Snapshot` must leave cached `RowSnapshot` contents unmodified (or pass `Snapshot.empty()`).
 
+<div class="ref-members" id="of-vt-Snapshot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Snapshot-empty" data-of="vt.Snapshot"><a class="ref-name" href="#vt-Snapshot-empty">vt.Snapshot.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/snapshot.blood#L83" target="_blank" rel="noopener" title="vt.Snapshot.empty on GitHub">pkg/vt/snapshot.blood ↗</a></div>
+
+```blood sig
+pub fn Snapshot.empty() -> Snapshot
+```
+
+</div>
+
 <div class="ref-item" id="vt-Style"><a class="ref-name" href="#vt-Style">vt.Style</a><a class="ref-of" href="#of-vt-Style">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L159" target="_blank" rel="noopener" title="vt.Style on GitHub">pkg/vt/style.blood ↗</a></div>
 
 ```blood sig
@@ -761,6 +2474,74 @@ Complete 16-byte SGR cell style stored in a per-page `StyleTable` (index `0` is 
 `attrs` holds only bold/dim/italic/blink/reverse/hidden/strike/overline (`STYLE_ATTR_MASK`);
 `underline` is the sole source of truth for underline state.
 
+<div class="ref-members" id="of-vt-Style">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Style-bg" data-of="vt.Style"><a class="ref-name" href="#vt-Style-bg">vt.Style.bg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L189" target="_blank" rel="noopener" title="vt.Style.bg on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.bg(s: Style) -> Color
+```
+
+<div class="ref-item" id="vt-Style-default" data-of="vt.Style"><a class="ref-name" href="#vt-Style-default">vt.Style.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L168" target="_blank" rel="noopener" title="vt.Style.default on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.default() -> Style
+```
+
+<div class="ref-item" id="vt-Style-erase_cell_raw" data-of="vt.Style"><a class="ref-name" href="#vt-Style-erase_cell_raw">vt.Style.erase_cell_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L220" target="_blank" rel="noopener" title="vt.Style.erase_cell_raw on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.erase_cell_raw(s: Style) -> u64
+```
+
+Raw `Cell` word used to fill erased cells under background color erase (BCE).
+
+<div class="ref-item" id="vt-Style-fg" data-of="vt.Style"><a class="ref-name" href="#vt-Style-fg">vt.Style.fg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L184" target="_blank" rel="noopener" title="vt.Style.fg on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.fg(s: Style) -> Color
+```
+
+<div class="ref-item" id="vt-Style-has_attr" data-of="vt.Style"><a class="ref-name" href="#vt-Style-has_attr">vt.Style.has_attr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L214" target="_blank" rel="noopener" title="vt.Style.has_attr on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.has_attr(s: Style, bit: u16) -> bool
+```
+
+<div class="ref-item" id="vt-Style-is_default" data-of="vt.Style"><a class="ref-name" href="#vt-Style-is_default">vt.Style.is_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L179" target="_blank" rel="noopener" title="vt.Style.is_default on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.is_default(s: Style) -> bool
+```
+
+<div class="ref-item" id="vt-Style-set_underline" data-of="vt.Style"><a class="ref-name" href="#vt-Style-set_underline">vt.Style.set_underline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L204" target="_blank" rel="noopener" title="vt.Style.set_underline on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.set_underline(mut s: Style, kind: Underline)
+```
+
+<div class="ref-item" id="vt-Style-underline" data-of="vt.Style"><a class="ref-name" href="#vt-Style-underline">vt.Style.underline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L199" target="_blank" rel="noopener" title="vt.Style.underline on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.underline(s: Style) -> Underline
+```
+
+<div class="ref-item" id="vt-Style-underline_color" data-of="vt.Style"><a class="ref-name" href="#vt-Style-underline_color">vt.Style.underline_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L194" target="_blank" rel="noopener" title="vt.Style.underline_color on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.underline_color(s: Style) -> Color
+```
+
+<div class="ref-item" id="vt-Style-with_underline" data-of="vt.Style"><a class="ref-name" href="#vt-Style-with_underline">vt.Style.with_underline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L209" target="_blank" rel="noopener" title="vt.Style.with_underline on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Style.with_underline(s: Style, kind: Underline) -> Style
+```
+
+</div>
+
 <div class="ref-item" id="vt-StyleTable"><a class="ref-name" href="#vt-StyleTable">vt.StyleTable</a><a class="ref-of" href="#of-vt-StyleTable">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L402" target="_blank" rel="noopener" title="vt.StyleTable on GitHub">pkg/vt/style.blood ↗</a></div>
 
 ```blood sig
@@ -771,6 +2552,54 @@ Per-page deduplicated style table. Slot `0` is always `Style.default()` and is s
 implicitly when `entries` is empty so plain-ASCII pages perform zero heap allocations.
 Open-addressed hash table maps `Style -> style_id` (`1..=65535`).
 
+<div class="ref-members" id="of-vt-StyleTable">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-StyleTable-clear" data-of="vt.StyleTable"><a class="ref-name" href="#vt-StyleTable-clear">vt.StyleTable.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L418" target="_blank" rel="noopener" title="vt.StyleTable.clear on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn StyleTable.clear(mut t: StyleTable)
+```
+
+<div class="ref-item" id="vt-StyleTable-get" data-of="vt.StyleTable"><a class="ref-name" href="#vt-StyleTable-get">vt.StyleTable.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L433" target="_blank" rel="noopener" title="vt.StyleTable.get on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn StyleTable.get(t: StyleTable, id: u16) -> Style
+```
+
+<div class="ref-item" id="vt-StyleTable-len" data-of="vt.StyleTable"><a class="ref-name" href="#vt-StyleTable-len">vt.StyleTable.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L414" target="_blank" rel="noopener" title="vt.StyleTable.len on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn StyleTable.len(t: StyleTable) -> u64
+```
+
+<div class="ref-item" id="vt-StyleTable-new" data-of="vt.StyleTable"><a class="ref-name" href="#vt-StyleTable-new">vt.StyleTable.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L407" target="_blank" rel="noopener" title="vt.StyleTable.new on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn StyleTable.new() -> StyleTable
+```
+
+<div class="ref-item" id="vt-StyleTable-rebuild_buckets" data-of="vt.StyleTable"><a class="ref-name" href="#vt-StyleTable-rebuild_buckets">vt.StyleTable.rebuild_buckets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L474" target="_blank" rel="noopener" title="vt.StyleTable.rebuild_buckets on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn StyleTable.rebuild_buckets(mut t: StyleTable) -> bool
+```
+
+Rebuild the open-addressed lookup buckets from `t.entries` (used after deserializing a page).
+Returns `false` without modifying `t.buckets` if any two entries in `1..t.entries.len()` are equal.
+
+<div class="ref-item" id="vt-StyleTable-try_intern" data-of="vt.StyleTable"><a class="ref-name" href="#vt-StyleTable-try_intern">vt.StyleTable.try_intern</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L514" target="_blank" rel="noopener" title="vt.StyleTable.try_intern on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn StyleTable.try_intern(mut t: StyleTable, s: Style) -> Option<u16>
+```
+
+Look up `s` or insert it. Returns `Option.None` only if all `65535` slots are full
+(callers then compact live styles on the page and retry).
+
+</div>
+
 <div class="ref-item" id="vt-Terminal"><a class="ref-name" href="#vt-Terminal">vt.Terminal</a><a class="ref-of" href="#of-vt-Terminal">93 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L235" target="_blank" rel="noopener" title="vt.Terminal on GitHub">pkg/vt/terminal.blood ↗</a></div>
 
 ```blood sig
@@ -778,6 +2607,634 @@ pub struct Terminal { primary: Screen, alt: Screen, modes: Modes, parser: Parser
 ```
 
 Pure-Blood VT500/xterm terminal emulator.
+
+<div class="ref-members" id="of-vt-Terminal">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Terminal-allocated_cell_bytes" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-allocated_cell_bytes">vt.Terminal.allocated_cell_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L774" target="_blank" rel="noopener" title="vt.Terminal.allocated_cell_bytes on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.allocated_cell_bytes(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-cell" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-cell">vt.Terminal.cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L671" target="_blank" rel="noopener" title="vt.Terminal.cell on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.cell(t: Terminal, row: u64, col: u64) -> Cell
+```
+
+<div class="ref-item" id="vt-Terminal-check_paste" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-check_paste">vt.Terminal.check_paste</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L839" target="_blank" rel="noopener" title="vt.Terminal.check_paste on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.check_paste(t: Terminal, text: str) -> PasteCheck
+```
+
+<div class="ref-item" id="vt-Terminal-clear_dirty" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-clear_dirty">vt.Terminal.clear_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L752" target="_blank" rel="noopener" title="vt.Terminal.clear_dirty on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.clear_dirty(mut t: Terminal)
+```
+
+<div class="ref-item" id="vt-Terminal-clear_scrollback" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-clear_scrollback">vt.Terminal.clear_scrollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L403" target="_blank" rel="noopener" title="vt.Terminal.clear_scrollback on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.clear_scrollback(mut t: Terminal)
+```
+
+<div class="ref-item" id="vt-Terminal-clear_selection" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-clear_selection">vt.Terminal.clear_selection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L863" target="_blank" rel="noopener" title="vt.Terminal.clear_selection on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.clear_selection(mut t: Terminal)
+```
+
+<div class="ref-item" id="vt-Terminal-cols" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-cols">vt.Terminal.cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L448" target="_blank" rel="noopener" title="vt.Terminal.cols on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.cols(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-complete_kitty_transfer" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-complete_kitty_transfer">vt.Terminal.complete_kitty_transfer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L309" target="_blank" rel="noopener" title="vt.Terminal.complete_kitty_transfer on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.complete_kitty_transfer(mut t: Terminal, move payload: Result<Vec<u8>, KittyTransferError>)
+```
+
+Complete the paused external Kitty transfer returned by `Terminal.feed_until_kitty_transfer`.
+
+<div class="ref-item" id="vt-Terminal-compress_cold_scrollback" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-compress_cold_scrollback">vt.Terminal.compress_cold_scrollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L796" target="_blank" rel="noopener" title="vt.Terminal.compress_cold_scrollback on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.compress_cold_scrollback(mut t: Terminal, max_pages: u64) -> CompressReport
+```
+
+Incrementally compress up to `max_pages` oldest eligible cold scrollback pages on the
+primary screen (leaving the alternate screen, live viewport, visible viewport, and their
+immediate guard pages hot). Pass `max_pages == 0` to query `has_more` (including excess resident free-list pages beyond 2) without modifying state.
+
+<div class="ref-item" id="vt-Terminal-cursor" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-cursor">vt.Terminal.cursor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L476" target="_blank" rel="noopener" title="vt.Terminal.cursor on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.cursor(t: Terminal) -> Cursor
+```
+
+<div class="ref-item" id="vt-Terminal-cwd" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-cwd">vt.Terminal.cwd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L491" target="_blank" rel="noopener" title="vt.Terminal.cwd on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.cwd(t: Terminal) -> str
+```
+
+<div class="ref-item" id="vt-Terminal-decompress_all_scrollback" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-decompress_all_scrollback">vt.Terminal.decompress_all_scrollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L801" target="_blank" rel="noopener" title="vt.Terminal.decompress_all_scrollback on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.decompress_all_scrollback(mut t: Terminal)
+```
+
+Materialize every cold primary-screen scrollback page back into uncompressed `Live` storage.
+
+<div class="ref-item" id="vt-Terminal-dirty_words" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-dirty_words">vt.Terminal.dirty_words</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L759" target="_blank" rel="noopener" title="vt.Terminal.dirty_words on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.dirty_words(t: Terminal) -> [u64]
+```
+
+<div class="ref-item" id="vt-Terminal-drain_events" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-drain_events">vt.Terminal.drain_events</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L495" target="_blank" rel="noopener" title="vt.Terminal.drain_events on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.drain_events(mut t: Terminal, mut out: Vec<Event>)
+```
+
+<div class="ref-item" id="vt-Terminal-encode_color_scheme_report" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-encode_color_scheme_report">vt.Terminal.encode_color_scheme_report</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L850" target="_blank" rel="noopener" title="vt.Terminal.encode_color_scheme_report on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.encode_color_scheme_report(t: Terminal) -> std.bytes.Bytes
+```
+
+<div class="ref-item" id="vt-Terminal-encode_focus" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-encode_focus">vt.Terminal.encode_focus</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L833" target="_blank" rel="noopener" title="vt.Terminal.encode_focus on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.encode_focus(t: Terminal, focused: bool) -> std.bytes.Bytes
+```
+
+<div class="ref-item" id="vt-Terminal-encode_key" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-encode_key">vt.Terminal.encode_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L810" target="_blank" rel="noopener" title="vt.Terminal.encode_key on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.encode_key(t: Terminal, ev: KeyEvent, option_as_alt: OptionAsAlt) -> std.bytes.Bytes
+```
+
+<div class="ref-item" id="vt-Terminal-encode_mouse" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-encode_mouse">vt.Terminal.encode_mouse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L821" target="_blank" rel="noopener" title="vt.Terminal.encode_mouse on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.encode_mouse(t: Terminal, ev: MouseEvent) -> std.bytes.Bytes
+```
+
+<div class="ref-item" id="vt-Terminal-encode_paste" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-encode_paste">vt.Terminal.encode_paste</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L827" target="_blank" rel="noopener" title="vt.Terminal.encode_paste on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.encode_paste(t: Terminal, text: str) -> std.bytes.Bytes
+```
+
+<div class="ref-item" id="vt-Terminal-encode_resize_report" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-encode_resize_report">vt.Terminal.encode_resize_report</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L844" target="_blank" rel="noopener" title="vt.Terminal.encode_resize_report on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.encode_resize_report(t: Terminal) -> std.bytes.Bytes
+```
+
+<div class="ref-item" id="vt-Terminal-feed" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-feed">vt.Terminal.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L297" target="_blank" rel="noopener" title="vt.Terminal.feed on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.feed(mut t: Terminal, data: [u8])
+```
+
+<div class="ref-item" id="vt-Terminal-feed_str" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-feed_str">vt.Terminal.feed_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L313" target="_blank" rel="noopener" title="vt.Terminal.feed_str on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.feed_str(mut t: Terminal, s: str)
+```
+
+<div class="ref-item" id="vt-Terminal-feed_until_kitty_transfer" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-feed_until_kitty_transfer">vt.Terminal.feed_until_kitty_transfer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L304" target="_blank" rel="noopener" title="vt.Terminal.feed_until_kitty_transfer on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.feed_until_kitty_transfer(mut t: Terminal, data: [u8]) -> KittyFeedStep
+```
+
+Feed `data` like `Terminal.feed`, pausing immediately after the terminator of the first
+non-direct Kitty transmission command (`t=f`, `t=t`, or `t=s`) so a local host can safely load
+the referenced bytes and call `Terminal.complete_kitty_transfer` before resuming from `consumed`.
+
+<div class="ref-item" id="vt-Terminal-find_all" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-find_all">vt.Terminal.find_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L891" target="_blank" rel="noopener" title="vt.Terminal.find_all on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.find_all(t: Terminal, needle: str) -> Vec<SearchMatch>
+```
+
+<div class="ref-item" id="vt-Terminal-format_html" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-format_html">vt.Terminal.format_html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/format/html.blood#L590" target="_blank" rel="noopener" title="vt.Terminal.format_html on GitHub">pkg/vt/format/html.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.format_html(t: Terminal, max_scrollback: u64) -> str
+```
+
+Serialize up to `max_scrollback` scrollback rows plus the active viewport as HTML.
+
+<div class="ref-item" id="vt-Terminal-format_html_with" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-format_html_with">vt.Terminal.format_html_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/format/html.blood#L595" target="_blank" rel="noopener" title="vt.Terminal.format_html_with on GitHub">pkg/vt/format/html.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.format_html_with(t: Terminal, options: HtmlFormatOptions) -> str
+```
+
+Serialize the active screen and optional scrollback as HTML using `options`.
+
+<div class="ref-item" id="vt-Terminal-format_plain" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-format_plain">vt.Terminal.format_plain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L916" target="_blank" rel="noopener" title="vt.Terminal.format_plain on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.format_plain(t: Terminal, max_scrollback_rows: u64) -> str
+```
+
+<div class="ref-item" id="vt-Terminal-format_vt" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-format_vt">vt.Terminal.format_vt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L912" target="_blank" rel="noopener" title="vt.Terminal.format_vt on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.format_vt(t: Terminal, max_scrollback_rows: u64) -> str
+```
+
+<div class="ref-item" id="vt-Terminal-generation" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-generation">vt.Terminal.generation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L766" target="_blank" rel="noopener" title="vt.Terminal.generation on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.generation(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-glyph_contains" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-glyph_contains">vt.Terminal.glyph_contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1024" target="_blank" rel="noopener" title="vt.Terminal.glyph_contains on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.glyph_contains(t: Terminal, cp: u32) -> bool
+```
+
+Return `true` when PUA scalar `cp` has a registered custom glyph in the terminal's glossary.
+
+<div class="ref-item" id="vt-Terminal-glyph_count" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-glyph_count">vt.Terminal.glyph_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1019" target="_blank" rel="noopener" title="vt.Terminal.glyph_count on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.glyph_count(t: Terminal) -> u64
+```
+
+Return the number of custom glyphs currently registered in the terminal's glossary.
+
+<div class="ref-item" id="vt-Terminal-glyph_revision" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-glyph_revision">vt.Terminal.glyph_revision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1013" target="_blank" rel="noopener" title="vt.Terminal.glyph_revision on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.glyph_revision(t: Terminal) -> u64
+```
+
+Return the monotonic custom-glyph glossary revision counter.
+
+<div class="ref-item" id="vt-Terminal-glyph_width_override" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-glyph_width_override">vt.Terminal.glyph_width_override</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1029" target="_blank" rel="noopener" title="vt.Terminal.glyph_width_override on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.glyph_width_override(t: Terminal, cp: u32) -> Option<u8>
+```
+
+Return the registered cell-width override (`1` or `2`) for PUA scalar `cp`, or `.None` if absent.
+
+<div class="ref-item" id="vt-Terminal-grapheme_at" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-grapheme_at">vt.Terminal.grapheme_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L700" target="_blank" rel="noopener" title="vt.Terminal.grapheme_at on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.grapheme_at(t: Terminal, row: u64, col: u64) -> str
+```
+
+<div class="ref-item" id="vt-Terminal-has_dirty" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-has_dirty">vt.Terminal.has_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L745" target="_blank" rel="noopener" title="vt.Terminal.has_dirty on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.has_dirty(t: Terminal) -> bool
+```
+
+<div class="ref-item" id="vt-Terminal-has_double_width" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-has_double_width">vt.Terminal.has_double_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1035" target="_blank" rel="noopener" title="vt.Terminal.has_double_width on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.has_double_width(t: Terminal) -> bool
+```
+
+Return `true` when the active screen may contain double-width or double-height rows.
+
+<div class="ref-item" id="vt-Terminal-hyperlink_at" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-hyperlink_at">vt.Terminal.hyperlink_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L693" target="_blank" rel="noopener" title="vt.Terminal.hyperlink_at on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.hyperlink_at(t: Terminal, row: u64, col: u64) -> Option<Hyperlink>
+```
+
+<div class="ref-item" id="vt-Terminal-icon_title" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-icon_title">vt.Terminal.icon_title</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L487" target="_blank" rel="noopener" title="vt.Terminal.icon_title on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.icon_title(t: Terminal) -> str
+```
+
+<div class="ref-item" id="vt-Terminal-instance_id" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-instance_id">vt.Terminal.instance_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L428" target="_blank" rel="noopener" title="vt.Terminal.instance_id on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.instance_id(t: Terminal) -> u64
+```
+
+Process-unique nonzero identifier for this `Terminal` instance (preserved across `RIS`).
+
+<div class="ref-item" id="vt-Terminal-is_alt_screen" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-is_alt_screen">vt.Terminal.is_alt_screen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L453" target="_blank" rel="noopener" title="vt.Terminal.is_alt_screen on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.is_alt_screen(t: Terminal) -> bool
+```
+
+<div class="ref-item" id="vt-Terminal-is_dirty" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-is_dirty">vt.Terminal.is_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L738" target="_blank" rel="noopener" title="vt.Terminal.is_dirty on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.is_dirty(t: Terminal, row: u64) -> bool
+```
+
+<div class="ref-item" id="vt-Terminal-kitty_advance_frame" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-kitty_advance_frame">vt.Terminal.kitty_advance_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1002" target="_blank" rel="noopener" title="vt.Terminal.kitty_advance_frame on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.kitty_advance_frame(mut t: Terminal, image_id: u32) -> Option<u32>
+```
+
+Advance the active animation frame for Kitty `image_id`, returning the new 1-based frame number if changed.
+
+<div class="ref-item" id="vt-Terminal-kitty_flags" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-kitty_flags">vt.Terminal.kitty_flags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L463" target="_blank" rel="noopener" title="vt.Terminal.kitty_flags on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.kitty_flags(t: Terminal) -> KittyFlags
+```
+
+<div class="ref-item" id="vt-Terminal-kitty_has_pending" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-kitty_has_pending">vt.Terminal.kitty_has_pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L973" target="_blank" rel="noopener" title="vt.Terminal.kitty_has_pending on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.kitty_has_pending(t: Terminal) -> bool
+```
+
+Returns `true` while an incomplete multi-chunk (`m=1`) Kitty graphics upload is pending.
+
+<div class="ref-item" id="vt-Terminal-kitty_image_count" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-kitty_image_count">vt.Terminal.kitty_image_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L979" target="_blank" rel="noopener" title="vt.Terminal.kitty_image_count on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.kitty_image_count(t: Terminal) -> u64
+```
+
+Return the number of stored Kitty graphics images across primary and alternate screens.
+
+<div class="ref-item" id="vt-Terminal-kitty_placement_count" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-kitty_placement_count">vt.Terminal.kitty_placement_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L985" target="_blank" rel="noopener" title="vt.Terminal.kitty_placement_count on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.kitty_placement_count(t: Terminal) -> u64
+```
+
+Return the number of active Kitty graphics placements across primary and alternate screens.
+
+<div class="ref-item" id="vt-Terminal-kitty_placements_sorted" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-kitty_placements_sorted">vt.Terminal.kitty_placements_sorted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L997" target="_blank" rel="noopener" title="vt.Terminal.kitty_placements_sorted on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.kitty_placements_sorted(t: Terminal, alt_screen: bool) -> Vec<KittyPlacement>
+```
+
+Return all Kitty graphics placements on `alt_screen` sorted by `(z_index, image_id, placement_id)`.
+Primary-screen `.Absolute.abs_row` anchors record the monotonic lifetime row (`evicted_rows + live_abs_row`).
+
+<div class="ref-item" id="vt-Terminal-kitty_revision" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-kitty_revision">vt.Terminal.kitty_revision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L968" target="_blank" rel="noopener" title="vt.Terminal.kitty_revision on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.kitty_revision(t: Terminal) -> u64
+```
+
+Return the monotonic Kitty graphics revision counter (bumped on image/placement/frame mutations).
+
+<div class="ref-item" id="vt-Terminal-kitty_used_bytes" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-kitty_used_bytes">vt.Terminal.kitty_used_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L991" target="_blank" rel="noopener" title="vt.Terminal.kitty_used_bytes on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.kitty_used_bytes(t: Terminal) -> u64
+```
+
+Return total retained payload bytes across all Kitty graphics images and animation frames.
+
+<div class="ref-item" id="vt-Terminal-kitty_viewport_placeholders" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-kitty_viewport_placeholders">vt.Terminal.kitty_viewport_placeholders</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1007" target="_blank" rel="noopener" title="vt.Terminal.kitty_viewport_placeholders on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.kitty_viewport_placeholders(t: Terminal) -> Vec<KittyVirtualRun>
+```
+
+Scan the active viewport for coalesced Kitty Unicode placeholder (`U+10EEEE`) runs.
+
+<div class="ref-item" id="vt-Terminal-max_pages" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-max_pages">vt.Terminal.max_pages</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L789" target="_blank" rel="noopener" title="vt.Terminal.max_pages on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.max_pages(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-modes" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-modes">vt.Terminal.modes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L458" target="_blank" rel="noopener" title="vt.Terminal.modes on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.modes(t: Terminal) -> Modes
+```
+
+<div class="ref-item" id="vt-Terminal-new" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-new">vt.Terminal.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L248" target="_blank" rel="noopener" title="vt.Terminal.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.new(rows: u64, cols: u64) -> Terminal
+```
+
+<div class="ref-item" id="vt-Terminal-next_prompt_row" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-next_prompt_row">vt.Terminal.next_prompt_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L949" target="_blank" rel="noopener" title="vt.Terminal.next_prompt_row on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.next_prompt_row(t: Terminal, abs_row: u64) -> Option<u64>
+```
+
+<div class="ref-item" id="vt-Terminal-page_count" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-page_count">vt.Terminal.page_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L770" target="_blank" rel="noopener" title="vt.Terminal.page_count on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.page_count(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-palette_color" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-palette_color">vt.Terminal.palette_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L280" target="_blank" rel="noopener" title="vt.Terminal.palette_color on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.palette_color(t: Terminal, target: ColorTarget) -> Rgb
+```
+
+<div class="ref-item" id="vt-Terminal-pixel_size" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-pixel_size">vt.Terminal.pixel_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L438" target="_blank" rel="noopener" title="vt.Terminal.pixel_size on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.pixel_size(t: Terminal) -> Option<PixelSize>
+```
+
+<div class="ref-item" id="vt-Terminal-prev_prompt_row" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-prev_prompt_row">vt.Terminal.prev_prompt_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L942" target="_blank" rel="noopener" title="vt.Terminal.prev_prompt_row on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.prev_prompt_row(t: Terminal, abs_row: u64) -> Option<u64>
+```
+
+<div class="ref-item" id="vt-Terminal-prompt_mark_at" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-prompt_mark_at">vt.Terminal.prompt_mark_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L935" target="_blank" rel="noopener" title="vt.Terminal.prompt_mark_at on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.prompt_mark_at(t: Terminal, idx: u64) -> Option<PromptMark>
+```
+
+<div class="ref-item" id="vt-Terminal-prompt_marks" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-prompt_marks">vt.Terminal.prompt_marks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L921" target="_blank" rel="noopener" title="vt.Terminal.prompt_marks on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.prompt_marks(t: Terminal) -> view PromptMarks from { t }
+```
+
+Borrow the active screen's OSC 133 prompt marks in sorted `(abs_row, col, seq)` order.
+
+<div class="ref-item" id="vt-Terminal-prompt_marks_len" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-prompt_marks_len">vt.Terminal.prompt_marks_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L928" target="_blank" rel="noopener" title="vt.Terminal.prompt_marks_len on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.prompt_marks_len(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-reset" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-reset">vt.Terminal.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L399" target="_blank" rel="noopener" title="vt.Terminal.reset on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.reset(mut t: Terminal)
+```
+
+<div class="ref-item" id="vt-Terminal-resize" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-resize">vt.Terminal.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L317" target="_blank" rel="noopener" title="vt.Terminal.resize on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.resize(mut t: Terminal, rows: u64, cols: u64)
+```
+
+<div class="ref-item" id="vt-Terminal-resize_with_pixels" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-resize_with_pixels">vt.Terminal.resize_with_pixels</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L368" target="_blank" rel="noopener" title="vt.Terminal.resize_with_pixels on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.resize_with_pixels(mut t: Terminal, size: GridSize, pixel_size: Option<PixelSize>)
+```
+
+Resize the terminal grid (reflowing `primary`, cropping/padding `alt`) and update `pixel_size`.
+Queues an in-band resize report (`CSI 48 ; ... t`) when mode `?2048` is enabled.
+
+<div class="ref-item" id="vt-Terminal-row_gen" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-row_gen">vt.Terminal.row_gen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L726" target="_blank" rel="noopener" title="vt.Terminal.row_gen on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.row_gen(t: Terminal, row: u64) -> RowGen
+```
+
+<div class="ref-item" id="vt-Terminal-row_id" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-row_id">vt.Terminal.row_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L722" target="_blank" rel="noopener" title="vt.Terminal.row_id on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.row_id(t: Terminal, row: u64) -> RowId
+```
+
+<div class="ref-item" id="vt-Terminal-row_key" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-row_key">vt.Terminal.row_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L730" target="_blank" rel="noopener" title="vt.Terminal.row_key on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.row_key(t: Terminal, row: u64) -> RowKey
+```
+
+<div class="ref-item" id="vt-Terminal-row_line_size" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-row_line_size">vt.Terminal.row_line_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L190" target="_blank" rel="noopener" title="vt.Terminal.row_line_size on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.row_line_size(t: Terminal, row: u64) -> LineSize
+```
+
+Return the `LineSize` of visible viewport row `row` on the active screen, honoring `scroll_offset`.
+
+<div class="ref-item" id="vt-Terminal-row_text" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-row_text">vt.Terminal.row_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L707" target="_blank" rel="noopener" title="vt.Terminal.row_text on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.row_text(t: Terminal, row: u64) -> str
+```
+
+<div class="ref-item" id="vt-Terminal-row_wrapped" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-row_wrapped">vt.Terminal.row_wrapped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L734" target="_blank" rel="noopener" title="vt.Terminal.row_wrapped on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.row_wrapped(t: Terminal, row: u64) -> bool
+```
+
+<div class="ref-item" id="vt-Terminal-rows" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-rows">vt.Terminal.rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L443" target="_blank" rel="noopener" title="vt.Terminal.rows on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.rows(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-scroll" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-scroll">vt.Terminal.scroll</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L529" target="_blank" rel="noopener" title="vt.Terminal.scroll on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.scroll(mut t: Terminal, target: ScrollTarget)
+```
+
+Adjust the primary viewport scroll offset (no-op on the alternate screen).
+
+<div class="ref-item" id="vt-Terminal-scrollback_cell" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-scrollback_cell">vt.Terminal.scrollback_cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L679" target="_blank" rel="noopener" title="vt.Terminal.scrollback_cell on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.scrollback_cell(t: Terminal, sb_row: u64, col: u64) -> Cell
+```
+
+Read one scrollback cell; on a cold page this decodes the page per call, so scan large cold ranges with `format_terminal_plain`/`format_terminal_vt`/`search_step` or call `decompress_all_scrollback` first.
+
+<div class="ref-item" id="vt-Terminal-scrollback_len" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-scrollback_len">vt.Terminal.scrollback_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L507" target="_blank" rel="noopener" title="vt.Terminal.scrollback_len on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.scrollback_len(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-scrollback_row_text" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-scrollback_row_text">vt.Terminal.scrollback_row_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L715" target="_blank" rel="noopener" title="vt.Terminal.scrollback_row_text on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.scrollback_row_text(t: Terminal, sb_row: u64) -> str
+```
+
+Read one trimmed scrollback row; on a cold page this decodes the page per call, so scan large cold ranges with `format_terminal_plain`/`format_terminal_vt`/`search_step` or call `decompress_all_scrollback` first.
+
+<div class="ref-item" id="vt-Terminal-scrollback_stats" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-scrollback_stats">vt.Terminal.scrollback_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L806" target="_blank" rel="noopener" title="vt.Terminal.scrollback_stats on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.scrollback_stats(t: Terminal) -> ScrollbackStats
+```
+
+Return active primary-screen page counts and cold-scrollback compression byte totals.
+
+<div class="ref-item" id="vt-Terminal-search_start" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-search_start">vt.Terminal.search_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L898" target="_blank" rel="noopener" title="vt.Terminal.search_start on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.search_start(t: Terminal, needle: str) -> SearchState
+```
+
+<div class="ref-item" id="vt-Terminal-search_step" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-search_step">vt.Terminal.search_step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L905" target="_blank" rel="noopener" title="vt.Terminal.search_step on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.search_step(t: Terminal, mut state: SearchState, max_rows: u64, mut out: Vec<SearchMatch>) -> SearchStep
+```
+
+<div class="ref-item" id="vt-Terminal-selected_html" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-selected_html">vt.Terminal.selected_html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L884" target="_blank" rel="noopener" title="vt.Terminal.selected_html on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.selected_html(t: Terminal) -> str
+```
+
+<div class="ref-item" id="vt-Terminal-selected_text" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-selected_text">vt.Terminal.selected_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L877" target="_blank" rel="noopener" title="vt.Terminal.selected_text on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.selected_text(t: Terminal) -> str
+```
+
+<div class="ref-item" id="vt-Terminal-selection" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-selection">vt.Terminal.selection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L870" target="_blank" rel="noopener" title="vt.Terminal.selection on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.selection(t: Terminal) -> Option<Selection>
+```
+
+<div class="ref-item" id="vt-Terminal-set_color_scheme" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-set_color_scheme">vt.Terminal.set_color_scheme</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L285" target="_blank" rel="noopener" title="vt.Terminal.set_color_scheme on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.set_color_scheme(mut t: Terminal, scheme: ColorScheme)
+```
+
+Update the host color scheme; queues a `CSI ? 997` reply when mode `?2031` is enabled.
+
+<div class="ref-item" id="vt-Terminal-set_palette" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-set_palette">vt.Terminal.set_palette</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L276" target="_blank" rel="noopener" title="vt.Terminal.set_palette on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.set_palette(mut t: Terminal, move palette: Palette)
+```
+
+Replace the terminal's active palette (both base theme and any dynamic overrides).
+
+<div class="ref-item" id="vt-Terminal-set_selection" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-set_selection">vt.Terminal.set_selection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L856" target="_blank" rel="noopener" title="vt.Terminal.set_selection on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.set_selection(mut t: Terminal, sel: Selection)
+```
+
+<div class="ref-item" id="vt-Terminal-size" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-size">vt.Terminal.size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L433" target="_blank" rel="noopener" title="vt.Terminal.size on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.size(t: Terminal) -> GridSize
+```
+
+<div class="ref-item" id="vt-Terminal-snapshot" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-snapshot">vt.Terminal.snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L956" target="_blank" rel="noopener" title="vt.Terminal.snapshot on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.snapshot(t: Terminal) -> Snapshot
+```
+
+<div class="ref-item" id="vt-Terminal-snapshot_into" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-snapshot_into">vt.Terminal.snapshot_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L962" target="_blank" rel="noopener" title="vt.Terminal.snapshot_into on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.snapshot_into(t: Terminal, mut out: Snapshot)
+```
+
+<div class="ref-item" id="vt-Terminal-style_at" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-style_at">vt.Terminal.style_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L686" target="_blank" rel="noopener" title="vt.Terminal.style_at on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.style_at(t: Terminal, row: u64, col: u64) -> Style
+```
+
+<div class="ref-item" id="vt-Terminal-title" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-title">vt.Terminal.title</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L483" target="_blank" rel="noopener" title="vt.Terminal.title on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.title(t: Terminal) -> str
+```
+
+<div class="ref-item" id="vt-Terminal-total_rows" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-total_rows">vt.Terminal.total_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L514" target="_blank" rel="noopener" title="vt.Terminal.total_rows on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.total_rows(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-viewport_offset" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-viewport_offset">vt.Terminal.viewport_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L521" target="_blank" rel="noopener" title="vt.Terminal.viewport_offset on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.viewport_offset(t: Terminal) -> u64
+```
+
+<div class="ref-item" id="vt-Terminal-width_method" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-width_method">vt.Terminal.width_method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L471" target="_blank" rel="noopener" title="vt.Terminal.width_method on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.width_method(t: Terminal) -> ui.tokens.WidthMethod
+```
+
+<div class="ref-item" id="vt-Terminal-with_config" data-of="vt.Terminal"><a class="ref-name" href="#vt-Terminal-with_config">vt.Terminal.with_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L252" target="_blank" rel="noopener" title="vt.Terminal.with_config on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn Terminal.with_config(config: Config) -> Terminal
+```
+
+</div>
 
 <div class="ref-item" id="vt-TermSink"><a class="ref-name" href="#vt-TermSink">vt.TermSink</a><a class="ref-of" href="#of-vt-TermSink">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L145" target="_blank" rel="noopener" title="vt.TermSink on GitHub">pkg/vt/terminal.blood ↗</a></div>
 
@@ -788,6 +3245,29 @@ pub struct TermSink { title_str: str, icon_str: str, cwd_str: str, events: std.V
 Shared non-screen terminal state passed alongside the active `Screen` during `feed`.
 
 - `pending_dec: [u16; 32]`: Trailing DEC private mode params deferred until `action` swaps screens.
+
+<div class="ref-members" id="of-vt-TermSink">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-TermSink-new" data-of="vt.TermSink"><a class="ref-name" href="#vt-TermSink-new">vt.TermSink.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L169" target="_blank" rel="noopener" title="vt.TermSink.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn TermSink.new() -> TermSink
+```
+
+<div class="ref-item" id="vt-TermSink-push_event" data-of="vt.TermSink"><a class="ref-name" href="#vt-TermSink-push_event">vt.TermSink.push_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L203" target="_blank" rel="noopener" title="vt.TermSink.push_event on GitHub">pkg/vt/terminal.blood ↗</a></div>
+
+```blood sig
+pub fn TermSink.push_event(mut sink: TermSink, move ev: Event)
+```
+
+Queue an event with reserved capacity for `Reply` and `TmuxControl` so bursts of bells
+or titles cannot crowd out protocol responses (`CPR`, `DA`, `DECRQM`, `XTVERSION`) or
+`tmux -CC` control-mode frames (`Enter`/`Exit` lifecycle events are never dropped).
+Queued `Reply` events are capped at `MAX_QUEUED_REPLIES` and 1 MiB of payload bytes.
+
+</div>
 
 <div class="ref-item" id="vt-TextSizing"><a class="ref-name" href="#vt-TextSizing">vt.TextSizing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/osc_ext.blood#L98" target="_blank" rel="noopener" title="vt.TextSizing on GitHub">pkg/vt/protocol/osc_ext.blood ↗</a></div>
 
@@ -843,6 +3323,18 @@ pub enum CellWidth { Narrow, Wide, WideTail, WideHead }
 ```
 
 Column span kind stored in each cell.
+
+<div class="ref-members" id="of-vt-CellWidth">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-CellWidth-to_bits" data-of="vt.CellWidth"><a class="ref-name" href="#vt-CellWidth-to_bits">vt.CellWidth.to_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L74" target="_blank" rel="noopener" title="vt.CellWidth.to_bits on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn CellWidth.to_bits(w: CellWidth) -> u64
+```
+
+</div>
 
 <div class="ref-item" id="vt-Charset"><a class="ref-name" href="#vt-Charset">vt.Charset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L12" target="_blank" rel="noopener" title="vt.Charset on GitHub">pkg/vt/screen.blood ↗</a></div>
 
@@ -919,6 +3411,24 @@ pub enum DecrqmStatus { Unknown, Set, Reset, PermanentlySet, PermanentlyReset }
 ```
 
 `DECRQM` (`CSI ? Pm $ p`) reply status (`CSI ? Pm ; Ps $ y`).
+
+<div class="ref-members" id="of-vt-DecrqmStatus">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-DecrqmStatus-code" data-of="vt.DecrqmStatus"><a class="ref-name" href="#vt-DecrqmStatus-code">vt.DecrqmStatus.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L64" target="_blank" rel="noopener" title="vt.DecrqmStatus.code on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn DecrqmStatus.code(s: DecrqmStatus) -> u64
+```
+
+<div class="ref-item" id="vt-DecrqmStatus-from_bool" data-of="vt.DecrqmStatus"><a class="ref-name" href="#vt-DecrqmStatus-from_bool">vt.DecrqmStatus.from_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L75" target="_blank" rel="noopener" title="vt.DecrqmStatus.from_bool on GitHub">pkg/vt/modes.blood ↗</a></div>
+
+```blood sig
+pub fn DecrqmStatus.from_bool(on: bool) -> DecrqmStatus
+```
+
+</div>
 
 <div class="ref-item" id="vt-DirtyState"><a class="ref-name" href="#vt-DirtyState">vt.DirtyState</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/snapshot.blood#L6" target="_blank" rel="noopener" title="vt.DirtyState on GitHub">pkg/vt/snapshot.blood ↗</a></div>
 
@@ -1186,6 +3696,36 @@ pub enum LineSize { Single, DoubleWidth, DoubleHeightTop, DoubleHeightBottom }
 
 Per-row VT100 character width/height attribute (`ESC # 3` / `4` / `5` / `6`).
 
+<div class="ref-members" id="of-vt-LineSize">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-LineSize-from_bits" data-of="vt.LineSize"><a class="ref-name" href="#vt-LineSize-from_bits">vt.LineSize.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L36" target="_blank" rel="noopener" title="vt.LineSize.from_bits on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
+
+```blood sig
+pub fn LineSize.from_bits(bits: u16) -> LineSize
+```
+
+Decode a 2-bit `LineSize` value (any value outside `1..=3` maps to `.Single`).
+
+<div class="ref-item" id="vt-LineSize-is_double_width" data-of="vt.LineSize"><a class="ref-name" href="#vt-LineSize-is_double_width">vt.LineSize.is_double_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L47" target="_blank" rel="noopener" title="vt.LineSize.is_double_width on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
+
+```blood sig
+pub fn LineSize.is_double_width(sz: LineSize) -> bool
+```
+
+Return `true` when `sz` renders glyphs at double column width (`DECDWL` or `DECDHL`).
+
+<div class="ref-item" id="vt-LineSize-to_bits" data-of="vt.LineSize"><a class="ref-name" href="#vt-LineSize-to_bits">vt.LineSize.to_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L25" target="_blank" rel="noopener" title="vt.LineSize.to_bits on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
+
+```blood sig
+pub fn LineSize.to_bits(sz: LineSize) -> u16
+```
+
+Encode `sz` as a 2-bit integer in `0..=3`.
+
+</div>
+
 <div class="ref-item" id="vt-LinkCache"><a class="ref-name" href="#vt-LinkCache">vt.LinkCache</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L26" target="_blank" rel="noopener" title="vt.LinkCache on GitHub">pkg/vt/screen.blood ↗</a></div>
 
 ```blood sig
@@ -1426,6 +3966,18 @@ pub enum SemanticKind { None, Prompt, Input, Output }
 
 Optional semantic prompt/input/output classification (for OSC 133).
 
+<div class="ref-members" id="of-vt-SemanticKind">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-SemanticKind-to_bits" data-of="vt.SemanticKind"><a class="ref-name" href="#vt-SemanticKind-to_bits">vt.SemanticKind.to_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L93" target="_blank" rel="noopener" title="vt.SemanticKind.to_bits on GitHub">pkg/vt/cell.blood ↗</a></div>
+
+```blood sig
+pub fn SemanticKind.to_bits(k: SemanticKind) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="vt-SingleShift"><a class="ref-name" href="#vt-SingleShift">vt.SingleShift</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L19" target="_blank" rel="noopener" title="vt.SingleShift on GitHub">pkg/vt/screen.blood ↗</a></div>
 
 ```blood sig
@@ -1477,6 +4029,26 @@ pub enum Underline { None, Single, Double, Curly, Dotted, Dashed }
 ```
 
 Underline variant (including SGR `4:0`..`4:5` subparameters).
+
+<div class="ref-members" id="of-vt-Underline">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="vt-Underline-from_sgr" data-of="vt.Underline"><a class="ref-name" href="#vt-Underline-from_sgr">vt.Underline.from_sgr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L72" target="_blank" rel="noopener" title="vt.Underline.from_sgr on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Underline.from_sgr(code: u64) -> Underline
+```
+
+Map an SGR `4:<subparam>` code (`0..=5`) to `Underline` (unknown codes fall back to `Single`).
+
+<div class="ref-item" id="vt-Underline-to_u64" data-of="vt.Underline"><a class="ref-name" href="#vt-Underline-to_u64">vt.Underline.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L59" target="_blank" rel="noopener" title="vt.Underline.to_u64 on GitHub">pkg/vt/style.blood ↗</a></div>
+
+```blood sig
+pub fn Underline.to_u64(u: Underline) -> u64
+```
+
+</div>
 
 
 ## Functions
@@ -2338,2425 +4910,6 @@ pub fn wrap_add_u64(a: u64, b: u64) -> u64
 
 ```blood sig
 pub fn wrap_sub_u64(a: u64, b: u64) -> u64
-```
-
-
-## Methods
-
-<p class="ref-owner" id="of-vt-AbsPoint"><a href="#vt-AbsPoint">vt.AbsPoint</a></p>
-
-<div class="ref-item" id="vt-AbsPoint-new"><a class="ref-name" href="#vt-AbsPoint-new">vt.AbsPoint.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/select.blood#L12" target="_blank" rel="noopener" title="vt.AbsPoint.new on GitHub">pkg/vt/screen/select.blood ↗</a></div>
-
-```blood sig
-pub fn AbsPoint.new(abs_row: u64, col: u64) -> AbsPoint
-```
-
-<p class="ref-owner" id="of-vt-Cell"><a href="#vt-Cell">vt.Cell</a></p>
-
-<div class="ref-item" id="vt-Cell-bg_palette"><a class="ref-name" href="#vt-Cell-bg_palette">vt.Cell.bg_palette</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L152" target="_blank" rel="noopener" title="vt.Cell.bg_palette on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.bg_palette(idx: u8) -> Cell
-```
-
-<div class="ref-item" id="vt-Cell-bg_rgb"><a class="ref-name" href="#vt-Cell-bg_rgb">vt.Cell.bg_rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L157" target="_blank" rel="noopener" title="vt.Cell.bg_rgb on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.bg_rgb(r: u8, g: u8, b: u8) -> Cell
-```
-
-<div class="ref-item" id="vt-Cell-codepoint"><a class="ref-name" href="#vt-Cell-codepoint">vt.Cell.codepoint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L228" target="_blank" rel="noopener" title="vt.Cell.codepoint on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.codepoint(c: Cell) -> u32
-```
-
-Unicode scalar for `Codepoint` cells, or `0` for empty and non-codepoint cells.
-
-<div class="ref-item" id="vt-Cell-codepoint_styled"><a class="ref-name" href="#vt-Cell-codepoint_styled">vt.Cell.codepoint_styled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L142" target="_blank" rel="noopener" title="vt.Cell.codepoint_styled on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.codepoint_styled(cp: u32, width: CellWidth, style_id: u16, has_link: bool) -> Cell
-```
-
-Packs a codepoint cell; non-scalar values (surrogates or `> 0x10FFFF`) become `U+FFFD`.
-
-<div class="ref-item" id="vt-Cell-content"><a class="ref-name" href="#vt-Cell-content">vt.Cell.content</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L195" target="_blank" rel="noopener" title="vt.Cell.content on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.content(c: Cell) -> CellContent
-```
-
-<div class="ref-item" id="vt-Cell-empty"><a class="ref-name" href="#vt-Cell-empty">vt.Cell.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L109" target="_blank" rel="noopener" title="vt.Cell.empty on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.empty() -> Cell
-```
-
-<div class="ref-item" id="vt-Cell-from_raw"><a class="ref-name" href="#vt-Cell-from_raw">vt.Cell.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L114" target="_blank" rel="noopener" title="vt.Cell.from_raw on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.from_raw(raw: u64) -> Cell
-```
-
-<div class="ref-item" id="vt-Cell-grapheme_index"><a class="ref-name" href="#vt-Cell-grapheme_index">vt.Cell.grapheme_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L238" target="_blank" rel="noopener" title="vt.Cell.grapheme_index on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.grapheme_index(c: Cell) -> u32
-```
-
-Per-page grapheme pool index for `Grapheme` cells, or `0` otherwise.
-
-<div class="ref-item" id="vt-Cell-grapheme_styled"><a class="ref-name" href="#vt-Cell-grapheme_styled">vt.Cell.grapheme_styled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L147" target="_blank" rel="noopener" title="vt.Cell.grapheme_styled on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.grapheme_styled(idx: u32, width: CellWidth, style_id: u16, has_link: bool) -> Cell
-```
-
-<div class="ref-item" id="vt-Cell-has_hyperlink"><a class="ref-name" href="#vt-Cell-has_hyperlink">vt.Cell.has_hyperlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L258" target="_blank" rel="noopener" title="vt.Cell.has_hyperlink on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.has_hyperlink(c: Cell) -> bool
-```
-
-<div class="ref-item" id="vt-Cell-is_empty"><a class="ref-name" href="#vt-Cell-is_empty">vt.Cell.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L268" target="_blank" rel="noopener" title="vt.Cell.is_empty on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.is_empty(c: Cell) -> bool
-```
-
-<div class="ref-item" id="vt-Cell-is_protected"><a class="ref-name" href="#vt-Cell-is_protected">vt.Cell.is_protected</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L263" target="_blank" rel="noopener" title="vt.Cell.is_protected on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.is_protected(c: Cell) -> bool
-```
-
-<div class="ref-item" id="vt-Cell-payload"><a class="ref-name" href="#vt-Cell-payload">vt.Cell.payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L248" target="_blank" rel="noopener" title="vt.Cell.payload on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.payload(c: Cell) -> u32
-```
-
-Raw 24-bit payload (`0..=255` palette index for `BgPalette`, `0xRRGGBB` for `BgRgb`).
-
-<div class="ref-item" id="vt-Cell-raw"><a class="ref-name" href="#vt-Cell-raw">vt.Cell.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L175" target="_blank" rel="noopener" title="vt.Cell.raw on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.raw(c: Cell) -> u64
-```
-
-<div class="ref-item" id="vt-Cell-semantic"><a class="ref-name" href="#vt-Cell-semantic">vt.Cell.semantic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L278" target="_blank" rel="noopener" title="vt.Cell.semantic on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.semantic(c: Cell) -> SemanticKind
-```
-
-<div class="ref-item" id="vt-Cell-style_id"><a class="ref-name" href="#vt-Cell-style_id">vt.Cell.style_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L253" target="_blank" rel="noopener" title="vt.Cell.style_id on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.style_id(c: Cell) -> u16
-```
-
-<div class="ref-item" id="vt-Cell-tag"><a class="ref-name" href="#vt-Cell-tag">vt.Cell.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L185" target="_blank" rel="noopener" title="vt.Cell.tag on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.tag(c: Cell) -> ContentTag
-```
-
-<div class="ref-item" id="vt-Cell-tag_bits"><a class="ref-name" href="#vt-Cell-tag_bits">vt.Cell.tag_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L180" target="_blank" rel="noopener" title="vt.Cell.tag_bits on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.tag_bits(c: Cell) -> u64
-```
-
-<div class="ref-item" id="vt-Cell-width"><a class="ref-name" href="#vt-Cell-width">vt.Cell.width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L217" target="_blank" rel="noopener" title="vt.Cell.width on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.width(c: Cell) -> CellWidth
-```
-
-<div class="ref-item" id="vt-Cell-width_bits"><a class="ref-name" href="#vt-Cell-width_bits">vt.Cell.width_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L212" target="_blank" rel="noopener" title="vt.Cell.width_bits on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.width_bits(c: Cell) -> u64
-```
-
-<div class="ref-item" id="vt-Cell-with_semantic"><a class="ref-name" href="#vt-Cell-with_semantic">vt.Cell.with_semantic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L163" target="_blank" rel="noopener" title="vt.Cell.with_semantic on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn Cell.with_semantic(c: Cell, kind: SemanticKind) -> Cell
-```
-
-<p class="ref-owner" id="of-vt-CellWidth"><a href="#vt-CellWidth">vt.CellWidth</a></p>
-
-<div class="ref-item" id="vt-CellWidth-to_bits"><a class="ref-name" href="#vt-CellWidth-to_bits">vt.CellWidth.to_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L74" target="_blank" rel="noopener" title="vt.CellWidth.to_bits on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn CellWidth.to_bits(w: CellWidth) -> u64
-```
-
-<p class="ref-owner" id="of-vt-Config"><a href="#vt-Config">vt.Config</a></p>
-
-<div class="ref-item" id="vt-Config-new"><a class="ref-name" href="#vt-Config-new">vt.Config.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L54" target="_blank" rel="noopener" title="vt.Config.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Config.new(rows: u64, cols: u64) -> Config
-```
-
-<p class="ref-owner" id="of-vt-CsiParams"><a href="#vt-CsiParams">vt.CsiParams</a></p>
-
-<div class="ref-item" id="vt-CsiParams-clear"><a class="ref-name" href="#vt-CsiParams-clear">vt.CsiParams.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L67" target="_blank" rel="noopener" title="vt.CsiParams.clear on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.clear(mut p: CsiParams)
-```
-
-<div class="ref-item" id="vt-CsiParams-empty"><a class="ref-name" href="#vt-CsiParams-empty">vt.CsiParams.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L53" target="_blank" rel="noopener" title="vt.CsiParams.empty on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.empty() -> CsiParams
-```
-
-<div class="ref-item" id="vt-CsiParams-has_value"><a class="ref-name" href="#vt-CsiParams-has_value">vt.CsiParams.has_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L128" target="_blank" rel="noopener" title="vt.CsiParams.has_value on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.has_value(p: CsiParams, idx: u64) -> bool
-```
-
-<div class="ref-item" id="vt-CsiParams-is_sub"><a class="ref-name" href="#vt-CsiParams-is_sub">vt.CsiParams.is_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L123" target="_blank" rel="noopener" title="vt.CsiParams.is_sub on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.is_sub(p: CsiParams, idx: u64) -> bool
-```
-
-<div class="ref-item" id="vt-CsiParams-param"><a class="ref-name" href="#vt-CsiParams-param">vt.CsiParams.param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L134" target="_blank" rel="noopener" title="vt.CsiParams.param on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.param(p: CsiParams, idx: u64, default_val: u64) -> u64
-```
-
-Return parameter `idx`, or `default_val` when omitted (or `0` when `zero_is_default`).
-
-<div class="ref-item" id="vt-CsiParams-param_nz"><a class="ref-name" href="#vt-CsiParams-param_nz">vt.CsiParams.param_nz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L143" target="_blank" rel="noopener" title="vt.CsiParams.param_nz on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.param_nz(p: CsiParams, idx: u64, default_val: u64) -> u64
-```
-
-<div class="ref-item" id="vt-CsiParams-primary_nz"><a class="ref-name" href="#vt-CsiParams-primary_nz">vt.CsiParams.primary_nz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L166" target="_blank" rel="noopener" title="vt.CsiParams.primary_nz on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.primary_nz(p: CsiParams, nth: u64, default_val: u64) -> u64
-```
-
-<div class="ref-item" id="vt-CsiParams-primary_val"><a class="ref-name" href="#vt-CsiParams-primary_val">vt.CsiParams.primary_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L149" target="_blank" rel="noopener" title="vt.CsiParams.primary_val on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.primary_val(p: CsiParams, nth: u64, default_val: u64) -> u64
-```
-
-Return the `n`-th `;`-delimited top-level parameter index, skipping `:` subparameters.
-
-<div class="ref-item" id="vt-CsiParams-push_digit"><a class="ref-name" href="#vt-CsiParams-push_digit">vt.CsiParams.push_digit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L77" target="_blank" rel="noopener" title="vt.CsiParams.push_digit on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.push_digit(mut p: CsiParams, d: u8)
-```
-
-<div class="ref-item" id="vt-CsiParams-push_intermediate"><a class="ref-name" href="#vt-CsiParams-push_intermediate">vt.CsiParams.push_intermediate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L114" target="_blank" rel="noopener" title="vt.CsiParams.push_intermediate on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.push_intermediate(mut p: CsiParams, b: u8)
-```
-
-<div class="ref-item" id="vt-CsiParams-push_sep"><a class="ref-name" href="#vt-CsiParams-push_sep">vt.CsiParams.push_sep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L92" target="_blank" rel="noopener" title="vt.CsiParams.push_sep on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn CsiParams.push_sep(mut p: CsiParams, is_sub: bool)
-```
-
-<p class="ref-owner" id="of-vt-Cursor"><a href="#vt-Cursor">vt.Cursor</a></p>
-
-<div class="ref-item" id="vt-Cursor-default"><a class="ref-name" href="#vt-Cursor-default">vt.Cursor.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L42" target="_blank" rel="noopener" title="vt.Cursor.default on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Cursor.default() -> Cursor
-```
-
-<p class="ref-owner" id="of-vt-DecrqmStatus"><a href="#vt-DecrqmStatus">vt.DecrqmStatus</a></p>
-
-<div class="ref-item" id="vt-DecrqmStatus-code"><a class="ref-name" href="#vt-DecrqmStatus-code">vt.DecrqmStatus.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L64" target="_blank" rel="noopener" title="vt.DecrqmStatus.code on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn DecrqmStatus.code(s: DecrqmStatus) -> u64
-```
-
-<div class="ref-item" id="vt-DecrqmStatus-from_bool"><a class="ref-name" href="#vt-DecrqmStatus-from_bool">vt.DecrqmStatus.from_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L75" target="_blank" rel="noopener" title="vt.DecrqmStatus.from_bool on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn DecrqmStatus.from_bool(on: bool) -> DecrqmStatus
-```
-
-<p class="ref-owner" id="of-vt-GlyphGlossary"><a href="#vt-GlyphGlossary">vt.GlyphGlossary</a></p>
-
-<div class="ref-item" id="vt-GlyphGlossary-clear_all"><a class="ref-name" href="#vt-GlyphGlossary-clear_all">vt.GlyphGlossary.clear_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L255" target="_blank" rel="noopener" title="vt.GlyphGlossary.clear_all on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
-
-```blood sig
-pub fn GlyphGlossary.clear_all(mut g: GlyphGlossary)
-```
-
-Removes all registrations and releases backing storage.
-
-<div class="ref-item" id="vt-GlyphGlossary-clear_one"><a class="ref-name" href="#vt-GlyphGlossary-clear_one">vt.GlyphGlossary.clear_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L244" target="_blank" rel="noopener" title="vt.GlyphGlossary.clear_one on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
-
-```blood sig
-pub fn GlyphGlossary.clear_one(mut g: GlyphGlossary, cp: u32) -> bool
-```
-
-Removes the registration for `cp` if present, returning `true` when an entry was removed.
-
-<div class="ref-item" id="vt-GlyphGlossary-contains"><a class="ref-name" href="#vt-GlyphGlossary-contains">vt.GlyphGlossary.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L230" target="_blank" rel="noopener" title="vt.GlyphGlossary.contains on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
-
-```blood sig
-pub fn GlyphGlossary.contains(g: GlyphGlossary, cp: u32) -> bool
-```
-
-Returns `true` when `cp` has a registered glyph in `g`.
-
-<div class="ref-item" id="vt-GlyphGlossary-len"><a class="ref-name" href="#vt-GlyphGlossary-len">vt.GlyphGlossary.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L225" target="_blank" rel="noopener" title="vt.GlyphGlossary.len on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
-
-```blood sig
-pub fn GlyphGlossary.len(g: GlyphGlossary) -> u64
-```
-
-Returns the number of registered glyphs currently stored.
-
-<div class="ref-item" id="vt-GlyphGlossary-new"><a class="ref-name" href="#vt-GlyphGlossary-new">vt.GlyphGlossary.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L213" target="_blank" rel="noopener" title="vt.GlyphGlossary.new on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
-
-```blood sig
-pub fn GlyphGlossary.new() -> GlyphGlossary
-```
-
-Creates an empty glossary with zero heap allocations.
-
-<div class="ref-item" id="vt-GlyphGlossary-revision"><a class="ref-name" href="#vt-GlyphGlossary-revision">vt.GlyphGlossary.revision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L219" target="_blank" rel="noopener" title="vt.GlyphGlossary.revision on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
-
-```blood sig
-pub fn GlyphGlossary.revision(g: GlyphGlossary) -> u64
-```
-
-Monotonic revision incremented on any glyph registration or removal.
-
-<div class="ref-item" id="vt-GlyphGlossary-width_override"><a class="ref-name" href="#vt-GlyphGlossary-width_override">vt.GlyphGlossary.width_override</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/glyph.blood#L235" target="_blank" rel="noopener" title="vt.GlyphGlossary.width_override on GitHub">pkg/vt/protocol/glyph.blood ↗</a></div>
-
-```blood sig
-pub fn GlyphGlossary.width_override(g: GlyphGlossary, cp: u32) -> Option<u8>
-```
-
-Returns the registered cell width (`1` or `2`) for `cp`, or `.None` if absent.
-
-<p class="ref-owner" id="of-vt-GraphemePool"><a href="#vt-GraphemePool">vt.GraphemePool</a></p>
-
-<div class="ref-item" id="vt-GraphemePool-append"><a class="ref-name" href="#vt-GraphemePool-append">vt.GraphemePool.append</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L59" target="_blank" rel="noopener" title="vt.GraphemePool.append on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn GraphemePool.append(mut p: GraphemePool, idx: u32, extra: u32) -> u32
-```
-
-Append one scalar to an existing grapheme entry, returning the new index (or the same
-index unchanged if already at `MAX_GRAPHEME_SCALARS` or if the pool is full).
-
-<div class="ref-item" id="vt-GraphemePool-clear"><a class="ref-name" href="#vt-GraphemePool-clear">vt.GraphemePool.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L33" target="_blank" rel="noopener" title="vt.GraphemePool.clear on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn GraphemePool.clear(mut p: GraphemePool)
-```
-
-<div class="ref-item" id="vt-GraphemePool-get"><a class="ref-name" href="#vt-GraphemePool-get">vt.GraphemePool.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L101" target="_blank" rel="noopener" title="vt.GraphemePool.get on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn GraphemePool.get(p: GraphemePool, idx: u32) -> [u32]
-```
-
-Return the scalars for entry `idx` as a view (empty if out of bounds).
-
-<div class="ref-item" id="vt-GraphemePool-len"><a class="ref-name" href="#vt-GraphemePool-len">vt.GraphemePool.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L38" target="_blank" rel="noopener" title="vt.GraphemePool.len on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn GraphemePool.len(p: GraphemePool) -> u64
-```
-
-<div class="ref-item" id="vt-GraphemePool-new"><a class="ref-name" href="#vt-GraphemePool-new">vt.GraphemePool.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L26" target="_blank" rel="noopener" title="vt.GraphemePool.new on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn GraphemePool.new() -> GraphemePool
-```
-
-<div class="ref-item" id="vt-GraphemePool-push_pair"><a class="ref-name" href="#vt-GraphemePool-push_pair">vt.GraphemePool.push_pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L44" target="_blank" rel="noopener" title="vt.GraphemePool.push_pair on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn GraphemePool.push_pair(mut p: GraphemePool, base: u32, extra: u32) -> Option<u32>
-```
-
-Allocate a new 2-scalar grapheme entry `(base, extra)`. Returns `Option.None` if full.
-
-<div class="ref-item" id="vt-GraphemePool-push_slice"><a class="ref-name" href="#vt-GraphemePool-push_slice">vt.GraphemePool.push_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L84" target="_blank" rel="noopener" title="vt.GraphemePool.push_slice on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn GraphemePool.push_slice(mut p: GraphemePool, src: [u32]) -> Option<u32>
-```
-
-Copy a slice of scalars into this pool (used when copying rows across pages).
-
-<p class="ref-owner" id="of-vt-GridSize"><a href="#vt-GridSize">vt.GridSize</a></p>
-
-<div class="ref-item" id="vt-GridSize-new"><a class="ref-name" href="#vt-GridSize-new">vt.GridSize.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L20" target="_blank" rel="noopener" title="vt.GridSize.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn GridSize.new(rows: u64, cols: u64) -> GridSize
-```
-
-<p class="ref-owner" id="of-vt-HtmlFormatOptions"><a href="#vt-HtmlFormatOptions">vt.HtmlFormatOptions</a></p>
-
-<div class="ref-item" id="vt-HtmlFormatOptions-default"><a class="ref-name" href="#vt-HtmlFormatOptions-default">vt.HtmlFormatOptions.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/format/html.blood#L22" target="_blank" rel="noopener" title="vt.HtmlFormatOptions.default on GitHub">pkg/vt/format/html.blood ↗</a></div>
-
-```blood sig
-pub fn HtmlFormatOptions.default(max_scrollback: u64) -> HtmlFormatOptions
-```
-
-Default HTML options with inline styles, outer screen wrapper, and trailing-space trimming.
-
-<p class="ref-owner" id="of-vt-KeyMods"><a href="#vt-KeyMods">vt.KeyMods</a></p>
-
-<div class="ref-item" id="vt-KeyMods-from_ui_bits"><a class="ref-name" href="#vt-KeyMods-from_ui_bits">vt.KeyMods.from_ui_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L87" target="_blank" rel="noopener" title="vt.KeyMods.from_ui_bits on GitHub">pkg/vt/encode.blood ↗</a></div>
-
-```blood sig
-pub fn KeyMods.from_ui_bits(bits: u8) -> KeyMods
-```
-
-Construct `KeyMods` from `ui.tokens.MOD_*` bits (lock flags default to `false`).
-
-<div class="ref-item" id="vt-KeyMods-none"><a class="ref-name" href="#vt-KeyMods-none">vt.KeyMods.none</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L43" target="_blank" rel="noopener" title="vt.KeyMods.none on GitHub">pkg/vt/encode.blood ↗</a></div>
-
-```blood sig
-pub fn KeyMods.none() -> KeyMods
-```
-
-<div class="ref-item" id="vt-KeyMods-to_kitty_bits"><a class="ref-name" href="#vt-KeyMods-to_kitty_bits">vt.KeyMods.to_kitty_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L63" target="_blank" rel="noopener" title="vt.KeyMods.to_kitty_bits on GitHub">pkg/vt/encode.blood ↗</a></div>
-
-```blood sig
-pub fn KeyMods.to_kitty_bits(m: KeyMods) -> u8
-```
-
-Encode modifiers to the Kitty keyboard protocol bitmask (0-based, before adding 1).
-
-<div class="ref-item" id="vt-KeyMods-to_ui_bits"><a class="ref-name" href="#vt-KeyMods-to_ui_bits">vt.KeyMods.to_ui_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L76" target="_blank" rel="noopener" title="vt.KeyMods.to_ui_bits on GitHub">pkg/vt/encode.blood ↗</a></div>
-
-```blood sig
-pub fn KeyMods.to_ui_bits(m: KeyMods) -> u8
-```
-
-Convert the four core modifiers to `ui.tokens.MOD_*` bits.
-
-<div class="ref-item" id="vt-KeyMods-with_alt_side"><a class="ref-name" href="#vt-KeyMods-with_alt_side">vt.KeyMods.with_alt_side</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/encode.blood#L57" target="_blank" rel="noopener" title="vt.KeyMods.with_alt_side on GitHub">pkg/vt/encode.blood ↗</a></div>
-
-```blood sig
-pub fn KeyMods.with_alt_side(m: KeyMods, side: KeySide) -> KeyMods
-```
-
-Return a copy of `m` with its Alt/Option side set to `side`.
-
-<p class="ref-owner" id="of-vt-KittyFlags"><a href="#vt-KittyFlags">vt.KittyFlags</a></p>
-
-<div class="ref-item" id="vt-KittyFlags-alternate_keys"><a class="ref-name" href="#vt-KittyFlags-alternate_keys">vt.KittyFlags.alternate_keys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L136" target="_blank" rel="noopener" title="vt.KittyFlags.alternate_keys on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.alternate_keys(f: KittyFlags) -> bool
-```
-
-<div class="ref-item" id="vt-KittyFlags-apply"><a class="ref-name" href="#vt-KittyFlags-apply">vt.KittyFlags.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L151" target="_blank" rel="noopener" title="vt.KittyFlags.apply on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.apply(f: KittyFlags, op: KittyModeOp, other: KittyFlags) -> KittyFlags
-```
-
-<div class="ref-item" id="vt-KittyFlags-bits"><a class="ref-name" href="#vt-KittyFlags-bits">vt.KittyFlags.bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L111" target="_blank" rel="noopener" title="vt.KittyFlags.bits on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.bits(f: KittyFlags) -> u8
-```
-
-<div class="ref-item" id="vt-KittyFlags-disambiguate"><a class="ref-name" href="#vt-KittyFlags-disambiguate">vt.KittyFlags.disambiguate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L126" target="_blank" rel="noopener" title="vt.KittyFlags.disambiguate on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.disambiguate(f: KittyFlags) -> bool
-```
-
-<div class="ref-item" id="vt-KittyFlags-empty"><a class="ref-name" href="#vt-KittyFlags-empty">vt.KittyFlags.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L101" target="_blank" rel="noopener" title="vt.KittyFlags.empty on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.empty() -> KittyFlags
-```
-
-<div class="ref-item" id="vt-KittyFlags-event_types"><a class="ref-name" href="#vt-KittyFlags-event_types">vt.KittyFlags.event_types</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L131" target="_blank" rel="noopener" title="vt.KittyFlags.event_types on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.event_types(f: KittyFlags) -> bool
-```
-
-<div class="ref-item" id="vt-KittyFlags-from_bits"><a class="ref-name" href="#vt-KittyFlags-from_bits">vt.KittyFlags.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L106" target="_blank" rel="noopener" title="vt.KittyFlags.from_bits on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.from_bits(bits: u8) -> KittyFlags
-```
-
-<div class="ref-item" id="vt-KittyFlags-has"><a class="ref-name" href="#vt-KittyFlags-has">vt.KittyFlags.has</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L121" target="_blank" rel="noopener" title="vt.KittyFlags.has on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.has(f: KittyFlags, mask: u8) -> bool
-```
-
-<div class="ref-item" id="vt-KittyFlags-is_empty"><a class="ref-name" href="#vt-KittyFlags-is_empty">vt.KittyFlags.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L116" target="_blank" rel="noopener" title="vt.KittyFlags.is_empty on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.is_empty(f: KittyFlags) -> bool
-```
-
-<div class="ref-item" id="vt-KittyFlags-report_all"><a class="ref-name" href="#vt-KittyFlags-report_all">vt.KittyFlags.report_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L141" target="_blank" rel="noopener" title="vt.KittyFlags.report_all on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.report_all(f: KittyFlags) -> bool
-```
-
-<div class="ref-item" id="vt-KittyFlags-report_text"><a class="ref-name" href="#vt-KittyFlags-report_text">vt.KittyFlags.report_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L146" target="_blank" rel="noopener" title="vt.KittyFlags.report_text on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyFlags.report_text(f: KittyFlags) -> bool
-```
-
-<p class="ref-owner" id="of-vt-KittyGraphicsStore"><a href="#vt-KittyGraphicsStore">vt.KittyGraphicsStore</a></p>
-
-<div class="ref-item" id="vt-KittyGraphicsStore-advance_frame"><a class="ref-name" href="#vt-KittyGraphicsStore-advance_frame">vt.KittyGraphicsStore.advance_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3796" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.advance_frame on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.advance_frame(mut st: KittyGraphicsStore, image_id: u32) -> Option<u32>
-```
-
-Advances `current_frame` to the next non-gapless (`gap_ms > 0`) frame when `image_id` is
-`.Running` or `.Loading`, returning the new 1-based frame number. In `.Loading` mode,
-playback parks on the last frame instead of wrapping or counting a loop.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-advance_frame_at"><a class="ref-name" href="#vt-KittyGraphicsStore-advance_frame_at">vt.KittyGraphicsStore.advance_frame_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3805" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.advance_frame_at on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.advance_frame_at(mut st: KittyGraphicsStore, idx: u64) -> Option<u32>
-```
-
-Same as `advance_frame`, addressed directly by index into `st.images` to avoid linear lookup.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-apply_remapped_anchors"><a class="ref-name" href="#vt-KittyGraphicsStore-apply_remapped_anchors">vt.KittyGraphicsStore.apply_remapped_anchors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3701" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.apply_remapped_anchors on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.apply_remapped_anchors(mut st: KittyGraphicsStore, alt_screen: bool, placement_indices: [u64], new_abs_rows: [u64], new_row_ids: [RowId], new_cols: [u32], alive: [bool])
-```
-
-Applies remapped `.Absolute` anchor coordinates on `alt_screen` and removes entries with
-`alive[k] == false`, cascading removal to `.Relative` descendants while preserving stored images.
-Allocates no heap memory when `st` holds no placements or no entries are removed.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-clear_all"><a class="ref-name" href="#vt-KittyGraphicsStore-clear_all">vt.KittyGraphicsStore.clear_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3635" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.clear_all on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.clear_all(mut st: KittyGraphicsStore)
-```
-
-Drops all images, placements, and pending chunk state.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-clear_screen"><a class="ref-name" href="#vt-KittyGraphicsStore-clear_screen">vt.KittyGraphicsStore.clear_screen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3591" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.clear_screen on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.clear_screen(mut st: KittyGraphicsStore, alt_screen: bool)
-```
-
-Removes all placements belonging to `alt_screen`, preserving stored images and the other screen.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-collect_absolute_anchors"><a class="ref-name" href="#vt-KittyGraphicsStore-collect_absolute_anchors">vt.KittyGraphicsStore.collect_absolute_anchors</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3680" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.collect_absolute_anchors on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.collect_absolute_anchors(st: KittyGraphicsStore, alt_screen: bool) -> Vec<(u64, u64, u32)>
-```
-
-Collects `(placement_idx, abs_row, col)` for every `.Absolute` placement on `alt_screen`.
-Allocates no heap memory when `st` holds no placements.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-execute"><a class="ref-name" href="#vt-KittyGraphicsStore-execute">vt.KittyGraphicsStore.execute</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3352" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.execute on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.execute(mut st: KittyGraphicsStore, payload: [u8], cursor_row: u32, cursor_col: u32, abs_row: u64, row_id: RowId, alt_screen: bool, grid: GridSize, pixel_size: Option<PixelSize>) -> KittyExecResult
-```
-
-Executes one Kitty graphics APC payload (bytes immediately after `ESC _ G`).
-
-<div class="ref-item" id="vt-KittyGraphicsStore-find_by_number"><a class="ref-name" href="#vt-KittyGraphicsStore-find_by_number">vt.KittyGraphicsStore.find_by_number</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3556" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.find_by_number on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.find_by_number(st: KittyGraphicsStore, num: u32) -> Option<u32>
-```
-
-Returns the image ID of the newest image carrying `number == num`, or `.None` if absent.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-get_image"><a class="ref-name" href="#vt-KittyGraphicsStore-get_image">vt.KittyGraphicsStore.get_image</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3544" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.get_image on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.get_image(st: KittyGraphicsStore, id: u32) -> Option<u64>
-```
-
-Returns the index in `st.images` of the image with `id`, or `.None` if absent.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-has_pending_transmission"><a class="ref-name" href="#vt-KittyGraphicsStore-has_pending_transmission">vt.KittyGraphicsStore.has_pending_transmission</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3521" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.has_pending_transmission on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.has_pending_transmission(st: KittyGraphicsStore) -> bool
-```
-
-Returns `true` when an incomplete multi-chunk (`m=1`) transmission is buffered in `st`.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-image_count"><a class="ref-name" href="#vt-KittyGraphicsStore-image_count">vt.KittyGraphicsStore.image_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3527" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.image_count on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.image_count(st: KittyGraphicsStore) -> u64
-```
-
-Number of currently stored images.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-new"><a class="ref-name" href="#vt-KittyGraphicsStore-new">vt.KittyGraphicsStore.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3330" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.new on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.new() -> KittyGraphicsStore
-```
-
-Creates an empty `KittyGraphicsStore` capped at `KITTY_DEFAULT_MAX_BYTES` (zero heap allocations).
-
-<div class="ref-item" id="vt-KittyGraphicsStore-place_rgba"><a class="ref-name" href="#vt-KittyGraphicsStore-place_rgba">vt.KittyGraphicsStore.place_rgba</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3446" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.place_rgba on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.place_rgba(mut st: KittyGraphicsStore, width: u32, height: u32, move rgba: Vec<u8>, cursor_col: u32, abs_row: u64, row_id: RowId, alt_screen: bool, grid: GridSize, pixel_size: Option<PixelSize>) -> KittyExecResult
-```
-
-Stores and places a decoded RGBA8888 image (such as a DEC Sixel bitmap) without emitting a
-Kitty APC reply or disturbing any in-progress chunked Kitty transmission.
-
-Allocated images share this store's image ID space (skipping any pending chunked Kitty
-explicit `image_id`) and FIFO eviction queue with Kitty images, so subsequent Kitty explicit-ID
-replacements or deletions apply uniformly. Honors `st.max_bytes` and `KITTY_MAX_PLACEMENTS`;
-if validation fails or the store has no room, the store is left unchanged and an empty result
-is returned.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-placement_count"><a class="ref-name" href="#vt-KittyGraphicsStore-placement_count">vt.KittyGraphicsStore.placement_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3533" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.placement_count on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.placement_count(st: KittyGraphicsStore) -> u64
-```
-
-Number of currently stored placements across both screens.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-placements_sorted"><a class="ref-name" href="#vt-KittyGraphicsStore-placements_sorted">vt.KittyGraphicsStore.placements_sorted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3567" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.placements_sorted on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.placements_sorted(st: KittyGraphicsStore, alt_screen: bool) -> Vec<KittyPlacement>
-```
-
-Returns all placements on `alt_screen` sorted by ascending `(z_index, image_id, placement_id)`.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-prune_before_abs_row"><a class="ref-name" href="#vt-KittyGraphicsStore-prune_before_abs_row">vt.KittyGraphicsStore.prune_before_abs_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3650" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.prune_before_abs_row on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.prune_before_abs_row(mut st: KittyGraphicsStore, min_abs_row: u64)
-```
-
-Removes primary-screen `.Absolute` placements with `abs_row < min_abs_row` and cascades
-removal to primary-screen `.Relative` descendants whose parent was removed, keeping
-virtual, surviving relative, alternate-screen placements, and stored images intact.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-remap_crop_pad"><a class="ref-name" href="#vt-KittyGraphicsStore-remap_crop_pad">vt.KittyGraphicsStore.remap_crop_pad</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3756" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.remap_crop_pad on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.remap_crop_pad(mut st: KittyGraphicsStore, alt_screen: bool, min_abs_row: u64, max_cols: u32)
-```
-
-Removes `.Absolute` placements on `alt_screen` with `abs_row < min_abs_row` or
-`col >= max_cols`, cascading removal to `.Relative` descendants while keeping virtual,
-surviving relative, other-screen placements, and stored images intact.
-Allocates no heap memory when `st` holds no placements or nothing is removed.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-revision"><a class="ref-name" href="#vt-KittyGraphicsStore-revision">vt.KittyGraphicsStore.revision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3515" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.revision on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.revision(st: KittyGraphicsStore) -> u64
-```
-
-Monotonic revision incremented on any image, placement, or animation-frame mutation.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-used_bytes"><a class="ref-name" href="#vt-KittyGraphicsStore-used_bytes">vt.KittyGraphicsStore.used_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3539" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.used_bytes on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.used_bytes(st: KittyGraphicsStore) -> u64
-```
-
-Total payload bytes across all stored images and animation frames.
-
-<div class="ref-item" id="vt-KittyGraphicsStore-with_limit"><a class="ref-name" href="#vt-KittyGraphicsStore-with_limit">vt.KittyGraphicsStore.with_limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/kitty/graphics.blood#L3335" target="_blank" rel="noopener" title="vt.KittyGraphicsStore.with_limit on GitHub">pkg/vt/kitty/graphics.blood ↗</a></div>
-
-```blood sig
-pub fn KittyGraphicsStore.with_limit(max_bytes: u64) -> KittyGraphicsStore
-```
-
-Creates an empty `KittyGraphicsStore` capped at `max_bytes` (zero heap allocations).
-
-<p class="ref-owner" id="of-vt-KittyStack"><a href="#vt-KittyStack">vt.KittyStack</a></p>
-
-<div class="ref-item" id="vt-KittyStack-current"><a class="ref-name" href="#vt-KittyStack-current">vt.KittyStack.current</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L184" target="_blank" rel="noopener" title="vt.KittyStack.current on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyStack.current(s: KittyStack) -> KittyFlags
-```
-
-<div class="ref-item" id="vt-KittyStack-len"><a class="ref-name" href="#vt-KittyStack-len">vt.KittyStack.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L181" target="_blank" rel="noopener" title="vt.KittyStack.len on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyStack.len(s: KittyStack) -> u8
-```
-
-Number of saved keyboard-protocol flag sets.
-
-<div class="ref-item" id="vt-KittyStack-new"><a class="ref-name" href="#vt-KittyStack-new">vt.KittyStack.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L172" target="_blank" rel="noopener" title="vt.KittyStack.new on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyStack.new() -> KittyStack
-```
-
-<div class="ref-item" id="vt-KittyStack-pop"><a class="ref-name" href="#vt-KittyStack-pop">vt.KittyStack.pop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L207" target="_blank" rel="noopener" title="vt.KittyStack.pop on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyStack.pop(mut s: KittyStack, count: u64)
-```
-
-<div class="ref-item" id="vt-KittyStack-push"><a class="ref-name" href="#vt-KittyStack-push">vt.KittyStack.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L192" target="_blank" rel="noopener" title="vt.KittyStack.push on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyStack.push(mut s: KittyStack, flags: KittyFlags)
-```
-
-<div class="ref-item" id="vt-KittyStack-reset"><a class="ref-name" href="#vt-KittyStack-reset">vt.KittyStack.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L234" target="_blank" rel="noopener" title="vt.KittyStack.reset on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyStack.reset(mut s: KittyStack)
-```
-
-<div class="ref-item" id="vt-KittyStack-set"><a class="ref-name" href="#vt-KittyStack-set">vt.KittyStack.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L222" target="_blank" rel="noopener" title="vt.KittyStack.set on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn KittyStack.set(mut s: KittyStack, flags: KittyFlags, op: KittyModeOp)
-```
-
-<p class="ref-owner" id="of-vt-LineSize"><a href="#vt-LineSize">vt.LineSize</a></p>
-
-<div class="ref-item" id="vt-LineSize-from_bits"><a class="ref-name" href="#vt-LineSize-from_bits">vt.LineSize.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L36" target="_blank" rel="noopener" title="vt.LineSize.from_bits on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
-
-```blood sig
-pub fn LineSize.from_bits(bits: u16) -> LineSize
-```
-
-Decode a 2-bit `LineSize` value (any value outside `1..=3` maps to `.Single`).
-
-<div class="ref-item" id="vt-LineSize-is_double_width"><a class="ref-name" href="#vt-LineSize-is_double_width">vt.LineSize.is_double_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L47" target="_blank" rel="noopener" title="vt.LineSize.is_double_width on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
-
-```blood sig
-pub fn LineSize.is_double_width(sz: LineSize) -> bool
-```
-
-Return `true` when `sz` renders glyphs at double column width (`DECDWL` or `DECDHL`).
-
-<div class="ref-item" id="vt-LineSize-to_bits"><a class="ref-name" href="#vt-LineSize-to_bits">vt.LineSize.to_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L25" target="_blank" rel="noopener" title="vt.LineSize.to_bits on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
-
-```blood sig
-pub fn LineSize.to_bits(sz: LineSize) -> u16
-```
-
-Encode `sz` as a 2-bit integer in `0..=3`.
-
-<p class="ref-owner" id="of-vt-LinkPool"><a href="#vt-LinkPool">vt.LinkPool</a></p>
-
-<div class="ref-item" id="vt-LinkPool-bind"><a class="ref-name" href="#vt-LinkPool-bind">vt.LinkPool.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L280" target="_blank" rel="noopener" title="vt.LinkPool.bind on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.bind(mut p: LinkPool, cell_off: u32, link_id: u16)
-```
-
-Bind `cell_off` to an existing live 1-based `link_id` (`0` unbinds).
-
-<div class="ref-item" id="vt-LinkPool-clear"><a class="ref-name" href="#vt-LinkPool-clear">vt.LinkPool.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L168" target="_blank" rel="noopener" title="vt.LinkPool.clear on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.clear(mut p: LinkPool)
-```
-
-<div class="ref-item" id="vt-LinkPool-copy_range"><a class="ref-name" href="#vt-LinkPool-copy_range">vt.LinkPool.copy_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L432" target="_blank" rel="noopener" title="vt.LinkPool.copy_range on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.copy_range(mut p: LinkPool, dst_off: u64, src_off: u64, count: u64)
-```
-
-Shift/copy `count` cell link IDs from `src_off` to `dst_off` (handles overlap).
-
-<div class="ref-item" id="vt-LinkPool-get_for_cell"><a class="ref-name" href="#vt-LinkPool-get_for_cell">vt.LinkPool.get_for_cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L468" target="_blank" rel="noopener" title="vt.LinkPool.get_for_cell on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.get_for_cell(p: LinkPool, cell_off: u32) -> Option<Hyperlink>
-```
-
-<div class="ref-item" id="vt-LinkPool-get_id_for_cell"><a class="ref-name" href="#vt-LinkPool-get_id_for_cell">vt.LinkPool.get_id_for_cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L462" target="_blank" rel="noopener" title="vt.LinkPool.get_id_for_cell on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.get_id_for_cell(p: LinkPool, cell_off: u32) -> u16
-```
-
-<div class="ref-item" id="vt-LinkPool-intern_and_bind"><a class="ref-name" href="#vt-LinkPool-intern_and_bind">vt.LinkPool.intern_and_bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L319" target="_blank" rel="noopener" title="vt.LinkPool.intern_and_bind on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.intern_and_bind(mut p: LinkPool, cell_off: u32, id: str, uri: str) -> Option<u16>
-```
-
-Atomically intern `(id, uri)` and bind it to `cell_off`, returning the 1-based ID or
-`Option.None` if `MAX_PAGE_LINKS` or `MAX_PAGE_LINK_BYTES` is full with live links.
-
-<div class="ref-item" id="vt-LinkPool-new"><a class="ref-name" href="#vt-LinkPool-new">vt.LinkPool.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L153" target="_blank" rel="noopener" title="vt.LinkPool.new on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.new() -> LinkPool
-```
-
-<div class="ref-item" id="vt-LinkPool-rebuild_buckets"><a class="ref-name" href="#vt-LinkPool-rebuild_buckets">vt.LinkPool.rebuild_buckets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L232" target="_blank" rel="noopener" title="vt.LinkPool.rebuild_buckets on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.rebuild_buckets(mut p: LinkPool) -> bool
-```
-
-Rebuild the open-addressed lookup buckets from `p.links` / `p.refcounts` (used after decode).
-Returns `false` without modifying `p.buckets` or `p.bucket_used` if any two live entries
-(`refcounts[i] > 0` for `i >= 1`) share the same `(id, uri)`.
-
-<div class="ref-item" id="vt-LinkPool-unbind"><a class="ref-name" href="#vt-LinkPool-unbind">vt.LinkPool.unbind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L404" target="_blank" rel="noopener" title="vt.LinkPool.unbind on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.unbind(mut p: LinkPool, cell_off: u32)
-```
-
-<div class="ref-item" id="vt-LinkPool-unbind_range"><a class="ref-name" href="#vt-LinkPool-unbind_range">vt.LinkPool.unbind_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/pool.blood#L416" target="_blank" rel="noopener" title="vt.LinkPool.unbind_range on GitHub">pkg/vt/page/pool.blood ↗</a></div>
-
-```blood sig
-pub fn LinkPool.unbind_range(mut p: LinkPool, start_off: u32, end_off: u32)
-```
-
-<p class="ref-owner" id="of-vt-Modes"><a href="#vt-Modes">vt.Modes</a></p>
-
-<div class="ref-item" id="vt-Modes-default"><a class="ref-name" href="#vt-Modes-default">vt.Modes.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L289" target="_blank" rel="noopener" title="vt.Modes.default on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn Modes.default() -> Modes
-```
-
-<div class="ref-item" id="vt-Modes-has_mouse_encoding_bit"><a class="ref-name" href="#vt-Modes-has_mouse_encoding_bit">vt.Modes.has_mouse_encoding_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L406" target="_blank" rel="noopener" title="vt.Modes.has_mouse_encoding_bit on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn Modes.has_mouse_encoding_bit(m: Modes, mode: u64) -> bool
-```
-
-Return whether one DEC mouse encoding mode bit (`1005`, `1006`, `1015`, `1016`) is set.
-
-<div class="ref-item" id="vt-Modes-has_mouse_tracking_bit"><a class="ref-name" href="#vt-Modes-has_mouse_tracking_bit">vt.Modes.has_mouse_tracking_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L361" target="_blank" rel="noopener" title="vt.Modes.has_mouse_tracking_bit on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn Modes.has_mouse_tracking_bit(m: Modes, mode: u64) -> bool
-```
-
-Return whether one DEC mouse tracking mode bit (`9`, `1000`, `1002`, `1003`) is set.
-
-<div class="ref-item" id="vt-Modes-set_mouse_encoding_bit"><a class="ref-name" href="#vt-Modes-set_mouse_encoding_bit">vt.Modes.set_mouse_encoding_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L393" target="_blank" rel="noopener" title="vt.Modes.set_mouse_encoding_bit on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn Modes.set_mouse_encoding_bit(mut m: Modes, mode: u64, on: bool)
-```
-
-Toggle one DEC mouse encoding mode bit (`1005`, `1006`, `1015`, `1016`) and refresh `mouse_encoding`.
-
-<div class="ref-item" id="vt-Modes-set_mouse_tracking_bit"><a class="ref-name" href="#vt-Modes-set_mouse_tracking_bit">vt.Modes.set_mouse_tracking_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L348" target="_blank" rel="noopener" title="vt.Modes.set_mouse_tracking_bit on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn Modes.set_mouse_tracking_bit(mut m: Modes, mode: u64, on: bool)
-```
-
-Toggle one DEC mouse tracking mode bit (`9`, `1000`, `1002`, `1003`) and refresh `mouse_tracking`.
-
-<div class="ref-item" id="vt-Modes-width_method"><a class="ref-name" href="#vt-Modes-width_method">vt.Modes.width_method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/modes.blood#L413" target="_blank" rel="noopener" title="vt.Modes.width_method on GitHub">pkg/vt/modes.blood ↗</a></div>
-
-```blood sig
-pub fn Modes.width_method(m: Modes) -> ui.tokens.WidthMethod
-```
-
-Effective display-width method derived from DEC mode 2027 (`grapheme_cluster`).
-
-<p class="ref-owner" id="of-vt-PackedColor"><a href="#vt-PackedColor">vt.PackedColor</a></p>
-
-<div class="ref-item" id="vt-PackedColor-default"><a class="ref-name" href="#vt-PackedColor-default">vt.PackedColor.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L99" target="_blank" rel="noopener" title="vt.PackedColor.default on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn PackedColor.default() -> PackedColor
-```
-
-<div class="ref-item" id="vt-PackedColor-from_color"><a class="ref-name" href="#vt-PackedColor-from_color">vt.PackedColor.from_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L126" target="_blank" rel="noopener" title="vt.PackedColor.from_color on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn PackedColor.from_color(c: Color) -> PackedColor
-```
-
-<div class="ref-item" id="vt-PackedColor-from_raw"><a class="ref-name" href="#vt-PackedColor-from_raw">vt.PackedColor.from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L104" target="_blank" rel="noopener" title="vt.PackedColor.from_raw on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn PackedColor.from_raw(raw: u32) -> PackedColor
-```
-
-<div class="ref-item" id="vt-PackedColor-indexed"><a class="ref-name" href="#vt-PackedColor-indexed">vt.PackedColor.indexed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L114" target="_blank" rel="noopener" title="vt.PackedColor.indexed on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn PackedColor.indexed(idx: u8) -> PackedColor
-```
-
-<div class="ref-item" id="vt-PackedColor-is_default"><a class="ref-name" href="#vt-PackedColor-is_default">vt.PackedColor.is_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L135" target="_blank" rel="noopener" title="vt.PackedColor.is_default on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn PackedColor.is_default(c: PackedColor) -> bool
-```
-
-<div class="ref-item" id="vt-PackedColor-raw"><a class="ref-name" href="#vt-PackedColor-raw">vt.PackedColor.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L109" target="_blank" rel="noopener" title="vt.PackedColor.raw on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn PackedColor.raw(c: PackedColor) -> u32
-```
-
-<div class="ref-item" id="vt-PackedColor-rgb"><a class="ref-name" href="#vt-PackedColor-rgb">vt.PackedColor.rgb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L120" target="_blank" rel="noopener" title="vt.PackedColor.rgb on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn PackedColor.rgb(r: u8, g: u8, b: u8) -> PackedColor
-```
-
-<div class="ref-item" id="vt-PackedColor-to_color"><a class="ref-name" href="#vt-PackedColor-to_color">vt.PackedColor.to_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L140" target="_blank" rel="noopener" title="vt.PackedColor.to_color on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn PackedColor.to_color(c: PackedColor) -> Color
-```
-
-<p class="ref-owner" id="of-vt-Page"><a href="#vt-Page">vt.Page</a></p>
-
-<div class="ref-item" id="vt-Page-append_grapheme"><a class="ref-name" href="#vt-Page-append_grapheme">vt.Page.append_grapheme</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L602" target="_blank" rel="noopener" title="vt.Page.append_grapheme on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.append_grapheme(mut p: Page, idx: u32, extra: u32, cols: u64) -> u32
-```
-
-Append one scalar to an existing grapheme entry on `p`, compacting if full.
-
-<div class="ref-item" id="vt-Page-empty"><a class="ref-name" href="#vt-Page-empty">vt.Page.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L140" target="_blank" rel="noopener" title="vt.Page.empty on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.empty() -> Page
-```
-
-Zero-capacity hollow `Page` performing zero heap allocations.
-
-<div class="ref-item" id="vt-Page-ensure_row_slots"><a class="ref-name" href="#vt-Page-ensure_row_slots">vt.Page.ensure_row_slots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L187" target="_blank" rel="noopener" title="vt.Page.ensure_row_slots on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.ensure_row_slots(mut p: Page, rows_cap: u64)
-```
-
-Materialize the identity `row_slots` permutation on first in-page scroll rotation.
-
-<div class="ref-item" id="vt-Page-has_row_slots"><a class="ref-name" href="#vt-Page-has_row_slots">vt.Page.has_row_slots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L164" target="_blank" rel="noopener" title="vt.Page.has_row_slots on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.has_row_slots(p: Page) -> bool
-```
-
-<div class="ref-item" id="vt-Page-intern_style"><a class="ref-name" href="#vt-Page-intern_style">vt.Page.intern_style</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L525" target="_blank" rel="noopener" title="vt.Page.intern_style on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.intern_style(mut p: Page, s: Style, cols: u64) -> u16
-```
-
-Intern `s` into `p.styles`, compacting live cell style ids on this single page if
-all 65,535 entries were exhausted by repeated in-place overwrites.
-
-<div class="ref-item" id="vt-Page-is_cold"><a class="ref-name" href="#vt-Page-is_cold">vt.Page.is_cold</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L159" target="_blank" rel="noopener" title="vt.Page.is_cold on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.is_cold(p: Page) -> bool
-```
-
-<div class="ref-item" id="vt-Page-is_live_used_trusted"><a class="ref-name" href="#vt-Page-is_live_used_trusted">vt.Page.is_live_used_trusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L174" target="_blank" rel="noopener" title="vt.Page.is_live_used_trusted on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.is_live_used_trusted(p: Page) -> bool
-```
-
-<div class="ref-item" id="vt-Page-mark_used_untrusted"><a class="ref-name" href="#vt-Page-mark_used_untrusted">vt.Page.mark_used_untrusted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L179" target="_blank" rel="noopener" title="vt.Page.mark_used_untrusted on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.mark_used_untrusted(mut p: Page)
-```
-
-<div class="ref-item" id="vt-Page-new"><a class="ref-name" href="#vt-Page-new">vt.Page.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L121" target="_blank" rel="noopener" title="vt.Page.new on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.new(rows_cap: u64) -> Page
-```
-
-<div class="ref-item" id="vt-Page-push_grapheme_pair"><a class="ref-name" href="#vt-Page-push_grapheme_pair">vt.Page.push_grapheme_pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L587" target="_blank" rel="noopener" title="vt.Page.push_grapheme_pair on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.push_grapheme_pair(mut p: Page, base: u32, extra: u32, cols: u64) -> Option<u32>
-```
-
-Insert a 2-scalar grapheme on `p`, compacting live entries if `MAX_PAGE_GRAPHEMES` is full.
-
-<div class="ref-item" id="vt-Page-push_grapheme_slice"><a class="ref-name" href="#vt-Page-push_grapheme_slice">vt.Page.push_grapheme_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L574" target="_blank" rel="noopener" title="vt.Page.push_grapheme_slice on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.push_grapheme_slice(mut p: Page, src: [u32], cols: u64) -> Option<u32>
-```
-
-Insert a scalar slice on `p`, compacting live entries if `MAX_PAGE_GRAPHEMES` is full.
-
-<div class="ref-item" id="vt-Page-release_buffers"><a class="ref-name" href="#vt-Page-release_buffers">vt.Page.release_buffers</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L426" target="_blank" rel="noopener" title="vt.Page.release_buffers on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.release_buffers(mut p: Page)
-```
-
-Replace all resident cell, metadata, and side-table buffers with empty zero-capacity
-buffers so their backing allocations return to the runtime allocator immediately.
-Preserves `epoch` and monotonically bumps `links.epoch` (matching `LinkPool.clear`)
-so cached link bindings cannot ABA-collide when a pruned page slot is reacquired.
-
-<div class="ref-item" id="vt-Page-reset"><a class="ref-name" href="#vt-Page-reset">vt.Page.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L440" target="_blank" rel="noopener" title="vt.Page.reset on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.reset(mut p: Page)
-```
-
-<div class="ref-item" id="vt-Page-reset_for_cap"><a class="ref-name" href="#vt-Page-reset_for_cap">vt.Page.reset_for_cap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L463" target="_blank" rel="noopener" title="vt.Page.reset_for_cap on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.reset_for_cap(mut p: Page, rows_cap: u64)
-```
-
-Reset `p` for reuse, dropping any `ColdPage` payload and reallocating `cells`/`meta`
-only when `p` was previously released (zero heap allocations on warm live pages).
-
-<div class="ref-item" id="vt-Page-row_slot"><a class="ref-name" href="#vt-Page-row_slot">vt.Page.row_slot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L169" target="_blank" rel="noopener" title="vt.Page.row_slot on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.row_slot(p: Page, rip: u64) -> u64
-```
-
-<div class="ref-item" id="vt-Page-scroll_general_meta"><a class="ref-name" href="#vt-Page-scroll_general_meta">vt.Page.scroll_general_meta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L364" target="_blank" rel="noopener" title="vt.Page.scroll_general_meta on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.scroll_general_meta(mut p: Page, rows_cap: u64, cols: u64, trip: u64, n: u64, shift: u64, fill_raw: u64, bf: u16, bu: u16, up: bool, cursor_rel: u64) -> (u64, u16)
-```
-
-General in-page scroll for `n > 1`, `!up`, or `shift == 0`. Rotates `row_slots`, shifts `meta`
-with a single hoisted `slice_mut`, clears evicted slots, and returns `(cur_slot, prev_flags)`.
-
-<div class="ref-item" id="vt-Page-scroll_up_one_meta"><a class="ref-name" href="#vt-Page-scroll_up_one_meta">vt.Page.scroll_up_one_meta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L232" target="_blank" rel="noopener" title="vt.Page.scroll_up_one_meta on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn Page.scroll_up_one_meta(mut p: Page, rows_cap: u64, cols: u64, trip: u64, shift: u64, fill_raw: u64, bf: u16, bu: u16, cursor_rel: u64) -> (u64, u16)
-```
-
-Fast in-page upward scroll by 1 row (`shift > 0`): rotates `row_slots` and shifts `meta`
-with single hoisted `slice_mut` borrows, clears the evicted slot, and returns
-`(cur_slot, prev_flags)` where `prev_flags` is the new `flags` of `trip + shift - 1`.
-
-<p class="ref-owner" id="of-vt-PageList"><a href="#vt-PageList">vt.PageList</a></p>
-
-<div class="ref-item" id="vt-PageList-append_blank_row"><a class="ref-name" href="#vt-PageList-append_blank_row">vt.PageList.append_blank_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L1065" target="_blank" rel="noopener" title="vt.PageList.append_blank_row on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.append_blank_row(mut pl: PageList, fill_raw: u64) -> u64
-```
-
-Append one freshly blanked row (filled with `fill_raw`) at the end of `pl`.
-Returns the number of oldest rows evicted if a page was recycled (else `0`).
-
-<div class="ref-item" id="vt-PageList-copy_row_within"><a class="ref-name" href="#vt-PageList-copy_row_within">vt.PageList.copy_row_within</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L1346" target="_blank" rel="noopener" title="vt.PageList.copy_row_within on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.copy_row_within(mut pl: PageList, dst_abs: u64, src_abs: u64)
-```
-
-Copy row `src_abs` to `dst_abs` within the same `PageList` (`src_abs != dst_abs`).
-
-<div class="ref-item" id="vt-PageList-drop_oldest"><a class="ref-name" href="#vt-PageList-drop_oldest">vt.PageList.drop_oldest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L1137" target="_blank" rel="noopener" title="vt.PageList.drop_oldest on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.drop_oldest(mut pl: PageList, keep_rows: u64)
-```
-
-Discard all rows before the last `keep_rows` rows (used by `ED 3` and same-width resize).
-
-<div class="ref-item" id="vt-PageList-flush_sb0_ring"><a class="ref-name" href="#vt-PageList-flush_sb0_ring">vt.PageList.flush_sb0_ring</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L853" target="_blank" rel="noopener" title="vt.PageList.flush_sb0_ring on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.flush_sb0_ring(mut pl: PageList)
-```
-
-Compact deferred single-page non-scrollback ring scrolls in place over `[top .. top + len)`,
-rotating `row_slots[top..end]` left by `defer_head` and restoring saved `RowMeta.id`s with
-bumped `RowMeta.gen`s. `start_row` and `row_count` stay untouched.
-
-<div class="ref-item" id="vt-PageList-locate"><a class="ref-name" href="#vt-PageList-locate">vt.PageList.locate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L760" target="_blank" rel="noopener" title="vt.PageList.locate on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.locate(pl: PageList, abs_row: u64) -> RowLoc
-```
-
-<div class="ref-item" id="vt-PageList-materialize_all"><a class="ref-name" href="#vt-PageList-materialize_all">vt.PageList.materialize_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L995" target="_blank" rel="noopener" title="vt.PageList.materialize_all on GitHub">pkg/vt/page/compress.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.materialize_all(mut pl: PageList)
-```
-
-Materialize every active `Cold` page in `pl` back to `Live`, reusing one scratch workspace.
-
-<div class="ref-item" id="vt-PageList-materialize_page"><a class="ref-name" href="#vt-PageList-materialize_page">vt.PageList.materialize_page</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L985" target="_blank" rel="noopener" title="vt.PageList.materialize_page on GitHub">pkg/vt/page/compress.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.materialize_page(mut pl: PageList, pid: u64)
-```
-
-Materialize a single `Cold` page `pid` in place.
-
-<div class="ref-item" id="vt-PageList-materialize_page_with"><a class="ref-name" href="#vt-PageList-materialize_page_with">vt.PageList.materialize_page_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L931" target="_blank" rel="noopener" title="vt.PageList.materialize_page_with on GitHub">pkg/vt/page/compress.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.materialize_page_with(mut pl: PageList, pid: u64, mut scratch: std.compress.zstd.DecompressScratch, mut raw_buf: Vec<u8>)
-```
-
-Materialize `pl.pages[pid]` in place if it is `Cold`, reusing `scratch` and `raw_buf`.
-
-<div class="ref-item" id="vt-PageList-new"><a class="ref-name" href="#vt-PageList-new">vt.PageList.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L712" target="_blank" rel="noopener" title="vt.PageList.new on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.new(viewport_rows: u64, cols: u64, max_bytes: u64, has_scrollback: bool, initial_row_id: u64) -> PageList
-```
-
-<div class="ref-item" id="vt-PageList-sb0_defer_scroll_up_one"><a class="ref-name" href="#vt-PageList-sb0_defer_scroll_up_one">vt.PageList.sb0_defer_scroll_up_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page.blood#L874" target="_blank" rel="noopener" title="vt.PageList.sb0_defer_scroll_up_one on GitHub">pkg/vt/page.blood ↗</a></div>
-
-```blood sig
-pub fn PageList.sb0_defer_scroll_up_one(mut pl: PageList, top: u64, len: u64, fill_raw: u64, bf: u16, bu: u16) -> (u32, u32, u64, u16)
-```
-
-Amortized O(1) in-place modulo scroll by 1 row over `[top .. top + len)` on a single-page
-non-scrollback screen. Returns `(page_id, evicted_row_in_page, evicted_cell_off, prev_flags)`.
-
-<p class="ref-owner" id="of-vt-Palette"><a href="#vt-Palette">vt.Palette</a></p>
-
-<div class="ref-item" id="vt-Palette-default_dark"><a class="ref-name" href="#vt-Palette-default_dark">vt.Palette.default_dark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L321" target="_blank" rel="noopener" title="vt.Palette.default_dark on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Palette.default_dark() -> Palette
-```
-
-<div class="ref-item" id="vt-Palette-get"><a class="ref-name" href="#vt-Palette-get">vt.Palette.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L334" target="_blank" rel="noopener" title="vt.Palette.get on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Palette.get(p: Palette, target: ColorTarget) -> Rgb
-```
-
-<div class="ref-item" id="vt-Palette-reset"><a class="ref-name" href="#vt-Palette-reset">vt.Palette.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L365" target="_blank" rel="noopener" title="vt.Palette.reset on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Palette.reset(mut p: Palette, target: ColorTarget)
-```
-
-<div class="ref-item" id="vt-Palette-reset_all"><a class="ref-name" href="#vt-Palette-reset_all">vt.Palette.reset_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L379" target="_blank" rel="noopener" title="vt.Palette.reset_all on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Palette.reset_all(mut p: Palette)
-```
-
-<div class="ref-item" id="vt-Palette-set"><a class="ref-name" href="#vt-Palette-set">vt.Palette.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L351" target="_blank" rel="noopener" title="vt.Palette.set on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Palette.set(mut p: Palette, target: ColorTarget, color: Rgb)
-```
-
-<p class="ref-owner" id="of-vt-Parser"><a href="#vt-Parser">vt.Parser</a></p>
-
-<div class="ref-item" id="vt-Parser-new"><a class="ref-name" href="#vt-Parser-new">vt.Parser.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L191" target="_blank" rel="noopener" title="vt.Parser.new on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.new() -> Parser
-```
-
-<div class="ref-item" id="vt-Parser-osc_push"><a class="ref-name" href="#vt-Parser-osc_push">vt.Parser.osc_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L224" target="_blank" rel="noopener" title="vt.Parser.osc_push on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.osc_push(mut p: Parser, b: u8)
-```
-
-Push one byte into the capped OSC buffer; oversized payloads remain synchronized
-until `BEL`/`ST` and mark `osc_overflow` so truncated payloads are ignored.
-
-<div class="ref-item" id="vt-Parser-reset"><a class="ref-name" href="#vt-Parser-reset">vt.Parser.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L209" target="_blank" rel="noopener" title="vt.Parser.reset on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.reset(mut p: Parser)
-```
-
-<div class="ref-item" id="vt-Parser-str_clear"><a class="ref-name" href="#vt-Parser-str_clear">vt.Parser.str_clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L254" target="_blank" rel="noopener" title="vt.Parser.str_clear on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.str_clear(mut p: Parser)
-```
-
-Reset shared DCS/APC capture state, releasing backing storage above 64 KiB.
-
-<div class="ref-item" id="vt-Parser-str_push"><a class="ref-name" href="#vt-Parser-str_push">vt.Parser.str_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/parser.blood#L264" target="_blank" rel="noopener" title="vt.Parser.str_push on GitHub">pkg/vt/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.str_push(mut p: Parser, b: u8, limit: u64)
-```
-
-Append one byte into the shared DCS/APC buffer, latching `str_overflow` at `limit`.
-
-<p class="ref-owner" id="of-vt-PixelSize"><a href="#vt-PixelSize">vt.PixelSize</a></p>
-
-<div class="ref-item" id="vt-PixelSize-new"><a class="ref-name" href="#vt-PixelSize-new">vt.PixelSize.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L32" target="_blank" rel="noopener" title="vt.PixelSize.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn PixelSize.new(width: u32, height: u32) -> PixelSize
-```
-
-<p class="ref-owner" id="of-vt-PromptMarks"><a href="#vt-PromptMarks">vt.PromptMarks</a></p>
-
-<div class="ref-item" id="vt-PromptMarks-clear"><a class="ref-name" href="#vt-PromptMarks-clear">vt.PromptMarks.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L78" target="_blank" rel="noopener" title="vt.PromptMarks.clear on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.clear(mut m: PromptMarks)
-```
-
-<div class="ref-item" id="vt-PromptMarks-evict_before"><a class="ref-name" href="#vt-PromptMarks-evict_before">vt.PromptMarks.evict_before</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L473" target="_blank" rel="noopener" title="vt.PromptMarks.evict_before on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.evict_before(mut m: PromptMarks, evicted_rows: u64)
-```
-
-Shift marks down by `evicted_rows` and drop any mark with `abs_row < evicted_rows`.
-
-<div class="ref-item" id="vt-PromptMarks-exit_code_at"><a class="ref-name" href="#vt-PromptMarks-exit_code_at">vt.PromptMarks.exit_code_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L621" target="_blank" rel="noopener" title="vt.PromptMarks.exit_code_at on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.exit_code_at(m: PromptMarks, index: u64) -> Option<i32>
-```
-
-Return the latest explicit `OSC 133 ; D ; <code>` exit code associated chronologically with
-the `.Prompt` entry at sorted `index`. Returns `.None` for non-`.Prompt` entries (including
-`.Output`, whose own code lives on `PromptPhase.Output`), unfinished prompts, and out-of-bounds
-`index`.
-
-<div class="ref-item" id="vt-PromptMarks-get"><a class="ref-name" href="#vt-PromptMarks-get">vt.PromptMarks.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L612" target="_blank" rel="noopener" title="vt.PromptMarks.get on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.get(m: PromptMarks, idx: u64) -> Option<PromptMark>
-```
-
-Return the mark at sorted `(abs_row, col, seq)` index `idx`, or `.None` if out of bounds.
-
-<div class="ref-item" id="vt-PromptMarks-len"><a class="ref-name" href="#vt-PromptMarks-len">vt.PromptMarks.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L88" target="_blank" rel="noopener" title="vt.PromptMarks.len on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.len(m: PromptMarks) -> u64
-```
-
-<div class="ref-item" id="vt-PromptMarks-new"><a class="ref-name" href="#vt-PromptMarks-new">vt.PromptMarks.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L63" target="_blank" rel="noopener" title="vt.PromptMarks.new on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.new() -> PromptMarks
-```
-
-<div class="ref-item" id="vt-PromptMarks-next_prompt"><a class="ref-name" href="#vt-PromptMarks-next_prompt">vt.PromptMarks.next_prompt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L646" target="_blank" rel="noopener" title="vt.PromptMarks.next_prompt on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.next_prompt(m: PromptMarks, abs_row: u64) -> Option<u64>
-```
-
-Return the smallest `abs_row` strictly greater than `abs_row` carrying a `Prompt` mark.
-
-<div class="ref-item" id="vt-PromptMarks-prev_prompt"><a class="ref-name" href="#vt-PromptMarks-prev_prompt">vt.PromptMarks.prev_prompt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L633" target="_blank" rel="noopener" title="vt.PromptMarks.prev_prompt on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.prev_prompt(m: PromptMarks, abs_row: u64) -> Option<u64>
-```
-
-Return the largest `abs_row` strictly less than `abs_row` carrying a `Prompt` mark.
-
-<div class="ref-item" id="vt-PromptMarks-record"><a class="ref-name" href="#vt-PromptMarks-record">vt.PromptMarks.record</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L353" target="_blank" rel="noopener" title="vt.PromptMarks.record on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.record(mut m: PromptMarks, mark: PromptMark)
-```
-
-Insert `mark` in ascending `(abs_row, col, seq)` order, replacing an existing mark with the
-same `(abs_row, col)` and phase kind in place, and dropping the chronologically oldest entry
-when `len() == MAX_PROMPT_MARKS`.
-
-<div class="ref-item" id="vt-PromptMarks-remap"><a class="ref-name" href="#vt-PromptMarks-remap">vt.PromptMarks.remap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L555" target="_blank" rel="noopener" title="vt.PromptMarks.remap on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.remap(mut m: PromptMarks, targets: [Option<MarkTarget>])
-```
-
-Update every entry in place from `targets` (1:1 with `0..len()`), dropping `.None` entries,
-and restore ascending `(abs_row, col, seq)` order if remapping reordered any entries.
-
-<div class="ref-item" id="vt-PromptMarks-sequence_at"><a class="ref-name" href="#vt-PromptMarks-sequence_at">vt.PromptMarks.sequence_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/protocol/marks.blood#L627" target="_blank" rel="noopener" title="vt.PromptMarks.sequence_at on GitHub">pkg/vt/protocol/marks.blood ↗</a></div>
-
-```blood sig
-pub fn PromptMarks.sequence_at(m: PromptMarks, index: u64) -> Option<u64>
-```
-
-Return the emission sequence number of the mark at sorted `index`, or `.None` if out of bounds.
-
-<p class="ref-owner" id="of-vt-Rgb"><a href="#vt-Rgb">vt.Rgb</a></p>
-
-<div class="ref-item" id="vt-Rgb-new"><a class="ref-name" href="#vt-Rgb-new">vt.Rgb.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L43" target="_blank" rel="noopener" title="vt.Rgb.new on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Rgb.new(r: u8, g: u8, b: u8) -> Rgb
-```
-
-<p class="ref-owner" id="of-vt-RowGen"><a href="#vt-RowGen">vt.RowGen</a></p>
-
-<div class="ref-item" id="vt-RowGen-new"><a class="ref-name" href="#vt-RowGen-new">vt.RowGen.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L323" target="_blank" rel="noopener" title="vt.RowGen.new on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowGen.new(raw: u32) -> RowGen
-```
-
-<div class="ref-item" id="vt-RowGen-raw"><a class="ref-name" href="#vt-RowGen-raw">vt.RowGen.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L328" target="_blank" rel="noopener" title="vt.RowGen.raw on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowGen.raw(g: RowGen) -> u32
-```
-
-<p class="ref-owner" id="of-vt-RowId"><a href="#vt-RowId">vt.RowId</a></p>
-
-<div class="ref-item" id="vt-RowId-new"><a class="ref-name" href="#vt-RowId-new">vt.RowId.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L307" target="_blank" rel="noopener" title="vt.RowId.new on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowId.new(raw: u64) -> RowId
-```
-
-<div class="ref-item" id="vt-RowId-raw"><a class="ref-name" href="#vt-RowId-raw">vt.RowId.raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L312" target="_blank" rel="noopener" title="vt.RowId.raw on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowId.raw(id: RowId) -> u64
-```
-
-<p class="ref-owner" id="of-vt-RowKey"><a href="#vt-RowKey">vt.RowKey</a></p>
-
-<div class="ref-item" id="vt-RowKey-new"><a class="ref-name" href="#vt-RowKey-new">vt.RowKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L340" target="_blank" rel="noopener" title="vt.RowKey.new on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowKey.new(id: RowId, gen: RowGen) -> RowKey
-```
-
-<p class="ref-owner" id="of-vt-RowMeta"><a href="#vt-RowMeta">vt.RowMeta</a></p>
-
-<div class="ref-item" id="vt-RowMeta-empty"><a class="ref-name" href="#vt-RowMeta-empty">vt.RowMeta.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L361" target="_blank" rel="noopener" title="vt.RowMeta.empty on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowMeta.empty(id: u64) -> RowMeta
-```
-
-<div class="ref-item" id="vt-RowMeta-is_double_width"><a class="ref-name" href="#vt-RowMeta-is_double_width">vt.RowMeta.is_double_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L59" target="_blank" rel="noopener" title="vt.RowMeta.is_double_width on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
-
-```blood sig
-pub fn RowMeta.is_double_width(m: RowMeta) -> bool
-```
-
-Return `true` when `m.flags` carries a double-width or double-height `LineSize`.
-
-<div class="ref-item" id="vt-RowMeta-is_wrapped"><a class="ref-name" href="#vt-RowMeta-is_wrapped">vt.RowMeta.is_wrapped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L366" target="_blank" rel="noopener" title="vt.RowMeta.is_wrapped on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowMeta.is_wrapped(m: RowMeta) -> bool
-```
-
-<div class="ref-item" id="vt-RowMeta-key"><a class="ref-name" href="#vt-RowMeta-key">vt.RowMeta.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L381" target="_blank" rel="noopener" title="vt.RowMeta.key on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowMeta.key(m: RowMeta) -> RowKey
-```
-
-<div class="ref-item" id="vt-RowMeta-line_size"><a class="ref-name" href="#vt-RowMeta-line_size">vt.RowMeta.line_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L53" target="_blank" rel="noopener" title="vt.RowMeta.line_size on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
-
-```blood sig
-pub fn RowMeta.line_size(m: RowMeta) -> LineSize
-```
-
-Decode the `LineSize` stored in `m.flags`.
-
-<div class="ref-item" id="vt-RowMeta-row_gen"><a class="ref-name" href="#vt-RowMeta-row_gen">vt.RowMeta.row_gen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L376" target="_blank" rel="noopener" title="vt.RowMeta.row_gen on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowMeta.row_gen(m: RowMeta) -> RowGen
-```
-
-<div class="ref-item" id="vt-RowMeta-row_id"><a class="ref-name" href="#vt-RowMeta-row_id">vt.RowMeta.row_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L371" target="_blank" rel="noopener" title="vt.RowMeta.row_id on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn RowMeta.row_id(m: RowMeta) -> RowId
-```
-
-<p class="ref-owner" id="of-vt-Screen"><a href="#vt-Screen">vt.Screen</a></p>
-
-<div class="ref-item" id="vt-Screen-active_is_dec_graphics"><a class="ref-name" href="#vt-Screen-active_is_dec_graphics">vt.Screen.active_is_dec_graphics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L281" target="_blank" rel="noopener" title="vt.Screen.active_is_dec_graphics on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.active_is_dec_graphics(s: Screen) -> bool
-```
-
-<div class="ref-item" id="vt-Screen-bind_active_link_at"><a class="ref-name" href="#vt-Screen-bind_active_link_at">vt.Screen.bind_active_link_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L391" target="_blank" rel="noopener" title="vt.Screen.bind_active_link_at on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.bind_active_link_at(mut s: Screen, page_id: u32, cell_off: u32) -> bool
-```
-
-Atomically bind `s.active_link` to `cell_off` on `page_id`, caching positive and negative
-lookups against `(page_id, links.epoch)` (which bumps whenever a link slot is freed or cleared).
-
-<div class="ref-item" id="vt-Screen-clear_all_tabs"><a class="ref-name" href="#vt-Screen-clear_all_tabs">vt.Screen.clear_all_tabs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L533" target="_blank" rel="noopener" title="vt.Screen.clear_all_tabs on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.clear_all_tabs(mut s: Screen)
-```
-
-<div class="ref-item" id="vt-Screen-clear_dirty"><a class="ref-name" href="#vt-Screen-clear_dirty">vt.Screen.clear_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L512" target="_blank" rel="noopener" title="vt.Screen.clear_dirty on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.clear_dirty(mut s: Screen)
-```
-
-<div class="ref-item" id="vt-Screen-clear_tab"><a class="ref-name" href="#vt-Screen-clear_tab">vt.Screen.clear_tab</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L546" target="_blank" rel="noopener" title="vt.Screen.clear_tab on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.clear_tab(mut s: Screen, col: u64)
-```
-
-<div class="ref-item" id="vt-Screen-compress_cold_scrollback"><a class="ref-name" href="#vt-Screen-compress_cold_scrollback">vt.Screen.compress_cold_scrollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L1184" target="_blank" rel="noopener" title="vt.Screen.compress_cold_scrollback on GitHub">pkg/vt/page/compress.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.compress_cold_scrollback(mut s: Screen, max_pages: u64) -> CompressReport
-```
-
-Incrementally compress up to `max_pages` oldest eligible cold scrollback pages on `s`.
-When `max_pages == 0`, performs no compression or pruning and reports `has_more` only
-(including whether excess resident pages beyond `CM_FREE_LIST_KEEP` remain on `s.pages.free`).
-
-<div class="ref-item" id="vt-Screen-cursor_row_loc"><a class="ref-name" href="#vt-Screen-cursor_row_loc">vt.Screen.cursor_row_loc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L311" target="_blank" rel="noopener" title="vt.Screen.cursor_row_loc on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.cursor_row_loc(mut s: Screen) -> RowLoc
-```
-
-<div class="ref-item" id="vt-Screen-dirty_state"><a class="ref-name" href="#vt-Screen-dirty_state">vt.Screen.dirty_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L223" target="_blank" rel="noopener" title="vt.Screen.dirty_state on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.dirty_state(s: Screen) -> DirtyState
-```
-
-Coarse dirty summary for snapshot builders.
-
-<div class="ref-item" id="vt-Screen-effective_left"><a class="ref-name" href="#vt-Screen-effective_left">vt.Screen.effective_left</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L211" target="_blank" rel="noopener" title="vt.Screen.effective_left on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.effective_left(s: Screen, modes: Modes) -> u64
-```
-
-Active left column margin (`0` unless `DECLRMM` is enabled).
-
-<div class="ref-item" id="vt-Screen-effective_right"><a class="ref-name" href="#vt-Screen-effective_right">vt.Screen.effective_right</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L217" target="_blank" rel="noopener" title="vt.Screen.effective_right on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.effective_right(s: Screen, modes: Modes) -> u64
-```
-
-Active inclusive right column margin (`cols - 1` unless `DECLRMM` is enabled).
-
-<div class="ref-item" id="vt-Screen-flush_sb0_ring"><a class="ref-name" href="#vt-Screen-flush_sb0_ring">vt.Screen.flush_sb0_ring</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L324" target="_blank" rel="noopener" title="vt.Screen.flush_sb0_ring on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.flush_sb0_ring(mut s: Screen)
-```
-
-Flush any deferred single-page non-scrollback ring scrolls back into slot order,
-restoring stable `RowId`s, advancing `RowGen`s, and clearing `cached_row`.
-
-<div class="ref-item" id="vt-Screen-has_active_link"><a class="ref-name" href="#vt-Screen-has_active_link">vt.Screen.has_active_link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L299" target="_blank" rel="noopener" title="vt.Screen.has_active_link on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.has_active_link(s: Screen) -> bool
-```
-
-<div class="ref-item" id="vt-Screen-has_single_shift"><a class="ref-name" href="#vt-Screen-has_single_shift">vt.Screen.has_single_shift</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L294" target="_blank" rel="noopener" title="vt.Screen.has_single_shift on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.has_single_shift(s: Screen) -> bool
-```
-
-Reports whether a one-shot `SS2` or `SS3` charset override is pending.
-
-<div class="ref-item" id="vt-Screen-has_tab"><a class="ref-name" href="#vt-Screen-has_tab">vt.Screen.has_tab</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L551" target="_blank" rel="noopener" title="vt.Screen.has_tab on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.has_tab(s: Screen, col: u64) -> bool
-```
-
-<div class="ref-item" id="vt-Screen-invalidate_row_cache"><a class="ref-name" href="#vt-Screen-invalidate_row_cache">vt.Screen.invalidate_row_cache</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L263" target="_blank" rel="noopener" title="vt.Screen.invalidate_row_cache on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.invalidate_row_cache(mut s: Screen)
-```
-
-<div class="ref-item" id="vt-Screen-invalidate_style_cache"><a class="ref-name" href="#vt-Screen-invalidate_style_cache">vt.Screen.invalidate_style_cache</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L268" target="_blank" rel="noopener" title="vt.Screen.invalidate_style_cache on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.invalidate_style_cache(mut s: Screen)
-```
-
-<div class="ref-item" id="vt-Screen-is_dirty"><a class="ref-name" href="#vt-Screen-is_dirty">vt.Screen.is_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L524" target="_blank" rel="noopener" title="vt.Screen.is_dirty on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.is_dirty(s: Screen, row: u64) -> bool
-```
-
-<div class="ref-item" id="vt-Screen-live_abs_row"><a class="ref-name" href="#vt-Screen-live_abs_row">vt.Screen.live_abs_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L256" target="_blank" rel="noopener" title="vt.Screen.live_abs_row on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.live_abs_row(s: Screen, row: u64) -> u64
-```
-
-Convert a live active-screen row `0..s.rows` (ignoring `scroll_offset`) to absolute row.
-
-<div class="ref-item" id="vt-Screen-mark_all_dirty"><a class="ref-name" href="#vt-Screen-mark_all_dirty">vt.Screen.mark_all_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L495" target="_blank" rel="noopener" title="vt.Screen.mark_all_dirty on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.mark_all_dirty(mut s: Screen)
-```
-
-<div class="ref-item" id="vt-Screen-mark_dirty"><a class="ref-name" href="#vt-Screen-mark_dirty">vt.Screen.mark_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L451" target="_blank" rel="noopener" title="vt.Screen.mark_dirty on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.mark_dirty(mut s: Screen, row: u64)
-```
-
-<div class="ref-item" id="vt-Screen-mark_dirty_loc"><a class="ref-name" href="#vt-Screen-mark_dirty_loc">vt.Screen.mark_dirty_loc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L489" target="_blank" rel="noopener" title="vt.Screen.mark_dirty_loc on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.mark_dirty_loc(mut s: Screen, row: u64, loc: RowLoc, extra_flags: u16, end_col: u64)
-```
-
-<div class="ref-item" id="vt-Screen-mark_dirty_loc_n"><a class="ref-name" href="#vt-Screen-mark_dirty_loc_n">vt.Screen.mark_dirty_loc_n</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L481" target="_blank" rel="noopener" title="vt.Screen.mark_dirty_loc_n on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.mark_dirty_loc_n(mut s: Screen, row: u64, loc: RowLoc, extra_flags: u16, end_col: u64, steps: u64)
-```
-
-<div class="ref-item" id="vt-Screen-materialize_viewport"><a class="ref-name" href="#vt-Screen-materialize_viewport">vt.Screen.materialize_viewport</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L1073" target="_blank" rel="noopener" title="vt.Screen.materialize_viewport on GitHub">pkg/vt/page/compress.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.materialize_viewport(mut s: Screen)
-```
-
-Materialize any `Cold` page in the compression-protected band: the visible viewport plus one
-guard page above it, and the live viewport plus one guard page above it (`cm_protected_ranges`).
-Performs zero heap allocation when every protected page is already live.
-
-<div class="ref-item" id="vt-Screen-new"><a class="ref-name" href="#vt-Screen-new">vt.Screen.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L143" target="_blank" rel="noopener" title="vt.Screen.new on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.new(rows: u64, cols: u64, max_bytes: u64, has_scrollback: bool, initial_row_id: u64) -> Screen
-```
-
-<div class="ref-item" id="vt-Screen-reset_tabs"><a class="ref-name" href="#vt-Screen-reset_tabs">vt.Screen.reset_tabs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L529" target="_blank" rel="noopener" title="vt.Screen.reset_tabs on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.reset_tabs(mut s: Screen)
-```
-
-<div class="ref-item" id="vt-Screen-resolve_style_for_page"><a class="ref-name" href="#vt-Screen-resolve_style_for_page">vt.Screen.resolve_style_for_page</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L366" target="_blank" rel="noopener" title="vt.Screen.resolve_style_for_page on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.resolve_style_for_page(mut s: Screen, page_id: u32) -> u16
-```
-
-Ensure `cached_style_id` and `cached_ascii_base` are valid for `page_id`.
-
-<div class="ref-item" id="vt-Screen-row_meta"><a class="ref-name" href="#vt-Screen-row_meta">vt.Screen.row_meta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L235" target="_blank" rel="noopener" title="vt.Screen.row_meta on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.row_meta(s: Screen, abs_row: u64) -> RowMeta
-```
-
-Read the `RowMeta` header for an in-bounds `abs_row`; on a cold page this decodes the page per call, so scan large cold ranges with `format_terminal_plain`/`format_terminal_vt`/`search_step` or call `decompress_all_scrollback` first.
-
-<div class="ref-item" id="vt-Screen-scrollback_len"><a class="ref-name" href="#vt-Screen-scrollback_len">vt.Screen.scrollback_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L205" target="_blank" rel="noopener" title="vt.Screen.scrollback_len on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.scrollback_len(s: Screen) -> u64
-```
-
-<div class="ref-item" id="vt-Screen-scrollback_stats"><a class="ref-name" href="#vt-Screen-scrollback_stats">vt.Screen.scrollback_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/page/compress.blood#L1282" target="_blank" rel="noopener" title="vt.Screen.scrollback_stats on GitHub">pkg/vt/page/compress.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.scrollback_stats(s: Screen) -> ScrollbackStats
-```
-
-Compute residency and compression statistics across `s`'s active page ring.
-
-<div class="ref-item" id="vt-Screen-selection_line_range"><a class="ref-name" href="#vt-Screen-selection_line_range">vt.Screen.selection_line_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/select.blood#L175" target="_blank" rel="noopener" title="vt.Screen.selection_line_range on GitHub">pkg/vt/screen/select.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.selection_line_range(s: Screen, sel: Selection) -> Option<(u64, u64)>
-```
-
-Return the inclusive `(lo, hi)` absolute row range of the soft-wrapped logical lines
-covering `sel`, regardless of `sel.kind` (endpoint columns are ignored).
-
-Orders `sel` via `Selection.ordered`, returns `.None` when `s.pages.total_rows == 0` or
-the ordered start row is `>= s.pages.total_rows`, and clamps the ordered end row to
-`s.pages.total_rows - 1` before expanding across `ROW_WRAP` through a single-entry
-`PageReadCache` (zero heap allocation when `s.pages.cold_count == 0`).
-
-<div class="ref-item" id="vt-Screen-set_tab"><a class="ref-name" href="#vt-Screen-set_tab">vt.Screen.set_tab</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L541" target="_blank" rel="noopener" title="vt.Screen.set_tab on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.set_tab(mut s: Screen, col: u64)
-```
-
-<div class="ref-item" id="vt-Screen-viewport_abs_row"><a class="ref-name" href="#vt-Screen-viewport_abs_row">vt.Screen.viewport_abs_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen.blood#L247" target="_blank" rel="noopener" title="vt.Screen.viewport_abs_row on GitHub">pkg/vt/screen.blood ↗</a></div>
-
-```blood sig
-pub fn Screen.viewport_abs_row(s: Screen, row: u64) -> u64
-```
-
-Convert a visible viewport row `0..s.rows` (accounting for `scroll_offset`) into an
-absolute row index in `s.pages`.
-
-<p class="ref-owner" id="of-vt-Selection"><a href="#vt-Selection">vt.Selection</a></p>
-
-<div class="ref-item" id="vt-Selection-ordered"><a class="ref-name" href="#vt-Selection-ordered">vt.Selection.ordered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/select.blood#L35" target="_blank" rel="noopener" title="vt.Selection.ordered on GitHub">pkg/vt/screen/select.blood ↗</a></div>
-
-```blood sig
-pub fn Selection.ordered(s: Selection) -> (AbsPoint, AbsPoint)
-```
-
-Return `(start, end)` ordered lexicographically by `(abs_row, col)`.
-
-<p class="ref-owner" id="of-vt-SemanticKind"><a href="#vt-SemanticKind">vt.SemanticKind</a></p>
-
-<div class="ref-item" id="vt-SemanticKind-to_bits"><a class="ref-name" href="#vt-SemanticKind-to_bits">vt.SemanticKind.to_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/cell.blood#L93" target="_blank" rel="noopener" title="vt.SemanticKind.to_bits on GitHub">pkg/vt/cell.blood ↗</a></div>
-
-```blood sig
-pub fn SemanticKind.to_bits(k: SemanticKind) -> u64
-```
-
-<p class="ref-owner" id="of-vt-Snapshot"><a href="#vt-Snapshot">vt.Snapshot</a></p>
-
-<div class="ref-item" id="vt-Snapshot-empty"><a class="ref-name" href="#vt-Snapshot-empty">vt.Snapshot.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/snapshot.blood#L83" target="_blank" rel="noopener" title="vt.Snapshot.empty on GitHub">pkg/vt/snapshot.blood ↗</a></div>
-
-```blood sig
-pub fn Snapshot.empty() -> Snapshot
-```
-
-<p class="ref-owner" id="of-vt-Style"><a href="#vt-Style">vt.Style</a></p>
-
-<div class="ref-item" id="vt-Style-bg"><a class="ref-name" href="#vt-Style-bg">vt.Style.bg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L189" target="_blank" rel="noopener" title="vt.Style.bg on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.bg(s: Style) -> Color
-```
-
-<div class="ref-item" id="vt-Style-default"><a class="ref-name" href="#vt-Style-default">vt.Style.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L168" target="_blank" rel="noopener" title="vt.Style.default on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.default() -> Style
-```
-
-<div class="ref-item" id="vt-Style-erase_cell_raw"><a class="ref-name" href="#vt-Style-erase_cell_raw">vt.Style.erase_cell_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L220" target="_blank" rel="noopener" title="vt.Style.erase_cell_raw on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.erase_cell_raw(s: Style) -> u64
-```
-
-Raw `Cell` word used to fill erased cells under background color erase (BCE).
-
-<div class="ref-item" id="vt-Style-fg"><a class="ref-name" href="#vt-Style-fg">vt.Style.fg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L184" target="_blank" rel="noopener" title="vt.Style.fg on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.fg(s: Style) -> Color
-```
-
-<div class="ref-item" id="vt-Style-has_attr"><a class="ref-name" href="#vt-Style-has_attr">vt.Style.has_attr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L214" target="_blank" rel="noopener" title="vt.Style.has_attr on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.has_attr(s: Style, bit: u16) -> bool
-```
-
-<div class="ref-item" id="vt-Style-is_default"><a class="ref-name" href="#vt-Style-is_default">vt.Style.is_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L179" target="_blank" rel="noopener" title="vt.Style.is_default on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.is_default(s: Style) -> bool
-```
-
-<div class="ref-item" id="vt-Style-set_underline"><a class="ref-name" href="#vt-Style-set_underline">vt.Style.set_underline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L204" target="_blank" rel="noopener" title="vt.Style.set_underline on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.set_underline(mut s: Style, kind: Underline)
-```
-
-<div class="ref-item" id="vt-Style-underline"><a class="ref-name" href="#vt-Style-underline">vt.Style.underline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L199" target="_blank" rel="noopener" title="vt.Style.underline on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.underline(s: Style) -> Underline
-```
-
-<div class="ref-item" id="vt-Style-underline_color"><a class="ref-name" href="#vt-Style-underline_color">vt.Style.underline_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L194" target="_blank" rel="noopener" title="vt.Style.underline_color on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.underline_color(s: Style) -> Color
-```
-
-<div class="ref-item" id="vt-Style-with_underline"><a class="ref-name" href="#vt-Style-with_underline">vt.Style.with_underline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L209" target="_blank" rel="noopener" title="vt.Style.with_underline on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Style.with_underline(s: Style, kind: Underline) -> Style
-```
-
-<p class="ref-owner" id="of-vt-StyleTable"><a href="#vt-StyleTable">vt.StyleTable</a></p>
-
-<div class="ref-item" id="vt-StyleTable-clear"><a class="ref-name" href="#vt-StyleTable-clear">vt.StyleTable.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L418" target="_blank" rel="noopener" title="vt.StyleTable.clear on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn StyleTable.clear(mut t: StyleTable)
-```
-
-<div class="ref-item" id="vt-StyleTable-get"><a class="ref-name" href="#vt-StyleTable-get">vt.StyleTable.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L433" target="_blank" rel="noopener" title="vt.StyleTable.get on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn StyleTable.get(t: StyleTable, id: u16) -> Style
-```
-
-<div class="ref-item" id="vt-StyleTable-len"><a class="ref-name" href="#vt-StyleTable-len">vt.StyleTable.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L414" target="_blank" rel="noopener" title="vt.StyleTable.len on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn StyleTable.len(t: StyleTable) -> u64
-```
-
-<div class="ref-item" id="vt-StyleTable-new"><a class="ref-name" href="#vt-StyleTable-new">vt.StyleTable.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L407" target="_blank" rel="noopener" title="vt.StyleTable.new on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn StyleTable.new() -> StyleTable
-```
-
-<div class="ref-item" id="vt-StyleTable-rebuild_buckets"><a class="ref-name" href="#vt-StyleTable-rebuild_buckets">vt.StyleTable.rebuild_buckets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L474" target="_blank" rel="noopener" title="vt.StyleTable.rebuild_buckets on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn StyleTable.rebuild_buckets(mut t: StyleTable) -> bool
-```
-
-Rebuild the open-addressed lookup buckets from `t.entries` (used after deserializing a page).
-Returns `false` without modifying `t.buckets` if any two entries in `1..t.entries.len()` are equal.
-
-<div class="ref-item" id="vt-StyleTable-try_intern"><a class="ref-name" href="#vt-StyleTable-try_intern">vt.StyleTable.try_intern</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L514" target="_blank" rel="noopener" title="vt.StyleTable.try_intern on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn StyleTable.try_intern(mut t: StyleTable, s: Style) -> Option<u16>
-```
-
-Look up `s` or insert it. Returns `Option.None` only if all `65535` slots are full
-(callers then compact live styles on the page and retry).
-
-<p class="ref-owner" id="of-vt-Terminal"><a href="#vt-Terminal">vt.Terminal</a></p>
-
-<div class="ref-item" id="vt-Terminal-allocated_cell_bytes"><a class="ref-name" href="#vt-Terminal-allocated_cell_bytes">vt.Terminal.allocated_cell_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L774" target="_blank" rel="noopener" title="vt.Terminal.allocated_cell_bytes on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.allocated_cell_bytes(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-cell"><a class="ref-name" href="#vt-Terminal-cell">vt.Terminal.cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L671" target="_blank" rel="noopener" title="vt.Terminal.cell on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.cell(t: Terminal, row: u64, col: u64) -> Cell
-```
-
-<div class="ref-item" id="vt-Terminal-check_paste"><a class="ref-name" href="#vt-Terminal-check_paste">vt.Terminal.check_paste</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L839" target="_blank" rel="noopener" title="vt.Terminal.check_paste on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.check_paste(t: Terminal, text: str) -> PasteCheck
-```
-
-<div class="ref-item" id="vt-Terminal-clear_dirty"><a class="ref-name" href="#vt-Terminal-clear_dirty">vt.Terminal.clear_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L752" target="_blank" rel="noopener" title="vt.Terminal.clear_dirty on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.clear_dirty(mut t: Terminal)
-```
-
-<div class="ref-item" id="vt-Terminal-clear_scrollback"><a class="ref-name" href="#vt-Terminal-clear_scrollback">vt.Terminal.clear_scrollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L403" target="_blank" rel="noopener" title="vt.Terminal.clear_scrollback on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.clear_scrollback(mut t: Terminal)
-```
-
-<div class="ref-item" id="vt-Terminal-clear_selection"><a class="ref-name" href="#vt-Terminal-clear_selection">vt.Terminal.clear_selection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L863" target="_blank" rel="noopener" title="vt.Terminal.clear_selection on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.clear_selection(mut t: Terminal)
-```
-
-<div class="ref-item" id="vt-Terminal-cols"><a class="ref-name" href="#vt-Terminal-cols">vt.Terminal.cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L448" target="_blank" rel="noopener" title="vt.Terminal.cols on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.cols(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-complete_kitty_transfer"><a class="ref-name" href="#vt-Terminal-complete_kitty_transfer">vt.Terminal.complete_kitty_transfer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L309" target="_blank" rel="noopener" title="vt.Terminal.complete_kitty_transfer on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.complete_kitty_transfer(mut t: Terminal, move payload: Result<Vec<u8>, KittyTransferError>)
-```
-
-Complete the paused external Kitty transfer returned by `Terminal.feed_until_kitty_transfer`.
-
-<div class="ref-item" id="vt-Terminal-compress_cold_scrollback"><a class="ref-name" href="#vt-Terminal-compress_cold_scrollback">vt.Terminal.compress_cold_scrollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L796" target="_blank" rel="noopener" title="vt.Terminal.compress_cold_scrollback on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.compress_cold_scrollback(mut t: Terminal, max_pages: u64) -> CompressReport
-```
-
-Incrementally compress up to `max_pages` oldest eligible cold scrollback pages on the
-primary screen (leaving the alternate screen, live viewport, visible viewport, and their
-immediate guard pages hot). Pass `max_pages == 0` to query `has_more` (including excess resident free-list pages beyond 2) without modifying state.
-
-<div class="ref-item" id="vt-Terminal-cursor"><a class="ref-name" href="#vt-Terminal-cursor">vt.Terminal.cursor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L476" target="_blank" rel="noopener" title="vt.Terminal.cursor on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.cursor(t: Terminal) -> Cursor
-```
-
-<div class="ref-item" id="vt-Terminal-cwd"><a class="ref-name" href="#vt-Terminal-cwd">vt.Terminal.cwd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L491" target="_blank" rel="noopener" title="vt.Terminal.cwd on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.cwd(t: Terminal) -> str
-```
-
-<div class="ref-item" id="vt-Terminal-decompress_all_scrollback"><a class="ref-name" href="#vt-Terminal-decompress_all_scrollback">vt.Terminal.decompress_all_scrollback</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L801" target="_blank" rel="noopener" title="vt.Terminal.decompress_all_scrollback on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.decompress_all_scrollback(mut t: Terminal)
-```
-
-Materialize every cold primary-screen scrollback page back into uncompressed `Live` storage.
-
-<div class="ref-item" id="vt-Terminal-dirty_words"><a class="ref-name" href="#vt-Terminal-dirty_words">vt.Terminal.dirty_words</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L759" target="_blank" rel="noopener" title="vt.Terminal.dirty_words on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.dirty_words(t: Terminal) -> [u64]
-```
-
-<div class="ref-item" id="vt-Terminal-drain_events"><a class="ref-name" href="#vt-Terminal-drain_events">vt.Terminal.drain_events</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L495" target="_blank" rel="noopener" title="vt.Terminal.drain_events on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.drain_events(mut t: Terminal, mut out: Vec<Event>)
-```
-
-<div class="ref-item" id="vt-Terminal-encode_color_scheme_report"><a class="ref-name" href="#vt-Terminal-encode_color_scheme_report">vt.Terminal.encode_color_scheme_report</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L850" target="_blank" rel="noopener" title="vt.Terminal.encode_color_scheme_report on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.encode_color_scheme_report(t: Terminal) -> std.bytes.Bytes
-```
-
-<div class="ref-item" id="vt-Terminal-encode_focus"><a class="ref-name" href="#vt-Terminal-encode_focus">vt.Terminal.encode_focus</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L833" target="_blank" rel="noopener" title="vt.Terminal.encode_focus on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.encode_focus(t: Terminal, focused: bool) -> std.bytes.Bytes
-```
-
-<div class="ref-item" id="vt-Terminal-encode_key"><a class="ref-name" href="#vt-Terminal-encode_key">vt.Terminal.encode_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L810" target="_blank" rel="noopener" title="vt.Terminal.encode_key on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.encode_key(t: Terminal, ev: KeyEvent, option_as_alt: OptionAsAlt) -> std.bytes.Bytes
-```
-
-<div class="ref-item" id="vt-Terminal-encode_mouse"><a class="ref-name" href="#vt-Terminal-encode_mouse">vt.Terminal.encode_mouse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L821" target="_blank" rel="noopener" title="vt.Terminal.encode_mouse on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.encode_mouse(t: Terminal, ev: MouseEvent) -> std.bytes.Bytes
-```
-
-<div class="ref-item" id="vt-Terminal-encode_paste"><a class="ref-name" href="#vt-Terminal-encode_paste">vt.Terminal.encode_paste</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L827" target="_blank" rel="noopener" title="vt.Terminal.encode_paste on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.encode_paste(t: Terminal, text: str) -> std.bytes.Bytes
-```
-
-<div class="ref-item" id="vt-Terminal-encode_resize_report"><a class="ref-name" href="#vt-Terminal-encode_resize_report">vt.Terminal.encode_resize_report</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L844" target="_blank" rel="noopener" title="vt.Terminal.encode_resize_report on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.encode_resize_report(t: Terminal) -> std.bytes.Bytes
-```
-
-<div class="ref-item" id="vt-Terminal-feed"><a class="ref-name" href="#vt-Terminal-feed">vt.Terminal.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L297" target="_blank" rel="noopener" title="vt.Terminal.feed on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.feed(mut t: Terminal, data: [u8])
-```
-
-<div class="ref-item" id="vt-Terminal-feed_str"><a class="ref-name" href="#vt-Terminal-feed_str">vt.Terminal.feed_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L313" target="_blank" rel="noopener" title="vt.Terminal.feed_str on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.feed_str(mut t: Terminal, s: str)
-```
-
-<div class="ref-item" id="vt-Terminal-feed_until_kitty_transfer"><a class="ref-name" href="#vt-Terminal-feed_until_kitty_transfer">vt.Terminal.feed_until_kitty_transfer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L304" target="_blank" rel="noopener" title="vt.Terminal.feed_until_kitty_transfer on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.feed_until_kitty_transfer(mut t: Terminal, data: [u8]) -> KittyFeedStep
-```
-
-Feed `data` like `Terminal.feed`, pausing immediately after the terminator of the first
-non-direct Kitty transmission command (`t=f`, `t=t`, or `t=s`) so a local host can safely load
-the referenced bytes and call `Terminal.complete_kitty_transfer` before resuming from `consumed`.
-
-<div class="ref-item" id="vt-Terminal-find_all"><a class="ref-name" href="#vt-Terminal-find_all">vt.Terminal.find_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L891" target="_blank" rel="noopener" title="vt.Terminal.find_all on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.find_all(t: Terminal, needle: str) -> Vec<SearchMatch>
-```
-
-<div class="ref-item" id="vt-Terminal-format_html"><a class="ref-name" href="#vt-Terminal-format_html">vt.Terminal.format_html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/format/html.blood#L590" target="_blank" rel="noopener" title="vt.Terminal.format_html on GitHub">pkg/vt/format/html.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.format_html(t: Terminal, max_scrollback: u64) -> str
-```
-
-Serialize up to `max_scrollback` scrollback rows plus the active viewport as HTML.
-
-<div class="ref-item" id="vt-Terminal-format_html_with"><a class="ref-name" href="#vt-Terminal-format_html_with">vt.Terminal.format_html_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/format/html.blood#L595" target="_blank" rel="noopener" title="vt.Terminal.format_html_with on GitHub">pkg/vt/format/html.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.format_html_with(t: Terminal, options: HtmlFormatOptions) -> str
-```
-
-Serialize the active screen and optional scrollback as HTML using `options`.
-
-<div class="ref-item" id="vt-Terminal-format_plain"><a class="ref-name" href="#vt-Terminal-format_plain">vt.Terminal.format_plain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L916" target="_blank" rel="noopener" title="vt.Terminal.format_plain on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.format_plain(t: Terminal, max_scrollback_rows: u64) -> str
-```
-
-<div class="ref-item" id="vt-Terminal-format_vt"><a class="ref-name" href="#vt-Terminal-format_vt">vt.Terminal.format_vt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L912" target="_blank" rel="noopener" title="vt.Terminal.format_vt on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.format_vt(t: Terminal, max_scrollback_rows: u64) -> str
-```
-
-<div class="ref-item" id="vt-Terminal-generation"><a class="ref-name" href="#vt-Terminal-generation">vt.Terminal.generation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L766" target="_blank" rel="noopener" title="vt.Terminal.generation on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.generation(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-glyph_contains"><a class="ref-name" href="#vt-Terminal-glyph_contains">vt.Terminal.glyph_contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1024" target="_blank" rel="noopener" title="vt.Terminal.glyph_contains on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.glyph_contains(t: Terminal, cp: u32) -> bool
-```
-
-Return `true` when PUA scalar `cp` has a registered custom glyph in the terminal's glossary.
-
-<div class="ref-item" id="vt-Terminal-glyph_count"><a class="ref-name" href="#vt-Terminal-glyph_count">vt.Terminal.glyph_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1019" target="_blank" rel="noopener" title="vt.Terminal.glyph_count on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.glyph_count(t: Terminal) -> u64
-```
-
-Return the number of custom glyphs currently registered in the terminal's glossary.
-
-<div class="ref-item" id="vt-Terminal-glyph_revision"><a class="ref-name" href="#vt-Terminal-glyph_revision">vt.Terminal.glyph_revision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1013" target="_blank" rel="noopener" title="vt.Terminal.glyph_revision on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.glyph_revision(t: Terminal) -> u64
-```
-
-Return the monotonic custom-glyph glossary revision counter.
-
-<div class="ref-item" id="vt-Terminal-glyph_width_override"><a class="ref-name" href="#vt-Terminal-glyph_width_override">vt.Terminal.glyph_width_override</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1029" target="_blank" rel="noopener" title="vt.Terminal.glyph_width_override on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.glyph_width_override(t: Terminal, cp: u32) -> Option<u8>
-```
-
-Return the registered cell-width override (`1` or `2`) for PUA scalar `cp`, or `.None` if absent.
-
-<div class="ref-item" id="vt-Terminal-grapheme_at"><a class="ref-name" href="#vt-Terminal-grapheme_at">vt.Terminal.grapheme_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L700" target="_blank" rel="noopener" title="vt.Terminal.grapheme_at on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.grapheme_at(t: Terminal, row: u64, col: u64) -> str
-```
-
-<div class="ref-item" id="vt-Terminal-has_dirty"><a class="ref-name" href="#vt-Terminal-has_dirty">vt.Terminal.has_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L745" target="_blank" rel="noopener" title="vt.Terminal.has_dirty on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.has_dirty(t: Terminal) -> bool
-```
-
-<div class="ref-item" id="vt-Terminal-has_double_width"><a class="ref-name" href="#vt-Terminal-has_double_width">vt.Terminal.has_double_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1035" target="_blank" rel="noopener" title="vt.Terminal.has_double_width on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.has_double_width(t: Terminal) -> bool
-```
-
-Return `true` when the active screen may contain double-width or double-height rows.
-
-<div class="ref-item" id="vt-Terminal-hyperlink_at"><a class="ref-name" href="#vt-Terminal-hyperlink_at">vt.Terminal.hyperlink_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L693" target="_blank" rel="noopener" title="vt.Terminal.hyperlink_at on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.hyperlink_at(t: Terminal, row: u64, col: u64) -> Option<Hyperlink>
-```
-
-<div class="ref-item" id="vt-Terminal-icon_title"><a class="ref-name" href="#vt-Terminal-icon_title">vt.Terminal.icon_title</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L487" target="_blank" rel="noopener" title="vt.Terminal.icon_title on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.icon_title(t: Terminal) -> str
-```
-
-<div class="ref-item" id="vt-Terminal-instance_id"><a class="ref-name" href="#vt-Terminal-instance_id">vt.Terminal.instance_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L428" target="_blank" rel="noopener" title="vt.Terminal.instance_id on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.instance_id(t: Terminal) -> u64
-```
-
-Process-unique nonzero identifier for this `Terminal` instance (preserved across `RIS`).
-
-<div class="ref-item" id="vt-Terminal-is_alt_screen"><a class="ref-name" href="#vt-Terminal-is_alt_screen">vt.Terminal.is_alt_screen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L453" target="_blank" rel="noopener" title="vt.Terminal.is_alt_screen on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.is_alt_screen(t: Terminal) -> bool
-```
-
-<div class="ref-item" id="vt-Terminal-is_dirty"><a class="ref-name" href="#vt-Terminal-is_dirty">vt.Terminal.is_dirty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L738" target="_blank" rel="noopener" title="vt.Terminal.is_dirty on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.is_dirty(t: Terminal, row: u64) -> bool
-```
-
-<div class="ref-item" id="vt-Terminal-kitty_advance_frame"><a class="ref-name" href="#vt-Terminal-kitty_advance_frame">vt.Terminal.kitty_advance_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1002" target="_blank" rel="noopener" title="vt.Terminal.kitty_advance_frame on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.kitty_advance_frame(mut t: Terminal, image_id: u32) -> Option<u32>
-```
-
-Advance the active animation frame for Kitty `image_id`, returning the new 1-based frame number if changed.
-
-<div class="ref-item" id="vt-Terminal-kitty_flags"><a class="ref-name" href="#vt-Terminal-kitty_flags">vt.Terminal.kitty_flags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L463" target="_blank" rel="noopener" title="vt.Terminal.kitty_flags on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.kitty_flags(t: Terminal) -> KittyFlags
-```
-
-<div class="ref-item" id="vt-Terminal-kitty_has_pending"><a class="ref-name" href="#vt-Terminal-kitty_has_pending">vt.Terminal.kitty_has_pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L973" target="_blank" rel="noopener" title="vt.Terminal.kitty_has_pending on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.kitty_has_pending(t: Terminal) -> bool
-```
-
-Returns `true` while an incomplete multi-chunk (`m=1`) Kitty graphics upload is pending.
-
-<div class="ref-item" id="vt-Terminal-kitty_image_count"><a class="ref-name" href="#vt-Terminal-kitty_image_count">vt.Terminal.kitty_image_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L979" target="_blank" rel="noopener" title="vt.Terminal.kitty_image_count on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.kitty_image_count(t: Terminal) -> u64
-```
-
-Return the number of stored Kitty graphics images across primary and alternate screens.
-
-<div class="ref-item" id="vt-Terminal-kitty_placement_count"><a class="ref-name" href="#vt-Terminal-kitty_placement_count">vt.Terminal.kitty_placement_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L985" target="_blank" rel="noopener" title="vt.Terminal.kitty_placement_count on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.kitty_placement_count(t: Terminal) -> u64
-```
-
-Return the number of active Kitty graphics placements across primary and alternate screens.
-
-<div class="ref-item" id="vt-Terminal-kitty_placements_sorted"><a class="ref-name" href="#vt-Terminal-kitty_placements_sorted">vt.Terminal.kitty_placements_sorted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L997" target="_blank" rel="noopener" title="vt.Terminal.kitty_placements_sorted on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.kitty_placements_sorted(t: Terminal, alt_screen: bool) -> Vec<KittyPlacement>
-```
-
-Return all Kitty graphics placements on `alt_screen` sorted by `(z_index, image_id, placement_id)`.
-Primary-screen `.Absolute.abs_row` anchors record the monotonic lifetime row (`evicted_rows + live_abs_row`).
-
-<div class="ref-item" id="vt-Terminal-kitty_revision"><a class="ref-name" href="#vt-Terminal-kitty_revision">vt.Terminal.kitty_revision</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L968" target="_blank" rel="noopener" title="vt.Terminal.kitty_revision on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.kitty_revision(t: Terminal) -> u64
-```
-
-Return the monotonic Kitty graphics revision counter (bumped on image/placement/frame mutations).
-
-<div class="ref-item" id="vt-Terminal-kitty_used_bytes"><a class="ref-name" href="#vt-Terminal-kitty_used_bytes">vt.Terminal.kitty_used_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L991" target="_blank" rel="noopener" title="vt.Terminal.kitty_used_bytes on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.kitty_used_bytes(t: Terminal) -> u64
-```
-
-Return total retained payload bytes across all Kitty graphics images and animation frames.
-
-<div class="ref-item" id="vt-Terminal-kitty_viewport_placeholders"><a class="ref-name" href="#vt-Terminal-kitty_viewport_placeholders">vt.Terminal.kitty_viewport_placeholders</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L1007" target="_blank" rel="noopener" title="vt.Terminal.kitty_viewport_placeholders on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.kitty_viewport_placeholders(t: Terminal) -> Vec<KittyVirtualRun>
-```
-
-Scan the active viewport for coalesced Kitty Unicode placeholder (`U+10EEEE`) runs.
-
-<div class="ref-item" id="vt-Terminal-max_pages"><a class="ref-name" href="#vt-Terminal-max_pages">vt.Terminal.max_pages</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L789" target="_blank" rel="noopener" title="vt.Terminal.max_pages on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.max_pages(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-modes"><a class="ref-name" href="#vt-Terminal-modes">vt.Terminal.modes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L458" target="_blank" rel="noopener" title="vt.Terminal.modes on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.modes(t: Terminal) -> Modes
-```
-
-<div class="ref-item" id="vt-Terminal-new"><a class="ref-name" href="#vt-Terminal-new">vt.Terminal.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L248" target="_blank" rel="noopener" title="vt.Terminal.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.new(rows: u64, cols: u64) -> Terminal
-```
-
-<div class="ref-item" id="vt-Terminal-next_prompt_row"><a class="ref-name" href="#vt-Terminal-next_prompt_row">vt.Terminal.next_prompt_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L949" target="_blank" rel="noopener" title="vt.Terminal.next_prompt_row on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.next_prompt_row(t: Terminal, abs_row: u64) -> Option<u64>
-```
-
-<div class="ref-item" id="vt-Terminal-page_count"><a class="ref-name" href="#vt-Terminal-page_count">vt.Terminal.page_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L770" target="_blank" rel="noopener" title="vt.Terminal.page_count on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.page_count(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-palette_color"><a class="ref-name" href="#vt-Terminal-palette_color">vt.Terminal.palette_color</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L280" target="_blank" rel="noopener" title="vt.Terminal.palette_color on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.palette_color(t: Terminal, target: ColorTarget) -> Rgb
-```
-
-<div class="ref-item" id="vt-Terminal-pixel_size"><a class="ref-name" href="#vt-Terminal-pixel_size">vt.Terminal.pixel_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L438" target="_blank" rel="noopener" title="vt.Terminal.pixel_size on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.pixel_size(t: Terminal) -> Option<PixelSize>
-```
-
-<div class="ref-item" id="vt-Terminal-prev_prompt_row"><a class="ref-name" href="#vt-Terminal-prev_prompt_row">vt.Terminal.prev_prompt_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L942" target="_blank" rel="noopener" title="vt.Terminal.prev_prompt_row on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.prev_prompt_row(t: Terminal, abs_row: u64) -> Option<u64>
-```
-
-<div class="ref-item" id="vt-Terminal-prompt_mark_at"><a class="ref-name" href="#vt-Terminal-prompt_mark_at">vt.Terminal.prompt_mark_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L935" target="_blank" rel="noopener" title="vt.Terminal.prompt_mark_at on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.prompt_mark_at(t: Terminal, idx: u64) -> Option<PromptMark>
-```
-
-<div class="ref-item" id="vt-Terminal-prompt_marks"><a class="ref-name" href="#vt-Terminal-prompt_marks">vt.Terminal.prompt_marks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L921" target="_blank" rel="noopener" title="vt.Terminal.prompt_marks on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.prompt_marks(t: Terminal) -> view PromptMarks from { t }
-```
-
-Borrow the active screen's OSC 133 prompt marks in sorted `(abs_row, col, seq)` order.
-
-<div class="ref-item" id="vt-Terminal-prompt_marks_len"><a class="ref-name" href="#vt-Terminal-prompt_marks_len">vt.Terminal.prompt_marks_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L928" target="_blank" rel="noopener" title="vt.Terminal.prompt_marks_len on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.prompt_marks_len(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-reset"><a class="ref-name" href="#vt-Terminal-reset">vt.Terminal.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L399" target="_blank" rel="noopener" title="vt.Terminal.reset on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.reset(mut t: Terminal)
-```
-
-<div class="ref-item" id="vt-Terminal-resize"><a class="ref-name" href="#vt-Terminal-resize">vt.Terminal.resize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L317" target="_blank" rel="noopener" title="vt.Terminal.resize on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.resize(mut t: Terminal, rows: u64, cols: u64)
-```
-
-<div class="ref-item" id="vt-Terminal-resize_with_pixels"><a class="ref-name" href="#vt-Terminal-resize_with_pixels">vt.Terminal.resize_with_pixels</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L368" target="_blank" rel="noopener" title="vt.Terminal.resize_with_pixels on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.resize_with_pixels(mut t: Terminal, size: GridSize, pixel_size: Option<PixelSize>)
-```
-
-Resize the terminal grid (reflowing `primary`, cropping/padding `alt`) and update `pixel_size`.
-Queues an in-band resize report (`CSI 48 ; ... t`) when mode `?2048` is enabled.
-
-<div class="ref-item" id="vt-Terminal-row_gen"><a class="ref-name" href="#vt-Terminal-row_gen">vt.Terminal.row_gen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L726" target="_blank" rel="noopener" title="vt.Terminal.row_gen on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.row_gen(t: Terminal, row: u64) -> RowGen
-```
-
-<div class="ref-item" id="vt-Terminal-row_id"><a class="ref-name" href="#vt-Terminal-row_id">vt.Terminal.row_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L722" target="_blank" rel="noopener" title="vt.Terminal.row_id on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.row_id(t: Terminal, row: u64) -> RowId
-```
-
-<div class="ref-item" id="vt-Terminal-row_key"><a class="ref-name" href="#vt-Terminal-row_key">vt.Terminal.row_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L730" target="_blank" rel="noopener" title="vt.Terminal.row_key on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.row_key(t: Terminal, row: u64) -> RowKey
-```
-
-<div class="ref-item" id="vt-Terminal-row_line_size"><a class="ref-name" href="#vt-Terminal-row_line_size">vt.Terminal.row_line_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/screen/line_size.blood#L190" target="_blank" rel="noopener" title="vt.Terminal.row_line_size on GitHub">pkg/vt/screen/line_size.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.row_line_size(t: Terminal, row: u64) -> LineSize
-```
-
-Return the `LineSize` of visible viewport row `row` on the active screen, honoring `scroll_offset`.
-
-<div class="ref-item" id="vt-Terminal-row_text"><a class="ref-name" href="#vt-Terminal-row_text">vt.Terminal.row_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L707" target="_blank" rel="noopener" title="vt.Terminal.row_text on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.row_text(t: Terminal, row: u64) -> str
-```
-
-<div class="ref-item" id="vt-Terminal-row_wrapped"><a class="ref-name" href="#vt-Terminal-row_wrapped">vt.Terminal.row_wrapped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L734" target="_blank" rel="noopener" title="vt.Terminal.row_wrapped on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.row_wrapped(t: Terminal, row: u64) -> bool
-```
-
-<div class="ref-item" id="vt-Terminal-rows"><a class="ref-name" href="#vt-Terminal-rows">vt.Terminal.rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L443" target="_blank" rel="noopener" title="vt.Terminal.rows on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.rows(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-scroll"><a class="ref-name" href="#vt-Terminal-scroll">vt.Terminal.scroll</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L529" target="_blank" rel="noopener" title="vt.Terminal.scroll on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.scroll(mut t: Terminal, target: ScrollTarget)
-```
-
-Adjust the primary viewport scroll offset (no-op on the alternate screen).
-
-<div class="ref-item" id="vt-Terminal-scrollback_cell"><a class="ref-name" href="#vt-Terminal-scrollback_cell">vt.Terminal.scrollback_cell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L679" target="_blank" rel="noopener" title="vt.Terminal.scrollback_cell on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.scrollback_cell(t: Terminal, sb_row: u64, col: u64) -> Cell
-```
-
-Read one scrollback cell; on a cold page this decodes the page per call, so scan large cold ranges with `format_terminal_plain`/`format_terminal_vt`/`search_step` or call `decompress_all_scrollback` first.
-
-<div class="ref-item" id="vt-Terminal-scrollback_len"><a class="ref-name" href="#vt-Terminal-scrollback_len">vt.Terminal.scrollback_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L507" target="_blank" rel="noopener" title="vt.Terminal.scrollback_len on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.scrollback_len(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-scrollback_row_text"><a class="ref-name" href="#vt-Terminal-scrollback_row_text">vt.Terminal.scrollback_row_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L715" target="_blank" rel="noopener" title="vt.Terminal.scrollback_row_text on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.scrollback_row_text(t: Terminal, sb_row: u64) -> str
-```
-
-Read one trimmed scrollback row; on a cold page this decodes the page per call, so scan large cold ranges with `format_terminal_plain`/`format_terminal_vt`/`search_step` or call `decompress_all_scrollback` first.
-
-<div class="ref-item" id="vt-Terminal-scrollback_stats"><a class="ref-name" href="#vt-Terminal-scrollback_stats">vt.Terminal.scrollback_stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L806" target="_blank" rel="noopener" title="vt.Terminal.scrollback_stats on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.scrollback_stats(t: Terminal) -> ScrollbackStats
-```
-
-Return active primary-screen page counts and cold-scrollback compression byte totals.
-
-<div class="ref-item" id="vt-Terminal-search_start"><a class="ref-name" href="#vt-Terminal-search_start">vt.Terminal.search_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L898" target="_blank" rel="noopener" title="vt.Terminal.search_start on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.search_start(t: Terminal, needle: str) -> SearchState
-```
-
-<div class="ref-item" id="vt-Terminal-search_step"><a class="ref-name" href="#vt-Terminal-search_step">vt.Terminal.search_step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L905" target="_blank" rel="noopener" title="vt.Terminal.search_step on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.search_step(t: Terminal, mut state: SearchState, max_rows: u64, mut out: Vec<SearchMatch>) -> SearchStep
-```
-
-<div class="ref-item" id="vt-Terminal-selected_html"><a class="ref-name" href="#vt-Terminal-selected_html">vt.Terminal.selected_html</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L884" target="_blank" rel="noopener" title="vt.Terminal.selected_html on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.selected_html(t: Terminal) -> str
-```
-
-<div class="ref-item" id="vt-Terminal-selected_text"><a class="ref-name" href="#vt-Terminal-selected_text">vt.Terminal.selected_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L877" target="_blank" rel="noopener" title="vt.Terminal.selected_text on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.selected_text(t: Terminal) -> str
-```
-
-<div class="ref-item" id="vt-Terminal-selection"><a class="ref-name" href="#vt-Terminal-selection">vt.Terminal.selection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L870" target="_blank" rel="noopener" title="vt.Terminal.selection on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.selection(t: Terminal) -> Option<Selection>
-```
-
-<div class="ref-item" id="vt-Terminal-set_color_scheme"><a class="ref-name" href="#vt-Terminal-set_color_scheme">vt.Terminal.set_color_scheme</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L285" target="_blank" rel="noopener" title="vt.Terminal.set_color_scheme on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.set_color_scheme(mut t: Terminal, scheme: ColorScheme)
-```
-
-Update the host color scheme; queues a `CSI ? 997` reply when mode `?2031` is enabled.
-
-<div class="ref-item" id="vt-Terminal-set_palette"><a class="ref-name" href="#vt-Terminal-set_palette">vt.Terminal.set_palette</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L276" target="_blank" rel="noopener" title="vt.Terminal.set_palette on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.set_palette(mut t: Terminal, move palette: Palette)
-```
-
-Replace the terminal's active palette (both base theme and any dynamic overrides).
-
-<div class="ref-item" id="vt-Terminal-set_selection"><a class="ref-name" href="#vt-Terminal-set_selection">vt.Terminal.set_selection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L856" target="_blank" rel="noopener" title="vt.Terminal.set_selection on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.set_selection(mut t: Terminal, sel: Selection)
-```
-
-<div class="ref-item" id="vt-Terminal-size"><a class="ref-name" href="#vt-Terminal-size">vt.Terminal.size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L433" target="_blank" rel="noopener" title="vt.Terminal.size on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.size(t: Terminal) -> GridSize
-```
-
-<div class="ref-item" id="vt-Terminal-snapshot"><a class="ref-name" href="#vt-Terminal-snapshot">vt.Terminal.snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L956" target="_blank" rel="noopener" title="vt.Terminal.snapshot on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.snapshot(t: Terminal) -> Snapshot
-```
-
-<div class="ref-item" id="vt-Terminal-snapshot_into"><a class="ref-name" href="#vt-Terminal-snapshot_into">vt.Terminal.snapshot_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L962" target="_blank" rel="noopener" title="vt.Terminal.snapshot_into on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.snapshot_into(t: Terminal, mut out: Snapshot)
-```
-
-<div class="ref-item" id="vt-Terminal-style_at"><a class="ref-name" href="#vt-Terminal-style_at">vt.Terminal.style_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L686" target="_blank" rel="noopener" title="vt.Terminal.style_at on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.style_at(t: Terminal, row: u64, col: u64) -> Style
-```
-
-<div class="ref-item" id="vt-Terminal-title"><a class="ref-name" href="#vt-Terminal-title">vt.Terminal.title</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L483" target="_blank" rel="noopener" title="vt.Terminal.title on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.title(t: Terminal) -> str
-```
-
-<div class="ref-item" id="vt-Terminal-total_rows"><a class="ref-name" href="#vt-Terminal-total_rows">vt.Terminal.total_rows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L514" target="_blank" rel="noopener" title="vt.Terminal.total_rows on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.total_rows(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-viewport_offset"><a class="ref-name" href="#vt-Terminal-viewport_offset">vt.Terminal.viewport_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L521" target="_blank" rel="noopener" title="vt.Terminal.viewport_offset on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.viewport_offset(t: Terminal) -> u64
-```
-
-<div class="ref-item" id="vt-Terminal-width_method"><a class="ref-name" href="#vt-Terminal-width_method">vt.Terminal.width_method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L471" target="_blank" rel="noopener" title="vt.Terminal.width_method on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.width_method(t: Terminal) -> ui.tokens.WidthMethod
-```
-
-<div class="ref-item" id="vt-Terminal-with_config"><a class="ref-name" href="#vt-Terminal-with_config">vt.Terminal.with_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L252" target="_blank" rel="noopener" title="vt.Terminal.with_config on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn Terminal.with_config(config: Config) -> Terminal
-```
-
-<p class="ref-owner" id="of-vt-TermSink"><a href="#vt-TermSink">vt.TermSink</a></p>
-
-<div class="ref-item" id="vt-TermSink-new"><a class="ref-name" href="#vt-TermSink-new">vt.TermSink.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L169" target="_blank" rel="noopener" title="vt.TermSink.new on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn TermSink.new() -> TermSink
-```
-
-<div class="ref-item" id="vt-TermSink-push_event"><a class="ref-name" href="#vt-TermSink-push_event">vt.TermSink.push_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/terminal.blood#L203" target="_blank" rel="noopener" title="vt.TermSink.push_event on GitHub">pkg/vt/terminal.blood ↗</a></div>
-
-```blood sig
-pub fn TermSink.push_event(mut sink: TermSink, move ev: Event)
-```
-
-Queue an event with reserved capacity for `Reply` and `TmuxControl` so bursts of bells
-or titles cannot crowd out protocol responses (`CPR`, `DA`, `DECRQM`, `XTVERSION`) or
-`tmux -CC` control-mode frames (`Enter`/`Exit` lifecycle events are never dropped).
-Queued `Reply` events are capped at `MAX_QUEUED_REPLIES` and 1 MiB of payload bytes.
-
-<p class="ref-owner" id="of-vt-Underline"><a href="#vt-Underline">vt.Underline</a></p>
-
-<div class="ref-item" id="vt-Underline-from_sgr"><a class="ref-name" href="#vt-Underline-from_sgr">vt.Underline.from_sgr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L72" target="_blank" rel="noopener" title="vt.Underline.from_sgr on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Underline.from_sgr(code: u64) -> Underline
-```
-
-Map an SGR `4:<subparam>` code (`0..=5`) to `Underline` (unknown codes fall back to `Single`).
-
-<div class="ref-item" id="vt-Underline-to_u64"><a class="ref-name" href="#vt-Underline-to_u64">vt.Underline.to_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/vt/style.blood#L59" target="_blank" rel="noopener" title="vt.Underline.to_u64 on GitHub">pkg/vt/style.blood ↗</a></div>
-
-```blood sig
-pub fn Underline.to_u64(u: Underline) -> u64
 ```
 
 

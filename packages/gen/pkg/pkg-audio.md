@@ -99,6 +99,36 @@ pub struct AdsrEnv { stage: AdsrStage, value: f32, att_c: f32, dec_c: f32, susta
 
 Exponential analog-style ADSR envelope (`24` bytes, `@derive(Copy)`).
 
+<div class="ref-members" id="of-audio-AdsrEnv">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-AdsrEnv-gate_off" data-of="audio.AdsrEnv"><a class="ref-name" href="#audio-AdsrEnv-gate_off">audio.AdsrEnv.gate_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L426" target="_blank" rel="noopener" title="audio.AdsrEnv.gate_off on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+fn audio.AdsrEnv.gate_off(mut e: AdsrEnv)
+```
+
+<div class="ref-item" id="audio-AdsrEnv-gate_on" data-of="audio.AdsrEnv"><a class="ref-name" href="#audio-AdsrEnv-gate_on">audio.AdsrEnv.gate_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L421" target="_blank" rel="noopener" title="audio.AdsrEnv.gate_on on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+fn audio.AdsrEnv.gate_on(mut e: AdsrEnv, reset_zero: bool)
+```
+
+<div class="ref-item" id="audio-AdsrEnv-set_rates" data-of="audio.AdsrEnv"><a class="ref-name" href="#audio-AdsrEnv-set_rates">audio.AdsrEnv.set_rates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L410" target="_blank" rel="noopener" title="audio.AdsrEnv.set_rates on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+fn audio.AdsrEnv.set_rates(mut e: AdsrEnv, att_ms: f32, dec_ms: f32, sustain: f32, rel_ms: f32, sr: f32)
+```
+
+<div class="ref-item" id="audio-AdsrEnv-step" data-of="audio.AdsrEnv"><a class="ref-name" href="#audio-AdsrEnv-step">audio.AdsrEnv.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L433" target="_blank" rel="noopener" title="audio.AdsrEnv.step on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+fn audio.AdsrEnv.step(mut e: AdsrEnv) -> f32
+```
+
+</div>
+
 <div class="ref-item" id="audio-AllpassStage"><a class="ref-name" href="#audio-AllpassStage">audio.AllpassStage</a><a class="ref-of" href="#of-audio-AllpassStage">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L11" target="_blank" rel="noopener" title="audio.AllpassStage on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
 
 ```blood sig
@@ -108,6 +138,26 @@ pub struct AllpassStage { a: f32, x1: f32, y1: f32 }
 Single first-order allpass stage `H(z) = (a + z^-2) / (1 + a*z^-2)` inside a polyphase branch
 (runs at 1x rate so `z^-1` in branch corresponds to `z^-2` at 2x rate).
 
+<div class="ref-members" id="of-audio-AllpassStage">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-AllpassStage-flush_denorm" data-of="audio.AllpassStage"><a class="ref-name" href="#audio-AllpassStage-flush_denorm">audio.AllpassStage.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L25" target="_blank" rel="noopener" title="audio.AllpassStage.flush_denorm on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn AllpassStage.flush_denorm(mut st: AllpassStage)
+```
+
+Flushes subnormal delay samples (`x1`, `y1`) to zero.
+
+<div class="ref-item" id="audio-AllpassStage-step" data-of="audio.AllpassStage"><a class="ref-name" href="#audio-AllpassStage-step">audio.AllpassStage.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L17" target="_blank" rel="noopener" title="audio.AllpassStage.step on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn AllpassStage.step(mut st: AllpassStage, x: f32) -> f32
+```
+
+</div>
+
 <div class="ref-item" id="audio-AnalogLfo"><a class="ref-name" href="#audio-AnalogLfo">audio.AnalogLfo</a><a class="ref-of" href="#of-audio-AnalogLfo">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L471" target="_blank" rel="noopener" title="audio.AnalogLfo on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
 
 ```blood sig
@@ -115,6 +165,24 @@ pub struct AnalogLfo { phase: f32, hold: f32, delay_env: f32, delay_inc: f32 }
 ```
 
 Per-voice LFO with optional delayed fade-in (`16` bytes, `@derive(Copy)`).
+
+<div class="ref-members" id="of-audio-AnalogLfo">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-AnalogLfo-on_note" data-of="audio.AnalogLfo"><a class="ref-name" href="#audio-AnalogLfo-on_note">audio.AnalogLfo.on_note</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L478" target="_blank" rel="noopener" title="audio.AnalogLfo.on_note on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+fn audio.AnalogLfo.on_note(mut lfo: AnalogLfo, sync: bool, delay_ms: f32, sr: f32, mut rng: u64)
+```
+
+<div class="ref-item" id="audio-AnalogLfo-step" data-of="audio.AnalogLfo"><a class="ref-name" href="#audio-AnalogLfo-step">audio.AnalogLfo.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L494" target="_blank" rel="noopener" title="audio.AnalogLfo.step on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+fn audio.AnalogLfo.step(mut lfo: AnalogLfo, shape: LfoShape, rate_hz: f32, sr: f32, mut rng: u64) -> f32
+```
+
+</div>
 
 <div class="ref-item" id="audio-AnalogPatch"><a class="ref-name" href="#audio-AnalogPatch">audio.AnalogPatch</a><a class="ref-of" href="#of-audio-AnalogPatch">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L18" target="_blank" rel="noopener" title="audio.AnalogPatch on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
 
@@ -183,6 +251,54 @@ copies; all numeric parameters are sanitized against non-finite values when appl
 - `vel_amp: f32`: Velocity sensitivity for voice amplitude (`[0.0, 1.0]`).
 - `gain: f32`: Per-voice output gain trim (`[0.0, 2.0]`).
 
+<div class="ref-members" id="of-audio-AnalogPatch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-AnalogPatch-cs80_brass_pad" data-of="audio.AnalogPatch"><a class="ref-name" href="#audio-AnalogPatch-cs80_brass_pad">audio.AnalogPatch.cs80_brass_pad</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L200" target="_blank" rel="noopener" title="audio.AnalogPatch.cs80_brass_pad on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPatch.cs80_brass_pad() -> AnalogPatch
+```
+
+Lush CS-80 inspired dual-saw/pulse brass pad with resonant HPF into `Ladder2x`, slow filter
+bloom, delayed vibrato, and wide stereo analog drift.
+
+<div class="ref-item" id="audio-AnalogPatch-default" data-of="audio.AnalogPatch"><a class="ref-name" href="#audio-AnalogPatch-default">audio.AnalogPatch.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L148" target="_blank" rel="noopener" title="audio.AnalogPatch.default on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPatch.default() -> AnalogPatch
+```
+
+Default balanced dual-saw subtractive patch.
+
+<div class="ref-item" id="audio-AnalogPatch-horror_drone" data-of="audio.AnalogPatch"><a class="ref-name" href="#audio-AnalogPatch-horror_drone">audio.AnalogPatch.horror_drone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L305" target="_blank" rel="noopener" title="audio.AnalogPatch.horror_drone on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPatch.horror_drone() -> AnalogPatch
+```
+
+Dark detuned low-end sub-pad with wide 6-voice unison, heavy deterministic drift, pink noise,
+and slow evolving `Ladder2x` modulation for tense cinema beds.
+
+<div class="ref-item" id="audio-AnalogPatch-juno_strings" data-of="audio.AnalogPatch"><a class="ref-name" href="#audio-AnalogPatch-juno_strings">audio.AnalogPatch.juno_strings</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L253" target="_blank" rel="noopener" title="audio.AnalogPatch.juno_strings on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPatch.juno_strings() -> AnalogPatch
+```
+
+Bright Juno-inspired PWM pulse + saw + sub string pad tailored for `EnsembleChorus`.
+
+<div class="ref-item" id="audio-AnalogPatch-moog_lead_or_bass" data-of="audio.AnalogPatch"><a class="ref-name" href="#audio-AnalogPatch-moog_lead_or_bass">audio.AnalogPatch.moog_lead_or_bass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L153" target="_blank" rel="noopener" title="audio.AnalogPatch.moog_lead_or_bass on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPatch.moog_lead_or_bass() -> AnalogPatch
+```
+
+Fat dual-saw + `-1` oct square sub patch with warm driven `Ladder2x` and snappy filter decay.
+
+</div>
+
 <div class="ref-item" id="audio-AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth">audio.AnalogPolySynth</a><a class="ref-of" href="#of-audio-AnalogPolySynth">15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L410" target="_blank" rel="noopener" title="audio.AnalogPolySynth on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
 
 ```blood sig
@@ -190,6 +306,140 @@ pub struct AnalogPolySynth { patch: AnalogPatch, voices: std.Vec<AnalogPolyVoice
 ```
 
 Pre-allocated polyphonic virtual-analog synthesizer (default 16 voices, up to 32).
+
+<div class="ref-members" id="of-audio-AnalogPolySynth">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-AnalogPolySynth-active_voices" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-active_voices">audio.AnalogPolySynth.active_voices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L617" target="_blank" rel="noopener" title="audio.AnalogPolySynth.active_voices on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.active_voices(s: AnalogPolySynth) -> u64
+```
+
+Number of voices currently sounding (gated or releasing).
+
+<div class="ref-item" id="audio-AnalogPolySynth-all_notes_off" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-all_notes_off">audio.AnalogPolySynth.all_notes_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L596" target="_blank" rel="noopener" title="audio.AnalogPolySynth.all_notes_off on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.all_notes_off(mut s: AnalogPolySynth)
+```
+
+Releases every currently gated voice so it decays cleanly along its release envelope.
+
+<div class="ref-item" id="audio-AnalogPolySynth-new" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-new">audio.AnalogPolySynth.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L424" target="_blank" rel="noopener" title="audio.AnalogPolySynth.new on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.new(patch: AnalogPatch, seed: u64) -> AnalogPolySynth
+```
+
+Creates a 16-voice 48 kHz `AnalogPolySynth` loaded with `patch` and seeded deterministically.
+
+<div class="ref-item" id="audio-AnalogPolySynth-note_off" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-note_off">audio.AnalogPolySynth.note_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L580" target="_blank" rel="noopener" title="audio.AnalogPolySynth.note_off on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.note_off(mut s: AnalogPolySynth, freq_hz: f32)
+```
+
+Releases all gated voices whose trigger-time pitch is within `0.15` semitones of `freq_hz`,
+matched rate-independently (above the `8.0` Hz floor) across sample-rate changes while keeping
+`note_midi` clamped for filter keytracking.
+
+<div class="ref-item" id="audio-AnalogPolySynth-note_off_midi" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-note_off_midi">audio.AnalogPolySynth.note_off_midi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L589" target="_blank" rel="noopener" title="audio.AnalogPolySynth.note_off_midi on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.note_off_midi(mut s: AnalogPolySynth, midi: f32)
+```
+
+Releases all gated voices matching fractional MIDI note `midi` (within `0.15` semitones),
+clamping `midi` to `[-12.0, 140.0]` like `AnalogPolySynth.note_on_midi` and matching
+rate-independently against trigger-time pitch while keeping `note_midi` clamped for keytracking.
+
+<div class="ref-item" id="audio-AnalogPolySynth-note_on" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-note_on">audio.AnalogPolySynth.note_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L539" target="_blank" rel="noopener" title="audio.AnalogPolySynth.note_on on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.note_on(mut s: AnalogPolySynth, freq_hz: f32, vel: f32)
+```
+
+Triggers a note at `freq_hz` Hz with linear velocity `vel` (`[0.0, 1.25]`). Non-finite or
+non-positive `freq_hz` / `vel` values are ignored.
+
+<div class="ref-item" id="audio-AnalogPolySynth-note_on_midi" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-note_on_midi">audio.AnalogPolySynth.note_on_midi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L555" target="_blank" rel="noopener" title="audio.AnalogPolySynth.note_on_midi on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.note_on_midi(mut s: AnalogPolySynth, midi: f32, vel: f32)
+```
+
+Triggers a note at fractional MIDI note number `midi` (`69.0 = A4 = 440 Hz`).
+
+<div class="ref-item" id="audio-AnalogPolySynth-render_stereo_add" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-render_stereo_add">audio.AnalogPolySynth.render_stereo_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L654" target="_blank" rel="noopener" title="audio.AnalogPolySynth.render_stereo_add on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.render_stereo_add(mut s: AnalogPolySynth, mut out_lr: [f32], frames: u64)
+```
+
+Renders `frames` stereo frames (clamped to `out_lr.len / 2`) and adds them into the interleaved
+stereo slice `out_lr` (`[L0, R0, L1, R1, ...]`) with zero heap allocations.
+
+<div class="ref-item" id="audio-AnalogPolySynth-reset" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-reset">audio.AnalogPolySynth.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L607" target="_blank" rel="noopener" title="audio.AnalogPolySynth.reset on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.reset(mut s: AnalogPolySynth)
+```
+
+Immediately silences all voices and restores deterministic per-voice state from `seed`.
+
+<div class="ref-item" id="audio-AnalogPolySynth-set_mod_wheel" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-set_mod_wheel">audio.AnalogPolySynth.set_mod_wheel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L626" target="_blank" rel="noopener" title="audio.AnalogPolySynth.set_mod_wheel on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.set_mod_wheel(mut s: AnalogPolySynth, amount: f32)
+```
+
+Sets the modulation wheel amount (`[0.0, 1.0]`). Non-finite values default to `0.0`.
+
+<div class="ref-item" id="audio-AnalogPolySynth-set_patch" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-set_patch">audio.AnalogPolySynth.set_patch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L455" target="_blank" rel="noopener" title="audio.AnalogPolySynth.set_patch on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.set_patch(mut s: AnalogPolySynth, patch: AnalogPatch)
+```
+
+Replaces the active patch (borrows `patch`; zero heap allocations) and updates active envelope
+rates smoothly for subsequent samples.
+
+<div class="ref-item" id="audio-AnalogPolySynth-set_pitch_bend" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-set_pitch_bend">audio.AnalogPolySynth.set_pitch_bend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L631" target="_blank" rel="noopener" title="audio.AnalogPolySynth.set_pitch_bend on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.set_pitch_bend(mut s: AnalogPolySynth, semitones: f32)
+```
+
+Sets pitch bend in semitones (`[-24.0, 24.0]`). Non-finite values default to `0.0`.
+
+<div class="ref-item" id="audio-AnalogPolySynth-set_sample_rate" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-set_sample_rate">audio.AnalogPolySynth.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L468" target="_blank" rel="noopener" title="audio.AnalogPolySynth.set_sample_rate on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.set_sample_rate(mut s: AnalogPolySynth, sr_hz: f32)
+```
+
+Updates the sample rate in Hz (non-positive or non-finite falls back to `SR_F32`).
+
+<div class="ref-item" id="audio-AnalogPolySynth-step_stereo" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-step_stereo">audio.AnalogPolySynth.step_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L636" target="_blank" rel="noopener" title="audio.AnalogPolySynth.step_stereo on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.step_stereo(mut s: AnalogPolySynth) -> (f32, f32)
+```
+
+Steps all active voices by one sample and returns their stereo sum `(left, right)`.
+
+<div class="ref-item" id="audio-AnalogPolySynth-with_config" data-of="audio.AnalogPolySynth"><a class="ref-name" href="#audio-AnalogPolySynth-with_config">audio.AnalogPolySynth.with_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L430" target="_blank" rel="noopener" title="audio.AnalogPolySynth.with_config on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolySynth.with_config(patch: AnalogPatch, max_voices: u64, sr_hz: f32, seed: u64) -> AnalogPolySynth
+```
+
+Creates an `AnalogPolySynth` with `max_voices` (clamped to `1..=32`; `0` selects `16`),
+`sr_hz` (non-positive or non-finite falls back to `SR_F32`), and deterministic `seed`.
+
+</div>
 
 <div class="ref-item" id="audio-AnalogPolyVoice"><a class="ref-name" href="#audio-AnalogPolyVoice">audio.AnalogPolyVoice</a><a class="ref-of" href="#of-audio-AnalogPolyVoice">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L29" target="_blank" rel="noopener" title="audio.AnalogPolyVoice on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
 
@@ -200,6 +450,32 @@ pub struct AnalogPolyVoice { active: bool, gate: bool, note_seq: u64, note_midi:
 One stereo voice of `AnalogPolySynth`. Omits `Copy` because it embeds two `Ladder2x`
 filters; construct pools with `new_analog_pool` and borrow via `mut` or view.
 
+<div class="ref-members" id="of-audio-AnalogPolyVoice">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-AnalogPolyVoice-new" data-of="audio.AnalogPolyVoice"><a class="ref-name" href="#audio-AnalogPolyVoice-new">audio.AnalogPolyVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L68" target="_blank" rel="noopener" title="audio.AnalogPolyVoice.new on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+pub fn AnalogPolyVoice.new(sr_hz: f32, seed: u64) -> AnalogPolyVoice
+```
+
+Creates one idle `AnalogPolyVoice` seeded deterministically from `seed` for `sr_hz`.
+
+<div class="ref-item" id="audio-AnalogPolyVoice-step" data-of="audio.AnalogPolyVoice"><a class="ref-name" href="#audio-AnalogPolyVoice-step">audio.AnalogPolyVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L258" target="_blank" rel="noopener" title="audio.AnalogPolyVoice.step on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+fn audio.AnalogPolyVoice.step(mut v: AnalogPolyVoice, p: AnalogPatch, mod_wheel: f32, bend_st: f32, sr: f32) -> (f32, f32)
+```
+
+<div class="ref-item" id="audio-AnalogPolyVoice-trigger" data-of="audio.AnalogPolyVoice"><a class="ref-name" href="#audio-AnalogPolyVoice-trigger">audio.AnalogPolyVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L180" target="_blank" rel="noopener" title="audio.AnalogPolyVoice.trigger on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
+
+```blood sig
+fn audio.AnalogPolyVoice.trigger(mut v: AnalogPolyVoice, p: AnalogPatch, freq_hz: f32, vel: f32, seq: u64, start_oct: f32, use_glide: bool, mod_wheel: f32, sr: f32)
+```
+
+</div>
+
 <div class="ref-item" id="audio-AutoLanes"><a class="ref-name" href="#audio-AutoLanes">audio.AutoLanes</a><a class="ref-of" href="#of-audio-AutoLanes">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L73" target="_blank" rel="noopener" title="audio.AutoLanes on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
 
 ```blood sig
@@ -207,6 +483,58 @@ pub struct AutoLanes { ramps: [AutoRamp; 9], values: [f32; 9], touched: [bool; 9
 ```
 
 Fixed-size automation state: `AUTO_LANES` ramps, their current values, and which lanes are live.
+
+<div class="ref-members" id="of-audio-AutoLanes">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-AutoLanes-advance" data-of="audio.AutoLanes"><a class="ref-name" href="#audio-AutoLanes-advance">audio.AutoLanes.advance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L123" target="_blank" rel="noopener" title="audio.AutoLanes.advance on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
+
+```blood sig
+pub fn AutoLanes.advance(mut a: AutoLanes, frames: u64)
+```
+
+Advances every live ramp by `frames` (one control quantum) and refreshes the lane values.
+
+<div class="ref-item" id="audio-AutoLanes-new" data-of="audio.AutoLanes"><a class="ref-name" href="#audio-AutoLanes-new">audio.AutoLanes.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L79" target="_blank" rel="noopener" title="audio.AutoLanes.new on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
+
+```blood sig
+pub fn AutoLanes.new() -> AutoLanes
+```
+
+<div class="ref-item" id="audio-AutoLanes-reset" data-of="audio.AutoLanes"><a class="ref-name" href="#audio-AutoLanes-reset">audio.AutoLanes.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L152" target="_blank" rel="noopener" title="audio.AutoLanes.reset on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
+
+```blood sig
+pub fn AutoLanes.reset(mut a: AutoLanes)
+```
+
+<div class="ref-item" id="audio-AutoLanes-start" data-of="audio.AutoLanes"><a class="ref-name" href="#audio-AutoLanes-start">audio.AutoLanes.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L103" target="_blank" rel="noopener" title="audio.AutoLanes.start on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
+
+```blood sig
+pub fn AutoLanes.start(mut a: AutoLanes, p: AutoParam, from: f32, to: f32, dur_frames: u64, curve: AutoCurve, from_current: bool)
+```
+
+Starts a ramp on `p` over `dur_frames` (`0` = immediate). With `from_current`, the ramp starts
+from the lane's present value, using `from` as the rack fallback on first touch.
+
+<div class="ref-item" id="audio-AutoLanes-start_lagged" data-of="audio.AutoLanes"><a class="ref-name" href="#audio-AutoLanes-start_lagged">audio.AutoLanes.start_lagged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L109" target="_blank" rel="noopener" title="audio.AutoLanes.start_lagged on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
+
+```blood sig
+pub fn AutoLanes.start_lagged(mut a: AutoLanes, p: AutoParam, from: f32, to: f32, dur_frames: u64, curve: AutoCurve, from_current: bool, lag: u64)
+```
+
+`AutoLanes.start` for a ramp that begins `lag` frames after the last control boundary (a
+mid-quantum event). Advances consume that lag before any time counts toward the ramp.
+
+<div class="ref-item" id="audio-AutoLanes-value_or" data-of="audio.AutoLanes"><a class="ref-name" href="#audio-AutoLanes-value_or">audio.AutoLanes.value_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L147" target="_blank" rel="noopener" title="audio.AutoLanes.value_or on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
+
+```blood sig
+pub fn AutoLanes.value_or(a: AutoLanes, p: AutoParam, fallback: f32) -> f32
+```
+
+The lane value for `p`, or `fallback` while the lane has never been automated.
+
+</div>
 
 <div class="ref-item" id="audio-AutoRamp"><a class="ref-name" href="#audio-AutoRamp">audio.AutoRamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L59" target="_blank" rel="noopener" title="audio.AutoRamp on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
 
@@ -224,6 +552,70 @@ pub struct BeatGrid { bpm: f64, beats_per_bar: u32, steps_per_beat: u32 }
 
 Shared tempo & bar/beat/16th subdivision clock.
 
+<div class="ref-members" id="of-audio-BeatGrid">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-BeatGrid-bar_beat_ns" data-of="audio.BeatGrid"><a class="ref-name" href="#audio-BeatGrid-bar_beat_ns">audio.BeatGrid.bar_beat_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L47" target="_blank" rel="noopener" title="audio.BeatGrid.bar_beat_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn BeatGrid.bar_beat_ns(g: BeatGrid, bar_1based: u32, beat_1based: f64) -> u64
+```
+
+Nanosecond timestamp of 1-based `bar` (`1..`) and 1-based `beat` (`1.0..`, e.g. `1, 1.0` -> `0 ns`).
+
+<div class="ref-item" id="audio-BeatGrid-bar_ns" data-of="audio.BeatGrid"><a class="ref-name" href="#audio-BeatGrid-bar_ns">audio.BeatGrid.bar_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L38" target="_blank" rel="noopener" title="audio.BeatGrid.bar_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn BeatGrid.bar_ns(g: BeatGrid) -> u64
+```
+
+<div class="ref-item" id="audio-BeatGrid-bar_step_ns" data-of="audio.BeatGrid"><a class="ref-name" href="#audio-BeatGrid-bar_step_ns">audio.BeatGrid.bar_step_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L55" target="_blank" rel="noopener" title="audio.BeatGrid.bar_step_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn BeatGrid.bar_step_ns(g: BeatGrid, bar_1based: u32, step_0based: u32) -> u64
+```
+
+Nanosecond timestamp of 1-based `bar` and 0-based 16th `step` (`0..15`).
+
+<div class="ref-item" id="audio-BeatGrid-bars_ns" data-of="audio.BeatGrid"><a class="ref-name" href="#audio-BeatGrid-bars_ns">audio.BeatGrid.bars_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L42" target="_blank" rel="noopener" title="audio.BeatGrid.bars_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn BeatGrid.bars_ns(g: BeatGrid, bars: u32) -> u64
+```
+
+<div class="ref-item" id="audio-BeatGrid-beat_ns" data-of="audio.BeatGrid"><a class="ref-name" href="#audio-BeatGrid-beat_ns">audio.BeatGrid.beat_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L25" target="_blank" rel="noopener" title="audio.BeatGrid.beat_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn BeatGrid.beat_ns(g: BeatGrid) -> u64
+```
+
+<div class="ref-item" id="audio-BeatGrid-beat_s" data-of="audio.BeatGrid"><a class="ref-name" href="#audio-BeatGrid-beat_s">audio.BeatGrid.beat_s</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L21" target="_blank" rel="noopener" title="audio.BeatGrid.beat_s on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn BeatGrid.beat_s(g: BeatGrid) -> f64
+```
+
+<div class="ref-item" id="audio-BeatGrid-new" data-of="audio.BeatGrid"><a class="ref-name" href="#audio-BeatGrid-new">audio.BeatGrid.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L17" target="_blank" rel="noopener" title="audio.BeatGrid.new on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn BeatGrid.new(bpm: f64) -> BeatGrid
+```
+
+<div class="ref-item" id="audio-BeatGrid-step_ns" data-of="audio.BeatGrid"><a class="ref-name" href="#audio-BeatGrid-step_ns">audio.BeatGrid.step_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L33" target="_blank" rel="noopener" title="audio.BeatGrid.step_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn BeatGrid.step_ns(g: BeatGrid) -> u64
+```
+
+<div class="ref-item" id="audio-BeatGrid-steps_per_bar" data-of="audio.BeatGrid"><a class="ref-name" href="#audio-BeatGrid-steps_per_bar">audio.BeatGrid.steps_per_bar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L29" target="_blank" rel="noopener" title="audio.BeatGrid.steps_per_bar on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn BeatGrid.steps_per_bar(g: BeatGrid) -> u32
+```
+
+</div>
+
 <div class="ref-item" id="audio-BoomSpec"><a class="ref-name" href="#audio-BoomSpec">audio.BoomSpec</a><a class="ref-of" href="#of-audio-BoomSpec">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L85" target="_blank" rel="noopener" title="audio.BoomSpec on GitHub">pkg/audio/score/specs.blood ↗</a></div>
 
 ```blood sig
@@ -233,6 +625,18 @@ pub struct BoomSpec { at_ns: u64, midi: f32, vel: f32, decay_ms: f32, punch: f32
 One monumental trailer `CinemaDrum` impact: 49 Hz-class sub, seismic tail, mallet crack + snap.
 
 - `midi: f32`: Fractional MIDI note (`31.0` = G1 = 49.0 Hz).
+
+<div class="ref-members" id="of-audio-BoomSpec">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-BoomSpec-at" data-of="audio.BoomSpec"><a class="ref-name" href="#audio-BoomSpec-at">audio.BoomSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L96" target="_blank" rel="noopener" title="audio.BoomSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn BoomSpec.at(spec: BoomSpec, at_ns: u64) -> BoomSpec
+```
+
+</div>
 
 <div class="ref-item" id="audio-BraamHorn"><a class="ref-name" href="#audio-BraamHorn">audio.BraamHorn</a><a class="ref-of" href="#of-audio-BraamHorn">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L17" target="_blank" rel="noopener" title="audio.BraamHorn on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
 
@@ -244,6 +648,60 @@ pub struct BraamHorn { active: bool, gate: bool, cur_oct: f32, target_oct: f32, 
 - `bell_flare: f32`: Velocity- and swell-coupled brass bell-flare high-shelf boost (`[0.0, 1.5]`).
 - `breath_amt: f32`: Shaped breath / lip-buzz onset transient depth (`[0.0, 1.0]`).
 - `post_side: Hp4`: Strips sub-145 Hz difference tones a dissonant minor-2nd saturation creates in Side.
+
+<div class="ref-members" id="of-audio-BraamHorn">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-BraamHorn-new" data-of="audio.BraamHorn"><a class="ref-name" href="#audio-BraamHorn-new">audio.BraamHorn.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L69" target="_blank" rel="noopener" title="audio.BraamHorn.new on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
+
+```blood sig
+pub fn BraamHorn.new() -> BraamHorn
+```
+
+<div class="ref-item" id="audio-BraamHorn-reset" data-of="audio.BraamHorn"><a class="ref-name" href="#audio-BraamHorn-reset">audio.BraamHorn.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L113" target="_blank" rel="noopener" title="audio.BraamHorn.reset on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
+
+```blood sig
+pub fn BraamHorn.reset(mut br: BraamHorn)
+```
+
+<div class="ref-item" id="audio-BraamHorn-set_character" data-of="audio.BraamHorn"><a class="ref-name" href="#audio-BraamHorn-set_character">audio.BraamHorn.set_character</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L84" target="_blank" rel="noopener" title="audio.BraamHorn.set_character on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
+
+```blood sig
+pub fn BraamHorn.set_character(mut br: BraamHorn, key_track: f32, bell_flare: f32, breath: f32)
+```
+
+Configures pitch `key_track` (`[0.0, 1.0]`, anchored at `49 Hz`), dynamic `bell_flare`
+high-shelf brightness (`[0.0, 1.5]`), and onset `breath` / lip-buzz depth (`[0.0, 1.0]`).
+Settings persist across subsequent `trigger` calls until `reset`.
+
+<div class="ref-item" id="audio-BraamHorn-step" data-of="audio.BraamHorn"><a class="ref-name" href="#audio-BraamHorn-step">audio.BraamHorn.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L223" target="_blank" rel="noopener" title="audio.BraamHorn.step on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
+
+```blood sig
+pub fn BraamHorn.step(mut br: BraamHorn) -> (f32, f32, f32, f32)
+```
+
+Steps 1 stereo sample of `BraamHorn`, returning `(dry_l, dry_r, rev_send_l, rev_send_r)`.
+
+<div class="ref-item" id="audio-BraamHorn-trigger" data-of="audio.BraamHorn"><a class="ref-name" href="#audio-BraamHorn-trigger">audio.BraamHorn.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L119" target="_blank" rel="noopener" title="audio.BraamHorn.trigger on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
+
+```blood sig
+pub fn BraamHorn.trigger(mut br: BraamHorn, freq_hz: f32, vel: f32, dur_frames: u64, swell_ms: f32, grit: f32, dissonant_st: f32, room: f32)
+```
+
+Triggers a dark `BRAAAM` low-brass swell at `freq_hz` held `dur_frames`, blooming across `swell_ms`
+with optional `dissonant_st` tension partial (`0.0` = pure octave low brass; `1.0` = minor-2nd `Ab` rub).
+
+<div class="ref-item" id="audio-BraamHorn-update_quantum" data-of="audio.BraamHorn"><a class="ref-name" href="#audio-BraamHorn-update_quantum">audio.BraamHorn.update_quantum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L201" target="_blank" rel="noopener" title="audio.BraamHorn.update_quantum on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
+
+```blood sig
+pub fn BraamHorn.update_quantum(mut br: BraamHorn)
+```
+
+Control-rate (`Q = 64`) update: sweeps the 4-pole nonlinear ZDF Ladder from `140 Hz` dark groan
+to `1400..2400 Hz` snarling orchestral brass with zipper-free per-sample `g` ramps.
+
+</div>
 
 <div class="ref-item" id="audio-BraamSpec"><a class="ref-name" href="#audio-BraamSpec">audio.BraamSpec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L100" target="_blank" rel="noopener" title="audio.BraamSpec on GitHub">pkg/audio/score/specs.blood ↗</a></div>
 
@@ -263,6 +721,95 @@ pub struct Buffer { sample_rate: u32, samples: std.Vec<f32> }
 
 Interleaved stereo PCM buffer (`samples.len() == frames * 2`, `[L0, R0, L1, R1, ...]`).
 
+<div class="ref-members" id="of-audio-Buffer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Buffer-all_finite" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-all_finite">audio.Buffer.all_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L46" target="_blank" rel="noopener" title="audio.Buffer.all_finite on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.all_finite(buf: Buffer) -> bool
+```
+
+Whether every sample of `buf`'s whole stereo frames is finite (no `NaN` or `±Inf`).
+
+<div class="ref-item" id="audio-Buffer-attack_contrast_db" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-attack_contrast_db">audio.Buffer.attack_contrast_db</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/critic.blood#L238" target="_blank" rel="noopener" title="audio.Buffer.attack_contrast_db on GitHub">pkg/audio/verify/critic.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.attack_contrast_db(hit: Buffer) -> Option<f32>
+```
+
+Level of the first 20 ms after the loudest transient's onset over the following 20–200 ms body, in
+dB. Gain-invariant. `.None` for a silent or non-finite hit (no `Buffer.sync_frame`) or one with
+no body after its attack.
+
+<div class="ref-item" id="audio-Buffer-frames" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-frames">audio.Buffer.frames</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L41" target="_blank" rel="noopener" title="audio.Buffer.frames on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.frames(buf: Buffer) -> u64
+```
+
+<div class="ref-item" id="audio-Buffer-onset_frame" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-onset_frame">audio.Buffer.onset_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L89" target="_blank" rel="noopener" title="audio.Buffer.onset_frame on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.onset_frame(clip: Buffer) -> u64
+```
+
+First stereo frame where `|sample| >= 10%` of the clip's peak (strips pre-roll before transient).
+
+<div class="ref-item" id="audio-Buffer-onset_ns" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-onset_ns">audio.Buffer.onset_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L121" target="_blank" rel="noopener" title="audio.Buffer.onset_ns on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.onset_ns(clip: Buffer) -> u64
+```
+
+<div class="ref-item" id="audio-Buffer-seam_delta" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-seam_delta">audio.Buffer.seam_delta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L11" target="_blank" rel="noopener" title="audio.Buffer.seam_delta on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.seam_delta(buf: Buffer) -> f32
+```
+
+Largest per-channel amplitude jump across the cyclic loop wrap (`last frame -> frame 0`).
+
+<div class="ref-item" id="audio-Buffer-sharp_transients" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-sharp_transients">audio.Buffer.sharp_transients</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/critic.blood#L185" target="_blank" rel="noopener" title="audio.Buffer.sharp_transients on GitHub">pkg/audio/verify/critic.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.sharp_transients(buf: Buffer) -> u64
+```
+
+Counts attacks whose 1 ms RMS rises more than 15 dB over the mean power of the preceding 10 ms,
+above -60 dBFS, at least 50 ms apart. The history wraps, so a hit on frame 0 of a loop counts.
+`0` for a buffer with a non-finite sample.
+
+<div class="ref-item" id="audio-Buffer-silent" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-silent">audio.Buffer.silent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L36" target="_blank" rel="noopener" title="audio.Buffer.silent on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.silent(sample_rate: u32, frames: u64) -> Buffer
+```
+
+Allocates a zero-filled stereo `Buffer` of `frames` stereo frames at `sample_rate`.
+
+<div class="ref-item" id="audio-Buffer-stitched_wrap_clicks" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-stitched_wrap_clicks">audio.Buffer.stitched_wrap_clicks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/qa.blood#L272" target="_blank" rel="noopener" title="audio.Buffer.stitched_wrap_clicks on GitHub">pkg/audio/verify/qa.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.stitched_wrap_clicks(buf: Buffer) -> u64
+```
+
+Counts clicks at the wrap and up to four steps on either side. The last 4800 frames
+(or the entire buffer if shorter) establish the local slope. Returns `1` for fewer than two frames
+or a non-finite sample in the window.
+
+<div class="ref-item" id="audio-Buffer-sync_frame" data-of="audio.Buffer"><a class="ref-name" href="#audio-Buffer-sync_frame">audio.Buffer.sync_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/foley_sync.blood#L52" target="_blank" rel="noopener" title="audio.Buffer.sync_frame on GitHub">pkg/audio/core/foley_sync.blood ↗</a></div>
+
+```blood sig
+pub fn Buffer.sync_frame(clip: Buffer, anchor: SyncAnchor) -> Option<u64>
+```
+
+Frame of the `anchor` point of the loudest transient: the 1 ms block with the most energy, widened
+back over the blocks within -20 dB of it. `.None` for a silent, empty or non-finite clip.
+
+</div>
+
 <div class="ref-item" id="audio-ChipOsc"><a class="ref-name" href="#audio-ChipOsc">audio.ChipOsc</a><a class="ref-of" href="#of-audio-ChipOsc">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L56" target="_blank" rel="noopener" title="audio.ChipOsc on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
 
 ```blood sig
@@ -270,6 +817,50 @@ pub struct ChipOsc { phase: f32, lfsr: u16, noise_acc: f32, noise_out: f32 }
 ```
 
 Standalone zero-alloc 8-bit chiptune oscillator kernel.
+
+<div class="ref-members" id="of-audio-ChipOsc">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-ChipOsc-new" data-of="audio.ChipOsc"><a class="ref-name" href="#audio-ChipOsc-new">audio.ChipOsc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L63" target="_blank" rel="noopener" title="audio.ChipOsc.new on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipOsc.new(seed: u64) -> ChipOsc
+```
+
+<div class="ref-item" id="audio-ChipOsc-step" data-of="audio.ChipOsc"><a class="ref-name" href="#audio-ChipOsc-step">audio.ChipOsc.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L134" target="_blank" rel="noopener" title="audio.ChipOsc.step on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipOsc.step(mut osc: ChipOsc, wave: ChipWave, freq_hz: f32, duty: ChipDuty) -> f32
+```
+
+<div class="ref-item" id="audio-ChipOsc-step_noise" data-of="audio.ChipOsc"><a class="ref-name" href="#audio-ChipOsc-step_noise">audio.ChipOsc.step_noise</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L109" target="_blank" rel="noopener" title="audio.ChipOsc.step_noise on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipOsc.step_noise(mut osc: ChipOsc, freq_hz: f32, metallic: bool) -> f32
+```
+
+Authentic 15-bit NES LFSR noise: mode 0 (`metallic = false`) clocks at `16 * freq_hz` for classic
+explosion rumble to crisp hi-hats; mode 1 (`metallic = true`) clocks at `93 * freq_hz` so the 93-step
+metallic loop plays chromatically in tune at `freq_hz`!
+
+<div class="ref-item" id="audio-ChipOsc-step_pulse" data-of="audio.ChipOsc"><a class="ref-name" href="#audio-ChipOsc-step_pulse">audio.ChipOsc.step_pulse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L76" target="_blank" rel="noopener" title="audio.ChipOsc.step_pulse on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipOsc.step_pulse(mut osc: ChipOsc, freq_hz: f32, duty: ChipDuty) -> f32
+```
+
+Zero-DC band-limited PolyBLEP pulse with exact NES/GameBoy duty cycle (`12.5%`, `25%`, `50%`, `75%`).
+
+<div class="ref-item" id="audio-ChipOsc-step_triangle" data-of="audio.ChipOsc"><a class="ref-name" href="#audio-ChipOsc-step_triangle">audio.ChipOsc.step_triangle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L88" target="_blank" rel="noopener" title="audio.ChipOsc.step_triangle on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipOsc.step_triangle(mut osc: ChipOsc, freq_hz: f32) -> f32
+```
+
+Quantized 4-bit 32-step NES 2A03 staircase triangle (`15..0, 0..15` -> 16 exact 4-bit DAC levels).
+
+</div>
 
 <div class="ref-item" id="audio-ChipSpec"><a class="ref-name" href="#audio-ChipSpec">audio.ChipSpec</a><a class="ref-of" href="#of-audio-ChipSpec">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L257" target="_blank" rel="noopener" title="audio.ChipSpec on GitHub">pkg/audio/score/specs.blood ↗</a></div>
 
@@ -283,6 +874,18 @@ hardware 3-note arpeggiator (`arp_hz`, `st1`, `st2`) and continuous pitch glide 
 
 - `seed: std.Option<u64>`: Absent derives a stable per-event seed from the groove.
 
+<div class="ref-members" id="of-audio-ChipSpec">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-ChipSpec-at" data-of="audio.ChipSpec"><a class="ref-name" href="#audio-ChipSpec-at">audio.ChipSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L279" target="_blank" rel="noopener" title="audio.ChipSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn ChipSpec.at(spec: ChipSpec, at_ns: u64) -> ChipSpec
+```
+
+</div>
+
 <div class="ref-item" id="audio-ChipVoice"><a class="ref-name" href="#audio-ChipVoice">audio.ChipVoice</a><a class="ref-of" href="#of-audio-ChipVoice">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L145" target="_blank" rel="noopener" title="audio.ChipVoice on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
 
 ```blood sig
@@ -291,6 +894,46 @@ pub struct ChipVoice
 
 Complete polyphonic 8-bit chiptune voice with 3-note arpeggiator, envelope, and continuous pitch glide.
 
+<div class="ref-members" id="of-audio-ChipVoice">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-ChipVoice-current_hz" data-of="audio.ChipVoice"><a class="ref-name" href="#audio-ChipVoice-current_hz">audio.ChipVoice.current_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L280" target="_blank" rel="noopener" title="audio.ChipVoice.current_hz on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipVoice.current_hz(v: ChipVoice) -> f32
+```
+
+Instantaneous active pitch in Hz (including continuous pitch glide and hardware 3-note arpeggiator).
+
+<div class="ref-item" id="audio-ChipVoice-new" data-of="audio.ChipVoice"><a class="ref-name" href="#audio-ChipVoice-new">audio.ChipVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L179" target="_blank" rel="noopener" title="audio.ChipVoice.new on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipVoice.new() -> ChipVoice
+```
+
+<div class="ref-item" id="audio-ChipVoice-reset" data-of="audio.ChipVoice"><a class="ref-name" href="#audio-ChipVoice-reset">audio.ChipVoice.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L184" target="_blank" rel="noopener" title="audio.ChipVoice.reset on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipVoice.reset(mut v: ChipVoice)
+```
+
+Silences the voice and resets its playback counters without allocating.
+
+<div class="ref-item" id="audio-ChipVoice-step" data-of="audio.ChipVoice"><a class="ref-name" href="#audio-ChipVoice-step">audio.ChipVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L285" target="_blank" rel="noopener" title="audio.ChipVoice.step on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipVoice.step(mut v: ChipVoice) -> (f32, f32)
+```
+
+<div class="ref-item" id="audio-ChipVoice-trigger" data-of="audio.ChipVoice"><a class="ref-name" href="#audio-ChipVoice-trigger">audio.ChipVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L197" target="_blank" rel="noopener" title="audio.ChipVoice.trigger on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
+
+```blood sig
+pub fn ChipVoice.trigger(mut v: ChipVoice, wave: ChipWave, duty: ChipDuty, freq_hz: f32, dur_frames: u64, vel: f32, pan: f32, arp_hz: f32, st1: f32, st2: f32, attack_ms: f32, decay_ms: f32, sustain: f32, release_ms: f32, glide_st: f32, glide_ms: f32, room: f32, seed: u64)
+```
+
+</div>
+
 <div class="ref-item" id="audio-Chord"><a class="ref-name" href="#audio-Chord">audio.Chord</a><a class="ref-of" href="#of-audio-Chord">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L113" target="_blank" rel="noopener" title="audio.Chord on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
 
 ```blood sig
@@ -298,6 +941,63 @@ pub struct Chord { notes: [u8; 4], .. }
 ```
 
 Up to 4-note voiced chord in MIDI note numbers.
+
+<div class="ref-members" id="of-audio-Chord">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Chord-count" data-of="audio.Chord"><a class="ref-name" href="#audio-Chord-count">audio.Chord.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L120" target="_blank" rel="noopener" title="audio.Chord.count on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Chord.count(chord: Chord) -> u8
+```
+
+How many of `notes` belong to the chord, from 1 to 4.
+
+<div class="ref-item" id="audio-Chord-eerie_cluster" data-of="audio.Chord"><a class="ref-name" href="#audio-Chord-eerie_cluster">audio.Chord.eerie_cluster</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L169" target="_blank" rel="noopener" title="audio.Chord.eerie_cluster on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Chord.eerie_cluster(root: u8) -> Chord
+```
+
+Eerie unresolved cluster (`D + Eb + A`): root, minor-2nd rub, and an open fifth that never settles.
+
+<div class="ref-item" id="audio-Chord-from_intervals" data-of="audio.Chord"><a class="ref-name" href="#audio-Chord-from_intervals">audio.Chord.from_intervals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L152" target="_blank" rel="noopener" title="audio.Chord.from_intervals on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Chord.from_intervals(root: u8, a: i32, b: i32, c: i32, count: u8) -> Chord
+```
+
+Builds a chord from `root` (clamped to playable MIDI `12..=120`) plus up to three semitone
+offsets relative to that clamped root, each clamped to `12..=120` (`count` = `1 + offsets used`).
+
+<div class="ref-item" id="audio-Chord-minor_second_rub" data-of="audio.Chord"><a class="ref-name" href="#audio-Chord-minor_second_rub">audio.Chord.minor_second_rub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L159" target="_blank" rel="noopener" title="audio.Chord.minor_second_rub on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Chord.minor_second_rub(root: u8) -> Chord
+```
+
+Half-step rub (`D + Eb`): two partials beating against each other at the minor second.
+
+<div class="ref-item" id="audio-Chord-open_studio" data-of="audio.Chord"><a class="ref-name" href="#audio-Chord-open_studio">audio.Chord.open_studio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L125" target="_blank" rel="noopener" title="audio.Chord.open_studio on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Chord.open_studio(key: Key, degree_1based: i32, octave: i32) -> Chord
+```
+
+Open studio voicing (root, fifth, octave+third, octave+seventh) that avoids muddy low thirds.
+Degree offsets match `key.scale` cardinality (`+3/+1/+4` for 5-note `Pentatonic`,
+`+5/+2/+7` for 8-note `Diminished`, `+4/+2/+6` for 7-note scales).
+
+<div class="ref-item" id="audio-Chord-tritone" data-of="audio.Chord"><a class="ref-name" href="#audio-Chord-tritone">audio.Chord.tritone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L164" target="_blank" rel="noopener" title="audio.Chord.tritone on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Chord.tritone(root: u8) -> Chord
+```
+
+Tritone dyad (`D + Ab`): the most unstable interval, splitting the octave in half.
+
+</div>
 
 <div class="ref-item" id="audio-ChordFan"><a class="ref-name" href="#audio-ChordFan">audio.ChordFan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L319" target="_blank" rel="noopener" title="audio.ChordFan on GitHub">pkg/audio/score/score.blood ↗</a></div>
 
@@ -325,6 +1025,42 @@ pub struct CinemaDrum { voices: [CinemaDrumVoice; 4], drained: bool, steal_l: f3
 
 - `drained: bool`: True once all 4 voices and DC blockers have fully drained and cleared state.
 
+<div class="ref-members" id="of-audio-CinemaDrum">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-CinemaDrum-new" data-of="audio.CinemaDrum"><a class="ref-name" href="#audio-CinemaDrum-new">audio.CinemaDrum.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/cinema_drum.blood#L93" target="_blank" rel="noopener" title="audio.CinemaDrum.new on GitHub">pkg/audio/dsp/synth/cinema_drum.blood ↗</a></div>
+
+```blood sig
+pub fn CinemaDrum.new() -> CinemaDrum
+```
+
+<div class="ref-item" id="audio-CinemaDrum-reset" data-of="audio.CinemaDrum"><a class="ref-name" href="#audio-CinemaDrum-reset">audio.CinemaDrum.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/cinema_drum.blood#L97" target="_blank" rel="noopener" title="audio.CinemaDrum.reset on GitHub">pkg/audio/dsp/synth/cinema_drum.blood ↗</a></div>
+
+```blood sig
+pub fn CinemaDrum.reset(mut drum: CinemaDrum)
+```
+
+<div class="ref-item" id="audio-CinemaDrum-step" data-of="audio.CinemaDrum"><a class="ref-name" href="#audio-CinemaDrum-step">audio.CinemaDrum.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/cinema_drum.blood#L286" target="_blank" rel="noopener" title="audio.CinemaDrum.step on GitHub">pkg/audio/dsp/synth/cinema_drum.blood ↗</a></div>
+
+```blood sig
+pub fn CinemaDrum.step(mut drum: CinemaDrum, inject_denorm: bool) -> (f32, f32, f32, f32)
+```
+
+Steps all active `CinemaDrum` voices 1 sample, returning `(dry_l, dry_r, rev_send_l, rev_send_r)`.
+
+<div class="ref-item" id="audio-CinemaDrum-trigger" data-of="audio.CinemaDrum"><a class="ref-name" href="#audio-CinemaDrum-trigger">audio.CinemaDrum.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/cinema_drum.blood#L147" target="_blank" rel="noopener" title="audio.CinemaDrum.trigger on GitHub">pkg/audio/dsp/synth/cinema_drum.blood ↗</a></div>
+
+```blood sig
+pub fn CinemaDrum.trigger(mut drum: CinemaDrum, root_hz: f32, vel: f32, decay_ms: f32, punch: f32, grit: f32, room: f32, seed: u64, lock: SubPhaseLock)
+```
+
+Triggers a monumental trailer bass drum strike at `root_hz` (`46..54 Hz` typical, clamped `26..110 Hz`).
+Active voices continue ringing polyphonically across `BOOM_POOL_MAX = 4` voices; `lock` names an
+external sub to land on, otherwise a same-pitch ringing boom aligns phase constructively.
+
+</div>
+
 <div class="ref-item" id="audio-CinemaDrumVoice"><a class="ref-name" href="#audio-CinemaDrumVoice">audio.CinemaDrumVoice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/cinema_drum.blood#L36" target="_blank" rel="noopener" title="audio.CinemaDrumVoice on GitHub">pkg/audio/dsp/synth/cinema_drum.blood ↗</a></div>
 
 ```blood sig
@@ -341,6 +1077,68 @@ pub struct Convolver
 
 Mono uniform partitioned overlap-save FFT convolver.
 
+<div class="ref-members" id="of-audio-Convolver">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Convolver-block_size" data-of="audio.Convolver"><a class="ref-name" href="#audio-Convolver-block_size">audio.Convolver.block_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L205" target="_blank" rel="noopener" title="audio.Convolver.block_size on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn Convolver.block_size(c: Convolver) -> u64
+```
+
+<div class="ref-item" id="audio-Convolver-ir_len" data-of="audio.Convolver"><a class="ref-name" href="#audio-Convolver-ir_len">audio.Convolver.ir_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L207" target="_blank" rel="noopener" title="audio.Convolver.ir_len on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn Convolver.ir_len(c: Convolver) -> u64
+```
+
+<div class="ref-item" id="audio-Convolver-new" data-of="audio.Convolver"><a class="ref-name" href="#audio-Convolver-new">audio.Convolver.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L185" target="_blank" rel="noopener" title="audio.Convolver.new on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn Convolver.new(ir: [f32], block_size: u64) -> Convolver
+```
+
+Builds a mono convolver for `ir` using `block_size` (zero selects `CONVOLVER_DEFAULT_BLOCK`;
+otherwise clamped and rounded up to a power of two in `[256, 4096]`). Non-finite IR samples are
+replaced with `0.0`, and IRs longer than `CONVOLVER_MAX_IR_SAMPLES` are truncated.
+
+<div class="ref-item" id="audio-Convolver-partitions" data-of="audio.Convolver"><a class="ref-name" href="#audio-Convolver-partitions">audio.Convolver.partitions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L209" target="_blank" rel="noopener" title="audio.Convolver.partitions on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn Convolver.partitions(c: Convolver) -> u64
+```
+
+<div class="ref-item" id="audio-Convolver-process_block" data-of="audio.Convolver"><a class="ref-name" href="#audio-Convolver-process_block">audio.Convolver.process_block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L220" target="_blank" rel="noopener" title="audio.Convolver.process_block on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn Convolver.process_block(mut c: Convolver, input: [f32], mut output: Vec<f32>)
+```
+
+Processes one `block_size()`-sample overlap-save frame with zero algorithmic latency.
+Inputs shorter than `block_size()` are zero-padded (useful for final/tail flush blocks);
+non-finite input samples are treated as `0.0`. Writes up to `min(block_size(), output.len())`
+samples into `output`.
+
+<div class="ref-item" id="audio-Convolver-process_buffer" data-of="audio.Convolver"><a class="ref-name" href="#audio-Convolver-process_buffer">audio.Convolver.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L234" target="_blank" rel="noopener" title="audio.Convolver.process_buffer on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn Convolver.process_buffer(mut c: Convolver, input: [f32], tail: bool) -> Buffer
+```
+
+Offline helper: resets `c`, convolves all of `input` into a stereo `Buffer` (dual-mono
+L = R at `SR`), and flushes the full `ir_len() - 1` reverb tail when `tail` is `true`.
+
+<div class="ref-item" id="audio-Convolver-reset" data-of="audio.Convolver"><a class="ref-name" href="#audio-Convolver-reset">audio.Convolver.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L212" target="_blank" rel="noopener" title="audio.Convolver.reset on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn Convolver.reset(mut c: Convolver)
+```
+
+Clears the FDL history so subsequent output matches a freshly constructed convolver.
+
+</div>
+
 <div class="ref-item" id="audio-CriticReport"><a class="ref-name" href="#audio-CriticReport">audio.CriticReport</a><a class="ref-of" href="#of-audio-CriticReport">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/critic.blood#L25" target="_blank" rel="noopener" title="audio.CriticReport on GitHub">pkg/audio/verify/critic.blood ↗</a></div>
 
 ```blood sig
@@ -351,6 +1149,20 @@ pub struct CriticReport { bars: u64, sub_spread_db: f32, bar_env_corr: std.Optio
 - `sub_spread_db: f32`: `NaN` for a buffer with a non-finite sample.
 - `bar_env_corr: std.Option<f32>`: `.None` with fewer than two bars and a frame to compare, or a non-finite sample.
 
+<div class="ref-members" id="of-audio-CriticReport">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-CriticReport-to_json" data-of="audio.CriticReport"><a class="ref-name" href="#audio-CriticReport-to_json">audio.CriticReport.to_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/critic.blood#L281" target="_blank" rel="noopener" title="audio.CriticReport.to_json on GitHub">pkg/audio/verify/critic.blood ↗</a></div>
+
+```blood sig
+pub fn CriticReport.to_json(rep: CriticReport) -> str
+```
+
+Formats `rep` as JSON with the QA report's number rules (`null` for missing or non-finite values).
+
+</div>
+
 <div class="ref-item" id="audio-CytomicSvf"><a class="ref-name" href="#audio-CytomicSvf">audio.CytomicSvf</a><a class="ref-of" href="#of-audio-CytomicSvf">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L28" target="_blank" rel="noopener" title="audio.CytomicSvf on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
 
 ```blood sig
@@ -358,6 +1170,59 @@ pub struct CytomicSvf { ic1eq: f32, ic2eq: f32, g: f32, k: f32, a1: f32, a2: f32
 ```
 
 Andrew Simper's Cytomic TPT/ZDF State-Variable Filter (unconditionally stable under modulation).
+
+<div class="ref-members" id="of-audio-CytomicSvf">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-CytomicSvf-flush_denorm" data-of="audio.CytomicSvf"><a class="ref-name" href="#audio-CytomicSvf-flush_denorm">audio.CytomicSvf.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L70" target="_blank" rel="noopener" title="audio.CytomicSvf.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn CytomicSvf.flush_denorm(mut f: CytomicSvf)
+```
+
+<div class="ref-item" id="audio-CytomicSvf-new" data-of="audio.CytomicSvf"><a class="ref-name" href="#audio-CytomicSvf-new">audio.CytomicSvf.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L38" target="_blank" rel="noopener" title="audio.CytomicSvf.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn CytomicSvf.new(cutoff_hz: f32, q: f32) -> CytomicSvf
+```
+
+<div class="ref-item" id="audio-CytomicSvf-new_at_sr" data-of="audio.CytomicSvf"><a class="ref-name" href="#audio-CytomicSvf-new_at_sr">audio.CytomicSvf.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L44" target="_blank" rel="noopener" title="audio.CytomicSvf.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn CytomicSvf.new_at_sr(cutoff_hz: f32, q: f32, sr_hz: f32) -> CytomicSvf
+```
+
+<div class="ref-item" id="audio-CytomicSvf-set_params" data-of="audio.CytomicSvf"><a class="ref-name" href="#audio-CytomicSvf-set_params">audio.CytomicSvf.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L50" target="_blank" rel="noopener" title="audio.CytomicSvf.set_params on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn CytomicSvf.set_params(mut f: CytomicSvf, cutoff_hz: f32, q: f32)
+```
+
+<div class="ref-item" id="audio-CytomicSvf-set_params_at_sr" data-of="audio.CytomicSvf"><a class="ref-name" href="#audio-CytomicSvf-set_params_at_sr">audio.CytomicSvf.set_params_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L56" target="_blank" rel="noopener" title="audio.CytomicSvf.set_params_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn CytomicSvf.set_params_at_sr(mut f: CytomicSvf, cutoff_hz: f32, q: f32, sr_hz: f32)
+```
+
+Updates filter coefficients at `sr_hz`. Clamps finite `q` to `[0.5, 200.0]` (non-finite falls
+back to `0.5`) so damping `k = 1 / q >= 0.005` remains strictly passive and stable.
+
+<div class="ref-item" id="audio-CytomicSvf-step" data-of="audio.CytomicSvf"><a class="ref-name" href="#audio-CytomicSvf-step">audio.CytomicSvf.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L85" target="_blank" rel="noopener" title="audio.CytomicSvf.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn CytomicSvf.step(mut f: CytomicSvf, mode: SvfMode, v0: f32) -> f32
+```
+
+<div class="ref-item" id="audio-CytomicSvf-step_lp_hp" data-of="audio.CytomicSvf"><a class="ref-name" href="#audio-CytomicSvf-step_lp_hp">audio.CytomicSvf.step_lp_hp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L76" target="_blank" rel="noopener" title="audio.CytomicSvf.step_lp_hp on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn CytomicSvf.step_lp_hp(mut f: CytomicSvf, v0: f32) -> (f32, f32)
+```
+
+Steps once and returns the low-pass and high-pass outputs of the same state `(lp, hp)`.
+
+</div>
 
 <div class="ref-item" id="audio-DrumPadConfig"><a class="ref-name" href="#audio-DrumPadConfig">audio.DrumPadConfig</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L70" target="_blank" rel="noopener" title="audio.DrumPadConfig on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
 
@@ -391,6 +1256,80 @@ pub struct EnsembleChorus
 
 3-phase (`0`, `120`, `240` deg) dual-LFO BBD-style stereo ensemble chorus with pre-allocated
 power-of-two ring buffers, cubic Hermite taps (`hermite_tap`), and 1-pole HF BBD rolloff.
+
+<div class="ref-members" id="of-audio-EnsembleChorus">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-EnsembleChorus-new" data-of="audio.EnsembleChorus"><a class="ref-name" href="#audio-EnsembleChorus-new">audio.EnsembleChorus.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L56" target="_blank" rel="noopener" title="audio.EnsembleChorus.new on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn EnsembleChorus.new(mode: EnsembleMode, mix: f32) -> EnsembleChorus
+```
+
+Creates a 48 kHz `EnsembleChorus` in `mode` with dry/wet `mix` in `[0.0, 1.0]`.
+
+<div class="ref-item" id="audio-EnsembleChorus-new_at_sr" data-of="audio.EnsembleChorus"><a class="ref-name" href="#audio-EnsembleChorus-new_at_sr">audio.EnsembleChorus.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L62" target="_blank" rel="noopener" title="audio.EnsembleChorus.new_at_sr on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn EnsembleChorus.new_at_sr(mode: EnsembleMode, mix: f32, sr_hz: f32) -> EnsembleChorus
+```
+
+Creates an `EnsembleChorus` configured for `sr_hz` (non-positive or non-finite falls back to
+`SR_F32`). Allocates the stereo ring buffers once.
+
+<div class="ref-item" id="audio-EnsembleChorus-process_buffer" data-of="audio.EnsembleChorus"><a class="ref-name" href="#audio-EnsembleChorus-process_buffer">audio.EnsembleChorus.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L206" target="_blank" rel="noopener" title="audio.EnsembleChorus.process_buffer on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn EnsembleChorus.process_buffer(mut c: EnsembleChorus, mut buf: Buffer)
+```
+
+Processes an interleaved stereo `Buffer` in place with zero heap allocations.
+
+<div class="ref-item" id="audio-EnsembleChorus-reset" data-of="audio.EnsembleChorus"><a class="ref-name" href="#audio-EnsembleChorus-reset">audio.EnsembleChorus.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L140" target="_blank" rel="noopener" title="audio.EnsembleChorus.reset on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn EnsembleChorus.reset(mut c: EnsembleChorus)
+```
+
+Clears the stereo delay lines, BBD filter states, and LFO phases.
+
+<div class="ref-item" id="audio-EnsembleChorus-set_mode" data-of="audio.EnsembleChorus"><a class="ref-name" href="#audio-EnsembleChorus-set_mode">audio.EnsembleChorus.set_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L90" target="_blank" rel="noopener" title="audio.EnsembleChorus.set_mode on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn EnsembleChorus.set_mode(mut c: EnsembleChorus, mode: EnsembleMode)
+```
+
+Applies calibrated defaults for `mode` (leaving custom fields intact for `EnsembleMode.Custom`).
+
+<div class="ref-item" id="audio-EnsembleChorus-set_params" data-of="audio.EnsembleChorus"><a class="ref-name" href="#audio-EnsembleChorus-set_params">audio.EnsembleChorus.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L123" target="_blank" rel="noopener" title="audio.EnsembleChorus.set_params on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn EnsembleChorus.set_params(mut c: EnsembleChorus, rate_hz: f32, depth: f32, mix: f32)
+```
+
+Sets the slow LFO rate (`[0.05, 8.0] Hz`), overall depth multiplier (`[0.0, 2.0]`), and
+equal-power dry/wet `mix` (`[0.0, 1.0]`).
+
+<div class="ref-item" id="audio-EnsembleChorus-set_shimmer" data-of="audio.EnsembleChorus"><a class="ref-name" href="#audio-EnsembleChorus-set_shimmer">audio.EnsembleChorus.set_shimmer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L131" target="_blank" rel="noopener" title="audio.EnsembleChorus.set_shimmer on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn EnsembleChorus.set_shimmer(mut c: EnsembleChorus, fast_rate_hz: f32, fast_depth_ms: f32, bbd_cutoff_hz: f32)
+```
+
+Configures the fast shimmer LFO rate (`[0.5, 20.0] Hz`), depth (`[0.0, 2.0] ms`), and 1-pole BBD
+low-pass cutoff (`[1200.0, 20000.0] Hz`), switching `mode` to `EnsembleMode.Custom`.
+
+<div class="ref-item" id="audio-EnsembleChorus-step" data-of="audio.EnsembleChorus"><a class="ref-name" href="#audio-EnsembleChorus-step">audio.EnsembleChorus.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L154" target="_blank" rel="noopener" title="audio.EnsembleChorus.step on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn EnsembleChorus.step(mut c: EnsembleChorus, l_in: f32, r_in: f32) -> (f32, f32)
+```
+
+Processes one stereo frame `(l, r)` through the 3-phase ensemble chorus. Non-finite inputs are
+treated as `0.0`. The delay lines keep filling at `mix = 0.0` so bypassing stays click-free.
+
+</div>
 
 <div class="ref-item" id="audio-Error"><a class="ref-name" href="#audio-Error">audio.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L13" target="_blank" rel="noopener" title="audio.Error on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
 
@@ -426,6 +1365,172 @@ global `mod_index` multiplier, operator 4 `feedback`, and per-operator ADSR `env
 pub struct FmVoice { active: bool, gate: bool, age: u32, algo: FmAlgo, phases: simd<f32, 4>, dts_2x: simd<f32, 4>, base_dts_2x: simd<f32, 4>, envs: simd<f32, 4>, decays_2x: simd<f32, 4>, levels: simd<f32, 4>, base_levels: simd<f32, 4>, fb_amt: f32, fb_prev: f32, att_env: f32, att_inc: f32, attack_ms: f32, sustain: f32, release_ms: f32, rel_c: f32, rel_env: f32, sample_rate: f32, pan_l: f32, pan_r: f32, t_scale: f32, glide_ratio: f64, glide_step_2x: f64, glide_rem_2x: u64, base_freq_hz: f32, custom_env: bool, op_stage: [u8; 4], op_att_c: simd<f32, 4>, op_sus: simd<f32, 4>, op_rel_d: simd<f32, 4>, op_att_ms: [f32; 4], op_dec_ms: [f32; 4], op_rel_ms: [f32; 4], dn_l: HalfbandPoly, dn_r: HalfbandPoly }
 ```
 
+<div class="ref-members" id="of-audio-FmVoice">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-FmVoice-current_ratio" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-current_ratio">audio.FmVoice.current_ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L511" target="_blank" rel="noopener" title="audio.FmVoice.current_ratio on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.current_ratio(v: FmVoice) -> f32
+```
+
+Instantaneous frequency multiplier applied by the continuous per-voice pitch glide (`1.0` at trigger).
+
+<div class="ref-item" id="audio-FmVoice-is_active" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-is_active">audio.FmVoice.is_active</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L150" target="_blank" rel="noopener" title="audio.FmVoice.is_active on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.is_active(v: FmVoice) -> bool
+```
+
+Whether the voice is currently sounding (gated or in its release tail).
+
+<div class="ref-item" id="audio-FmVoice-new" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-new">audio.FmVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L87" target="_blank" rel="noopener" title="audio.FmVoice.new on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.new() -> FmVoice
+```
+
+<div class="ref-item" id="audio-FmVoice-new_with_rate" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-new_with_rate">audio.FmVoice.new_with_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L93" target="_blank" rel="noopener" title="audio.FmVoice.new_with_rate on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.new_with_rate(sr_hz: f32) -> FmVoice
+```
+
+Creates an idle `FmVoice` configured for `sr_hz` Hz (non-positive or non-finite rates fall back
+to `SR_F32`; positive rates are clamped to `[8000.0, 768000.0]`).
+
+<div class="ref-item" id="audio-FmVoice-release" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-release">audio.FmVoice.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L140" target="_blank" rel="noopener" title="audio.FmVoice.release on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.release(mut v: FmVoice)
+```
+
+Closes the gate so an active voice fades smoothly to silence over `release_ms` and then clears
+`active`. Safe to call when already idle or releasing.
+
+<div class="ref-item" id="audio-FmVoice-set_glide" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-set_glide">audio.FmVoice.set_glide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L321" target="_blank" rel="noopener" title="audio.FmVoice.set_glide on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.set_glide(mut v: FmVoice, glide_st: f32, glide_ms: f32)
+```
+
+Starts a continuous 2x-rate log-domain pitch glide across `glide_ms` by `glide_st` semitones from
+the triggered note (`+12.0` = siren up one octave, `-26.0` = smooth 26-semitone pitch collapse).
+Calling with `|glide_st| <= 0.0005` or `!(glide_ms > 0.05)` cancels any active, pending, or
+finished glide (resetting `glide_ratio` to `1.0`, restoring Nyquist-clamped `base_dts_2x`, and
+refreshing anti-alias HF roll-off), and is a no-op when not gliding.
+
+<div class="ref-item" id="audio-FmVoice-set_mod_env" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-set_mod_env">audio.FmVoice.set_mod_env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L435" target="_blank" rel="noopener" title="audio.FmVoice.set_mod_env on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.set_mod_env(mut v: FmVoice, env: FmOpEnv)
+```
+
+Applies `env` to the active algorithm's modulator operators while keeping carrier ADSR envelopes
+(initializes carriers to the voice's current attack/decay/sustain/release when not yet custom).
+
+<div class="ref-item" id="audio-FmVoice-set_mod_index" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-set_mod_index">audio.FmVoice.set_mod_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L398" target="_blank" rel="noopener" title="audio.FmVoice.set_mod_index on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.set_mod_index(mut v: FmVoice, index: f32)
+```
+
+Sets the modulator phase-modulation index (`[0.0, 8.0]` cycles) for the active algorithm's
+modulator lanes (lanes 1 & 3 for `TwoTwo`; lanes 1, 2, 3 for `ThreeToOne` and `Stack4`;
+scales upper partials for `Additive4`).
+
+<div class="ref-item" id="audio-FmVoice-set_op_envs" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-set_op_envs">audio.FmVoice.set_op_envs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L412" target="_blank" rel="noopener" title="audio.FmVoice.set_op_envs on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.set_op_envs(mut v: FmVoice, envs: [FmOpEnv; 4])
+```
+
+Configures independent per-operator ADSR envelopes at 2x rate and restarts the envelope stages
+for a freshly triggered voice.
+
+<div class="ref-item" id="audio-FmVoice-set_op_levels" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-set_op_levels">audio.FmVoice.set_op_levels</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L388" target="_blank" rel="noopener" title="audio.FmVoice.set_op_levels on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.set_op_levels(mut v: FmVoice, levels: [f32; 4])
+```
+
+Sets raw per-operator carrier gains / modulator phase-modulation indices (`[0.0, 8.0]` cycles).
+
+<div class="ref-item" id="audio-FmVoice-set_ratios" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-set_ratios">audio.FmVoice.set_ratios</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L382" target="_blank" rel="noopener" title="audio.FmVoice.set_ratios on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.set_ratios(mut v: FmVoice, ratios: [f32; 4])
+```
+
+Replaces all four operator frequency ratios (`[0.05, 32.0]`) relative to the last triggered
+fundamental frequency, preserving anti-alias roll-off and active glide.
+
+<div class="ref-item" id="audio-FmVoice-set_release" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-set_release">audio.FmVoice.set_release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L127" target="_blank" rel="noopener" title="audio.FmVoice.set_release on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.set_release(mut v: FmVoice, ms: f32)
+```
+
+Sets the release exponential time constant in milliseconds (`1..8000 ms`), preserved across triggers.
+
+<div class="ref-item" id="audio-FmVoice-set_sample_rate" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-set_sample_rate">audio.FmVoice.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L105" target="_blank" rel="noopener" title="audio.FmVoice.set_sample_rate on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.set_sample_rate(mut v: FmVoice, sr_hz: f32)
+```
+
+Sets the voice's sample rate in Hz (default `SR_F32`). Non-positive or non-finite values fall
+back to `SR_F32`; positive values are clamped to `[8000.0, 768000.0]`. Rescales phase increments,
+anti-alias roll-off, envelope coefficients, and any active glide without clearing oscillator state.
+
+<div class="ref-item" id="audio-FmVoice-set_sustain" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-set_sustain">audio.FmVoice.set_sustain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L134" target="_blank" rel="noopener" title="audio.FmVoice.set_sustain on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.set_sustain(mut v: FmVoice, sustain: f32)
+```
+
+Sets the operator sustain floor in `[0.0, 1.0]` held while the gate is open (`0.0` keeps the
+default one-shot decaying pluck/drone behavior), preserved across triggers.
+
+<div class="ref-item" id="audio-FmVoice-shape" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-shape">audio.FmVoice.shape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L284" target="_blank" rel="noopener" title="audio.FmVoice.shape on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.shape(mut v: FmVoice, attack_ms: f32, decay_mul: f32, detune_cents: f32)
+```
+
+Reshapes a just-triggered voice into a glass drone: `attack_ms` linear bloom (0 keeps the 1.2 ms
+pluck attack), `decay_mul` stretches every operator decay, and `detune_cents` pulls the left
+carrier (Op1) flat and the right carrier (Op3) sharp so the pair beats slowly across the stereo field.
+
+<div class="ref-item" id="audio-FmVoice-step" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-step">audio.FmVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L579" target="_blank" rel="noopener" title="audio.FmVoice.step on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.step(mut v: FmVoice) -> (f32, f32)
+```
+
+Steps one stereo output sample at `v.sample_rate` using 2x oversampling + 8th-order polyphase
+halfband decimation.
+
+<div class="ref-item" id="audio-FmVoice-trigger" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-trigger">audio.FmVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L172" target="_blank" rel="noopener" title="audio.FmVoice.trigger on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.trigger(mut v: FmVoice, algo: FmAlgo, freq_hz: f32, vel: f32, pan: f32, bright: f32, tight: f32, warm: f32)
+```
+
+Triggers a 4-operator FM voice tuned to `freq_hz`, shaped by `bright`, `tight`, and `warm` macros.
+
+<div class="ref-item" id="audio-FmVoice-trigger_custom" data-of="audio.FmVoice"><a class="ref-name" href="#audio-FmVoice-trigger_custom">audio.FmVoice.trigger_custom</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L456" target="_blank" rel="noopener" title="audio.FmVoice.trigger_custom on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
+
+```blood sig
+pub fn FmVoice.trigger_custom(mut v: FmVoice, patch: FmPatch, freq_hz: f32, vel: f32, pan: f32)
+```
+
+Triggers a custom 4-operator FM patch (`ratios`, `levels`, `mod_index`, `feedback`, and
+per-operator ADSR envelopes) at `freq_hz`, `vel`, and `pan` with zero heap allocations.
+
+</div>
+
 <div class="ref-item" id="audio-FormantBand"><a class="ref-name" href="#audio-FormantBand">audio.FormantBand</a><a class="ref-of" href="#of-audio-FormantBand">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L285" target="_blank" rel="noopener" title="audio.FormantBand on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
 
 ```blood sig
@@ -435,6 +1540,30 @@ struct audio.FormantBand { x1: f32, x2: f32, y1: f32, y2: f32, cur_b0: f32, cur_
 Single smoothed RBJ bandpass resonator holding F5 alongside `FormantFilter`'s 4 SIMD lanes
 (`48` bytes, `@derive(Copy)`).
 
+<div class="ref-members" id="of-audio-FormantBand">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-FormantBand-reset" data-of="audio.FormantBand"><a class="ref-name" href="#audio-FormantBand-reset">audio.FormantBand.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L319" target="_blank" rel="noopener" title="audio.FormantBand.reset on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+fn audio.FormantBand.reset(mut b: FormantBand)
+```
+
+<div class="ref-item" id="audio-FormantBand-set" data-of="audio.FormantBand"><a class="ref-name" href="#audio-FormantBand-set">audio.FormantBand.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L311" target="_blank" rel="noopener" title="audio.FormantBand.set on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+fn audio.FormantBand.set(mut b: FormantBand, fc: f32, bw: f32, gain: f32, snap: bool)
+```
+
+<div class="ref-item" id="audio-FormantBand-step" data-of="audio.FormantBand"><a class="ref-name" href="#audio-FormantBand-step">audio.FormantBand.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L338" target="_blank" rel="noopener" title="audio.FormantBand.step on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+fn audio.FormantBand.step(mut b: FormantBand, x: f32) -> f32
+```
+
+</div>
+
 <div class="ref-item" id="audio-FormantFilter"><a class="ref-name" href="#audio-FormantFilter">audio.FormantFilter</a><a class="ref-of" href="#of-audio-FormantFilter">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L95" target="_blank" rel="noopener" title="audio.FormantFilter on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
 
 ```blood sig
@@ -442,6 +1571,66 @@ pub struct FormantFilter
 ```
 
 3-band parallel RBJ biquad bandpass vocal resonator vectorized on `simd<f32, 4>` (lanes 0..2 = F1..F3).
+
+<div class="ref-members" id="of-audio-FormantFilter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-FormantFilter-from_shape" data-of="audio.FormantFilter"><a class="ref-name" href="#audio-FormantFilter-from_shape">audio.FormantFilter.from_shape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L133" target="_blank" rel="noopener" title="audio.FormantFilter.from_shape on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn FormantFilter.from_shape(shape: FormantShape) -> FormantFilter
+```
+
+<div class="ref-item" id="audio-FormantFilter-new" data-of="audio.FormantFilter"><a class="ref-name" href="#audio-FormantFilter-new">audio.FormantFilter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L147" target="_blank" rel="noopener" title="audio.FormantFilter.new on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn FormantFilter.new(v: Vowel) -> FormantFilter
+```
+
+<div class="ref-item" id="audio-FormantFilter-reset" data-of="audio.FormantFilter"><a class="ref-name" href="#audio-FormantFilter-reset">audio.FormantFilter.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L181" target="_blank" rel="noopener" title="audio.FormantFilter.reset on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn FormantFilter.reset(mut f: FormantFilter)
+```
+
+<div class="ref-item" id="audio-FormantFilter-set_formants" data-of="audio.FormantFilter"><a class="ref-name" href="#audio-FormantFilter-set_formants">audio.FormantFilter.set_formants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L165" target="_blank" rel="noopener" title="audio.FormantFilter.set_formants on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn FormantFilter.set_formants(mut f: FormantFilter, shape: FormantShape)
+```
+
+Updates target formant shape; coefficients glide smoothly (~1.4 ms) inside the convex stability triangle.
+
+<div class="ref-item" id="audio-FormantFilter-set_morph" data-of="audio.FormantFilter"><a class="ref-name" href="#audio-FormantFilter-set_morph">audio.FormantFilter.set_morph</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L177" target="_blank" rel="noopener" title="audio.FormantFilter.set_morph on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn FormantFilter.set_morph(mut f: FormantFilter, a: Vowel, b: Vowel, t: f32)
+```
+
+<div class="ref-item" id="audio-FormantFilter-set_vowel" data-of="audio.FormantFilter"><a class="ref-name" href="#audio-FormantFilter-set_vowel">audio.FormantFilter.set_vowel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L173" target="_blank" rel="noopener" title="audio.FormantFilter.set_vowel on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn FormantFilter.set_vowel(mut f: FormantFilter, v: Vowel)
+```
+
+<div class="ref-item" id="audio-FormantFilter-snap_formants" data-of="audio.FormantFilter"><a class="ref-name" href="#audio-FormantFilter-snap_formants">audio.FormantFilter.snap_formants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L152" target="_blank" rel="noopener" title="audio.FormantFilter.snap_formants on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn FormantFilter.snap_formants(mut f: FormantFilter, shape: FormantShape)
+```
+
+Snaps filter targets & active biquad coefficients immediately (use at note trigger).
+
+<div class="ref-item" id="audio-FormantFilter-step" data-of="audio.FormantFilter"><a class="ref-name" href="#audio-FormantFilter-step">audio.FormantFilter.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L189" target="_blank" rel="noopener" title="audio.FormantFilter.step on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn FormantFilter.step(mut f: FormantFilter, x: f32) -> f32
+```
+
+Steps one sample through all 3 parallel formant biquad resonators in SIMD (zero-allocation).
+
+</div>
 
 <div class="ref-item" id="audio-FormantShape"><a class="ref-name" href="#audio-FormantShape">audio.FormantShape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L27" target="_blank" rel="noopener" title="audio.FormantShape on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
 
@@ -478,6 +1667,18 @@ pub struct GlassSpec { rack: Rack, at_ns: u64, midi: f32, vel: f32, pan: f32, at
 One 4-op FM glass partial: `attack_ms <= 1.2` and `decay_mul == 1` is a pluck, otherwise a
 slow-blooming drone whose L/R carriers are detuned `±detune_cents`.
 
+<div class="ref-members" id="of-audio-GlassSpec">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-GlassSpec-at" data-of="audio.GlassSpec"><a class="ref-name" href="#audio-GlassSpec-at">audio.GlassSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L142" target="_blank" rel="noopener" title="audio.GlassSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn GlassSpec.at(spec: GlassSpec, at_ns: u64) -> GlassSpec
+```
+
+</div>
+
 <div class="ref-item" id="audio-GlueCompressor"><a class="ref-name" href="#audio-GlueCompressor">audio.GlueCompressor</a><a class="ref-of" href="#of-audio-GlueCompressor">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L105" target="_blank" rel="noopener" title="audio.GlueCompressor on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
 
 ```blood sig
@@ -486,11 +1687,92 @@ pub struct GlueCompressor { sc_hp_l: CytomicSvf, sc_hp_r: CytomicSvf, env_lin: f
 
 SSL G-Series style stereo bus Glue compressor with 110 Hz sidechain HPF, power-sum linking, and parallel mix.
 
+<div class="ref-members" id="of-audio-GlueCompressor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-GlueCompressor-gain_lin" data-of="audio.GlueCompressor"><a class="ref-name" href="#audio-GlueCompressor-gain_lin">audio.GlueCompressor.gain_lin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L145" target="_blank" rel="noopener" title="audio.GlueCompressor.gain_lin on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+pub fn GlueCompressor.gain_lin(c: GlueCompressor) -> f32
+```
+
+Linear wet gain multiplier (`10^(gr_db/20) * makeup_lin`) for the compressor's current detector level.
+
+<div class="ref-item" id="audio-GlueCompressor-new" data-of="audio.GlueCompressor"><a class="ref-name" href="#audio-GlueCompressor-new">audio.GlueCompressor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L115" target="_blank" rel="noopener" title="audio.GlueCompressor.new on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+pub fn GlueCompressor.new(thresh_db: f32, ratio: f32, makeup_db: f32, mix: f32) -> GlueCompressor
+```
+
+<div class="ref-item" id="audio-GlueCompressor-step" data-of="audio.GlueCompressor"><a class="ref-name" href="#audio-GlueCompressor-step">audio.GlueCompressor.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L127" target="_blank" rel="noopener" title="audio.GlueCompressor.step on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+pub fn GlueCompressor.step(mut c: GlueCompressor, l: f32, r: f32) -> (f32, f32)
+```
+
+</div>
+
 <div class="ref-item" id="audio-GritFx"><a class="ref-name" href="#audio-GritFx">audio.GritFx</a><a class="ref-of" href="#of-audio-GritFx">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L14" target="_blank" rel="noopener" title="audio.GritFx on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
 
 ```blood sig
 pub struct GritFx
 ```
+
+<div class="ref-members" id="of-audio-GritFx">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-GritFx-default" data-of="audio.GritFx"><a class="ref-name" href="#audio-GritFx-default">audio.GritFx.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L62" target="_blank" rel="noopener" title="audio.GritFx.default on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
+
+```blood sig
+pub fn GritFx.default() -> GritFx
+```
+
+<div class="ref-item" id="audio-GritFx-new" data-of="audio.GritFx"><a class="ref-name" href="#audio-GritFx-new">audio.GritFx.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L38" target="_blank" rel="noopener" title="audio.GritFx.new on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
+
+```blood sig
+pub fn GritFx.new(bits: f32, downsample: f32, drive: f32, chorus_mix: f32) -> GritFx
+```
+
+Pre-allocates the 2048-frame stereo chorus ring once; all processing methods are
+zero-allocation.
+
+<div class="ref-item" id="audio-GritFx-process_buffer" data-of="audio.GritFx"><a class="ref-name" href="#audio-GritFx-process_buffer">audio.GritFx.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L172" target="_blank" rel="noopener" title="audio.GritFx.process_buffer on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
+
+```blood sig
+pub fn GritFx.process_buffer(mut fx: GritFx, mut buf: Buffer)
+```
+
+Processes an interleaved stereo `Buffer` in place with strictly zero heap allocations.
+
+<div class="ref-item" id="audio-GritFx-reset" data-of="audio.GritFx"><a class="ref-name" href="#audio-GritFx-reset">audio.GritFx.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L85" target="_blank" rel="noopener" title="audio.GritFx.reset on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
+
+```blood sig
+pub fn GritFx.reset(mut fx: GritFx)
+```
+
+<div class="ref-item" id="audio-GritFx-set_chorus" data-of="audio.GritFx"><a class="ref-name" href="#audio-GritFx-set_chorus">audio.GritFx.set_chorus</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L77" target="_blank" rel="noopener" title="audio.GritFx.set_chorus on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
+
+```blood sig
+pub fn GritFx.set_chorus(mut fx: GritFx, rate_hz: f32, depth_ms: f32, mix: f32)
+```
+
+<div class="ref-item" id="audio-GritFx-set_params" data-of="audio.GritFx"><a class="ref-name" href="#audio-GritFx-set_params">audio.GritFx.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L66" target="_blank" rel="noopener" title="audio.GritFx.set_params on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
+
+```blood sig
+pub fn GritFx.set_params(mut fx: GritFx, bits: f32, downsample: f32, drive: f32, chorus_mix: f32)
+```
+
+<div class="ref-item" id="audio-GritFx-step" data-of="audio.GritFx"><a class="ref-name" href="#audio-GritFx-step">audio.GritFx.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L113" target="_blank" rel="noopener" title="audio.GritFx.step on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
+
+```blood sig
+pub fn GritFx.step(mut fx: GritFx, l: f32, r: f32) -> (f32, f32)
+```
+
+Processes one stereo frame `(l, r)` through decimator -> bitcrusher -> soft tape saturator -> 2-tap chorus.
+
+</div>
 
 <div class="ref-item" id="audio-GritSpec"><a class="ref-name" href="#audio-GritSpec">audio.GritSpec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L283" target="_blank" rel="noopener" title="audio.GritSpec on GitHub">pkg/audio/score/specs.blood ↗</a></div>
 
@@ -511,6 +1793,53 @@ MPC-style swing + deterministic per-voice micro-timing pocket.
 - `swing_pct: f32`: Akai MPC swing percentage (`50.0` = straight, `55.0` = tight electronic pocket, `66.7` = triplet).
 - `humanize_ms: f32`: Deterministic micro-timing jitter cap in milliseconds (`0.0..=8.0`).
 
+<div class="ref-members" id="of-audio-Groove">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Groove-mpc" data-of="audio.Groove"><a class="ref-name" href="#audio-Groove-mpc">audio.Groove.mpc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L79" target="_blank" rel="noopener" title="audio.Groove.mpc on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn Groove.mpc(bpm: f64, swing_pct: f32) -> Groove
+```
+
+<div class="ref-item" id="audio-Groove-step_time_ns" data-of="audio.Groove"><a class="ref-name" href="#audio-Groove-step_time_ns">audio.Groove.step_time_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L111" target="_blank" rel="noopener" title="audio.Groove.step_time_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn Groove.step_time_ns(g: Groove, global_step: u32, track_id: u32) -> u64
+```
+
+Computes the exact swung + humanized timestamp (ns) for `global_step` on `track_id`.
+Bar downbeats get 20% of the jitter; step zero stays fixed.
+
+<div class="ref-item" id="audio-Groove-straight" data-of="audio.Groove"><a class="ref-name" href="#audio-Groove-straight">audio.Groove.straight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L75" target="_blank" rel="noopener" title="audio.Groove.straight on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn Groove.straight(bpm: f64) -> Groove
+```
+
+<div class="ref-item" id="audio-Groove-swung_step_ns" data-of="audio.Groove"><a class="ref-name" href="#audio-Groove-swung_step_ns">audio.Groove.swung_step_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L97" target="_blank" rel="noopener" title="audio.Groove.swung_step_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn Groove.swung_step_ns(g: Groove, global_step: u64) -> u64
+```
+
+MPC grid time in nanoseconds, without per-track humanization.
+
+<div class="ref-item" id="audio-Groove-with_humanize_ms" data-of="audio.Groove"><a class="ref-name" href="#audio-Groove-with_humanize_ms">audio.Groove.with_humanize_ms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L88" target="_blank" rel="noopener" title="audio.Groove.with_humanize_ms on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn Groove.with_humanize_ms(g: Groove, ms: f32) -> Groove
+```
+
+<div class="ref-item" id="audio-Groove-with_seed" data-of="audio.Groove"><a class="ref-name" href="#audio-Groove-with_seed">audio.Groove.with_seed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L92" target="_blank" rel="noopener" title="audio.Groove.with_seed on GitHub">pkg/audio/core/groove.blood ↗</a></div>
+
+```blood sig
+pub fn Groove.with_seed(g: Groove, seed: u64) -> Groove
+```
+
+</div>
+
 <div class="ref-item" id="audio-HalfbandPoly"><a class="ref-name" href="#audio-HalfbandPoly">audio.HalfbandPoly</a><a class="ref-of" href="#of-audio-HalfbandPoly">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L32" target="_blank" rel="noopener" title="audio.HalfbandPoly on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
 
 ```blood sig
@@ -519,11 +1848,133 @@ pub struct HalfbandPoly { b0_s0: AllpassStage, b0_s1: AllpassStage, b1_s0: Allpa
 
 8th-order Neville/HIIR 2-branch polyphase halfband filter (> 72 dB stopband rejection).
 
+<div class="ref-members" id="of-audio-HalfbandPoly">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-HalfbandPoly-downsample" data-of="audio.HalfbandPoly"><a class="ref-name" href="#audio-HalfbandPoly-downsample">audio.HalfbandPoly.downsample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L61" target="_blank" rel="noopener" title="audio.HalfbandPoly.downsample on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn HalfbandPoly.downsample(mut hb: HalfbandPoly, x0: f32, x1: f32) -> f32
+```
+
+Decimates two 96 kHz samples `(x0, x1)` back to one alias-filtered 48 kHz sample.
+
+<div class="ref-item" id="audio-HalfbandPoly-flush_denorm" data-of="audio.HalfbandPoly"><a class="ref-name" href="#audio-HalfbandPoly-flush_denorm">audio.HalfbandPoly.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L45" target="_blank" rel="noopener" title="audio.HalfbandPoly.flush_denorm on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn HalfbandPoly.flush_denorm(mut hb: HalfbandPoly)
+```
+
+Flushes subnormal state across all four allpass stages and the branch-1 delay sample to zero.
+
+<div class="ref-item" id="audio-HalfbandPoly-new" data-of="audio.HalfbandPoly"><a class="ref-name" href="#audio-HalfbandPoly-new">audio.HalfbandPoly.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L40" target="_blank" rel="noopener" title="audio.HalfbandPoly.new on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn HalfbandPoly.new() -> HalfbandPoly
+```
+
+<div class="ref-item" id="audio-HalfbandPoly-upsample" data-of="audio.HalfbandPoly"><a class="ref-name" href="#audio-HalfbandPoly-upsample">audio.HalfbandPoly.upsample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L54" target="_blank" rel="noopener" title="audio.HalfbandPoly.upsample on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn HalfbandPoly.upsample(mut hb: HalfbandPoly, x: f32) -> (f32, f32)
+```
+
+Upsamples one 48 kHz sample `x` into two 96 kHz samples `(y0, y1)`.
+
+</div>
+
 <div class="ref-item" id="audio-HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb">audio.HouseholderFdnReverb</a><a class="ref-of" href="#of-audio-HouseholderFdnReverb">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L31" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
 
 ```blood sig
 pub struct HouseholderFdnReverb { ring: std.Vec<f32>, pre_ring: std.Vec<f32>, diff1_l: std.Vec<f32>, diff2_l: std.Vec<f32>, diff1_r: std.Vec<f32>, diff2_r: std.Vec<f32>, head: u64, pre_samples: u64, in_hp_l: CytomicSvf, in_hp_r: CytomicSvf, lp_a: simd<f32, 4>, lp_b: simd<f32, 4>, lf_a: simd<f32, 4>, lf_b: simd<f32, 4>, gain_a: simd<f32, 4>, gain_b: simd<f32, 4>, pole_a: simd<f32, 4>, pole_b: simd<f32, 4>, lf_diff_a: simd<f32, 4>, lf_diff_b: simd<f32, 4>, lf_pole: simd<f32, 4>, len_a: [f32; 4], len_b: [f32; 4], er_dly_l: [u64; 12], er_dly_r: [u64; 12], er_lp_l: f32, er_lp_r: f32, t60_s: f32, damp: f32, lf_ratio: f32, lf_xover_hz: f32, lf_active: bool, size: f32, early_level: f32, lfo_a: f32, lfo_b: f32, mod_depth: f32, mod_custom: bool }
 ```
+
+<div class="ref-members" id="of-audio-HouseholderFdnReverb">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-HouseholderFdnReverb-new" data-of="audio.HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb-new">audio.HouseholderFdnReverb.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L74" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.new on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn HouseholderFdnReverb.new(decay_t60_s: f32, predelay_ms: f32, damp: f32) -> HouseholderFdnReverb
+```
+
+Pre-allocates the 8x8192 FDN ring, pre-delay / early-reflection ring, and stereo diffusers.
+Defaults: 240 Hz input HPF, early reflections disabled (`0.0`), 1-band LF/mid decay (`1.0`).
+
+<div class="ref-item" id="audio-HouseholderFdnReverb-reset" data-of="audio.HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb-reset">audio.HouseholderFdnReverb.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L234" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.reset on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn HouseholderFdnReverb.reset(mut rev: HouseholderFdnReverb)
+```
+
+Clears every delay line, filter and LFO back to the state `new` builds, so a reset FDN renders
+bit-identically to a fresh one.
+
+<div class="ref-item" id="audio-HouseholderFdnReverb-set_early_level" data-of="audio.HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_early_level">audio.HouseholderFdnReverb.set_early_level</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L200" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_early_level on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn HouseholderFdnReverb.set_early_level(mut rev: HouseholderFdnReverb, level: f32)
+```
+
+Sets the 12-tap stereo early-reflection mix level in `[0.0, 1.0]` (default `0.0`, disabled).
+
+<div class="ref-item" id="audio-HouseholderFdnReverb-set_input_hpf_hz" data-of="audio.HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_input_hpf_hz">audio.HouseholderFdnReverb.set_input_hpf_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L193" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_input_hpf_hz on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn HouseholderFdnReverb.set_input_hpf_hz(mut rev: HouseholderFdnReverb, hz: f32)
+```
+
+Sets the stereo input high-pass cutoff in `[12.0, 2000.0]` Hz (default `240.0` Hz; non-finite
+resets to `240.0`). Lowering to `60..90` Hz preserves low-string and timpani bloom.
+
+<div class="ref-item" id="audio-HouseholderFdnReverb-set_lf_damp" data-of="audio.HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_lf_damp">audio.HouseholderFdnReverb.set_lf_damp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L212" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_lf_damp on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn HouseholderFdnReverb.set_lf_damp(mut rev: HouseholderFdnReverb, lf_ratio: f32, crossover_hz: f32)
+```
+
+Enables a strictly passive 2-band low-shelf absorption stage per FDN line: `lf_ratio` scales
+the low-band T60 in `[0.1, 2.5]` (`1.0` disables the shelf) below `crossover_hz` in
+`[40.0, 2000.0]` Hz. Every line's shelf magnitude is monotonic between DC and Nyquist and
+clamped at `<= 0.9995`, guaranteeing passive decay without runaway.
+
+<div class="ref-item" id="audio-HouseholderFdnReverb-set_mod_depth" data-of="audio.HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_mod_depth">audio.HouseholderFdnReverb.set_mod_depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L227" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_mod_depth on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn HouseholderFdnReverb.set_mod_depth(mut rev: HouseholderFdnReverb, depth: f32)
+```
+
+Overrides the quadrature LFO modulation depth in samples (`[0.0, 32.0]`). Preserved across
+subsequent `set_params` and `set_size` calls.
+
+<div class="ref-item" id="audio-HouseholderFdnReverb-set_params" data-of="audio.HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_params">audio.HouseholderFdnReverb.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L176" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_params on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn HouseholderFdnReverb.set_params(mut rev: HouseholderFdnReverb, decay_t60_s: f32, predelay_ms: f32, damp: f32)
+```
+
+Updates decay time (`[0.2, 12.0] s`), pre-delay (`[0.0, 150.0] ms`), and HF damping (`[0.0, 1.0]`).
+
+<div class="ref-item" id="audio-HouseholderFdnReverb-set_size" data-of="audio.HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_size">audio.HouseholderFdnReverb.set_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L186" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_size on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn HouseholderFdnReverb.set_size(mut rev: HouseholderFdnReverb, size: f32)
+```
+
+Scales all 8 FDN line lengths and early-reflection taps by `size in [0.5, 2.0]`
+(`2.0` = ~124 ms longest line: a cathedral).
+
+<div class="ref-item" id="audio-HouseholderFdnReverb-step" data-of="audio.HouseholderFdnReverb"><a class="ref-name" href="#audio-HouseholderFdnReverb-step">audio.HouseholderFdnReverb.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L273" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.step on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn HouseholderFdnReverb.step(mut rev: HouseholderFdnReverb, send_l: f32, send_r: f32, inject_denorm: bool) -> (f32, f32)
+```
+
+Steps one stereo send sample `(send_l, send_r)` through the 8-line SIMD Householder FDN.
+
+</div>
 
 <div class="ref-item" id="audio-Hp4"><a class="ref-name" href="#audio-Hp4">audio.Hp4</a><a class="ref-of" href="#of-audio-Hp4">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L380" target="_blank" rel="noopener" title="audio.Hp4 on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
 
@@ -533,11 +1984,85 @@ pub struct Hp4 { a: CytomicSvf, b: CytomicSvf }
 
 4th-order (24 dB/oct) Butterworth high-pass: two cascaded Cytomic sections (`Q` 0.541, 1.307).
 
+<div class="ref-members" id="of-audio-Hp4">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Hp4-flush_denorm" data-of="audio.Hp4"><a class="ref-name" href="#audio-Hp4-flush_denorm">audio.Hp4.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L402" target="_blank" rel="noopener" title="audio.Hp4.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Hp4.flush_denorm(mut h: Hp4)
+```
+
+<div class="ref-item" id="audio-Hp4-new" data-of="audio.Hp4"><a class="ref-name" href="#audio-Hp4-new">audio.Hp4.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L385" target="_blank" rel="noopener" title="audio.Hp4.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Hp4.new(cutoff_hz: f32) -> Hp4
+```
+
+<div class="ref-item" id="audio-Hp4-new_at_sr" data-of="audio.Hp4"><a class="ref-name" href="#audio-Hp4-new_at_sr">audio.Hp4.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L389" target="_blank" rel="noopener" title="audio.Hp4.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Hp4.new_at_sr(cutoff_hz: f32, sr_hz: f32) -> Hp4
+```
+
+<div class="ref-item" id="audio-Hp4-set_cutoff_at_sr" data-of="audio.Hp4"><a class="ref-name" href="#audio-Hp4-set_cutoff_at_sr">audio.Hp4.set_cutoff_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L393" target="_blank" rel="noopener" title="audio.Hp4.set_cutoff_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Hp4.set_cutoff_at_sr(mut h: Hp4, cutoff_hz: f32, sr_hz: f32)
+```
+
+<div class="ref-item" id="audio-Hp4-step" data-of="audio.Hp4"><a class="ref-name" href="#audio-Hp4-step">audio.Hp4.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L398" target="_blank" rel="noopener" title="audio.Hp4.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Hp4.step(mut h: Hp4, x: f32) -> f32
+```
+
+</div>
+
 <div class="ref-item" id="audio-HybridDrumRack"><a class="ref-name" href="#audio-HybridDrumRack">audio.HybridDrumRack</a><a class="ref-of" href="#of-audio-HybridDrumRack">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L172" target="_blank" rel="noopener" title="audio.HybridDrumRack on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
 
 ```blood sig
 pub struct HybridDrumRack
 ```
+
+<div class="ref-members" id="of-audio-HybridDrumRack">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-HybridDrumRack-new" data-of="audio.HybridDrumRack"><a class="ref-name" href="#audio-HybridDrumRack-new">audio.HybridDrumRack.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L189" target="_blank" rel="noopener" title="audio.HybridDrumRack.new on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
+
+```blood sig
+pub fn HybridDrumRack.new() -> HybridDrumRack
+```
+
+Pre-allocates the 16-pad configuration table, 20 hybrid voices, and 6 modal physical shells.
+
+<div class="ref-item" id="audio-HybridDrumRack-reset" data-of="audio.HybridDrumRack"><a class="ref-name" href="#audio-HybridDrumRack-reset">audio.HybridDrumRack.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L181" target="_blank" rel="noopener" title="audio.HybridDrumRack.reset on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
+
+```blood sig
+pub fn HybridDrumRack.reset(mut rack: HybridDrumRack)
+```
+
+Silences all active drum and modal voices and resets round-robin counters without allocating.
+
+<div class="ref-item" id="audio-HybridDrumRack-step" data-of="audio.HybridDrumRack"><a class="ref-name" href="#audio-HybridDrumRack-step">audio.HybridDrumRack.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L408" target="_blank" rel="noopener" title="audio.HybridDrumRack.step on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
+
+```blood sig
+pub fn HybridDrumRack.step(mut rack: HybridDrumRack, clips: [Buffer], inject_denorm: bool) -> (f32, f32, f32, f32, f32, f32)
+```
+
+Steps all active hybrid drum voices for 1 sample, returning `(dry_l, dry_r, rev_l, rev_r, dly_l, dly_r)`.
+
+<div class="ref-item" id="audio-HybridDrumRack-trigger" data-of="audio.HybridDrumRack"><a class="ref-name" href="#audio-HybridDrumRack-trigger">audio.HybridDrumRack.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L245" target="_blank" rel="noopener" title="audio.HybridDrumRack.trigger on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
+
+```blood sig
+pub fn HybridDrumRack.trigger(mut rack: HybridDrumRack, role: PadRole, clips: [Buffer], clip_onsets: [u64], vel: f32, pitch_semitones: f32, pan_override: Option<f32>, tight: f32, punch: f32, bright: f32, room: f32, seed: u64)
+```
+
+Triggers `role` with automatic choke-group fast-release (`2.5 ms`), onset stripping, and RR micro-variation.
+
+</div>
 
 <div class="ref-item" id="audio-Key"><a class="ref-name" href="#audio-Key">audio.Key</a><a class="ref-of" href="#of-audio-Key">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L25" target="_blank" rel="noopener" title="audio.Key on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
 
@@ -547,6 +2072,75 @@ pub struct Key { root_pc: u8, scale: ScaleKind }
 
 Musical key defined by pitch class `root_pc` (`0 = C, 2 = D, 5 = F, 7 = G, 9 = A, 10 = Bb`) and scale.
 
+<div class="ref-members" id="of-audio-Key">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Key-d_minor" data-of="audio.Key"><a class="ref-name" href="#audio-Key-d_minor">audio.Key.d_minor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L37" target="_blank" rel="noopener" title="audio.Key.d_minor on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.d_minor() -> Key
+```
+
+<div class="ref-item" id="audio-Key-d_phrygian" data-of="audio.Key"><a class="ref-name" href="#audio-Key-d_phrygian">audio.Key.d_phrygian</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L38" target="_blank" rel="noopener" title="audio.Key.d_phrygian on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.d_phrygian() -> Key
+```
+
+<div class="ref-item" id="audio-Key-degree_midi" data-of="audio.Key"><a class="ref-name" href="#audio-Key-degree_midi">audio.Key.degree_midi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L107" target="_blank" rel="noopener" title="audio.Key.degree_midi on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.degree_midi(key: Key, degree_1based: i32, octave: i32) -> u8
+```
+
+Resolves 1-based scale degree (`1 = root, 3 = third, 5 = fifth, 6 = sixth, 7 = seventh`) at
+MIDI `octave` (`octave = 1` -> `C1 = 24`, `D1 = 26`; `octave = 2` -> `D2 = 38`; `octave = 4` -> `D4 = 62`).
+
+<div class="ref-item" id="audio-Key-diminished" data-of="audio.Key"><a class="ref-name" href="#audio-Key-diminished">audio.Key.diminished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L36" target="_blank" rel="noopener" title="audio.Key.diminished on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.diminished(root_pc: u8) -> Key
+```
+
+<div class="ref-item" id="audio-Key-harmonic_minor" data-of="audio.Key"><a class="ref-name" href="#audio-Key-harmonic_minor">audio.Key.harmonic_minor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L35" target="_blank" rel="noopener" title="audio.Key.harmonic_minor on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.harmonic_minor(root_pc: u8) -> Key
+```
+
+<div class="ref-item" id="audio-Key-locrian" data-of="audio.Key"><a class="ref-name" href="#audio-Key-locrian">audio.Key.locrian</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L34" target="_blank" rel="noopener" title="audio.Key.locrian on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.locrian(root_pc: u8) -> Key
+```
+
+<div class="ref-item" id="audio-Key-major" data-of="audio.Key"><a class="ref-name" href="#audio-Key-major">audio.Key.major</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L31" target="_blank" rel="noopener" title="audio.Key.major on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.major(root_pc: u8) -> Key
+```
+
+<div class="ref-item" id="audio-Key-minor" data-of="audio.Key"><a class="ref-name" href="#audio-Key-minor">audio.Key.minor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L30" target="_blank" rel="noopener" title="audio.Key.minor on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.minor(root_pc: u8) -> Key
+```
+
+<div class="ref-item" id="audio-Key-pentatonic" data-of="audio.Key"><a class="ref-name" href="#audio-Key-pentatonic">audio.Key.pentatonic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L32" target="_blank" rel="noopener" title="audio.Key.pentatonic on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.pentatonic(root_pc: u8) -> Key
+```
+
+<div class="ref-item" id="audio-Key-phrygian" data-of="audio.Key"><a class="ref-name" href="#audio-Key-phrygian">audio.Key.phrygian</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L33" target="_blank" rel="noopener" title="audio.Key.phrygian on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
+
+```blood sig
+pub fn Key.phrygian(root_pc: u8) -> Key
+```
+
+</div>
+
 <div class="ref-item" id="audio-KitBank"><a class="ref-name" href="#audio-KitBank">audio.KitBank</a><a class="ref-of" href="#of-audio-KitBank">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L91" target="_blank" rel="noopener" title="audio.KitBank on GitHub">pkg/audio/score/rack.blood ↗</a></div>
 
 ```blood sig
@@ -555,11 +2149,45 @@ pub struct KitBank
 
 Pre-decoded kit WAV bank + pre-computed onset frame indices (`clips.len() == onsets.len()`).
 
+<div class="ref-members" id="of-audio-KitBank">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-KitBank-empty" data-of="audio.KitBank"><a class="ref-name" href="#audio-KitBank-empty">audio.KitBank.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L97" target="_blank" rel="noopener" title="audio.KitBank.empty on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn KitBank.empty() -> KitBank
+```
+
+Pure DSP kit bank with zero external WAV dependencies (for hermetic unit tests).
+
+<div class="ref-item" id="audio-KitBank-with_clips" data-of="audio.KitBank"><a class="ref-name" href="#audio-KitBank-with_clips">audio.KitBank.with_clips</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L102" target="_blank" rel="noopener" title="audio.KitBank.with_clips on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn KitBank.with_clips(move clips: Vec<Buffer>, move onsets: Vec<u64>) -> Option<KitBank>
+```
+
+Builds a `KitBank` from parallel `clips` and `onsets`, returning `.None` when lengths differ.
+
+</div>
+
 <div class="ref-item" id="audio-KWeightBiquad"><a class="ref-name" href="#audio-KWeightBiquad">audio.KWeightBiquad</a><a class="ref-of" href="#of-audio-KWeightBiquad">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L165" target="_blank" rel="noopener" title="audio.KWeightBiquad on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
 
 ```blood sig
 struct audio.KWeightBiquad { b0: f64, b1: f64, b2: f64, a1: f64, a2: f64, z1: f64, z2: f64 }
 ```
+
+<div class="ref-members" id="of-audio-KWeightBiquad">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-KWeightBiquad-step" data-of="audio.KWeightBiquad"><a class="ref-name" href="#audio-KWeightBiquad-step">audio.KWeightBiquad.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L177" target="_blank" rel="noopener" title="audio.KWeightBiquad.step on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+fn audio.KWeightBiquad.step(mut f: KWeightBiquad, x: f64) -> f64
+```
+
+</div>
 
 <div class="ref-item" id="audio-KWeightHopMeter"><a class="ref-name" href="#audio-KWeightHopMeter">audio.KWeightHopMeter</a><a class="ref-of" href="#of-audio-KWeightHopMeter">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L229" target="_blank" rel="noopener" title="audio.KWeightHopMeter on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
 
@@ -571,6 +2199,34 @@ The one BS.1770-4 K-weighting chain + 100 ms hop accumulator behind every loudne
 `measure_lufs` (whole buffer) and `master_window_lufs` (its window and its 1/16-rate estimate)
 filter and hop through exactly this code, at exactly one sample rate.
 
+<div class="ref-members" id="of-audio-KWeightHopMeter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-KWeightHopMeter-frame" data-of="audio.KWeightHopMeter"><a class="ref-name" href="#audio-KWeightHopMeter-frame">audio.KWeightHopMeter.frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L258" target="_blank" rel="noopener" title="audio.KWeightHopMeter.frame on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+fn audio.KWeightHopMeter.frame(mut m: KWeightHopMeter, xl: f64, xr: f64) -> f64
+```
+
+Filters one stereo frame and returns its K-weighted energy `kl^2 + kr^2`.
+
+<div class="ref-item" id="audio-KWeightHopMeter-new" data-of="audio.KWeightHopMeter"><a class="ref-name" href="#audio-KWeightHopMeter-new">audio.KWeightHopMeter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L240" target="_blank" rel="noopener" title="audio.KWeightHopMeter.new on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+fn audio.KWeightHopMeter.new(sr: u32, frames: u64) -> KWeightHopMeter
+```
+
+<div class="ref-item" id="audio-KWeightHopMeter-push" data-of="audio.KWeightHopMeter"><a class="ref-name" href="#audio-KWeightHopMeter-push">audio.KWeightHopMeter.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L267" target="_blank" rel="noopener" title="audio.KWeightHopMeter.push on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+fn audio.KWeightHopMeter.push(mut m: KWeightHopMeter, e: f64, frames: u64)
+```
+
+Folds `frames` frames of K-weighted energy `e` into the running 100 ms hop.
+
+</div>
+
 <div class="ref-item" id="audio-Ladder2x"><a class="ref-name" href="#audio-Ladder2x">audio.Ladder2x</a><a class="ref-of" href="#of-audio-Ladder2x">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L485" target="_blank" rel="noopener" title="audio.Ladder2x on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
 
 ```blood sig
@@ -580,6 +2236,67 @@ pub struct Ladder2x { core: LadderFilter, up: HalfbandPoly, dn: HalfbandPoly }
 2x oversampled 4-pole nonlinear ZDF ladder wrapping `LadderFilter` inside the shared
 8th-order HIIR `HalfbandPoly` upsampler and decimator from `dsp/saturate.blood`.
 
+<div class="ref-members" id="of-audio-Ladder2x">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Ladder2x-flush_denorm" data-of="audio.Ladder2x"><a class="ref-name" href="#audio-Ladder2x-flush_denorm">audio.Ladder2x.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L525" target="_blank" rel="noopener" title="audio.Ladder2x.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Ladder2x.flush_denorm(mut f: Ladder2x)
+```
+
+<div class="ref-item" id="audio-Ladder2x-new" data-of="audio.Ladder2x"><a class="ref-name" href="#audio-Ladder2x-new">audio.Ladder2x.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L491" target="_blank" rel="noopener" title="audio.Ladder2x.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Ladder2x.new(cutoff_hz: f32, resonance: f32, drive: f32) -> Ladder2x
+```
+
+<div class="ref-item" id="audio-Ladder2x-new_at_sr" data-of="audio.Ladder2x"><a class="ref-name" href="#audio-Ladder2x-new_at_sr">audio.Ladder2x.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L495" target="_blank" rel="noopener" title="audio.Ladder2x.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Ladder2x.new_at_sr(cutoff_hz: f32, resonance: f32, drive: f32, sr_hz: f32) -> Ladder2x
+```
+
+<div class="ref-item" id="audio-Ladder2x-set_params" data-of="audio.Ladder2x"><a class="ref-name" href="#audio-Ladder2x-set_params">audio.Ladder2x.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L501" target="_blank" rel="noopener" title="audio.Ladder2x.set_params on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Ladder2x.set_params(mut f: Ladder2x, cutoff_hz: f32, resonance: f32, drive: f32)
+```
+
+<div class="ref-item" id="audio-Ladder2x-set_params_at_sr" data-of="audio.Ladder2x"><a class="ref-name" href="#audio-Ladder2x-set_params_at_sr">audio.Ladder2x.set_params_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L507" target="_blank" rel="noopener" title="audio.Ladder2x.set_params_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Ladder2x.set_params_at_sr(mut f: Ladder2x, cutoff_hz: f32, resonance: f32, drive: f32, sr_hz: f32)
+```
+
+Updates cutoff (clamped to `[12.0, 0.42 * sr_hz]`), resonance (`[0.0, 1.0]`), and drive
+(`[0.5, 4.0]`) for an internal 2x core rate of `2 * sr_hz`.
+
+<div class="ref-item" id="audio-Ladder2x-set_params_smooth" data-of="audio.Ladder2x"><a class="ref-name" href="#audio-Ladder2x-set_params_smooth">audio.Ladder2x.set_params_smooth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L513" target="_blank" rel="noopener" title="audio.Ladder2x.set_params_smooth on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Ladder2x.set_params_smooth(mut f: Ladder2x, cutoff_hz: f32, resonance: f32, drive: f32, frames: u32)
+```
+
+<div class="ref-item" id="audio-Ladder2x-set_params_smooth_at_sr" data-of="audio.Ladder2x"><a class="ref-name" href="#audio-Ladder2x-set_params_smooth_at_sr">audio.Ladder2x.set_params_smooth_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L518" target="_blank" rel="noopener" title="audio.Ladder2x.set_params_smooth_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Ladder2x.set_params_smooth_at_sr(mut f: Ladder2x, cutoff_hz: f32, resonance: f32, drive: f32, frames: u32, sr_hz: f32)
+```
+
+Glides cutoff and resonance across `frames` base-rate samples (`2 * frames` internal 2x steps).
+
+<div class="ref-item" id="audio-Ladder2x-step" data-of="audio.Ladder2x"><a class="ref-name" href="#audio-Ladder2x-step">audio.Ladder2x.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L532" target="_blank" rel="noopener" title="audio.Ladder2x.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Ladder2x.step(mut f: Ladder2x, x: f32) -> f32
+```
+
+Steps one base-rate sample through the 2x oversampled nonlinear ZDF ladder.
+
+</div>
+
 <div class="ref-item" id="audio-LadderFilter"><a class="ref-name" href="#audio-LadderFilter">audio.LadderFilter</a><a class="ref-of" href="#of-audio-LadderFilter">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L101" target="_blank" rel="noopener" title="audio.LadderFilter on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
 
 ```blood sig
@@ -587,6 +2304,91 @@ pub struct LadderFilter { s0: f32, s1: f32, s2: f32, s3: f32, g: f32, res_k: f32
 ```
 
 4-pole ZDF nonlinear transistor Ladder filter with bass-compensated resonance.
+
+<div class="ref-members" id="of-audio-LadderFilter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-LadderFilter-flush_denorm" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-flush_denorm">audio.LadderFilter.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L205" target="_blank" rel="noopener" title="audio.LadderFilter.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.flush_denorm(mut lf: LadderFilter)
+```
+
+<div class="ref-item" id="audio-LadderFilter-new" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-new">audio.LadderFilter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L116" target="_blank" rel="noopener" title="audio.LadderFilter.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.new(cutoff_hz: f32, resonance: f32, drive: f32) -> LadderFilter
+```
+
+<div class="ref-item" id="audio-LadderFilter-new_at_sr" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-new_at_sr">audio.LadderFilter.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L122" target="_blank" rel="noopener" title="audio.LadderFilter.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.new_at_sr(cutoff_hz: f32, resonance: f32, drive: f32, sr_hz: f32) -> LadderFilter
+```
+
+<div class="ref-item" id="audio-LadderFilter-phase_at" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-phase_at">audio.LadderFilter.phase_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L322" target="_blank" rel="noopener" title="audio.LadderFilter.phase_at on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.phase_at(lf: LadderFilter, hz: f32) -> f64
+```
+
+Small-signal phase (cycles) of the Ladder at `hz` with its current `g` and resonance at the
+default `48 kHz` (`SR_F32`) sample rate.
+
+<div class="ref-item" id="audio-LadderFilter-phase_at_sr" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-phase_at_sr">audio.LadderFilter.phase_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L306" target="_blank" rel="noopener" title="audio.LadderFilter.phase_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.phase_at_sr(lf: LadderFilter, hz: f32, sr_hz: f32) -> f64
+```
+
+Small-signal phase (cycles) of the Ladder at `hz` with its current `g` and resonance at
+`sr_hz` (`hz` clamped to `[0.0, 0.5 * sr_hz]`; non-positive or non-finite `sr_hz` falls back
+to `48 kHz`): `G^4 / (1 + k G^4)` of four TPT one-poles
+`G(z) = g (1 + z^-1) / ((1 + g) - (1 - g) z^-1)`.
+
+<div class="ref-item" id="audio-LadderFilter-set_params" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-set_params">audio.LadderFilter.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L128" target="_blank" rel="noopener" title="audio.LadderFilter.set_params on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.set_params(mut lf: LadderFilter, cutoff_hz: f32, resonance: f32, drive: f32)
+```
+
+<div class="ref-item" id="audio-LadderFilter-set_params_at_sr" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-set_params_at_sr">audio.LadderFilter.set_params_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L191" target="_blank" rel="noopener" title="audio.LadderFilter.set_params_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.set_params_at_sr(mut lf: LadderFilter, cutoff_hz: f32, resonance: f32, drive: f32, sr_hz: f32)
+```
+
+Updates cutoff, resonance (`[0.0, 1.0]`, mapped to feedback gain `res_k in [0.0, 3.99]`), and
+drive (`[0.5, 4.0]`) at `sr_hz`.
+
+<div class="ref-item" id="audio-LadderFilter-set_params_smooth" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-set_params_smooth">audio.LadderFilter.set_params_smooth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L197" target="_blank" rel="noopener" title="audio.LadderFilter.set_params_smooth on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.set_params_smooth(mut lf: LadderFilter, cutoff_hz: f32, resonance: f32, drive: f32, frames: u32)
+```
+
+Glides cutoff and resonance linearly in the `g` domain across `frames` samples (one control
+quantum), so a 64-frame control rate sweeps without zipper noise or resonance steps.
+
+<div class="ref-item" id="audio-LadderFilter-set_params_smooth_at_sr" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-set_params_smooth_at_sr">audio.LadderFilter.set_params_smooth_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L201" target="_blank" rel="noopener" title="audio.LadderFilter.set_params_smooth_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.set_params_smooth_at_sr(mut lf: LadderFilter, cutoff_hz: f32, resonance: f32, drive: f32, frames: u32, sr_hz: f32)
+```
+
+<div class="ref-item" id="audio-LadderFilter-step" data-of="audio.LadderFilter"><a class="ref-name" href="#audio-LadderFilter-step">audio.LadderFilter.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L216" target="_blank" rel="noopener" title="audio.LadderFilter.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn LadderFilter.step(mut lf: LadderFilter, x: f32) -> f32
+```
+
+Steps the 4-stage transistor ladder using a pivotal nonlinear ZDF predictor followed by two
+cyclic-bidiagonal Newton-Raphson iterations with `tanh7` on the differential input and all four
+stages. Non-finite inputs are treated as `0.0`. The Jacobian determinant is strictly `>= 1.0`
+for all `g >= 0`, `res_k >= 0`.
+
+</div>
 
 <div class="ref-item" id="audio-LaneHit"><a class="ref-name" href="#audio-LaneHit">audio.LaneHit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L182" target="_blank" rel="noopener" title="audio.LaneHit on GitHub">pkg/audio/score/score.blood ↗</a></div>
 
@@ -614,6 +2416,39 @@ pub struct LiveVadEndpoint { threshold: f32, neg_threshold: f32, frame_ms: u32, 
 Zero-allocation streaming VAD hysteresis tracker for live speech endpointing
 (decides release-tail cutoff once trailing silence crosses `grace_ms`).
 
+<div class="ref-members" id="of-audio-LiveVadEndpoint">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-LiveVadEndpoint-new" data-of="audio.LiveVadEndpoint"><a class="ref-name" href="#audio-LiveVadEndpoint-new">audio.LiveVadEndpoint.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vad.blood#L236" target="_blank" rel="noopener" title="audio.LiveVadEndpoint.new on GitHub">pkg/audio/dsp/speech/vad.blood ↗</a></div>
+
+```blood sig
+pub fn LiveVadEndpoint.new(threshold: f32, neg_threshold: f32, frame_ms: u32) -> LiveVadEndpoint
+```
+
+Creates a streaming endpoint tracker. Pass `neg_threshold < 0.0` for
+`max(threshold - 0.15, 0.01)`; `frame_ms == 0` defaults to `32` ms.
+
+<div class="ref-item" id="audio-LiveVadEndpoint-step" data-of="audio.LiveVadEndpoint"><a class="ref-name" href="#audio-LiveVadEndpoint-step">audio.LiveVadEndpoint.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vad.blood#L258" target="_blank" rel="noopener" title="audio.LiveVadEndpoint.step on GitHub">pkg/audio/dsp/speech/vad.blood ↗</a></div>
+
+```blood sig
+pub fn LiveVadEndpoint.step(mut ep: LiveVadEndpoint, prob: f32) -> u32
+```
+
+Feeds one frame probability `prob` (`[0, 1]`). Returns `1` while speech is active, `0` in
+silence. Non-finite probabilities are ignored.
+
+<div class="ref-item" id="audio-LiveVadEndpoint-tail_settled" data-of="audio.LiveVadEndpoint"><a class="ref-name" href="#audio-LiveVadEndpoint-tail_settled">audio.LiveVadEndpoint.tail_settled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vad.blood#L281" target="_blank" rel="noopener" title="audio.LiveVadEndpoint.tail_settled on GitHub">pkg/audio/dsp/speech/vad.blood ↗</a></div>
+
+```blood sig
+pub fn LiveVadEndpoint.tail_settled(ep: LiveVadEndpoint, grace_ms: u32) -> bool
+```
+
+Returns `true` when speech has already been observed and followed by at least `grace_ms`
+of trailing silence.
+
+</div>
+
 <div class="ref-item" id="audio-LoopSpec"><a class="ref-name" href="#audio-LoopSpec">audio.LoopSpec</a><a class="ref-of" href="#of-audio-LoopSpec">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L22" target="_blank" rel="noopener" title="audio.LoopSpec on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
 
 ```blood sig
@@ -628,6 +2463,20 @@ Seamless cyclic loop bounce specification for `Score.bounce_loop`.
 - `tail_fade_ns: u64`: Smooth C1 fade over the very end of the rendered tail so cutting a long cavern never steps.
 - `preroll_ms: f32`: Cyclic wrap context (`ms`) fed on each side into `master_loop` so limiter lookahead/release are warm.
 
+<div class="ref-members" id="of-audio-LoopSpec">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-LoopSpec-bars" data-of="audio.LoopSpec"><a class="ref-name" href="#audio-LoopSpec-bars">audio.LoopSpec.bars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L37" target="_blank" rel="noopener" title="audio.LoopSpec.bars on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
+
+```blood sig
+pub fn LoopSpec.bars(grid: BeatGrid, loop_bars: u32, tail_bars: u32) -> LoopSpec
+```
+
+Builds a bar-aligned `LoopSpec` for `loop_bars` of cyclic groove plus `tail_bars` of folded ring-out.
+
+</div>
+
 <div class="ref-item" id="audio-Lr8Split"><a class="ref-name" href="#audio-Lr8Split">audio.Lr8Split</a><a class="ref-of" href="#of-audio-Lr8Split">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L329" target="_blank" rel="noopener" title="audio.Lr8Split on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
 
 ```blood sig
@@ -636,6 +2485,36 @@ pub struct Lr8Split { a1: CytomicSvf, lp_b1: CytomicSvf, lp_a2: CytomicSvf, lp_b
 
 One 48 dB/oct Linkwitz-Riley split (Butterworth-4 squared: sections `Q = 0.541, 1.307`, twice).
 `lp + hp` is an exact allpass, so the two bands always sum flat with one shared phase.
+
+<div class="ref-members" id="of-audio-Lr8Split">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Lr8Split-flush_denorm" data-of="audio.Lr8Split"><a class="ref-name" href="#audio-Lr8Split-flush_denorm">audio.Lr8Split.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L368" target="_blank" rel="noopener" title="audio.Lr8Split.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Lr8Split.flush_denorm(mut s: Lr8Split)
+```
+
+<div class="ref-item" id="audio-Lr8Split-new" data-of="audio.Lr8Split"><a class="ref-name" href="#audio-Lr8Split-new">audio.Lr8Split.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L339" target="_blank" rel="noopener" title="audio.Lr8Split.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Lr8Split.new(fc: f32) -> Lr8Split
+```
+
+<div class="ref-item" id="audio-Lr8Split-reset_state" data-of="audio.Lr8Split"><a class="ref-name" href="#audio-Lr8Split-reset_state">audio.Lr8Split.reset_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L358" target="_blank" rel="noopener" title="audio.Lr8Split.reset_state on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Lr8Split.reset_state(mut s: Lr8Split)
+```
+
+<div class="ref-item" id="audio-Lr8Split-step" data-of="audio.Lr8Split"><a class="ref-name" href="#audio-Lr8Split-step">audio.Lr8Split.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L351" target="_blank" rel="noopener" title="audio.Lr8Split.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn Lr8Split.step(mut s: Lr8Split, x: f32) -> (f32, f32)
+```
+
+</div>
 
 <div class="ref-item" id="audio-LufsStats"><a class="ref-name" href="#audio-LufsStats">audio.LufsStats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L364" target="_blank" rel="noopener" title="audio.LufsStats on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
 
@@ -652,6 +2531,44 @@ pub struct MidSideLowCut { mid: Hp4, side: Hp4 }
 Mid/Side 4th-order low cut ahead of a nonlinear stereo stage: Mid high-passed at `mid_hz` and Side
 at `side_hz`, so the sub stays mono while the growl lives above it.
 
+<div class="ref-members" id="of-audio-MidSideLowCut">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-MidSideLowCut-flush_denorm" data-of="audio.MidSideLowCut"><a class="ref-name" href="#audio-MidSideLowCut-flush_denorm">audio.MidSideLowCut.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L433" target="_blank" rel="noopener" title="audio.MidSideLowCut.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn MidSideLowCut.flush_denorm(mut c: MidSideLowCut)
+```
+
+<div class="ref-item" id="audio-MidSideLowCut-new" data-of="audio.MidSideLowCut"><a class="ref-name" href="#audio-MidSideLowCut-new">audio.MidSideLowCut.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L415" target="_blank" rel="noopener" title="audio.MidSideLowCut.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn MidSideLowCut.new(mid_hz: f32, side_hz: f32) -> MidSideLowCut
+```
+
+<div class="ref-item" id="audio-MidSideLowCut-new_at_sr" data-of="audio.MidSideLowCut"><a class="ref-name" href="#audio-MidSideLowCut-new_at_sr">audio.MidSideLowCut.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L419" target="_blank" rel="noopener" title="audio.MidSideLowCut.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn MidSideLowCut.new_at_sr(mid_hz: f32, side_hz: f32, sr_hz: f32) -> MidSideLowCut
+```
+
+<div class="ref-item" id="audio-MidSideLowCut-set_cutoffs_at_sr" data-of="audio.MidSideLowCut"><a class="ref-name" href="#audio-MidSideLowCut-set_cutoffs_at_sr">audio.MidSideLowCut.set_cutoffs_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L423" target="_blank" rel="noopener" title="audio.MidSideLowCut.set_cutoffs_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn MidSideLowCut.set_cutoffs_at_sr(mut c: MidSideLowCut, mid_hz: f32, side_hz: f32, sr_hz: f32)
+```
+
+<div class="ref-item" id="audio-MidSideLowCut-step" data-of="audio.MidSideLowCut"><a class="ref-name" href="#audio-MidSideLowCut-step">audio.MidSideLowCut.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L429" target="_blank" rel="noopener" title="audio.MidSideLowCut.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn MidSideLowCut.step(mut c: MidSideLowCut, l: f32, r: f32) -> (f32, f32)
+```
+
+Splits one stereo sample into its low-cut Mid and Side bands.
+
+</div>
+
 <div class="ref-item" id="audio-ModalSpec"><a class="ref-name" href="#audio-ModalSpec">audio.ModalSpec</a><a class="ref-of" href="#of-audio-ModalSpec">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L176" target="_blank" rel="noopener" title="audio.ModalSpec on GitHub">pkg/audio/score/specs.blood ↗</a></div>
 
 ```blood sig
@@ -663,6 +2580,18 @@ room send. Absent `seed` derives a stable per-event excitation seed from the gro
 
 - `seed: std.Option<u64>`: Absent derives a stable per-event seed from the groove.
 
+<div class="ref-members" id="of-audio-ModalSpec">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-ModalSpec-at" data-of="audio.ModalSpec"><a class="ref-name" href="#audio-ModalSpec-at">audio.ModalSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L189" target="_blank" rel="noopener" title="audio.ModalSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn ModalSpec.at(spec: ModalSpec, at_ns: u64) -> ModalSpec
+```
+
+</div>
+
 <div class="ref-item" id="audio-ModalVoice"><a class="ref-name" href="#audio-ModalVoice">audio.ModalVoice</a><a class="ref-of" href="#of-audio-ModalVoice">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/modal.blood#L17" target="_blank" rel="noopener" title="audio.ModalVoice on GitHub">pkg/audio/dsp/synth/modal.blood ↗</a></div>
 
 ```blood sig
@@ -670,6 +2599,42 @@ pub struct ModalVoice
 ```
 
 16 physical resonant modes stepped in 4 parallel `simd<f32, 4>` complex-phasor banks.
+
+<div class="ref-members" id="of-audio-ModalVoice">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-ModalVoice-new" data-of="audio.ModalVoice"><a class="ref-name" href="#audio-ModalVoice-new">audio.ModalVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/modal.blood#L34" target="_blank" rel="noopener" title="audio.ModalVoice.new on GitHub">pkg/audio/dsp/synth/modal.blood ↗</a></div>
+
+```blood sig
+pub fn ModalVoice.new() -> ModalVoice
+```
+
+<div class="ref-item" id="audio-ModalVoice-reset" data-of="audio.ModalVoice"><a class="ref-name" href="#audio-ModalVoice-reset">audio.ModalVoice.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/modal.blood#L39" target="_blank" rel="noopener" title="audio.ModalVoice.reset on GitHub">pkg/audio/dsp/synth/modal.blood ↗</a></div>
+
+```blood sig
+pub fn ModalVoice.reset(mut m: ModalVoice)
+```
+
+Silences the resonator and clears its playback counters without allocating.
+
+<div class="ref-item" id="audio-ModalVoice-step" data-of="audio.ModalVoice"><a class="ref-name" href="#audio-ModalVoice-step">audio.ModalVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/modal.blood#L172" target="_blank" rel="noopener" title="audio.ModalVoice.step on GitHub">pkg/audio/dsp/synth/modal.blood ↗</a></div>
+
+```blood sig
+pub fn ModalVoice.step(mut m: ModalVoice, inject_denorm: bool) -> (f32, f32)
+```
+
+Steps all 16 modes in 4 `simd<f32, 4>` complex-phasor blocks and returns stereo `(L, R)`.
+
+<div class="ref-item" id="audio-ModalVoice-trigger" data-of="audio.ModalVoice"><a class="ref-name" href="#audio-ModalVoice-trigger">audio.ModalVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/modal.blood#L100" target="_blank" rel="noopener" title="audio.ModalVoice.trigger on GitHub">pkg/audio/dsp/synth/modal.blood ↗</a></div>
+
+```blood sig
+pub fn ModalVoice.trigger(mut m: ModalVoice, mat: ModalMaterial, base_hz: f32, vel: f32, pan: f32, tight: f32, bright: f32, seed: u64)
+```
+
+Triggers the 16-mode physical resonator with deterministic mallet/clapper excitation.
+
+</div>
 
 <div class="ref-item" id="audio-MonoBassCrossover"><a class="ref-name" href="#audio-MonoBassCrossover">audio.MonoBassCrossover</a><a class="ref-of" href="#of-audio-MonoBassCrossover">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L444" target="_blank" rel="noopener" title="audio.MonoBassCrossover on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
 
@@ -683,6 +2648,36 @@ to one allpass shared by both channels, so nothing smears); below it the Side ba
 the mono low band is lifted by `sqrt(1 + P_side / P_mid)` (150 ms power followers, capped at
 +3 dB), so a hard-panned or decorrelated sub keeps its energy instead of losing 6 dB per side.
 
+<div class="ref-members" id="of-audio-MonoBassCrossover">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-MonoBassCrossover-flush_denorm" data-of="audio.MonoBassCrossover"><a class="ref-name" href="#audio-MonoBassCrossover-flush_denorm">audio.MonoBassCrossover.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L465" target="_blank" rel="noopener" title="audio.MonoBassCrossover.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn MonoBassCrossover.flush_denorm(mut xover: MonoBassCrossover)
+```
+
+<div class="ref-item" id="audio-MonoBassCrossover-new" data-of="audio.MonoBassCrossover"><a class="ref-name" href="#audio-MonoBassCrossover-new">audio.MonoBassCrossover.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L453" target="_blank" rel="noopener" title="audio.MonoBassCrossover.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn MonoBassCrossover.new(cutoff_hz: f32) -> MonoBassCrossover
+```
+
+<div class="ref-item" id="audio-MonoBassCrossover-reset_state" data-of="audio.MonoBassCrossover"><a class="ref-name" href="#audio-MonoBassCrossover-reset_state">audio.MonoBassCrossover.reset_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L458" target="_blank" rel="noopener" title="audio.MonoBassCrossover.reset_state on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn MonoBassCrossover.reset_state(mut xover: MonoBassCrossover)
+```
+
+<div class="ref-item" id="audio-MonoBassCrossover-step" data-of="audio.MonoBassCrossover"><a class="ref-name" href="#audio-MonoBassCrossover-step">audio.MonoBassCrossover.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L472" target="_blank" rel="noopener" title="audio.MonoBassCrossover.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
+
+```blood sig
+pub fn MonoBassCrossover.step(mut xover: MonoBassCrossover, l: f32, r: f32) -> (f32, f32)
+```
+
+</div>
+
 <div class="ref-item" id="audio-MonoResampler"><a class="ref-name" href="#audio-MonoResampler">audio.MonoResampler</a><a class="ref-of" href="#of-audio-MonoResampler">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L193" target="_blank" rel="noopener" title="audio.MonoResampler on GitHub">pkg/audio/core/resample.blood ↗</a></div>
 
 ```blood sig
@@ -695,6 +2690,83 @@ Retains filter history and exact reduced-fraction phase across arbitrary input a
 boundaries without heap allocation after `MonoResampler.new`. Non-finite input samples are
 sanitized to `0.0`.
 
+<div class="ref-members" id="of-audio-MonoResampler">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-MonoResampler-flush" data-of="audio.MonoResampler"><a class="ref-name" href="#audio-MonoResampler-flush">audio.MonoResampler.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L400" target="_blank" rel="noopener" title="audio.MonoResampler.flush on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn MonoResampler.flush(mut r: MonoResampler, mut output: [f32]) -> u64
+```
+
+Drains remaining tail samples centered within the previously consumed input by feeding up to
+`latency_samples` trailing zeros. Call repeatedly until it returns `0`; call `MonoResampler.reset`
+before reusing the resampler for a new stream.
+
+<div class="ref-item" id="audio-MonoResampler-input_rate" data-of="audio.MonoResampler"><a class="ref-name" href="#audio-MonoResampler-input_rate">audio.MonoResampler.input_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L323" target="_blank" rel="noopener" title="audio.MonoResampler.input_rate on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn MonoResampler.input_rate(r: MonoResampler) -> u32
+```
+
+Configured input sample rate in Hz.
+
+<div class="ref-item" id="audio-MonoResampler-is_active" data-of="audio.MonoResampler"><a class="ref-name" href="#audio-MonoResampler-is_active">audio.MonoResampler.is_active</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L317" target="_blank" rel="noopener" title="audio.MonoResampler.is_active on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn MonoResampler.is_active(r: MonoResampler) -> bool
+```
+
+Whether both rates are non-zero (and the filter bank is valid when resampling).
+
+<div class="ref-item" id="audio-MonoResampler-latency_samples" data-of="audio.MonoResampler"><a class="ref-name" href="#audio-MonoResampler-latency_samples">audio.MonoResampler.latency_samples</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L333" target="_blank" rel="noopener" title="audio.MonoResampler.latency_samples on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn MonoResampler.latency_samples(r: MonoResampler) -> u64
+```
+
+Filter lookahead latency in input samples (`0` when inactive or pass-through).
+
+<div class="ref-item" id="audio-MonoResampler-new" data-of="audio.MonoResampler"><a class="ref-name" href="#audio-MonoResampler-new">audio.MonoResampler.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L209" target="_blank" rel="noopener" title="audio.MonoResampler.new on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn MonoResampler.new(input_sr: u32, output_sr: u32) -> MonoResampler
+```
+
+Builds a streaming mono resampler converting from `input_sr` to `output_sr`.
+When either rate is `0`, the resampler is inactive and produces no samples. When the rates
+match, it acts as a zero-latency finite-sanitizing pass-through.
+
+<div class="ref-item" id="audio-MonoResampler-output_rate" data-of="audio.MonoResampler"><a class="ref-name" href="#audio-MonoResampler-output_rate">audio.MonoResampler.output_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L328" target="_blank" rel="noopener" title="audio.MonoResampler.output_rate on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn MonoResampler.output_rate(r: MonoResampler) -> u32
+```
+
+Configured output sample rate in Hz.
+
+<div class="ref-item" id="audio-MonoResampler-process" data-of="audio.MonoResampler"><a class="ref-name" href="#audio-MonoResampler-process">audio.MonoResampler.process</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L362" target="_blank" rel="noopener" title="audio.MonoResampler.process on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn MonoResampler.process(mut r: MonoResampler, input: [f32], mut output: [f32]) -> ResampleCounts
+```
+
+Streams samples from `input` into `output`, returning how many input samples were consumed and
+how many output samples were written. Stops without consuming further input once `output` is
+full; when `written == output.len()`, call again with remaining (or empty) input to drain any
+buffered output samples.
+
+<div class="ref-item" id="audio-MonoResampler-reset" data-of="audio.MonoResampler"><a class="ref-name" href="#audio-MonoResampler-reset">audio.MonoResampler.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L343" target="_blank" rel="noopener" title="audio.MonoResampler.reset on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn MonoResampler.reset(mut r: MonoResampler)
+```
+
+Clears filter history and resets phase to the exact initial state of `MonoResampler.new`.
+
+</div>
+
 <div class="ref-item" id="audio-PauseSegmenter"><a class="ref-name" href="#audio-PauseSegmenter">audio.PauseSegmenter</a><a class="ref-of" href="#of-audio-PauseSegmenter">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L178" target="_blank" rel="noopener" title="audio.PauseSegmenter on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
 
 ```blood sig
@@ -704,6 +2776,72 @@ pub struct PauseSegmenter { thresholds: PauseThresholds, speech: SpeechFrames, f
 Splits continuous 16 kHz mono audio at the midpoint of natural pauses (zero heap
 allocations after `new`).
 
+<div class="ref-members" id="of-audio-PauseSegmenter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-PauseSegmenter-default" data-of="audio.PauseSegmenter"><a class="ref-name" href="#audio-PauseSegmenter-default">audio.PauseSegmenter.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L204" target="_blank" rel="noopener" title="audio.PauseSegmenter.default on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseSegmenter.default() -> PauseSegmenter
+```
+
+Allocates a pause segmenter with `PauseThresholds.default`.
+
+<div class="ref-item" id="audio-PauseSegmenter-for_dictation" data-of="audio.PauseSegmenter"><a class="ref-name" href="#audio-PauseSegmenter-for_dictation">audio.PauseSegmenter.for_dictation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L209" target="_blank" rel="noopener" title="audio.PauseSegmenter.for_dictation on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseSegmenter.for_dictation() -> PauseSegmenter
+```
+
+Allocates a pause segmenter with `PauseThresholds.dictation`.
+
+<div class="ref-item" id="audio-PauseSegmenter-for_meeting" data-of="audio.PauseSegmenter"><a class="ref-name" href="#audio-PauseSegmenter-for_meeting">audio.PauseSegmenter.for_meeting</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L214" target="_blank" rel="noopener" title="audio.PauseSegmenter.for_meeting on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseSegmenter.for_meeting() -> PauseSegmenter
+```
+
+Allocates a pause segmenter with `PauseThresholds.meeting`.
+
+<div class="ref-item" id="audio-PauseSegmenter-new" data-of="audio.PauseSegmenter"><a class="ref-name" href="#audio-PauseSegmenter-new">audio.PauseSegmenter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L190" target="_blank" rel="noopener" title="audio.PauseSegmenter.new on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseSegmenter.new(thresholds: PauseThresholds) -> PauseSegmenter
+```
+
+Allocates a pause segmenter with the given `thresholds`.
+
+<div class="ref-item" id="audio-PauseSegmenter-push" data-of="audio.PauseSegmenter"><a class="ref-name" href="#audio-PauseSegmenter-push">audio.PauseSegmenter.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L286" target="_blank" rel="noopener" title="audio.PauseSegmenter.push on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseSegmenter.push(mut seg: PauseSegmenter, samples: [f32]) -> Option<u64>
+```
+
+Feeds contiguous 16 kHz mono samples and returns the last cut offset found, in absolute
+samples from the start of the stream.
+
+<div class="ref-item" id="audio-PauseSegmenter-push_cuts" data-of="audio.PauseSegmenter"><a class="ref-name" href="#audio-PauseSegmenter-push_cuts">audio.PauseSegmenter.push_cuts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L258" target="_blank" rel="noopener" title="audio.PauseSegmenter.push_cuts on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseSegmenter.push_cuts(mut seg: PauseSegmenter, samples: [f32], mut out_cuts: [u64]) -> u64
+```
+
+Feeds contiguous 16 kHz mono samples and writes every cut offset found (absolute samples
+from stream start) into `out_cuts`. Stops before consuming another sample when `out_cuts`
+fills; resume at the change in `position + frame_len` since the start of the call.
+
+<div class="ref-item" id="audio-PauseSegmenter-set_piece_start" data-of="audio.PauseSegmenter"><a class="ref-name" href="#audio-PauseSegmenter-set_piece_start">audio.PauseSegmenter.set_piece_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L220" target="_blank" rel="noopener" title="audio.PauseSegmenter.set_piece_start on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseSegmenter.set_piece_start(mut seg: PauseSegmenter, piece_start: u64)
+```
+
+Advances or resets `piece_start` (clamped to `seg.position`) and clears pending pause
+state for the new piece.
+
+</div>
+
 <div class="ref-item" id="audio-PauseThresholds"><a class="ref-name" href="#audio-PauseThresholds">audio.PauseThresholds</a><a class="ref-of" href="#of-audio-PauseThresholds">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L27" target="_blank" rel="noopener" title="audio.PauseThresholds on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
 
 ```blood sig
@@ -711,6 +2849,37 @@ pub struct PauseThresholds { minimum_piece_ms: u32, pause_ms: u32, long_piece_ms
 ```
 
 Chunking thresholds for `PauseSegmenter` (all durations in milliseconds).
+
+<div class="ref-members" id="of-audio-PauseThresholds">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-PauseThresholds-default" data-of="audio.PauseThresholds"><a class="ref-name" href="#audio-PauseThresholds-default">audio.PauseThresholds.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L35" target="_blank" rel="noopener" title="audio.PauseThresholds.default on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseThresholds.default() -> PauseThresholds
+```
+
+Balanced default profile: cuts at `>= 600 ms` after `3 s`, `>= 300 ms` after `8 s`.
+
+<div class="ref-item" id="audio-PauseThresholds-dictation" data-of="audio.PauseThresholds"><a class="ref-name" href="#audio-PauseThresholds-dictation">audio.PauseThresholds.dictation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L46" target="_blank" rel="noopener" title="audio.PauseThresholds.dictation on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseThresholds.dictation() -> PauseThresholds
+```
+
+Long-dictation profile: keeps `< 12 s` clips whole, cuts at `>= 650 ms` pause (or
+`>= 480 ms` once `>= 18 s`).
+
+<div class="ref-item" id="audio-PauseThresholds-meeting" data-of="audio.PauseThresholds"><a class="ref-name" href="#audio-PauseThresholds-meeting">audio.PauseThresholds.meeting</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L56" target="_blank" rel="noopener" title="audio.PauseThresholds.meeting on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn PauseThresholds.meeting() -> PauseThresholds
+```
+
+Meeting profile: cuts at `>= 600 ms` after `3 s`, `>= 480 ms` after `8 s`.
+
+</div>
 
 <div class="ref-item" id="audio-PingPongDelay"><a class="ref-name" href="#audio-PingPongDelay">audio.PingPongDelay</a><a class="ref-of" href="#of-audio-PingPongDelay">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L389" target="_blank" rel="noopener" title="audio.PingPongDelay on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
 
@@ -720,6 +2889,36 @@ pub struct PingPongDelay { buf_l: std.Vec<f32>, buf_r: std.Vec<f32>, head: u64, 
 
 Tempo-synced stereo ping-pong tape delay with bandpass feedback filtering & `tanh7` tape warmth.
 
+<div class="ref-members" id="of-audio-PingPongDelay">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-PingPongDelay-new" data-of="audio.PingPongDelay"><a class="ref-name" href="#audio-PingPongDelay-new">audio.PingPongDelay.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L399" target="_blank" rel="noopener" title="audio.PingPongDelay.new on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn PingPongDelay.new(delay_ms: f32, feedback: f32) -> PingPongDelay
+```
+
+<div class="ref-item" id="audio-PingPongDelay-reset" data-of="audio.PingPongDelay"><a class="ref-name" href="#audio-PingPongDelay-reset">audio.PingPongDelay.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L419" target="_blank" rel="noopener" title="audio.PingPongDelay.reset on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn PingPongDelay.reset(mut d: PingPongDelay)
+```
+
+<div class="ref-item" id="audio-PingPongDelay-set_params" data-of="audio.PingPongDelay"><a class="ref-name" href="#audio-PingPongDelay-set_params">audio.PingPongDelay.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L413" target="_blank" rel="noopener" title="audio.PingPongDelay.set_params on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn PingPongDelay.set_params(mut d: PingPongDelay, delay_ms: f32, feedback: f32)
+```
+
+<div class="ref-item" id="audio-PingPongDelay-step" data-of="audio.PingPongDelay"><a class="ref-name" href="#audio-PingPongDelay-step">audio.PingPongDelay.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L431" target="_blank" rel="noopener" title="audio.PingPongDelay.step on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
+
+```blood sig
+pub fn PingPongDelay.step(mut d: PingPongDelay, send_l: f32, send_r: f32) -> (f32, f32)
+```
+
+</div>
+
 <div class="ref-item" id="audio-PinkNoise"><a class="ref-name" href="#audio-PinkNoise">audio.PinkNoise</a><a class="ref-of" href="#of-audio-PinkNoise">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L517" target="_blank" rel="noopener" title="audio.PinkNoise on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
 
 ```blood sig
@@ -727,6 +2926,18 @@ struct audio.PinkNoise { b0: f32, b1: f32, b2: f32 }
 ```
 
 3-pole Paul Kellet economy pink-noise filter (`12` bytes, `@derive(Copy)`).
+
+<div class="ref-members" id="of-audio-PinkNoise">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-PinkNoise-step" data-of="audio.PinkNoise"><a class="ref-name" href="#audio-PinkNoise-step">audio.PinkNoise.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L524" target="_blank" rel="noopener" title="audio.PinkNoise.step on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
+
+```blood sig
+fn audio.PinkNoise.step(mut pn: PinkNoise, white: f32) -> f32
+```
+
+</div>
 
 <div class="ref-item" id="audio-PitchReading"><a class="ref-name" href="#audio-PitchReading">audio.PitchReading</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vocoder.blood#L15" target="_blank" rel="noopener" title="audio.PitchReading on GitHub">pkg/audio/dsp/speech/vocoder.blood ↗</a></div>
 
@@ -747,11 +2958,82 @@ One Karplus-Strong physical plucked-string note (`ScheduledEvent.StringPluck`): 
 
 - `seed: std.Option<u64>`: Absent derives a stable per-event seed from the groove.
 
+<div class="ref-members" id="of-audio-PluckSpec">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-PluckSpec-at" data-of="audio.PluckSpec"><a class="ref-name" href="#audio-PluckSpec-at">audio.PluckSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L236" target="_blank" rel="noopener" title="audio.PluckSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn PluckSpec.at(spec: PluckSpec, at_ns: u64) -> PluckSpec
+```
+
+<div class="ref-item" id="audio-PluckSpec-harpsichord" data-of="audio.PluckSpec"><a class="ref-name" href="#audio-PluckSpec-harpsichord">audio.PluckSpec.harpsichord</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L239" target="_blank" rel="noopener" title="audio.PluckSpec.harpsichord on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn PluckSpec.harpsichord(at_ns: u64, midi: f32, vel: f32) -> PluckSpec
+```
+
+Bright ponticello quill pluck (`pick_pos = 0.13`, open ring, sparkling upper partials).
+
+<div class="ref-item" id="audio-PluckSpec-nylon_guitar" data-of="audio.PluckSpec"><a class="ref-name" href="#audio-PluckSpec-nylon_guitar">audio.PluckSpec.nylon_guitar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L244" target="_blank" rel="noopener" title="audio.PluckSpec.nylon_guitar on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn PluckSpec.nylon_guitar(at_ns: u64, midi: f32, vel: f32) -> PluckSpec
+```
+
+Warm balanced classical nylon finger pluck (`pick_pos = 0.28`).
+
+<div class="ref-item" id="audio-PluckSpec-upright_bass" data-of="audio.PluckSpec"><a class="ref-name" href="#audio-PluckSpec-upright_bass">audio.PluckSpec.upright_bass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L249" target="_blank" rel="noopener" title="audio.PluckSpec.upright_bass on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn PluckSpec.upright_bass(at_ns: u64, midi: f32, vel: f32) -> PluckSpec
+```
+
+Woody sul-tasto acoustic upright bass pizzicato (`pick_pos = 0.45`, fleshy thumb excitation).
+
+</div>
+
 <div class="ref-item" id="audio-PluckVoice"><a class="ref-name" href="#audio-PluckVoice">audio.PluckVoice</a><a class="ref-of" href="#of-audio-PluckVoice">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/pluck.blood#L13" target="_blank" rel="noopener" title="audio.PluckVoice on GitHub">pkg/audio/dsp/synth/pluck.blood ↗</a></div>
 
 ```blood sig
 pub struct PluckVoice
 ```
+
+<div class="ref-members" id="of-audio-PluckVoice">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-PluckVoice-new" data-of="audio.PluckVoice"><a class="ref-name" href="#audio-PluckVoice-new">audio.PluckVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/pluck.blood#L38" target="_blank" rel="noopener" title="audio.PluckVoice.new on GitHub">pkg/audio/dsp/synth/pluck.blood ↗</a></div>
+
+```blood sig
+pub fn PluckVoice.new() -> PluckVoice
+```
+
+<div class="ref-item" id="audio-PluckVoice-reset" data-of="audio.PluckVoice"><a class="ref-name" href="#audio-PluckVoice-reset">audio.PluckVoice.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/pluck.blood#L77" target="_blank" rel="noopener" title="audio.PluckVoice.reset on GitHub">pkg/audio/dsp/synth/pluck.blood ↗</a></div>
+
+```blood sig
+pub fn PluckVoice.reset(mut p: PluckVoice)
+```
+
+<div class="ref-item" id="audio-PluckVoice-step" data-of="audio.PluckVoice"><a class="ref-name" href="#audio-PluckVoice-step">audio.PluckVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/pluck.blood#L189" target="_blank" rel="noopener" title="audio.PluckVoice.step on GitHub">pkg/audio/dsp/synth/pluck.blood ↗</a></div>
+
+```blood sig
+pub fn PluckVoice.step(mut p: PluckVoice) -> (f32, f32)
+```
+
+Steps one stereo sample `(l, r)` from the physical Karplus-Strong string (zero-allocation).
+
+<div class="ref-item" id="audio-PluckVoice-trigger" data-of="audio.PluckVoice"><a class="ref-name" href="#audio-PluckVoice-trigger">audio.PluckVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/pluck.blood#L89" target="_blank" rel="noopener" title="audio.PluckVoice.trigger on GitHub">pkg/audio/dsp/synth/pluck.blood ↗</a></div>
+
+```blood sig
+pub fn PluckVoice.trigger(mut p: PluckVoice, freq_hz: f32, vel: f32, pan: f32, damping: f32, pick_pos: f32, bright: f32, room: f32, seed: u64)
+```
+
+Triggers a Karplus-Strong plucked string at `freq_hz` (`26..3200 Hz`) with `damping` (`0` = open long
+sustain, `1` = tight palm mute), `pick_pos` (`0.05..0.50` bridge-to-middle comb notch), and `bright`.
+
+</div>
 
 <div class="ref-item" id="audio-PolyBlepOsc"><a class="ref-name" href="#audio-PolyBlepOsc">audio.PolyBlepOsc</a><a class="ref-of" href="#of-audio-PolyBlepOsc">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L50" target="_blank" rel="noopener" title="audio.PolyBlepOsc on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
 
@@ -760,6 +3042,24 @@ pub struct PolyBlepOsc { phase: f32, tri_state: f32 }
 ```
 
 Single band-limited oscillator state.
+
+<div class="ref-members" id="of-audio-PolyBlepOsc">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-PolyBlepOsc-new" data-of="audio.PolyBlepOsc"><a class="ref-name" href="#audio-PolyBlepOsc-new">audio.PolyBlepOsc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L55" target="_blank" rel="noopener" title="audio.PolyBlepOsc.new on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
+
+```blood sig
+pub fn PolyBlepOsc.new(init_phase: f32) -> PolyBlepOsc
+```
+
+<div class="ref-item" id="audio-PolyBlepOsc-step" data-of="audio.PolyBlepOsc"><a class="ref-name" href="#audio-PolyBlepOsc-step">audio.PolyBlepOsc.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L59" target="_blank" rel="noopener" title="audio.PolyBlepOsc.step on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
+
+```blood sig
+pub fn PolyBlepOsc.step(mut osc: PolyBlepOsc, shape: OscShape, freq_hz: f32, pw: f32) -> f32
+```
+
+</div>
 
 <div class="ref-item" id="audio-PolyphaseResampler"><a class="ref-name" href="#audio-PolyphaseResampler">audio.PolyphaseResampler</a><a class="ref-of" href="#of-audio-PolyphaseResampler">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L71" target="_blank" rel="noopener" title="audio.PolyphaseResampler on GitHub">pkg/audio/core/resample.blood ↗</a></div>
 
@@ -772,11 +3072,58 @@ Bounded polyphase Blackman-windowed sinc FIR filter bank for fixed-ratio stereo 
 Reuses exact fractional phases for rational rate ratios up to 256 phases and linearly
 interpolates adjacent phases when the exact period is larger.
 
+<div class="ref-members" id="of-audio-PolyphaseResampler">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-PolyphaseResampler-new" data-of="audio.PolyphaseResampler"><a class="ref-name" href="#audio-PolyphaseResampler-new">audio.PolyphaseResampler.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L81" target="_blank" rel="noopener" title="audio.PolyphaseResampler.new on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn PolyphaseResampler.new(input_sr: u32, output_sr: u32) -> PolyphaseResampler
+```
+
+Builds a polyphase Blackman-sinc filter bank converting from `input_sr` to `output_sr`.
+Returns an empty pass-through/inactive bank when either rate is `0` or the rates match.
+
+<div class="ref-item" id="audio-PolyphaseResampler-sample_stereo" data-of="audio.PolyphaseResampler"><a class="ref-name" href="#audio-PolyphaseResampler-sample_stereo">audio.PolyphaseResampler.sample_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L122" target="_blank" rel="noopener" title="audio.PolyphaseResampler.sample_stereo on GitHub">pkg/audio/core/resample.blood ↗</a></div>
+
+```blood sig
+pub fn PolyphaseResampler.sample_stereo(f: PolyphaseResampler, data: [f32], first: u64, end: u64, out_idx: u64) -> (f32, f32)
+```
+
+Evaluates output stereo frame `out_idx` from the isolated source frame range `[first, end)`
+of interleaved stereo `data`. Clamps taps to `[first, min(end, data.len() / 2) - 1]` so samples
+outside the slice cannot ring in, and treats non-finite source samples as silence.
+
+</div>
+
 <div class="ref-item" id="audio-QaReport"><a class="ref-name" href="#audio-QaReport">audio.QaReport</a><a class="ref-of" href="#of-audio-QaReport">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/qa.blood#L16" target="_blank" rel="noopener" title="audio.QaReport on GitHub">pkg/audio/verify/qa.blood ↗</a></div>
 
 ```blood sig
 pub struct QaReport { sample_rate: u32, frames: u64, duration_ms: u64, integrated_lufs: f32, max_momentary_lufs: f32, true_peak_dbtp: f32, lra_lu: f32, rms_dbfs: f32, peak_dbfs: f32, crest_factor_db: f32, sub_db: f32, low_db: f32, mid_db: f32, high_db: f32, sub_side_db: f32, stereo_correlation: f32, dc_offset: f32, click_count: u64, max_step: f32, seam_delta: f32, seam_ok: bool, clipped_samples: u64, passed: bool }
 ```
+
+<div class="ref-members" id="of-audio-QaReport">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-QaReport-to_json" data-of="audio.QaReport"><a class="ref-name" href="#audio-QaReport-to_json">audio.QaReport.to_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/qa.blood#L341" target="_blank" rel="noopener" title="audio.QaReport.to_json on GitHub">pkg/audio/verify/qa.blood ↗</a></div>
+
+```blood sig
+pub fn QaReport.to_json(rep: QaReport) -> str
+```
+
+Formats `rep` as pretty JSON with fixed-decimal numbers, using `null` for non-finite measurements.
+
+<div class="ref-item" id="audio-QaReport-to_table" data-of="audio.QaReport"><a class="ref-name" href="#audio-QaReport-to_table">audio.QaReport.to_table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/qa.blood#L373" target="_blank" rel="noopener" title="audio.QaReport.to_table on GitHub">pkg/audio/verify/qa.blood ↗</a></div>
+
+```blood sig
+pub fn QaReport.to_table(rep: QaReport) -> str
+```
+
+Formats `rep` as a crisp human-readable studio QA summary table.
+
+</div>
 
 <div class="ref-item" id="audio-Rack"><a class="ref-name" href="#audio-Rack">audio.Rack</a><a class="ref-of" href="#of-audio-Rack">12 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L7" target="_blank" rel="noopener" title="audio.Rack on GitHub">pkg/audio/score/rack.blood ↗</a></div>
 
@@ -786,11 +3133,194 @@ pub struct Rack
 
 Curated studio rack preset with 6 musical macro controls (`0.0..=1.0`).
 
+<div class="ref-members" id="of-audio-Rack">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Rack-braun_kit" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-braun_kit">audio.Rack.braun_kit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L18" target="_blank" rel="noopener" title="audio.Rack.braun_kit on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.braun_kit() -> Rack
+```
+
+Tight minimal Teenage-Engineering / Braun electronic drum kit (hybrid acoustic transient + analog/modal shell).
+
+<div class="ref-item" id="audio-Rack-bright" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-bright">audio.Rack.bright</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L87" target="_blank" rel="noopener" title="audio.Rack.bright on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.bright(r: Rack, v: f32) -> Rack
+```
+
+<div class="ref-item" id="audio-Rack-glass_fm_pluck" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-glass_fm_pluck">audio.Rack.glass_fm_pluck</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L44" target="_blank" rel="noopener" title="audio.Rack.glass_fm_pluck on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.glass_fm_pluck() -> Rack
+```
+
+Subtle, crisp 4-op Operator-style glassy arpeggio & chord stab with 8-line Householder FDN space.
+
+<div class="ref-item" id="audio-Rack-grit" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-grit">audio.Rack.grit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L84" target="_blank" rel="noopener" title="audio.Rack.grit on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.grit(r: Rack, v: f32) -> Rack
+```
+
+<div class="ref-item" id="audio-Rack-hardware_foley" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-hardware_foley">audio.Rack.hardware_foley</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L57" target="_blank" rel="noopener" title="audio.Rack.hardware_foley on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.hardware_foley() -> Rack
+```
+
+Sampled ElevenLabs & mechanical foley transients layered with subtle 16-mode modal body + room send.
+
+<div class="ref-item" id="audio-Rack-punch" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-punch">audio.Rack.punch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L86" target="_blank" rel="noopener" title="audio.Rack.punch on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.punch(r: Rack, v: f32) -> Rack
+```
+
+<div class="ref-item" id="audio-Rack-room" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-room">audio.Rack.room</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L85" target="_blank" rel="noopener" title="audio.Rack.room on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.room(r: Rack, v: f32) -> Rack
+```
+
+<div class="ref-item" id="audio-Rack-tension_riser" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-tension_riser">audio.Rack.tension_riser</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L70" target="_blank" rel="noopener" title="audio.Rack.tension_riser on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.tension_riser() -> Rack
+```
+
+Filtered stereo noise + pitched shimmer riser synced to exact bar transitions.
+
+<div class="ref-item" id="audio-Rack-tight" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-tight">audio.Rack.tight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L82" target="_blank" rel="noopener" title="audio.Rack.tight on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.tight(r: Rack, v: f32) -> Rack
+```
+
+<div class="ref-item" id="audio-Rack-warm" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-warm">audio.Rack.warm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L83" target="_blank" rel="noopener" title="audio.Rack.warm on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.warm(r: Rack, v: f32) -> Rack
+```
+
+<div class="ref-item" id="audio-Rack-warm_analog_sub" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-warm_analog_sub">audio.Rack.warm_analog_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L31" target="_blank" rel="noopener" title="audio.Rack.warm_analog_sub on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.warm_analog_sub() -> Rack
+```
+
+Mono `< 120 Hz` + 2x tape-saturated warm analog sub bass with 2nd/3rd harmonics for laptop translation.
+
+<div class="ref-item" id="audio-Rack-with_algo" data-of="audio.Rack"><a class="ref-name" href="#audio-Rack-with_algo">audio.Rack.with_algo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L88" target="_blank" rel="noopener" title="audio.Rack.with_algo on GitHub">pkg/audio/score/rack.blood ↗</a></div>
+
+```blood sig
+pub fn Rack.with_algo(r: Rack, algo: FmAlgo) -> Rack
+```
+
+</div>
+
 <div class="ref-item" id="audio-ReeseBass"><a class="ref-name" href="#audio-ReeseBass">audio.ReeseBass</a><a class="ref-of" href="#of-audio-ReeseBass">11 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L33" target="_blank" rel="noopener" title="audio.ReeseBass on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
 
 ```blood sig
 pub struct ReeseBass { cur_oct: f32, target_oct: f32, glide_c: f32, bend_st: f32, sub_phase: f32, saw_ph: simd<f32, 4>, ratios: simd<f32, 4>, amp_env: f32, gate: bool, rem_frames: u64, att_c: f32, release_ms: f32, rel_c: f32, vel: f32, punch_env: f32, punch_c: f32, dive_oct: f32, glide_ms: f32, attack_ms: f32, sample_rate: f32, tone: ReeseTone, ms_cut: MidSideLowCut, lad_l: LadderFilter, lad_r: LadderFilter, sat: TapeSaturator }
 ```
+
+<div class="ref-members" id="of-audio-ReeseBass">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-ReeseBass-current_hz" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-current_hz">audio.ReeseBass.current_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L202" target="_blank" rel="noopener" title="audio.ReeseBass.current_hz on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.current_hz(r: ReeseBass) -> f32
+```
+
+Current pitch in Hz including glide, automation bend, and dive.
+
+<div class="ref-item" id="audio-ReeseBass-is_active" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-is_active">audio.ReeseBass.is_active</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L151" target="_blank" rel="noopener" title="audio.ReeseBass.is_active on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.is_active(r: ReeseBass) -> bool
+```
+
+Whether the voice is gated or still sounding above the `-100 dB` release floor.
+
+<div class="ref-item" id="audio-ReeseBass-new" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-new">audio.ReeseBass.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L61" target="_blank" rel="noopener" title="audio.ReeseBass.new on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.new() -> ReeseBass
+```
+
+<div class="ref-item" id="audio-ReeseBass-new_with_rate" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-new_with_rate">audio.ReeseBass.new_with_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L67" target="_blank" rel="noopener" title="audio.ReeseBass.new_with_rate on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.new_with_rate(sr_hz: f32) -> ReeseBass
+```
+
+Creates a `ReeseBass` configured for `sr_hz` Hz (non-positive or non-finite rates fall back to
+`SR_F32`; positive rates are clamped to `[8000.0, 768000.0]`).
+
+<div class="ref-item" id="audio-ReeseBass-release" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-release">audio.ReeseBass.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L145" target="_blank" rel="noopener" title="audio.ReeseBass.release on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.release(mut r: ReeseBass)
+```
+
+Closes the gate immediately so the note decays smoothly through `release_ms` to silence.
+Safe to call when already idle or releasing.
+
+<div class="ref-item" id="audio-ReeseBass-set_release" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-set_release">audio.ReeseBass.set_release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L138" target="_blank" rel="noopener" title="audio.ReeseBass.set_release on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.set_release(mut r: ReeseBass, ms: f32)
+```
+
+<div class="ref-item" id="audio-ReeseBass-set_sample_rate" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-set_sample_rate">audio.ReeseBass.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L91" target="_blank" rel="noopener" title="audio.ReeseBass.set_sample_rate on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.set_sample_rate(mut r: ReeseBass, sr_hz: f32)
+```
+
+Sets the voice's sample rate in Hz (default `SR_F32`). Non-positive or non-finite values fall
+back to `SR_F32`; positive values are clamped to `[8000.0, 768000.0]`. Updates envelope and
+filter coefficients without clearing filter state.
+
+<div class="ref-item" id="audio-ReeseBass-set_tone" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-set_tone">audio.ReeseBass.set_tone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L107" target="_blank" rel="noopener" title="audio.ReeseBass.set_tone on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.set_tone(mut r: ReeseBass, tone: ReeseTone)
+```
+
+Applies `tone`, recomputing the 4 per-saw frequency ratios once (never per sample).
+
+<div class="ref-item" id="audio-ReeseBass-step" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-step">audio.ReeseBass.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L207" target="_blank" rel="noopener" title="audio.ReeseBass.step on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.step(mut r: ReeseBass) -> (f32, f32)
+```
+
+Steps one stereo sample `(L, R)`; the sub is identical in both channels (mono by construction).
+
+<div class="ref-item" id="audio-ReeseBass-trigger" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-trigger">audio.ReeseBass.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L157" target="_blank" rel="noopener" title="audio.ReeseBass.trigger on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.trigger(mut r: ReeseBass, freq_hz: f32, vel: f32, dur_frames: u64, glide_ms: f32, attack_ms: f32, release_ms: f32, dive_oct: f32)
+```
+
+Starts (or legato-glides to) a note at `freq_hz` held `dur_frames`, with millisecond `attack_ms`
+and `release_ms`, a log-domain `glide_ms`, and an optional `dive_oct` octave drop onto the note.
+
+<div class="ref-item" id="audio-ReeseBass-update_quantum" data-of="audio.ReeseBass"><a class="ref-name" href="#audio-ReeseBass-update_quantum">audio.ReeseBass.update_quantum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L192" target="_blank" rel="noopener" title="audio.ReeseBass.update_quantum on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
+
+```blood sig
+pub fn ReeseBass.update_quantum(mut r: ReeseBass)
+```
+
+Control-rate (`Q = 64`) update: Ladder cutoff tracks the punch envelope with zipper-free ramps.
+
+</div>
 
 <div class="ref-item" id="audio-ReeseSpec"><a class="ref-name" href="#audio-ReeseSpec">audio.ReeseSpec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L114" target="_blank" rel="noopener" title="audio.ReeseSpec on GitHub">pkg/audio/score/specs.blood ↗</a></div>
 
@@ -830,6 +3360,95 @@ pub struct Ring { buf: std.Vec<f32>, mask: u64, head: u64, count: u64, dropped: 
 
 Fixed-capacity ring buffer over mono `f32` PCM samples.
 
+<div class="ref-members" id="of-audio-Ring">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Ring-available" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-available">audio.Ring.available</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L44" target="_blank" rel="noopener" title="audio.Ring.available on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.available(r: Ring) -> u64
+```
+
+Remaining free sample slots before overwriting or dropping.
+
+<div class="ref-item" id="audio-Ring-capacity" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-capacity">audio.Ring.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L38" target="_blank" rel="noopener" title="audio.Ring.capacity on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.capacity(r: Ring) -> u64
+```
+
+Total sample capacity (always a power of two).
+
+<div class="ref-item" id="audio-Ring-clear" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-clear">audio.Ring.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L50" target="_blank" rel="noopener" title="audio.Ring.clear on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.clear(mut r: Ring)
+```
+
+Discards all buffered samples and resets the read cursor and drop counter.
+
+<div class="ref-item" id="audio-Ring-drain_into" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-drain_into">audio.Ring.drain_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L130" target="_blank" rel="noopener" title="audio.Ring.drain_into on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.drain_into(mut r: Ring, mut out: [f32]) -> u64
+```
+
+Copies up to `out.len()` oldest unread samples into `out` and advances the read cursor.
+
+<div class="ref-item" id="audio-Ring-is_empty" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-is_empty">audio.Ring.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L47" target="_blank" rel="noopener" title="audio.Ring.is_empty on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.is_empty(r: Ring) -> bool
+```
+
+Whether the ring currently holds zero unread samples.
+
+<div class="ref-item" id="audio-Ring-len" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-len">audio.Ring.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L41" target="_blank" rel="noopener" title="audio.Ring.len on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.len(r: Ring) -> u64
+```
+
+Number of unread samples currently buffered.
+
+<div class="ref-item" id="audio-Ring-new" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-new">audio.Ring.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L26" target="_blank" rel="noopener" title="audio.Ring.new on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.new(min_cap: u64) -> Ring
+```
+
+Allocates a ring buffer rounded up to the next power of two (at least `min_cap` samples).
+
+<div class="ref-item" id="audio-Ring-push_bounded" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-push_bounded">audio.Ring.push_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L88" target="_blank" rel="noopener" title="audio.Ring.push_bounded on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.push_bounded(mut r: Ring, samples: [f32]) -> u64
+```
+
+Pushes up to `available()` samples without overwriting unread audio. Returns how many
+samples were written; overflow increments `r.dropped`.
+
+<div class="ref-item" id="audio-Ring-push_overwrite" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-push_overwrite">audio.Ring.push_overwrite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L103" target="_blank" rel="noopener" title="audio.Ring.push_overwrite on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.push_overwrite(mut r: Ring, samples: [f32])
+```
+
+Appends every sample, overwriting the oldest samples when full (suited for always-warm
+pre-roll buffers). Increments `r.dropped` for every overwritten or skipped sample.
+
+<div class="ref-item" id="audio-Ring-snapshot_tail" data-of="audio.Ring"><a class="ref-name" href="#audio-Ring-snapshot_tail">audio.Ring.snapshot_tail</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L141" target="_blank" rel="noopener" title="audio.Ring.snapshot_tail on GitHub">pkg/audio/core/ring.blood ↗</a></div>
+
+```blood sig
+pub fn Ring.snapshot_tail(r: Ring, want: u64, mut out: [f32]) -> u64
+```
+
+Copies up to the newest `want` samples (capped by `r.len()` and `out.len()`) in
+oldest-to-newest order without consuming them.
+
+</div>
+
 <div class="ref-item" id="audio-Score"><a class="ref-name" href="#audio-Score">audio.Score</a><a class="ref-of" href="#of-audio-Score">41 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L6" target="_blank" rel="noopener" title="audio.Score on GitHub">pkg/audio/score/score.blood ↗</a></div>
 
 ```blood sig
@@ -840,6 +3459,357 @@ pub struct Score { groove: Groove, key: Key, dur_ns: u64, pump_db: f32, target_l
 - `space: std.Option<[f32; 4]>`: Shared FDN cavern [t60_s, predelay_ms, damp, size].
 - `tail_fade_ns: std.Option<u64>`: Pre-master fade to silence from this timestamp through dur_ns.
 
+<div class="ref-members" id="of-audio-Score">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Score-automate_ns" data-of="audio.Score"><a class="ref-name" href="#audio-Score-automate_ns">audio.Score.automate_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L136" target="_blank" rel="noopener" title="audio.Score.automate_ns on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.automate_ns(mut sc: Score, param: AutoParam, start_ns: u64, end_ns: u64, from: f32, to: f32, curve: AutoCurve)
+```
+
+Ramps `param` from `from` to `to` across `[start_ns, end_ns)` on `curve` (sample-accurate start).
+
+<div class="ref-item" id="audio-Score-bass" data-of="audio.Score"><a class="ref-name" href="#audio-Score-bass">audio.Score.bass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L215" target="_blank" rel="noopener" title="audio.Score.bass on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.bass(mut sc: Score, rack: Rack, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32, glide_ms: f32)
+```
+
+Schedules a 16th-note scale-degree sub-bass pattern (`'1'..'9'` trigger degree, `'~'` holds, `'.'` rests).
+
+<div class="ref-item" id="audio-Score-bass_note_ns" data-of="audio.Score"><a class="ref-name" href="#audio-Score-bass_note_ns">audio.Score.bass_note_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L255" target="_blank" rel="noopener" title="audio.Score.bass_note_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.bass_note_ns(mut sc: Score, rack: Rack, at_ns: u64, dur_ns: u64, midi_note: f32, vel: f32, glide_ms: f32)
+```
+
+Schedules an exact nanosecond sub-bass note (`midi_note` fractional for custom drops/bends).
+
+<div class="ref-item" id="audio-Score-boom" data-of="audio.Score"><a class="ref-name" href="#audio-Score-boom">audio.Score.boom</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L208" target="_blank" rel="noopener" title="audio.Score.boom on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.boom(mut sc: Score, spec: BoomSpec)
+```
+
+Schedules one typed monumental trailer bass drum impact (`BoomSpec`): `CinemaDrum` at exact
+nanosecond `at_ns` (`midi` e.g. `31.0 = G1 = 49.0 Hz`, `decay_ms` seismic sub tail, `punch` mallet
+crack & 3-stage snap, `grit` 2x analog transformer saturation, `room` dark IMAX cavern send).
+
+<div class="ref-item" id="audio-Score-bounce" data-of="audio.Score"><a class="ref-name" href="#audio-Score-bounce">audio.Score.bounce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L182" target="_blank" rel="noopener" title="audio.Score.bounce on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
+
+```blood sig
+pub fn Score.bounce(sc: Score, kit: KitBank) -> Buffer
+```
+
+Bounces `sc` offline as a non-looping one-shot cue: mixes `room_air` pre-master, applies smooth start/end
+edge-guard fades (`144` / `4560` frames) plus optional `tail_fade_ns`, and masters to `target_lufs` / `ceiling_dbtp`.
+
+<div class="ref-item" id="audio-Score-bounce_loop" data-of="audio.Score"><a class="ref-name" href="#audio-Score-bounce_loop">audio.Score.bounce_loop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L205" target="_blank" rel="noopener" title="audio.Score.bounce_loop on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
+
+```blood sig
+pub fn Score.bounce_loop(sc: Score, kit: KitBank, spec: LoopSpec) -> Buffer
+```
+
+Bounces `sc` as a seamless cyclic loop: renders `preroll_ns + loop_ns + tail_ns` with zero edge-fade
+destruction, wraps the ring-out tail additively onto the loop head, mixes any `room_air` pre-master,
+and masters cyclically via `master_loop` across `[tail_preroll | loop | head_postroll]`.
+Only the folded ring-out gets a fade. Applying the one-shot Score.tail_fade here
+would drop the body to silence just before it wraps to the head.
+
+<div class="ref-item" id="audio-Score-bounce_raw" data-of="audio.Score"><a class="ref-name" href="#audio-Score-bounce_raw">audio.Score.bounce_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L170" target="_blank" rel="noopener" title="audio.Score.bounce_raw on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
+
+```blood sig
+pub fn Score.bounce_raw(sc: Score, kit: KitBank) -> Buffer
+```
+
+Bounces `sc` raw (no edge fades, no mastering) in `1024`-frame chunks, mixing any `room_air` seamlessly.
+
+<div class="ref-item" id="audio-Score-bounce_stems" data-of="audio.Score"><a class="ref-name" href="#audio-Score-bounce_stems">audio.Score.bounce_stems</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L273" target="_blank" rel="noopener" title="audio.Score.bounce_stems on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
+
+```blood sig
+pub fn Score.bounce_stems(sc: Score, kit: KitBank) -> Vec<StemBuffer>
+```
+
+Bounces `sc` into separated labeled stereo stems in a single studio pass, passing each active
+stem through the score's shared mono-bass crossover and bus glue compressor gain curve so the
+sample-wise sum of all returned stems matches `Score.bounce_raw` within `<= -120 dB` RMS
+(including nonlinear `grit_fx` via the `"bus_grit"` stem and optional `"room_air"`). Silent
+stems are omitted.
+
+<div class="ref-item" id="audio-Score-braam" data-of="audio.Score"><a class="ref-name" href="#audio-Score-braam">audio.Score.braam</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L228" target="_blank" rel="noopener" title="audio.Score.braam on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.braam(mut sc: Score, spec: BraamSpec)
+```
+
+Schedules one typed dark Hans Zimmer / Inception `BRAAAM` sub-horn swell (`BraamSpec`) held
+`dur_ns`, blooming its 4-pole ZDF Ladder across `swell_ms` with `grit` tube snarl, an optional
+`dissonant_st` tension partial (`1.0` = minor-2nd rub, `0.0` = pure octave brass) and `room` send.
+
+<div class="ref-item" id="audio-Score-chip" data-of="audio.Score"><a class="ref-name" href="#audio-Score-chip">audio.Score.chip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L173" target="_blank" rel="noopener" title="audio.Score.chip on GitHub">pkg/audio/score/voices.blood ↗</a></div>
+
+```blood sig
+pub fn Score.chip(mut sc: Score, wave: ChipWave, duty: ChipDuty, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32)
+```
+
+Schedules a 16th-note scale-degree 8-bit chiptune melody/bass lane across `[bar_start..=bar_end]`.
+
+<div class="ref-item" id="audio-Score-chip_note" data-of="audio.Score"><a class="ref-name" href="#audio-Score-chip_note">audio.Score.chip_note</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L144" target="_blank" rel="noopener" title="audio.Score.chip_note on GitHub">pkg/audio/score/voices.blood ↗</a></div>
+
+```blood sig
+pub fn Score.chip_note(mut sc: Score, spec: ChipSpec)
+```
+
+Schedules one 8-bit NES / Game Boy chiptune note (`ChipSpec`) with optional 3-note arp & pitch glide.
+
+<div class="ref-item" id="audio-Score-compile_studio" data-of="audio.Score"><a class="ref-name" href="#audio-Score-compile_studio">audio.Score.compile_studio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L49" target="_blank" rel="noopener" title="audio.Score.compile_studio on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
+
+```blood sig
+pub fn Score.compile_studio(sc: Score) -> Studio
+```
+
+Compiles `sc` into a pre-allocated, event-sorted `Studio` ready for zero-allocation `render_block` calls.
+
+<div class="ref-item" id="audio-Score-cue_ns" data-of="audio.Score"><a class="ref-name" href="#audio-Score-cue_ns">audio.Score.cue_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L360" target="_blank" rel="noopener" title="audio.Score.cue_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.cue_ns(mut sc: Score, rack: Rack, role: PadRole, at_ns: u64, gain_db: f32, pitch_st: f32, pan: f32)
+```
+
+Places an onset-aligned hybrid hardware foley + modal body cue at exact nanosecond `at_ns`.
+
+<div class="ref-item" id="audio-Score-drum_hit" data-of="audio.Score"><a class="ref-name" href="#audio-Score-drum_hit">audio.Score.drum_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L136" target="_blank" rel="noopener" title="audio.Score.drum_hit on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.drum_hit(mut sc: Score, spec: DrumSpec)
+```
+
+Places one typed drum / foley hit (`DrumSpec`) at its exact nanosecond.
+
+<div class="ref-item" id="audio-Score-drums" data-of="audio.Score"><a class="ref-name" href="#audio-Score-drums">audio.Score.drums</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L68" target="_blank" rel="noopener" title="audio.Score.drums on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.drums(mut sc: Score, rack: Rack, role: PadRole, bar_start: u32, bar_end: u32, steps: str, vels: str)
+```
+
+Schedules a 16th-note drum pattern across 1-based inclusive bars `[bar_start..=bar_end]`.
+
+<div class="ref-item" id="audio-Score-drums_panned" data-of="audio.Score"><a class="ref-name" href="#audio-Score-drums_panned">audio.Score.drums_panned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L81" target="_blank" rel="noopener" title="audio.Score.drums_panned on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.drums_panned(mut sc: Score, rack: Rack, role: PadRole, bar_start: u32, bar_end: u32, steps: str, vels: str, pan: Option<f32>, pitch_st: f32)
+```
+
+Schedules a 16th-note drum pattern with explicit stereo pan and semitone pitch offset.
+
+<div class="ref-item" id="audio-Score-glass" data-of="audio.Score"><a class="ref-name" href="#audio-Score-glass">audio.Score.glass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L83" target="_blank" rel="noopener" title="audio.Score.glass on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.glass(mut sc: Score, spec: GlassSpec)
+```
+
+Schedules one typed FM glass partial (`GlassSpec`): a pluck when `attack_ms <= 1.2` and
+`decay_mul == 1`, otherwise a slow-blooming drone whose L/R carriers are detuned `±detune_cents`.
+
+<div class="ref-item" id="audio-Score-glass_chord_ns" data-of="audio.Score"><a class="ref-name" href="#audio-Score-glass_chord_ns">audio.Score.glass_chord_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L107" target="_blank" rel="noopener" title="audio.Score.glass_chord_ns on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.glass_chord_ns(mut sc: Score, rack: Rack, at_ns: u64, chord: Chord, vel: f32, attack_ms: f32, decay_mul: f32, spread_cents: f32, stagger_ms: f32)
+```
+
+A glass cluster: every chord note blooms with its own micro-detune (`cluster_detune_cents`) and a
+fanned stereo position, staggered by `stagger_ms`.
+
+<div class="ref-item" id="audio-Score-grit_fx" data-of="audio.Score"><a class="ref-name" href="#audio-Score-grit_fx">audio.Score.grit_fx</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L206" target="_blank" rel="noopener" title="audio.Score.grit_fx on GitHub">pkg/audio/score/voices.blood ↗</a></div>
+
+```blood sig
+pub fn Score.grit_fx(mut sc: Score, spec: GritSpec)
+```
+
+Enables the zero-allocation `GritFx` character processor on the mix bus (decimator, bitcrusher,
+2x oversampled soft tape drive, and 2-tap LFO stereo chorus).
+
+<div class="ref-item" id="audio-Score-lock_steps" data-of="audio.Score"><a class="ref-name" href="#audio-Score-lock_steps">audio.Score.lock_steps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L154" target="_blank" rel="noopener" title="audio.Score.lock_steps on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.lock_steps(mut sc: Score, param: AutoParam, bar_start: u32, bar_end: u32, steps: str, lo: f32, hi: f32, glide_ms: f32)
+```
+
+Per-step parameter locks across `[bar_start..=bar_end]`: each digit `'0'..'9'` in `steps` locks
+`param` to `lo + (hi - lo) * d / 9` on that 16th, gliding there from the lane's current value in
+`glide_ms` (`0` = hard lock). The first glide starts at the rack setting. `'.'` leaves the lane where it is.
+Odd-step locks follow groove swing without jitter; kicks stay on the straight grid.
+
+<div class="ref-item" id="audio-Score-master_target" data-of="audio.Score"><a class="ref-name" href="#audio-Score-master_target">audio.Score.master_target</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L43" target="_blank" rel="noopener" title="audio.Score.master_target on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.master_target(mut sc: Score, target_lufs: f32, ceiling_dbtp: f32)
+```
+
+<div class="ref-item" id="audio-Score-modal_hit" data-of="audio.Score"><a class="ref-name" href="#audio-Score-modal_hit">audio.Score.modal_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L160" target="_blank" rel="noopener" title="audio.Score.modal_hit on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.modal_hit(mut sc: Score, spec: ModalSpec)
+```
+
+Triggers one typed 16-mode physical resonator hit (`ScheduledEvent.ModalHit`) — wood, glass, metal or
+membrane body under a mallet/switch excitation, with its own room send.
+
+<div class="ref-item" id="audio-Score-mono_below" data-of="audio.Score"><a class="ref-name" href="#audio-Score-mono_below">audio.Score.mono_below</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L12" target="_blank" rel="noopener" title="audio.Score.mono_below on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.mono_below(mut sc: Score, hz: f32)
+```
+
+Collapses side content below `hz` to mono with the 48 dB/oct crossover (default 120 Hz).
+
+<div class="ref-item" id="audio-Score-new" data-of="audio.Score"><a class="ref-name" href="#audio-Score-new">audio.Score.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L25" target="_blank" rel="noopener" title="audio.Score.new on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.new(groove: Groove, key: Key, dur_ns: u64) -> Score
+```
+
+<div class="ref-item" id="audio-Score-pluck" data-of="audio.Score"><a class="ref-name" href="#audio-Score-pluck">audio.Score.pluck</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L273" target="_blank" rel="noopener" title="audio.Score.pluck on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.pluck(mut sc: Score, rack: Rack, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32)
+```
+
+Schedules a 16th-note 4-op FM glassy arpeggio/pulse pattern across `[bar_start..=bar_end]`.
+
+<div class="ref-item" id="audio-Score-pluck_chord_ns" data-of="audio.Score"><a class="ref-name" href="#audio-Score-pluck_chord_ns">audio.Score.pluck_chord_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L338" target="_blank" rel="noopener" title="audio.Score.pluck_chord_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.pluck_chord_ns(mut sc: Score, rack: Rack, at_ns: u64, chord: Chord, vel: f32, stagger_ms: f32)
+```
+
+Triggers a voiced multi-note 4-op FM chord stab at `at_ns` with subtle stereo voice spread.
+
+<div class="ref-item" id="audio-Score-reese" data-of="audio.Score"><a class="ref-name" href="#audio-Score-reese">audio.Score.reese</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L51" target="_blank" rel="noopener" title="audio.Score.reese on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.reese(mut sc: Score, rack: Rack, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32, glide_ms: f32, tone: ReeseTone)
+```
+
+Schedules a 16th-note scale-degree Reese pattern (`'1'..'9'` onset, `'~'` hold, `'.'` rest).
+
+<div class="ref-item" id="audio-Score-reese_note" data-of="audio.Score"><a class="ref-name" href="#audio-Score-reese_note">audio.Score.reese_note</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L32" target="_blank" rel="noopener" title="audio.Score.reese_note on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.reese_note(mut sc: Score, spec: ReeseSpec)
+```
+
+Schedules one typed tectonic Reese note (`ReeseSpec`): `Rack` macros drive its attack, release
+and room send, `tone` its timbre, `dive_oct` an optional octave dive.
+
+<div class="ref-item" id="audio-Score-render_loop_wav" data-of="audio.Score"><a class="ref-name" href="#audio-Score-render_loop_wav">audio.Score.render_loop_wav</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L252" target="_blank" rel="noopener" title="audio.Score.render_loop_wav on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
+
+```blood sig
+pub fn Score.render_loop_wav(sc: Score, kit: KitBank, spec: LoopSpec, path: str) -> Buffer needs { std.sys.Fs } fails { Error }
+```
+
+Bounces `sc` as a seamless cyclic loop under `spec` and writes a 24-bit stereo WAV file to `path`.
+
+<div class="ref-item" id="audio-Score-render_wav" data-of="audio.Score"><a class="ref-name" href="#audio-Score-render_wav">audio.Score.render_wav</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L245" target="_blank" rel="noopener" title="audio.Score.render_wav on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
+
+```blood sig
+pub fn Score.render_wav(sc: Score, kit: KitBank, path: str) -> Buffer needs { std.sys.Fs } fails { Error }
+```
+
+Bounces `sc` as a one-shot and writes a deterministic 24-bit stereo WAV file to `path`.
+
+<div class="ref-item" id="audio-Score-riser_ns" data-of="audio.Score"><a class="ref-name" href="#audio-Score-riser_ns">audio.Score.riser_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L366" target="_blank" rel="noopener" title="audio.Score.riser_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.riser_ns(mut sc: Score, rack: Rack, start_ns: u64, end_ns: u64, gain_db: f32)
+```
+
+Triggers a filtered stereo noise + shimmer tension riser spanning `[start_ns, end_ns)`.
+
+<div class="ref-item" id="audio-Score-room_air" data-of="audio.Score"><a class="ref-name" href="#audio-Score-room_air">audio.Score.room_air</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L49" target="_blank" rel="noopener" title="audio.Score.room_air on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.room_air(mut sc: Score, clip_slot: u64, gain_db: f32)
+```
+
+Mixes a continuous studio room-air recording underneath the mastered stems at its natural floor.
+
+<div class="ref-item" id="audio-Score-sidechain_pulse_ns" data-of="audio.Score"><a class="ref-name" href="#audio-Score-sidechain_pulse_ns">audio.Score.sidechain_pulse_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L383" target="_blank" rel="noopener" title="audio.Score.sidechain_pulse_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.sidechain_pulse_ns(mut sc: Score, at_ns: u64, vel: f32)
+```
+
+Triggers an explicit sidechain pump envelope at `at_ns` (useful on ghost kicks or sub drops).
+
+<div class="ref-item" id="audio-Score-sidechain_pump_db" data-of="audio.Score"><a class="ref-name" href="#audio-Score-sidechain_pump_db">audio.Score.sidechain_pump_db</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L39" target="_blank" rel="noopener" title="audio.Score.sidechain_pump_db on GitHub">pkg/audio/score/score.blood ↗</a></div>
+
+```blood sig
+pub fn Score.sidechain_pump_db(mut sc: Score, db: f32)
+```
+
+<div class="ref-item" id="audio-Score-space" data-of="audio.Score"><a class="ref-name" href="#audio-Score-space">audio.Score.space</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L7" target="_blank" rel="noopener" title="audio.Score.space on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.space(mut sc: Score, t60_s: f32, predelay_ms: f32, damp: f32, size: f32)
+```
+
+Shapes the shared FDN cavern for the whole score (`size` 0.5..1.35, `damp` 0..1 = darker tail).
+
+<div class="ref-item" id="audio-Score-string_pluck" data-of="audio.Score"><a class="ref-name" href="#audio-Score-string_pluck">audio.Score.string_pluck</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L85" target="_blank" rel="noopener" title="audio.Score.string_pluck on GitHub">pkg/audio/score/voices.blood ↗</a></div>
+
+```blood sig
+pub fn Score.string_pluck(mut sc: Score, spec: PluckSpec)
+```
+
+Schedules one physical Karplus-Strong plucked-string note (`PluckSpec`).
+
+<div class="ref-item" id="audio-Score-string_plucks" data-of="audio.Score"><a class="ref-name" href="#audio-Score-string_plucks">audio.Score.string_plucks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L103" target="_blank" rel="noopener" title="audio.Score.string_plucks on GitHub">pkg/audio/score/voices.blood ↗</a></div>
+
+```blood sig
+pub fn Score.string_plucks(mut sc: Score, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32, damping: f32, pick_pos: f32, bright: f32)
+```
+
+Schedules a 16th-note scale-degree Karplus-Strong plucked-string pattern across `[bar_start..=bar_end]`.
+
+<div class="ref-item" id="audio-Score-swell" data-of="audio.Score"><a class="ref-name" href="#audio-Score-swell">audio.Score.swell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L184" target="_blank" rel="noopener" title="audio.Score.swell on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.swell(mut sc: Score, cue: SwellCue)
+```
+
+A typed reverse-reverb pre-swell (`SwellCue`) that crests and cuts dead-clean exactly on its
+`end_ns` downbeat (tone pitched at `midi`, `breath` 0 = tonal .. 1 = dark breath).
+
+<div class="ref-item" id="audio-Score-tail_fade" data-of="audio.Score"><a class="ref-name" href="#audio-Score-tail_fade">audio.Score.tail_fade</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L17" target="_blank" rel="noopener" title="audio.Score.tail_fade on GitHub">pkg/audio/score/dark.blood ↗</a></div>
+
+```blood sig
+pub fn Score.tail_fade(mut sc: Score, start_ns: u64)
+```
+
+On one-shot bounces, fades the whole mix to silence from `start_ns` to the end of the score (pre-master).
+
+<div class="ref-item" id="audio-Score-vocal_chord_ns" data-of="audio.Score"><a class="ref-name" href="#audio-Score-vocal_chord_ns">audio.Score.vocal_chord_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L54" target="_blank" rel="noopener" title="audio.Score.vocal_chord_ns on GitHub">pkg/audio/score/voices.blood ↗</a></div>
+
+```blood sig
+pub fn Score.vocal_chord_ns(mut sc: Score, at_ns: u64, dur_ns: u64, chord: Chord, vowel: Vowel, vowel_end: Vowel, vel: f32, stagger_ms: f32)
+```
+
+Schedules a multi-voice choir chord (`Chord`) morphing from `vowel` to `vowel_end` across `dur_ns`,
+fanned across the stereo stage with natural human micro-detune.
+
+<div class="ref-item" id="audio-Score-vocal_note" data-of="audio.Score"><a class="ref-name" href="#audio-Score-vocal_note">audio.Score.vocal_note</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L23" target="_blank" rel="noopener" title="audio.Score.vocal_note on GitHub">pkg/audio/score/voices.blood ↗</a></div>
+
+```blood sig
+pub fn Score.vocal_note(mut sc: Score, spec: VocalSpec)
+```
+
+Schedules one 3-band formant vocal / choir note (`VocalSpec`) with optional vowel morph & pitch glide.
+
+</div>
+
 <div class="ref-item" id="audio-sfx-Biquad"><a class="ref-name" href="#audio-sfx-Biquad">audio.sfx.Biquad</a><a class="ref-of" href="#of-audio-sfx-Biquad">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L239" target="_blank" rel="noopener" title="audio.sfx.Biquad on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
 
 ```blood sig
@@ -848,6 +3818,28 @@ pub struct Biquad { b0: f64, b1: f64, b2: f64, a1: f64, a2: f64, z1: f64, z2: f6
 
 Second-order Direct Form II Transposed biquad in `f64` for arbitrary sample rates
 (complements `audio.CytomicSvf`, which runs at fixed 48 kHz in `f32`).
+
+<div class="ref-members" id="of-audio-sfx-Biquad">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-sfx-Biquad-set_bandpass" data-of="audio.sfx.Biquad"><a class="ref-name" href="#audio-sfx-Biquad-set_bandpass">audio.sfx.Biquad.set_bandpass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L258" target="_blank" rel="noopener" title="audio.sfx.Biquad.set_bandpass on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
+
+```blood sig
+pub fn Biquad.set_bandpass(mut f: Biquad, sr: f64, f0: f64, q: f64)
+```
+
+Replaces `f`'s coefficients with a constant-0 dB-peak bandpass without clearing delay state.
+
+<div class="ref-item" id="audio-sfx-Biquad-step" data-of="audio.sfx.Biquad"><a class="ref-name" href="#audio-sfx-Biquad-step">audio.sfx.Biquad.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L250" target="_blank" rel="noopener" title="audio.sfx.Biquad.step on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
+
+```blood sig
+pub fn Biquad.step(mut f: Biquad, x: f64) -> f64
+```
+
+Advances `f` by one sample `x`.
+
+</div>
 
 <div class="ref-item" id="audio-sfx-GrainScan"><a class="ref-name" href="#audio-sfx-GrainScan">audio.sfx.GrainScan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/grains.blood#L8" target="_blank" rel="noopener" title="audio.sfx.GrainScan on GitHub">pkg/audio/sfx/grains.blood ↗</a></div>
 
@@ -878,6 +3870,400 @@ pub struct Track { sample_rate: u32, samples: std.Vec<f32>, rng: u64 }
 Deterministic interleaved stereo procedural SFX track for sample-accurate cue rendering
 with zero external assets.
 
+<div class="ref-members" id="of-audio-sfx-Track">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-sfx-Track-add_anticipation_riser" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-add_anticipation_riser">audio.sfx.Track.add_anticipation_riser</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L334" target="_blank" rel="noopener" title="audio.sfx.Track.add_anticipation_riser on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
+
+```blood sig
+pub fn Track.add_anticipation_riser(mut tr: Track, hit_s: f64, lead_s: f64, level_db: f32)
+```
+
+A breath in before a hit: band-passed air sweeping exponentially from `380 Hz` to `7.2 kHz`
+over a quiet `36 -> 72 Hz` sub-rise, swelling exponentially for `lead_s` (voiced for
+`0.18..0.36 s`) and peaking at `level_db` dBFS a few milliseconds before `hit_s`. Releases in
+`3.5 ms` and is silent from `hit_s` on. A lead reaching before time 0 is shortened to fit.
+
+<div class="ref-item" id="audio-sfx-Track-add_bronze_gong" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-add_bronze_gong">audio.sfx.Track.add_bronze_gong</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/velvet.blood#L130" target="_blank" rel="noopener" title="audio.sfx.Track.add_bronze_gong on GitHub">pkg/audio/sfx/velvet.blood ↗</a></div>
+
+```blood sig
+pub fn Track.add_bronze_gong(mut tr: Track, at_ns: u64, gain: f64)
+```
+
+Mixes a 5.5-second detuned bronze tam-tam strike into `tr` at `at_ns`, scaled by `gain`.
+
+<div class="ref-item" id="audio-sfx-Track-add_cinema_impact" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-add_cinema_impact">audio.sfx.Track.add_cinema_impact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L511" target="_blank" rel="noopener" title="audio.sfx.Track.add_cinema_impact on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
+
+```blood sig
+pub fn Track.add_cinema_impact(mut tr: Track, hit_s: f64, pitch: f64, level_db: f32)
+```
+
+Pure procedural cinema impact on `hit_s` peaking at `level_db` dBFS: a `92 -> 36 Hz` soft-clipped
+sine sub-drop under synthesized felt/wood body and crisp metal edge transients.
+`pitch` (clamped to `0.5..2.0`) tunes all three layers; exact silence returns within `140 ms`.
+
+<div class="ref-item" id="audio-sfx-Track-add_cinema_impact_with" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-add_cinema_impact_with">audio.sfx.Track.add_cinema_impact_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L528" target="_blank" rel="noopener" title="audio.sfx.Track.add_cinema_impact_with on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
+
+```blood sig
+pub fn Track.add_cinema_impact_with(mut tr: Track, body: [f32], body_sr: u32, edge: [f32], edge_sr: u32, hit_s: f64, pitch: f64, level_db: f32)
+```
+
+Cinema impact on `hit_s` layering caller-supplied stereo `body` (gated to `1.5 ms` lead,
+`38 ms` hold, `52 ms` decay) and `edge` (`0.5 ms` lead, `7 ms` hold, `18 ms` decay) transients
+over the `92 -> 36 Hz` sub-drop, peaking at `level_db` dBFS. Either slice may be empty
+(e.g. `let empty: [f32; 0] = []`) to omit that layer.
+
+<div class="ref-item" id="audio-sfx-Track-add_early_reflections" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-add_early_reflections">audio.sfx.Track.add_early_reflections</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L585" target="_blank" rel="noopener" title="audio.sfx.Track.add_early_reflections on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.add_early_reflections(mut tr: Track, mix: f32)
+```
+
+Applies decorrelated L/R Schroeder comb/allpass early reflections (`1557/1617` L vs `1583/1651` R
+at 48 kHz) to widen stereo space cleanly without Haas comb-filtering when folded to mono.
+
+<div class="ref-item" id="audio-sfx-Track-add_harmonic_tick" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-add_harmonic_tick">audio.sfx.Track.add_harmonic_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L551" target="_blank" rel="noopener" title="audio.sfx.Track.add_harmonic_tick on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
+
+```blood sig
+pub fn Track.add_harmonic_tick(mut tr: Track, hit_s: f64, freq_hz: f64, pan: f32, level_db: f32)
+```
+
+A small musical ping on `hit_s`: a damped glass resonance on `freq_hz` (e.g. `HARMONIC_D5`,
+`harmonic_tick_hz(step)`) over a short wooden knock an octave below and a pure fundamental
+that carries the pitch, at `pan` (`-1..1`), peaking at `level_db` dBFS and gone within `300 ms`.
+
+<div class="ref-item" id="audio-sfx-Track-add_room_tone" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-add_room_tone">audio.sfx.Track.add_room_tone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L477" target="_blank" rel="noopener" title="audio.sfx.Track.add_room_tone on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.add_room_tone(mut tr: Track, level_dbfs: f32)
+```
+
+Adds a deterministic decorrelated stereo 3-pole Paul Kellet pink-noise analog room floor
+calibrated to `level_dbfs` RMS (e.g. `-42.0`), eliminating sterile exact-`0.0` silence.
+
+<div class="ref-item" id="audio-sfx-Track-add_studio_bed" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-add_studio_bed">audio.sfx.Track.add_studio_bed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L164" target="_blank" rel="noopener" title="audio.sfx.Track.add_studio_bed on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
+
+```blood sig
+pub fn Track.add_studio_bed(mut tr: Track, dur_s: f64, root_hz: f64, level_db: f32)
+```
+
+Lays a studio floor under the whole track: a soft sub-drone on `root_hz` (e.g. `55.0`, clamped
+to `24..220`) with breathing upper harmonics and filtered air, calibrated to `level_db` dBFS
+RMS (e.g. `-38.0`).
+
+The bed is exactly periodic over `dur_s`: every overtone and breath completes a whole number of
+cycles and the air repeats sample-for-sample with warmed filter state across the loop seam.
+
+<div class="ref-item" id="audio-sfx-Track-add_velvet_swell" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-add_velvet_swell">audio.sfx.Track.add_velvet_swell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/velvet.blood#L203" target="_blank" rel="noopener" title="audio.sfx.Track.add_velvet_swell on GitHub">pkg/audio/sfx/velvet.blood ↗</a></div>
+
+```blood sig
+pub fn Track.add_velvet_swell(mut tr: Track, at_ns: u64, cue: VelvetCue)
+```
+
+Mixes a bowed C1/C2 bass swell, low-pass harmonic sweep, sub-drop, and bronze tam-tam strike
+into `tr` starting at `at_ns`.
+
+<div class="ref-item" id="audio-sfx-Track-brush" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-brush">audio.sfx.Track.brush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L273" target="_blank" rel="noopener" title="audio.sfx.Track.brush on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.brush(mut tr: Track, at_ns: u64, dur_ms: f64, f_hz: f64, pan: f32, gain: f64)
+```
+
+Short crisp pencil/brush stroke (bandpass-filtered micro-noise burst).
+
+<div class="ref-item" id="audio-sfx-Track-cascade_tick" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-cascade_tick">audio.sfx.Track.cascade_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L52" target="_blank" rel="noopener" title="audio.sfx.Track.cascade_tick on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
+
+```blood sig
+pub fn Track.cascade_tick(mut tr: Track, t_ns: u64, step_ix: u64, pan: f32, lvl: FoleyLevel)
+```
+
+Step `step_ix` of a cascade: a pitched wood-block tick climbing a pentatonic ladder (an octave
+up every five steps, capped at `3520 Hz`), so a domino or stagger rings upward.
+
+<div class="ref-item" id="audio-sfx-Track-cha_ching" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-cha_ching">audio.sfx.Track.cha_ching</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L433" target="_blank" rel="noopener" title="audio.sfx.Track.cha_ching on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.cha_ching(mut tr: Track, at_ns: u64, gain: f64)
+```
+
+Classic two-stage register/completion sparkle (latch slide + twin bell harmonics).
+
+<div class="ref-item" id="audio-sfx-Track-chime" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-chime">audio.sfx.Track.chime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L86" target="_blank" rel="noopener" title="audio.sfx.Track.chime on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.chime(mut tr: Track, at_ns: u64, freq_hz: f64, dur_ms: f64, harm2: f64, pan: f32, gain: f64)
+```
+
+Crisp glass/crystalline chime with gentle attack, soft 2nd harmonic, and micro stereo shimmer.
+
+<div class="ref-item" id="audio-sfx-Track-clack" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-clack">audio.sfx.Track.clack</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/modal.blood#L198" target="_blank" rel="noopener" title="audio.sfx.Track.clack on GitHub">pkg/audio/sfx/modal.blood ↗</a></div>
+
+```blood sig
+pub fn Track.clack(mut tr: Track, at_ns: u64, count: u32, span_ms: f64, pan: f32, gain: f64)
+```
+
+Decelerating split-flap wood-mode clack train (for odometer/ticker rolls and flap settles).
+
+<div class="ref-item" id="audio-sfx-Track-frames" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-frames">audio.sfx.Track.frames</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L40" target="_blank" rel="noopener" title="audio.sfx.Track.frames on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
+
+```blood sig
+pub fn Track.frames(tr: Track) -> u64
+```
+
+Number of interleaved stereo frames in `tr`.
+
+<div class="ref-item" id="audio-sfx-Track-friction" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-friction">audio.sfx.Track.friction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/modal.blood#L243" target="_blank" rel="noopener" title="audio.sfx.Track.friction on GitHub">pkg/audio/sfx/modal.blood ↗</a></div>
+
+```blood sig
+pub fn Track.friction(mut tr: Track, at_ns: u64, dur_ms: f64, f_lo: f64, f_hi: f64, pan0: f32, pan1: f32, gain: f64)
+```
+
+Bandpassed organic paper/marker grain noise sweep with stick-slip micro-texture.
+
+<div class="ref-item" id="audio-sfx-Track-glide_tone" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-glide_tone">audio.sfx.Track.glide_tone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L308" target="_blank" rel="noopener" title="audio.sfx.Track.glide_tone on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.glide_tone(mut tr: Track, at_ns: u64, dur_ms: f64, f_start: f64, f_end: f64, pan_start: f32, pan_end: f32, gain: f64)
+```
+
+Smooth curved harmonic pitch glide (for animated arcs, links, and transitions).
+
+<div class="ref-item" id="audio-sfx-Track-grains" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-grains">audio.sfx.Track.grains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/grains.blood#L35" target="_blank" rel="noopener" title="audio.sfx.Track.grains on GitHub">pkg/audio/sfx/grains.blood ↗</a></div>
+
+```blood sig
+pub fn Track.grains(mut tr: Track, sound: audio.Buffer, at_ns: u64, scan: GrainScan)
+```
+
+Renders four overlapping Hann-windowed grain streams into `tr` starting at `at_ns`.
+The whole train is tapered at both edges so a reversed strike cannot click at its tail.
+
+<div class="ref-item" id="audio-sfx-Track-highlighter_swipe" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-highlighter_swipe">audio.sfx.Track.highlighter_swipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L448" target="_blank" rel="noopener" title="audio.sfx.Track.highlighter_swipe on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.highlighter_swipe(mut tr: Track, at_ns: u64, dur_ms: f64, pan0: f32, pan1: f32, gain: f64)
+```
+
+Warm felt-tip highlighter swipe across paper from `pan0` to `pan1`.
+
+<div class="ref-item" id="audio-sfx-Track-key_press" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-key_press">audio.sfx.Track.key_press</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L88" target="_blank" rel="noopener" title="audio.sfx.Track.key_press on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
+
+```blood sig
+pub fn Track.key_press(mut tr: Track, t_ns: u64, pan: f32, lvl: FoleyLevel)
+```
+
+A key press: a wood key tick with a faint metal switch click at `pan`.
+
+<div class="ref-item" id="audio-sfx-Track-key_tick" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-key_tick">audio.sfx.Track.key_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L383" target="_blank" rel="noopener" title="audio.sfx.Track.key_tick on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.key_tick(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
+```
+
+Crisp tactile mechanical keycap tick.
+
+<div class="ref-item" id="audio-sfx-Track-lock_hit" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-lock_hit">audio.sfx.Track.lock_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L43" target="_blank" rel="noopener" title="audio.sfx.Track.lock_hit on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
+
+```blood sig
+pub fn Track.lock_hit(mut tr: Track, t_ns: u64, pitch_hz: f64, pan: f32, lvl: FoleyLevel)
+```
+
+A pitched lock-in impact: a bright metal strike at `pitch_hz`, a glass ring an octave below,
+and a short wood body, all at `pan`.
+
+<div class="ref-item" id="audio-sfx-Track-master_clean" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-master_clean">audio.sfx.Track.master_clean</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L53" target="_blank" rel="noopener" title="audio.sfx.Track.master_clean on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
+
+```blood sig
+pub fn Track.master_clean(move tr: Track, target_lufs: f32, ceiling_dbtp: f32) -> audio.Buffer
+```
+
+Transparent broadcast master delegating to `audio.master_buffer_lufs` (BS.1770-4 integrated
+loudness + 4x oversampled lookahead true-peak limiter).
+
+<div class="ref-item" id="audio-sfx-Track-master_loop" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-master_loop">audio.sfx.Track.master_loop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L59" target="_blank" rel="noopener" title="audio.sfx.Track.master_loop on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
+
+```blood sig
+pub fn Track.master_loop(move tr: Track, target_lufs: f32, ceiling_dbtp: f32, preroll_ms: f32) -> audio.Buffer
+```
+
+Seam-warm cyclic loop master delegating to `audio.master_loop`.
+
+<div class="ref-item" id="audio-sfx-Track-mix_buffer" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-mix_buffer">audio.sfx.Track.mix_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L71" target="_blank" rel="noopener" title="audio.sfx.Track.mix_buffer on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
+
+```blood sig
+pub fn Track.mix_buffer(mut tr: Track, src: audio.Buffer, start_ns: u64, gain_db: f32)
+```
+
+Additively mixes a stereo `audio.Buffer` into `tr` starting at `start_ns`, scaled by
+`gain_db`. When sample rates differ, reads `src` via `audio.sinc8_stereo`.
+
+<div class="ref-item" id="audio-sfx-Track-modal_pop" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-modal_pop">audio.sfx.Track.modal_pop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L415" target="_blank" rel="noopener" title="audio.sfx.Track.modal_pop on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.modal_pop(mut tr: Track, at_ns: u64, gain: f64)
+```
+
+Warm, airy dialog/popover pop centred in the stereo field.
+
+<div class="ref-item" id="audio-sfx-Track-mouse_click" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-mouse_click">audio.sfx.Track.mouse_click</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L390" target="_blank" rel="noopener" title="audio.sfx.Track.mouse_click on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.mouse_click(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
+```
+
+Paired mouse-button down + up micro-impulse click (`52 ms` release gap).
+
+<div class="ref-item" id="audio-sfx-Track-new" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-new">audio.sfx.Track.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L27" target="_blank" rel="noopener" title="audio.sfx.Track.new on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
+
+```blood sig
+pub fn Track.new(duration_ns: u64, sample_rate: u32) -> Track
+```
+
+Allocates a silent stereo `Track` covering `duration_ns` at `sample_rate` Hz
+(defaulting `0` to `audio.SR` and a `0`-frame duration to 1 second), capped at
+`SFX_MAX_FRAMES` frames so no input can overflow or unboundedly allocate the buffer.
+
+<div class="ref-item" id="audio-sfx-Track-page_flip" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-page_flip">audio.sfx.Track.page_flip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L440" target="_blank" rel="noopener" title="audio.sfx.Track.page_flip on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.page_flip(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
+```
+
+Organic paper page flip arcing across the stereo image around `pan`.
+
+<div class="ref-item" id="audio-sfx-Track-proof_stamp" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-proof_stamp">audio.sfx.Track.proof_stamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L73" target="_blank" rel="noopener" title="audio.sfx.Track.proof_stamp on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
+
+```blood sig
+pub fn Track.proof_stamp(mut tr: Track, t_ns: u64, lvl: FoleyLevel)
+```
+
+A heavy proof stamp: a clean `96 -> 48 Hz` sub lock under a felt-and-wood press.
+
+<div class="ref-item" id="audio-sfx-Track-sample" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-sample">audio.sfx.Track.sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/sampler.blood#L98" target="_blank" rel="noopener" title="audio.sfx.Track.sample on GitHub">pkg/audio/sfx/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn Track.sample(mut tr: Track, clip: audio.Buffer, at_ns: u64, gain_db: f64, pan: f32, pitch: f64)
+```
+
+Mixes `clip` into `tr` starting at `at_ns`, scaled by `gain_db`, panned across `[-1, +1]`
+(equal-power, unity at centre), and played back `pitch` times faster through
+[`audio.sinc_stereo_bandlimited`](pkg-audio.html#audio-sinc_stereo_bandlimited) with 3 ms raised-cosine fades at both ends.
+
+Resamples `clip.sample_rate` to `tr.sample_rate` (a `0` clip rate inherits `tr.sample_rate`).
+No-ops on a `0` track rate, fewer than 2 source frames, `pitch <= 0.01`, non-finite arguments,
+overflowed/underflowed linear gain, or `at_ns` at/past the end of `tr`.
+
+<div class="ref-item" id="audio-sfx-Track-sample_hit" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-sample_hit">audio.sfx.Track.sample_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/sampler.blood#L113" target="_blank" rel="noopener" title="audio.sfx.Track.sample_hit on GitHub">pkg/audio/sfx/sampler.blood ↗</a></div>
+
+```blood sig
+pub fn Track.sample_hit(mut tr: Track, clip: audio.Buffer, hit_ns: u64, gain_db: f64, pan: f32, pitch: f64)
+```
+
+Mixes `clip` via `Track.sample` so its detected transient (`audio.Buffer.onset_frame`
+at `clip.sample_rate`, inheriting `tr.sample_rate` when `0`, scaled by `pitch`) lands on
+`hit_ns` rather than its pre-roll later. When the scaled pre-roll exceeds `hit_ns`, skips the
+pre-track playback frames while preserving the original edge fade position.
+
+<div class="ref-item" id="audio-sfx-Track-stamp_thunk" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-stamp_thunk">audio.sfx.Track.stamp_thunk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L397" target="_blank" rel="noopener" title="audio.sfx.Track.stamp_thunk on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.stamp_thunk(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
+```
+
+Heavy rubber-stamp and desk body thump.
+
+<div class="ref-item" id="audio-sfx-Track-strike" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-strike">audio.sfx.Track.strike</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/modal.blood#L83" target="_blank" rel="noopener" title="audio.sfx.Track.strike on GitHub">pkg/audio/sfx/modal.blood ↗</a></div>
+
+```blood sig
+pub fn Track.strike(mut tr: Track, at_ns: u64, mat: ModalMaterial, pitch_hz: f64, dur_ms: f64, brightness: f64, pan: f32, gain: f64)
+```
+
+8-mode parallel 2-pole modal resonator strike (`y = a1*y1 + a2*y2 + x`) excited by a crisp
+`0.6 ms` bandpassed mallet/contact impulse for `> 8 kHz` transient air.
+
+<div class="ref-item" id="audio-sfx-Track-sub_lock" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-sub_lock">audio.sfx.Track.sub_lock</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L347" target="_blank" rel="noopener" title="audio.sfx.Track.sub_lock on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.sub_lock(mut tr: Track, at_ns: u64, f_start: f64, f_end: f64, dur_ms: f64, gain: f64)
+```
+
+Tight, clean centred low-end lock thump for structural settles and accents.
+
+<div class="ref-item" id="audio-sfx-Track-sweep" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-sweep">audio.sfx.Track.sweep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L224" target="_blank" rel="noopener" title="audio.sfx.Track.sweep on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.sweep(mut tr: Track, at_ns: u64, dur_ms: f64, f_start: f64, f_end: f64, q: f64, pan_start: f32, pan_end: f32, gain: f64)
+```
+
+Bandpass-filtered optical air sweep gliding in frequency and stereo pan (Chamberlin SVF).
+
+<div class="ref-item" id="audio-sfx-Track-tab_switch" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-tab_switch">audio.sfx.Track.tab_switch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L421" target="_blank" rel="noopener" title="audio.sfx.Track.tab_switch on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.tab_switch(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
+```
+
+Crisp segmented-control / tab-pill switch detent.
+
+<div class="ref-item" id="audio-sfx-Track-tap" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-tap">audio.sfx.Track.tap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L28" target="_blank" rel="noopener" title="audio.sfx.Track.tap on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.tap(mut tr: Track, at_ns: u64, freq_hz: f64, drop_ratio: f64, dur_ms: f64, click_mix: f64, pan: f32, gain: f64)
+```
+
+Tactile organic wood/felt micro-tap: fast pitch-dropping sine body + tiny 1.8 ms impulse click.
+`gain` is linear, not decibels. It's clamped to -16 to 16, and a non-finite one is silent.
+
+<div class="ref-item" id="audio-sfx-Track-ticker_tick" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-ticker_tick">audio.sfx.Track.ticker_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L427" target="_blank" rel="noopener" title="audio.sfx.Track.ticker_tick on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.ticker_tick(mut tr: Track, at_ns: u64, pitch_ratio: f64, gain: f64)
+```
+
+Single precision odometer/counter detent scaled by `pitch_ratio`.
+
+<div class="ref-item" id="audio-sfx-Track-to_buffer" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-to_buffer">audio.sfx.Track.to_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L45" target="_blank" rel="noopener" title="audio.sfx.Track.to_buffer on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
+
+```blood sig
+pub fn Track.to_buffer(move tr: Track) -> audio.Buffer
+```
+
+Transfers ownership of `tr`'s interleaved stereo buffer into an `audio.Buffer` with no copy.
+
+<div class="ref-item" id="audio-sfx-Track-verify_chime" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-verify_chime">audio.sfx.Track.verify_chime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L81" target="_blank" rel="noopener" title="audio.sfx.Track.verify_chime on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
+
+```blood sig
+pub fn Track.verify_chime(mut tr: Track, t_ns: u64, lvl: FoleyLevel)
+```
+
+An all-clear chime: an open `G5 -> D6` glass fifth.
+
+<div class="ref-item" id="audio-sfx-Track-white_noise" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-white_noise">audio.sfx.Track.white_noise</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L97" target="_blank" rel="noopener" title="audio.sfx.Track.white_noise on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
+
+```blood sig
+pub fn Track.white_noise(mut tr: Track) -> f64
+```
+
+Next deterministic zero-mean uniform bipolar sample in `[-1.0, 1.0)` from `tr`'s RNG stream.
+
+<div class="ref-item" id="audio-sfx-Track-whoosh" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-whoosh">audio.sfx.Track.whoosh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L59" target="_blank" rel="noopener" title="audio.sfx.Track.whoosh on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
+
+```blood sig
+pub fn Track.whoosh(mut tr: Track, t_ns: u64, dur_ms: f64, f0: f64, f1: f64, pan0: f32, pan1: f32, lvl: FoleyLevel)
+```
+
+A filtered air whoosh over `dur_ms`, gliding `f0 -> f1` Hz and panning `pan0 -> pan1`.
+
+<div class="ref-item" id="audio-sfx-Track-wipe_zip" data-of="audio.sfx.Track"><a class="ref-name" href="#audio-sfx-Track-wipe_zip">audio.sfx.Track.wipe_zip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L404" target="_blank" rel="noopener" title="audio.sfx.Track.wipe_zip on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
+
+```blood sig
+pub fn Track.wipe_zip(mut tr: Track, at_ns: u64, dur_ms: f64, pan: f32, gain: f64)
+```
+
+Fast bar-wipe / mask swipe with crisp nib start and end lock.
+
+</div>
+
 <div class="ref-item" id="audio-sfx-VelvetCue"><a class="ref-name" href="#audio-sfx-VelvetCue">audio.sfx.VelvetCue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/velvet.blood#L12" target="_blank" rel="noopener" title="audio.sfx.VelvetCue on GitHub">pkg/audio/sfx/velvet.blood ↗</a></div>
 
 ```blood sig
@@ -900,6 +4286,20 @@ struct audio.sfx.VelvetRamp
 
 Raised-cosine ramp `0.5 - 0.5 cos(pi u)` stepped through an interior phasor.
 
+<div class="ref-members" id="of-audio-sfx-VelvetRamp">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-sfx-VelvetRamp-next" data-of="audio.sfx.VelvetRamp"><a class="ref-name" href="#audio-sfx-VelvetRamp-next">audio.sfx.VelvetRamp.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/velvet.blood#L58" target="_blank" rel="noopener" title="audio.sfx.VelvetRamp.next on GitHub">pkg/audio/sfx/velvet.blood ↗</a></div>
+
+```blood sig
+fn audio.sfx.VelvetRamp.next(mut r: VelvetRamp, u: f64, refresh: bool) -> f64
+```
+
+Value of the ramp at `u`; resets the phase on segment entry and at refresh samples.
+
+</div>
+
 <div class="ref-item" id="audio-SfzBank"><a class="ref-name" href="#audio-SfzBank">audio.SfzBank</a><a class="ref-of" href="#of-audio-SfzBank">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L106" target="_blank" rel="noopener" title="audio.SfzBank on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
 
 ```blood sig
@@ -909,6 +4309,18 @@ pub struct SfzBank { def: SfzDef, samples: std.Vec<Buffer> }
 Loaded SFZ bank pairing a parsed `SfzDef` with caller-decoded stereo `Buffer`s
 indexed by `region.sample_id`.
 
+<div class="ref-members" id="of-audio-SfzBank">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SfzBank-new" data-of="audio.SfzBank"><a class="ref-name" href="#audio-SfzBank-new">audio.SfzBank.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L111" target="_blank" rel="noopener" title="audio.SfzBank.new on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzBank.new(move def: SfzDef, move samples: Vec<Buffer>) -> SfzBank
+```
+
+</div>
+
 <div class="ref-item" id="audio-SfzDef"><a class="ref-name" href="#audio-SfzDef">audio.SfzDef</a><a class="ref-of" href="#of-audio-SfzDef">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L98" target="_blank" rel="noopener" title="audio.SfzDef on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
 
 ```blood sig
@@ -917,6 +4329,20 @@ pub struct SfzDef { regions: std.Vec<SfzRegion>, sample_paths: std.Vec<str>, rej
 
 Parsed SFZ instrument definition. Each region's `sample_id` indexes the deduplicated, normalized,
 traversal-free `sample_paths`.
+
+<div class="ref-members" id="of-audio-SfzDef">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SfzDef-match_regions" data-of="audio.SfzDef"><a class="ref-name" href="#audio-SfzDef-match_regions">audio.SfzDef.match_regions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L754" target="_blank" rel="noopener" title="audio.SfzDef.match_regions on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzDef.match_regions(def: SfzDef, key: u8, vel: u8, cc1: f32, rand_val: f32, seq_counters: SfzSeqCounters) -> Vec<u64>
+```
+
+Returns the indices of all regions in `def` matching `(key, vel, cc1, rand_val, seq_counters)`.
+
+</div>
 
 <div class="ref-item" id="audio-SfzNote"><a class="ref-name" href="#audio-SfzNote">audio.SfzNote</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L119" target="_blank" rel="noopener" title="audio.SfzNote on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
 
@@ -940,6 +4366,100 @@ A `sample_rate` of `0` yields a safe silent no-op player. After `SfzPlayer.new`,
 triggering, CC1 updates, pitch bend, note-off, choke handling, and `SfzPlayer.render_stereo_add`
 perform zero heap allocations.
 
+<div class="ref-members" id="of-audio-SfzPlayer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SfzPlayer-active_voices" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-active_voices">audio.SfzPlayer.active_voices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L96" target="_blank" rel="noopener" title="audio.SfzPlayer.active_voices on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.active_voices(p: SfzPlayer) -> u64
+```
+
+Number of currently sounding voices (including releasing tails and delayed attacks).
+
+<div class="ref-item" id="audio-SfzPlayer-all_notes_off" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-all_notes_off">audio.SfzPlayer.all_notes_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L139" target="_blank" rel="noopener" title="audio.SfzPlayer.all_notes_off on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.all_notes_off(mut p: SfzPlayer)
+```
+
+Smoothly releases every active voice (including `OneShot` voices).
+
+<div class="ref-item" id="audio-SfzPlayer-new" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-new">audio.SfzPlayer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L83" target="_blank" rel="noopener" title="audio.SfzPlayer.new on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.new(sample_rate: u32, max_voices: u64, seed: u64) -> SfzPlayer
+```
+
+Creates a player with up to `max_voices` pre-allocated voice slots (clamped to
+`SFZ_MAX_VOICES_CAP`; `0` disables playback) and a deterministic `splitmix64` `seed`.
+
+<div class="ref-item" id="audio-SfzPlayer-note_off" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-note_off">audio.SfzPlayer.note_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L127" target="_blank" rel="noopener" title="audio.SfzPlayer.note_off on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.note_off(mut p: SfzPlayer, key: u8)
+```
+
+Releases all held voices for `key` (ignoring `SfzLoopMode.OneShot` voices per SFZ spec).
+
+<div class="ref-item" id="audio-SfzPlayer-note_on" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-note_on">audio.SfzPlayer.note_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L341" target="_blank" rel="noopener" title="audio.SfzPlayer.note_on on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.note_on(mut p: SfzPlayer, bank: SfzBank, note: SfzNote) -> u64
+```
+
+Triggers all matching regions in `bank` for `note`, returns the number of voices started.
+
+Choke groups (`off_by`) silence previously active voices before spawning the new note's layers
+so simultaneous dynamic layers sharing a group never choke one another.
+
+<div class="ref-item" id="audio-SfzPlayer-render_stereo" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-render_stereo">audio.SfzPlayer.render_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L702" target="_blank" rel="noopener" title="audio.SfzPlayer.render_stereo on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.render_stereo(mut p: SfzPlayer, bank: SfzBank, frames: u64) -> Buffer
+```
+
+Allocates and renders `frames` stereo frames into a new `Buffer`.
+
+<div class="ref-item" id="audio-SfzPlayer-render_stereo_add" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-render_stereo_add">audio.SfzPlayer.render_stereo_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L637" target="_blank" rel="noopener" title="audio.SfzPlayer.render_stereo_add on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.render_stereo_add(mut p: SfzPlayer, bank: SfzBank, mut out: Vec<f32>, start_frame: u64, frames: u64)
+```
+
+Additively mixes `frames` interleaved stereo frames into `out` starting at `start_frame`.
+
+Performs zero heap allocations and is invariant to chunking. Clamps cleanly when `start_frame`
+or `frames` reaches the end of `out`, and no-ops when `sample_rate == 0`.
+
+<div class="ref-item" id="audio-SfzPlayer-set_cc1" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-set_cc1">audio.SfzPlayer.set_cc1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L102" target="_blank" rel="noopener" title="audio.SfzPlayer.set_cc1 on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.set_cc1(mut p: SfzPlayer, value: f32)
+```
+
+Sets the global CC1 expression target in `[0.0, 1.0]` (smoothed per sample while notes ring;
+snapped immediately when idle so the opening note starts at the requested dynamic).
+
+<div class="ref-item" id="audio-SfzPlayer-set_cc1_midi" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-set_cc1_midi">audio.SfzPlayer.set_cc1_midi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L112" target="_blank" rel="noopener" title="audio.SfzPlayer.set_cc1_midi on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.set_cc1_midi(mut p: SfzPlayer, value: u8)
+```
+
+Sets the global CC1 expression target from a MIDI byte `0..127`.
+
+<div class="ref-item" id="audio-SfzPlayer-set_pitch_bend" data-of="audio.SfzPlayer"><a class="ref-name" href="#audio-SfzPlayer-set_pitch_bend">audio.SfzPlayer.set_pitch_bend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L118" target="_blank" rel="noopener" title="audio.SfzPlayer.set_pitch_bend on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
+
+```blood sig
+pub fn SfzPlayer.set_pitch_bend(mut p: SfzPlayer, semitones: f32)
+```
+
+Sets global pitch bend in semitones (clamped to `[-48.0, 48.0]`; non-finite resets to `0.0`).
+
+</div>
+
 <div class="ref-item" id="audio-SfzRegion"><a class="ref-name" href="#audio-SfzRegion">audio.SfzRegion</a><a class="ref-of" href="#of-audio-SfzRegion">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L48" target="_blank" rel="noopener" title="audio.SfzRegion on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
 
 ```blood sig
@@ -950,6 +4470,60 @@ Parsed, inherited parameters for a single `<region>`.
 
 `loop_end` and `end` follow the SFZ v1/v2 inclusive sample-frame convention (last played frame);
 values at or past the buffer length clamp during playback. `cutoff <= 0.0` bypasses the filter.
+
+<div class="ref-members" id="of-audio-SfzRegion">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SfzRegion-cc1_xfade" data-of="audio.SfzRegion"><a class="ref-name" href="#audio-SfzRegion-cc1_xfade">audio.SfzRegion.cc1_xfade</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L709" target="_blank" rel="noopener" title="audio.SfzRegion.cc1_xfade on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzRegion.cc1_xfade(reg: SfzRegion, cc1: f32) -> f32
+```
+
+CC1 crossfade weight for `reg` at normalized `cc1` (`[0.0, 1.0]`).
+
+<div class="ref-item" id="audio-SfzRegion-has_cc1_xfade" data-of="audio.SfzRegion"><a class="ref-name" href="#audio-SfzRegion-has_cc1_xfade">audio.SfzRegion.has_cc1_xfade</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L715" target="_blank" rel="noopener" title="audio.SfzRegion.has_cc1_xfade on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzRegion.has_cc1_xfade(reg: SfzRegion) -> bool
+```
+
+Whether `reg` configures any non-trivial CC1 crossfade ramp.
+
+<div class="ref-item" id="audio-SfzRegion-matches" data-of="audio.SfzRegion"><a class="ref-name" href="#audio-SfzRegion-matches">audio.SfzRegion.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L740" target="_blank" rel="noopener" title="audio.SfzRegion.matches on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzRegion.matches(reg: SfzRegion, key: u8, vel: u8, cc1: f32, rand_val: f32, seq_counter: u32) -> bool
+```
+
+Whether `reg` passes all trigger gates including `seq_length` / `seq_position`.
+
+<div class="ref-item" id="audio-SfzRegion-matches_gate" data-of="audio.SfzRegion"><a class="ref-name" href="#audio-SfzRegion-matches_gate">audio.SfzRegion.matches_gate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L730" target="_blank" rel="noopener" title="audio.SfzRegion.matches_gate on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzRegion.matches_gate(reg: SfzRegion, key: u8, vel: u8, cc1: f32, rand_val: f32) -> bool
+```
+
+Whether `reg` passes the key, velocity, `locc1..hicc1`, and `lorand..hirand` gates.
+
+<div class="ref-item" id="audio-SfzRegion-vel_gain" data-of="audio.SfzRegion"><a class="ref-name" href="#audio-SfzRegion-vel_gain">audio.SfzRegion.vel_gain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L721" target="_blank" rel="noopener" title="audio.SfzRegion.vel_gain on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzRegion.vel_gain(reg: SfzRegion, vel: u8) -> f32
+```
+
+SFZ velocity amplitude tracking gain (squared MIDI curve) for `vel` in `0..127`.
+
+<div class="ref-item" id="audio-SfzRegion-vel_xfade" data-of="audio.SfzRegion"><a class="ref-name" href="#audio-SfzRegion-vel_xfade">audio.SfzRegion.vel_xfade</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L703" target="_blank" rel="noopener" title="audio.SfzRegion.vel_xfade on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzRegion.vel_xfade(reg: SfzRegion, vel: u8) -> f32
+```
+
+Velocity crossfade weight for `reg` at MIDI velocity `vel` (`0..127`).
+
+</div>
 
 <div class="ref-item" id="audio-SfzScope"><a class="ref-name" href="#audio-SfzScope">audio.SfzScope</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L188" target="_blank" rel="noopener" title="audio.SfzScope on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
 
@@ -965,6 +4539,34 @@ pub struct SfzSeqCounters { slots: std.Vec<SfzSeqSlot> }
 
 Fixed-capacity deterministic per-`(key, group)` round-robin counter table (zero heap
 allocations after `SfzSeqCounters.new`).
+
+<div class="ref-members" id="of-audio-SfzSeqCounters">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SfzSeqCounters-bump" data-of="audio.SfzSeqCounters"><a class="ref-name" href="#audio-SfzSeqCounters-bump">audio.SfzSeqCounters.bump</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L168" target="_blank" rel="noopener" title="audio.SfzSeqCounters.bump on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzSeqCounters.bump(mut sc: SfzSeqCounters, key: u8, group: u32)
+```
+
+Increments the 0-based trigger count for `(key, group)` with wrapping arithmetic.
+
+<div class="ref-item" id="audio-SfzSeqCounters-get" data-of="audio.SfzSeqCounters"><a class="ref-name" href="#audio-SfzSeqCounters-get">audio.SfzSeqCounters.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L154" target="_blank" rel="noopener" title="audio.SfzSeqCounters.get on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzSeqCounters.get(sc: SfzSeqCounters, key: u8, group: u32) -> u32
+```
+
+Returns the current 0-based trigger count for `(key, group)`.
+
+<div class="ref-item" id="audio-SfzSeqCounters-new" data-of="audio.SfzSeqCounters"><a class="ref-name" href="#audio-SfzSeqCounters-new">audio.SfzSeqCounters.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L142" target="_blank" rel="noopener" title="audio.SfzSeqCounters.new on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
+
+```blood sig
+pub fn SfzSeqCounters.new() -> SfzSeqCounters
+```
+
+</div>
 
 <div class="ref-item" id="audio-SfzSeqSlot"><a class="ref-name" href="#audio-SfzSeqSlot">audio.SfzSeqSlot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L129" target="_blank" rel="noopener" title="audio.SfzSeqSlot on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
 
@@ -988,6 +4590,36 @@ pub struct SidechainDucker { gain: f32, min_gain: f32, cur_min: f32, hold_rem: u
 
 Musical kick-triggered sidechain envelope ducker.
 
+<div class="ref-members" id="of-audio-SidechainDucker">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SidechainDucker-new" data-of="audio.SidechainDucker"><a class="ref-name" href="#audio-SidechainDucker-new">audio.SidechainDucker.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L20" target="_blank" rel="noopener" title="audio.SidechainDucker.new on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+pub fn SidechainDucker.new(pump_db: f32) -> SidechainDucker
+```
+
+<div class="ref-item" id="audio-SidechainDucker-set_pump_db" data-of="audio.SidechainDucker"><a class="ref-name" href="#audio-SidechainDucker-set_pump_db">audio.SidechainDucker.set_pump_db</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L32" target="_blank" rel="noopener" title="audio.SidechainDucker.set_pump_db on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+pub fn SidechainDucker.set_pump_db(mut d: SidechainDucker, pump_db: f32)
+```
+
+<div class="ref-item" id="audio-SidechainDucker-step" data-of="audio.SidechainDucker"><a class="ref-name" href="#audio-SidechainDucker-step">audio.SidechainDucker.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L50" target="_blank" rel="noopener" title="audio.SidechainDucker.step on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+pub fn SidechainDucker.step(mut d: SidechainDucker, l: f32, r: f32) -> (f32, f32)
+```
+
+<div class="ref-item" id="audio-SidechainDucker-trigger_kick" data-of="audio.SidechainDucker"><a class="ref-name" href="#audio-SidechainDucker-trigger_kick">audio.SidechainDucker.trigger_kick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L39" target="_blank" rel="noopener" title="audio.SidechainDucker.trigger_kick on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+pub fn SidechainDucker.trigger_kick(mut d: SidechainDucker, vel: f32)
+```
+
+</div>
+
 <div class="ref-item" id="audio-SpeechFramer"><a class="ref-name" href="#audio-SpeechFramer">audio.SpeechFramer</a><a class="ref-of" href="#of-audio-SpeechFramer">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L124" target="_blank" rel="noopener" title="audio.SpeechFramer on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
 
 ```blood sig
@@ -998,6 +4630,39 @@ Buffers arbitrary-length 16 kHz chunks into exact 320-sample (20 ms) frames befo
 calling `SpeechFrames.classify`, keeping the noise-floor rise rate anchored at
 ~3 dB/s regardless of callback size. Zero heap allocations after `new`.
 
+<div class="ref-members" id="of-audio-SpeechFramer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SpeechFramer-new" data-of="audio.SpeechFramer"><a class="ref-name" href="#audio-SpeechFramer-new">audio.SpeechFramer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L132" target="_blank" rel="noopener" title="audio.SpeechFramer.new on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn SpeechFramer.new() -> SpeechFramer
+```
+
+Allocates a new 20 ms speech framer.
+
+<div class="ref-item" id="audio-SpeechFramer-push" data-of="audio.SpeechFramer"><a class="ref-name" href="#audio-SpeechFramer-push">audio.SpeechFramer.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L151" target="_blank" rel="noopener" title="audio.SpeechFramer.push on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn SpeechFramer.push(mut f: SpeechFramer, samples: [f32]) -> bool
+```
+
+Feeds `samples` and returns `true` if any completed 20 ms frame contained speech (or
+returns the previous completed frame's classification when fewer than 320 samples have
+accumulated).
+
+<div class="ref-item" id="audio-SpeechFramer-reset" data-of="audio.SpeechFramer"><a class="ref-name" href="#audio-SpeechFramer-reset">audio.SpeechFramer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L143" target="_blank" rel="noopener" title="audio.SpeechFramer.reset on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn SpeechFramer.reset(mut f: SpeechFramer)
+```
+
+Drops any buffered partial frame and clears `last_speech` while retaining the learned
+noise floor.
+
+</div>
+
 <div class="ref-item" id="audio-SpeechFrames"><a class="ref-name" href="#audio-SpeechFrames">audio.SpeechFrames</a><a class="ref-of" href="#of-audio-SpeechFrames">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L72" target="_blank" rel="noopener" title="audio.SpeechFrames on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
 
 ```blood sig
@@ -1005,6 +4670,54 @@ pub struct SpeechFrames { floor_db: f32, has_floor: u32 }
 ```
 
 Streaming adaptive noise floor over consecutive 20 ms 16 kHz frames.
+
+<div class="ref-members" id="of-audio-SpeechFrames">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SpeechFrames-classify" data-of="audio.SpeechFrames"><a class="ref-name" href="#audio-SpeechFrames-classify">audio.SpeechFrames.classify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L107" target="_blank" rel="noopener" title="audio.SpeechFrames.classify on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn SpeechFrames.classify(mut sf: SpeechFrames, frame: [f32]) -> FrameLevel
+```
+
+Measures `frame`, updates the adaptive floor, and classifies it as quiet, speech, or
+neither.
+
+<div class="ref-item" id="audio-SpeechFrames-is_speech" data-of="audio.SpeechFrames"><a class="ref-name" href="#audio-SpeechFrames-is_speech">audio.SpeechFrames.is_speech</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L117" target="_blank" rel="noopener" title="audio.SpeechFrames.is_speech on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn SpeechFrames.is_speech(mut sf: SpeechFrames, frame: [f32]) -> bool
+```
+
+Classifies `frame` and returns `true` when it exceeds the adaptive speech threshold.
+
+<div class="ref-item" id="audio-SpeechFrames-measure" data-of="audio.SpeechFrames"><a class="ref-name" href="#audio-SpeechFrames-measure">audio.SpeechFrames.measure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L93" target="_blank" rel="noopener" title="audio.SpeechFrames.measure on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn SpeechFrames.measure(mut sf: SpeechFrames, frame: [f32]) -> (f32, f32)
+```
+
+Measures `frame` in dBFS via `level_db`, updates the adaptive floor, and returns
+`(level_db, floor_db)`.
+
+<div class="ref-item" id="audio-SpeechFrames-new" data-of="audio.SpeechFrames"><a class="ref-name" href="#audio-SpeechFrames-new">audio.SpeechFrames.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L78" target="_blank" rel="noopener" title="audio.SpeechFrames.new on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn SpeechFrames.new() -> SpeechFrames
+```
+
+Creates an uninitialized noise-floor tracker; the first frame seeds `floor_db`.
+
+<div class="ref-item" id="audio-SpeechFrames-quiet_at" data-of="audio.SpeechFrames"><a class="ref-name" href="#audio-SpeechFrames-quiet_at">audio.SpeechFrames.quiet_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L83" target="_blank" rel="noopener" title="audio.SpeechFrames.quiet_at on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
+
+```blood sig
+pub fn SpeechFrames.quiet_at(level: f32, floor: f32) -> bool
+```
+
+Returns whether a frame at `level` dBFS counts as quiet relative to `floor` dBFS.
+
+</div>
 
 <div class="ref-item" id="audio-StemBuffer"><a class="ref-name" href="#audio-StemBuffer">audio.StemBuffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L259" target="_blank" rel="noopener" title="audio.StemBuffer on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
 
@@ -1035,6 +4748,76 @@ pub struct StereoConvolver
 Stereo uniform partitioned overlap-save FFT convolver sharing two input FDLs across mono-IR,
 dual-mono stereo-IR, and true-stereo 4-channel (`LL/LR/RL/RR`) modes.
 
+<div class="ref-members" id="of-audio-StereoConvolver">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-StereoConvolver-block_size" data-of="audio.StereoConvolver"><a class="ref-name" href="#audio-StereoConvolver-block_size">audio.StereoConvolver.block_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L358" target="_blank" rel="noopener" title="audio.StereoConvolver.block_size on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn StereoConvolver.block_size(c: StereoConvolver) -> u64
+```
+
+<div class="ref-item" id="audio-StereoConvolver-from_mono" data-of="audio.StereoConvolver"><a class="ref-name" href="#audio-StereoConvolver-from_mono">audio.StereoConvolver.from_mono</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L284" target="_blank" rel="noopener" title="audio.StereoConvolver.from_mono on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn StereoConvolver.from_mono(ir: [f32], block_size: u64) -> StereoConvolver
+```
+
+Builds a stereo convolver applying a single mono `ir` independently to both L and R channels
+without duplicating the partitioned IR spectra in memory.
+
+<div class="ref-item" id="audio-StereoConvolver-from_stereo" data-of="audio.StereoConvolver"><a class="ref-name" href="#audio-StereoConvolver-from_stereo">audio.StereoConvolver.from_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L312" target="_blank" rel="noopener" title="audio.StereoConvolver.from_stereo on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn StereoConvolver.from_stereo(ir_l: [f32], ir_r: [f32], block_size: u64) -> StereoConvolver
+```
+
+Builds a dual-mono stereo convolver (`out_l = in_l * ir_l`, `out_r = in_r * ir_r`).
+
+<div class="ref-item" id="audio-StereoConvolver-from_true_stereo" data-of="audio.StereoConvolver"><a class="ref-name" href="#audio-StereoConvolver-from_true_stereo">audio.StereoConvolver.from_true_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L320" target="_blank" rel="noopener" title="audio.StereoConvolver.from_true_stereo on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn StereoConvolver.from_true_stereo(ir_ll: [f32], ir_lr: [f32], ir_rl: [f32], ir_rr: [f32], block_size: u64) -> StereoConvolver
+```
+
+Builds a true-stereo 4-channel convolver using the standard input-to-output convention:
+`out_l = in_l * ir_ll + in_r * ir_rl`, `out_r = in_l * ir_lr + in_r * ir_rr`.
+Empty cross channels are skipped at zero runtime cost.
+
+<div class="ref-item" id="audio-StereoConvolver-ir_len" data-of="audio.StereoConvolver"><a class="ref-name" href="#audio-StereoConvolver-ir_len">audio.StereoConvolver.ir_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L360" target="_blank" rel="noopener" title="audio.StereoConvolver.ir_len on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn StereoConvolver.ir_len(c: StereoConvolver) -> u64
+```
+
+<div class="ref-item" id="audio-StereoConvolver-process_buffer" data-of="audio.StereoConvolver"><a class="ref-name" href="#audio-StereoConvolver-process_buffer">audio.StereoConvolver.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L414" target="_blank" rel="noopener" title="audio.StereoConvolver.process_buffer on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn StereoConvolver.process_buffer(mut c: StereoConvolver, in_l: [f32], in_r: [f32], tail: bool) -> Buffer
+```
+
+Offline helper: resets `c`, convolves `(in_l, in_r)` into an interleaved stereo `Buffer`
+at `SR`, and flushes the full `ir_len() - 1` tail when `tail` is `true`.
+
+<div class="ref-item" id="audio-StereoConvolver-process_stereo" data-of="audio.StereoConvolver"><a class="ref-name" href="#audio-StereoConvolver-process_stereo">audio.StereoConvolver.process_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L369" target="_blank" rel="noopener" title="audio.StereoConvolver.process_stereo on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn StereoConvolver.process_stereo(mut c: StereoConvolver, in_l: [f32], in_r: [f32], mut out_l: Vec<f32>, mut out_r: Vec<f32>)
+```
+
+Processes one `block_size()`-sample stereo overlap-save frame with zero algorithmic latency.
+
+<div class="ref-item" id="audio-StereoConvolver-reset" data-of="audio.StereoConvolver"><a class="ref-name" href="#audio-StereoConvolver-reset">audio.StereoConvolver.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L363" target="_blank" rel="noopener" title="audio.StereoConvolver.reset on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
+
+```blood sig
+pub fn StereoConvolver.reset(mut c: StereoConvolver)
+```
+
+Clears both channel FDL histories.
+
+</div>
+
 <div class="ref-item" id="audio-Studio"><a class="ref-name" href="#audio-Studio">audio.Studio</a><a class="ref-of" href="#of-audio-Studio">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L38" target="_blank" rel="noopener" title="audio.Studio on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
 
 ```blood sig
@@ -1044,6 +4827,87 @@ pub struct Studio { sub_gain: f32, fm_gain: f32, vocal_gain: f32, pluck_gain: f3
 The voice rack plus the FDN, ping-pong delay, sidechain, optional grit FX and glue bus.
 
 - `grit_fx: GritFx`: Kept writable so `Score.compile_studio` can call `set_chorus`; `GritFx` itself is sealed.
+
+<div class="ref-members" id="of-audio-Studio">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-Studio-new" data-of="audio.Studio"><a class="ref-name" href="#audio-Studio-new">audio.Studio.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L87" target="_blank" rel="noopener" title="audio.Studio.new on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
+
+```blood sig
+pub fn Studio.new(pump_db: f32, bpm: f64) -> Studio
+```
+
+<div class="ref-item" id="audio-Studio-render_block" data-of="audio.Studio"><a class="ref-name" href="#audio-Studio-render_block">audio.Studio.render_block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/kernel.blood#L293" target="_blank" rel="noopener" title="audio.Studio.render_block on GitHub">pkg/audio/dsp/kernel.blood ↗</a></div>
+
+```blood sig
+pub fn Studio.render_block(mut st: Studio, clips: [Buffer], clip_onsets: [u64], start_frame: u64, want_frames: u64, mut out_lr: [f32])
+```
+
+Zero-allocation audio kernel: renders up to `want_frames` stereo frames (bounded by
+`out_lr.len / 2` and `std.u64.MAX - start_frame`) starting at `start_frame`, advancing the
+control clock strictly on `Q = 64`-frame boundaries so any caller block size (`64`, `128`,
+`4096`) yields bit-identical float32 samples.
+
+Seek semantics: contiguous calls (`start_frame == next_frame`) keep all playback state;
+backward seeks (`start_frame < next_frame`) call `Studio.rewind` to clear stale voices,
+controls, swells, and effect tails before rebuilding automation at `start_frame`; forward seeks
+(`start_frame > next_frame`) skip intermediate notes and rebuild automation at `start_frame`. A
+forward seek keeps playing voices and effect tails, so for repeatable output call
+`Studio.rewind` and render from frame `0`.
+
+<div class="ref-item" id="audio-Studio-render_block_stems" data-of="audio.Studio"><a class="ref-name" href="#audio-Studio-render_block_stems">audio.Studio.render_block_stems</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/kernel.blood#L310" target="_blank" rel="noopener" title="audio.Studio.render_block_stems on GitHub">pkg/audio/dsp/kernel.blood ↗</a></div>
+
+```blood sig
+pub fn Studio.render_block_stems(mut st: Studio, clips: [Buffer], clip_onsets: [u64], start_frame: u64, want_frames: u64, mut out_lr: [f32], mut out_stems: [f32], mut out_bus_gains: [f32])
+```
+
+Renders one block identically to `Studio.render_block` while also writing per-frame
+post-fader/post-sidechain stereo stems into `out_stems` (`frames * STUDIO_STEM_COUNT * 2` floats,
+frame-major) and per-frame `[mono_boost, glue_dry, glue_gr, glue_mix]` into `out_bus_gains`
+(`frames * 4` floats) with zero heap allocations.
+
+<div class="ref-item" id="audio-Studio-rewind" data-of="audio.Studio"><a class="ref-name" href="#audio-Studio-rewind">audio.Studio.rewind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L156" target="_blank" rel="noopener" title="audio.Studio.rewind on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
+
+```blood sig
+pub fn Studio.rewind(mut st: Studio)
+```
+
+Resets voice states and rewinds the pre-sorted event cursor so a warm `Studio` bounces again with 0 allocs.
+
+<div class="ref-item" id="audio-Studio-set_events" data-of="audio.Studio"><a class="ref-name" href="#audio-Studio-set_events">audio.Studio.set_events</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L199" target="_blank" rel="noopener" title="audio.Studio.set_events on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
+
+```blood sig
+pub fn Studio.set_events(mut st: Studio, move evs: Vec<ScheduledEvent>)
+```
+
+Loads and time-sorts events prior to zero-allocation `render_block` calls.
+
+<div class="ref-item" id="audio-Studio-set_grit" data-of="audio.Studio"><a class="ref-name" href="#audio-Studio-set_grit">audio.Studio.set_grit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L144" target="_blank" rel="noopener" title="audio.Studio.set_grit on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
+
+```blood sig
+pub fn Studio.set_grit(mut st: Studio, bits: f32, downsample: f32, drive: f32, chorus_mix: f32)
+```
+
+Configures the zero-allocation `GritFx` bus processor (decimator, bitcrusher, tape drive, 2-tap chorus).
+
+<div class="ref-item" id="audio-Studio-set_mono_below" data-of="audio.Studio"><a class="ref-name" href="#audio-Studio-set_mono_below">audio.Studio.set_mono_below</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L151" target="_blank" rel="noopener" title="audio.Studio.set_mono_below on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
+
+```blood sig
+pub fn Studio.set_mono_below(mut st: Studio, hz: f32)
+```
+
+Sets the mono-bass crossover frequency (side content below it is removed with 48 dB/oct).
+
+<div class="ref-item" id="audio-Studio-set_space" data-of="audio.Studio"><a class="ref-name" href="#audio-Studio-set_space">audio.Studio.set_space</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L138" target="_blank" rel="noopener" title="audio.Studio.set_space on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
+
+```blood sig
+pub fn Studio.set_space(mut st: Studio, t60_s: f32, predelay_ms: f32, damp: f32, size: f32)
+```
+
+Reshapes the shared FDN space: `t60_s` decay, `predelay_ms`, `damp` (HF absorption), `size` (0.5..1.35).
+
+</div>
 
 <div class="ref-item" id="audio-StudioControls"><a class="ref-name" href="#audio-StudioControls">audio.StudioControls</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L19" target="_blank" rel="noopener" title="audio.StudioControls on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
 
@@ -1068,6 +4932,77 @@ trigger sample, and the phase that sub's own output chain adds at the boom's roo
 pub struct SwellBank { buf: std.Vec<f32>, .. }
 ```
 
+<div class="ref-members" id="of-audio-SwellBank">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SwellBank-active_count" data-of="audio.SwellBank"><a class="ref-name" href="#audio-SwellBank-active_count">audio.SwellBank.active_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L254" target="_blank" rel="noopener" title="audio.SwellBank.active_count on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
+
+```blood sig
+pub fn SwellBank.active_count(bank: SwellBank) -> u64
+```
+
+Number of currently playing swell voices (`0..=SWELL_VOICES`).
+
+<div class="ref-item" id="audio-SwellBank-add" data-of="audio.SwellBank"><a class="ref-name" href="#audio-SwellBank-add">audio.SwellBank.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L101" target="_blank" rel="noopener" title="audio.SwellBank.add on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
+
+```blood sig
+pub fn SwellBank.add(mut bank: SwellBank, spec: SwellSpec) -> u32
+```
+
+Renders `spec` into the bank and returns its slot index (allocates; never call while rendering).
+
+<div class="ref-item" id="audio-SwellBank-add_from_buffer" data-of="audio.SwellBank"><a class="ref-name" href="#audio-SwellBank-add_from_buffer">audio.SwellBank.add_from_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L212" target="_blank" rel="noopener" title="audio.SwellBank.add_from_buffer on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
+
+```blood sig
+pub fn SwellBank.add_from_buffer(mut bank: SwellBank, source: Buffer, len_frames: u64, gain: f32) -> u32
+```
+
+Reverses `source` (an interleaved stereo `Buffer`, resampled from `source.sample_rate`
+to `48 kHz` `SR` when they differ, treating `0` as `SR`) so its opening transient lands on the
+crest, shapes it with the squared swell ride and 2 ms raised-cosine cut, normalizes its peak to
+`gain` (`[0.0, 1.5]`; non-finite mutes), and stores it in the bank (allocates; call before
+rendering). Pass `len_frames == 0` to match the resampled `48 kHz` frame count, clamped to
+`[SWELL_MIN_FRAMES, SWELL_MAX_FRAMES]`.
+
+<div class="ref-item" id="audio-SwellBank-clear" data-of="audio.SwellBank"><a class="ref-name" href="#audio-SwellBank-clear">audio.SwellBank.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L94" target="_blank" rel="noopener" title="audio.SwellBank.clear on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
+
+```blood sig
+pub fn SwellBank.clear(mut bank: SwellBank)
+```
+
+Drops every rendered swell and stops playback, keeping the scratch FDN and buffers for reuse.
+
+<div class="ref-item" id="audio-SwellBank-new" data-of="audio.SwellBank"><a class="ref-name" href="#audio-SwellBank-new">audio.SwellBank.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L77" target="_blank" rel="noopener" title="audio.SwellBank.new on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
+
+```blood sig
+pub fn SwellBank.new() -> SwellBank
+```
+
+<div class="ref-item" id="audio-SwellBank-step" data-of="audio.SwellBank"><a class="ref-name" href="#audio-SwellBank-step">audio.SwellBank.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L289" target="_blank" rel="noopener" title="audio.SwellBank.step on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
+
+```blood sig
+pub fn SwellBank.step(mut bank: SwellBank) -> (f32, f32)
+```
+
+Steps all playing swells one frame and returns their stereo sum.
+
+<div class="ref-item" id="audio-SwellBank-stop_all" data-of="audio.SwellBank"><a class="ref-name" href="#audio-SwellBank-stop_all">audio.SwellBank.stop_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L283" target="_blank" rel="noopener" title="audio.SwellBank.stop_all on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
+
+```blood sig
+pub fn SwellBank.stop_all(mut bank: SwellBank)
+```
+
+<div class="ref-item" id="audio-SwellBank-trigger" data-of="audio.SwellBank"><a class="ref-name" href="#audio-SwellBank-trigger">audio.SwellBank.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L263" target="_blank" rel="noopener" title="audio.SwellBank.trigger on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
+
+```blood sig
+pub fn SwellBank.trigger(mut bank: SwellBank, slot: u32)
+```
+
+Starts playback of `slot` (zero-allocation), picking the first idle voice before round-robin stealing.
+
+</div>
+
 <div class="ref-item" id="audio-SwellCue"><a class="ref-name" href="#audio-SwellCue">audio.SwellCue</a><a class="ref-of" href="#of-audio-SwellCue">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L147" target="_blank" rel="noopener" title="audio.SwellCue on GitHub">pkg/audio/score/specs.blood ↗</a></div>
 
 ```blood sig
@@ -1079,6 +5014,18 @@ One reverse-reverb pre-swell that crests and cuts dead-clean on `end_ns`. Named 
 
 - `end_ns: u64`: Downbeat the swell lands on (the requested length is clamped to the bank limits).
 - `breath: f32`: `0.0` = tonal, `1.0` = dark breath.
+
+<div class="ref-members" id="of-audio-SwellCue">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-SwellCue-ending" data-of="audio.SwellCue"><a class="ref-name" href="#audio-SwellCue-ending">audio.SwellCue.ending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L159" target="_blank" rel="noopener" title="audio.SwellCue.ending on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn SwellCue.ending(cue: SwellCue, end_ns: u64) -> SwellCue
+```
+
+</div>
 
 <div class="ref-item" id="audio-SwellSlot"><a class="ref-name" href="#audio-SwellSlot">audio.SwellSlot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L25" target="_blank" rel="noopener" title="audio.SwellSlot on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
 
@@ -1118,6 +5065,71 @@ pub struct TapeDrift
 Deterministic stereo tape wow, flutter, and slow azimuth drift processor using cubic Hermite
 fractional delay interpolation (`hermite_tap`).
 
+<div class="ref-members" id="of-audio-TapeDrift">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-TapeDrift-new" data-of="audio.TapeDrift"><a class="ref-name" href="#audio-TapeDrift-new">audio.TapeDrift.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L247" target="_blank" rel="noopener" title="audio.TapeDrift.new on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn TapeDrift.new(wow: f32, flutter: f32, seed: u64) -> TapeDrift
+```
+
+Creates a 48 kHz `TapeDrift` with `wow` and `flutter` amounts in `[0.0, 1.0]` and a
+deterministic `seed` (used verbatim).
+
+<div class="ref-item" id="audio-TapeDrift-new_at_sr" data-of="audio.TapeDrift"><a class="ref-name" href="#audio-TapeDrift-new_at_sr">audio.TapeDrift.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L253" target="_blank" rel="noopener" title="audio.TapeDrift.new_at_sr on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn TapeDrift.new_at_sr(wow: f32, flutter: f32, sr_hz: f32, seed: u64) -> TapeDrift
+```
+
+Creates a `TapeDrift` configured for `sr_hz` (non-positive or non-finite falls back to
+`SR_F32`). Allocates the stereo ring buffers once.
+
+<div class="ref-item" id="audio-TapeDrift-process_buffer" data-of="audio.TapeDrift"><a class="ref-name" href="#audio-TapeDrift-process_buffer">audio.TapeDrift.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L367" target="_blank" rel="noopener" title="audio.TapeDrift.process_buffer on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn TapeDrift.process_buffer(mut td: TapeDrift, mut buf: Buffer)
+```
+
+Processes an interleaved stereo `Buffer` in place with zero heap allocations.
+
+<div class="ref-item" id="audio-TapeDrift-reset" data-of="audio.TapeDrift"><a class="ref-name" href="#audio-TapeDrift-reset">audio.TapeDrift.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L303" target="_blank" rel="noopener" title="audio.TapeDrift.reset on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn TapeDrift.reset(mut td: TapeDrift)
+```
+
+Clears the delay buffers and restores the deterministic PRNG and modulator phases from `seed`.
+
+<div class="ref-item" id="audio-TapeDrift-set_params" data-of="audio.TapeDrift"><a class="ref-name" href="#audio-TapeDrift-set_params">audio.TapeDrift.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L289" target="_blank" rel="noopener" title="audio.TapeDrift.set_params on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn TapeDrift.set_params(mut td: TapeDrift, wow: f32, flutter: f32, drift: f32, stereo: f32)
+```
+
+Sets `wow`, `flutter`, slow random `drift`, and `stereo` azimuth weave amounts (all `[0.0, 1.0]`).
+
+<div class="ref-item" id="audio-TapeDrift-set_rates" data-of="audio.TapeDrift"><a class="ref-name" href="#audio-TapeDrift-set_rates">audio.TapeDrift.set_rates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L297" target="_blank" rel="noopener" title="audio.TapeDrift.set_rates on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn TapeDrift.set_rates(mut td: TapeDrift, wow_hz: f32, flutter_hz: f32)
+```
+
+Sets wow rate (`[0.1, 4.0] Hz`) and flutter primary rate (`[3.0, 20.0] Hz`).
+
+<div class="ref-item" id="audio-TapeDrift-step" data-of="audio.TapeDrift"><a class="ref-name" href="#audio-TapeDrift-step">audio.TapeDrift.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L320" target="_blank" rel="noopener" title="audio.TapeDrift.step on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
+
+```blood sig
+pub fn TapeDrift.step(mut td: TapeDrift, l_in: f32, r_in: f32) -> (f32, f32)
+```
+
+Processes one stereo frame `(l, r)` through the wow/flutter delay line. Non-finite inputs are
+treated as `0.0`.
+
+</div>
+
 <div class="ref-item" id="audio-TapeSaturator"><a class="ref-name" href="#audio-TapeSaturator">audio.TapeSaturator</a><a class="ref-of" href="#of-audio-TapeSaturator">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L110" target="_blank" rel="noopener" title="audio.TapeSaturator on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
 
 ```blood sig
@@ -1125,6 +5137,36 @@ pub struct TapeSaturator { up_l: HalfbandPoly, up_r: HalfbandPoly, dn_l: Halfban
 ```
 
 Stereo 2x oversampled asymmetric tape/tube saturator with DC blocker.
+
+<div class="ref-members" id="of-audio-TapeSaturator">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-TapeSaturator-new" data-of="audio.TapeSaturator"><a class="ref-name" href="#audio-TapeSaturator-new">audio.TapeSaturator.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L123" target="_blank" rel="noopener" title="audio.TapeSaturator.new on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn TapeSaturator.new() -> TapeSaturator
+```
+
+<div class="ref-item" id="audio-TapeSaturator-set_sample_rate" data-of="audio.TapeSaturator"><a class="ref-name" href="#audio-TapeSaturator-set_sample_rate">audio.TapeSaturator.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L128" target="_blank" rel="noopener" title="audio.TapeSaturator.set_sample_rate on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn TapeSaturator.set_sample_rate(mut sat: TapeSaturator, sr_hz: f32)
+```
+
+Updates the 10 Hz DC-blocker pole for `sr_hz` (keeps `0.99869` verbatim at `SR_F32`).
+
+<div class="ref-item" id="audio-TapeSaturator-step" data-of="audio.TapeSaturator"><a class="ref-name" href="#audio-TapeSaturator-step">audio.TapeSaturator.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L187" target="_blank" rel="noopener" title="audio.TapeSaturator.step on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn TapeSaturator.step(mut sat: TapeSaturator, l: f32, r: f32, grit: f32, warm: f32) -> (f32, f32)
+```
+
+Processes one stereo sample through 2x oversampled asymmetric saturation (`grit in [0..1]`, `warm in [0..1]`).
+With both macros at zero the curve is skipped but the halfband pair and DC blocker keep running, so
+a stage that leaves and re-enters bypass never dumps a stale `dc_x` step or a 4-sample phase jump.
+
+</div>
 
 <div class="ref-item" id="audio-TapeSaturator4x"><a class="ref-name" href="#audio-TapeSaturator4x">audio.TapeSaturator4x</a><a class="ref-of" href="#of-audio-TapeSaturator4x">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L222" target="_blank" rel="noopener" title="audio.TapeSaturator4x on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
 
@@ -1135,6 +5177,36 @@ pub struct TapeSaturator4x { up1_l: HalfbandPoly, up2_l: HalfbandPoly, up1_r: Ha
 Stereo 4x oversampled asymmetric tape/tube saturator cascading two `HalfbandPoly` upsamplers
 and decimators per channel around `tube_shape_x4` and the shared 10 Hz DC blocker.
 
+<div class="ref-members" id="of-audio-TapeSaturator4x">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-TapeSaturator4x-new" data-of="audio.TapeSaturator4x"><a class="ref-name" href="#audio-TapeSaturator4x-new">audio.TapeSaturator4x.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L239" target="_blank" rel="noopener" title="audio.TapeSaturator4x.new on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn TapeSaturator4x.new() -> TapeSaturator4x
+```
+
+<div class="ref-item" id="audio-TapeSaturator4x-set_sample_rate" data-of="audio.TapeSaturator4x"><a class="ref-name" href="#audio-TapeSaturator4x-set_sample_rate">audio.TapeSaturator4x.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L244" target="_blank" rel="noopener" title="audio.TapeSaturator4x.set_sample_rate on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn TapeSaturator4x.set_sample_rate(mut sat: TapeSaturator4x, sr_hz: f32)
+```
+
+Updates the 10 Hz DC-blocker pole for `sr_hz` (keeps `0.99869` verbatim at `SR_F32`).
+
+<div class="ref-item" id="audio-TapeSaturator4x-step" data-of="audio.TapeSaturator4x"><a class="ref-name" href="#audio-TapeSaturator4x-step">audio.TapeSaturator4x.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L251" target="_blank" rel="noopener" title="audio.TapeSaturator4x.step on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
+
+```blood sig
+pub fn TapeSaturator4x.step(mut sat: TapeSaturator4x, l: f32, r: f32, grit: f32, warm: f32) -> (f32, f32)
+```
+
+Processes one stereo sample through 4x oversampled asymmetric saturation (`grit in [0..1]`,
+`warm in [0..1]`), blending dry and wet inside the 4x domain to avoid comb filtering and keeping
+the linear chain running during bypass.
+
+</div>
+
 <div class="ref-item" id="audio-TensionRiser"><a class="ref-name" href="#audio-TensionRiser">audio.TensionRiser</a><a class="ref-of" href="#of-audio-TensionRiser">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/riser.blood#L9" target="_blank" rel="noopener" title="audio.TensionRiser on GitHub">pkg/audio/dsp/synth/riser.blood ↗</a></div>
 
 ```blood sig
@@ -1142,6 +5214,36 @@ pub struct TensionRiser { active: bool, pos: u64, total: u64, gain: f32, bright:
 ```
 
 Bar-synced stereo filtered noise + pitched shimmer tension riser (zero-allocation).
+
+<div class="ref-members" id="of-audio-TensionRiser">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-TensionRiser-new" data-of="audio.TensionRiser"><a class="ref-name" href="#audio-TensionRiser-new">audio.TensionRiser.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/riser.blood#L24" target="_blank" rel="noopener" title="audio.TensionRiser.new on GitHub">pkg/audio/dsp/synth/riser.blood ↗</a></div>
+
+```blood sig
+pub fn TensionRiser.new() -> TensionRiser
+```
+
+<div class="ref-item" id="audio-TensionRiser-step" data-of="audio.TensionRiser"><a class="ref-name" href="#audio-TensionRiser-step">audio.TensionRiser.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/riser.blood#L55" target="_blank" rel="noopener" title="audio.TensionRiser.step on GitHub">pkg/audio/dsp/synth/riser.blood ↗</a></div>
+
+```blood sig
+pub fn TensionRiser.step(mut r: TensionRiser) -> (f32, f32)
+```
+
+<div class="ref-item" id="audio-TensionRiser-trigger" data-of="audio.TensionRiser"><a class="ref-name" href="#audio-TensionRiser-trigger">audio.TensionRiser.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/riser.blood#L32" target="_blank" rel="noopener" title="audio.TensionRiser.trigger on GitHub">pkg/audio/dsp/synth/riser.blood ↗</a></div>
+
+```blood sig
+pub fn TensionRiser.trigger(mut r: TensionRiser, dur_frames: u64, gain: f32, bright: f32, seed: u64)
+```
+
+<div class="ref-item" id="audio-TensionRiser-update_quantum" data-of="audio.TensionRiser"><a class="ref-name" href="#audio-TensionRiser-update_quantum">audio.TensionRiser.update_quantum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/riser.blood#L42" target="_blank" rel="noopener" title="audio.TensionRiser.update_quantum on GitHub">pkg/audio/dsp/synth/riser.blood ↗</a></div>
+
+```blood sig
+pub fn TensionRiser.update_quantum(mut r: TensionRiser)
+```
+
+</div>
 
 <div class="ref-item" id="audio-TransientShaper"><a class="ref-name" href="#audio-TransientShaper">audio.TransientShaper</a><a class="ref-of" href="#of-audio-TransientShaper">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L66" target="_blank" rel="noopener" title="audio.TransientShaper on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
 
@@ -1151,6 +5253,24 @@ pub struct TransientShaper { fast_env: f32, slow_env: f32 }
 
 Differential dual-envelope drum transient shaper (`attack in [-1..+1]`, `sustain in [-1..+1]`).
 
+<div class="ref-members" id="of-audio-TransientShaper">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-TransientShaper-new" data-of="audio.TransientShaper"><a class="ref-name" href="#audio-TransientShaper-new">audio.TransientShaper.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L71" target="_blank" rel="noopener" title="audio.TransientShaper.new on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+pub fn TransientShaper.new() -> TransientShaper
+```
+
+<div class="ref-item" id="audio-TransientShaper-step" data-of="audio.TransientShaper"><a class="ref-name" href="#audio-TransientShaper-step">audio.TransientShaper.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L74" target="_blank" rel="noopener" title="audio.TransientShaper.step on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
+
+```blood sig
+pub fn TransientShaper.step(mut ts: TransientShaper, l: f32, r: f32, punch: f32, tight: f32) -> (f32, f32)
+```
+
+</div>
+
 <div class="ref-item" id="audio-UnisonSupersaw"><a class="ref-name" href="#audio-UnisonSupersaw">audio.UnisonSupersaw</a><a class="ref-of" href="#of-audio-UnisonSupersaw">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L89" target="_blank" rel="noopener" title="audio.UnisonSupersaw on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
 
 ```blood sig
@@ -1158,6 +5278,26 @@ pub struct UnisonSupersaw { ph_a: simd<f32, 4>, ph_b: simd<f32, 4> }
 ```
 
 8-voice stereo unison supersaw vectorized across two `simd<f32, 4>` registers (`^1.7` detune).
+
+<div class="ref-members" id="of-audio-UnisonSupersaw">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-UnisonSupersaw-new" data-of="audio.UnisonSupersaw"><a class="ref-name" href="#audio-UnisonSupersaw-new">audio.UnisonSupersaw.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L94" target="_blank" rel="noopener" title="audio.UnisonSupersaw.new on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
+
+```blood sig
+pub fn UnisonSupersaw.new(seed: u64) -> UnisonSupersaw
+```
+
+<div class="ref-item" id="audio-UnisonSupersaw-step" data-of="audio.UnisonSupersaw"><a class="ref-name" href="#audio-UnisonSupersaw-step">audio.UnisonSupersaw.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L111" target="_blank" rel="noopener" title="audio.UnisonSupersaw.step on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
+
+```blood sig
+pub fn UnisonSupersaw.step(mut u: UnisonSupersaw, freq_hz: f32, detune_cents: f32, width: f32) -> (f32, f32)
+```
+
+Steps 8 band-limited detuned saws in parallel and folds them into stereo `(L, R)`.
+
+</div>
 
 <div class="ref-item" id="audio-VadParams"><a class="ref-name" href="#audio-VadParams">audio.VadParams</a><a class="ref-of" href="#of-audio-VadParams">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vad.blood#L9" target="_blank" rel="noopener" title="audio.VadParams on GitHub">pkg/audio/dsp/speech/vad.blood ↗</a></div>
 
@@ -1171,6 +5311,20 @@ Hysteresis and segment-length thresholds for `vad_probs_to_segments`.
 - `max_speech_ms: u32`: `0` disables maximum-speech splitting.
 - `use_max_possible_silence: u32`: Non-zero picks the longest candidate silence gap when splitting at `max_speech_ms`.
 
+<div class="ref-members" id="of-audio-VadParams">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-VadParams-silero_default" data-of="audio.VadParams"><a class="ref-name" href="#audio-VadParams-silero_default">audio.VadParams.silero_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vad.blood#L24" target="_blank" rel="noopener" title="audio.VadParams.silero_default on GitHub">pkg/audio/dsp/speech/vad.blood ↗</a></div>
+
+```blood sig
+pub fn VadParams.silero_default() -> VadParams
+```
+
+Default Silero VAD v6.2.3 parameters.
+
+</div>
+
 <div class="ref-item" id="audio-VocalSpec"><a class="ref-name" href="#audio-VocalSpec">audio.VocalSpec</a><a class="ref-of" href="#of-audio-VocalSpec">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L195" target="_blank" rel="noopener" title="audio.VocalSpec on GitHub">pkg/audio/score/specs.blood ↗</a></div>
 
 ```blood sig
@@ -1183,6 +5337,18 @@ delayed lyric vibrato, and continuous sample-by-sample pitch glide (`glide_st`, 
 
 - `seed: std.Option<u64>`: Absent derives a stable per-event seed from the groove.
 
+<div class="ref-members" id="of-audio-VocalSpec">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-VocalSpec-at" data-of="audio.VocalSpec"><a class="ref-name" href="#audio-VocalSpec-at">audio.VocalSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L218" target="_blank" rel="noopener" title="audio.VocalSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
+
+```blood sig
+pub fn VocalSpec.at(spec: VocalSpec, at_ns: u64) -> VocalSpec
+```
+
+</div>
+
 <div class="ref-item" id="audio-VocalVoice"><a class="ref-name" href="#audio-VocalVoice">audio.VocalVoice</a><a class="ref-of" href="#of-audio-VocalVoice">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L376" target="_blank" rel="noopener" title="audio.VocalVoice on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
 
 ```blood sig
@@ -1190,6 +5356,74 @@ pub struct VocalVoice
 ```
 
 Complete polyphonic choir / solo vocal voice: glottal folds + aspiration breath + stereo `FormantFilter`.
+
+<div class="ref-members" id="of-audio-VocalVoice">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-VocalVoice-current_hz" data-of="audio.VocalVoice"><a class="ref-name" href="#audio-VocalVoice-current_hz">audio.VocalVoice.current_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L600" target="_blank" rel="noopener" title="audio.VocalVoice.current_hz on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn VocalVoice.current_hz(v: VocalVoice) -> f32
+```
+
+Instantaneous center pitch in Hz including glide and vibrato, before stereo detuning.
+
+<div class="ref-item" id="audio-VocalVoice-new" data-of="audio.VocalVoice"><a class="ref-name" href="#audio-VocalVoice-new">audio.VocalVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L429" target="_blank" rel="noopener" title="audio.VocalVoice.new on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn VocalVoice.new() -> VocalVoice
+```
+
+<div class="ref-item" id="audio-VocalVoice-new_part" data-of="audio.VocalVoice"><a class="ref-name" href="#audio-VocalVoice-new_part">audio.VocalVoice.new_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L447" target="_blank" rel="noopener" title="audio.VocalVoice.new_part on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn VocalVoice.new_part(part: VoicePart) -> VocalVoice
+```
+
+Creates an idle `VocalVoice` configured for 5-formant SATB `part`.
+
+<div class="ref-item" id="audio-VocalVoice-reset" data-of="audio.VocalVoice"><a class="ref-name" href="#audio-VocalVoice-reset">audio.VocalVoice.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L434" target="_blank" rel="noopener" title="audio.VocalVoice.reset on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn VocalVoice.reset(mut v: VocalVoice)
+```
+
+Silences the voice and resets its filter and playback state without allocating.
+
+<div class="ref-item" id="audio-VocalVoice-set_breath_tilt" data-of="audio.VocalVoice"><a class="ref-name" href="#audio-VocalVoice-set_breath_tilt">audio.VocalVoice.set_breath_tilt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L484" target="_blank" rel="noopener" title="audio.VocalVoice.set_breath_tilt on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn VocalVoice.set_breath_tilt(mut v: VocalVoice, tilt: f32)
+```
+
+Adjusts the 5-formant aspiration breath-noise brightness tilt (`0.0` warm ~2.4 kHz .. `1.0`
+airy ~8.2 kHz).
+
+<div class="ref-item" id="audio-VocalVoice-set_part" data-of="audio.VocalVoice"><a class="ref-name" href="#audio-VocalVoice-set_part">audio.VocalVoice.set_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L477" target="_blank" rel="noopener" title="audio.VocalVoice.set_part on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn VocalVoice.set_part(mut v: VocalVoice, part: Option<VoicePart>)
+```
+
+Selects a 5-formant SATB `VoicePart` (`.Some(part)`) or the 3-formant default (`.None`).
+Persists across subsequent `trigger` calls; updates targets smoothly if the voice is active.
+
+<div class="ref-item" id="audio-VocalVoice-step" data-of="audio.VocalVoice"><a class="ref-name" href="#audio-VocalVoice-step">audio.VocalVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L610" target="_blank" rel="noopener" title="audio.VocalVoice.step on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn VocalVoice.step(mut v: VocalVoice) -> (f32, f32)
+```
+
+Steps one stereo sample `(l, r)` from `VocalVoice` (zero-allocation).
+
+<div class="ref-item" id="audio-VocalVoice-trigger" data-of="audio.VocalVoice"><a class="ref-name" href="#audio-VocalVoice-trigger">audio.VocalVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L496" target="_blank" rel="noopener" title="audio.VocalVoice.trigger on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
+
+```blood sig
+pub fn VocalVoice.trigger(mut v: VocalVoice, freq_hz: f32, dur_frames: u64, vel: f32, pan: f32, vowel: Vowel, vowel_end: Vowel, morph: f32, attack_ms: f32, release_ms: f32, breath: f32, bright: f32, vib_cents: f32, vib_hz: f32, detune_cents: f32, glide_st: f32, glide_ms: f32, room: f32, seed: u64)
+```
+
+</div>
 
 <div class="ref-item" id="audio-WarmSubOsc"><a class="ref-name" href="#audio-WarmSubOsc">audio.WarmSubOsc</a><a class="ref-of" href="#of-audio-WarmSubOsc">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L151" target="_blank" rel="noopener" title="audio.WarmSubOsc on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
 
@@ -1199,6 +5433,46 @@ pub struct WarmSubOsc
 
 Phase-locked warm sub-bass oscillator: fundamental sine + 2nd & 3rd upper harmonics + subtle
 PolyBLEP saw edge + fast pitch-punch envelope so D1 (36.7 Hz) translates on laptop speakers.
+
+<div class="ref-members" id="of-audio-WarmSubOsc">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-WarmSubOsc-current_hz" data-of="audio.WarmSubOsc"><a class="ref-name" href="#audio-WarmSubOsc-current_hz">audio.WarmSubOsc.current_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L236" target="_blank" rel="noopener" title="audio.WarmSubOsc.current_hz on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
+
+```blood sig
+pub fn WarmSubOsc.current_hz(sub: WarmSubOsc) -> f32
+```
+
+Pitch the phase accumulator is advancing at right now (glide and punch knock included).
+
+<div class="ref-item" id="audio-WarmSubOsc-new" data-of="audio.WarmSubOsc"><a class="ref-name" href="#audio-WarmSubOsc-new">audio.WarmSubOsc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L166" target="_blank" rel="noopener" title="audio.WarmSubOsc.new on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
+
+```blood sig
+pub fn WarmSubOsc.new() -> WarmSubOsc
+```
+
+<div class="ref-item" id="audio-WarmSubOsc-set_tight" data-of="audio.WarmSubOsc"><a class="ref-name" href="#audio-WarmSubOsc-set_tight">audio.WarmSubOsc.set_tight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L173" target="_blank" rel="noopener" title="audio.WarmSubOsc.set_tight on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
+
+```blood sig
+pub fn WarmSubOsc.set_tight(mut sub: WarmSubOsc, tight: f32)
+```
+
+Precomputes the release coefficient for the `tight` macro (a control-quantum constant).
+
+<div class="ref-item" id="audio-WarmSubOsc-step" data-of="audio.WarmSubOsc"><a class="ref-name" href="#audio-WarmSubOsc-step">audio.WarmSubOsc.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L197" target="_blank" rel="noopener" title="audio.WarmSubOsc.step on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
+
+```blood sig
+pub fn WarmSubOsc.step(mut sub: WarmSubOsc, warm: f32) -> f32
+```
+
+<div class="ref-item" id="audio-WarmSubOsc-trigger" data-of="audio.WarmSubOsc"><a class="ref-name" href="#audio-WarmSubOsc-trigger">audio.WarmSubOsc.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L179" target="_blank" rel="noopener" title="audio.WarmSubOsc.trigger on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
+
+```blood sig
+pub fn WarmSubOsc.trigger(mut sub: WarmSubOsc, target_hz_in: f32, vel: f32, dur_frames: u64, glide_ms: f32, punch: f32)
+```
+
+</div>
 
 <div class="ref-item" id="audio-WavClip"><a class="ref-name" href="#audio-WavClip">audio.WavClip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L28" target="_blank" rel="noopener" title="audio.WavClip on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
 
@@ -1217,6 +5491,38 @@ pub struct YinDetector { sample_rate: u32, window: u64, tau_min: u64, tau_max: u
 YIN fundamental estimator (de Cheveigné & Kawahara 2002): squared-difference function,
 cumulative-mean normalization, absolute threshold and parabolic lag interpolation. `new`
 allocates the lag table once; `detect` allocates nothing.
+
+<div class="ref-members" id="of-audio-YinDetector">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-YinDetector-detect" data-of="audio.YinDetector"><a class="ref-name" href="#audio-YinDetector-detect">audio.YinDetector.detect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vocoder.blood#L54" target="_blank" rel="noopener" title="audio.YinDetector.detect on GitHub">pkg/audio/dsp/speech/vocoder.blood ↗</a></div>
+
+```blood sig
+pub fn YinDetector.detect(mut d: YinDetector, x: [f32]) -> Option<PitchReading>
+```
+
+Estimates the fundamental of `x[0, span)`. `.None` when `x` is shorter than `YinDetector.span`,
+silent, aperiodic, or not finite.
+
+<div class="ref-item" id="audio-YinDetector-new" data-of="audio.YinDetector"><a class="ref-name" href="#audio-YinDetector-new">audio.YinDetector.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vocoder.blood#L34" target="_blank" rel="noopener" title="audio.YinDetector.new on GitHub">pkg/audio/dsp/speech/vocoder.blood ↗</a></div>
+
+```blood sig
+pub fn YinDetector.new(sample_rate: u32, min_hz: f32, max_hz: f32, window: u64) -> YinDetector
+```
+
+A detector for fundamentals in `[min_hz, max_hz]` integrating `window` samples (at least one
+longest period). `sample_rate == 0` means 48 kHz.
+
+<div class="ref-item" id="audio-YinDetector-span" data-of="audio.YinDetector"><a class="ref-name" href="#audio-YinDetector-span">audio.YinDetector.span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vocoder.blood#L48" target="_blank" rel="noopener" title="audio.YinDetector.span on GitHub">pkg/audio/dsp/speech/vocoder.blood ↗</a></div>
+
+```blood sig
+pub fn YinDetector.span(d: YinDetector) -> u64
+```
+
+Samples `detect` reads from the start of its slice.
+
+</div>
 
 
 ## Enums
@@ -1374,6 +5680,20 @@ pub enum ScheduledEvent { Drum { frame: u64, pad_role: PadRole, vel: f32, pan: s
 - `Automate.from std.Option<f32>`: Absent starts from the lane's current value (falling back to the rack on first touch).
 - `ReverseSwell.slot std.Option<u32>`: Populated by `Studio.set_events` once the swell is pre-rendered into `SwellBank`.
 
+<div class="ref-members" id="of-audio-ScheduledEvent">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-ScheduledEvent-frame" data-of="audio.ScheduledEvent"><a class="ref-name" href="#audio-ScheduledEvent-frame">audio.ScheduledEvent.frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/events.blood#L178" target="_blank" rel="noopener" title="audio.ScheduledEvent.frame on GitHub">pkg/audio/dsp/events.blood ↗</a></div>
+
+```blood sig
+pub fn ScheduledEvent.frame(ev: ScheduledEvent) -> u64
+```
+
+Sample frame at which `ev` fires.
+
+</div>
+
 <div class="ref-item" id="audio-sfx-FoleyLevel"><a class="ref-name" href="#audio-sfx-FoleyLevel">audio.sfx.FoleyLevel</a><a class="ref-of" href="#of-audio-sfx-FoleyLevel">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L11" target="_blank" rel="noopener" title="audio.sfx.FoleyLevel on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
 
 ```blood sig
@@ -1387,6 +5707,20 @@ The role a sound plays in the mix, from the focal hit down to the room bed.
 - `Tactile`: Keys, ticks and taps.
 - `Shimmer`: Glints, chimes and air.
 - `Bed`: Long washes and beds.
+
+<div class="ref-members" id="of-audio-sfx-FoleyLevel">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="audio-sfx-FoleyLevel-gain" data-of="audio.sfx.FoleyLevel"><a class="ref-name" href="#audio-sfx-FoleyLevel-gain">audio.sfx.FoleyLevel.gain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L28" target="_blank" rel="noopener" title="audio.sfx.FoleyLevel.gain on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
+
+```blood sig
+pub fn FoleyLevel.gain(lvl: FoleyLevel) -> f64
+```
+
+The calibrated linear gain of `lvl` (`Hero 0.30` .. `Bed 0.08`).
+
+</div>
 
 <div class="ref-item" id="audio-sfx-ModalMaterial"><a class="ref-name" href="#audio-sfx-ModalMaterial">audio.sfx.ModalMaterial</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/modal.blood#L11" target="_blank" rel="noopener" title="audio.sfx.ModalMaterial on GitHub">pkg/audio/sfx/modal.blood ↗</a></div>
 
@@ -2401,3999 +6735,6 @@ pub fn write_wav_i16(path: str, buf: Buffer) needs { std.sys.Fs } fails { Error 
 ```
 
 Writes `buf` as a deterministic 16-bit TPDF-dithered stereo WAV file.
-
-
-## Methods
-
-<p class="ref-owner" id="of-audio-AdsrEnv"><a href="#audio-AdsrEnv">audio.AdsrEnv</a></p>
-
-<div class="ref-item" id="audio-AdsrEnv-gate_off"><a class="ref-name" href="#audio-AdsrEnv-gate_off">audio.AdsrEnv.gate_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L426" target="_blank" rel="noopener" title="audio.AdsrEnv.gate_off on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-fn audio.AdsrEnv.gate_off(mut e: AdsrEnv)
-```
-
-<div class="ref-item" id="audio-AdsrEnv-gate_on"><a class="ref-name" href="#audio-AdsrEnv-gate_on">audio.AdsrEnv.gate_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L421" target="_blank" rel="noopener" title="audio.AdsrEnv.gate_on on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-fn audio.AdsrEnv.gate_on(mut e: AdsrEnv, reset_zero: bool)
-```
-
-<div class="ref-item" id="audio-AdsrEnv-set_rates"><a class="ref-name" href="#audio-AdsrEnv-set_rates">audio.AdsrEnv.set_rates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L410" target="_blank" rel="noopener" title="audio.AdsrEnv.set_rates on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-fn audio.AdsrEnv.set_rates(mut e: AdsrEnv, att_ms: f32, dec_ms: f32, sustain: f32, rel_ms: f32, sr: f32)
-```
-
-<div class="ref-item" id="audio-AdsrEnv-step"><a class="ref-name" href="#audio-AdsrEnv-step">audio.AdsrEnv.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L433" target="_blank" rel="noopener" title="audio.AdsrEnv.step on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-fn audio.AdsrEnv.step(mut e: AdsrEnv) -> f32
-```
-
-<p class="ref-owner" id="of-audio-AllpassStage"><a href="#audio-AllpassStage">audio.AllpassStage</a></p>
-
-<div class="ref-item" id="audio-AllpassStage-flush_denorm"><a class="ref-name" href="#audio-AllpassStage-flush_denorm">audio.AllpassStage.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L25" target="_blank" rel="noopener" title="audio.AllpassStage.flush_denorm on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn AllpassStage.flush_denorm(mut st: AllpassStage)
-```
-
-Flushes subnormal delay samples (`x1`, `y1`) to zero.
-
-<div class="ref-item" id="audio-AllpassStage-step"><a class="ref-name" href="#audio-AllpassStage-step">audio.AllpassStage.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L17" target="_blank" rel="noopener" title="audio.AllpassStage.step on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn AllpassStage.step(mut st: AllpassStage, x: f32) -> f32
-```
-
-<p class="ref-owner" id="of-audio-AnalogLfo"><a href="#audio-AnalogLfo">audio.AnalogLfo</a></p>
-
-<div class="ref-item" id="audio-AnalogLfo-on_note"><a class="ref-name" href="#audio-AnalogLfo-on_note">audio.AnalogLfo.on_note</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L478" target="_blank" rel="noopener" title="audio.AnalogLfo.on_note on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-fn audio.AnalogLfo.on_note(mut lfo: AnalogLfo, sync: bool, delay_ms: f32, sr: f32, mut rng: u64)
-```
-
-<div class="ref-item" id="audio-AnalogLfo-step"><a class="ref-name" href="#audio-AnalogLfo-step">audio.AnalogLfo.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L494" target="_blank" rel="noopener" title="audio.AnalogLfo.step on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-fn audio.AnalogLfo.step(mut lfo: AnalogLfo, shape: LfoShape, rate_hz: f32, sr: f32, mut rng: u64) -> f32
-```
-
-<p class="ref-owner" id="of-audio-AnalogPatch"><a href="#audio-AnalogPatch">audio.AnalogPatch</a></p>
-
-<div class="ref-item" id="audio-AnalogPatch-cs80_brass_pad"><a class="ref-name" href="#audio-AnalogPatch-cs80_brass_pad">audio.AnalogPatch.cs80_brass_pad</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L200" target="_blank" rel="noopener" title="audio.AnalogPatch.cs80_brass_pad on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPatch.cs80_brass_pad() -> AnalogPatch
-```
-
-Lush CS-80 inspired dual-saw/pulse brass pad with resonant HPF into `Ladder2x`, slow filter
-bloom, delayed vibrato, and wide stereo analog drift.
-
-<div class="ref-item" id="audio-AnalogPatch-default"><a class="ref-name" href="#audio-AnalogPatch-default">audio.AnalogPatch.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L148" target="_blank" rel="noopener" title="audio.AnalogPatch.default on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPatch.default() -> AnalogPatch
-```
-
-Default balanced dual-saw subtractive patch.
-
-<div class="ref-item" id="audio-AnalogPatch-horror_drone"><a class="ref-name" href="#audio-AnalogPatch-horror_drone">audio.AnalogPatch.horror_drone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L305" target="_blank" rel="noopener" title="audio.AnalogPatch.horror_drone on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPatch.horror_drone() -> AnalogPatch
-```
-
-Dark detuned low-end sub-pad with wide 6-voice unison, heavy deterministic drift, pink noise,
-and slow evolving `Ladder2x` modulation for tense cinema beds.
-
-<div class="ref-item" id="audio-AnalogPatch-juno_strings"><a class="ref-name" href="#audio-AnalogPatch-juno_strings">audio.AnalogPatch.juno_strings</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L253" target="_blank" rel="noopener" title="audio.AnalogPatch.juno_strings on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPatch.juno_strings() -> AnalogPatch
-```
-
-Bright Juno-inspired PWM pulse + saw + sub string pad tailored for `EnsembleChorus`.
-
-<div class="ref-item" id="audio-AnalogPatch-moog_lead_or_bass"><a class="ref-name" href="#audio-AnalogPatch-moog_lead_or_bass">audio.AnalogPatch.moog_lead_or_bass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L153" target="_blank" rel="noopener" title="audio.AnalogPatch.moog_lead_or_bass on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPatch.moog_lead_or_bass() -> AnalogPatch
-```
-
-Fat dual-saw + `-1` oct square sub patch with warm driven `Ladder2x` and snappy filter decay.
-
-<p class="ref-owner" id="of-audio-AnalogPolySynth"><a href="#audio-AnalogPolySynth">audio.AnalogPolySynth</a></p>
-
-<div class="ref-item" id="audio-AnalogPolySynth-active_voices"><a class="ref-name" href="#audio-AnalogPolySynth-active_voices">audio.AnalogPolySynth.active_voices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L617" target="_blank" rel="noopener" title="audio.AnalogPolySynth.active_voices on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.active_voices(s: AnalogPolySynth) -> u64
-```
-
-Number of voices currently sounding (gated or releasing).
-
-<div class="ref-item" id="audio-AnalogPolySynth-all_notes_off"><a class="ref-name" href="#audio-AnalogPolySynth-all_notes_off">audio.AnalogPolySynth.all_notes_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L596" target="_blank" rel="noopener" title="audio.AnalogPolySynth.all_notes_off on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.all_notes_off(mut s: AnalogPolySynth)
-```
-
-Releases every currently gated voice so it decays cleanly along its release envelope.
-
-<div class="ref-item" id="audio-AnalogPolySynth-new"><a class="ref-name" href="#audio-AnalogPolySynth-new">audio.AnalogPolySynth.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L424" target="_blank" rel="noopener" title="audio.AnalogPolySynth.new on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.new(patch: AnalogPatch, seed: u64) -> AnalogPolySynth
-```
-
-Creates a 16-voice 48 kHz `AnalogPolySynth` loaded with `patch` and seeded deterministically.
-
-<div class="ref-item" id="audio-AnalogPolySynth-note_off"><a class="ref-name" href="#audio-AnalogPolySynth-note_off">audio.AnalogPolySynth.note_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L580" target="_blank" rel="noopener" title="audio.AnalogPolySynth.note_off on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.note_off(mut s: AnalogPolySynth, freq_hz: f32)
-```
-
-Releases all gated voices whose trigger-time pitch is within `0.15` semitones of `freq_hz`,
-matched rate-independently (above the `8.0` Hz floor) across sample-rate changes while keeping
-`note_midi` clamped for filter keytracking.
-
-<div class="ref-item" id="audio-AnalogPolySynth-note_off_midi"><a class="ref-name" href="#audio-AnalogPolySynth-note_off_midi">audio.AnalogPolySynth.note_off_midi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L589" target="_blank" rel="noopener" title="audio.AnalogPolySynth.note_off_midi on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.note_off_midi(mut s: AnalogPolySynth, midi: f32)
-```
-
-Releases all gated voices matching fractional MIDI note `midi` (within `0.15` semitones),
-clamping `midi` to `[-12.0, 140.0]` like `AnalogPolySynth.note_on_midi` and matching
-rate-independently against trigger-time pitch while keeping `note_midi` clamped for keytracking.
-
-<div class="ref-item" id="audio-AnalogPolySynth-note_on"><a class="ref-name" href="#audio-AnalogPolySynth-note_on">audio.AnalogPolySynth.note_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L539" target="_blank" rel="noopener" title="audio.AnalogPolySynth.note_on on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.note_on(mut s: AnalogPolySynth, freq_hz: f32, vel: f32)
-```
-
-Triggers a note at `freq_hz` Hz with linear velocity `vel` (`[0.0, 1.25]`). Non-finite or
-non-positive `freq_hz` / `vel` values are ignored.
-
-<div class="ref-item" id="audio-AnalogPolySynth-note_on_midi"><a class="ref-name" href="#audio-AnalogPolySynth-note_on_midi">audio.AnalogPolySynth.note_on_midi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L555" target="_blank" rel="noopener" title="audio.AnalogPolySynth.note_on_midi on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.note_on_midi(mut s: AnalogPolySynth, midi: f32, vel: f32)
-```
-
-Triggers a note at fractional MIDI note number `midi` (`69.0 = A4 = 440 Hz`).
-
-<div class="ref-item" id="audio-AnalogPolySynth-render_stereo_add"><a class="ref-name" href="#audio-AnalogPolySynth-render_stereo_add">audio.AnalogPolySynth.render_stereo_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L654" target="_blank" rel="noopener" title="audio.AnalogPolySynth.render_stereo_add on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.render_stereo_add(mut s: AnalogPolySynth, mut out_lr: [f32], frames: u64)
-```
-
-Renders `frames` stereo frames (clamped to `out_lr.len / 2`) and adds them into the interleaved
-stereo slice `out_lr` (`[L0, R0, L1, R1, ...]`) with zero heap allocations.
-
-<div class="ref-item" id="audio-AnalogPolySynth-reset"><a class="ref-name" href="#audio-AnalogPolySynth-reset">audio.AnalogPolySynth.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L607" target="_blank" rel="noopener" title="audio.AnalogPolySynth.reset on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.reset(mut s: AnalogPolySynth)
-```
-
-Immediately silences all voices and restores deterministic per-voice state from `seed`.
-
-<div class="ref-item" id="audio-AnalogPolySynth-set_mod_wheel"><a class="ref-name" href="#audio-AnalogPolySynth-set_mod_wheel">audio.AnalogPolySynth.set_mod_wheel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L626" target="_blank" rel="noopener" title="audio.AnalogPolySynth.set_mod_wheel on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.set_mod_wheel(mut s: AnalogPolySynth, amount: f32)
-```
-
-Sets the modulation wheel amount (`[0.0, 1.0]`). Non-finite values default to `0.0`.
-
-<div class="ref-item" id="audio-AnalogPolySynth-set_patch"><a class="ref-name" href="#audio-AnalogPolySynth-set_patch">audio.AnalogPolySynth.set_patch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L455" target="_blank" rel="noopener" title="audio.AnalogPolySynth.set_patch on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.set_patch(mut s: AnalogPolySynth, patch: AnalogPatch)
-```
-
-Replaces the active patch (borrows `patch`; zero heap allocations) and updates active envelope
-rates smoothly for subsequent samples.
-
-<div class="ref-item" id="audio-AnalogPolySynth-set_pitch_bend"><a class="ref-name" href="#audio-AnalogPolySynth-set_pitch_bend">audio.AnalogPolySynth.set_pitch_bend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L631" target="_blank" rel="noopener" title="audio.AnalogPolySynth.set_pitch_bend on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.set_pitch_bend(mut s: AnalogPolySynth, semitones: f32)
-```
-
-Sets pitch bend in semitones (`[-24.0, 24.0]`). Non-finite values default to `0.0`.
-
-<div class="ref-item" id="audio-AnalogPolySynth-set_sample_rate"><a class="ref-name" href="#audio-AnalogPolySynth-set_sample_rate">audio.AnalogPolySynth.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L468" target="_blank" rel="noopener" title="audio.AnalogPolySynth.set_sample_rate on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.set_sample_rate(mut s: AnalogPolySynth, sr_hz: f32)
-```
-
-Updates the sample rate in Hz (non-positive or non-finite falls back to `SR_F32`).
-
-<div class="ref-item" id="audio-AnalogPolySynth-step_stereo"><a class="ref-name" href="#audio-AnalogPolySynth-step_stereo">audio.AnalogPolySynth.step_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L636" target="_blank" rel="noopener" title="audio.AnalogPolySynth.step_stereo on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.step_stereo(mut s: AnalogPolySynth) -> (f32, f32)
-```
-
-Steps all active voices by one sample and returns their stereo sum `(left, right)`.
-
-<div class="ref-item" id="audio-AnalogPolySynth-with_config"><a class="ref-name" href="#audio-AnalogPolySynth-with_config">audio.AnalogPolySynth.with_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L430" target="_blank" rel="noopener" title="audio.AnalogPolySynth.with_config on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolySynth.with_config(patch: AnalogPatch, max_voices: u64, sr_hz: f32, seed: u64) -> AnalogPolySynth
-```
-
-Creates an `AnalogPolySynth` with `max_voices` (clamped to `1..=32`; `0` selects `16`),
-`sr_hz` (non-positive or non-finite falls back to `SR_F32`), and deterministic `seed`.
-
-<p class="ref-owner" id="of-audio-AnalogPolyVoice"><a href="#audio-AnalogPolyVoice">audio.AnalogPolyVoice</a></p>
-
-<div class="ref-item" id="audio-AnalogPolyVoice-new"><a class="ref-name" href="#audio-AnalogPolyVoice-new">audio.AnalogPolyVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L68" target="_blank" rel="noopener" title="audio.AnalogPolyVoice.new on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-pub fn AnalogPolyVoice.new(sr_hz: f32, seed: u64) -> AnalogPolyVoice
-```
-
-Creates one idle `AnalogPolyVoice` seeded deterministically from `seed` for `sr_hz`.
-
-<div class="ref-item" id="audio-AnalogPolyVoice-step"><a class="ref-name" href="#audio-AnalogPolyVoice-step">audio.AnalogPolyVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L258" target="_blank" rel="noopener" title="audio.AnalogPolyVoice.step on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-fn audio.AnalogPolyVoice.step(mut v: AnalogPolyVoice, p: AnalogPatch, mod_wheel: f32, bend_st: f32, sr: f32) -> (f32, f32)
-```
-
-<div class="ref-item" id="audio-AnalogPolyVoice-trigger"><a class="ref-name" href="#audio-AnalogPolyVoice-trigger">audio.AnalogPolyVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_poly.blood#L180" target="_blank" rel="noopener" title="audio.AnalogPolyVoice.trigger on GitHub">pkg/audio/dsp/synth/analog_poly.blood ↗</a></div>
-
-```blood sig
-fn audio.AnalogPolyVoice.trigger(mut v: AnalogPolyVoice, p: AnalogPatch, freq_hz: f32, vel: f32, seq: u64, start_oct: f32, use_glide: bool, mod_wheel: f32, sr: f32)
-```
-
-<p class="ref-owner" id="of-audio-AutoLanes"><a href="#audio-AutoLanes">audio.AutoLanes</a></p>
-
-<div class="ref-item" id="audio-AutoLanes-advance"><a class="ref-name" href="#audio-AutoLanes-advance">audio.AutoLanes.advance</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L123" target="_blank" rel="noopener" title="audio.AutoLanes.advance on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
-
-```blood sig
-pub fn AutoLanes.advance(mut a: AutoLanes, frames: u64)
-```
-
-Advances every live ramp by `frames` (one control quantum) and refreshes the lane values.
-
-<div class="ref-item" id="audio-AutoLanes-new"><a class="ref-name" href="#audio-AutoLanes-new">audio.AutoLanes.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L79" target="_blank" rel="noopener" title="audio.AutoLanes.new on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
-
-```blood sig
-pub fn AutoLanes.new() -> AutoLanes
-```
-
-<div class="ref-item" id="audio-AutoLanes-reset"><a class="ref-name" href="#audio-AutoLanes-reset">audio.AutoLanes.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L152" target="_blank" rel="noopener" title="audio.AutoLanes.reset on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
-
-```blood sig
-pub fn AutoLanes.reset(mut a: AutoLanes)
-```
-
-<div class="ref-item" id="audio-AutoLanes-start"><a class="ref-name" href="#audio-AutoLanes-start">audio.AutoLanes.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L103" target="_blank" rel="noopener" title="audio.AutoLanes.start on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
-
-```blood sig
-pub fn AutoLanes.start(mut a: AutoLanes, p: AutoParam, from: f32, to: f32, dur_frames: u64, curve: AutoCurve, from_current: bool)
-```
-
-Starts a ramp on `p` over `dur_frames` (`0` = immediate). With `from_current`, the ramp starts
-from the lane's present value, using `from` as the rack fallback on first touch.
-
-<div class="ref-item" id="audio-AutoLanes-start_lagged"><a class="ref-name" href="#audio-AutoLanes-start_lagged">audio.AutoLanes.start_lagged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L109" target="_blank" rel="noopener" title="audio.AutoLanes.start_lagged on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
-
-```blood sig
-pub fn AutoLanes.start_lagged(mut a: AutoLanes, p: AutoParam, from: f32, to: f32, dur_frames: u64, curve: AutoCurve, from_current: bool, lag: u64)
-```
-
-`AutoLanes.start` for a ramp that begins `lag` frames after the last control boundary (a
-mid-quantum event). Advances consume that lag before any time counts toward the ramp.
-
-<div class="ref-item" id="audio-AutoLanes-value_or"><a class="ref-name" href="#audio-AutoLanes-value_or">audio.AutoLanes.value_or</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/automation.blood#L147" target="_blank" rel="noopener" title="audio.AutoLanes.value_or on GitHub">pkg/audio/dsp/automation.blood ↗</a></div>
-
-```blood sig
-pub fn AutoLanes.value_or(a: AutoLanes, p: AutoParam, fallback: f32) -> f32
-```
-
-The lane value for `p`, or `fallback` while the lane has never been automated.
-
-<p class="ref-owner" id="of-audio-BeatGrid"><a href="#audio-BeatGrid">audio.BeatGrid</a></p>
-
-<div class="ref-item" id="audio-BeatGrid-bar_beat_ns"><a class="ref-name" href="#audio-BeatGrid-bar_beat_ns">audio.BeatGrid.bar_beat_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L47" target="_blank" rel="noopener" title="audio.BeatGrid.bar_beat_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn BeatGrid.bar_beat_ns(g: BeatGrid, bar_1based: u32, beat_1based: f64) -> u64
-```
-
-Nanosecond timestamp of 1-based `bar` (`1..`) and 1-based `beat` (`1.0..`, e.g. `1, 1.0` -> `0 ns`).
-
-<div class="ref-item" id="audio-BeatGrid-bar_ns"><a class="ref-name" href="#audio-BeatGrid-bar_ns">audio.BeatGrid.bar_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L38" target="_blank" rel="noopener" title="audio.BeatGrid.bar_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn BeatGrid.bar_ns(g: BeatGrid) -> u64
-```
-
-<div class="ref-item" id="audio-BeatGrid-bar_step_ns"><a class="ref-name" href="#audio-BeatGrid-bar_step_ns">audio.BeatGrid.bar_step_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L55" target="_blank" rel="noopener" title="audio.BeatGrid.bar_step_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn BeatGrid.bar_step_ns(g: BeatGrid, bar_1based: u32, step_0based: u32) -> u64
-```
-
-Nanosecond timestamp of 1-based `bar` and 0-based 16th `step` (`0..15`).
-
-<div class="ref-item" id="audio-BeatGrid-bars_ns"><a class="ref-name" href="#audio-BeatGrid-bars_ns">audio.BeatGrid.bars_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L42" target="_blank" rel="noopener" title="audio.BeatGrid.bars_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn BeatGrid.bars_ns(g: BeatGrid, bars: u32) -> u64
-```
-
-<div class="ref-item" id="audio-BeatGrid-beat_ns"><a class="ref-name" href="#audio-BeatGrid-beat_ns">audio.BeatGrid.beat_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L25" target="_blank" rel="noopener" title="audio.BeatGrid.beat_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn BeatGrid.beat_ns(g: BeatGrid) -> u64
-```
-
-<div class="ref-item" id="audio-BeatGrid-beat_s"><a class="ref-name" href="#audio-BeatGrid-beat_s">audio.BeatGrid.beat_s</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L21" target="_blank" rel="noopener" title="audio.BeatGrid.beat_s on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn BeatGrid.beat_s(g: BeatGrid) -> f64
-```
-
-<div class="ref-item" id="audio-BeatGrid-new"><a class="ref-name" href="#audio-BeatGrid-new">audio.BeatGrid.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L17" target="_blank" rel="noopener" title="audio.BeatGrid.new on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn BeatGrid.new(bpm: f64) -> BeatGrid
-```
-
-<div class="ref-item" id="audio-BeatGrid-step_ns"><a class="ref-name" href="#audio-BeatGrid-step_ns">audio.BeatGrid.step_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L33" target="_blank" rel="noopener" title="audio.BeatGrid.step_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn BeatGrid.step_ns(g: BeatGrid) -> u64
-```
-
-<div class="ref-item" id="audio-BeatGrid-steps_per_bar"><a class="ref-name" href="#audio-BeatGrid-steps_per_bar">audio.BeatGrid.steps_per_bar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L29" target="_blank" rel="noopener" title="audio.BeatGrid.steps_per_bar on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn BeatGrid.steps_per_bar(g: BeatGrid) -> u32
-```
-
-<p class="ref-owner" id="of-audio-BoomSpec"><a href="#audio-BoomSpec">audio.BoomSpec</a></p>
-
-<div class="ref-item" id="audio-BoomSpec-at"><a class="ref-name" href="#audio-BoomSpec-at">audio.BoomSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L96" target="_blank" rel="noopener" title="audio.BoomSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn BoomSpec.at(spec: BoomSpec, at_ns: u64) -> BoomSpec
-```
-
-<p class="ref-owner" id="of-audio-BraamHorn"><a href="#audio-BraamHorn">audio.BraamHorn</a></p>
-
-<div class="ref-item" id="audio-BraamHorn-new"><a class="ref-name" href="#audio-BraamHorn-new">audio.BraamHorn.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L69" target="_blank" rel="noopener" title="audio.BraamHorn.new on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
-
-```blood sig
-pub fn BraamHorn.new() -> BraamHorn
-```
-
-<div class="ref-item" id="audio-BraamHorn-reset"><a class="ref-name" href="#audio-BraamHorn-reset">audio.BraamHorn.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L113" target="_blank" rel="noopener" title="audio.BraamHorn.reset on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
-
-```blood sig
-pub fn BraamHorn.reset(mut br: BraamHorn)
-```
-
-<div class="ref-item" id="audio-BraamHorn-set_character"><a class="ref-name" href="#audio-BraamHorn-set_character">audio.BraamHorn.set_character</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L84" target="_blank" rel="noopener" title="audio.BraamHorn.set_character on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
-
-```blood sig
-pub fn BraamHorn.set_character(mut br: BraamHorn, key_track: f32, bell_flare: f32, breath: f32)
-```
-
-Configures pitch `key_track` (`[0.0, 1.0]`, anchored at `49 Hz`), dynamic `bell_flare`
-high-shelf brightness (`[0.0, 1.5]`), and onset `breath` / lip-buzz depth (`[0.0, 1.0]`).
-Settings persist across subsequent `trigger` calls until `reset`.
-
-<div class="ref-item" id="audio-BraamHorn-step"><a class="ref-name" href="#audio-BraamHorn-step">audio.BraamHorn.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L223" target="_blank" rel="noopener" title="audio.BraamHorn.step on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
-
-```blood sig
-pub fn BraamHorn.step(mut br: BraamHorn) -> (f32, f32, f32, f32)
-```
-
-Steps 1 stereo sample of `BraamHorn`, returning `(dry_l, dry_r, rev_send_l, rev_send_r)`.
-
-<div class="ref-item" id="audio-BraamHorn-trigger"><a class="ref-name" href="#audio-BraamHorn-trigger">audio.BraamHorn.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L119" target="_blank" rel="noopener" title="audio.BraamHorn.trigger on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
-
-```blood sig
-pub fn BraamHorn.trigger(mut br: BraamHorn, freq_hz: f32, vel: f32, dur_frames: u64, swell_ms: f32, grit: f32, dissonant_st: f32, room: f32)
-```
-
-Triggers a dark `BRAAAM` low-brass swell at `freq_hz` held `dur_frames`, blooming across `swell_ms`
-with optional `dissonant_st` tension partial (`0.0` = pure octave low brass; `1.0` = minor-2nd `Ab` rub).
-
-<div class="ref-item" id="audio-BraamHorn-update_quantum"><a class="ref-name" href="#audio-BraamHorn-update_quantum">audio.BraamHorn.update_quantum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/braam.blood#L201" target="_blank" rel="noopener" title="audio.BraamHorn.update_quantum on GitHub">pkg/audio/dsp/synth/braam.blood ↗</a></div>
-
-```blood sig
-pub fn BraamHorn.update_quantum(mut br: BraamHorn)
-```
-
-Control-rate (`Q = 64`) update: sweeps the 4-pole nonlinear ZDF Ladder from `140 Hz` dark groan
-to `1400..2400 Hz` snarling orchestral brass with zipper-free per-sample `g` ramps.
-
-<p class="ref-owner" id="of-audio-Buffer"><a href="#audio-Buffer">audio.Buffer</a></p>
-
-<div class="ref-item" id="audio-Buffer-all_finite"><a class="ref-name" href="#audio-Buffer-all_finite">audio.Buffer.all_finite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L46" target="_blank" rel="noopener" title="audio.Buffer.all_finite on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.all_finite(buf: Buffer) -> bool
-```
-
-Whether every sample of `buf`'s whole stereo frames is finite (no `NaN` or `±Inf`).
-
-<div class="ref-item" id="audio-Buffer-attack_contrast_db"><a class="ref-name" href="#audio-Buffer-attack_contrast_db">audio.Buffer.attack_contrast_db</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/critic.blood#L238" target="_blank" rel="noopener" title="audio.Buffer.attack_contrast_db on GitHub">pkg/audio/verify/critic.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.attack_contrast_db(hit: Buffer) -> Option<f32>
-```
-
-Level of the first 20 ms after the loudest transient's onset over the following 20–200 ms body, in
-dB. Gain-invariant. `.None` for a silent or non-finite hit (no `Buffer.sync_frame`) or one with
-no body after its attack.
-
-<div class="ref-item" id="audio-Buffer-frames"><a class="ref-name" href="#audio-Buffer-frames">audio.Buffer.frames</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L41" target="_blank" rel="noopener" title="audio.Buffer.frames on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.frames(buf: Buffer) -> u64
-```
-
-<div class="ref-item" id="audio-Buffer-onset_frame"><a class="ref-name" href="#audio-Buffer-onset_frame">audio.Buffer.onset_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L89" target="_blank" rel="noopener" title="audio.Buffer.onset_frame on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.onset_frame(clip: Buffer) -> u64
-```
-
-First stereo frame where `|sample| >= 10%` of the clip's peak (strips pre-roll before transient).
-
-<div class="ref-item" id="audio-Buffer-onset_ns"><a class="ref-name" href="#audio-Buffer-onset_ns">audio.Buffer.onset_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L121" target="_blank" rel="noopener" title="audio.Buffer.onset_ns on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.onset_ns(clip: Buffer) -> u64
-```
-
-<div class="ref-item" id="audio-Buffer-seam_delta"><a class="ref-name" href="#audio-Buffer-seam_delta">audio.Buffer.seam_delta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L11" target="_blank" rel="noopener" title="audio.Buffer.seam_delta on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.seam_delta(buf: Buffer) -> f32
-```
-
-Largest per-channel amplitude jump across the cyclic loop wrap (`last frame -> frame 0`).
-
-<div class="ref-item" id="audio-Buffer-sharp_transients"><a class="ref-name" href="#audio-Buffer-sharp_transients">audio.Buffer.sharp_transients</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/critic.blood#L185" target="_blank" rel="noopener" title="audio.Buffer.sharp_transients on GitHub">pkg/audio/verify/critic.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.sharp_transients(buf: Buffer) -> u64
-```
-
-Counts attacks whose 1 ms RMS rises more than 15 dB over the mean power of the preceding 10 ms,
-above -60 dBFS, at least 50 ms apart. The history wraps, so a hit on frame 0 of a loop counts.
-`0` for a buffer with a non-finite sample.
-
-<div class="ref-item" id="audio-Buffer-silent"><a class="ref-name" href="#audio-Buffer-silent">audio.Buffer.silent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/buffer.blood#L36" target="_blank" rel="noopener" title="audio.Buffer.silent on GitHub">pkg/audio/core/buffer.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.silent(sample_rate: u32, frames: u64) -> Buffer
-```
-
-Allocates a zero-filled stereo `Buffer` of `frames` stereo frames at `sample_rate`.
-
-<div class="ref-item" id="audio-Buffer-stitched_wrap_clicks"><a class="ref-name" href="#audio-Buffer-stitched_wrap_clicks">audio.Buffer.stitched_wrap_clicks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/qa.blood#L272" target="_blank" rel="noopener" title="audio.Buffer.stitched_wrap_clicks on GitHub">pkg/audio/verify/qa.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.stitched_wrap_clicks(buf: Buffer) -> u64
-```
-
-Counts clicks at the wrap and up to four steps on either side. The last 4800 frames
-(or the entire buffer if shorter) establish the local slope. Returns `1` for fewer than two frames
-or a non-finite sample in the window.
-
-<div class="ref-item" id="audio-Buffer-sync_frame"><a class="ref-name" href="#audio-Buffer-sync_frame">audio.Buffer.sync_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/foley_sync.blood#L52" target="_blank" rel="noopener" title="audio.Buffer.sync_frame on GitHub">pkg/audio/core/foley_sync.blood ↗</a></div>
-
-```blood sig
-pub fn Buffer.sync_frame(clip: Buffer, anchor: SyncAnchor) -> Option<u64>
-```
-
-Frame of the `anchor` point of the loudest transient: the 1 ms block with the most energy, widened
-back over the blocks within -20 dB of it. `.None` for a silent, empty or non-finite clip.
-
-<p class="ref-owner" id="of-audio-ChipOsc"><a href="#audio-ChipOsc">audio.ChipOsc</a></p>
-
-<div class="ref-item" id="audio-ChipOsc-new"><a class="ref-name" href="#audio-ChipOsc-new">audio.ChipOsc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L63" target="_blank" rel="noopener" title="audio.ChipOsc.new on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipOsc.new(seed: u64) -> ChipOsc
-```
-
-<div class="ref-item" id="audio-ChipOsc-step"><a class="ref-name" href="#audio-ChipOsc-step">audio.ChipOsc.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L134" target="_blank" rel="noopener" title="audio.ChipOsc.step on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipOsc.step(mut osc: ChipOsc, wave: ChipWave, freq_hz: f32, duty: ChipDuty) -> f32
-```
-
-<div class="ref-item" id="audio-ChipOsc-step_noise"><a class="ref-name" href="#audio-ChipOsc-step_noise">audio.ChipOsc.step_noise</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L109" target="_blank" rel="noopener" title="audio.ChipOsc.step_noise on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipOsc.step_noise(mut osc: ChipOsc, freq_hz: f32, metallic: bool) -> f32
-```
-
-Authentic 15-bit NES LFSR noise: mode 0 (`metallic = false`) clocks at `16 * freq_hz` for classic
-explosion rumble to crisp hi-hats; mode 1 (`metallic = true`) clocks at `93 * freq_hz` so the 93-step
-metallic loop plays chromatically in tune at `freq_hz`!
-
-<div class="ref-item" id="audio-ChipOsc-step_pulse"><a class="ref-name" href="#audio-ChipOsc-step_pulse">audio.ChipOsc.step_pulse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L76" target="_blank" rel="noopener" title="audio.ChipOsc.step_pulse on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipOsc.step_pulse(mut osc: ChipOsc, freq_hz: f32, duty: ChipDuty) -> f32
-```
-
-Zero-DC band-limited PolyBLEP pulse with exact NES/GameBoy duty cycle (`12.5%`, `25%`, `50%`, `75%`).
-
-<div class="ref-item" id="audio-ChipOsc-step_triangle"><a class="ref-name" href="#audio-ChipOsc-step_triangle">audio.ChipOsc.step_triangle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L88" target="_blank" rel="noopener" title="audio.ChipOsc.step_triangle on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipOsc.step_triangle(mut osc: ChipOsc, freq_hz: f32) -> f32
-```
-
-Quantized 4-bit 32-step NES 2A03 staircase triangle (`15..0, 0..15` -> 16 exact 4-bit DAC levels).
-
-<p class="ref-owner" id="of-audio-ChipSpec"><a href="#audio-ChipSpec">audio.ChipSpec</a></p>
-
-<div class="ref-item" id="audio-ChipSpec-at"><a class="ref-name" href="#audio-ChipSpec-at">audio.ChipSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L279" target="_blank" rel="noopener" title="audio.ChipSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn ChipSpec.at(spec: ChipSpec, at_ns: u64) -> ChipSpec
-```
-
-<p class="ref-owner" id="of-audio-ChipVoice"><a href="#audio-ChipVoice">audio.ChipVoice</a></p>
-
-<div class="ref-item" id="audio-ChipVoice-current_hz"><a class="ref-name" href="#audio-ChipVoice-current_hz">audio.ChipVoice.current_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L280" target="_blank" rel="noopener" title="audio.ChipVoice.current_hz on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipVoice.current_hz(v: ChipVoice) -> f32
-```
-
-Instantaneous active pitch in Hz (including continuous pitch glide and hardware 3-note arpeggiator).
-
-<div class="ref-item" id="audio-ChipVoice-new"><a class="ref-name" href="#audio-ChipVoice-new">audio.ChipVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L179" target="_blank" rel="noopener" title="audio.ChipVoice.new on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipVoice.new() -> ChipVoice
-```
-
-<div class="ref-item" id="audio-ChipVoice-reset"><a class="ref-name" href="#audio-ChipVoice-reset">audio.ChipVoice.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L184" target="_blank" rel="noopener" title="audio.ChipVoice.reset on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipVoice.reset(mut v: ChipVoice)
-```
-
-Silences the voice and resets its playback counters without allocating.
-
-<div class="ref-item" id="audio-ChipVoice-step"><a class="ref-name" href="#audio-ChipVoice-step">audio.ChipVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L285" target="_blank" rel="noopener" title="audio.ChipVoice.step on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipVoice.step(mut v: ChipVoice) -> (f32, f32)
-```
-
-<div class="ref-item" id="audio-ChipVoice-trigger"><a class="ref-name" href="#audio-ChipVoice-trigger">audio.ChipVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/chiptune.blood#L197" target="_blank" rel="noopener" title="audio.ChipVoice.trigger on GitHub">pkg/audio/dsp/synth/chiptune.blood ↗</a></div>
-
-```blood sig
-pub fn ChipVoice.trigger(mut v: ChipVoice, wave: ChipWave, duty: ChipDuty, freq_hz: f32, dur_frames: u64, vel: f32, pan: f32, arp_hz: f32, st1: f32, st2: f32, attack_ms: f32, decay_ms: f32, sustain: f32, release_ms: f32, glide_st: f32, glide_ms: f32, room: f32, seed: u64)
-```
-
-<p class="ref-owner" id="of-audio-Chord"><a href="#audio-Chord">audio.Chord</a></p>
-
-<div class="ref-item" id="audio-Chord-count"><a class="ref-name" href="#audio-Chord-count">audio.Chord.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L120" target="_blank" rel="noopener" title="audio.Chord.count on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Chord.count(chord: Chord) -> u8
-```
-
-How many of `notes` belong to the chord, from 1 to 4.
-
-<div class="ref-item" id="audio-Chord-eerie_cluster"><a class="ref-name" href="#audio-Chord-eerie_cluster">audio.Chord.eerie_cluster</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L169" target="_blank" rel="noopener" title="audio.Chord.eerie_cluster on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Chord.eerie_cluster(root: u8) -> Chord
-```
-
-Eerie unresolved cluster (`D + Eb + A`): root, minor-2nd rub, and an open fifth that never settles.
-
-<div class="ref-item" id="audio-Chord-from_intervals"><a class="ref-name" href="#audio-Chord-from_intervals">audio.Chord.from_intervals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L152" target="_blank" rel="noopener" title="audio.Chord.from_intervals on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Chord.from_intervals(root: u8, a: i32, b: i32, c: i32, count: u8) -> Chord
-```
-
-Builds a chord from `root` (clamped to playable MIDI `12..=120`) plus up to three semitone
-offsets relative to that clamped root, each clamped to `12..=120` (`count` = `1 + offsets used`).
-
-<div class="ref-item" id="audio-Chord-minor_second_rub"><a class="ref-name" href="#audio-Chord-minor_second_rub">audio.Chord.minor_second_rub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L159" target="_blank" rel="noopener" title="audio.Chord.minor_second_rub on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Chord.minor_second_rub(root: u8) -> Chord
-```
-
-Half-step rub (`D + Eb`): two partials beating against each other at the minor second.
-
-<div class="ref-item" id="audio-Chord-open_studio"><a class="ref-name" href="#audio-Chord-open_studio">audio.Chord.open_studio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L125" target="_blank" rel="noopener" title="audio.Chord.open_studio on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Chord.open_studio(key: Key, degree_1based: i32, octave: i32) -> Chord
-```
-
-Open studio voicing (root, fifth, octave+third, octave+seventh) that avoids muddy low thirds.
-Degree offsets match `key.scale` cardinality (`+3/+1/+4` for 5-note `Pentatonic`,
-`+5/+2/+7` for 8-note `Diminished`, `+4/+2/+6` for 7-note scales).
-
-<div class="ref-item" id="audio-Chord-tritone"><a class="ref-name" href="#audio-Chord-tritone">audio.Chord.tritone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L164" target="_blank" rel="noopener" title="audio.Chord.tritone on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Chord.tritone(root: u8) -> Chord
-```
-
-Tritone dyad (`D + Ab`): the most unstable interval, splitting the octave in half.
-
-<p class="ref-owner" id="of-audio-CinemaDrum"><a href="#audio-CinemaDrum">audio.CinemaDrum</a></p>
-
-<div class="ref-item" id="audio-CinemaDrum-new"><a class="ref-name" href="#audio-CinemaDrum-new">audio.CinemaDrum.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/cinema_drum.blood#L93" target="_blank" rel="noopener" title="audio.CinemaDrum.new on GitHub">pkg/audio/dsp/synth/cinema_drum.blood ↗</a></div>
-
-```blood sig
-pub fn CinemaDrum.new() -> CinemaDrum
-```
-
-<div class="ref-item" id="audio-CinemaDrum-reset"><a class="ref-name" href="#audio-CinemaDrum-reset">audio.CinemaDrum.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/cinema_drum.blood#L97" target="_blank" rel="noopener" title="audio.CinemaDrum.reset on GitHub">pkg/audio/dsp/synth/cinema_drum.blood ↗</a></div>
-
-```blood sig
-pub fn CinemaDrum.reset(mut drum: CinemaDrum)
-```
-
-<div class="ref-item" id="audio-CinemaDrum-step"><a class="ref-name" href="#audio-CinemaDrum-step">audio.CinemaDrum.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/cinema_drum.blood#L286" target="_blank" rel="noopener" title="audio.CinemaDrum.step on GitHub">pkg/audio/dsp/synth/cinema_drum.blood ↗</a></div>
-
-```blood sig
-pub fn CinemaDrum.step(mut drum: CinemaDrum, inject_denorm: bool) -> (f32, f32, f32, f32)
-```
-
-Steps all active `CinemaDrum` voices 1 sample, returning `(dry_l, dry_r, rev_send_l, rev_send_r)`.
-
-<div class="ref-item" id="audio-CinemaDrum-trigger"><a class="ref-name" href="#audio-CinemaDrum-trigger">audio.CinemaDrum.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/cinema_drum.blood#L147" target="_blank" rel="noopener" title="audio.CinemaDrum.trigger on GitHub">pkg/audio/dsp/synth/cinema_drum.blood ↗</a></div>
-
-```blood sig
-pub fn CinemaDrum.trigger(mut drum: CinemaDrum, root_hz: f32, vel: f32, decay_ms: f32, punch: f32, grit: f32, room: f32, seed: u64, lock: SubPhaseLock)
-```
-
-Triggers a monumental trailer bass drum strike at `root_hz` (`46..54 Hz` typical, clamped `26..110 Hz`).
-Active voices continue ringing polyphonically across `BOOM_POOL_MAX = 4` voices; `lock` names an
-external sub to land on, otherwise a same-pitch ringing boom aligns phase constructively.
-
-<p class="ref-owner" id="of-audio-Convolver"><a href="#audio-Convolver">audio.Convolver</a></p>
-
-<div class="ref-item" id="audio-Convolver-block_size"><a class="ref-name" href="#audio-Convolver-block_size">audio.Convolver.block_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L205" target="_blank" rel="noopener" title="audio.Convolver.block_size on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn Convolver.block_size(c: Convolver) -> u64
-```
-
-<div class="ref-item" id="audio-Convolver-ir_len"><a class="ref-name" href="#audio-Convolver-ir_len">audio.Convolver.ir_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L207" target="_blank" rel="noopener" title="audio.Convolver.ir_len on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn Convolver.ir_len(c: Convolver) -> u64
-```
-
-<div class="ref-item" id="audio-Convolver-new"><a class="ref-name" href="#audio-Convolver-new">audio.Convolver.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L185" target="_blank" rel="noopener" title="audio.Convolver.new on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn Convolver.new(ir: [f32], block_size: u64) -> Convolver
-```
-
-Builds a mono convolver for `ir` using `block_size` (zero selects `CONVOLVER_DEFAULT_BLOCK`;
-otherwise clamped and rounded up to a power of two in `[256, 4096]`). Non-finite IR samples are
-replaced with `0.0`, and IRs longer than `CONVOLVER_MAX_IR_SAMPLES` are truncated.
-
-<div class="ref-item" id="audio-Convolver-partitions"><a class="ref-name" href="#audio-Convolver-partitions">audio.Convolver.partitions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L209" target="_blank" rel="noopener" title="audio.Convolver.partitions on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn Convolver.partitions(c: Convolver) -> u64
-```
-
-<div class="ref-item" id="audio-Convolver-process_block"><a class="ref-name" href="#audio-Convolver-process_block">audio.Convolver.process_block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L220" target="_blank" rel="noopener" title="audio.Convolver.process_block on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn Convolver.process_block(mut c: Convolver, input: [f32], mut output: Vec<f32>)
-```
-
-Processes one `block_size()`-sample overlap-save frame with zero algorithmic latency.
-Inputs shorter than `block_size()` are zero-padded (useful for final/tail flush blocks);
-non-finite input samples are treated as `0.0`. Writes up to `min(block_size(), output.len())`
-samples into `output`.
-
-<div class="ref-item" id="audio-Convolver-process_buffer"><a class="ref-name" href="#audio-Convolver-process_buffer">audio.Convolver.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L234" target="_blank" rel="noopener" title="audio.Convolver.process_buffer on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn Convolver.process_buffer(mut c: Convolver, input: [f32], tail: bool) -> Buffer
-```
-
-Offline helper: resets `c`, convolves all of `input` into a stereo `Buffer` (dual-mono
-L = R at `SR`), and flushes the full `ir_len() - 1` reverb tail when `tail` is `true`.
-
-<div class="ref-item" id="audio-Convolver-reset"><a class="ref-name" href="#audio-Convolver-reset">audio.Convolver.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L212" target="_blank" rel="noopener" title="audio.Convolver.reset on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn Convolver.reset(mut c: Convolver)
-```
-
-Clears the FDL history so subsequent output matches a freshly constructed convolver.
-
-<p class="ref-owner" id="of-audio-CriticReport"><a href="#audio-CriticReport">audio.CriticReport</a></p>
-
-<div class="ref-item" id="audio-CriticReport-to_json"><a class="ref-name" href="#audio-CriticReport-to_json">audio.CriticReport.to_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/critic.blood#L281" target="_blank" rel="noopener" title="audio.CriticReport.to_json on GitHub">pkg/audio/verify/critic.blood ↗</a></div>
-
-```blood sig
-pub fn CriticReport.to_json(rep: CriticReport) -> str
-```
-
-Formats `rep` as JSON with the QA report's number rules (`null` for missing or non-finite values).
-
-<p class="ref-owner" id="of-audio-CytomicSvf"><a href="#audio-CytomicSvf">audio.CytomicSvf</a></p>
-
-<div class="ref-item" id="audio-CytomicSvf-flush_denorm"><a class="ref-name" href="#audio-CytomicSvf-flush_denorm">audio.CytomicSvf.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L70" target="_blank" rel="noopener" title="audio.CytomicSvf.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn CytomicSvf.flush_denorm(mut f: CytomicSvf)
-```
-
-<div class="ref-item" id="audio-CytomicSvf-new"><a class="ref-name" href="#audio-CytomicSvf-new">audio.CytomicSvf.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L38" target="_blank" rel="noopener" title="audio.CytomicSvf.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn CytomicSvf.new(cutoff_hz: f32, q: f32) -> CytomicSvf
-```
-
-<div class="ref-item" id="audio-CytomicSvf-new_at_sr"><a class="ref-name" href="#audio-CytomicSvf-new_at_sr">audio.CytomicSvf.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L44" target="_blank" rel="noopener" title="audio.CytomicSvf.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn CytomicSvf.new_at_sr(cutoff_hz: f32, q: f32, sr_hz: f32) -> CytomicSvf
-```
-
-<div class="ref-item" id="audio-CytomicSvf-set_params"><a class="ref-name" href="#audio-CytomicSvf-set_params">audio.CytomicSvf.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L50" target="_blank" rel="noopener" title="audio.CytomicSvf.set_params on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn CytomicSvf.set_params(mut f: CytomicSvf, cutoff_hz: f32, q: f32)
-```
-
-<div class="ref-item" id="audio-CytomicSvf-set_params_at_sr"><a class="ref-name" href="#audio-CytomicSvf-set_params_at_sr">audio.CytomicSvf.set_params_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L56" target="_blank" rel="noopener" title="audio.CytomicSvf.set_params_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn CytomicSvf.set_params_at_sr(mut f: CytomicSvf, cutoff_hz: f32, q: f32, sr_hz: f32)
-```
-
-Updates filter coefficients at `sr_hz`. Clamps finite `q` to `[0.5, 200.0]` (non-finite falls
-back to `0.5`) so damping `k = 1 / q >= 0.005` remains strictly passive and stable.
-
-<div class="ref-item" id="audio-CytomicSvf-step"><a class="ref-name" href="#audio-CytomicSvf-step">audio.CytomicSvf.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L85" target="_blank" rel="noopener" title="audio.CytomicSvf.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn CytomicSvf.step(mut f: CytomicSvf, mode: SvfMode, v0: f32) -> f32
-```
-
-<div class="ref-item" id="audio-CytomicSvf-step_lp_hp"><a class="ref-name" href="#audio-CytomicSvf-step_lp_hp">audio.CytomicSvf.step_lp_hp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L76" target="_blank" rel="noopener" title="audio.CytomicSvf.step_lp_hp on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn CytomicSvf.step_lp_hp(mut f: CytomicSvf, v0: f32) -> (f32, f32)
-```
-
-Steps once and returns the low-pass and high-pass outputs of the same state `(lp, hp)`.
-
-<p class="ref-owner" id="of-audio-EnsembleChorus"><a href="#audio-EnsembleChorus">audio.EnsembleChorus</a></p>
-
-<div class="ref-item" id="audio-EnsembleChorus-new"><a class="ref-name" href="#audio-EnsembleChorus-new">audio.EnsembleChorus.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L56" target="_blank" rel="noopener" title="audio.EnsembleChorus.new on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn EnsembleChorus.new(mode: EnsembleMode, mix: f32) -> EnsembleChorus
-```
-
-Creates a 48 kHz `EnsembleChorus` in `mode` with dry/wet `mix` in `[0.0, 1.0]`.
-
-<div class="ref-item" id="audio-EnsembleChorus-new_at_sr"><a class="ref-name" href="#audio-EnsembleChorus-new_at_sr">audio.EnsembleChorus.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L62" target="_blank" rel="noopener" title="audio.EnsembleChorus.new_at_sr on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn EnsembleChorus.new_at_sr(mode: EnsembleMode, mix: f32, sr_hz: f32) -> EnsembleChorus
-```
-
-Creates an `EnsembleChorus` configured for `sr_hz` (non-positive or non-finite falls back to
-`SR_F32`). Allocates the stereo ring buffers once.
-
-<div class="ref-item" id="audio-EnsembleChorus-process_buffer"><a class="ref-name" href="#audio-EnsembleChorus-process_buffer">audio.EnsembleChorus.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L206" target="_blank" rel="noopener" title="audio.EnsembleChorus.process_buffer on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn EnsembleChorus.process_buffer(mut c: EnsembleChorus, mut buf: Buffer)
-```
-
-Processes an interleaved stereo `Buffer` in place with zero heap allocations.
-
-<div class="ref-item" id="audio-EnsembleChorus-reset"><a class="ref-name" href="#audio-EnsembleChorus-reset">audio.EnsembleChorus.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L140" target="_blank" rel="noopener" title="audio.EnsembleChorus.reset on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn EnsembleChorus.reset(mut c: EnsembleChorus)
-```
-
-Clears the stereo delay lines, BBD filter states, and LFO phases.
-
-<div class="ref-item" id="audio-EnsembleChorus-set_mode"><a class="ref-name" href="#audio-EnsembleChorus-set_mode">audio.EnsembleChorus.set_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L90" target="_blank" rel="noopener" title="audio.EnsembleChorus.set_mode on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn EnsembleChorus.set_mode(mut c: EnsembleChorus, mode: EnsembleMode)
-```
-
-Applies calibrated defaults for `mode` (leaving custom fields intact for `EnsembleMode.Custom`).
-
-<div class="ref-item" id="audio-EnsembleChorus-set_params"><a class="ref-name" href="#audio-EnsembleChorus-set_params">audio.EnsembleChorus.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L123" target="_blank" rel="noopener" title="audio.EnsembleChorus.set_params on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn EnsembleChorus.set_params(mut c: EnsembleChorus, rate_hz: f32, depth: f32, mix: f32)
-```
-
-Sets the slow LFO rate (`[0.05, 8.0] Hz`), overall depth multiplier (`[0.0, 2.0]`), and
-equal-power dry/wet `mix` (`[0.0, 1.0]`).
-
-<div class="ref-item" id="audio-EnsembleChorus-set_shimmer"><a class="ref-name" href="#audio-EnsembleChorus-set_shimmer">audio.EnsembleChorus.set_shimmer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L131" target="_blank" rel="noopener" title="audio.EnsembleChorus.set_shimmer on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn EnsembleChorus.set_shimmer(mut c: EnsembleChorus, fast_rate_hz: f32, fast_depth_ms: f32, bbd_cutoff_hz: f32)
-```
-
-Configures the fast shimmer LFO rate (`[0.5, 20.0] Hz`), depth (`[0.0, 2.0] ms`), and 1-pole BBD
-low-pass cutoff (`[1200.0, 20000.0] Hz`), switching `mode` to `EnsembleMode.Custom`.
-
-<div class="ref-item" id="audio-EnsembleChorus-step"><a class="ref-name" href="#audio-EnsembleChorus-step">audio.EnsembleChorus.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L154" target="_blank" rel="noopener" title="audio.EnsembleChorus.step on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn EnsembleChorus.step(mut c: EnsembleChorus, l_in: f32, r_in: f32) -> (f32, f32)
-```
-
-Processes one stereo frame `(l, r)` through the 3-phase ensemble chorus. Non-finite inputs are
-treated as `0.0`. The delay lines keep filling at `mix = 0.0` so bypassing stays click-free.
-
-<p class="ref-owner" id="of-audio-FmVoice"><a href="#audio-FmVoice">audio.FmVoice</a></p>
-
-<div class="ref-item" id="audio-FmVoice-current_ratio"><a class="ref-name" href="#audio-FmVoice-current_ratio">audio.FmVoice.current_ratio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L511" target="_blank" rel="noopener" title="audio.FmVoice.current_ratio on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.current_ratio(v: FmVoice) -> f32
-```
-
-Instantaneous frequency multiplier applied by the continuous per-voice pitch glide (`1.0` at trigger).
-
-<div class="ref-item" id="audio-FmVoice-is_active"><a class="ref-name" href="#audio-FmVoice-is_active">audio.FmVoice.is_active</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L150" target="_blank" rel="noopener" title="audio.FmVoice.is_active on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.is_active(v: FmVoice) -> bool
-```
-
-Whether the voice is currently sounding (gated or in its release tail).
-
-<div class="ref-item" id="audio-FmVoice-new"><a class="ref-name" href="#audio-FmVoice-new">audio.FmVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L87" target="_blank" rel="noopener" title="audio.FmVoice.new on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.new() -> FmVoice
-```
-
-<div class="ref-item" id="audio-FmVoice-new_with_rate"><a class="ref-name" href="#audio-FmVoice-new_with_rate">audio.FmVoice.new_with_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L93" target="_blank" rel="noopener" title="audio.FmVoice.new_with_rate on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.new_with_rate(sr_hz: f32) -> FmVoice
-```
-
-Creates an idle `FmVoice` configured for `sr_hz` Hz (non-positive or non-finite rates fall back
-to `SR_F32`; positive rates are clamped to `[8000.0, 768000.0]`).
-
-<div class="ref-item" id="audio-FmVoice-release"><a class="ref-name" href="#audio-FmVoice-release">audio.FmVoice.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L140" target="_blank" rel="noopener" title="audio.FmVoice.release on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.release(mut v: FmVoice)
-```
-
-Closes the gate so an active voice fades smoothly to silence over `release_ms` and then clears
-`active`. Safe to call when already idle or releasing.
-
-<div class="ref-item" id="audio-FmVoice-set_glide"><a class="ref-name" href="#audio-FmVoice-set_glide">audio.FmVoice.set_glide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L321" target="_blank" rel="noopener" title="audio.FmVoice.set_glide on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.set_glide(mut v: FmVoice, glide_st: f32, glide_ms: f32)
-```
-
-Starts a continuous 2x-rate log-domain pitch glide across `glide_ms` by `glide_st` semitones from
-the triggered note (`+12.0` = siren up one octave, `-26.0` = smooth 26-semitone pitch collapse).
-Calling with `|glide_st| <= 0.0005` or `!(glide_ms > 0.05)` cancels any active, pending, or
-finished glide (resetting `glide_ratio` to `1.0`, restoring Nyquist-clamped `base_dts_2x`, and
-refreshing anti-alias HF roll-off), and is a no-op when not gliding.
-
-<div class="ref-item" id="audio-FmVoice-set_mod_env"><a class="ref-name" href="#audio-FmVoice-set_mod_env">audio.FmVoice.set_mod_env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L435" target="_blank" rel="noopener" title="audio.FmVoice.set_mod_env on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.set_mod_env(mut v: FmVoice, env: FmOpEnv)
-```
-
-Applies `env` to the active algorithm's modulator operators while keeping carrier ADSR envelopes
-(initializes carriers to the voice's current attack/decay/sustain/release when not yet custom).
-
-<div class="ref-item" id="audio-FmVoice-set_mod_index"><a class="ref-name" href="#audio-FmVoice-set_mod_index">audio.FmVoice.set_mod_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L398" target="_blank" rel="noopener" title="audio.FmVoice.set_mod_index on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.set_mod_index(mut v: FmVoice, index: f32)
-```
-
-Sets the modulator phase-modulation index (`[0.0, 8.0]` cycles) for the active algorithm's
-modulator lanes (lanes 1 & 3 for `TwoTwo`; lanes 1, 2, 3 for `ThreeToOne` and `Stack4`;
-scales upper partials for `Additive4`).
-
-<div class="ref-item" id="audio-FmVoice-set_op_envs"><a class="ref-name" href="#audio-FmVoice-set_op_envs">audio.FmVoice.set_op_envs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L412" target="_blank" rel="noopener" title="audio.FmVoice.set_op_envs on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.set_op_envs(mut v: FmVoice, envs: [FmOpEnv; 4])
-```
-
-Configures independent per-operator ADSR envelopes at 2x rate and restarts the envelope stages
-for a freshly triggered voice.
-
-<div class="ref-item" id="audio-FmVoice-set_op_levels"><a class="ref-name" href="#audio-FmVoice-set_op_levels">audio.FmVoice.set_op_levels</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L388" target="_blank" rel="noopener" title="audio.FmVoice.set_op_levels on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.set_op_levels(mut v: FmVoice, levels: [f32; 4])
-```
-
-Sets raw per-operator carrier gains / modulator phase-modulation indices (`[0.0, 8.0]` cycles).
-
-<div class="ref-item" id="audio-FmVoice-set_ratios"><a class="ref-name" href="#audio-FmVoice-set_ratios">audio.FmVoice.set_ratios</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L382" target="_blank" rel="noopener" title="audio.FmVoice.set_ratios on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.set_ratios(mut v: FmVoice, ratios: [f32; 4])
-```
-
-Replaces all four operator frequency ratios (`[0.05, 32.0]`) relative to the last triggered
-fundamental frequency, preserving anti-alias roll-off and active glide.
-
-<div class="ref-item" id="audio-FmVoice-set_release"><a class="ref-name" href="#audio-FmVoice-set_release">audio.FmVoice.set_release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L127" target="_blank" rel="noopener" title="audio.FmVoice.set_release on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.set_release(mut v: FmVoice, ms: f32)
-```
-
-Sets the release exponential time constant in milliseconds (`1..8000 ms`), preserved across triggers.
-
-<div class="ref-item" id="audio-FmVoice-set_sample_rate"><a class="ref-name" href="#audio-FmVoice-set_sample_rate">audio.FmVoice.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L105" target="_blank" rel="noopener" title="audio.FmVoice.set_sample_rate on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.set_sample_rate(mut v: FmVoice, sr_hz: f32)
-```
-
-Sets the voice's sample rate in Hz (default `SR_F32`). Non-positive or non-finite values fall
-back to `SR_F32`; positive values are clamped to `[8000.0, 768000.0]`. Rescales phase increments,
-anti-alias roll-off, envelope coefficients, and any active glide without clearing oscillator state.
-
-<div class="ref-item" id="audio-FmVoice-set_sustain"><a class="ref-name" href="#audio-FmVoice-set_sustain">audio.FmVoice.set_sustain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L134" target="_blank" rel="noopener" title="audio.FmVoice.set_sustain on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.set_sustain(mut v: FmVoice, sustain: f32)
-```
-
-Sets the operator sustain floor in `[0.0, 1.0]` held while the gate is open (`0.0` keeps the
-default one-shot decaying pluck/drone behavior), preserved across triggers.
-
-<div class="ref-item" id="audio-FmVoice-shape"><a class="ref-name" href="#audio-FmVoice-shape">audio.FmVoice.shape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L284" target="_blank" rel="noopener" title="audio.FmVoice.shape on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.shape(mut v: FmVoice, attack_ms: f32, decay_mul: f32, detune_cents: f32)
-```
-
-Reshapes a just-triggered voice into a glass drone: `attack_ms` linear bloom (0 keeps the 1.2 ms
-pluck attack), `decay_mul` stretches every operator decay, and `detune_cents` pulls the left
-carrier (Op1) flat and the right carrier (Op3) sharp so the pair beats slowly across the stereo field.
-
-<div class="ref-item" id="audio-FmVoice-step"><a class="ref-name" href="#audio-FmVoice-step">audio.FmVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L579" target="_blank" rel="noopener" title="audio.FmVoice.step on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.step(mut v: FmVoice) -> (f32, f32)
-```
-
-Steps one stereo output sample at `v.sample_rate` using 2x oversampling + 8th-order polyphase
-halfband decimation.
-
-<div class="ref-item" id="audio-FmVoice-trigger"><a class="ref-name" href="#audio-FmVoice-trigger">audio.FmVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L172" target="_blank" rel="noopener" title="audio.FmVoice.trigger on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.trigger(mut v: FmVoice, algo: FmAlgo, freq_hz: f32, vel: f32, pan: f32, bright: f32, tight: f32, warm: f32)
-```
-
-Triggers a 4-operator FM voice tuned to `freq_hz`, shaped by `bright`, `tight`, and `warm` macros.
-
-<div class="ref-item" id="audio-FmVoice-trigger_custom"><a class="ref-name" href="#audio-FmVoice-trigger_custom">audio.FmVoice.trigger_custom</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/fm.blood#L456" target="_blank" rel="noopener" title="audio.FmVoice.trigger_custom on GitHub">pkg/audio/dsp/synth/fm.blood ↗</a></div>
-
-```blood sig
-pub fn FmVoice.trigger_custom(mut v: FmVoice, patch: FmPatch, freq_hz: f32, vel: f32, pan: f32)
-```
-
-Triggers a custom 4-operator FM patch (`ratios`, `levels`, `mod_index`, `feedback`, and
-per-operator ADSR envelopes) at `freq_hz`, `vel`, and `pan` with zero heap allocations.
-
-<p class="ref-owner" id="of-audio-FormantBand"><a href="#audio-FormantBand">audio.FormantBand</a></p>
-
-<div class="ref-item" id="audio-FormantBand-reset"><a class="ref-name" href="#audio-FormantBand-reset">audio.FormantBand.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L319" target="_blank" rel="noopener" title="audio.FormantBand.reset on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-fn audio.FormantBand.reset(mut b: FormantBand)
-```
-
-<div class="ref-item" id="audio-FormantBand-set"><a class="ref-name" href="#audio-FormantBand-set">audio.FormantBand.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L311" target="_blank" rel="noopener" title="audio.FormantBand.set on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-fn audio.FormantBand.set(mut b: FormantBand, fc: f32, bw: f32, gain: f32, snap: bool)
-```
-
-<div class="ref-item" id="audio-FormantBand-step"><a class="ref-name" href="#audio-FormantBand-step">audio.FormantBand.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L338" target="_blank" rel="noopener" title="audio.FormantBand.step on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-fn audio.FormantBand.step(mut b: FormantBand, x: f32) -> f32
-```
-
-<p class="ref-owner" id="of-audio-FormantFilter"><a href="#audio-FormantFilter">audio.FormantFilter</a></p>
-
-<div class="ref-item" id="audio-FormantFilter-from_shape"><a class="ref-name" href="#audio-FormantFilter-from_shape">audio.FormantFilter.from_shape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L133" target="_blank" rel="noopener" title="audio.FormantFilter.from_shape on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn FormantFilter.from_shape(shape: FormantShape) -> FormantFilter
-```
-
-<div class="ref-item" id="audio-FormantFilter-new"><a class="ref-name" href="#audio-FormantFilter-new">audio.FormantFilter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L147" target="_blank" rel="noopener" title="audio.FormantFilter.new on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn FormantFilter.new(v: Vowel) -> FormantFilter
-```
-
-<div class="ref-item" id="audio-FormantFilter-reset"><a class="ref-name" href="#audio-FormantFilter-reset">audio.FormantFilter.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L181" target="_blank" rel="noopener" title="audio.FormantFilter.reset on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn FormantFilter.reset(mut f: FormantFilter)
-```
-
-<div class="ref-item" id="audio-FormantFilter-set_formants"><a class="ref-name" href="#audio-FormantFilter-set_formants">audio.FormantFilter.set_formants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L165" target="_blank" rel="noopener" title="audio.FormantFilter.set_formants on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn FormantFilter.set_formants(mut f: FormantFilter, shape: FormantShape)
-```
-
-Updates target formant shape; coefficients glide smoothly (~1.4 ms) inside the convex stability triangle.
-
-<div class="ref-item" id="audio-FormantFilter-set_morph"><a class="ref-name" href="#audio-FormantFilter-set_morph">audio.FormantFilter.set_morph</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L177" target="_blank" rel="noopener" title="audio.FormantFilter.set_morph on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn FormantFilter.set_morph(mut f: FormantFilter, a: Vowel, b: Vowel, t: f32)
-```
-
-<div class="ref-item" id="audio-FormantFilter-set_vowel"><a class="ref-name" href="#audio-FormantFilter-set_vowel">audio.FormantFilter.set_vowel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L173" target="_blank" rel="noopener" title="audio.FormantFilter.set_vowel on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn FormantFilter.set_vowel(mut f: FormantFilter, v: Vowel)
-```
-
-<div class="ref-item" id="audio-FormantFilter-snap_formants"><a class="ref-name" href="#audio-FormantFilter-snap_formants">audio.FormantFilter.snap_formants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L152" target="_blank" rel="noopener" title="audio.FormantFilter.snap_formants on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn FormantFilter.snap_formants(mut f: FormantFilter, shape: FormantShape)
-```
-
-Snaps filter targets & active biquad coefficients immediately (use at note trigger).
-
-<div class="ref-item" id="audio-FormantFilter-step"><a class="ref-name" href="#audio-FormantFilter-step">audio.FormantFilter.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L189" target="_blank" rel="noopener" title="audio.FormantFilter.step on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn FormantFilter.step(mut f: FormantFilter, x: f32) -> f32
-```
-
-Steps one sample through all 3 parallel formant biquad resonators in SIMD (zero-allocation).
-
-<p class="ref-owner" id="of-audio-GlassSpec"><a href="#audio-GlassSpec">audio.GlassSpec</a></p>
-
-<div class="ref-item" id="audio-GlassSpec-at"><a class="ref-name" href="#audio-GlassSpec-at">audio.GlassSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L142" target="_blank" rel="noopener" title="audio.GlassSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn GlassSpec.at(spec: GlassSpec, at_ns: u64) -> GlassSpec
-```
-
-<p class="ref-owner" id="of-audio-GlueCompressor"><a href="#audio-GlueCompressor">audio.GlueCompressor</a></p>
-
-<div class="ref-item" id="audio-GlueCompressor-gain_lin"><a class="ref-name" href="#audio-GlueCompressor-gain_lin">audio.GlueCompressor.gain_lin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L145" target="_blank" rel="noopener" title="audio.GlueCompressor.gain_lin on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-pub fn GlueCompressor.gain_lin(c: GlueCompressor) -> f32
-```
-
-Linear wet gain multiplier (`10^(gr_db/20) * makeup_lin`) for the compressor's current detector level.
-
-<div class="ref-item" id="audio-GlueCompressor-new"><a class="ref-name" href="#audio-GlueCompressor-new">audio.GlueCompressor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L115" target="_blank" rel="noopener" title="audio.GlueCompressor.new on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-pub fn GlueCompressor.new(thresh_db: f32, ratio: f32, makeup_db: f32, mix: f32) -> GlueCompressor
-```
-
-<div class="ref-item" id="audio-GlueCompressor-step"><a class="ref-name" href="#audio-GlueCompressor-step">audio.GlueCompressor.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L127" target="_blank" rel="noopener" title="audio.GlueCompressor.step on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-pub fn GlueCompressor.step(mut c: GlueCompressor, l: f32, r: f32) -> (f32, f32)
-```
-
-<p class="ref-owner" id="of-audio-GritFx"><a href="#audio-GritFx">audio.GritFx</a></p>
-
-<div class="ref-item" id="audio-GritFx-default"><a class="ref-name" href="#audio-GritFx-default">audio.GritFx.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L62" target="_blank" rel="noopener" title="audio.GritFx.default on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
-
-```blood sig
-pub fn GritFx.default() -> GritFx
-```
-
-<div class="ref-item" id="audio-GritFx-new"><a class="ref-name" href="#audio-GritFx-new">audio.GritFx.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L38" target="_blank" rel="noopener" title="audio.GritFx.new on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
-
-```blood sig
-pub fn GritFx.new(bits: f32, downsample: f32, drive: f32, chorus_mix: f32) -> GritFx
-```
-
-Pre-allocates the 2048-frame stereo chorus ring once; all processing methods are
-zero-allocation.
-
-<div class="ref-item" id="audio-GritFx-process_buffer"><a class="ref-name" href="#audio-GritFx-process_buffer">audio.GritFx.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L172" target="_blank" rel="noopener" title="audio.GritFx.process_buffer on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
-
-```blood sig
-pub fn GritFx.process_buffer(mut fx: GritFx, mut buf: Buffer)
-```
-
-Processes an interleaved stereo `Buffer` in place with strictly zero heap allocations.
-
-<div class="ref-item" id="audio-GritFx-reset"><a class="ref-name" href="#audio-GritFx-reset">audio.GritFx.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L85" target="_blank" rel="noopener" title="audio.GritFx.reset on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
-
-```blood sig
-pub fn GritFx.reset(mut fx: GritFx)
-```
-
-<div class="ref-item" id="audio-GritFx-set_chorus"><a class="ref-name" href="#audio-GritFx-set_chorus">audio.GritFx.set_chorus</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L77" target="_blank" rel="noopener" title="audio.GritFx.set_chorus on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
-
-```blood sig
-pub fn GritFx.set_chorus(mut fx: GritFx, rate_hz: f32, depth_ms: f32, mix: f32)
-```
-
-<div class="ref-item" id="audio-GritFx-set_params"><a class="ref-name" href="#audio-GritFx-set_params">audio.GritFx.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L66" target="_blank" rel="noopener" title="audio.GritFx.set_params on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
-
-```blood sig
-pub fn GritFx.set_params(mut fx: GritFx, bits: f32, downsample: f32, drive: f32, chorus_mix: f32)
-```
-
-<div class="ref-item" id="audio-GritFx-step"><a class="ref-name" href="#audio-GritFx-step">audio.GritFx.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/grit.blood#L113" target="_blank" rel="noopener" title="audio.GritFx.step on GitHub">pkg/audio/dsp/fx/grit.blood ↗</a></div>
-
-```blood sig
-pub fn GritFx.step(mut fx: GritFx, l: f32, r: f32) -> (f32, f32)
-```
-
-Processes one stereo frame `(l, r)` through decimator -> bitcrusher -> soft tape saturator -> 2-tap chorus.
-
-<p class="ref-owner" id="of-audio-Groove"><a href="#audio-Groove">audio.Groove</a></p>
-
-<div class="ref-item" id="audio-Groove-mpc"><a class="ref-name" href="#audio-Groove-mpc">audio.Groove.mpc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L79" target="_blank" rel="noopener" title="audio.Groove.mpc on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn Groove.mpc(bpm: f64, swing_pct: f32) -> Groove
-```
-
-<div class="ref-item" id="audio-Groove-step_time_ns"><a class="ref-name" href="#audio-Groove-step_time_ns">audio.Groove.step_time_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L111" target="_blank" rel="noopener" title="audio.Groove.step_time_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn Groove.step_time_ns(g: Groove, global_step: u32, track_id: u32) -> u64
-```
-
-Computes the exact swung + humanized timestamp (ns) for `global_step` on `track_id`.
-Bar downbeats get 20% of the jitter; step zero stays fixed.
-
-<div class="ref-item" id="audio-Groove-straight"><a class="ref-name" href="#audio-Groove-straight">audio.Groove.straight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L75" target="_blank" rel="noopener" title="audio.Groove.straight on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn Groove.straight(bpm: f64) -> Groove
-```
-
-<div class="ref-item" id="audio-Groove-swung_step_ns"><a class="ref-name" href="#audio-Groove-swung_step_ns">audio.Groove.swung_step_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L97" target="_blank" rel="noopener" title="audio.Groove.swung_step_ns on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn Groove.swung_step_ns(g: Groove, global_step: u64) -> u64
-```
-
-MPC grid time in nanoseconds, without per-track humanization.
-
-<div class="ref-item" id="audio-Groove-with_humanize_ms"><a class="ref-name" href="#audio-Groove-with_humanize_ms">audio.Groove.with_humanize_ms</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L88" target="_blank" rel="noopener" title="audio.Groove.with_humanize_ms on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn Groove.with_humanize_ms(g: Groove, ms: f32) -> Groove
-```
-
-<div class="ref-item" id="audio-Groove-with_seed"><a class="ref-name" href="#audio-Groove-with_seed">audio.Groove.with_seed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/groove.blood#L92" target="_blank" rel="noopener" title="audio.Groove.with_seed on GitHub">pkg/audio/core/groove.blood ↗</a></div>
-
-```blood sig
-pub fn Groove.with_seed(g: Groove, seed: u64) -> Groove
-```
-
-<p class="ref-owner" id="of-audio-HalfbandPoly"><a href="#audio-HalfbandPoly">audio.HalfbandPoly</a></p>
-
-<div class="ref-item" id="audio-HalfbandPoly-downsample"><a class="ref-name" href="#audio-HalfbandPoly-downsample">audio.HalfbandPoly.downsample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L61" target="_blank" rel="noopener" title="audio.HalfbandPoly.downsample on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn HalfbandPoly.downsample(mut hb: HalfbandPoly, x0: f32, x1: f32) -> f32
-```
-
-Decimates two 96 kHz samples `(x0, x1)` back to one alias-filtered 48 kHz sample.
-
-<div class="ref-item" id="audio-HalfbandPoly-flush_denorm"><a class="ref-name" href="#audio-HalfbandPoly-flush_denorm">audio.HalfbandPoly.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L45" target="_blank" rel="noopener" title="audio.HalfbandPoly.flush_denorm on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn HalfbandPoly.flush_denorm(mut hb: HalfbandPoly)
-```
-
-Flushes subnormal state across all four allpass stages and the branch-1 delay sample to zero.
-
-<div class="ref-item" id="audio-HalfbandPoly-new"><a class="ref-name" href="#audio-HalfbandPoly-new">audio.HalfbandPoly.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L40" target="_blank" rel="noopener" title="audio.HalfbandPoly.new on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn HalfbandPoly.new() -> HalfbandPoly
-```
-
-<div class="ref-item" id="audio-HalfbandPoly-upsample"><a class="ref-name" href="#audio-HalfbandPoly-upsample">audio.HalfbandPoly.upsample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L54" target="_blank" rel="noopener" title="audio.HalfbandPoly.upsample on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn HalfbandPoly.upsample(mut hb: HalfbandPoly, x: f32) -> (f32, f32)
-```
-
-Upsamples one 48 kHz sample `x` into two 96 kHz samples `(y0, y1)`.
-
-<p class="ref-owner" id="of-audio-HouseholderFdnReverb"><a href="#audio-HouseholderFdnReverb">audio.HouseholderFdnReverb</a></p>
-
-<div class="ref-item" id="audio-HouseholderFdnReverb-new"><a class="ref-name" href="#audio-HouseholderFdnReverb-new">audio.HouseholderFdnReverb.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L74" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.new on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn HouseholderFdnReverb.new(decay_t60_s: f32, predelay_ms: f32, damp: f32) -> HouseholderFdnReverb
-```
-
-Pre-allocates the 8x8192 FDN ring, pre-delay / early-reflection ring, and stereo diffusers.
-Defaults: 240 Hz input HPF, early reflections disabled (`0.0`), 1-band LF/mid decay (`1.0`).
-
-<div class="ref-item" id="audio-HouseholderFdnReverb-reset"><a class="ref-name" href="#audio-HouseholderFdnReverb-reset">audio.HouseholderFdnReverb.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L234" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.reset on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn HouseholderFdnReverb.reset(mut rev: HouseholderFdnReverb)
-```
-
-Clears every delay line, filter and LFO back to the state `new` builds, so a reset FDN renders
-bit-identically to a fresh one.
-
-<div class="ref-item" id="audio-HouseholderFdnReverb-set_early_level"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_early_level">audio.HouseholderFdnReverb.set_early_level</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L200" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_early_level on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn HouseholderFdnReverb.set_early_level(mut rev: HouseholderFdnReverb, level: f32)
-```
-
-Sets the 12-tap stereo early-reflection mix level in `[0.0, 1.0]` (default `0.0`, disabled).
-
-<div class="ref-item" id="audio-HouseholderFdnReverb-set_input_hpf_hz"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_input_hpf_hz">audio.HouseholderFdnReverb.set_input_hpf_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L193" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_input_hpf_hz on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn HouseholderFdnReverb.set_input_hpf_hz(mut rev: HouseholderFdnReverb, hz: f32)
-```
-
-Sets the stereo input high-pass cutoff in `[12.0, 2000.0]` Hz (default `240.0` Hz; non-finite
-resets to `240.0`). Lowering to `60..90` Hz preserves low-string and timpani bloom.
-
-<div class="ref-item" id="audio-HouseholderFdnReverb-set_lf_damp"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_lf_damp">audio.HouseholderFdnReverb.set_lf_damp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L212" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_lf_damp on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn HouseholderFdnReverb.set_lf_damp(mut rev: HouseholderFdnReverb, lf_ratio: f32, crossover_hz: f32)
-```
-
-Enables a strictly passive 2-band low-shelf absorption stage per FDN line: `lf_ratio` scales
-the low-band T60 in `[0.1, 2.5]` (`1.0` disables the shelf) below `crossover_hz` in
-`[40.0, 2000.0]` Hz. Every line's shelf magnitude is monotonic between DC and Nyquist and
-clamped at `<= 0.9995`, guaranteeing passive decay without runaway.
-
-<div class="ref-item" id="audio-HouseholderFdnReverb-set_mod_depth"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_mod_depth">audio.HouseholderFdnReverb.set_mod_depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L227" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_mod_depth on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn HouseholderFdnReverb.set_mod_depth(mut rev: HouseholderFdnReverb, depth: f32)
-```
-
-Overrides the quadrature LFO modulation depth in samples (`[0.0, 32.0]`). Preserved across
-subsequent `set_params` and `set_size` calls.
-
-<div class="ref-item" id="audio-HouseholderFdnReverb-set_params"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_params">audio.HouseholderFdnReverb.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L176" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_params on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn HouseholderFdnReverb.set_params(mut rev: HouseholderFdnReverb, decay_t60_s: f32, predelay_ms: f32, damp: f32)
-```
-
-Updates decay time (`[0.2, 12.0] s`), pre-delay (`[0.0, 150.0] ms`), and HF damping (`[0.0, 1.0]`).
-
-<div class="ref-item" id="audio-HouseholderFdnReverb-set_size"><a class="ref-name" href="#audio-HouseholderFdnReverb-set_size">audio.HouseholderFdnReverb.set_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L186" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.set_size on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn HouseholderFdnReverb.set_size(mut rev: HouseholderFdnReverb, size: f32)
-```
-
-Scales all 8 FDN line lengths and early-reflection taps by `size in [0.5, 2.0]`
-(`2.0` = ~124 ms longest line: a cathedral).
-
-<div class="ref-item" id="audio-HouseholderFdnReverb-step"><a class="ref-name" href="#audio-HouseholderFdnReverb-step">audio.HouseholderFdnReverb.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L273" target="_blank" rel="noopener" title="audio.HouseholderFdnReverb.step on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn HouseholderFdnReverb.step(mut rev: HouseholderFdnReverb, send_l: f32, send_r: f32, inject_denorm: bool) -> (f32, f32)
-```
-
-Steps one stereo send sample `(send_l, send_r)` through the 8-line SIMD Householder FDN.
-
-<p class="ref-owner" id="of-audio-Hp4"><a href="#audio-Hp4">audio.Hp4</a></p>
-
-<div class="ref-item" id="audio-Hp4-flush_denorm"><a class="ref-name" href="#audio-Hp4-flush_denorm">audio.Hp4.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L402" target="_blank" rel="noopener" title="audio.Hp4.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Hp4.flush_denorm(mut h: Hp4)
-```
-
-<div class="ref-item" id="audio-Hp4-new"><a class="ref-name" href="#audio-Hp4-new">audio.Hp4.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L385" target="_blank" rel="noopener" title="audio.Hp4.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Hp4.new(cutoff_hz: f32) -> Hp4
-```
-
-<div class="ref-item" id="audio-Hp4-new_at_sr"><a class="ref-name" href="#audio-Hp4-new_at_sr">audio.Hp4.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L389" target="_blank" rel="noopener" title="audio.Hp4.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Hp4.new_at_sr(cutoff_hz: f32, sr_hz: f32) -> Hp4
-```
-
-<div class="ref-item" id="audio-Hp4-set_cutoff_at_sr"><a class="ref-name" href="#audio-Hp4-set_cutoff_at_sr">audio.Hp4.set_cutoff_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L393" target="_blank" rel="noopener" title="audio.Hp4.set_cutoff_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Hp4.set_cutoff_at_sr(mut h: Hp4, cutoff_hz: f32, sr_hz: f32)
-```
-
-<div class="ref-item" id="audio-Hp4-step"><a class="ref-name" href="#audio-Hp4-step">audio.Hp4.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L398" target="_blank" rel="noopener" title="audio.Hp4.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Hp4.step(mut h: Hp4, x: f32) -> f32
-```
-
-<p class="ref-owner" id="of-audio-HybridDrumRack"><a href="#audio-HybridDrumRack">audio.HybridDrumRack</a></p>
-
-<div class="ref-item" id="audio-HybridDrumRack-new"><a class="ref-name" href="#audio-HybridDrumRack-new">audio.HybridDrumRack.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L189" target="_blank" rel="noopener" title="audio.HybridDrumRack.new on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
-
-```blood sig
-pub fn HybridDrumRack.new() -> HybridDrumRack
-```
-
-Pre-allocates the 16-pad configuration table, 20 hybrid voices, and 6 modal physical shells.
-
-<div class="ref-item" id="audio-HybridDrumRack-reset"><a class="ref-name" href="#audio-HybridDrumRack-reset">audio.HybridDrumRack.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L181" target="_blank" rel="noopener" title="audio.HybridDrumRack.reset on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
-
-```blood sig
-pub fn HybridDrumRack.reset(mut rack: HybridDrumRack)
-```
-
-Silences all active drum and modal voices and resets round-robin counters without allocating.
-
-<div class="ref-item" id="audio-HybridDrumRack-step"><a class="ref-name" href="#audio-HybridDrumRack-step">audio.HybridDrumRack.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L408" target="_blank" rel="noopener" title="audio.HybridDrumRack.step on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
-
-```blood sig
-pub fn HybridDrumRack.step(mut rack: HybridDrumRack, clips: [Buffer], inject_denorm: bool) -> (f32, f32, f32, f32, f32, f32)
-```
-
-Steps all active hybrid drum voices for 1 sample, returning `(dry_l, dry_r, rev_l, rev_r, dly_l, dly_r)`.
-
-<div class="ref-item" id="audio-HybridDrumRack-trigger"><a class="ref-name" href="#audio-HybridDrumRack-trigger">audio.HybridDrumRack.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/drums.blood#L245" target="_blank" rel="noopener" title="audio.HybridDrumRack.trigger on GitHub">pkg/audio/dsp/synth/drums.blood ↗</a></div>
-
-```blood sig
-pub fn HybridDrumRack.trigger(mut rack: HybridDrumRack, role: PadRole, clips: [Buffer], clip_onsets: [u64], vel: f32, pitch_semitones: f32, pan_override: Option<f32>, tight: f32, punch: f32, bright: f32, room: f32, seed: u64)
-```
-
-Triggers `role` with automatic choke-group fast-release (`2.5 ms`), onset stripping, and RR micro-variation.
-
-<p class="ref-owner" id="of-audio-Key"><a href="#audio-Key">audio.Key</a></p>
-
-<div class="ref-item" id="audio-Key-d_minor"><a class="ref-name" href="#audio-Key-d_minor">audio.Key.d_minor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L37" target="_blank" rel="noopener" title="audio.Key.d_minor on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.d_minor() -> Key
-```
-
-<div class="ref-item" id="audio-Key-d_phrygian"><a class="ref-name" href="#audio-Key-d_phrygian">audio.Key.d_phrygian</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L38" target="_blank" rel="noopener" title="audio.Key.d_phrygian on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.d_phrygian() -> Key
-```
-
-<div class="ref-item" id="audio-Key-degree_midi"><a class="ref-name" href="#audio-Key-degree_midi">audio.Key.degree_midi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L107" target="_blank" rel="noopener" title="audio.Key.degree_midi on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.degree_midi(key: Key, degree_1based: i32, octave: i32) -> u8
-```
-
-Resolves 1-based scale degree (`1 = root, 3 = third, 5 = fifth, 6 = sixth, 7 = seventh`) at
-MIDI `octave` (`octave = 1` -> `C1 = 24`, `D1 = 26`; `octave = 2` -> `D2 = 38`; `octave = 4` -> `D4 = 62`).
-
-<div class="ref-item" id="audio-Key-diminished"><a class="ref-name" href="#audio-Key-diminished">audio.Key.diminished</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L36" target="_blank" rel="noopener" title="audio.Key.diminished on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.diminished(root_pc: u8) -> Key
-```
-
-<div class="ref-item" id="audio-Key-harmonic_minor"><a class="ref-name" href="#audio-Key-harmonic_minor">audio.Key.harmonic_minor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L35" target="_blank" rel="noopener" title="audio.Key.harmonic_minor on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.harmonic_minor(root_pc: u8) -> Key
-```
-
-<div class="ref-item" id="audio-Key-locrian"><a class="ref-name" href="#audio-Key-locrian">audio.Key.locrian</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L34" target="_blank" rel="noopener" title="audio.Key.locrian on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.locrian(root_pc: u8) -> Key
-```
-
-<div class="ref-item" id="audio-Key-major"><a class="ref-name" href="#audio-Key-major">audio.Key.major</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L31" target="_blank" rel="noopener" title="audio.Key.major on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.major(root_pc: u8) -> Key
-```
-
-<div class="ref-item" id="audio-Key-minor"><a class="ref-name" href="#audio-Key-minor">audio.Key.minor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L30" target="_blank" rel="noopener" title="audio.Key.minor on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.minor(root_pc: u8) -> Key
-```
-
-<div class="ref-item" id="audio-Key-pentatonic"><a class="ref-name" href="#audio-Key-pentatonic">audio.Key.pentatonic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L32" target="_blank" rel="noopener" title="audio.Key.pentatonic on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.pentatonic(root_pc: u8) -> Key
-```
-
-<div class="ref-item" id="audio-Key-phrygian"><a class="ref-name" href="#audio-Key-phrygian">audio.Key.phrygian</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/harmony.blood#L33" target="_blank" rel="noopener" title="audio.Key.phrygian on GitHub">pkg/audio/core/harmony.blood ↗</a></div>
-
-```blood sig
-pub fn Key.phrygian(root_pc: u8) -> Key
-```
-
-<p class="ref-owner" id="of-audio-KitBank"><a href="#audio-KitBank">audio.KitBank</a></p>
-
-<div class="ref-item" id="audio-KitBank-empty"><a class="ref-name" href="#audio-KitBank-empty">audio.KitBank.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L97" target="_blank" rel="noopener" title="audio.KitBank.empty on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn KitBank.empty() -> KitBank
-```
-
-Pure DSP kit bank with zero external WAV dependencies (for hermetic unit tests).
-
-<div class="ref-item" id="audio-KitBank-with_clips"><a class="ref-name" href="#audio-KitBank-with_clips">audio.KitBank.with_clips</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L102" target="_blank" rel="noopener" title="audio.KitBank.with_clips on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn KitBank.with_clips(move clips: Vec<Buffer>, move onsets: Vec<u64>) -> Option<KitBank>
-```
-
-Builds a `KitBank` from parallel `clips` and `onsets`, returning `.None` when lengths differ.
-
-<p class="ref-owner" id="of-audio-KWeightBiquad"><a href="#audio-KWeightBiquad">audio.KWeightBiquad</a></p>
-
-<div class="ref-item" id="audio-KWeightBiquad-step"><a class="ref-name" href="#audio-KWeightBiquad-step">audio.KWeightBiquad.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L177" target="_blank" rel="noopener" title="audio.KWeightBiquad.step on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-fn audio.KWeightBiquad.step(mut f: KWeightBiquad, x: f64) -> f64
-```
-
-<p class="ref-owner" id="of-audio-KWeightHopMeter"><a href="#audio-KWeightHopMeter">audio.KWeightHopMeter</a></p>
-
-<div class="ref-item" id="audio-KWeightHopMeter-frame"><a class="ref-name" href="#audio-KWeightHopMeter-frame">audio.KWeightHopMeter.frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L258" target="_blank" rel="noopener" title="audio.KWeightHopMeter.frame on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-fn audio.KWeightHopMeter.frame(mut m: KWeightHopMeter, xl: f64, xr: f64) -> f64
-```
-
-Filters one stereo frame and returns its K-weighted energy `kl^2 + kr^2`.
-
-<div class="ref-item" id="audio-KWeightHopMeter-new"><a class="ref-name" href="#audio-KWeightHopMeter-new">audio.KWeightHopMeter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L240" target="_blank" rel="noopener" title="audio.KWeightHopMeter.new on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-fn audio.KWeightHopMeter.new(sr: u32, frames: u64) -> KWeightHopMeter
-```
-
-<div class="ref-item" id="audio-KWeightHopMeter-push"><a class="ref-name" href="#audio-KWeightHopMeter-push">audio.KWeightHopMeter.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L267" target="_blank" rel="noopener" title="audio.KWeightHopMeter.push on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-fn audio.KWeightHopMeter.push(mut m: KWeightHopMeter, e: f64, frames: u64)
-```
-
-Folds `frames` frames of K-weighted energy `e` into the running 100 ms hop.
-
-<p class="ref-owner" id="of-audio-Ladder2x"><a href="#audio-Ladder2x">audio.Ladder2x</a></p>
-
-<div class="ref-item" id="audio-Ladder2x-flush_denorm"><a class="ref-name" href="#audio-Ladder2x-flush_denorm">audio.Ladder2x.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L525" target="_blank" rel="noopener" title="audio.Ladder2x.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Ladder2x.flush_denorm(mut f: Ladder2x)
-```
-
-<div class="ref-item" id="audio-Ladder2x-new"><a class="ref-name" href="#audio-Ladder2x-new">audio.Ladder2x.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L491" target="_blank" rel="noopener" title="audio.Ladder2x.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Ladder2x.new(cutoff_hz: f32, resonance: f32, drive: f32) -> Ladder2x
-```
-
-<div class="ref-item" id="audio-Ladder2x-new_at_sr"><a class="ref-name" href="#audio-Ladder2x-new_at_sr">audio.Ladder2x.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L495" target="_blank" rel="noopener" title="audio.Ladder2x.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Ladder2x.new_at_sr(cutoff_hz: f32, resonance: f32, drive: f32, sr_hz: f32) -> Ladder2x
-```
-
-<div class="ref-item" id="audio-Ladder2x-set_params"><a class="ref-name" href="#audio-Ladder2x-set_params">audio.Ladder2x.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L501" target="_blank" rel="noopener" title="audio.Ladder2x.set_params on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Ladder2x.set_params(mut f: Ladder2x, cutoff_hz: f32, resonance: f32, drive: f32)
-```
-
-<div class="ref-item" id="audio-Ladder2x-set_params_at_sr"><a class="ref-name" href="#audio-Ladder2x-set_params_at_sr">audio.Ladder2x.set_params_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L507" target="_blank" rel="noopener" title="audio.Ladder2x.set_params_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Ladder2x.set_params_at_sr(mut f: Ladder2x, cutoff_hz: f32, resonance: f32, drive: f32, sr_hz: f32)
-```
-
-Updates cutoff (clamped to `[12.0, 0.42 * sr_hz]`), resonance (`[0.0, 1.0]`), and drive
-(`[0.5, 4.0]`) for an internal 2x core rate of `2 * sr_hz`.
-
-<div class="ref-item" id="audio-Ladder2x-set_params_smooth"><a class="ref-name" href="#audio-Ladder2x-set_params_smooth">audio.Ladder2x.set_params_smooth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L513" target="_blank" rel="noopener" title="audio.Ladder2x.set_params_smooth on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Ladder2x.set_params_smooth(mut f: Ladder2x, cutoff_hz: f32, resonance: f32, drive: f32, frames: u32)
-```
-
-<div class="ref-item" id="audio-Ladder2x-set_params_smooth_at_sr"><a class="ref-name" href="#audio-Ladder2x-set_params_smooth_at_sr">audio.Ladder2x.set_params_smooth_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L518" target="_blank" rel="noopener" title="audio.Ladder2x.set_params_smooth_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Ladder2x.set_params_smooth_at_sr(mut f: Ladder2x, cutoff_hz: f32, resonance: f32, drive: f32, frames: u32, sr_hz: f32)
-```
-
-Glides cutoff and resonance across `frames` base-rate samples (`2 * frames` internal 2x steps).
-
-<div class="ref-item" id="audio-Ladder2x-step"><a class="ref-name" href="#audio-Ladder2x-step">audio.Ladder2x.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L532" target="_blank" rel="noopener" title="audio.Ladder2x.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Ladder2x.step(mut f: Ladder2x, x: f32) -> f32
-```
-
-Steps one base-rate sample through the 2x oversampled nonlinear ZDF ladder.
-
-<p class="ref-owner" id="of-audio-LadderFilter"><a href="#audio-LadderFilter">audio.LadderFilter</a></p>
-
-<div class="ref-item" id="audio-LadderFilter-flush_denorm"><a class="ref-name" href="#audio-LadderFilter-flush_denorm">audio.LadderFilter.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L205" target="_blank" rel="noopener" title="audio.LadderFilter.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.flush_denorm(mut lf: LadderFilter)
-```
-
-<div class="ref-item" id="audio-LadderFilter-new"><a class="ref-name" href="#audio-LadderFilter-new">audio.LadderFilter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L116" target="_blank" rel="noopener" title="audio.LadderFilter.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.new(cutoff_hz: f32, resonance: f32, drive: f32) -> LadderFilter
-```
-
-<div class="ref-item" id="audio-LadderFilter-new_at_sr"><a class="ref-name" href="#audio-LadderFilter-new_at_sr">audio.LadderFilter.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L122" target="_blank" rel="noopener" title="audio.LadderFilter.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.new_at_sr(cutoff_hz: f32, resonance: f32, drive: f32, sr_hz: f32) -> LadderFilter
-```
-
-<div class="ref-item" id="audio-LadderFilter-phase_at"><a class="ref-name" href="#audio-LadderFilter-phase_at">audio.LadderFilter.phase_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L322" target="_blank" rel="noopener" title="audio.LadderFilter.phase_at on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.phase_at(lf: LadderFilter, hz: f32) -> f64
-```
-
-Small-signal phase (cycles) of the Ladder at `hz` with its current `g` and resonance at the
-default `48 kHz` (`SR_F32`) sample rate.
-
-<div class="ref-item" id="audio-LadderFilter-phase_at_sr"><a class="ref-name" href="#audio-LadderFilter-phase_at_sr">audio.LadderFilter.phase_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L306" target="_blank" rel="noopener" title="audio.LadderFilter.phase_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.phase_at_sr(lf: LadderFilter, hz: f32, sr_hz: f32) -> f64
-```
-
-Small-signal phase (cycles) of the Ladder at `hz` with its current `g` and resonance at
-`sr_hz` (`hz` clamped to `[0.0, 0.5 * sr_hz]`; non-positive or non-finite `sr_hz` falls back
-to `48 kHz`): `G^4 / (1 + k G^4)` of four TPT one-poles
-`G(z) = g (1 + z^-1) / ((1 + g) - (1 - g) z^-1)`.
-
-<div class="ref-item" id="audio-LadderFilter-set_params"><a class="ref-name" href="#audio-LadderFilter-set_params">audio.LadderFilter.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L128" target="_blank" rel="noopener" title="audio.LadderFilter.set_params on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.set_params(mut lf: LadderFilter, cutoff_hz: f32, resonance: f32, drive: f32)
-```
-
-<div class="ref-item" id="audio-LadderFilter-set_params_at_sr"><a class="ref-name" href="#audio-LadderFilter-set_params_at_sr">audio.LadderFilter.set_params_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L191" target="_blank" rel="noopener" title="audio.LadderFilter.set_params_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.set_params_at_sr(mut lf: LadderFilter, cutoff_hz: f32, resonance: f32, drive: f32, sr_hz: f32)
-```
-
-Updates cutoff, resonance (`[0.0, 1.0]`, mapped to feedback gain `res_k in [0.0, 3.99]`), and
-drive (`[0.5, 4.0]`) at `sr_hz`.
-
-<div class="ref-item" id="audio-LadderFilter-set_params_smooth"><a class="ref-name" href="#audio-LadderFilter-set_params_smooth">audio.LadderFilter.set_params_smooth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L197" target="_blank" rel="noopener" title="audio.LadderFilter.set_params_smooth on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.set_params_smooth(mut lf: LadderFilter, cutoff_hz: f32, resonance: f32, drive: f32, frames: u32)
-```
-
-Glides cutoff and resonance linearly in the `g` domain across `frames` samples (one control
-quantum), so a 64-frame control rate sweeps without zipper noise or resonance steps.
-
-<div class="ref-item" id="audio-LadderFilter-set_params_smooth_at_sr"><a class="ref-name" href="#audio-LadderFilter-set_params_smooth_at_sr">audio.LadderFilter.set_params_smooth_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L201" target="_blank" rel="noopener" title="audio.LadderFilter.set_params_smooth_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.set_params_smooth_at_sr(mut lf: LadderFilter, cutoff_hz: f32, resonance: f32, drive: f32, frames: u32, sr_hz: f32)
-```
-
-<div class="ref-item" id="audio-LadderFilter-step"><a class="ref-name" href="#audio-LadderFilter-step">audio.LadderFilter.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L216" target="_blank" rel="noopener" title="audio.LadderFilter.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn LadderFilter.step(mut lf: LadderFilter, x: f32) -> f32
-```
-
-Steps the 4-stage transistor ladder using a pivotal nonlinear ZDF predictor followed by two
-cyclic-bidiagonal Newton-Raphson iterations with `tanh7` on the differential input and all four
-stages. Non-finite inputs are treated as `0.0`. The Jacobian determinant is strictly `>= 1.0`
-for all `g >= 0`, `res_k >= 0`.
-
-<p class="ref-owner" id="of-audio-LiveVadEndpoint"><a href="#audio-LiveVadEndpoint">audio.LiveVadEndpoint</a></p>
-
-<div class="ref-item" id="audio-LiveVadEndpoint-new"><a class="ref-name" href="#audio-LiveVadEndpoint-new">audio.LiveVadEndpoint.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vad.blood#L236" target="_blank" rel="noopener" title="audio.LiveVadEndpoint.new on GitHub">pkg/audio/dsp/speech/vad.blood ↗</a></div>
-
-```blood sig
-pub fn LiveVadEndpoint.new(threshold: f32, neg_threshold: f32, frame_ms: u32) -> LiveVadEndpoint
-```
-
-Creates a streaming endpoint tracker. Pass `neg_threshold < 0.0` for
-`max(threshold - 0.15, 0.01)`; `frame_ms == 0` defaults to `32` ms.
-
-<div class="ref-item" id="audio-LiveVadEndpoint-step"><a class="ref-name" href="#audio-LiveVadEndpoint-step">audio.LiveVadEndpoint.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vad.blood#L258" target="_blank" rel="noopener" title="audio.LiveVadEndpoint.step on GitHub">pkg/audio/dsp/speech/vad.blood ↗</a></div>
-
-```blood sig
-pub fn LiveVadEndpoint.step(mut ep: LiveVadEndpoint, prob: f32) -> u32
-```
-
-Feeds one frame probability `prob` (`[0, 1]`). Returns `1` while speech is active, `0` in
-silence. Non-finite probabilities are ignored.
-
-<div class="ref-item" id="audio-LiveVadEndpoint-tail_settled"><a class="ref-name" href="#audio-LiveVadEndpoint-tail_settled">audio.LiveVadEndpoint.tail_settled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vad.blood#L281" target="_blank" rel="noopener" title="audio.LiveVadEndpoint.tail_settled on GitHub">pkg/audio/dsp/speech/vad.blood ↗</a></div>
-
-```blood sig
-pub fn LiveVadEndpoint.tail_settled(ep: LiveVadEndpoint, grace_ms: u32) -> bool
-```
-
-Returns `true` when speech has already been observed and followed by at least `grace_ms`
-of trailing silence.
-
-<p class="ref-owner" id="of-audio-LoopSpec"><a href="#audio-LoopSpec">audio.LoopSpec</a></p>
-
-<div class="ref-item" id="audio-LoopSpec-bars"><a class="ref-name" href="#audio-LoopSpec-bars">audio.LoopSpec.bars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L37" target="_blank" rel="noopener" title="audio.LoopSpec.bars on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
-
-```blood sig
-pub fn LoopSpec.bars(grid: BeatGrid, loop_bars: u32, tail_bars: u32) -> LoopSpec
-```
-
-Builds a bar-aligned `LoopSpec` for `loop_bars` of cyclic groove plus `tail_bars` of folded ring-out.
-
-<p class="ref-owner" id="of-audio-Lr8Split"><a href="#audio-Lr8Split">audio.Lr8Split</a></p>
-
-<div class="ref-item" id="audio-Lr8Split-flush_denorm"><a class="ref-name" href="#audio-Lr8Split-flush_denorm">audio.Lr8Split.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L368" target="_blank" rel="noopener" title="audio.Lr8Split.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Lr8Split.flush_denorm(mut s: Lr8Split)
-```
-
-<div class="ref-item" id="audio-Lr8Split-new"><a class="ref-name" href="#audio-Lr8Split-new">audio.Lr8Split.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L339" target="_blank" rel="noopener" title="audio.Lr8Split.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Lr8Split.new(fc: f32) -> Lr8Split
-```
-
-<div class="ref-item" id="audio-Lr8Split-reset_state"><a class="ref-name" href="#audio-Lr8Split-reset_state">audio.Lr8Split.reset_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L358" target="_blank" rel="noopener" title="audio.Lr8Split.reset_state on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Lr8Split.reset_state(mut s: Lr8Split)
-```
-
-<div class="ref-item" id="audio-Lr8Split-step"><a class="ref-name" href="#audio-Lr8Split-step">audio.Lr8Split.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L351" target="_blank" rel="noopener" title="audio.Lr8Split.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn Lr8Split.step(mut s: Lr8Split, x: f32) -> (f32, f32)
-```
-
-<p class="ref-owner" id="of-audio-MidSideLowCut"><a href="#audio-MidSideLowCut">audio.MidSideLowCut</a></p>
-
-<div class="ref-item" id="audio-MidSideLowCut-flush_denorm"><a class="ref-name" href="#audio-MidSideLowCut-flush_denorm">audio.MidSideLowCut.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L433" target="_blank" rel="noopener" title="audio.MidSideLowCut.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn MidSideLowCut.flush_denorm(mut c: MidSideLowCut)
-```
-
-<div class="ref-item" id="audio-MidSideLowCut-new"><a class="ref-name" href="#audio-MidSideLowCut-new">audio.MidSideLowCut.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L415" target="_blank" rel="noopener" title="audio.MidSideLowCut.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn MidSideLowCut.new(mid_hz: f32, side_hz: f32) -> MidSideLowCut
-```
-
-<div class="ref-item" id="audio-MidSideLowCut-new_at_sr"><a class="ref-name" href="#audio-MidSideLowCut-new_at_sr">audio.MidSideLowCut.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L419" target="_blank" rel="noopener" title="audio.MidSideLowCut.new_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn MidSideLowCut.new_at_sr(mid_hz: f32, side_hz: f32, sr_hz: f32) -> MidSideLowCut
-```
-
-<div class="ref-item" id="audio-MidSideLowCut-set_cutoffs_at_sr"><a class="ref-name" href="#audio-MidSideLowCut-set_cutoffs_at_sr">audio.MidSideLowCut.set_cutoffs_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L423" target="_blank" rel="noopener" title="audio.MidSideLowCut.set_cutoffs_at_sr on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn MidSideLowCut.set_cutoffs_at_sr(mut c: MidSideLowCut, mid_hz: f32, side_hz: f32, sr_hz: f32)
-```
-
-<div class="ref-item" id="audio-MidSideLowCut-step"><a class="ref-name" href="#audio-MidSideLowCut-step">audio.MidSideLowCut.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L429" target="_blank" rel="noopener" title="audio.MidSideLowCut.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn MidSideLowCut.step(mut c: MidSideLowCut, l: f32, r: f32) -> (f32, f32)
-```
-
-Splits one stereo sample into its low-cut Mid and Side bands.
-
-<p class="ref-owner" id="of-audio-ModalSpec"><a href="#audio-ModalSpec">audio.ModalSpec</a></p>
-
-<div class="ref-item" id="audio-ModalSpec-at"><a class="ref-name" href="#audio-ModalSpec-at">audio.ModalSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L189" target="_blank" rel="noopener" title="audio.ModalSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn ModalSpec.at(spec: ModalSpec, at_ns: u64) -> ModalSpec
-```
-
-<p class="ref-owner" id="of-audio-ModalVoice"><a href="#audio-ModalVoice">audio.ModalVoice</a></p>
-
-<div class="ref-item" id="audio-ModalVoice-new"><a class="ref-name" href="#audio-ModalVoice-new">audio.ModalVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/modal.blood#L34" target="_blank" rel="noopener" title="audio.ModalVoice.new on GitHub">pkg/audio/dsp/synth/modal.blood ↗</a></div>
-
-```blood sig
-pub fn ModalVoice.new() -> ModalVoice
-```
-
-<div class="ref-item" id="audio-ModalVoice-reset"><a class="ref-name" href="#audio-ModalVoice-reset">audio.ModalVoice.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/modal.blood#L39" target="_blank" rel="noopener" title="audio.ModalVoice.reset on GitHub">pkg/audio/dsp/synth/modal.blood ↗</a></div>
-
-```blood sig
-pub fn ModalVoice.reset(mut m: ModalVoice)
-```
-
-Silences the resonator and clears its playback counters without allocating.
-
-<div class="ref-item" id="audio-ModalVoice-step"><a class="ref-name" href="#audio-ModalVoice-step">audio.ModalVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/modal.blood#L172" target="_blank" rel="noopener" title="audio.ModalVoice.step on GitHub">pkg/audio/dsp/synth/modal.blood ↗</a></div>
-
-```blood sig
-pub fn ModalVoice.step(mut m: ModalVoice, inject_denorm: bool) -> (f32, f32)
-```
-
-Steps all 16 modes in 4 `simd<f32, 4>` complex-phasor blocks and returns stereo `(L, R)`.
-
-<div class="ref-item" id="audio-ModalVoice-trigger"><a class="ref-name" href="#audio-ModalVoice-trigger">audio.ModalVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/modal.blood#L100" target="_blank" rel="noopener" title="audio.ModalVoice.trigger on GitHub">pkg/audio/dsp/synth/modal.blood ↗</a></div>
-
-```blood sig
-pub fn ModalVoice.trigger(mut m: ModalVoice, mat: ModalMaterial, base_hz: f32, vel: f32, pan: f32, tight: f32, bright: f32, seed: u64)
-```
-
-Triggers the 16-mode physical resonator with deterministic mallet/clapper excitation.
-
-<p class="ref-owner" id="of-audio-MonoBassCrossover"><a href="#audio-MonoBassCrossover">audio.MonoBassCrossover</a></p>
-
-<div class="ref-item" id="audio-MonoBassCrossover-flush_denorm"><a class="ref-name" href="#audio-MonoBassCrossover-flush_denorm">audio.MonoBassCrossover.flush_denorm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L465" target="_blank" rel="noopener" title="audio.MonoBassCrossover.flush_denorm on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn MonoBassCrossover.flush_denorm(mut xover: MonoBassCrossover)
-```
-
-<div class="ref-item" id="audio-MonoBassCrossover-new"><a class="ref-name" href="#audio-MonoBassCrossover-new">audio.MonoBassCrossover.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L453" target="_blank" rel="noopener" title="audio.MonoBassCrossover.new on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn MonoBassCrossover.new(cutoff_hz: f32) -> MonoBassCrossover
-```
-
-<div class="ref-item" id="audio-MonoBassCrossover-reset_state"><a class="ref-name" href="#audio-MonoBassCrossover-reset_state">audio.MonoBassCrossover.reset_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L458" target="_blank" rel="noopener" title="audio.MonoBassCrossover.reset_state on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn MonoBassCrossover.reset_state(mut xover: MonoBassCrossover)
-```
-
-<div class="ref-item" id="audio-MonoBassCrossover-step"><a class="ref-name" href="#audio-MonoBassCrossover-step">audio.MonoBassCrossover.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/filters.blood#L472" target="_blank" rel="noopener" title="audio.MonoBassCrossover.step on GitHub">pkg/audio/dsp/filters.blood ↗</a></div>
-
-```blood sig
-pub fn MonoBassCrossover.step(mut xover: MonoBassCrossover, l: f32, r: f32) -> (f32, f32)
-```
-
-<p class="ref-owner" id="of-audio-MonoResampler"><a href="#audio-MonoResampler">audio.MonoResampler</a></p>
-
-<div class="ref-item" id="audio-MonoResampler-flush"><a class="ref-name" href="#audio-MonoResampler-flush">audio.MonoResampler.flush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L400" target="_blank" rel="noopener" title="audio.MonoResampler.flush on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn MonoResampler.flush(mut r: MonoResampler, mut output: [f32]) -> u64
-```
-
-Drains remaining tail samples centered within the previously consumed input by feeding up to
-`latency_samples` trailing zeros. Call repeatedly until it returns `0`; call `MonoResampler.reset`
-before reusing the resampler for a new stream.
-
-<div class="ref-item" id="audio-MonoResampler-input_rate"><a class="ref-name" href="#audio-MonoResampler-input_rate">audio.MonoResampler.input_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L323" target="_blank" rel="noopener" title="audio.MonoResampler.input_rate on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn MonoResampler.input_rate(r: MonoResampler) -> u32
-```
-
-Configured input sample rate in Hz.
-
-<div class="ref-item" id="audio-MonoResampler-is_active"><a class="ref-name" href="#audio-MonoResampler-is_active">audio.MonoResampler.is_active</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L317" target="_blank" rel="noopener" title="audio.MonoResampler.is_active on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn MonoResampler.is_active(r: MonoResampler) -> bool
-```
-
-Whether both rates are non-zero (and the filter bank is valid when resampling).
-
-<div class="ref-item" id="audio-MonoResampler-latency_samples"><a class="ref-name" href="#audio-MonoResampler-latency_samples">audio.MonoResampler.latency_samples</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L333" target="_blank" rel="noopener" title="audio.MonoResampler.latency_samples on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn MonoResampler.latency_samples(r: MonoResampler) -> u64
-```
-
-Filter lookahead latency in input samples (`0` when inactive or pass-through).
-
-<div class="ref-item" id="audio-MonoResampler-new"><a class="ref-name" href="#audio-MonoResampler-new">audio.MonoResampler.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L209" target="_blank" rel="noopener" title="audio.MonoResampler.new on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn MonoResampler.new(input_sr: u32, output_sr: u32) -> MonoResampler
-```
-
-Builds a streaming mono resampler converting from `input_sr` to `output_sr`.
-When either rate is `0`, the resampler is inactive and produces no samples. When the rates
-match, it acts as a zero-latency finite-sanitizing pass-through.
-
-<div class="ref-item" id="audio-MonoResampler-output_rate"><a class="ref-name" href="#audio-MonoResampler-output_rate">audio.MonoResampler.output_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L328" target="_blank" rel="noopener" title="audio.MonoResampler.output_rate on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn MonoResampler.output_rate(r: MonoResampler) -> u32
-```
-
-Configured output sample rate in Hz.
-
-<div class="ref-item" id="audio-MonoResampler-process"><a class="ref-name" href="#audio-MonoResampler-process">audio.MonoResampler.process</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L362" target="_blank" rel="noopener" title="audio.MonoResampler.process on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn MonoResampler.process(mut r: MonoResampler, input: [f32], mut output: [f32]) -> ResampleCounts
-```
-
-Streams samples from `input` into `output`, returning how many input samples were consumed and
-how many output samples were written. Stops without consuming further input once `output` is
-full; when `written == output.len()`, call again with remaining (or empty) input to drain any
-buffered output samples.
-
-<div class="ref-item" id="audio-MonoResampler-reset"><a class="ref-name" href="#audio-MonoResampler-reset">audio.MonoResampler.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L343" target="_blank" rel="noopener" title="audio.MonoResampler.reset on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn MonoResampler.reset(mut r: MonoResampler)
-```
-
-Clears filter history and resets phase to the exact initial state of `MonoResampler.new`.
-
-<p class="ref-owner" id="of-audio-PauseSegmenter"><a href="#audio-PauseSegmenter">audio.PauseSegmenter</a></p>
-
-<div class="ref-item" id="audio-PauseSegmenter-default"><a class="ref-name" href="#audio-PauseSegmenter-default">audio.PauseSegmenter.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L204" target="_blank" rel="noopener" title="audio.PauseSegmenter.default on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseSegmenter.default() -> PauseSegmenter
-```
-
-Allocates a pause segmenter with `PauseThresholds.default`.
-
-<div class="ref-item" id="audio-PauseSegmenter-for_dictation"><a class="ref-name" href="#audio-PauseSegmenter-for_dictation">audio.PauseSegmenter.for_dictation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L209" target="_blank" rel="noopener" title="audio.PauseSegmenter.for_dictation on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseSegmenter.for_dictation() -> PauseSegmenter
-```
-
-Allocates a pause segmenter with `PauseThresholds.dictation`.
-
-<div class="ref-item" id="audio-PauseSegmenter-for_meeting"><a class="ref-name" href="#audio-PauseSegmenter-for_meeting">audio.PauseSegmenter.for_meeting</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L214" target="_blank" rel="noopener" title="audio.PauseSegmenter.for_meeting on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseSegmenter.for_meeting() -> PauseSegmenter
-```
-
-Allocates a pause segmenter with `PauseThresholds.meeting`.
-
-<div class="ref-item" id="audio-PauseSegmenter-new"><a class="ref-name" href="#audio-PauseSegmenter-new">audio.PauseSegmenter.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L190" target="_blank" rel="noopener" title="audio.PauseSegmenter.new on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseSegmenter.new(thresholds: PauseThresholds) -> PauseSegmenter
-```
-
-Allocates a pause segmenter with the given `thresholds`.
-
-<div class="ref-item" id="audio-PauseSegmenter-push"><a class="ref-name" href="#audio-PauseSegmenter-push">audio.PauseSegmenter.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L286" target="_blank" rel="noopener" title="audio.PauseSegmenter.push on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseSegmenter.push(mut seg: PauseSegmenter, samples: [f32]) -> Option<u64>
-```
-
-Feeds contiguous 16 kHz mono samples and returns the last cut offset found, in absolute
-samples from the start of the stream.
-
-<div class="ref-item" id="audio-PauseSegmenter-push_cuts"><a class="ref-name" href="#audio-PauseSegmenter-push_cuts">audio.PauseSegmenter.push_cuts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L258" target="_blank" rel="noopener" title="audio.PauseSegmenter.push_cuts on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseSegmenter.push_cuts(mut seg: PauseSegmenter, samples: [f32], mut out_cuts: [u64]) -> u64
-```
-
-Feeds contiguous 16 kHz mono samples and writes every cut offset found (absolute samples
-from stream start) into `out_cuts`. Stops before consuming another sample when `out_cuts`
-fills; resume at the change in `position + frame_len` since the start of the call.
-
-<div class="ref-item" id="audio-PauseSegmenter-set_piece_start"><a class="ref-name" href="#audio-PauseSegmenter-set_piece_start">audio.PauseSegmenter.set_piece_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L220" target="_blank" rel="noopener" title="audio.PauseSegmenter.set_piece_start on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseSegmenter.set_piece_start(mut seg: PauseSegmenter, piece_start: u64)
-```
-
-Advances or resets `piece_start` (clamped to `seg.position`) and clears pending pause
-state for the new piece.
-
-<p class="ref-owner" id="of-audio-PauseThresholds"><a href="#audio-PauseThresholds">audio.PauseThresholds</a></p>
-
-<div class="ref-item" id="audio-PauseThresholds-default"><a class="ref-name" href="#audio-PauseThresholds-default">audio.PauseThresholds.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L35" target="_blank" rel="noopener" title="audio.PauseThresholds.default on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseThresholds.default() -> PauseThresholds
-```
-
-Balanced default profile: cuts at `>= 600 ms` after `3 s`, `>= 300 ms` after `8 s`.
-
-<div class="ref-item" id="audio-PauseThresholds-dictation"><a class="ref-name" href="#audio-PauseThresholds-dictation">audio.PauseThresholds.dictation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L46" target="_blank" rel="noopener" title="audio.PauseThresholds.dictation on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseThresholds.dictation() -> PauseThresholds
-```
-
-Long-dictation profile: keeps `< 12 s` clips whole, cuts at `>= 650 ms` pause (or
-`>= 480 ms` once `>= 18 s`).
-
-<div class="ref-item" id="audio-PauseThresholds-meeting"><a class="ref-name" href="#audio-PauseThresholds-meeting">audio.PauseThresholds.meeting</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L56" target="_blank" rel="noopener" title="audio.PauseThresholds.meeting on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn PauseThresholds.meeting() -> PauseThresholds
-```
-
-Meeting profile: cuts at `>= 600 ms` after `3 s`, `>= 480 ms` after `8 s`.
-
-<p class="ref-owner" id="of-audio-PingPongDelay"><a href="#audio-PingPongDelay">audio.PingPongDelay</a></p>
-
-<div class="ref-item" id="audio-PingPongDelay-new"><a class="ref-name" href="#audio-PingPongDelay-new">audio.PingPongDelay.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L399" target="_blank" rel="noopener" title="audio.PingPongDelay.new on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn PingPongDelay.new(delay_ms: f32, feedback: f32) -> PingPongDelay
-```
-
-<div class="ref-item" id="audio-PingPongDelay-reset"><a class="ref-name" href="#audio-PingPongDelay-reset">audio.PingPongDelay.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L419" target="_blank" rel="noopener" title="audio.PingPongDelay.reset on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn PingPongDelay.reset(mut d: PingPongDelay)
-```
-
-<div class="ref-item" id="audio-PingPongDelay-set_params"><a class="ref-name" href="#audio-PingPongDelay-set_params">audio.PingPongDelay.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L413" target="_blank" rel="noopener" title="audio.PingPongDelay.set_params on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn PingPongDelay.set_params(mut d: PingPongDelay, delay_ms: f32, feedback: f32)
-```
-
-<div class="ref-item" id="audio-PingPongDelay-step"><a class="ref-name" href="#audio-PingPongDelay-step">audio.PingPongDelay.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/space.blood#L431" target="_blank" rel="noopener" title="audio.PingPongDelay.step on GitHub">pkg/audio/dsp/fx/space.blood ↗</a></div>
-
-```blood sig
-pub fn PingPongDelay.step(mut d: PingPongDelay, send_l: f32, send_r: f32) -> (f32, f32)
-```
-
-<p class="ref-owner" id="of-audio-PinkNoise"><a href="#audio-PinkNoise">audio.PinkNoise</a></p>
-
-<div class="ref-item" id="audio-PinkNoise-step"><a class="ref-name" href="#audio-PinkNoise-step">audio.PinkNoise.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/analog_presets.blood#L524" target="_blank" rel="noopener" title="audio.PinkNoise.step on GitHub">pkg/audio/dsp/synth/analog_presets.blood ↗</a></div>
-
-```blood sig
-fn audio.PinkNoise.step(mut pn: PinkNoise, white: f32) -> f32
-```
-
-<p class="ref-owner" id="of-audio-PluckSpec"><a href="#audio-PluckSpec">audio.PluckSpec</a></p>
-
-<div class="ref-item" id="audio-PluckSpec-at"><a class="ref-name" href="#audio-PluckSpec-at">audio.PluckSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L236" target="_blank" rel="noopener" title="audio.PluckSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn PluckSpec.at(spec: PluckSpec, at_ns: u64) -> PluckSpec
-```
-
-<div class="ref-item" id="audio-PluckSpec-harpsichord"><a class="ref-name" href="#audio-PluckSpec-harpsichord">audio.PluckSpec.harpsichord</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L239" target="_blank" rel="noopener" title="audio.PluckSpec.harpsichord on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn PluckSpec.harpsichord(at_ns: u64, midi: f32, vel: f32) -> PluckSpec
-```
-
-Bright ponticello quill pluck (`pick_pos = 0.13`, open ring, sparkling upper partials).
-
-<div class="ref-item" id="audio-PluckSpec-nylon_guitar"><a class="ref-name" href="#audio-PluckSpec-nylon_guitar">audio.PluckSpec.nylon_guitar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L244" target="_blank" rel="noopener" title="audio.PluckSpec.nylon_guitar on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn PluckSpec.nylon_guitar(at_ns: u64, midi: f32, vel: f32) -> PluckSpec
-```
-
-Warm balanced classical nylon finger pluck (`pick_pos = 0.28`).
-
-<div class="ref-item" id="audio-PluckSpec-upright_bass"><a class="ref-name" href="#audio-PluckSpec-upright_bass">audio.PluckSpec.upright_bass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L249" target="_blank" rel="noopener" title="audio.PluckSpec.upright_bass on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn PluckSpec.upright_bass(at_ns: u64, midi: f32, vel: f32) -> PluckSpec
-```
-
-Woody sul-tasto acoustic upright bass pizzicato (`pick_pos = 0.45`, fleshy thumb excitation).
-
-<p class="ref-owner" id="of-audio-PluckVoice"><a href="#audio-PluckVoice">audio.PluckVoice</a></p>
-
-<div class="ref-item" id="audio-PluckVoice-new"><a class="ref-name" href="#audio-PluckVoice-new">audio.PluckVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/pluck.blood#L38" target="_blank" rel="noopener" title="audio.PluckVoice.new on GitHub">pkg/audio/dsp/synth/pluck.blood ↗</a></div>
-
-```blood sig
-pub fn PluckVoice.new() -> PluckVoice
-```
-
-<div class="ref-item" id="audio-PluckVoice-reset"><a class="ref-name" href="#audio-PluckVoice-reset">audio.PluckVoice.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/pluck.blood#L77" target="_blank" rel="noopener" title="audio.PluckVoice.reset on GitHub">pkg/audio/dsp/synth/pluck.blood ↗</a></div>
-
-```blood sig
-pub fn PluckVoice.reset(mut p: PluckVoice)
-```
-
-<div class="ref-item" id="audio-PluckVoice-step"><a class="ref-name" href="#audio-PluckVoice-step">audio.PluckVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/pluck.blood#L189" target="_blank" rel="noopener" title="audio.PluckVoice.step on GitHub">pkg/audio/dsp/synth/pluck.blood ↗</a></div>
-
-```blood sig
-pub fn PluckVoice.step(mut p: PluckVoice) -> (f32, f32)
-```
-
-Steps one stereo sample `(l, r)` from the physical Karplus-Strong string (zero-allocation).
-
-<div class="ref-item" id="audio-PluckVoice-trigger"><a class="ref-name" href="#audio-PluckVoice-trigger">audio.PluckVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/pluck.blood#L89" target="_blank" rel="noopener" title="audio.PluckVoice.trigger on GitHub">pkg/audio/dsp/synth/pluck.blood ↗</a></div>
-
-```blood sig
-pub fn PluckVoice.trigger(mut p: PluckVoice, freq_hz: f32, vel: f32, pan: f32, damping: f32, pick_pos: f32, bright: f32, room: f32, seed: u64)
-```
-
-Triggers a Karplus-Strong plucked string at `freq_hz` (`26..3200 Hz`) with `damping` (`0` = open long
-sustain, `1` = tight palm mute), `pick_pos` (`0.05..0.50` bridge-to-middle comb notch), and `bright`.
-
-<p class="ref-owner" id="of-audio-PolyBlepOsc"><a href="#audio-PolyBlepOsc">audio.PolyBlepOsc</a></p>
-
-<div class="ref-item" id="audio-PolyBlepOsc-new"><a class="ref-name" href="#audio-PolyBlepOsc-new">audio.PolyBlepOsc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L55" target="_blank" rel="noopener" title="audio.PolyBlepOsc.new on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
-
-```blood sig
-pub fn PolyBlepOsc.new(init_phase: f32) -> PolyBlepOsc
-```
-
-<div class="ref-item" id="audio-PolyBlepOsc-step"><a class="ref-name" href="#audio-PolyBlepOsc-step">audio.PolyBlepOsc.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L59" target="_blank" rel="noopener" title="audio.PolyBlepOsc.step on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
-
-```blood sig
-pub fn PolyBlepOsc.step(mut osc: PolyBlepOsc, shape: OscShape, freq_hz: f32, pw: f32) -> f32
-```
-
-<p class="ref-owner" id="of-audio-PolyphaseResampler"><a href="#audio-PolyphaseResampler">audio.PolyphaseResampler</a></p>
-
-<div class="ref-item" id="audio-PolyphaseResampler-new"><a class="ref-name" href="#audio-PolyphaseResampler-new">audio.PolyphaseResampler.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L81" target="_blank" rel="noopener" title="audio.PolyphaseResampler.new on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn PolyphaseResampler.new(input_sr: u32, output_sr: u32) -> PolyphaseResampler
-```
-
-Builds a polyphase Blackman-sinc filter bank converting from `input_sr` to `output_sr`.
-Returns an empty pass-through/inactive bank when either rate is `0` or the rates match.
-
-<div class="ref-item" id="audio-PolyphaseResampler-sample_stereo"><a class="ref-name" href="#audio-PolyphaseResampler-sample_stereo">audio.PolyphaseResampler.sample_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/resample.blood#L122" target="_blank" rel="noopener" title="audio.PolyphaseResampler.sample_stereo on GitHub">pkg/audio/core/resample.blood ↗</a></div>
-
-```blood sig
-pub fn PolyphaseResampler.sample_stereo(f: PolyphaseResampler, data: [f32], first: u64, end: u64, out_idx: u64) -> (f32, f32)
-```
-
-Evaluates output stereo frame `out_idx` from the isolated source frame range `[first, end)`
-of interleaved stereo `data`. Clamps taps to `[first, min(end, data.len() / 2) - 1]` so samples
-outside the slice cannot ring in, and treats non-finite source samples as silence.
-
-<p class="ref-owner" id="of-audio-QaReport"><a href="#audio-QaReport">audio.QaReport</a></p>
-
-<div class="ref-item" id="audio-QaReport-to_json"><a class="ref-name" href="#audio-QaReport-to_json">audio.QaReport.to_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/qa.blood#L341" target="_blank" rel="noopener" title="audio.QaReport.to_json on GitHub">pkg/audio/verify/qa.blood ↗</a></div>
-
-```blood sig
-pub fn QaReport.to_json(rep: QaReport) -> str
-```
-
-Formats `rep` as pretty JSON with fixed-decimal numbers, using `null` for non-finite measurements.
-
-<div class="ref-item" id="audio-QaReport-to_table"><a class="ref-name" href="#audio-QaReport-to_table">audio.QaReport.to_table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/verify/qa.blood#L373" target="_blank" rel="noopener" title="audio.QaReport.to_table on GitHub">pkg/audio/verify/qa.blood ↗</a></div>
-
-```blood sig
-pub fn QaReport.to_table(rep: QaReport) -> str
-```
-
-Formats `rep` as a crisp human-readable studio QA summary table.
-
-<p class="ref-owner" id="of-audio-Rack"><a href="#audio-Rack">audio.Rack</a></p>
-
-<div class="ref-item" id="audio-Rack-braun_kit"><a class="ref-name" href="#audio-Rack-braun_kit">audio.Rack.braun_kit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L18" target="_blank" rel="noopener" title="audio.Rack.braun_kit on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.braun_kit() -> Rack
-```
-
-Tight minimal Teenage-Engineering / Braun electronic drum kit (hybrid acoustic transient + analog/modal shell).
-
-<div class="ref-item" id="audio-Rack-bright"><a class="ref-name" href="#audio-Rack-bright">audio.Rack.bright</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L87" target="_blank" rel="noopener" title="audio.Rack.bright on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.bright(r: Rack, v: f32) -> Rack
-```
-
-<div class="ref-item" id="audio-Rack-glass_fm_pluck"><a class="ref-name" href="#audio-Rack-glass_fm_pluck">audio.Rack.glass_fm_pluck</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L44" target="_blank" rel="noopener" title="audio.Rack.glass_fm_pluck on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.glass_fm_pluck() -> Rack
-```
-
-Subtle, crisp 4-op Operator-style glassy arpeggio & chord stab with 8-line Householder FDN space.
-
-<div class="ref-item" id="audio-Rack-grit"><a class="ref-name" href="#audio-Rack-grit">audio.Rack.grit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L84" target="_blank" rel="noopener" title="audio.Rack.grit on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.grit(r: Rack, v: f32) -> Rack
-```
-
-<div class="ref-item" id="audio-Rack-hardware_foley"><a class="ref-name" href="#audio-Rack-hardware_foley">audio.Rack.hardware_foley</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L57" target="_blank" rel="noopener" title="audio.Rack.hardware_foley on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.hardware_foley() -> Rack
-```
-
-Sampled ElevenLabs & mechanical foley transients layered with subtle 16-mode modal body + room send.
-
-<div class="ref-item" id="audio-Rack-punch"><a class="ref-name" href="#audio-Rack-punch">audio.Rack.punch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L86" target="_blank" rel="noopener" title="audio.Rack.punch on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.punch(r: Rack, v: f32) -> Rack
-```
-
-<div class="ref-item" id="audio-Rack-room"><a class="ref-name" href="#audio-Rack-room">audio.Rack.room</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L85" target="_blank" rel="noopener" title="audio.Rack.room on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.room(r: Rack, v: f32) -> Rack
-```
-
-<div class="ref-item" id="audio-Rack-tension_riser"><a class="ref-name" href="#audio-Rack-tension_riser">audio.Rack.tension_riser</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L70" target="_blank" rel="noopener" title="audio.Rack.tension_riser on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.tension_riser() -> Rack
-```
-
-Filtered stereo noise + pitched shimmer riser synced to exact bar transitions.
-
-<div class="ref-item" id="audio-Rack-tight"><a class="ref-name" href="#audio-Rack-tight">audio.Rack.tight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L82" target="_blank" rel="noopener" title="audio.Rack.tight on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.tight(r: Rack, v: f32) -> Rack
-```
-
-<div class="ref-item" id="audio-Rack-warm"><a class="ref-name" href="#audio-Rack-warm">audio.Rack.warm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L83" target="_blank" rel="noopener" title="audio.Rack.warm on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.warm(r: Rack, v: f32) -> Rack
-```
-
-<div class="ref-item" id="audio-Rack-warm_analog_sub"><a class="ref-name" href="#audio-Rack-warm_analog_sub">audio.Rack.warm_analog_sub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L31" target="_blank" rel="noopener" title="audio.Rack.warm_analog_sub on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.warm_analog_sub() -> Rack
-```
-
-Mono `< 120 Hz` + 2x tape-saturated warm analog sub bass with 2nd/3rd harmonics for laptop translation.
-
-<div class="ref-item" id="audio-Rack-with_algo"><a class="ref-name" href="#audio-Rack-with_algo">audio.Rack.with_algo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/rack.blood#L88" target="_blank" rel="noopener" title="audio.Rack.with_algo on GitHub">pkg/audio/score/rack.blood ↗</a></div>
-
-```blood sig
-pub fn Rack.with_algo(r: Rack, algo: FmAlgo) -> Rack
-```
-
-<p class="ref-owner" id="of-audio-ReeseBass"><a href="#audio-ReeseBass">audio.ReeseBass</a></p>
-
-<div class="ref-item" id="audio-ReeseBass-current_hz"><a class="ref-name" href="#audio-ReeseBass-current_hz">audio.ReeseBass.current_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L202" target="_blank" rel="noopener" title="audio.ReeseBass.current_hz on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.current_hz(r: ReeseBass) -> f32
-```
-
-Current pitch in Hz including glide, automation bend, and dive.
-
-<div class="ref-item" id="audio-ReeseBass-is_active"><a class="ref-name" href="#audio-ReeseBass-is_active">audio.ReeseBass.is_active</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L151" target="_blank" rel="noopener" title="audio.ReeseBass.is_active on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.is_active(r: ReeseBass) -> bool
-```
-
-Whether the voice is gated or still sounding above the `-100 dB` release floor.
-
-<div class="ref-item" id="audio-ReeseBass-new"><a class="ref-name" href="#audio-ReeseBass-new">audio.ReeseBass.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L61" target="_blank" rel="noopener" title="audio.ReeseBass.new on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.new() -> ReeseBass
-```
-
-<div class="ref-item" id="audio-ReeseBass-new_with_rate"><a class="ref-name" href="#audio-ReeseBass-new_with_rate">audio.ReeseBass.new_with_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L67" target="_blank" rel="noopener" title="audio.ReeseBass.new_with_rate on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.new_with_rate(sr_hz: f32) -> ReeseBass
-```
-
-Creates a `ReeseBass` configured for `sr_hz` Hz (non-positive or non-finite rates fall back to
-`SR_F32`; positive rates are clamped to `[8000.0, 768000.0]`).
-
-<div class="ref-item" id="audio-ReeseBass-release"><a class="ref-name" href="#audio-ReeseBass-release">audio.ReeseBass.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L145" target="_blank" rel="noopener" title="audio.ReeseBass.release on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.release(mut r: ReeseBass)
-```
-
-Closes the gate immediately so the note decays smoothly through `release_ms` to silence.
-Safe to call when already idle or releasing.
-
-<div class="ref-item" id="audio-ReeseBass-set_release"><a class="ref-name" href="#audio-ReeseBass-set_release">audio.ReeseBass.set_release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L138" target="_blank" rel="noopener" title="audio.ReeseBass.set_release on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.set_release(mut r: ReeseBass, ms: f32)
-```
-
-<div class="ref-item" id="audio-ReeseBass-set_sample_rate"><a class="ref-name" href="#audio-ReeseBass-set_sample_rate">audio.ReeseBass.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L91" target="_blank" rel="noopener" title="audio.ReeseBass.set_sample_rate on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.set_sample_rate(mut r: ReeseBass, sr_hz: f32)
-```
-
-Sets the voice's sample rate in Hz (default `SR_F32`). Non-positive or non-finite values fall
-back to `SR_F32`; positive values are clamped to `[8000.0, 768000.0]`. Updates envelope and
-filter coefficients without clearing filter state.
-
-<div class="ref-item" id="audio-ReeseBass-set_tone"><a class="ref-name" href="#audio-ReeseBass-set_tone">audio.ReeseBass.set_tone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L107" target="_blank" rel="noopener" title="audio.ReeseBass.set_tone on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.set_tone(mut r: ReeseBass, tone: ReeseTone)
-```
-
-Applies `tone`, recomputing the 4 per-saw frequency ratios once (never per sample).
-
-<div class="ref-item" id="audio-ReeseBass-step"><a class="ref-name" href="#audio-ReeseBass-step">audio.ReeseBass.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L207" target="_blank" rel="noopener" title="audio.ReeseBass.step on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.step(mut r: ReeseBass) -> (f32, f32)
-```
-
-Steps one stereo sample `(L, R)`; the sub is identical in both channels (mono by construction).
-
-<div class="ref-item" id="audio-ReeseBass-trigger"><a class="ref-name" href="#audio-ReeseBass-trigger">audio.ReeseBass.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L157" target="_blank" rel="noopener" title="audio.ReeseBass.trigger on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.trigger(mut r: ReeseBass, freq_hz: f32, vel: f32, dur_frames: u64, glide_ms: f32, attack_ms: f32, release_ms: f32, dive_oct: f32)
-```
-
-Starts (or legato-glides to) a note at `freq_hz` held `dur_frames`, with millisecond `attack_ms`
-and `release_ms`, a log-domain `glide_ms`, and an optional `dive_oct` octave drop onto the note.
-
-<div class="ref-item" id="audio-ReeseBass-update_quantum"><a class="ref-name" href="#audio-ReeseBass-update_quantum">audio.ReeseBass.update_quantum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/reese.blood#L192" target="_blank" rel="noopener" title="audio.ReeseBass.update_quantum on GitHub">pkg/audio/dsp/synth/reese.blood ↗</a></div>
-
-```blood sig
-pub fn ReeseBass.update_quantum(mut r: ReeseBass)
-```
-
-Control-rate (`Q = 64`) update: Ladder cutoff tracks the punch envelope with zipper-free ramps.
-
-<p class="ref-owner" id="of-audio-Ring"><a href="#audio-Ring">audio.Ring</a></p>
-
-<div class="ref-item" id="audio-Ring-available"><a class="ref-name" href="#audio-Ring-available">audio.Ring.available</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L44" target="_blank" rel="noopener" title="audio.Ring.available on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.available(r: Ring) -> u64
-```
-
-Remaining free sample slots before overwriting or dropping.
-
-<div class="ref-item" id="audio-Ring-capacity"><a class="ref-name" href="#audio-Ring-capacity">audio.Ring.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L38" target="_blank" rel="noopener" title="audio.Ring.capacity on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.capacity(r: Ring) -> u64
-```
-
-Total sample capacity (always a power of two).
-
-<div class="ref-item" id="audio-Ring-clear"><a class="ref-name" href="#audio-Ring-clear">audio.Ring.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L50" target="_blank" rel="noopener" title="audio.Ring.clear on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.clear(mut r: Ring)
-```
-
-Discards all buffered samples and resets the read cursor and drop counter.
-
-<div class="ref-item" id="audio-Ring-drain_into"><a class="ref-name" href="#audio-Ring-drain_into">audio.Ring.drain_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L130" target="_blank" rel="noopener" title="audio.Ring.drain_into on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.drain_into(mut r: Ring, mut out: [f32]) -> u64
-```
-
-Copies up to `out.len()` oldest unread samples into `out` and advances the read cursor.
-
-<div class="ref-item" id="audio-Ring-is_empty"><a class="ref-name" href="#audio-Ring-is_empty">audio.Ring.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L47" target="_blank" rel="noopener" title="audio.Ring.is_empty on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.is_empty(r: Ring) -> bool
-```
-
-Whether the ring currently holds zero unread samples.
-
-<div class="ref-item" id="audio-Ring-len"><a class="ref-name" href="#audio-Ring-len">audio.Ring.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L41" target="_blank" rel="noopener" title="audio.Ring.len on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.len(r: Ring) -> u64
-```
-
-Number of unread samples currently buffered.
-
-<div class="ref-item" id="audio-Ring-new"><a class="ref-name" href="#audio-Ring-new">audio.Ring.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L26" target="_blank" rel="noopener" title="audio.Ring.new on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.new(min_cap: u64) -> Ring
-```
-
-Allocates a ring buffer rounded up to the next power of two (at least `min_cap` samples).
-
-<div class="ref-item" id="audio-Ring-push_bounded"><a class="ref-name" href="#audio-Ring-push_bounded">audio.Ring.push_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L88" target="_blank" rel="noopener" title="audio.Ring.push_bounded on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.push_bounded(mut r: Ring, samples: [f32]) -> u64
-```
-
-Pushes up to `available()` samples without overwriting unread audio. Returns how many
-samples were written; overflow increments `r.dropped`.
-
-<div class="ref-item" id="audio-Ring-push_overwrite"><a class="ref-name" href="#audio-Ring-push_overwrite">audio.Ring.push_overwrite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L103" target="_blank" rel="noopener" title="audio.Ring.push_overwrite on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.push_overwrite(mut r: Ring, samples: [f32])
-```
-
-Appends every sample, overwriting the oldest samples when full (suited for always-warm
-pre-roll buffers). Increments `r.dropped` for every overwritten or skipped sample.
-
-<div class="ref-item" id="audio-Ring-snapshot_tail"><a class="ref-name" href="#audio-Ring-snapshot_tail">audio.Ring.snapshot_tail</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/core/ring.blood#L141" target="_blank" rel="noopener" title="audio.Ring.snapshot_tail on GitHub">pkg/audio/core/ring.blood ↗</a></div>
-
-```blood sig
-pub fn Ring.snapshot_tail(r: Ring, want: u64, mut out: [f32]) -> u64
-```
-
-Copies up to the newest `want` samples (capped by `r.len()` and `out.len()`) in
-oldest-to-newest order without consuming them.
-
-<p class="ref-owner" id="of-audio-ScheduledEvent"><a href="#audio-ScheduledEvent">audio.ScheduledEvent</a></p>
-
-<div class="ref-item" id="audio-ScheduledEvent-frame"><a class="ref-name" href="#audio-ScheduledEvent-frame">audio.ScheduledEvent.frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/events.blood#L178" target="_blank" rel="noopener" title="audio.ScheduledEvent.frame on GitHub">pkg/audio/dsp/events.blood ↗</a></div>
-
-```blood sig
-pub fn ScheduledEvent.frame(ev: ScheduledEvent) -> u64
-```
-
-Sample frame at which `ev` fires.
-
-<p class="ref-owner" id="of-audio-Score"><a href="#audio-Score">audio.Score</a></p>
-
-<div class="ref-item" id="audio-Score-automate_ns"><a class="ref-name" href="#audio-Score-automate_ns">audio.Score.automate_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L136" target="_blank" rel="noopener" title="audio.Score.automate_ns on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.automate_ns(mut sc: Score, param: AutoParam, start_ns: u64, end_ns: u64, from: f32, to: f32, curve: AutoCurve)
-```
-
-Ramps `param` from `from` to `to` across `[start_ns, end_ns)` on `curve` (sample-accurate start).
-
-<div class="ref-item" id="audio-Score-bass"><a class="ref-name" href="#audio-Score-bass">audio.Score.bass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L215" target="_blank" rel="noopener" title="audio.Score.bass on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.bass(mut sc: Score, rack: Rack, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32, glide_ms: f32)
-```
-
-Schedules a 16th-note scale-degree sub-bass pattern (`'1'..'9'` trigger degree, `'~'` holds, `'.'` rests).
-
-<div class="ref-item" id="audio-Score-bass_note_ns"><a class="ref-name" href="#audio-Score-bass_note_ns">audio.Score.bass_note_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L255" target="_blank" rel="noopener" title="audio.Score.bass_note_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.bass_note_ns(mut sc: Score, rack: Rack, at_ns: u64, dur_ns: u64, midi_note: f32, vel: f32, glide_ms: f32)
-```
-
-Schedules an exact nanosecond sub-bass note (`midi_note` fractional for custom drops/bends).
-
-<div class="ref-item" id="audio-Score-boom"><a class="ref-name" href="#audio-Score-boom">audio.Score.boom</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L208" target="_blank" rel="noopener" title="audio.Score.boom on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.boom(mut sc: Score, spec: BoomSpec)
-```
-
-Schedules one typed monumental trailer bass drum impact (`BoomSpec`): `CinemaDrum` at exact
-nanosecond `at_ns` (`midi` e.g. `31.0 = G1 = 49.0 Hz`, `decay_ms` seismic sub tail, `punch` mallet
-crack & 3-stage snap, `grit` 2x analog transformer saturation, `room` dark IMAX cavern send).
-
-<div class="ref-item" id="audio-Score-bounce"><a class="ref-name" href="#audio-Score-bounce">audio.Score.bounce</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L182" target="_blank" rel="noopener" title="audio.Score.bounce on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
-
-```blood sig
-pub fn Score.bounce(sc: Score, kit: KitBank) -> Buffer
-```
-
-Bounces `sc` offline as a non-looping one-shot cue: mixes `room_air` pre-master, applies smooth start/end
-edge-guard fades (`144` / `4560` frames) plus optional `tail_fade_ns`, and masters to `target_lufs` / `ceiling_dbtp`.
-
-<div class="ref-item" id="audio-Score-bounce_loop"><a class="ref-name" href="#audio-Score-bounce_loop">audio.Score.bounce_loop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L205" target="_blank" rel="noopener" title="audio.Score.bounce_loop on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
-
-```blood sig
-pub fn Score.bounce_loop(sc: Score, kit: KitBank, spec: LoopSpec) -> Buffer
-```
-
-Bounces `sc` as a seamless cyclic loop: renders `preroll_ns + loop_ns + tail_ns` with zero edge-fade
-destruction, wraps the ring-out tail additively onto the loop head, mixes any `room_air` pre-master,
-and masters cyclically via `master_loop` across `[tail_preroll | loop | head_postroll]`.
-Only the folded ring-out gets a fade. Applying the one-shot Score.tail_fade here
-would drop the body to silence just before it wraps to the head.
-
-<div class="ref-item" id="audio-Score-bounce_raw"><a class="ref-name" href="#audio-Score-bounce_raw">audio.Score.bounce_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L170" target="_blank" rel="noopener" title="audio.Score.bounce_raw on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
-
-```blood sig
-pub fn Score.bounce_raw(sc: Score, kit: KitBank) -> Buffer
-```
-
-Bounces `sc` raw (no edge fades, no mastering) in `1024`-frame chunks, mixing any `room_air` seamlessly.
-
-<div class="ref-item" id="audio-Score-bounce_stems"><a class="ref-name" href="#audio-Score-bounce_stems">audio.Score.bounce_stems</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L273" target="_blank" rel="noopener" title="audio.Score.bounce_stems on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
-
-```blood sig
-pub fn Score.bounce_stems(sc: Score, kit: KitBank) -> Vec<StemBuffer>
-```
-
-Bounces `sc` into separated labeled stereo stems in a single studio pass, passing each active
-stem through the score's shared mono-bass crossover and bus glue compressor gain curve so the
-sample-wise sum of all returned stems matches `Score.bounce_raw` within `<= -120 dB` RMS
-(including nonlinear `grit_fx` via the `"bus_grit"` stem and optional `"room_air"`). Silent
-stems are omitted.
-
-<div class="ref-item" id="audio-Score-braam"><a class="ref-name" href="#audio-Score-braam">audio.Score.braam</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L228" target="_blank" rel="noopener" title="audio.Score.braam on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.braam(mut sc: Score, spec: BraamSpec)
-```
-
-Schedules one typed dark Hans Zimmer / Inception `BRAAAM` sub-horn swell (`BraamSpec`) held
-`dur_ns`, blooming its 4-pole ZDF Ladder across `swell_ms` with `grit` tube snarl, an optional
-`dissonant_st` tension partial (`1.0` = minor-2nd rub, `0.0` = pure octave brass) and `room` send.
-
-<div class="ref-item" id="audio-Score-chip"><a class="ref-name" href="#audio-Score-chip">audio.Score.chip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L173" target="_blank" rel="noopener" title="audio.Score.chip on GitHub">pkg/audio/score/voices.blood ↗</a></div>
-
-```blood sig
-pub fn Score.chip(mut sc: Score, wave: ChipWave, duty: ChipDuty, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32)
-```
-
-Schedules a 16th-note scale-degree 8-bit chiptune melody/bass lane across `[bar_start..=bar_end]`.
-
-<div class="ref-item" id="audio-Score-chip_note"><a class="ref-name" href="#audio-Score-chip_note">audio.Score.chip_note</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L144" target="_blank" rel="noopener" title="audio.Score.chip_note on GitHub">pkg/audio/score/voices.blood ↗</a></div>
-
-```blood sig
-pub fn Score.chip_note(mut sc: Score, spec: ChipSpec)
-```
-
-Schedules one 8-bit NES / Game Boy chiptune note (`ChipSpec`) with optional 3-note arp & pitch glide.
-
-<div class="ref-item" id="audio-Score-compile_studio"><a class="ref-name" href="#audio-Score-compile_studio">audio.Score.compile_studio</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L49" target="_blank" rel="noopener" title="audio.Score.compile_studio on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
-
-```blood sig
-pub fn Score.compile_studio(sc: Score) -> Studio
-```
-
-Compiles `sc` into a pre-allocated, event-sorted `Studio` ready for zero-allocation `render_block` calls.
-
-<div class="ref-item" id="audio-Score-cue_ns"><a class="ref-name" href="#audio-Score-cue_ns">audio.Score.cue_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L360" target="_blank" rel="noopener" title="audio.Score.cue_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.cue_ns(mut sc: Score, rack: Rack, role: PadRole, at_ns: u64, gain_db: f32, pitch_st: f32, pan: f32)
-```
-
-Places an onset-aligned hybrid hardware foley + modal body cue at exact nanosecond `at_ns`.
-
-<div class="ref-item" id="audio-Score-drum_hit"><a class="ref-name" href="#audio-Score-drum_hit">audio.Score.drum_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L136" target="_blank" rel="noopener" title="audio.Score.drum_hit on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.drum_hit(mut sc: Score, spec: DrumSpec)
-```
-
-Places one typed drum / foley hit (`DrumSpec`) at its exact nanosecond.
-
-<div class="ref-item" id="audio-Score-drums"><a class="ref-name" href="#audio-Score-drums">audio.Score.drums</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L68" target="_blank" rel="noopener" title="audio.Score.drums on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.drums(mut sc: Score, rack: Rack, role: PadRole, bar_start: u32, bar_end: u32, steps: str, vels: str)
-```
-
-Schedules a 16th-note drum pattern across 1-based inclusive bars `[bar_start..=bar_end]`.
-
-<div class="ref-item" id="audio-Score-drums_panned"><a class="ref-name" href="#audio-Score-drums_panned">audio.Score.drums_panned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L81" target="_blank" rel="noopener" title="audio.Score.drums_panned on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.drums_panned(mut sc: Score, rack: Rack, role: PadRole, bar_start: u32, bar_end: u32, steps: str, vels: str, pan: Option<f32>, pitch_st: f32)
-```
-
-Schedules a 16th-note drum pattern with explicit stereo pan and semitone pitch offset.
-
-<div class="ref-item" id="audio-Score-glass"><a class="ref-name" href="#audio-Score-glass">audio.Score.glass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L83" target="_blank" rel="noopener" title="audio.Score.glass on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.glass(mut sc: Score, spec: GlassSpec)
-```
-
-Schedules one typed FM glass partial (`GlassSpec`): a pluck when `attack_ms <= 1.2` and
-`decay_mul == 1`, otherwise a slow-blooming drone whose L/R carriers are detuned `±detune_cents`.
-
-<div class="ref-item" id="audio-Score-glass_chord_ns"><a class="ref-name" href="#audio-Score-glass_chord_ns">audio.Score.glass_chord_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L107" target="_blank" rel="noopener" title="audio.Score.glass_chord_ns on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.glass_chord_ns(mut sc: Score, rack: Rack, at_ns: u64, chord: Chord, vel: f32, attack_ms: f32, decay_mul: f32, spread_cents: f32, stagger_ms: f32)
-```
-
-A glass cluster: every chord note blooms with its own micro-detune (`cluster_detune_cents`) and a
-fanned stereo position, staggered by `stagger_ms`.
-
-<div class="ref-item" id="audio-Score-grit_fx"><a class="ref-name" href="#audio-Score-grit_fx">audio.Score.grit_fx</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L206" target="_blank" rel="noopener" title="audio.Score.grit_fx on GitHub">pkg/audio/score/voices.blood ↗</a></div>
-
-```blood sig
-pub fn Score.grit_fx(mut sc: Score, spec: GritSpec)
-```
-
-Enables the zero-allocation `GritFx` character processor on the mix bus (decimator, bitcrusher,
-2x oversampled soft tape drive, and 2-tap LFO stereo chorus).
-
-<div class="ref-item" id="audio-Score-lock_steps"><a class="ref-name" href="#audio-Score-lock_steps">audio.Score.lock_steps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L154" target="_blank" rel="noopener" title="audio.Score.lock_steps on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.lock_steps(mut sc: Score, param: AutoParam, bar_start: u32, bar_end: u32, steps: str, lo: f32, hi: f32, glide_ms: f32)
-```
-
-Per-step parameter locks across `[bar_start..=bar_end]`: each digit `'0'..'9'` in `steps` locks
-`param` to `lo + (hi - lo) * d / 9` on that 16th, gliding there from the lane's current value in
-`glide_ms` (`0` = hard lock). The first glide starts at the rack setting. `'.'` leaves the lane where it is.
-Odd-step locks follow groove swing without jitter; kicks stay on the straight grid.
-
-<div class="ref-item" id="audio-Score-master_target"><a class="ref-name" href="#audio-Score-master_target">audio.Score.master_target</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L43" target="_blank" rel="noopener" title="audio.Score.master_target on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.master_target(mut sc: Score, target_lufs: f32, ceiling_dbtp: f32)
-```
-
-<div class="ref-item" id="audio-Score-modal_hit"><a class="ref-name" href="#audio-Score-modal_hit">audio.Score.modal_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L160" target="_blank" rel="noopener" title="audio.Score.modal_hit on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.modal_hit(mut sc: Score, spec: ModalSpec)
-```
-
-Triggers one typed 16-mode physical resonator hit (`ScheduledEvent.ModalHit`) — wood, glass, metal or
-membrane body under a mallet/switch excitation, with its own room send.
-
-<div class="ref-item" id="audio-Score-mono_below"><a class="ref-name" href="#audio-Score-mono_below">audio.Score.mono_below</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L12" target="_blank" rel="noopener" title="audio.Score.mono_below on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.mono_below(mut sc: Score, hz: f32)
-```
-
-Collapses side content below `hz` to mono with the 48 dB/oct crossover (default 120 Hz).
-
-<div class="ref-item" id="audio-Score-new"><a class="ref-name" href="#audio-Score-new">audio.Score.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L25" target="_blank" rel="noopener" title="audio.Score.new on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.new(groove: Groove, key: Key, dur_ns: u64) -> Score
-```
-
-<div class="ref-item" id="audio-Score-pluck"><a class="ref-name" href="#audio-Score-pluck">audio.Score.pluck</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L273" target="_blank" rel="noopener" title="audio.Score.pluck on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.pluck(mut sc: Score, rack: Rack, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32)
-```
-
-Schedules a 16th-note 4-op FM glassy arpeggio/pulse pattern across `[bar_start..=bar_end]`.
-
-<div class="ref-item" id="audio-Score-pluck_chord_ns"><a class="ref-name" href="#audio-Score-pluck_chord_ns">audio.Score.pluck_chord_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L338" target="_blank" rel="noopener" title="audio.Score.pluck_chord_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.pluck_chord_ns(mut sc: Score, rack: Rack, at_ns: u64, chord: Chord, vel: f32, stagger_ms: f32)
-```
-
-Triggers a voiced multi-note 4-op FM chord stab at `at_ns` with subtle stereo voice spread.
-
-<div class="ref-item" id="audio-Score-reese"><a class="ref-name" href="#audio-Score-reese">audio.Score.reese</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L51" target="_blank" rel="noopener" title="audio.Score.reese on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.reese(mut sc: Score, rack: Rack, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32, glide_ms: f32, tone: ReeseTone)
-```
-
-Schedules a 16th-note scale-degree Reese pattern (`'1'..'9'` onset, `'~'` hold, `'.'` rest).
-
-<div class="ref-item" id="audio-Score-reese_note"><a class="ref-name" href="#audio-Score-reese_note">audio.Score.reese_note</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L32" target="_blank" rel="noopener" title="audio.Score.reese_note on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.reese_note(mut sc: Score, spec: ReeseSpec)
-```
-
-Schedules one typed tectonic Reese note (`ReeseSpec`): `Rack` macros drive its attack, release
-and room send, `tone` its timbre, `dive_oct` an optional octave dive.
-
-<div class="ref-item" id="audio-Score-render_loop_wav"><a class="ref-name" href="#audio-Score-render_loop_wav">audio.Score.render_loop_wav</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L252" target="_blank" rel="noopener" title="audio.Score.render_loop_wav on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
-
-```blood sig
-pub fn Score.render_loop_wav(sc: Score, kit: KitBank, spec: LoopSpec, path: str) -> Buffer needs { std.sys.Fs } fails { Error }
-```
-
-Bounces `sc` as a seamless cyclic loop under `spec` and writes a 24-bit stereo WAV file to `path`.
-
-<div class="ref-item" id="audio-Score-render_wav"><a class="ref-name" href="#audio-Score-render_wav">audio.Score.render_wav</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/bounce.blood#L245" target="_blank" rel="noopener" title="audio.Score.render_wav on GitHub">pkg/audio/score/bounce.blood ↗</a></div>
-
-```blood sig
-pub fn Score.render_wav(sc: Score, kit: KitBank, path: str) -> Buffer needs { std.sys.Fs } fails { Error }
-```
-
-Bounces `sc` as a one-shot and writes a deterministic 24-bit stereo WAV file to `path`.
-
-<div class="ref-item" id="audio-Score-riser_ns"><a class="ref-name" href="#audio-Score-riser_ns">audio.Score.riser_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L366" target="_blank" rel="noopener" title="audio.Score.riser_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.riser_ns(mut sc: Score, rack: Rack, start_ns: u64, end_ns: u64, gain_db: f32)
-```
-
-Triggers a filtered stereo noise + shimmer tension riser spanning `[start_ns, end_ns)`.
-
-<div class="ref-item" id="audio-Score-room_air"><a class="ref-name" href="#audio-Score-room_air">audio.Score.room_air</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L49" target="_blank" rel="noopener" title="audio.Score.room_air on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.room_air(mut sc: Score, clip_slot: u64, gain_db: f32)
-```
-
-Mixes a continuous studio room-air recording underneath the mastered stems at its natural floor.
-
-<div class="ref-item" id="audio-Score-sidechain_pulse_ns"><a class="ref-name" href="#audio-Score-sidechain_pulse_ns">audio.Score.sidechain_pulse_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L383" target="_blank" rel="noopener" title="audio.Score.sidechain_pulse_ns on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.sidechain_pulse_ns(mut sc: Score, at_ns: u64, vel: f32)
-```
-
-Triggers an explicit sidechain pump envelope at `at_ns` (useful on ghost kicks or sub drops).
-
-<div class="ref-item" id="audio-Score-sidechain_pump_db"><a class="ref-name" href="#audio-Score-sidechain_pump_db">audio.Score.sidechain_pump_db</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/score.blood#L39" target="_blank" rel="noopener" title="audio.Score.sidechain_pump_db on GitHub">pkg/audio/score/score.blood ↗</a></div>
-
-```blood sig
-pub fn Score.sidechain_pump_db(mut sc: Score, db: f32)
-```
-
-<div class="ref-item" id="audio-Score-space"><a class="ref-name" href="#audio-Score-space">audio.Score.space</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L7" target="_blank" rel="noopener" title="audio.Score.space on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.space(mut sc: Score, t60_s: f32, predelay_ms: f32, damp: f32, size: f32)
-```
-
-Shapes the shared FDN cavern for the whole score (`size` 0.5..1.35, `damp` 0..1 = darker tail).
-
-<div class="ref-item" id="audio-Score-string_pluck"><a class="ref-name" href="#audio-Score-string_pluck">audio.Score.string_pluck</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L85" target="_blank" rel="noopener" title="audio.Score.string_pluck on GitHub">pkg/audio/score/voices.blood ↗</a></div>
-
-```blood sig
-pub fn Score.string_pluck(mut sc: Score, spec: PluckSpec)
-```
-
-Schedules one physical Karplus-Strong plucked-string note (`PluckSpec`).
-
-<div class="ref-item" id="audio-Score-string_plucks"><a class="ref-name" href="#audio-Score-string_plucks">audio.Score.string_plucks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L103" target="_blank" rel="noopener" title="audio.Score.string_plucks on GitHub">pkg/audio/score/voices.blood ↗</a></div>
-
-```blood sig
-pub fn Score.string_plucks(mut sc: Score, bar_start: u32, bar_end: u32, degree_steps: str, vels: str, octave: i32, damping: f32, pick_pos: f32, bright: f32)
-```
-
-Schedules a 16th-note scale-degree Karplus-Strong plucked-string pattern across `[bar_start..=bar_end]`.
-
-<div class="ref-item" id="audio-Score-swell"><a class="ref-name" href="#audio-Score-swell">audio.Score.swell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L184" target="_blank" rel="noopener" title="audio.Score.swell on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.swell(mut sc: Score, cue: SwellCue)
-```
-
-A typed reverse-reverb pre-swell (`SwellCue`) that crests and cuts dead-clean exactly on its
-`end_ns` downbeat (tone pitched at `midi`, `breath` 0 = tonal .. 1 = dark breath).
-
-<div class="ref-item" id="audio-Score-tail_fade"><a class="ref-name" href="#audio-Score-tail_fade">audio.Score.tail_fade</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/dark.blood#L17" target="_blank" rel="noopener" title="audio.Score.tail_fade on GitHub">pkg/audio/score/dark.blood ↗</a></div>
-
-```blood sig
-pub fn Score.tail_fade(mut sc: Score, start_ns: u64)
-```
-
-On one-shot bounces, fades the whole mix to silence from `start_ns` to the end of the score (pre-master).
-
-<div class="ref-item" id="audio-Score-vocal_chord_ns"><a class="ref-name" href="#audio-Score-vocal_chord_ns">audio.Score.vocal_chord_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L54" target="_blank" rel="noopener" title="audio.Score.vocal_chord_ns on GitHub">pkg/audio/score/voices.blood ↗</a></div>
-
-```blood sig
-pub fn Score.vocal_chord_ns(mut sc: Score, at_ns: u64, dur_ns: u64, chord: Chord, vowel: Vowel, vowel_end: Vowel, vel: f32, stagger_ms: f32)
-```
-
-Schedules a multi-voice choir chord (`Chord`) morphing from `vowel` to `vowel_end` across `dur_ns`,
-fanned across the stereo stage with natural human micro-detune.
-
-<div class="ref-item" id="audio-Score-vocal_note"><a class="ref-name" href="#audio-Score-vocal_note">audio.Score.vocal_note</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/voices.blood#L23" target="_blank" rel="noopener" title="audio.Score.vocal_note on GitHub">pkg/audio/score/voices.blood ↗</a></div>
-
-```blood sig
-pub fn Score.vocal_note(mut sc: Score, spec: VocalSpec)
-```
-
-Schedules one 3-band formant vocal / choir note (`VocalSpec`) with optional vowel morph & pitch glide.
-
-<p class="ref-owner" id="of-audio-sfx-Biquad"><a href="#audio-sfx-Biquad">audio.sfx.Biquad</a></p>
-
-<div class="ref-item" id="audio-sfx-Biquad-set_bandpass"><a class="ref-name" href="#audio-sfx-Biquad-set_bandpass">audio.sfx.Biquad.set_bandpass</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L258" target="_blank" rel="noopener" title="audio.sfx.Biquad.set_bandpass on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
-
-```blood sig
-pub fn Biquad.set_bandpass(mut f: Biquad, sr: f64, f0: f64, q: f64)
-```
-
-Replaces `f`'s coefficients with a constant-0 dB-peak bandpass without clearing delay state.
-
-<div class="ref-item" id="audio-sfx-Biquad-step"><a class="ref-name" href="#audio-sfx-Biquad-step">audio.sfx.Biquad.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L250" target="_blank" rel="noopener" title="audio.sfx.Biquad.step on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
-
-```blood sig
-pub fn Biquad.step(mut f: Biquad, x: f64) -> f64
-```
-
-Advances `f` by one sample `x`.
-
-<p class="ref-owner" id="of-audio-sfx-FoleyLevel"><a href="#audio-sfx-FoleyLevel">audio.sfx.FoleyLevel</a></p>
-
-<div class="ref-item" id="audio-sfx-FoleyLevel-gain"><a class="ref-name" href="#audio-sfx-FoleyLevel-gain">audio.sfx.FoleyLevel.gain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L28" target="_blank" rel="noopener" title="audio.sfx.FoleyLevel.gain on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
-
-```blood sig
-pub fn FoleyLevel.gain(lvl: FoleyLevel) -> f64
-```
-
-The calibrated linear gain of `lvl` (`Hero 0.30` .. `Bed 0.08`).
-
-<p class="ref-owner" id="of-audio-sfx-Track"><a href="#audio-sfx-Track">audio.sfx.Track</a></p>
-
-<div class="ref-item" id="audio-sfx-Track-add_anticipation_riser"><a class="ref-name" href="#audio-sfx-Track-add_anticipation_riser">audio.sfx.Track.add_anticipation_riser</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L334" target="_blank" rel="noopener" title="audio.sfx.Track.add_anticipation_riser on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
-
-```blood sig
-pub fn Track.add_anticipation_riser(mut tr: Track, hit_s: f64, lead_s: f64, level_db: f32)
-```
-
-A breath in before a hit: band-passed air sweeping exponentially from `380 Hz` to `7.2 kHz`
-over a quiet `36 -> 72 Hz` sub-rise, swelling exponentially for `lead_s` (voiced for
-`0.18..0.36 s`) and peaking at `level_db` dBFS a few milliseconds before `hit_s`. Releases in
-`3.5 ms` and is silent from `hit_s` on. A lead reaching before time 0 is shortened to fit.
-
-<div class="ref-item" id="audio-sfx-Track-add_bronze_gong"><a class="ref-name" href="#audio-sfx-Track-add_bronze_gong">audio.sfx.Track.add_bronze_gong</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/velvet.blood#L130" target="_blank" rel="noopener" title="audio.sfx.Track.add_bronze_gong on GitHub">pkg/audio/sfx/velvet.blood ↗</a></div>
-
-```blood sig
-pub fn Track.add_bronze_gong(mut tr: Track, at_ns: u64, gain: f64)
-```
-
-Mixes a 5.5-second detuned bronze tam-tam strike into `tr` at `at_ns`, scaled by `gain`.
-
-<div class="ref-item" id="audio-sfx-Track-add_cinema_impact"><a class="ref-name" href="#audio-sfx-Track-add_cinema_impact">audio.sfx.Track.add_cinema_impact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L511" target="_blank" rel="noopener" title="audio.sfx.Track.add_cinema_impact on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
-
-```blood sig
-pub fn Track.add_cinema_impact(mut tr: Track, hit_s: f64, pitch: f64, level_db: f32)
-```
-
-Pure procedural cinema impact on `hit_s` peaking at `level_db` dBFS: a `92 -> 36 Hz` soft-clipped
-sine sub-drop under synthesized felt/wood body and crisp metal edge transients.
-`pitch` (clamped to `0.5..2.0`) tunes all three layers; exact silence returns within `140 ms`.
-
-<div class="ref-item" id="audio-sfx-Track-add_cinema_impact_with"><a class="ref-name" href="#audio-sfx-Track-add_cinema_impact_with">audio.sfx.Track.add_cinema_impact_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L528" target="_blank" rel="noopener" title="audio.sfx.Track.add_cinema_impact_with on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
-
-```blood sig
-pub fn Track.add_cinema_impact_with(mut tr: Track, body: [f32], body_sr: u32, edge: [f32], edge_sr: u32, hit_s: f64, pitch: f64, level_db: f32)
-```
-
-Cinema impact on `hit_s` layering caller-supplied stereo `body` (gated to `1.5 ms` lead,
-`38 ms` hold, `52 ms` decay) and `edge` (`0.5 ms` lead, `7 ms` hold, `18 ms` decay) transients
-over the `92 -> 36 Hz` sub-drop, peaking at `level_db` dBFS. Either slice may be empty
-(e.g. `let empty: [f32; 0] = []`) to omit that layer.
-
-<div class="ref-item" id="audio-sfx-Track-add_early_reflections"><a class="ref-name" href="#audio-sfx-Track-add_early_reflections">audio.sfx.Track.add_early_reflections</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L585" target="_blank" rel="noopener" title="audio.sfx.Track.add_early_reflections on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.add_early_reflections(mut tr: Track, mix: f32)
-```
-
-Applies decorrelated L/R Schroeder comb/allpass early reflections (`1557/1617` L vs `1583/1651` R
-at 48 kHz) to widen stereo space cleanly without Haas comb-filtering when folded to mono.
-
-<div class="ref-item" id="audio-sfx-Track-add_harmonic_tick"><a class="ref-name" href="#audio-sfx-Track-add_harmonic_tick">audio.sfx.Track.add_harmonic_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L551" target="_blank" rel="noopener" title="audio.sfx.Track.add_harmonic_tick on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
-
-```blood sig
-pub fn Track.add_harmonic_tick(mut tr: Track, hit_s: f64, freq_hz: f64, pan: f32, level_db: f32)
-```
-
-A small musical ping on `hit_s`: a damped glass resonance on `freq_hz` (e.g. `HARMONIC_D5`,
-`harmonic_tick_hz(step)`) over a short wooden knock an octave below and a pure fundamental
-that carries the pitch, at `pan` (`-1..1`), peaking at `level_db` dBFS and gone within `300 ms`.
-
-<div class="ref-item" id="audio-sfx-Track-add_room_tone"><a class="ref-name" href="#audio-sfx-Track-add_room_tone">audio.sfx.Track.add_room_tone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L477" target="_blank" rel="noopener" title="audio.sfx.Track.add_room_tone on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.add_room_tone(mut tr: Track, level_dbfs: f32)
-```
-
-Adds a deterministic decorrelated stereo 3-pole Paul Kellet pink-noise analog room floor
-calibrated to `level_dbfs` RMS (e.g. `-42.0`), eliminating sterile exact-`0.0` silence.
-
-<div class="ref-item" id="audio-sfx-Track-add_studio_bed"><a class="ref-name" href="#audio-sfx-Track-add_studio_bed">audio.sfx.Track.add_studio_bed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/cinema_sfx.blood#L164" target="_blank" rel="noopener" title="audio.sfx.Track.add_studio_bed on GitHub">pkg/audio/sfx/cinema_sfx.blood ↗</a></div>
-
-```blood sig
-pub fn Track.add_studio_bed(mut tr: Track, dur_s: f64, root_hz: f64, level_db: f32)
-```
-
-Lays a studio floor under the whole track: a soft sub-drone on `root_hz` (e.g. `55.0`, clamped
-to `24..220`) with breathing upper harmonics and filtered air, calibrated to `level_db` dBFS
-RMS (e.g. `-38.0`).
-
-The bed is exactly periodic over `dur_s`: every overtone and breath completes a whole number of
-cycles and the air repeats sample-for-sample with warmed filter state across the loop seam.
-
-<div class="ref-item" id="audio-sfx-Track-add_velvet_swell"><a class="ref-name" href="#audio-sfx-Track-add_velvet_swell">audio.sfx.Track.add_velvet_swell</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/velvet.blood#L203" target="_blank" rel="noopener" title="audio.sfx.Track.add_velvet_swell on GitHub">pkg/audio/sfx/velvet.blood ↗</a></div>
-
-```blood sig
-pub fn Track.add_velvet_swell(mut tr: Track, at_ns: u64, cue: VelvetCue)
-```
-
-Mixes a bowed C1/C2 bass swell, low-pass harmonic sweep, sub-drop, and bronze tam-tam strike
-into `tr` starting at `at_ns`.
-
-<div class="ref-item" id="audio-sfx-Track-brush"><a class="ref-name" href="#audio-sfx-Track-brush">audio.sfx.Track.brush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L273" target="_blank" rel="noopener" title="audio.sfx.Track.brush on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.brush(mut tr: Track, at_ns: u64, dur_ms: f64, f_hz: f64, pan: f32, gain: f64)
-```
-
-Short crisp pencil/brush stroke (bandpass-filtered micro-noise burst).
-
-<div class="ref-item" id="audio-sfx-Track-cascade_tick"><a class="ref-name" href="#audio-sfx-Track-cascade_tick">audio.sfx.Track.cascade_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L52" target="_blank" rel="noopener" title="audio.sfx.Track.cascade_tick on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
-
-```blood sig
-pub fn Track.cascade_tick(mut tr: Track, t_ns: u64, step_ix: u64, pan: f32, lvl: FoleyLevel)
-```
-
-Step `step_ix` of a cascade: a pitched wood-block tick climbing a pentatonic ladder (an octave
-up every five steps, capped at `3520 Hz`), so a domino or stagger rings upward.
-
-<div class="ref-item" id="audio-sfx-Track-cha_ching"><a class="ref-name" href="#audio-sfx-Track-cha_ching">audio.sfx.Track.cha_ching</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L433" target="_blank" rel="noopener" title="audio.sfx.Track.cha_ching on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.cha_ching(mut tr: Track, at_ns: u64, gain: f64)
-```
-
-Classic two-stage register/completion sparkle (latch slide + twin bell harmonics).
-
-<div class="ref-item" id="audio-sfx-Track-chime"><a class="ref-name" href="#audio-sfx-Track-chime">audio.sfx.Track.chime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L86" target="_blank" rel="noopener" title="audio.sfx.Track.chime on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.chime(mut tr: Track, at_ns: u64, freq_hz: f64, dur_ms: f64, harm2: f64, pan: f32, gain: f64)
-```
-
-Crisp glass/crystalline chime with gentle attack, soft 2nd harmonic, and micro stereo shimmer.
-
-<div class="ref-item" id="audio-sfx-Track-clack"><a class="ref-name" href="#audio-sfx-Track-clack">audio.sfx.Track.clack</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/modal.blood#L198" target="_blank" rel="noopener" title="audio.sfx.Track.clack on GitHub">pkg/audio/sfx/modal.blood ↗</a></div>
-
-```blood sig
-pub fn Track.clack(mut tr: Track, at_ns: u64, count: u32, span_ms: f64, pan: f32, gain: f64)
-```
-
-Decelerating split-flap wood-mode clack train (for odometer/ticker rolls and flap settles).
-
-<div class="ref-item" id="audio-sfx-Track-frames"><a class="ref-name" href="#audio-sfx-Track-frames">audio.sfx.Track.frames</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L40" target="_blank" rel="noopener" title="audio.sfx.Track.frames on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
-
-```blood sig
-pub fn Track.frames(tr: Track) -> u64
-```
-
-Number of interleaved stereo frames in `tr`.
-
-<div class="ref-item" id="audio-sfx-Track-friction"><a class="ref-name" href="#audio-sfx-Track-friction">audio.sfx.Track.friction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/modal.blood#L243" target="_blank" rel="noopener" title="audio.sfx.Track.friction on GitHub">pkg/audio/sfx/modal.blood ↗</a></div>
-
-```blood sig
-pub fn Track.friction(mut tr: Track, at_ns: u64, dur_ms: f64, f_lo: f64, f_hi: f64, pan0: f32, pan1: f32, gain: f64)
-```
-
-Bandpassed organic paper/marker grain noise sweep with stick-slip micro-texture.
-
-<div class="ref-item" id="audio-sfx-Track-glide_tone"><a class="ref-name" href="#audio-sfx-Track-glide_tone">audio.sfx.Track.glide_tone</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L308" target="_blank" rel="noopener" title="audio.sfx.Track.glide_tone on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.glide_tone(mut tr: Track, at_ns: u64, dur_ms: f64, f_start: f64, f_end: f64, pan_start: f32, pan_end: f32, gain: f64)
-```
-
-Smooth curved harmonic pitch glide (for animated arcs, links, and transitions).
-
-<div class="ref-item" id="audio-sfx-Track-grains"><a class="ref-name" href="#audio-sfx-Track-grains">audio.sfx.Track.grains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/grains.blood#L35" target="_blank" rel="noopener" title="audio.sfx.Track.grains on GitHub">pkg/audio/sfx/grains.blood ↗</a></div>
-
-```blood sig
-pub fn Track.grains(mut tr: Track, sound: audio.Buffer, at_ns: u64, scan: GrainScan)
-```
-
-Renders four overlapping Hann-windowed grain streams into `tr` starting at `at_ns`.
-The whole train is tapered at both edges so a reversed strike cannot click at its tail.
-
-<div class="ref-item" id="audio-sfx-Track-highlighter_swipe"><a class="ref-name" href="#audio-sfx-Track-highlighter_swipe">audio.sfx.Track.highlighter_swipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L448" target="_blank" rel="noopener" title="audio.sfx.Track.highlighter_swipe on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.highlighter_swipe(mut tr: Track, at_ns: u64, dur_ms: f64, pan0: f32, pan1: f32, gain: f64)
-```
-
-Warm felt-tip highlighter swipe across paper from `pan0` to `pan1`.
-
-<div class="ref-item" id="audio-sfx-Track-key_press"><a class="ref-name" href="#audio-sfx-Track-key_press">audio.sfx.Track.key_press</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L88" target="_blank" rel="noopener" title="audio.sfx.Track.key_press on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
-
-```blood sig
-pub fn Track.key_press(mut tr: Track, t_ns: u64, pan: f32, lvl: FoleyLevel)
-```
-
-A key press: a wood key tick with a faint metal switch click at `pan`.
-
-<div class="ref-item" id="audio-sfx-Track-key_tick"><a class="ref-name" href="#audio-sfx-Track-key_tick">audio.sfx.Track.key_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L383" target="_blank" rel="noopener" title="audio.sfx.Track.key_tick on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.key_tick(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
-```
-
-Crisp tactile mechanical keycap tick.
-
-<div class="ref-item" id="audio-sfx-Track-lock_hit"><a class="ref-name" href="#audio-sfx-Track-lock_hit">audio.sfx.Track.lock_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L43" target="_blank" rel="noopener" title="audio.sfx.Track.lock_hit on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
-
-```blood sig
-pub fn Track.lock_hit(mut tr: Track, t_ns: u64, pitch_hz: f64, pan: f32, lvl: FoleyLevel)
-```
-
-A pitched lock-in impact: a bright metal strike at `pitch_hz`, a glass ring an octave below,
-and a short wood body, all at `pan`.
-
-<div class="ref-item" id="audio-sfx-Track-master_clean"><a class="ref-name" href="#audio-sfx-Track-master_clean">audio.sfx.Track.master_clean</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L53" target="_blank" rel="noopener" title="audio.sfx.Track.master_clean on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
-
-```blood sig
-pub fn Track.master_clean(move tr: Track, target_lufs: f32, ceiling_dbtp: f32) -> audio.Buffer
-```
-
-Transparent broadcast master delegating to `audio.master_buffer_lufs` (BS.1770-4 integrated
-loudness + 4x oversampled lookahead true-peak limiter).
-
-<div class="ref-item" id="audio-sfx-Track-master_loop"><a class="ref-name" href="#audio-sfx-Track-master_loop">audio.sfx.Track.master_loop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L59" target="_blank" rel="noopener" title="audio.sfx.Track.master_loop on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
-
-```blood sig
-pub fn Track.master_loop(move tr: Track, target_lufs: f32, ceiling_dbtp: f32, preroll_ms: f32) -> audio.Buffer
-```
-
-Seam-warm cyclic loop master delegating to `audio.master_loop`.
-
-<div class="ref-item" id="audio-sfx-Track-mix_buffer"><a class="ref-name" href="#audio-sfx-Track-mix_buffer">audio.sfx.Track.mix_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L71" target="_blank" rel="noopener" title="audio.sfx.Track.mix_buffer on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
-
-```blood sig
-pub fn Track.mix_buffer(mut tr: Track, src: audio.Buffer, start_ns: u64, gain_db: f32)
-```
-
-Additively mixes a stereo `audio.Buffer` into `tr` starting at `start_ns`, scaled by
-`gain_db`. When sample rates differ, reads `src` via `audio.sinc8_stereo`.
-
-<div class="ref-item" id="audio-sfx-Track-modal_pop"><a class="ref-name" href="#audio-sfx-Track-modal_pop">audio.sfx.Track.modal_pop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L415" target="_blank" rel="noopener" title="audio.sfx.Track.modal_pop on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.modal_pop(mut tr: Track, at_ns: u64, gain: f64)
-```
-
-Warm, airy dialog/popover pop centred in the stereo field.
-
-<div class="ref-item" id="audio-sfx-Track-mouse_click"><a class="ref-name" href="#audio-sfx-Track-mouse_click">audio.sfx.Track.mouse_click</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L390" target="_blank" rel="noopener" title="audio.sfx.Track.mouse_click on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.mouse_click(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
-```
-
-Paired mouse-button down + up micro-impulse click (`52 ms` release gap).
-
-<div class="ref-item" id="audio-sfx-Track-new"><a class="ref-name" href="#audio-sfx-Track-new">audio.sfx.Track.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L27" target="_blank" rel="noopener" title="audio.sfx.Track.new on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
-
-```blood sig
-pub fn Track.new(duration_ns: u64, sample_rate: u32) -> Track
-```
-
-Allocates a silent stereo `Track` covering `duration_ns` at `sample_rate` Hz
-(defaulting `0` to `audio.SR` and a `0`-frame duration to 1 second), capped at
-`SFX_MAX_FRAMES` frames so no input can overflow or unboundedly allocate the buffer.
-
-<div class="ref-item" id="audio-sfx-Track-page_flip"><a class="ref-name" href="#audio-sfx-Track-page_flip">audio.sfx.Track.page_flip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L440" target="_blank" rel="noopener" title="audio.sfx.Track.page_flip on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.page_flip(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
-```
-
-Organic paper page flip arcing across the stereo image around `pan`.
-
-<div class="ref-item" id="audio-sfx-Track-proof_stamp"><a class="ref-name" href="#audio-sfx-Track-proof_stamp">audio.sfx.Track.proof_stamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L73" target="_blank" rel="noopener" title="audio.sfx.Track.proof_stamp on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
-
-```blood sig
-pub fn Track.proof_stamp(mut tr: Track, t_ns: u64, lvl: FoleyLevel)
-```
-
-A heavy proof stamp: a clean `96 -> 48 Hz` sub lock under a felt-and-wood press.
-
-<div class="ref-item" id="audio-sfx-Track-sample"><a class="ref-name" href="#audio-sfx-Track-sample">audio.sfx.Track.sample</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/sampler.blood#L98" target="_blank" rel="noopener" title="audio.sfx.Track.sample on GitHub">pkg/audio/sfx/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn Track.sample(mut tr: Track, clip: audio.Buffer, at_ns: u64, gain_db: f64, pan: f32, pitch: f64)
-```
-
-Mixes `clip` into `tr` starting at `at_ns`, scaled by `gain_db`, panned across `[-1, +1]`
-(equal-power, unity at centre), and played back `pitch` times faster through
-[`audio.sinc_stereo_bandlimited`](pkg-audio.html#audio-sinc_stereo_bandlimited) with 3 ms raised-cosine fades at both ends.
-
-Resamples `clip.sample_rate` to `tr.sample_rate` (a `0` clip rate inherits `tr.sample_rate`).
-No-ops on a `0` track rate, fewer than 2 source frames, `pitch <= 0.01`, non-finite arguments,
-overflowed/underflowed linear gain, or `at_ns` at/past the end of `tr`.
-
-<div class="ref-item" id="audio-sfx-Track-sample_hit"><a class="ref-name" href="#audio-sfx-Track-sample_hit">audio.sfx.Track.sample_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/sampler.blood#L113" target="_blank" rel="noopener" title="audio.sfx.Track.sample_hit on GitHub">pkg/audio/sfx/sampler.blood ↗</a></div>
-
-```blood sig
-pub fn Track.sample_hit(mut tr: Track, clip: audio.Buffer, hit_ns: u64, gain_db: f64, pan: f32, pitch: f64)
-```
-
-Mixes `clip` via `Track.sample` so its detected transient (`audio.Buffer.onset_frame`
-at `clip.sample_rate`, inheriting `tr.sample_rate` when `0`, scaled by `pitch`) lands on
-`hit_ns` rather than its pre-roll later. When the scaled pre-roll exceeds `hit_ns`, skips the
-pre-track playback frames while preserving the original edge fade position.
-
-<div class="ref-item" id="audio-sfx-Track-stamp_thunk"><a class="ref-name" href="#audio-sfx-Track-stamp_thunk">audio.sfx.Track.stamp_thunk</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L397" target="_blank" rel="noopener" title="audio.sfx.Track.stamp_thunk on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.stamp_thunk(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
-```
-
-Heavy rubber-stamp and desk body thump.
-
-<div class="ref-item" id="audio-sfx-Track-strike"><a class="ref-name" href="#audio-sfx-Track-strike">audio.sfx.Track.strike</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/modal.blood#L83" target="_blank" rel="noopener" title="audio.sfx.Track.strike on GitHub">pkg/audio/sfx/modal.blood ↗</a></div>
-
-```blood sig
-pub fn Track.strike(mut tr: Track, at_ns: u64, mat: ModalMaterial, pitch_hz: f64, dur_ms: f64, brightness: f64, pan: f32, gain: f64)
-```
-
-8-mode parallel 2-pole modal resonator strike (`y = a1*y1 + a2*y2 + x`) excited by a crisp
-`0.6 ms` bandpassed mallet/contact impulse for `> 8 kHz` transient air.
-
-<div class="ref-item" id="audio-sfx-Track-sub_lock"><a class="ref-name" href="#audio-sfx-Track-sub_lock">audio.sfx.Track.sub_lock</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L347" target="_blank" rel="noopener" title="audio.sfx.Track.sub_lock on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.sub_lock(mut tr: Track, at_ns: u64, f_start: f64, f_end: f64, dur_ms: f64, gain: f64)
-```
-
-Tight, clean centred low-end lock thump for structural settles and accents.
-
-<div class="ref-item" id="audio-sfx-Track-sweep"><a class="ref-name" href="#audio-sfx-Track-sweep">audio.sfx.Track.sweep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L224" target="_blank" rel="noopener" title="audio.sfx.Track.sweep on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.sweep(mut tr: Track, at_ns: u64, dur_ms: f64, f_start: f64, f_end: f64, q: f64, pan_start: f32, pan_end: f32, gain: f64)
-```
-
-Bandpass-filtered optical air sweep gliding in frequency and stereo pan (Chamberlin SVF).
-
-<div class="ref-item" id="audio-sfx-Track-tab_switch"><a class="ref-name" href="#audio-sfx-Track-tab_switch">audio.sfx.Track.tab_switch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L421" target="_blank" rel="noopener" title="audio.sfx.Track.tab_switch on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.tab_switch(mut tr: Track, at_ns: u64, pan: f32, gain: f64)
-```
-
-Crisp segmented-control / tab-pill switch detent.
-
-<div class="ref-item" id="audio-sfx-Track-tap"><a class="ref-name" href="#audio-sfx-Track-tap">audio.sfx.Track.tap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L28" target="_blank" rel="noopener" title="audio.sfx.Track.tap on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.tap(mut tr: Track, at_ns: u64, freq_hz: f64, drop_ratio: f64, dur_ms: f64, click_mix: f64, pan: f32, gain: f64)
-```
-
-Tactile organic wood/felt micro-tap: fast pitch-dropping sine body + tiny 1.8 ms impulse click.
-`gain` is linear, not decibels. It's clamped to -16 to 16, and a non-finite one is silent.
-
-<div class="ref-item" id="audio-sfx-Track-ticker_tick"><a class="ref-name" href="#audio-sfx-Track-ticker_tick">audio.sfx.Track.ticker_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L427" target="_blank" rel="noopener" title="audio.sfx.Track.ticker_tick on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.ticker_tick(mut tr: Track, at_ns: u64, pitch_ratio: f64, gain: f64)
-```
-
-Single precision odometer/counter detent scaled by `pitch_ratio`.
-
-<div class="ref-item" id="audio-sfx-Track-to_buffer"><a class="ref-name" href="#audio-sfx-Track-to_buffer">audio.sfx.Track.to_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L45" target="_blank" rel="noopener" title="audio.sfx.Track.to_buffer on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
-
-```blood sig
-pub fn Track.to_buffer(move tr: Track) -> audio.Buffer
-```
-
-Transfers ownership of `tr`'s interleaved stereo buffer into an `audio.Buffer` with no copy.
-
-<div class="ref-item" id="audio-sfx-Track-verify_chime"><a class="ref-name" href="#audio-sfx-Track-verify_chime">audio.sfx.Track.verify_chime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L81" target="_blank" rel="noopener" title="audio.sfx.Track.verify_chime on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
-
-```blood sig
-pub fn Track.verify_chime(mut tr: Track, t_ns: u64, lvl: FoleyLevel)
-```
-
-An all-clear chime: an open `G5 -> D6` glass fifth.
-
-<div class="ref-item" id="audio-sfx-Track-white_noise"><a class="ref-name" href="#audio-sfx-Track-white_noise">audio.sfx.Track.white_noise</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/track.blood#L97" target="_blank" rel="noopener" title="audio.sfx.Track.white_noise on GitHub">pkg/audio/sfx/track.blood ↗</a></div>
-
-```blood sig
-pub fn Track.white_noise(mut tr: Track) -> f64
-```
-
-Next deterministic zero-mean uniform bipolar sample in `[-1.0, 1.0)` from `tr`'s RNG stream.
-
-<div class="ref-item" id="audio-sfx-Track-whoosh"><a class="ref-name" href="#audio-sfx-Track-whoosh">audio.sfx.Track.whoosh</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/foley.blood#L59" target="_blank" rel="noopener" title="audio.sfx.Track.whoosh on GitHub">pkg/audio/sfx/foley.blood ↗</a></div>
-
-```blood sig
-pub fn Track.whoosh(mut tr: Track, t_ns: u64, dur_ms: f64, f0: f64, f1: f64, pan0: f32, pan1: f32, lvl: FoleyLevel)
-```
-
-A filtered air whoosh over `dur_ms`, gliding `f0 -> f1` Hz and panning `pan0 -> pan1`.
-
-<div class="ref-item" id="audio-sfx-Track-wipe_zip"><a class="ref-name" href="#audio-sfx-Track-wipe_zip">audio.sfx.Track.wipe_zip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/synth.blood#L404" target="_blank" rel="noopener" title="audio.sfx.Track.wipe_zip on GitHub">pkg/audio/sfx/synth.blood ↗</a></div>
-
-```blood sig
-pub fn Track.wipe_zip(mut tr: Track, at_ns: u64, dur_ms: f64, pan: f32, gain: f64)
-```
-
-Fast bar-wipe / mask swipe with crisp nib start and end lock.
-
-<p class="ref-owner" id="of-audio-sfx-VelvetRamp"><a href="#audio-sfx-VelvetRamp">audio.sfx.VelvetRamp</a></p>
-
-<div class="ref-item" id="audio-sfx-VelvetRamp-next"><a class="ref-name" href="#audio-sfx-VelvetRamp-next">audio.sfx.VelvetRamp.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sfx/velvet.blood#L58" target="_blank" rel="noopener" title="audio.sfx.VelvetRamp.next on GitHub">pkg/audio/sfx/velvet.blood ↗</a></div>
-
-```blood sig
-fn audio.sfx.VelvetRamp.next(mut r: VelvetRamp, u: f64, refresh: bool) -> f64
-```
-
-Value of the ramp at `u`; resets the phase on segment entry and at refresh samples.
-
-<p class="ref-owner" id="of-audio-SfzBank"><a href="#audio-SfzBank">audio.SfzBank</a></p>
-
-<div class="ref-item" id="audio-SfzBank-new"><a class="ref-name" href="#audio-SfzBank-new">audio.SfzBank.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L111" target="_blank" rel="noopener" title="audio.SfzBank.new on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzBank.new(move def: SfzDef, move samples: Vec<Buffer>) -> SfzBank
-```
-
-<p class="ref-owner" id="of-audio-SfzDef"><a href="#audio-SfzDef">audio.SfzDef</a></p>
-
-<div class="ref-item" id="audio-SfzDef-match_regions"><a class="ref-name" href="#audio-SfzDef-match_regions">audio.SfzDef.match_regions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L754" target="_blank" rel="noopener" title="audio.SfzDef.match_regions on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzDef.match_regions(def: SfzDef, key: u8, vel: u8, cc1: f32, rand_val: f32, seq_counters: SfzSeqCounters) -> Vec<u64>
-```
-
-Returns the indices of all regions in `def` matching `(key, vel, cc1, rand_val, seq_counters)`.
-
-<p class="ref-owner" id="of-audio-SfzPlayer"><a href="#audio-SfzPlayer">audio.SfzPlayer</a></p>
-
-<div class="ref-item" id="audio-SfzPlayer-active_voices"><a class="ref-name" href="#audio-SfzPlayer-active_voices">audio.SfzPlayer.active_voices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L96" target="_blank" rel="noopener" title="audio.SfzPlayer.active_voices on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.active_voices(p: SfzPlayer) -> u64
-```
-
-Number of currently sounding voices (including releasing tails and delayed attacks).
-
-<div class="ref-item" id="audio-SfzPlayer-all_notes_off"><a class="ref-name" href="#audio-SfzPlayer-all_notes_off">audio.SfzPlayer.all_notes_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L139" target="_blank" rel="noopener" title="audio.SfzPlayer.all_notes_off on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.all_notes_off(mut p: SfzPlayer)
-```
-
-Smoothly releases every active voice (including `OneShot` voices).
-
-<div class="ref-item" id="audio-SfzPlayer-new"><a class="ref-name" href="#audio-SfzPlayer-new">audio.SfzPlayer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L83" target="_blank" rel="noopener" title="audio.SfzPlayer.new on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.new(sample_rate: u32, max_voices: u64, seed: u64) -> SfzPlayer
-```
-
-Creates a player with up to `max_voices` pre-allocated voice slots (clamped to
-`SFZ_MAX_VOICES_CAP`; `0` disables playback) and a deterministic `splitmix64` `seed`.
-
-<div class="ref-item" id="audio-SfzPlayer-note_off"><a class="ref-name" href="#audio-SfzPlayer-note_off">audio.SfzPlayer.note_off</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L127" target="_blank" rel="noopener" title="audio.SfzPlayer.note_off on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.note_off(mut p: SfzPlayer, key: u8)
-```
-
-Releases all held voices for `key` (ignoring `SfzLoopMode.OneShot` voices per SFZ spec).
-
-<div class="ref-item" id="audio-SfzPlayer-note_on"><a class="ref-name" href="#audio-SfzPlayer-note_on">audio.SfzPlayer.note_on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L341" target="_blank" rel="noopener" title="audio.SfzPlayer.note_on on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.note_on(mut p: SfzPlayer, bank: SfzBank, note: SfzNote) -> u64
-```
-
-Triggers all matching regions in `bank` for `note`, returns the number of voices started.
-
-Choke groups (`off_by`) silence previously active voices before spawning the new note's layers
-so simultaneous dynamic layers sharing a group never choke one another.
-
-<div class="ref-item" id="audio-SfzPlayer-render_stereo"><a class="ref-name" href="#audio-SfzPlayer-render_stereo">audio.SfzPlayer.render_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L702" target="_blank" rel="noopener" title="audio.SfzPlayer.render_stereo on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.render_stereo(mut p: SfzPlayer, bank: SfzBank, frames: u64) -> Buffer
-```
-
-Allocates and renders `frames` stereo frames into a new `Buffer`.
-
-<div class="ref-item" id="audio-SfzPlayer-render_stereo_add"><a class="ref-name" href="#audio-SfzPlayer-render_stereo_add">audio.SfzPlayer.render_stereo_add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L637" target="_blank" rel="noopener" title="audio.SfzPlayer.render_stereo_add on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.render_stereo_add(mut p: SfzPlayer, bank: SfzBank, mut out: Vec<f32>, start_frame: u64, frames: u64)
-```
-
-Additively mixes `frames` interleaved stereo frames into `out` starting at `start_frame`.
-
-Performs zero heap allocations and is invariant to chunking. Clamps cleanly when `start_frame`
-or `frames` reaches the end of `out`, and no-ops when `sample_rate == 0`.
-
-<div class="ref-item" id="audio-SfzPlayer-set_cc1"><a class="ref-name" href="#audio-SfzPlayer-set_cc1">audio.SfzPlayer.set_cc1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L102" target="_blank" rel="noopener" title="audio.SfzPlayer.set_cc1 on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.set_cc1(mut p: SfzPlayer, value: f32)
-```
-
-Sets the global CC1 expression target in `[0.0, 1.0]` (smoothed per sample while notes ring;
-snapped immediately when idle so the opening note starts at the requested dynamic).
-
-<div class="ref-item" id="audio-SfzPlayer-set_cc1_midi"><a class="ref-name" href="#audio-SfzPlayer-set_cc1_midi">audio.SfzPlayer.set_cc1_midi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L112" target="_blank" rel="noopener" title="audio.SfzPlayer.set_cc1_midi on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.set_cc1_midi(mut p: SfzPlayer, value: u8)
-```
-
-Sets the global CC1 expression target from a MIDI byte `0..127`.
-
-<div class="ref-item" id="audio-SfzPlayer-set_pitch_bend"><a class="ref-name" href="#audio-SfzPlayer-set_pitch_bend">audio.SfzPlayer.set_pitch_bend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/voice.blood#L118" target="_blank" rel="noopener" title="audio.SfzPlayer.set_pitch_bend on GitHub">pkg/audio/sample/voice.blood ↗</a></div>
-
-```blood sig
-pub fn SfzPlayer.set_pitch_bend(mut p: SfzPlayer, semitones: f32)
-```
-
-Sets global pitch bend in semitones (clamped to `[-48.0, 48.0]`; non-finite resets to `0.0`).
-
-<p class="ref-owner" id="of-audio-SfzRegion"><a href="#audio-SfzRegion">audio.SfzRegion</a></p>
-
-<div class="ref-item" id="audio-SfzRegion-cc1_xfade"><a class="ref-name" href="#audio-SfzRegion-cc1_xfade">audio.SfzRegion.cc1_xfade</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L709" target="_blank" rel="noopener" title="audio.SfzRegion.cc1_xfade on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzRegion.cc1_xfade(reg: SfzRegion, cc1: f32) -> f32
-```
-
-CC1 crossfade weight for `reg` at normalized `cc1` (`[0.0, 1.0]`).
-
-<div class="ref-item" id="audio-SfzRegion-has_cc1_xfade"><a class="ref-name" href="#audio-SfzRegion-has_cc1_xfade">audio.SfzRegion.has_cc1_xfade</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L715" target="_blank" rel="noopener" title="audio.SfzRegion.has_cc1_xfade on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzRegion.has_cc1_xfade(reg: SfzRegion) -> bool
-```
-
-Whether `reg` configures any non-trivial CC1 crossfade ramp.
-
-<div class="ref-item" id="audio-SfzRegion-matches"><a class="ref-name" href="#audio-SfzRegion-matches">audio.SfzRegion.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L740" target="_blank" rel="noopener" title="audio.SfzRegion.matches on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzRegion.matches(reg: SfzRegion, key: u8, vel: u8, cc1: f32, rand_val: f32, seq_counter: u32) -> bool
-```
-
-Whether `reg` passes all trigger gates including `seq_length` / `seq_position`.
-
-<div class="ref-item" id="audio-SfzRegion-matches_gate"><a class="ref-name" href="#audio-SfzRegion-matches_gate">audio.SfzRegion.matches_gate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L730" target="_blank" rel="noopener" title="audio.SfzRegion.matches_gate on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzRegion.matches_gate(reg: SfzRegion, key: u8, vel: u8, cc1: f32, rand_val: f32) -> bool
-```
-
-Whether `reg` passes the key, velocity, `locc1..hicc1`, and `lorand..hirand` gates.
-
-<div class="ref-item" id="audio-SfzRegion-vel_gain"><a class="ref-name" href="#audio-SfzRegion-vel_gain">audio.SfzRegion.vel_gain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L721" target="_blank" rel="noopener" title="audio.SfzRegion.vel_gain on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzRegion.vel_gain(reg: SfzRegion, vel: u8) -> f32
-```
-
-SFZ velocity amplitude tracking gain (squared MIDI curve) for `vel` in `0..127`.
-
-<div class="ref-item" id="audio-SfzRegion-vel_xfade"><a class="ref-name" href="#audio-SfzRegion-vel_xfade">audio.SfzRegion.vel_xfade</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L703" target="_blank" rel="noopener" title="audio.SfzRegion.vel_xfade on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzRegion.vel_xfade(reg: SfzRegion, vel: u8) -> f32
-```
-
-Velocity crossfade weight for `reg` at MIDI velocity `vel` (`0..127`).
-
-<p class="ref-owner" id="of-audio-SfzSeqCounters"><a href="#audio-SfzSeqCounters">audio.SfzSeqCounters</a></p>
-
-<div class="ref-item" id="audio-SfzSeqCounters-bump"><a class="ref-name" href="#audio-SfzSeqCounters-bump">audio.SfzSeqCounters.bump</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L168" target="_blank" rel="noopener" title="audio.SfzSeqCounters.bump on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzSeqCounters.bump(mut sc: SfzSeqCounters, key: u8, group: u32)
-```
-
-Increments the 0-based trigger count for `(key, group)` with wrapping arithmetic.
-
-<div class="ref-item" id="audio-SfzSeqCounters-get"><a class="ref-name" href="#audio-SfzSeqCounters-get">audio.SfzSeqCounters.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L154" target="_blank" rel="noopener" title="audio.SfzSeqCounters.get on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzSeqCounters.get(sc: SfzSeqCounters, key: u8, group: u32) -> u32
-```
-
-Returns the current 0-based trigger count for `(key, group)`.
-
-<div class="ref-item" id="audio-SfzSeqCounters-new"><a class="ref-name" href="#audio-SfzSeqCounters-new">audio.SfzSeqCounters.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/sample/sfz.blood#L142" target="_blank" rel="noopener" title="audio.SfzSeqCounters.new on GitHub">pkg/audio/sample/sfz.blood ↗</a></div>
-
-```blood sig
-pub fn SfzSeqCounters.new() -> SfzSeqCounters
-```
-
-<p class="ref-owner" id="of-audio-SidechainDucker"><a href="#audio-SidechainDucker">audio.SidechainDucker</a></p>
-
-<div class="ref-item" id="audio-SidechainDucker-new"><a class="ref-name" href="#audio-SidechainDucker-new">audio.SidechainDucker.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L20" target="_blank" rel="noopener" title="audio.SidechainDucker.new on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-pub fn SidechainDucker.new(pump_db: f32) -> SidechainDucker
-```
-
-<div class="ref-item" id="audio-SidechainDucker-set_pump_db"><a class="ref-name" href="#audio-SidechainDucker-set_pump_db">audio.SidechainDucker.set_pump_db</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L32" target="_blank" rel="noopener" title="audio.SidechainDucker.set_pump_db on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-pub fn SidechainDucker.set_pump_db(mut d: SidechainDucker, pump_db: f32)
-```
-
-<div class="ref-item" id="audio-SidechainDucker-step"><a class="ref-name" href="#audio-SidechainDucker-step">audio.SidechainDucker.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L50" target="_blank" rel="noopener" title="audio.SidechainDucker.step on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-pub fn SidechainDucker.step(mut d: SidechainDucker, l: f32, r: f32) -> (f32, f32)
-```
-
-<div class="ref-item" id="audio-SidechainDucker-trigger_kick"><a class="ref-name" href="#audio-SidechainDucker-trigger_kick">audio.SidechainDucker.trigger_kick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L39" target="_blank" rel="noopener" title="audio.SidechainDucker.trigger_kick on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-pub fn SidechainDucker.trigger_kick(mut d: SidechainDucker, vel: f32)
-```
-
-<p class="ref-owner" id="of-audio-SpeechFramer"><a href="#audio-SpeechFramer">audio.SpeechFramer</a></p>
-
-<div class="ref-item" id="audio-SpeechFramer-new"><a class="ref-name" href="#audio-SpeechFramer-new">audio.SpeechFramer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L132" target="_blank" rel="noopener" title="audio.SpeechFramer.new on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn SpeechFramer.new() -> SpeechFramer
-```
-
-Allocates a new 20 ms speech framer.
-
-<div class="ref-item" id="audio-SpeechFramer-push"><a class="ref-name" href="#audio-SpeechFramer-push">audio.SpeechFramer.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L151" target="_blank" rel="noopener" title="audio.SpeechFramer.push on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn SpeechFramer.push(mut f: SpeechFramer, samples: [f32]) -> bool
-```
-
-Feeds `samples` and returns `true` if any completed 20 ms frame contained speech (or
-returns the previous completed frame's classification when fewer than 320 samples have
-accumulated).
-
-<div class="ref-item" id="audio-SpeechFramer-reset"><a class="ref-name" href="#audio-SpeechFramer-reset">audio.SpeechFramer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L143" target="_blank" rel="noopener" title="audio.SpeechFramer.reset on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn SpeechFramer.reset(mut f: SpeechFramer)
-```
-
-Drops any buffered partial frame and clears `last_speech` while retaining the learned
-noise floor.
-
-<p class="ref-owner" id="of-audio-SpeechFrames"><a href="#audio-SpeechFrames">audio.SpeechFrames</a></p>
-
-<div class="ref-item" id="audio-SpeechFrames-classify"><a class="ref-name" href="#audio-SpeechFrames-classify">audio.SpeechFrames.classify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L107" target="_blank" rel="noopener" title="audio.SpeechFrames.classify on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn SpeechFrames.classify(mut sf: SpeechFrames, frame: [f32]) -> FrameLevel
-```
-
-Measures `frame`, updates the adaptive floor, and classifies it as quiet, speech, or
-neither.
-
-<div class="ref-item" id="audio-SpeechFrames-is_speech"><a class="ref-name" href="#audio-SpeechFrames-is_speech">audio.SpeechFrames.is_speech</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L117" target="_blank" rel="noopener" title="audio.SpeechFrames.is_speech on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn SpeechFrames.is_speech(mut sf: SpeechFrames, frame: [f32]) -> bool
-```
-
-Classifies `frame` and returns `true` when it exceeds the adaptive speech threshold.
-
-<div class="ref-item" id="audio-SpeechFrames-measure"><a class="ref-name" href="#audio-SpeechFrames-measure">audio.SpeechFrames.measure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L93" target="_blank" rel="noopener" title="audio.SpeechFrames.measure on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn SpeechFrames.measure(mut sf: SpeechFrames, frame: [f32]) -> (f32, f32)
-```
-
-Measures `frame` in dBFS via `level_db`, updates the adaptive floor, and returns
-`(level_db, floor_db)`.
-
-<div class="ref-item" id="audio-SpeechFrames-new"><a class="ref-name" href="#audio-SpeechFrames-new">audio.SpeechFrames.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L78" target="_blank" rel="noopener" title="audio.SpeechFrames.new on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn SpeechFrames.new() -> SpeechFrames
-```
-
-Creates an uninitialized noise-floor tracker; the first frame seeds `floor_db`.
-
-<div class="ref-item" id="audio-SpeechFrames-quiet_at"><a class="ref-name" href="#audio-SpeechFrames-quiet_at">audio.SpeechFrames.quiet_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/pause.blood#L83" target="_blank" rel="noopener" title="audio.SpeechFrames.quiet_at on GitHub">pkg/audio/dsp/speech/pause.blood ↗</a></div>
-
-```blood sig
-pub fn SpeechFrames.quiet_at(level: f32, floor: f32) -> bool
-```
-
-Returns whether a frame at `level` dBFS counts as quiet relative to `floor` dBFS.
-
-<p class="ref-owner" id="of-audio-StereoConvolver"><a href="#audio-StereoConvolver">audio.StereoConvolver</a></p>
-
-<div class="ref-item" id="audio-StereoConvolver-block_size"><a class="ref-name" href="#audio-StereoConvolver-block_size">audio.StereoConvolver.block_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L358" target="_blank" rel="noopener" title="audio.StereoConvolver.block_size on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn StereoConvolver.block_size(c: StereoConvolver) -> u64
-```
-
-<div class="ref-item" id="audio-StereoConvolver-from_mono"><a class="ref-name" href="#audio-StereoConvolver-from_mono">audio.StereoConvolver.from_mono</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L284" target="_blank" rel="noopener" title="audio.StereoConvolver.from_mono on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn StereoConvolver.from_mono(ir: [f32], block_size: u64) -> StereoConvolver
-```
-
-Builds a stereo convolver applying a single mono `ir` independently to both L and R channels
-without duplicating the partitioned IR spectra in memory.
-
-<div class="ref-item" id="audio-StereoConvolver-from_stereo"><a class="ref-name" href="#audio-StereoConvolver-from_stereo">audio.StereoConvolver.from_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L312" target="_blank" rel="noopener" title="audio.StereoConvolver.from_stereo on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn StereoConvolver.from_stereo(ir_l: [f32], ir_r: [f32], block_size: u64) -> StereoConvolver
-```
-
-Builds a dual-mono stereo convolver (`out_l = in_l * ir_l`, `out_r = in_r * ir_r`).
-
-<div class="ref-item" id="audio-StereoConvolver-from_true_stereo"><a class="ref-name" href="#audio-StereoConvolver-from_true_stereo">audio.StereoConvolver.from_true_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L320" target="_blank" rel="noopener" title="audio.StereoConvolver.from_true_stereo on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn StereoConvolver.from_true_stereo(ir_ll: [f32], ir_lr: [f32], ir_rl: [f32], ir_rr: [f32], block_size: u64) -> StereoConvolver
-```
-
-Builds a true-stereo 4-channel convolver using the standard input-to-output convention:
-`out_l = in_l * ir_ll + in_r * ir_rl`, `out_r = in_l * ir_lr + in_r * ir_rr`.
-Empty cross channels are skipped at zero runtime cost.
-
-<div class="ref-item" id="audio-StereoConvolver-ir_len"><a class="ref-name" href="#audio-StereoConvolver-ir_len">audio.StereoConvolver.ir_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L360" target="_blank" rel="noopener" title="audio.StereoConvolver.ir_len on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn StereoConvolver.ir_len(c: StereoConvolver) -> u64
-```
-
-<div class="ref-item" id="audio-StereoConvolver-process_buffer"><a class="ref-name" href="#audio-StereoConvolver-process_buffer">audio.StereoConvolver.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L414" target="_blank" rel="noopener" title="audio.StereoConvolver.process_buffer on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn StereoConvolver.process_buffer(mut c: StereoConvolver, in_l: [f32], in_r: [f32], tail: bool) -> Buffer
-```
-
-Offline helper: resets `c`, convolves `(in_l, in_r)` into an interleaved stereo `Buffer`
-at `SR`, and flushes the full `ir_len() - 1` tail when `tail` is `true`.
-
-<div class="ref-item" id="audio-StereoConvolver-process_stereo"><a class="ref-name" href="#audio-StereoConvolver-process_stereo">audio.StereoConvolver.process_stereo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L369" target="_blank" rel="noopener" title="audio.StereoConvolver.process_stereo on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn StereoConvolver.process_stereo(mut c: StereoConvolver, in_l: [f32], in_r: [f32], mut out_l: Vec<f32>, mut out_r: Vec<f32>)
-```
-
-Processes one `block_size()`-sample stereo overlap-save frame with zero algorithmic latency.
-
-<div class="ref-item" id="audio-StereoConvolver-reset"><a class="ref-name" href="#audio-StereoConvolver-reset">audio.StereoConvolver.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/convolve.blood#L363" target="_blank" rel="noopener" title="audio.StereoConvolver.reset on GitHub">pkg/audio/dsp/fx/convolve.blood ↗</a></div>
-
-```blood sig
-pub fn StereoConvolver.reset(mut c: StereoConvolver)
-```
-
-Clears both channel FDL histories.
-
-<p class="ref-owner" id="of-audio-Studio"><a href="#audio-Studio">audio.Studio</a></p>
-
-<div class="ref-item" id="audio-Studio-new"><a class="ref-name" href="#audio-Studio-new">audio.Studio.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L87" target="_blank" rel="noopener" title="audio.Studio.new on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
-
-```blood sig
-pub fn Studio.new(pump_db: f32, bpm: f64) -> Studio
-```
-
-<div class="ref-item" id="audio-Studio-render_block"><a class="ref-name" href="#audio-Studio-render_block">audio.Studio.render_block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/kernel.blood#L293" target="_blank" rel="noopener" title="audio.Studio.render_block on GitHub">pkg/audio/dsp/kernel.blood ↗</a></div>
-
-```blood sig
-pub fn Studio.render_block(mut st: Studio, clips: [Buffer], clip_onsets: [u64], start_frame: u64, want_frames: u64, mut out_lr: [f32])
-```
-
-Zero-allocation audio kernel: renders up to `want_frames` stereo frames (bounded by
-`out_lr.len / 2` and `std.u64.MAX - start_frame`) starting at `start_frame`, advancing the
-control clock strictly on `Q = 64`-frame boundaries so any caller block size (`64`, `128`,
-`4096`) yields bit-identical float32 samples.
-
-Seek semantics: contiguous calls (`start_frame == next_frame`) keep all playback state;
-backward seeks (`start_frame < next_frame`) call `Studio.rewind` to clear stale voices,
-controls, swells, and effect tails before rebuilding automation at `start_frame`; forward seeks
-(`start_frame > next_frame`) skip intermediate notes and rebuild automation at `start_frame`. A
-forward seek keeps playing voices and effect tails, so for repeatable output call
-`Studio.rewind` and render from frame `0`.
-
-<div class="ref-item" id="audio-Studio-render_block_stems"><a class="ref-name" href="#audio-Studio-render_block_stems">audio.Studio.render_block_stems</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/kernel.blood#L310" target="_blank" rel="noopener" title="audio.Studio.render_block_stems on GitHub">pkg/audio/dsp/kernel.blood ↗</a></div>
-
-```blood sig
-pub fn Studio.render_block_stems(mut st: Studio, clips: [Buffer], clip_onsets: [u64], start_frame: u64, want_frames: u64, mut out_lr: [f32], mut out_stems: [f32], mut out_bus_gains: [f32])
-```
-
-Renders one block identically to `Studio.render_block` while also writing per-frame
-post-fader/post-sidechain stereo stems into `out_stems` (`frames * STUDIO_STEM_COUNT * 2` floats,
-frame-major) and per-frame `[mono_boost, glue_dry, glue_gr, glue_mix]` into `out_bus_gains`
-(`frames * 4` floats) with zero heap allocations.
-
-<div class="ref-item" id="audio-Studio-rewind"><a class="ref-name" href="#audio-Studio-rewind">audio.Studio.rewind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L156" target="_blank" rel="noopener" title="audio.Studio.rewind on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
-
-```blood sig
-pub fn Studio.rewind(mut st: Studio)
-```
-
-Resets voice states and rewinds the pre-sorted event cursor so a warm `Studio` bounces again with 0 allocs.
-
-<div class="ref-item" id="audio-Studio-set_events"><a class="ref-name" href="#audio-Studio-set_events">audio.Studio.set_events</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L199" target="_blank" rel="noopener" title="audio.Studio.set_events on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
-
-```blood sig
-pub fn Studio.set_events(mut st: Studio, move evs: Vec<ScheduledEvent>)
-```
-
-Loads and time-sorts events prior to zero-allocation `render_block` calls.
-
-<div class="ref-item" id="audio-Studio-set_grit"><a class="ref-name" href="#audio-Studio-set_grit">audio.Studio.set_grit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L144" target="_blank" rel="noopener" title="audio.Studio.set_grit on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
-
-```blood sig
-pub fn Studio.set_grit(mut st: Studio, bits: f32, downsample: f32, drive: f32, chorus_mix: f32)
-```
-
-Configures the zero-allocation `GritFx` bus processor (decimator, bitcrusher, tape drive, 2-tap chorus).
-
-<div class="ref-item" id="audio-Studio-set_mono_below"><a class="ref-name" href="#audio-Studio-set_mono_below">audio.Studio.set_mono_below</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L151" target="_blank" rel="noopener" title="audio.Studio.set_mono_below on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
-
-```blood sig
-pub fn Studio.set_mono_below(mut st: Studio, hz: f32)
-```
-
-Sets the mono-bass crossover frequency (side content below it is removed with 48 dB/oct).
-
-<div class="ref-item" id="audio-Studio-set_space"><a class="ref-name" href="#audio-Studio-set_space">audio.Studio.set_space</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/console.blood#L138" target="_blank" rel="noopener" title="audio.Studio.set_space on GitHub">pkg/audio/dsp/console.blood ↗</a></div>
-
-```blood sig
-pub fn Studio.set_space(mut st: Studio, t60_s: f32, predelay_ms: f32, damp: f32, size: f32)
-```
-
-Reshapes the shared FDN space: `t60_s` decay, `predelay_ms`, `damp` (HF absorption), `size` (0.5..1.35).
-
-<p class="ref-owner" id="of-audio-SwellBank"><a href="#audio-SwellBank">audio.SwellBank</a></p>
-
-<div class="ref-item" id="audio-SwellBank-active_count"><a class="ref-name" href="#audio-SwellBank-active_count">audio.SwellBank.active_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L254" target="_blank" rel="noopener" title="audio.SwellBank.active_count on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
-
-```blood sig
-pub fn SwellBank.active_count(bank: SwellBank) -> u64
-```
-
-Number of currently playing swell voices (`0..=SWELL_VOICES`).
-
-<div class="ref-item" id="audio-SwellBank-add"><a class="ref-name" href="#audio-SwellBank-add">audio.SwellBank.add</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L101" target="_blank" rel="noopener" title="audio.SwellBank.add on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
-
-```blood sig
-pub fn SwellBank.add(mut bank: SwellBank, spec: SwellSpec) -> u32
-```
-
-Renders `spec` into the bank and returns its slot index (allocates; never call while rendering).
-
-<div class="ref-item" id="audio-SwellBank-add_from_buffer"><a class="ref-name" href="#audio-SwellBank-add_from_buffer">audio.SwellBank.add_from_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L212" target="_blank" rel="noopener" title="audio.SwellBank.add_from_buffer on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
-
-```blood sig
-pub fn SwellBank.add_from_buffer(mut bank: SwellBank, source: Buffer, len_frames: u64, gain: f32) -> u32
-```
-
-Reverses `source` (an interleaved stereo `Buffer`, resampled from `source.sample_rate`
-to `48 kHz` `SR` when they differ, treating `0` as `SR`) so its opening transient lands on the
-crest, shapes it with the squared swell ride and 2 ms raised-cosine cut, normalizes its peak to
-`gain` (`[0.0, 1.5]`; non-finite mutes), and stores it in the bank (allocates; call before
-rendering). Pass `len_frames == 0` to match the resampled `48 kHz` frame count, clamped to
-`[SWELL_MIN_FRAMES, SWELL_MAX_FRAMES]`.
-
-<div class="ref-item" id="audio-SwellBank-clear"><a class="ref-name" href="#audio-SwellBank-clear">audio.SwellBank.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L94" target="_blank" rel="noopener" title="audio.SwellBank.clear on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
-
-```blood sig
-pub fn SwellBank.clear(mut bank: SwellBank)
-```
-
-Drops every rendered swell and stops playback, keeping the scratch FDN and buffers for reuse.
-
-<div class="ref-item" id="audio-SwellBank-new"><a class="ref-name" href="#audio-SwellBank-new">audio.SwellBank.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L77" target="_blank" rel="noopener" title="audio.SwellBank.new on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
-
-```blood sig
-pub fn SwellBank.new() -> SwellBank
-```
-
-<div class="ref-item" id="audio-SwellBank-step"><a class="ref-name" href="#audio-SwellBank-step">audio.SwellBank.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L289" target="_blank" rel="noopener" title="audio.SwellBank.step on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
-
-```blood sig
-pub fn SwellBank.step(mut bank: SwellBank) -> (f32, f32)
-```
-
-Steps all playing swells one frame and returns their stereo sum.
-
-<div class="ref-item" id="audio-SwellBank-stop_all"><a class="ref-name" href="#audio-SwellBank-stop_all">audio.SwellBank.stop_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L283" target="_blank" rel="noopener" title="audio.SwellBank.stop_all on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
-
-```blood sig
-pub fn SwellBank.stop_all(mut bank: SwellBank)
-```
-
-<div class="ref-item" id="audio-SwellBank-trigger"><a class="ref-name" href="#audio-SwellBank-trigger">audio.SwellBank.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/swell.blood#L263" target="_blank" rel="noopener" title="audio.SwellBank.trigger on GitHub">pkg/audio/dsp/synth/swell.blood ↗</a></div>
-
-```blood sig
-pub fn SwellBank.trigger(mut bank: SwellBank, slot: u32)
-```
-
-Starts playback of `slot` (zero-allocation), picking the first idle voice before round-robin stealing.
-
-<p class="ref-owner" id="of-audio-SwellCue"><a href="#audio-SwellCue">audio.SwellCue</a></p>
-
-<div class="ref-item" id="audio-SwellCue-ending"><a class="ref-name" href="#audio-SwellCue-ending">audio.SwellCue.ending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L159" target="_blank" rel="noopener" title="audio.SwellCue.ending on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn SwellCue.ending(cue: SwellCue, end_ns: u64) -> SwellCue
-```
-
-<p class="ref-owner" id="of-audio-TapeDrift"><a href="#audio-TapeDrift">audio.TapeDrift</a></p>
-
-<div class="ref-item" id="audio-TapeDrift-new"><a class="ref-name" href="#audio-TapeDrift-new">audio.TapeDrift.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L247" target="_blank" rel="noopener" title="audio.TapeDrift.new on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn TapeDrift.new(wow: f32, flutter: f32, seed: u64) -> TapeDrift
-```
-
-Creates a 48 kHz `TapeDrift` with `wow` and `flutter` amounts in `[0.0, 1.0]` and a
-deterministic `seed` (used verbatim).
-
-<div class="ref-item" id="audio-TapeDrift-new_at_sr"><a class="ref-name" href="#audio-TapeDrift-new_at_sr">audio.TapeDrift.new_at_sr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L253" target="_blank" rel="noopener" title="audio.TapeDrift.new_at_sr on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn TapeDrift.new_at_sr(wow: f32, flutter: f32, sr_hz: f32, seed: u64) -> TapeDrift
-```
-
-Creates a `TapeDrift` configured for `sr_hz` (non-positive or non-finite falls back to
-`SR_F32`). Allocates the stereo ring buffers once.
-
-<div class="ref-item" id="audio-TapeDrift-process_buffer"><a class="ref-name" href="#audio-TapeDrift-process_buffer">audio.TapeDrift.process_buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L367" target="_blank" rel="noopener" title="audio.TapeDrift.process_buffer on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn TapeDrift.process_buffer(mut td: TapeDrift, mut buf: Buffer)
-```
-
-Processes an interleaved stereo `Buffer` in place with zero heap allocations.
-
-<div class="ref-item" id="audio-TapeDrift-reset"><a class="ref-name" href="#audio-TapeDrift-reset">audio.TapeDrift.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L303" target="_blank" rel="noopener" title="audio.TapeDrift.reset on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn TapeDrift.reset(mut td: TapeDrift)
-```
-
-Clears the delay buffers and restores the deterministic PRNG and modulator phases from `seed`.
-
-<div class="ref-item" id="audio-TapeDrift-set_params"><a class="ref-name" href="#audio-TapeDrift-set_params">audio.TapeDrift.set_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L289" target="_blank" rel="noopener" title="audio.TapeDrift.set_params on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn TapeDrift.set_params(mut td: TapeDrift, wow: f32, flutter: f32, drift: f32, stereo: f32)
-```
-
-Sets `wow`, `flutter`, slow random `drift`, and `stereo` azimuth weave amounts (all `[0.0, 1.0]`).
-
-<div class="ref-item" id="audio-TapeDrift-set_rates"><a class="ref-name" href="#audio-TapeDrift-set_rates">audio.TapeDrift.set_rates</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L297" target="_blank" rel="noopener" title="audio.TapeDrift.set_rates on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn TapeDrift.set_rates(mut td: TapeDrift, wow_hz: f32, flutter_hz: f32)
-```
-
-Sets wow rate (`[0.1, 4.0] Hz`) and flutter primary rate (`[3.0, 20.0] Hz`).
-
-<div class="ref-item" id="audio-TapeDrift-step"><a class="ref-name" href="#audio-TapeDrift-step">audio.TapeDrift.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/modfx.blood#L320" target="_blank" rel="noopener" title="audio.TapeDrift.step on GitHub">pkg/audio/dsp/fx/modfx.blood ↗</a></div>
-
-```blood sig
-pub fn TapeDrift.step(mut td: TapeDrift, l_in: f32, r_in: f32) -> (f32, f32)
-```
-
-Processes one stereo frame `(l, r)` through the wow/flutter delay line. Non-finite inputs are
-treated as `0.0`.
-
-<p class="ref-owner" id="of-audio-TapeSaturator"><a href="#audio-TapeSaturator">audio.TapeSaturator</a></p>
-
-<div class="ref-item" id="audio-TapeSaturator-new"><a class="ref-name" href="#audio-TapeSaturator-new">audio.TapeSaturator.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L123" target="_blank" rel="noopener" title="audio.TapeSaturator.new on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn TapeSaturator.new() -> TapeSaturator
-```
-
-<div class="ref-item" id="audio-TapeSaturator-set_sample_rate"><a class="ref-name" href="#audio-TapeSaturator-set_sample_rate">audio.TapeSaturator.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L128" target="_blank" rel="noopener" title="audio.TapeSaturator.set_sample_rate on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn TapeSaturator.set_sample_rate(mut sat: TapeSaturator, sr_hz: f32)
-```
-
-Updates the 10 Hz DC-blocker pole for `sr_hz` (keeps `0.99869` verbatim at `SR_F32`).
-
-<div class="ref-item" id="audio-TapeSaturator-step"><a class="ref-name" href="#audio-TapeSaturator-step">audio.TapeSaturator.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L187" target="_blank" rel="noopener" title="audio.TapeSaturator.step on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn TapeSaturator.step(mut sat: TapeSaturator, l: f32, r: f32, grit: f32, warm: f32) -> (f32, f32)
-```
-
-Processes one stereo sample through 2x oversampled asymmetric saturation (`grit in [0..1]`, `warm in [0..1]`).
-With both macros at zero the curve is skipped but the halfband pair and DC blocker keep running, so
-a stage that leaves and re-enters bypass never dumps a stale `dc_x` step or a 4-sample phase jump.
-
-<p class="ref-owner" id="of-audio-TapeSaturator4x"><a href="#audio-TapeSaturator4x">audio.TapeSaturator4x</a></p>
-
-<div class="ref-item" id="audio-TapeSaturator4x-new"><a class="ref-name" href="#audio-TapeSaturator4x-new">audio.TapeSaturator4x.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L239" target="_blank" rel="noopener" title="audio.TapeSaturator4x.new on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn TapeSaturator4x.new() -> TapeSaturator4x
-```
-
-<div class="ref-item" id="audio-TapeSaturator4x-set_sample_rate"><a class="ref-name" href="#audio-TapeSaturator4x-set_sample_rate">audio.TapeSaturator4x.set_sample_rate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L244" target="_blank" rel="noopener" title="audio.TapeSaturator4x.set_sample_rate on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn TapeSaturator4x.set_sample_rate(mut sat: TapeSaturator4x, sr_hz: f32)
-```
-
-Updates the 10 Hz DC-blocker pole for `sr_hz` (keeps `0.99869` verbatim at `SR_F32`).
-
-<div class="ref-item" id="audio-TapeSaturator4x-step"><a class="ref-name" href="#audio-TapeSaturator4x-step">audio.TapeSaturator4x.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/fx/saturate.blood#L251" target="_blank" rel="noopener" title="audio.TapeSaturator4x.step on GitHub">pkg/audio/dsp/fx/saturate.blood ↗</a></div>
-
-```blood sig
-pub fn TapeSaturator4x.step(mut sat: TapeSaturator4x, l: f32, r: f32, grit: f32, warm: f32) -> (f32, f32)
-```
-
-Processes one stereo sample through 4x oversampled asymmetric saturation (`grit in [0..1]`,
-`warm in [0..1]`), blending dry and wet inside the 4x domain to avoid comb filtering and keeping
-the linear chain running during bypass.
-
-<p class="ref-owner" id="of-audio-TensionRiser"><a href="#audio-TensionRiser">audio.TensionRiser</a></p>
-
-<div class="ref-item" id="audio-TensionRiser-new"><a class="ref-name" href="#audio-TensionRiser-new">audio.TensionRiser.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/riser.blood#L24" target="_blank" rel="noopener" title="audio.TensionRiser.new on GitHub">pkg/audio/dsp/synth/riser.blood ↗</a></div>
-
-```blood sig
-pub fn TensionRiser.new() -> TensionRiser
-```
-
-<div class="ref-item" id="audio-TensionRiser-step"><a class="ref-name" href="#audio-TensionRiser-step">audio.TensionRiser.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/riser.blood#L55" target="_blank" rel="noopener" title="audio.TensionRiser.step on GitHub">pkg/audio/dsp/synth/riser.blood ↗</a></div>
-
-```blood sig
-pub fn TensionRiser.step(mut r: TensionRiser) -> (f32, f32)
-```
-
-<div class="ref-item" id="audio-TensionRiser-trigger"><a class="ref-name" href="#audio-TensionRiser-trigger">audio.TensionRiser.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/riser.blood#L32" target="_blank" rel="noopener" title="audio.TensionRiser.trigger on GitHub">pkg/audio/dsp/synth/riser.blood ↗</a></div>
-
-```blood sig
-pub fn TensionRiser.trigger(mut r: TensionRiser, dur_frames: u64, gain: f32, bright: f32, seed: u64)
-```
-
-<div class="ref-item" id="audio-TensionRiser-update_quantum"><a class="ref-name" href="#audio-TensionRiser-update_quantum">audio.TensionRiser.update_quantum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/riser.blood#L42" target="_blank" rel="noopener" title="audio.TensionRiser.update_quantum on GitHub">pkg/audio/dsp/synth/riser.blood ↗</a></div>
-
-```blood sig
-pub fn TensionRiser.update_quantum(mut r: TensionRiser)
-```
-
-<p class="ref-owner" id="of-audio-TransientShaper"><a href="#audio-TransientShaper">audio.TransientShaper</a></p>
-
-<div class="ref-item" id="audio-TransientShaper-new"><a class="ref-name" href="#audio-TransientShaper-new">audio.TransientShaper.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L71" target="_blank" rel="noopener" title="audio.TransientShaper.new on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-pub fn TransientShaper.new() -> TransientShaper
-```
-
-<div class="ref-item" id="audio-TransientShaper-step"><a class="ref-name" href="#audio-TransientShaper-step">audio.TransientShaper.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/dynamics.blood#L74" target="_blank" rel="noopener" title="audio.TransientShaper.step on GitHub">pkg/audio/dsp/dynamics.blood ↗</a></div>
-
-```blood sig
-pub fn TransientShaper.step(mut ts: TransientShaper, l: f32, r: f32, punch: f32, tight: f32) -> (f32, f32)
-```
-
-<p class="ref-owner" id="of-audio-UnisonSupersaw"><a href="#audio-UnisonSupersaw">audio.UnisonSupersaw</a></p>
-
-<div class="ref-item" id="audio-UnisonSupersaw-new"><a class="ref-name" href="#audio-UnisonSupersaw-new">audio.UnisonSupersaw.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L94" target="_blank" rel="noopener" title="audio.UnisonSupersaw.new on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
-
-```blood sig
-pub fn UnisonSupersaw.new(seed: u64) -> UnisonSupersaw
-```
-
-<div class="ref-item" id="audio-UnisonSupersaw-step"><a class="ref-name" href="#audio-UnisonSupersaw-step">audio.UnisonSupersaw.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L111" target="_blank" rel="noopener" title="audio.UnisonSupersaw.step on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
-
-```blood sig
-pub fn UnisonSupersaw.step(mut u: UnisonSupersaw, freq_hz: f32, detune_cents: f32, width: f32) -> (f32, f32)
-```
-
-Steps 8 band-limited detuned saws in parallel and folds them into stereo `(L, R)`.
-
-<p class="ref-owner" id="of-audio-VadParams"><a href="#audio-VadParams">audio.VadParams</a></p>
-
-<div class="ref-item" id="audio-VadParams-silero_default"><a class="ref-name" href="#audio-VadParams-silero_default">audio.VadParams.silero_default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vad.blood#L24" target="_blank" rel="noopener" title="audio.VadParams.silero_default on GitHub">pkg/audio/dsp/speech/vad.blood ↗</a></div>
-
-```blood sig
-pub fn VadParams.silero_default() -> VadParams
-```
-
-Default Silero VAD v6.2.3 parameters.
-
-<p class="ref-owner" id="of-audio-VocalSpec"><a href="#audio-VocalSpec">audio.VocalSpec</a></p>
-
-<div class="ref-item" id="audio-VocalSpec-at"><a class="ref-name" href="#audio-VocalSpec-at">audio.VocalSpec.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/score/specs.blood#L218" target="_blank" rel="noopener" title="audio.VocalSpec.at on GitHub">pkg/audio/score/specs.blood ↗</a></div>
-
-```blood sig
-pub fn VocalSpec.at(spec: VocalSpec, at_ns: u64) -> VocalSpec
-```
-
-<p class="ref-owner" id="of-audio-VocalVoice"><a href="#audio-VocalVoice">audio.VocalVoice</a></p>
-
-<div class="ref-item" id="audio-VocalVoice-current_hz"><a class="ref-name" href="#audio-VocalVoice-current_hz">audio.VocalVoice.current_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L600" target="_blank" rel="noopener" title="audio.VocalVoice.current_hz on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn VocalVoice.current_hz(v: VocalVoice) -> f32
-```
-
-Instantaneous center pitch in Hz including glide and vibrato, before stereo detuning.
-
-<div class="ref-item" id="audio-VocalVoice-new"><a class="ref-name" href="#audio-VocalVoice-new">audio.VocalVoice.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L429" target="_blank" rel="noopener" title="audio.VocalVoice.new on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn VocalVoice.new() -> VocalVoice
-```
-
-<div class="ref-item" id="audio-VocalVoice-new_part"><a class="ref-name" href="#audio-VocalVoice-new_part">audio.VocalVoice.new_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L447" target="_blank" rel="noopener" title="audio.VocalVoice.new_part on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn VocalVoice.new_part(part: VoicePart) -> VocalVoice
-```
-
-Creates an idle `VocalVoice` configured for 5-formant SATB `part`.
-
-<div class="ref-item" id="audio-VocalVoice-reset"><a class="ref-name" href="#audio-VocalVoice-reset">audio.VocalVoice.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L434" target="_blank" rel="noopener" title="audio.VocalVoice.reset on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn VocalVoice.reset(mut v: VocalVoice)
-```
-
-Silences the voice and resets its filter and playback state without allocating.
-
-<div class="ref-item" id="audio-VocalVoice-set_breath_tilt"><a class="ref-name" href="#audio-VocalVoice-set_breath_tilt">audio.VocalVoice.set_breath_tilt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L484" target="_blank" rel="noopener" title="audio.VocalVoice.set_breath_tilt on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn VocalVoice.set_breath_tilt(mut v: VocalVoice, tilt: f32)
-```
-
-Adjusts the 5-formant aspiration breath-noise brightness tilt (`0.0` warm ~2.4 kHz .. `1.0`
-airy ~8.2 kHz).
-
-<div class="ref-item" id="audio-VocalVoice-set_part"><a class="ref-name" href="#audio-VocalVoice-set_part">audio.VocalVoice.set_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L477" target="_blank" rel="noopener" title="audio.VocalVoice.set_part on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn VocalVoice.set_part(mut v: VocalVoice, part: Option<VoicePart>)
-```
-
-Selects a 5-formant SATB `VoicePart` (`.Some(part)`) or the 3-formant default (`.None`).
-Persists across subsequent `trigger` calls; updates targets smoothly if the voice is active.
-
-<div class="ref-item" id="audio-VocalVoice-step"><a class="ref-name" href="#audio-VocalVoice-step">audio.VocalVoice.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L610" target="_blank" rel="noopener" title="audio.VocalVoice.step on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn VocalVoice.step(mut v: VocalVoice) -> (f32, f32)
-```
-
-Steps one stereo sample `(l, r)` from `VocalVoice` (zero-allocation).
-
-<div class="ref-item" id="audio-VocalVoice-trigger"><a class="ref-name" href="#audio-VocalVoice-trigger">audio.VocalVoice.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/synth/formant.blood#L496" target="_blank" rel="noopener" title="audio.VocalVoice.trigger on GitHub">pkg/audio/dsp/synth/formant.blood ↗</a></div>
-
-```blood sig
-pub fn VocalVoice.trigger(mut v: VocalVoice, freq_hz: f32, dur_frames: u64, vel: f32, pan: f32, vowel: Vowel, vowel_end: Vowel, morph: f32, attack_ms: f32, release_ms: f32, breath: f32, bright: f32, vib_cents: f32, vib_hz: f32, detune_cents: f32, glide_st: f32, glide_ms: f32, room: f32, seed: u64)
-```
-
-<p class="ref-owner" id="of-audio-WarmSubOsc"><a href="#audio-WarmSubOsc">audio.WarmSubOsc</a></p>
-
-<div class="ref-item" id="audio-WarmSubOsc-current_hz"><a class="ref-name" href="#audio-WarmSubOsc-current_hz">audio.WarmSubOsc.current_hz</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L236" target="_blank" rel="noopener" title="audio.WarmSubOsc.current_hz on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
-
-```blood sig
-pub fn WarmSubOsc.current_hz(sub: WarmSubOsc) -> f32
-```
-
-Pitch the phase accumulator is advancing at right now (glide and punch knock included).
-
-<div class="ref-item" id="audio-WarmSubOsc-new"><a class="ref-name" href="#audio-WarmSubOsc-new">audio.WarmSubOsc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L166" target="_blank" rel="noopener" title="audio.WarmSubOsc.new on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
-
-```blood sig
-pub fn WarmSubOsc.new() -> WarmSubOsc
-```
-
-<div class="ref-item" id="audio-WarmSubOsc-set_tight"><a class="ref-name" href="#audio-WarmSubOsc-set_tight">audio.WarmSubOsc.set_tight</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L173" target="_blank" rel="noopener" title="audio.WarmSubOsc.set_tight on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
-
-```blood sig
-pub fn WarmSubOsc.set_tight(mut sub: WarmSubOsc, tight: f32)
-```
-
-Precomputes the release coefficient for the `tight` macro (a control-quantum constant).
-
-<div class="ref-item" id="audio-WarmSubOsc-step"><a class="ref-name" href="#audio-WarmSubOsc-step">audio.WarmSubOsc.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L197" target="_blank" rel="noopener" title="audio.WarmSubOsc.step on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
-
-```blood sig
-pub fn WarmSubOsc.step(mut sub: WarmSubOsc, warm: f32) -> f32
-```
-
-<div class="ref-item" id="audio-WarmSubOsc-trigger"><a class="ref-name" href="#audio-WarmSubOsc-trigger">audio.WarmSubOsc.trigger</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/osc.blood#L179" target="_blank" rel="noopener" title="audio.WarmSubOsc.trigger on GitHub">pkg/audio/dsp/osc.blood ↗</a></div>
-
-```blood sig
-pub fn WarmSubOsc.trigger(mut sub: WarmSubOsc, target_hz_in: f32, vel: f32, dur_frames: u64, glide_ms: f32, punch: f32)
-```
-
-<p class="ref-owner" id="of-audio-YinDetector"><a href="#audio-YinDetector">audio.YinDetector</a></p>
-
-<div class="ref-item" id="audio-YinDetector-detect"><a class="ref-name" href="#audio-YinDetector-detect">audio.YinDetector.detect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vocoder.blood#L54" target="_blank" rel="noopener" title="audio.YinDetector.detect on GitHub">pkg/audio/dsp/speech/vocoder.blood ↗</a></div>
-
-```blood sig
-pub fn YinDetector.detect(mut d: YinDetector, x: [f32]) -> Option<PitchReading>
-```
-
-Estimates the fundamental of `x[0, span)`. `.None` when `x` is shorter than `YinDetector.span`,
-silent, aperiodic, or not finite.
-
-<div class="ref-item" id="audio-YinDetector-new"><a class="ref-name" href="#audio-YinDetector-new">audio.YinDetector.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vocoder.blood#L34" target="_blank" rel="noopener" title="audio.YinDetector.new on GitHub">pkg/audio/dsp/speech/vocoder.blood ↗</a></div>
-
-```blood sig
-pub fn YinDetector.new(sample_rate: u32, min_hz: f32, max_hz: f32, window: u64) -> YinDetector
-```
-
-A detector for fundamentals in `[min_hz, max_hz]` integrating `window` samples (at least one
-longest period). `sample_rate == 0` means 48 kHz.
-
-<div class="ref-item" id="audio-YinDetector-span"><a class="ref-name" href="#audio-YinDetector-span">audio.YinDetector.span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/audio/dsp/speech/vocoder.blood#L48" target="_blank" rel="noopener" title="audio.YinDetector.span on GitHub">pkg/audio/dsp/speech/vocoder.blood ↗</a></div>
-
-```blood sig
-pub fn YinDetector.span(d: YinDetector) -> u64
-```
-
-Samples `detect` reads from the start of its slice.
 
 
 ## Constants

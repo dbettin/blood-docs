@@ -91,6 +91,23 @@ precomputed classification flags, and eager KMP fallback tables (for needles lon
 `EXACT_KMP_CUT`), so it remains valid across lines, `Matcher.rank_lines` calls, and distinct
 `Matcher` instances without invalidation.
 
+<div class="ref-members" id="of-fuzzy-AnchorSlot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="fuzzy-AnchorSlot-new" data-of="fuzzy.AnchorSlot"><a class="ref-name" href="#fuzzy-AnchorSlot-new">fuzzy.AnchorSlot.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy_query.blood#L715" target="_blank" rel="noopener" title="fuzzy.AnchorSlot.new on GitHub">pkg/fuzzy/fuzzy_query.blood ↗</a></div>
+
+```blood sig
+pub fn AnchorSlot.new(needle: [u8], fold: CaseFold) -> AnchorSlot
+```
+
+Prepares a reusable `AnchorSlot` for `needle` (folded when `fold` is `CaseFold.Fold`).
+Needles longer than `EXACT_KMP_CUT` build their KMP tables once here so repeated searches
+never rebuild them; shorter needles skip eager KMP allocation and reuse the caller's
+`Matcher` scratch only if a candidate exceeds the fast-scan budget.
+
+</div>
+
 <div class="ref-item" id="fuzzy-ByteSpan"><a class="ref-name" href="#fuzzy-ByteSpan">fuzzy.ByteSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L56" target="_blank" rel="noopener" title="fuzzy.ByteSpan on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
 
 ```blood sig
@@ -118,6 +135,138 @@ pub struct Matcher { mode: CaseMode, .. }
 A warm scorer: its score rows, boundary table, backtrack matrix, and Unicode decode scratch
 buffers are kept between calls, so scoring a hundred thousand lines allocates only the `Match`
 a caller asks for.
+
+<div class="ref-members" id="of-fuzzy-Matcher">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="fuzzy-Matcher-anchored_score" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-anchored_score">fuzzy.Matcher.anchored_score</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy_query.blood#L899" target="_blank" rel="noopener" title="fuzzy.Matcher.anchored_score on GitHub">pkg/fuzzy/fuzzy_query.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.anchored_score(mut m: Matcher, slot: AnchorSlot, line: [u8], anchor: Anchor) -> Option<i64>
+```
+
+Anchored score using `slot`'s owned needle and prebuilt KMP tables (shared with `bfzf`).
+For `Anchor.Exact` and `Anchor.Boundary`, scores the earliest match (not the highest-scoring
+occurrence). Returns `None` when `slot`'s needle is empty or absent.
+
+<div class="ref-item" id="fuzzy-Matcher-anchored_span" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-anchored_span">fuzzy.Matcher.anchored_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy_query.blood#L890" target="_blank" rel="noopener" title="fuzzy.Matcher.anchored_span on GitHub">pkg/fuzzy/fuzzy_query.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.anchored_span(mut m: Matcher, slot: AnchorSlot, line: [u8], anchor: Anchor) -> Option<ByteSpan>
+```
+
+Anchored matched byte span `[start, end)` using `slot`'s owned needle and prebuilt KMP tables.
+For `Anchor.Exact` and `Anchor.Boundary`, returns the earliest match (not the highest-scoring
+occurrence). Returns `None` when `slot`'s needle is empty or absent.
+
+<div class="ref-item" id="fuzzy-Matcher-match_indices" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-match_indices">fuzzy.Matcher.match_indices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3968" target="_blank" rel="noopener" title="fuzzy.Matcher.match_indices on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.match_indices(mut m: Matcher, needle: [u8], hay: [u8]) -> Option<Match>
+```
+
+Score and strictly increasing matched haystack byte offsets (equal to `score_only`'s score;
+exact within DP caps, two-start greedy past them). Cross-width Unicode folds (`k`/`K`, `s`/`ſ`)
+emit every byte of the matched haystack scalar, so `positions.len()` may differ from `needle.len`.
+
+<div class="ref-item" id="fuzzy-Matcher-match_indices_folded_into" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-match_indices_folded_into">fuzzy.Matcher.match_indices_folded_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3872" target="_blank" rel="noopener" title="fuzzy.Matcher.match_indices_folded_into on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.match_indices_folded_into(mut m: Matcher, needle: [u8], hay: [u8], fold: CaseFold, mut out: Vec<u64>) -> Option<i64>
+```
+
+Score and matched haystack byte offsets using a precomputed `CaseFold`, appending the
+strictly increasing byte offsets to `out` without clearing `out` or cloning `Matcher.found`
+(leaving `out` untouched on `None`). Exact within DP caps, two-start greedy past them.
+Cross-width folds (e.g. `k` vs `K`) emit all bytes of each matched haystack scalar.
+
+<div class="ref-item" id="fuzzy-Matcher-new" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-new">fuzzy.Matcher.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L1086" target="_blank" rel="noopener" title="fuzzy.Matcher.new on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.new(mode: CaseMode) -> Matcher
+```
+
+<div class="ref-item" id="fuzzy-Matcher-rank_lines" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-rank_lines">fuzzy.Matcher.rank_lines</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy_query.blood#L1299" target="_blank" rel="noopener" title="fuzzy.Matcher.rank_lines on GitHub">pkg/fuzzy/fuzzy_query.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.rank_lines(mut m: Matcher, query: str, lines: [str], limit: u64, mode: QueryMode) -> Vec<Ranked>
+```
+
+The lines `query` keeps, best first: score descending, then the shorter line, then input
+order, cut to `limit` lines (`0` keeps every match), with plain terms substrings when
+`mode` is `QueryMode.Exact`. An empty query keeps every line, shorter first, which is what
+a picker shows before anyone types. Like `fzf`, `^` and `$` terms skip leading/trailing Unicode
+`White_Space`; whitespace at the start or end of a term disables trimming only on that edge (so
+`^foo\ $` still trims leading whitespace). Tie-breaking still uses the raw line length.
+
+<div class="ref-item" id="fuzzy-Matcher-scan_ascii_records" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-scan_ascii_records">fuzzy.Matcher.scan_ascii_records</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3282" target="_blank" rel="noopener" title="fuzzy.Matcher.scan_ascii_records on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.scan_ascii_records(mut m: Matcher, needle: [u8], text: [u8], pos0: u64, stop0: u64, sep: u8, fold: CaseFold, goal: MatchGoal, skip_byte: u8, skip_flags: u8, max_hits: u64, mut out: Vec<ScanHit>) -> u64
+```
+
+Fused single-term ASCII record scanner over `text[pos0..stop]` (where `stop = min(stop0, text.len)`)
+separated by `sep`; falls back to Unicode scanning when `needle` contains non-ASCII bytes.
+When `sep == '\n'`, strips a single trailing `'\r'` only if its matching `'\n'` lies before `stop`.
+Returns `pos0` unchanged when `pos0 >= stop`, `stop` with no hits when `needle.len == 0`, or the
+next unread byte offset once `max_hits > 0 && out.len() >= max_hits` (otherwise `stop`).
+
+`skip_byte` and `skip_flags` encode caller-supplied prefilter hints:
+- bit 0 (`1`): `has_skip` — jump to `skip_byte` (must occur in every matching record).
+- bit 1 (`2`): `skip_alpha` — match `skip_byte` or `skip_byte ^ 32` (requires an ASCII letter
+  for exact ASCII case folding; ignored unless bit 0 is set).
+- bit 2 (`4`): `skip_first` — the hit byte is the first matching position of `needle[0]` in the
+  record (used on the long/tail path).
+- bit 3 (`8`): `ascii_fast` — caller guarantees `text[pos0..stop]` is pure ASCII (skips Unicode
+  `s`/`k` folding checks on the scalar `MatchGoal.Exists` path and clears `chk_sk` in the `n <= 2`
+  64-byte SIMD multi-record drain for both `Exists` and `Score`; other SIMD short-record paths still check conservatively).
+Prefilter skipping is disabled whenever `skip_byte == sep` or `skip_alpha && (skip_byte ^ 32) == sep`
+so the skip scan can never land on `sep` and merge adjacent records.
+
+<div class="ref-item" id="fuzzy-Matcher-score_ascii_from" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-score_ascii_from">fuzzy.Matcher.score_ascii_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3765" target="_blank" rel="noopener" title="fuzzy.Matcher.score_ascii_from on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.score_ascii_from(mut m: Matcher, needle: [u8], hay: [u8], fold: CaseFold, first: u64) -> Option<i64>
+```
+
+Fast path searching starting at `first` when the caller located `needle[0]` at `hay[first]`
+(e.g. from a whole-buffer rare-byte SIMD skip). Returns `.Some(0)` for an empty needle even
+when `first > hay.len`. Otherwise verifies `hay[first]` matches `needle[0]` (returning `None`
+when `first >= hay.len`) and falls back to `score_unicode` whenever Unicode folding applies.
+
+<div class="ref-item" id="fuzzy-Matcher-score_ascii_window" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-score_ascii_window">fuzzy.Matcher.score_ascii_window</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3662" target="_blank" rel="noopener" title="fuzzy.Matcher.score_ascii_window on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.score_ascii_window(mut m: Matcher, needle: [u8], text: [u8], start: u64, end: u64, fold: CaseFold, goal: MatchGoal) -> Option<i64> requires start <= end && end <= text.len && start + 64 <= text.len && end - start < 64
+```
+
+A short candidate fits in one `2 × u8x32` register pair. Each mask names all
+occurrences of the next byte; clearing through the lowest surviving
+bit advances the ordered subsequence without scanning the line again.
+Falls back to Unicode whenever the needle is non-ASCII or `fold`
+encounters `'s'`/`'k'` with a non-ASCII byte inside `text[start..end]`,
+matching `score_only_folded` (or returning `.Some(0)` via streaming scan for `MatchGoal.Exists`).
+
+<div class="ref-item" id="fuzzy-Matcher-score_only" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-score_only">fuzzy.Matcher.score_only</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3855" target="_blank" rel="noopener" title="fuzzy.Matcher.score_only on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.score_only(mut m: Matcher, needle: [u8], hay: [u8]) -> Option<i64>
+```
+
+Score of matching `needle` inside `hay`, or `None` when it is not a subsequence. Exact
+optimal Gotoh DP within `MAX_DP_NEEDLE` (256) and tight-window `MAX_DP_HAYSTACK` (4096)
+bytes or decoded Unicode units; two-start linear greedy approximation past either cap.
+
+<div class="ref-item" id="fuzzy-Matcher-score_only_folded" data-of="fuzzy.Matcher"><a class="ref-name" href="#fuzzy-Matcher-score_only_folded">fuzzy.Matcher.score_only_folded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3639" target="_blank" rel="noopener" title="fuzzy.Matcher.score_only_folded on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
+
+```blood sig
+pub fn Matcher.score_only_folded(mut m: Matcher, needle: [u8], hay: [u8], fold: CaseFold) -> Option<i64>
+```
+
+Scores `needle` in `hay` using a precomputed `CaseFold` (skipping repeated `has_upper` scans).
+
+</div>
 
 <div class="ref-item" id="fuzzy-QueryToken"><a class="ref-name" href="#fuzzy-QueryToken">fuzzy.QueryToken</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy_query.blood#L65" target="_blank" rel="noopener" title="fuzzy.QueryToken on GitHub">pkg/fuzzy/fuzzy_query.blood ↗</a></div>
 
@@ -350,150 +499,6 @@ pub fn requires_non_ascii(s: [u8], fold: CaseFold) -> bool
 True when `s` contains any valid non-ASCII scalar whose simple case-fold stays non-ASCII, or
 any tagged malformed UTF-8 byte (such as `[0xff]`). Such a needle can never match a pure-ASCII
 haystack.
-
-
-## Methods
-
-<p class="ref-owner" id="of-fuzzy-AnchorSlot"><a href="#fuzzy-AnchorSlot">fuzzy.AnchorSlot</a></p>
-
-<div class="ref-item" id="fuzzy-AnchorSlot-new"><a class="ref-name" href="#fuzzy-AnchorSlot-new">fuzzy.AnchorSlot.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy_query.blood#L715" target="_blank" rel="noopener" title="fuzzy.AnchorSlot.new on GitHub">pkg/fuzzy/fuzzy_query.blood ↗</a></div>
-
-```blood sig
-pub fn AnchorSlot.new(needle: [u8], fold: CaseFold) -> AnchorSlot
-```
-
-Prepares a reusable `AnchorSlot` for `needle` (folded when `fold` is `CaseFold.Fold`).
-Needles longer than `EXACT_KMP_CUT` build their KMP tables once here so repeated searches
-never rebuild them; shorter needles skip eager KMP allocation and reuse the caller's
-`Matcher` scratch only if a candidate exceeds the fast-scan budget.
-
-<p class="ref-owner" id="of-fuzzy-Matcher"><a href="#fuzzy-Matcher">fuzzy.Matcher</a></p>
-
-<div class="ref-item" id="fuzzy-Matcher-anchored_score"><a class="ref-name" href="#fuzzy-Matcher-anchored_score">fuzzy.Matcher.anchored_score</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy_query.blood#L899" target="_blank" rel="noopener" title="fuzzy.Matcher.anchored_score on GitHub">pkg/fuzzy/fuzzy_query.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.anchored_score(mut m: Matcher, slot: AnchorSlot, line: [u8], anchor: Anchor) -> Option<i64>
-```
-
-Anchored score using `slot`'s owned needle and prebuilt KMP tables (shared with `bfzf`).
-For `Anchor.Exact` and `Anchor.Boundary`, scores the earliest match (not the highest-scoring
-occurrence). Returns `None` when `slot`'s needle is empty or absent.
-
-<div class="ref-item" id="fuzzy-Matcher-anchored_span"><a class="ref-name" href="#fuzzy-Matcher-anchored_span">fuzzy.Matcher.anchored_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy_query.blood#L890" target="_blank" rel="noopener" title="fuzzy.Matcher.anchored_span on GitHub">pkg/fuzzy/fuzzy_query.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.anchored_span(mut m: Matcher, slot: AnchorSlot, line: [u8], anchor: Anchor) -> Option<ByteSpan>
-```
-
-Anchored matched byte span `[start, end)` using `slot`'s owned needle and prebuilt KMP tables.
-For `Anchor.Exact` and `Anchor.Boundary`, returns the earliest match (not the highest-scoring
-occurrence). Returns `None` when `slot`'s needle is empty or absent.
-
-<div class="ref-item" id="fuzzy-Matcher-match_indices"><a class="ref-name" href="#fuzzy-Matcher-match_indices">fuzzy.Matcher.match_indices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3968" target="_blank" rel="noopener" title="fuzzy.Matcher.match_indices on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.match_indices(mut m: Matcher, needle: [u8], hay: [u8]) -> Option<Match>
-```
-
-Score and strictly increasing matched haystack byte offsets (equal to `score_only`'s score;
-exact within DP caps, two-start greedy past them). Cross-width Unicode folds (`k`/`K`, `s`/`ſ`)
-emit every byte of the matched haystack scalar, so `positions.len()` may differ from `needle.len`.
-
-<div class="ref-item" id="fuzzy-Matcher-match_indices_folded_into"><a class="ref-name" href="#fuzzy-Matcher-match_indices_folded_into">fuzzy.Matcher.match_indices_folded_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3872" target="_blank" rel="noopener" title="fuzzy.Matcher.match_indices_folded_into on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.match_indices_folded_into(mut m: Matcher, needle: [u8], hay: [u8], fold: CaseFold, mut out: Vec<u64>) -> Option<i64>
-```
-
-Score and matched haystack byte offsets using a precomputed `CaseFold`, appending the
-strictly increasing byte offsets to `out` without clearing `out` or cloning `Matcher.found`
-(leaving `out` untouched on `None`). Exact within DP caps, two-start greedy past them.
-Cross-width folds (e.g. `k` vs `K`) emit all bytes of each matched haystack scalar.
-
-<div class="ref-item" id="fuzzy-Matcher-new"><a class="ref-name" href="#fuzzy-Matcher-new">fuzzy.Matcher.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L1086" target="_blank" rel="noopener" title="fuzzy.Matcher.new on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.new(mode: CaseMode) -> Matcher
-```
-
-<div class="ref-item" id="fuzzy-Matcher-rank_lines"><a class="ref-name" href="#fuzzy-Matcher-rank_lines">fuzzy.Matcher.rank_lines</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy_query.blood#L1299" target="_blank" rel="noopener" title="fuzzy.Matcher.rank_lines on GitHub">pkg/fuzzy/fuzzy_query.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.rank_lines(mut m: Matcher, query: str, lines: [str], limit: u64, mode: QueryMode) -> Vec<Ranked>
-```
-
-The lines `query` keeps, best first: score descending, then the shorter line, then input
-order, cut to `limit` lines (`0` keeps every match), with plain terms substrings when
-`mode` is `QueryMode.Exact`. An empty query keeps every line, shorter first, which is what
-a picker shows before anyone types. Like `fzf`, `^` and `$` terms skip leading/trailing Unicode
-`White_Space`; whitespace at the start or end of a term disables trimming only on that edge (so
-`^foo\ $` still trims leading whitespace). Tie-breaking still uses the raw line length.
-
-<div class="ref-item" id="fuzzy-Matcher-scan_ascii_records"><a class="ref-name" href="#fuzzy-Matcher-scan_ascii_records">fuzzy.Matcher.scan_ascii_records</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3282" target="_blank" rel="noopener" title="fuzzy.Matcher.scan_ascii_records on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.scan_ascii_records(mut m: Matcher, needle: [u8], text: [u8], pos0: u64, stop0: u64, sep: u8, fold: CaseFold, goal: MatchGoal, skip_byte: u8, skip_flags: u8, max_hits: u64, mut out: Vec<ScanHit>) -> u64
-```
-
-Fused single-term ASCII record scanner over `text[pos0..stop]` (where `stop = min(stop0, text.len)`)
-separated by `sep`; falls back to Unicode scanning when `needle` contains non-ASCII bytes.
-When `sep == '\n'`, strips a single trailing `'\r'` only if its matching `'\n'` lies before `stop`.
-Returns `pos0` unchanged when `pos0 >= stop`, `stop` with no hits when `needle.len == 0`, or the
-next unread byte offset once `max_hits > 0 && out.len() >= max_hits` (otherwise `stop`).
-
-`skip_byte` and `skip_flags` encode caller-supplied prefilter hints:
-- bit 0 (`1`): `has_skip` — jump to `skip_byte` (must occur in every matching record).
-- bit 1 (`2`): `skip_alpha` — match `skip_byte` or `skip_byte ^ 32` (requires an ASCII letter
-  for exact ASCII case folding; ignored unless bit 0 is set).
-- bit 2 (`4`): `skip_first` — the hit byte is the first matching position of `needle[0]` in the
-  record (used on the long/tail path).
-- bit 3 (`8`): `ascii_fast` — caller guarantees `text[pos0..stop]` is pure ASCII (skips Unicode
-  `s`/`k` folding checks on the scalar `MatchGoal.Exists` path and clears `chk_sk` in the `n <= 2`
-  64-byte SIMD multi-record drain for both `Exists` and `Score`; other SIMD short-record paths still check conservatively).
-Prefilter skipping is disabled whenever `skip_byte == sep` or `skip_alpha && (skip_byte ^ 32) == sep`
-so the skip scan can never land on `sep` and merge adjacent records.
-
-<div class="ref-item" id="fuzzy-Matcher-score_ascii_from"><a class="ref-name" href="#fuzzy-Matcher-score_ascii_from">fuzzy.Matcher.score_ascii_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3765" target="_blank" rel="noopener" title="fuzzy.Matcher.score_ascii_from on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.score_ascii_from(mut m: Matcher, needle: [u8], hay: [u8], fold: CaseFold, first: u64) -> Option<i64>
-```
-
-Fast path searching starting at `first` when the caller located `needle[0]` at `hay[first]`
-(e.g. from a whole-buffer rare-byte SIMD skip). Returns `.Some(0)` for an empty needle even
-when `first > hay.len`. Otherwise verifies `hay[first]` matches `needle[0]` (returning `None`
-when `first >= hay.len`) and falls back to `score_unicode` whenever Unicode folding applies.
-
-<div class="ref-item" id="fuzzy-Matcher-score_ascii_window"><a class="ref-name" href="#fuzzy-Matcher-score_ascii_window">fuzzy.Matcher.score_ascii_window</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3662" target="_blank" rel="noopener" title="fuzzy.Matcher.score_ascii_window on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.score_ascii_window(mut m: Matcher, needle: [u8], text: [u8], start: u64, end: u64, fold: CaseFold, goal: MatchGoal) -> Option<i64> requires start <= end && end <= text.len && start + 64 <= text.len && end - start < 64
-```
-
-A short candidate fits in one `2 × u8x32` register pair. Each mask names all
-occurrences of the next byte; clearing through the lowest surviving
-bit advances the ordered subsequence without scanning the line again.
-Falls back to Unicode whenever the needle is non-ASCII or `fold`
-encounters `'s'`/`'k'` with a non-ASCII byte inside `text[start..end]`,
-matching `score_only_folded` (or returning `.Some(0)` via streaming scan for `MatchGoal.Exists`).
-
-<div class="ref-item" id="fuzzy-Matcher-score_only"><a class="ref-name" href="#fuzzy-Matcher-score_only">fuzzy.Matcher.score_only</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3855" target="_blank" rel="noopener" title="fuzzy.Matcher.score_only on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.score_only(mut m: Matcher, needle: [u8], hay: [u8]) -> Option<i64>
-```
-
-Score of matching `needle` inside `hay`, or `None` when it is not a subsequence. Exact
-optimal Gotoh DP within `MAX_DP_NEEDLE` (256) and tight-window `MAX_DP_HAYSTACK` (4096)
-bytes or decoded Unicode units; two-start linear greedy approximation past either cap.
-
-<div class="ref-item" id="fuzzy-Matcher-score_only_folded"><a class="ref-name" href="#fuzzy-Matcher-score_only_folded">fuzzy.Matcher.score_only_folded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/fuzzy/fuzzy.blood#L3639" target="_blank" rel="noopener" title="fuzzy.Matcher.score_only_folded on GitHub">pkg/fuzzy/fuzzy.blood ↗</a></div>
-
-```blood sig
-pub fn Matcher.score_only_folded(mut m: Matcher, needle: [u8], hay: [u8], fold: CaseFold) -> Option<i64>
-```
-
-Scores `needle` in `hay` using a precomputed `CaseFold` (skipping repeated `has_upper` scans).
 
 
 ## Trait implementations

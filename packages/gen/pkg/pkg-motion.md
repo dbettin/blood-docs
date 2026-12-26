@@ -53,11 +53,43 @@ pub struct Knot { x: f32, y: f32, radius: f32, drag: f32 }
 Radius is in drawing units. Drag multiplies distance: 2 takes twice as
 long to traverse as 1. Use 1 everywhere for ordinary arc length.
 
+<div class="ref-members" id="of-motion-Knot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="motion-Knot-start" data-of="motion.Knot"><a class="ref-name" href="#motion-Knot-start">motion.Knot.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L31" target="_blank" rel="noopener" title="motion.Knot.start on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Knot.start(site: Knot) -> Mark
+```
+
+</div>
+
 <div class="ref-item" id="motion-Mark"><a class="ref-name" href="#motion-Mark">motion.Mark</a><a class="ref-of" href="#of-motion-Mark">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L28" target="_blank" rel="noopener" title="motion.Mark on GitHub">pkg/motion/flow.blood ↗</a></div>
 
 ```blood sig
 pub struct Mark { site: Knot, distance: f32 }
 ```
+
+<div class="ref-members" id="of-motion-Mark">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="motion-Mark-fork" data-of="motion.Mark"><a class="ref-name" href="#motion-Mark-fork">motion.Mark.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L34" target="_blank" rel="noopener" title="motion.Mark.fork on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Mark.fork(m: Mark, radius: f32) -> Mark
+```
+
+Start a narrower branch on exactly the same clock.
+
+<div class="ref-item" id="motion-Mark-through" data-of="motion.Mark"><a class="ref-name" href="#motion-Mark-through">motion.Mark.through</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L105" target="_blank" rel="noopener" title="motion.Mark.through on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Mark.through(m: Mark, guides: [Knot]) -> Reach fails { FlowError }
+```
+
+</div>
 
 <div class="ref-item" id="motion-Pose"><a class="ref-name" href="#motion-Pose">motion.Pose</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/spring.blood#L13" target="_blank" rel="noopener" title="motion.Pose on GitHub">pkg/motion/spring.blood ↗</a></div>
 
@@ -73,11 +105,97 @@ Where a sprung value is (`x`) and how fast it moves (`v`, units a second).
 pub struct Pulse
 ```
 
+<div class="ref-members" id="of-motion-Pulse">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="motion-Pulse-at" data-of="motion.Pulse"><a class="ref-name" href="#motion-Pulse-at">motion.Pulse.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L162" target="_blank" rel="noopener" title="motion.Pulse.at on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Pulse.at(p: Pulse, seconds: f64) -> f32
+```
+
+<div class="ref-item" id="motion-Pulse-between" data-of="motion.Pulse"><a class="ref-name" href="#motion-Pulse-between">motion.Pulse.between</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L152" target="_blank" rel="noopener" title="motion.Pulse.between on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Pulse.between(from: Mark, depart_s: f64, to: Mark, arrive_s: f64) -> Pulse fails { FlowError }
+```
+
+Fit to two crossings. Downstream and upstream arms can arrive at
+different times while sharing a departure at their fork.
+
+<div class="ref-item" id="motion-Pulse-cross" data-of="motion.Pulse"><a class="ref-name" href="#motion-Pulse-cross">motion.Pulse.cross</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L143" target="_blank" rel="noopener" title="motion.Pulse.cross on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Pulse.cross(mark: Mark, at_s: f64, speed: f32) -> Pulse fails { FlowError }
+```
+
+The pulse crosses this mark at `at_s`. Negative speeds run upstream.
+
+<div class="ref-item" id="motion-Pulse-speed" data-of="motion.Pulse"><a class="ref-name" href="#motion-Pulse-speed">motion.Pulse.speed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L160" target="_blank" rel="noopener" title="motion.Pulse.speed on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Pulse.speed(p: Pulse) -> f32
+```
+
+<div class="ref-item" id="motion-Pulse-when" data-of="motion.Pulse"><a class="ref-name" href="#motion-Pulse-when">motion.Pulse.when</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L166" target="_blank" rel="noopener" title="motion.Pulse.when on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Pulse.when(p: Pulse, mark: Mark) -> f64
+```
+
+</div>
+
 <div class="ref-item" id="motion-Reach"><a class="ref-name" href="#motion-Reach">motion.Reach</a><a class="ref-of" href="#of-motion-Reach">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L29" target="_blank" rel="noopener" title="motion.Reach on GitHub">pkg/motion/flow.blood ↗</a></div>
 
 ```blood sig
 pub struct Reach
 ```
+
+<div class="ref-members" id="of-motion-Reach">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="motion-Reach-at" data-of="motion.Reach"><a class="ref-name" href="#motion-Reach-at">motion.Reach.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L116" target="_blank" rel="noopener" title="motion.Reach.at on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Reach.at(r: Reach, distance: f32) -> Mark
+```
+
+Clamp outside this branch. A camera can lead or trail the traveller
+without inventing a position beyond the ends of the curve.
+
+<div class="ref-item" id="motion-Reach-count" data-of="motion.Reach"><a class="ref-name" href="#motion-Reach-count">motion.Reach.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L111" target="_blank" rel="noopener" title="motion.Reach.count on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Reach.count(r: Reach) -> u64
+```
+
+<div class="ref-item" id="motion-Reach-first" data-of="motion.Reach"><a class="ref-name" href="#motion-Reach-first">motion.Reach.first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L109" target="_blank" rel="noopener" title="motion.Reach.first on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Reach.first(r: Reach) -> Mark
+```
+
+<div class="ref-item" id="motion-Reach-fraction" data-of="motion.Reach"><a class="ref-name" href="#motion-Reach-fraction">motion.Reach.fraction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L131" target="_blank" rel="noopener" title="motion.Reach.fraction on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Reach.fraction(r: Reach, t: f32) -> Mark
+```
+
+<div class="ref-item" id="motion-Reach-last" data-of="motion.Reach"><a class="ref-name" href="#motion-Reach-last">motion.Reach.last</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L110" target="_blank" rel="noopener" title="motion.Reach.last on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Reach.last(r: Reach) -> Mark
+```
+
+<div class="ref-item" id="motion-Reach-mark" data-of="motion.Reach"><a class="ref-name" href="#motion-Reach-mark">motion.Reach.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L112" target="_blank" rel="noopener" title="motion.Reach.mark on GitHub">pkg/motion/flow.blood ↗</a></div>
+
+```blood sig
+pub fn Reach.mark(r: Reach, i: u64) -> Mark
+```
+
+</div>
 
 <div class="ref-item" id="motion-Segment"><a class="ref-name" href="#motion-Segment">motion.Segment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/spring.blood#L33" target="_blank" rel="noopener" title="motion.Segment on GitHub">pkg/motion/spring.blood ↗</a></div>
 
@@ -129,6 +247,53 @@ Analytic easing curves whose value and first derivative are exact in closed form
 - `CircOut`: A quarter circle: the fastest start of the named curves (a vertical tangent at `u = 0`).
 - `BackOut`: Overshoots its target by 5.7% and settles back (`BACK_OVERSHOOT`).
 - `Bezier { x1: f32, y1: f32, x2: f32, y2: f32 }`: The CSS / After Effects `cubic-bezier(x1, y1, x2, y2)`: a cubic from (0, 0) to (1, 1) with control points (`x1`, `y1`) and (`x2`, `y2`). `x1` and `x2` are clamped to `[0, 1]`; `y1` and `y2` may leave it to anticipate or overshoot.
+
+<div class="ref-members" id="of-motion-Ease">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="motion-Ease-crisp" data-of="motion.Ease"><a class="ref-name" href="#motion-Ease-crisp">motion.Ease.crisp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L91" target="_blank" rel="noopener" title="motion.Ease.crisp on GitHub">pkg/motion/ease.blood ↗</a></div>
+
+```blood sig
+pub fn Ease.crisp() -> Ease
+```
+
+An arrival with the hardest launch and the longest settle (`CircOut`).
+
+<div class="ref-item" id="motion-Ease-exit" data-of="motion.Ease"><a class="ref-name" href="#motion-Ease-exit">motion.Ease.exit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L95" target="_blank" rel="noopener" title="motion.Ease.exit on GitHub">pkg/motion/ease.blood ↗</a></div>
+
+```blood sig
+pub fn Ease.exit() -> Ease
+```
+
+The default departure, `cubic-bezier(0.7, 0, 0.84, 0)`: accelerates away and never brakes.
+
+<div class="ref-item" id="motion-Ease-glide" data-of="motion.Ease"><a class="ref-name" href="#motion-Ease-glide">motion.Ease.glide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L87" target="_blank" rel="noopener" title="motion.Ease.glide on GitHub">pkg/motion/ease.blood ↗</a></div>
+
+```blood sig
+pub fn Ease.glide() -> Ease
+```
+
+An arrival that leaves more gently than `snap` (`QuintOut`).
+
+<div class="ref-item" id="motion-Ease-snap" data-of="motion.Ease"><a class="ref-name" href="#motion-Ease-snap">motion.Ease.snap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L78" target="_blank" rel="noopener" title="motion.Ease.snap on GitHub">pkg/motion/ease.blood ↗</a></div>
+
+```blood sig
+pub fn Ease.snap() -> Ease
+```
+
+The default arrival, `cubic-bezier(0.16, 1, 0.3, 1)`: instant response, velvet landing.
+
+<div class="ref-item" id="motion-Ease-whip" data-of="motion.Ease"><a class="ref-name" href="#motion-Ease-whip">motion.Ease.whip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L83" target="_blank" rel="noopener" title="motion.Ease.whip on GitHub">pkg/motion/ease.blood ↗</a></div>
+
+```blood sig
+pub fn Ease.whip() -> Ease
+```
+
+The default rest-to-rest move, `cubic-bezier(0.83, 0, 0.17, 1)`: After Effects' 85% / 85%
+speed graph, for camera moves and morphs.
+
+</div>
 
 <div class="ref-item" id="motion-FlowError"><a class="ref-name" href="#motion-FlowError">motion.FlowError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L12" target="_blank" rel="noopener" title="motion.FlowError on GitHub">pkg/motion/flow.blood ↗</a></div>
 
@@ -315,154 +480,6 @@ pub fn whip_window(t_ns: u64, start_ns: u64, dur_ns: u64) -> f32
 
 ```blood sig
 pub fn zeta(s: Spring) -> f32
-```
-
-
-## Methods
-
-<p class="ref-owner" id="of-motion-Ease"><a href="#motion-Ease">motion.Ease</a></p>
-
-<div class="ref-item" id="motion-Ease-crisp"><a class="ref-name" href="#motion-Ease-crisp">motion.Ease.crisp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L91" target="_blank" rel="noopener" title="motion.Ease.crisp on GitHub">pkg/motion/ease.blood ↗</a></div>
-
-```blood sig
-pub fn Ease.crisp() -> Ease
-```
-
-An arrival with the hardest launch and the longest settle (`CircOut`).
-
-<div class="ref-item" id="motion-Ease-exit"><a class="ref-name" href="#motion-Ease-exit">motion.Ease.exit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L95" target="_blank" rel="noopener" title="motion.Ease.exit on GitHub">pkg/motion/ease.blood ↗</a></div>
-
-```blood sig
-pub fn Ease.exit() -> Ease
-```
-
-The default departure, `cubic-bezier(0.7, 0, 0.84, 0)`: accelerates away and never brakes.
-
-<div class="ref-item" id="motion-Ease-glide"><a class="ref-name" href="#motion-Ease-glide">motion.Ease.glide</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L87" target="_blank" rel="noopener" title="motion.Ease.glide on GitHub">pkg/motion/ease.blood ↗</a></div>
-
-```blood sig
-pub fn Ease.glide() -> Ease
-```
-
-An arrival that leaves more gently than `snap` (`QuintOut`).
-
-<div class="ref-item" id="motion-Ease-snap"><a class="ref-name" href="#motion-Ease-snap">motion.Ease.snap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L78" target="_blank" rel="noopener" title="motion.Ease.snap on GitHub">pkg/motion/ease.blood ↗</a></div>
-
-```blood sig
-pub fn Ease.snap() -> Ease
-```
-
-The default arrival, `cubic-bezier(0.16, 1, 0.3, 1)`: instant response, velvet landing.
-
-<div class="ref-item" id="motion-Ease-whip"><a class="ref-name" href="#motion-Ease-whip">motion.Ease.whip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/ease.blood#L83" target="_blank" rel="noopener" title="motion.Ease.whip on GitHub">pkg/motion/ease.blood ↗</a></div>
-
-```blood sig
-pub fn Ease.whip() -> Ease
-```
-
-The default rest-to-rest move, `cubic-bezier(0.83, 0, 0.17, 1)`: After Effects' 85% / 85%
-speed graph, for camera moves and morphs.
-
-<p class="ref-owner" id="of-motion-Knot"><a href="#motion-Knot">motion.Knot</a></p>
-
-<div class="ref-item" id="motion-Knot-start"><a class="ref-name" href="#motion-Knot-start">motion.Knot.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L31" target="_blank" rel="noopener" title="motion.Knot.start on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Knot.start(site: Knot) -> Mark
-```
-
-<p class="ref-owner" id="of-motion-Mark"><a href="#motion-Mark">motion.Mark</a></p>
-
-<div class="ref-item" id="motion-Mark-fork"><a class="ref-name" href="#motion-Mark-fork">motion.Mark.fork</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L34" target="_blank" rel="noopener" title="motion.Mark.fork on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Mark.fork(m: Mark, radius: f32) -> Mark
-```
-
-Start a narrower branch on exactly the same clock.
-
-<div class="ref-item" id="motion-Mark-through"><a class="ref-name" href="#motion-Mark-through">motion.Mark.through</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L105" target="_blank" rel="noopener" title="motion.Mark.through on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Mark.through(m: Mark, guides: [Knot]) -> Reach fails { FlowError }
-```
-
-<p class="ref-owner" id="of-motion-Pulse"><a href="#motion-Pulse">motion.Pulse</a></p>
-
-<div class="ref-item" id="motion-Pulse-at"><a class="ref-name" href="#motion-Pulse-at">motion.Pulse.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L162" target="_blank" rel="noopener" title="motion.Pulse.at on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Pulse.at(p: Pulse, seconds: f64) -> f32
-```
-
-<div class="ref-item" id="motion-Pulse-between"><a class="ref-name" href="#motion-Pulse-between">motion.Pulse.between</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L152" target="_blank" rel="noopener" title="motion.Pulse.between on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Pulse.between(from: Mark, depart_s: f64, to: Mark, arrive_s: f64) -> Pulse fails { FlowError }
-```
-
-Fit to two crossings. Downstream and upstream arms can arrive at
-different times while sharing a departure at their fork.
-
-<div class="ref-item" id="motion-Pulse-cross"><a class="ref-name" href="#motion-Pulse-cross">motion.Pulse.cross</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L143" target="_blank" rel="noopener" title="motion.Pulse.cross on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Pulse.cross(mark: Mark, at_s: f64, speed: f32) -> Pulse fails { FlowError }
-```
-
-The pulse crosses this mark at `at_s`. Negative speeds run upstream.
-
-<div class="ref-item" id="motion-Pulse-speed"><a class="ref-name" href="#motion-Pulse-speed">motion.Pulse.speed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L160" target="_blank" rel="noopener" title="motion.Pulse.speed on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Pulse.speed(p: Pulse) -> f32
-```
-
-<div class="ref-item" id="motion-Pulse-when"><a class="ref-name" href="#motion-Pulse-when">motion.Pulse.when</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L166" target="_blank" rel="noopener" title="motion.Pulse.when on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Pulse.when(p: Pulse, mark: Mark) -> f64
-```
-
-<p class="ref-owner" id="of-motion-Reach"><a href="#motion-Reach">motion.Reach</a></p>
-
-<div class="ref-item" id="motion-Reach-at"><a class="ref-name" href="#motion-Reach-at">motion.Reach.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L116" target="_blank" rel="noopener" title="motion.Reach.at on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Reach.at(r: Reach, distance: f32) -> Mark
-```
-
-Clamp outside this branch. A camera can lead or trail the traveller
-without inventing a position beyond the ends of the curve.
-
-<div class="ref-item" id="motion-Reach-count"><a class="ref-name" href="#motion-Reach-count">motion.Reach.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L111" target="_blank" rel="noopener" title="motion.Reach.count on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Reach.count(r: Reach) -> u64
-```
-
-<div class="ref-item" id="motion-Reach-first"><a class="ref-name" href="#motion-Reach-first">motion.Reach.first</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L109" target="_blank" rel="noopener" title="motion.Reach.first on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Reach.first(r: Reach) -> Mark
-```
-
-<div class="ref-item" id="motion-Reach-fraction"><a class="ref-name" href="#motion-Reach-fraction">motion.Reach.fraction</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L131" target="_blank" rel="noopener" title="motion.Reach.fraction on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Reach.fraction(r: Reach, t: f32) -> Mark
-```
-
-<div class="ref-item" id="motion-Reach-last"><a class="ref-name" href="#motion-Reach-last">motion.Reach.last</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L110" target="_blank" rel="noopener" title="motion.Reach.last on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Reach.last(r: Reach) -> Mark
-```
-
-<div class="ref-item" id="motion-Reach-mark"><a class="ref-name" href="#motion-Reach-mark">motion.Reach.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/motion/flow.blood#L112" target="_blank" rel="noopener" title="motion.Reach.mark on GitHub">pkg/motion/flow.blood ↗</a></div>
-
-```blood sig
-pub fn Reach.mark(r: Reach, i: u64) -> Mark
 ```
 
 

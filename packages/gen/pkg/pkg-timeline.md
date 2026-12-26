@@ -71,6 +71,80 @@ pub struct EditClock
 
 A continuous source-clock edit over output frames.
 
+<div class="ref-members" id="of-timeline-EditClock">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="timeline-EditClock-at" data-of="timeline.EditClock"><a class="ref-name" href="#timeline-EditClock-at">timeline.EditClock.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L158" target="_blank" rel="noopener" title="timeline.EditClock.at on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
+
+```blood sig
+pub fn EditClock.at(c: EditClock, frame: f64) -> f64
+```
+
+Source playhead at output frame `frame`.
+
+<div class="ref-item" id="timeline-EditClock-capture" data-of="timeline.EditClock"><a class="ref-name" href="#timeline-EditClock-capture">timeline.EditClock.capture</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L53" target="_blank" rel="noopener" title="timeline.EditClock.capture on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
+
+```blood sig
+pub fn EditClock.capture(source: Fps, delivery: Fps, first: u64) -> EditClock fails { Error }
+```
+
+Starts a clock at source frame `first`, delivering at `delivery` from a `source` capture.
+
+<div class="ref-item" id="timeline-EditClock-capture_timebase" data-of="timeline.EditClock"><a class="ref-name" href="#timeline-EditClock-capture_timebase">timeline.EditClock.capture_timebase</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L45" target="_blank" rel="noopener" title="timeline.EditClock.capture_timebase on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
+
+```blood sig
+pub fn EditClock.capture_timebase(source: Timebase, delivery: Timebase, first: u64) -> EditClock fails { Error }
+```
+
+Starts a clock at source frame `first`, delivering at rational timebase `delivery` from a
+`source` capture timebase. Fails `Error` when `source` is slower than `delivery`.
+
+<div class="ref-item" id="timeline-EditClock-duration" data-of="timeline.EditClock"><a class="ref-name" href="#timeline-EditClock-duration">timeline.EditClock.duration</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L58" target="_blank" rel="noopener" title="timeline.EditClock.duration on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
+
+```blood sig
+pub fn EditClock.duration(c: EditClock) -> f64
+```
+
+Output duration in delivery frames of the programmed takes.
+
+<div class="ref-item" id="timeline-EditClock-exposure" data-of="timeline.EditClock"><a class="ref-name" href="#timeline-EditClock-exposure">timeline.EditClock.exposure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L170" target="_blank" rel="noopener" title="timeline.EditClock.exposure on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
+
+```blood sig
+pub fn EditClock.exposure(c: EditClock, frame: u64) -> u64
+```
+
+An exposure is one real image, never a dissolve of adjacent pointer poses. Rounds to the
+nearest captured frame while leaving one frame per remaining in-range tick below the
+exclusive end, so fractional-duration takes never duplicate their final exposure.
+
+<div class="ref-item" id="timeline-EditClock-play" data-of="timeline.EditClock"><a class="ref-name" href="#timeline-EditClock-play">timeline.EditClock.play</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L92" target="_blank" rel="noopener" title="timeline.EditClock.play on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
+
+```blood sig
+pub fn EditClock.play(mut c: EditClock, to: u64) fails { Error }
+```
+
+Cruise at the current speed, up to but excluding source frame `to`.
+
+<div class="ref-item" id="timeline-EditClock-ramp" data-of="timeline.EditClock"><a class="ref-name" href="#timeline-EditClock-ramp">timeline.EditClock.ramp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L99" target="_blank" rel="noopener" title="timeline.EditClock.ramp on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
+
+```blood sig
+pub fn EditClock.ramp(mut c: EditClock, to: u64, rate: f64) fails { Error }
+```
+
+Arrive at `rate` times real time at source frame `to`. Acceleration is zero on either side of
+a join, so consecutive ramps can touch.
+
+<div class="ref-item" id="timeline-EditClock-when" data-of="timeline.EditClock"><a class="ref-name" href="#timeline-EditClock-when">timeline.EditClock.when</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L192" target="_blank" rel="noopener" title="timeline.EditClock.when on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
+
+```blood sig
+pub fn EditClock.when(c: EditClock, source: u64) -> f64
+```
+
+First output frame whose playhead reaches source frame `source`.
+
+</div>
+
 <div class="ref-item" id="timeline-SecondsRamp"><a class="ref-name" href="#timeline-SecondsRamp">timeline.SecondsRamp</a><a class="ref-of" href="#of-timeline-SecondsRamp">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L163" target="_blank" rel="noopener" title="timeline.SecondsRamp on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
 
 ```blood sig
@@ -81,6 +155,45 @@ A cue and a speed change are timed in seconds, not frame numbers. Require the de
 at the shutter boundary. A 180° exposure takes half a frame even when the speed ramps or the
 timeline is retimed.
 
+<div class="ref-members" id="of-timeline-SecondsRamp">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="timeline-SecondsRamp-at" data-of="timeline.SecondsRamp"><a class="ref-name" href="#timeline-SecondsRamp-at">timeline.SecondsRamp.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L173" target="_blank" rel="noopener" title="timeline.SecondsRamp.at on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
+
+```blood sig
+pub fn SecondsRamp.at(clock: SecondsRamp, seconds: f64) -> f64
+```
+
+Source seconds at output `seconds`.
+
+<div class="ref-item" id="timeline-SecondsRamp-compile" data-of="timeline.SecondsRamp"><a class="ref-name" href="#timeline-SecondsRamp-compile">timeline.SecondsRamp.compile</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L168" target="_blank" rel="noopener" title="timeline.SecondsRamp.compile on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
+
+```blood sig
+pub fn SecondsRamp.compile(pins: [TimePin]) -> SecondsRamp fails { Error }
+```
+
+Compiles a seconds-domain time ramp from `pins`.
+
+<div class="ref-item" id="timeline-SecondsRamp-exposure" data-of="timeline.SecondsRamp"><a class="ref-name" href="#timeline-SecondsRamp-exposure">timeline.SecondsRamp.exposure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L184" target="_blank" rel="noopener" title="timeline.SecondsRamp.exposure on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
+
+```blood sig
+pub fn SecondsRamp.exposure(clock: SecondsRamp, centre_s: f64, fps: Fps, degrees: f64) -> SourceExposure
+```
+
+Source exposure around `centre_s` for a shutter of `degrees` at `fps` (negative or NaN
+`degrees` is a closed shutter).
+
+<div class="ref-item" id="timeline-SecondsRamp-first_crossing" data-of="timeline.SecondsRamp"><a class="ref-name" href="#timeline-SecondsRamp-first_crossing">timeline.SecondsRamp.first_crossing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L178" target="_blank" rel="noopener" title="timeline.SecondsRamp.first_crossing on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
+
+```blood sig
+pub fn SecondsRamp.first_crossing(clock: SecondsRamp, source_s: f64) -> Option<f64>
+```
+
+First output second whose source reaches `source_s`.
+
+</div>
+
 <div class="ref-item" id="timeline-ShotWindow"><a class="ref-name" href="#timeline-ShotWindow">timeline.ShotWindow</a><a class="ref-of" href="#of-timeline-ShotWindow">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L8" target="_blank" rel="noopener" title="timeline.ShotWindow on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
 
 ```blood sig
@@ -88,6 +201,57 @@ pub struct ShotWindow { first_ns: u64, last_ns: u64 }
 ```
 
 Inclusive nanosecond interval of one shot. Defaults to the whole film.
+
+<div class="ref-members" id="of-timeline-ShotWindow">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="timeline-ShotWindow-at" data-of="timeline.ShotWindow"><a class="ref-name" href="#timeline-ShotWindow-at">timeline.ShotWindow.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L14" target="_blank" rel="noopener" title="timeline.ShotWindow.at on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
+
+```blood sig
+pub fn ShotWindow.at(cuts: [u64], t_ns: u64) -> ShotWindow
+```
+
+The shot containing `t_ns` for a cut list in any order; duplicate cuts are harmless.
+
+<div class="ref-item" id="timeline-ShotWindow-pose_ns" data-of="timeline.ShotWindow"><a class="ref-name" href="#timeline-ShotWindow-pose_ns">timeline.ShotWindow.pose_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L34" target="_blank" rel="noopener" title="timeline.ShotWindow.pose_ns on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
+
+```blood sig
+pub fn ShotWindow.pose_ns(shot: ShotWindow, t_ns: u64, fps: Fps) -> u64
+```
+
+Replicate the nearest in-shot pose rather than measuring a glide across an edit. A still can be
+inside a shot shorter than a frame.
+
+<div class="ref-item" id="timeline-ShotWindow-span" data-of="timeline.ShotWindow"><a class="ref-name" href="#timeline-ShotWindow-span">timeline.ShotWindow.span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L48" target="_blank" rel="noopener" title="timeline.ShotWindow.span on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
+
+```blood sig
+pub fn ShotWindow.span(shot: ShotWindow, centre: u64, fps: Fps, shutter_deg: ShutterDeg) -> (u64, u64)
+```
+
+The exposed sub-interval of this shot around `centre`, clamped to the shot's bounds. Both ends
+clamp to the shot so the interval stays ordered even when `centre` lies outside the shot.
+
+<div class="ref-item" id="timeline-ShotWindow-tap" data-of="timeline.ShotWindow"><a class="ref-name" href="#timeline-ShotWindow-tap">timeline.ShotWindow.tap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L75" target="_blank" rel="noopener" title="timeline.ShotWindow.tap on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
+
+```blood sig
+pub fn ShotWindow.tap(shot: ShotWindow, frame: u64, ix: u8, fps: Fps, samples: SubSamples, shutter_deg: ShutterDeg) -> u64
+```
+
+At a cut, distribute the same weighted taps over the exposed part of this shot. Keep the exact
+original sampling grid everywhere else, including the clamp at the very beginning of the film.
+
+<div class="ref-item" id="timeline-ShotWindow-tap_ns" data-of="timeline.ShotWindow"><a class="ref-name" href="#timeline-ShotWindow-tap_ns">timeline.ShotWindow.tap_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L59" target="_blank" rel="noopener" title="timeline.ShotWindow.tap_ns on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
+
+```blood sig
+pub fn ShotWindow.tap_ns(shot: ShotWindow, centre: u64, ix: u8, fps: Fps, samples: SubSamples, shutter_deg: ShutterDeg) -> u64
+```
+
+At a cut, distribute the same weighted taps over the exposed part of this shot around `centre`
+(an arbitrary timestamp in nanoseconds). Keep the exact original centered midpoint grid
+everywhere else, including the clamp at the very beginning of the film.
+
+</div>
 
 <div class="ref-item" id="timeline-SourceExposure"><a class="ref-name" href="#timeline-SourceExposure">timeline.SourceExposure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L22" target="_blank" rel="noopener" title="timeline.SourceExposure on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
 
@@ -106,6 +270,54 @@ pub struct Span { start_ns: u64, end_ns: u64 }
 Choreographic beat interval: `end_ns` is when the next sequential beat may begin,
 independent of how long background springs continue settling (`end_ns == start_ns` for impulses).
 
+<div class="ref-members" id="of-timeline-Span">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="timeline-Span-after" data-of="timeline.Span"><a class="ref-name" href="#timeline-Span-after">timeline.Span.after</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L404" target="_blank" rel="noopener" title="timeline.Span.after on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Span.after(s: Span, gap_ns: u64) -> u64
+```
+
+<div class="ref-item" id="timeline-Span-duration_ns" data-of="timeline.Span"><a class="ref-name" href="#timeline-Span-duration_ns">timeline.Span.duration_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L400" target="_blank" rel="noopener" title="timeline.Span.duration_ns on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Span.duration_ns(s: Span) -> u64
+```
+
+<div class="ref-item" id="timeline-Span-early" data-of="timeline.Span"><a class="ref-name" href="#timeline-Span-early">timeline.Span.early</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L408" target="_blank" rel="noopener" title="timeline.Span.early on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Span.early(s: Span, lead_ns: u64) -> u64
+```
+
+<div class="ref-item" id="timeline-Span-impulse" data-of="timeline.Span"><a class="ref-name" href="#timeline-Span-impulse">timeline.Span.impulse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L396" target="_blank" rel="noopener" title="timeline.Span.impulse on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Span.impulse(at_ns: u64) -> Span
+```
+
+<div class="ref-item" id="timeline-Span-join" data-of="timeline.Span"><a class="ref-name" href="#timeline-Span-join">timeline.Span.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L416" target="_blank" rel="noopener" title="timeline.Span.join on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Span.join(a: Span, b: Span) -> Span
+```
+
+<div class="ref-item" id="timeline-Span-new" data-of="timeline.Span"><a class="ref-name" href="#timeline-Span-new">timeline.Span.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L392" target="_blank" rel="noopener" title="timeline.Span.new on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Span.new(start_ns: u64, end_ns: u64) -> Span
+```
+
+<div class="ref-item" id="timeline-Span-not_before" data-of="timeline.Span"><a class="ref-name" href="#timeline-Span-not_before">timeline.Span.not_before</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L412" target="_blank" rel="noopener" title="timeline.Span.not_before on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Span.not_before(at_ns: u64, floor: Span) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="timeline-SpeedChange"><a class="ref-name" href="#timeline-SpeedChange">timeline.SpeedChange</a><a class="ref-of" href="#of-timeline-SpeedChange">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L153" target="_blank" rel="noopener" title="timeline.SpeedChange on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
 
 ```blood sig
@@ -116,6 +328,20 @@ A cue starts source time at zero. Both clocks are in seconds. Hold the initial r
 the *rate* over `blend` seconds. The playhead integrates the cosine once at build time, so the
 source never stalls or jumps when a shot transitions out of slow motion.
 
+<div class="ref-members" id="of-timeline-SpeedChange">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="timeline-SpeedChange-at_cue" data-of="timeline.SpeedChange"><a class="ref-name" href="#timeline-SpeedChange-at_cue">timeline.SpeedChange.at_cue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L252" target="_blank" rel="noopener" title="timeline.SpeedChange.at_cue on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
+
+```blood sig
+pub fn SpeedChange.at_cue(speed: SpeedChange, cue_ns: u64, end_ns: u64) -> SecondsRamp fails { Error }
+```
+
+Builds the seconds ramp for a speed change starting at `cue_ns` inside a take ending at `end_ns`.
+
+</div>
+
 <div class="ref-item" id="timeline-Stagger"><a class="ref-name" href="#timeline-Stagger">timeline.Stagger</a><a class="ref-of" href="#of-timeline-Stagger">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L425" target="_blank" rel="noopener" title="timeline.Stagger on GitHub">pkg/timeline/time.blood ↗</a></div>
 
 ```blood sig
@@ -123,6 +349,30 @@ pub struct Stagger { start_ns: u64, gap_ns: u64, count: u32 }
 ```
 
 Ripple timing helper: `stagger.at(i)` spaces `count` items by `gap_ns`.
+
+<div class="ref-members" id="of-timeline-Stagger">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="timeline-Stagger-at" data-of="timeline.Stagger"><a class="ref-name" href="#timeline-Stagger-at">timeline.Stagger.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L435" target="_blank" rel="noopener" title="timeline.Stagger.at on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Stagger.at(s: Stagger, ix: u64) -> u64
+```
+
+<div class="ref-item" id="timeline-Stagger-new" data-of="timeline.Stagger"><a class="ref-name" href="#timeline-Stagger-new">timeline.Stagger.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L431" target="_blank" rel="noopener" title="timeline.Stagger.new on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Stagger.new(start_ns: u64, gap_ns: u64, count: u32) -> Stagger
+```
+
+<div class="ref-item" id="timeline-Stagger-span" data-of="timeline.Stagger"><a class="ref-name" href="#timeline-Stagger-span">timeline.Stagger.span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L439" target="_blank" rel="noopener" title="timeline.Stagger.span on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Stagger.span(s: Stagger, item_dur_ns: u64) -> Span
+```
+
+</div>
 
 <div class="ref-item" id="timeline-Timebase"><a class="ref-name" href="#timeline-Timebase">timeline.Timebase</a><a class="ref-of" href="#of-timeline-Timebase">12 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L49" target="_blank" rel="noopener" title="timeline.Timebase on GitHub">pkg/timeline/time.blood ↗</a></div>
 
@@ -132,6 +382,116 @@ pub struct Timebase
 
 Strictly positive canonical rational frame rate (`num / den` frames per second).
 Reduced by `gcd(num, den)` on construction so `num >= 1`, `den >= 1`, and `gcd(num, den) == 1`.
+
+<div class="ref-members" id="of-timeline-Timebase">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="timeline-Timebase-den" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-den">timeline.Timebase.den</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L199" target="_blank" rel="noopener" title="timeline.Timebase.den on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.den(tb: Timebase) -> u64
+```
+
+Canonical reduced denominator (seconds).
+
+<div class="ref-item" id="timeline-Timebase-frame_step_ns" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-frame_step_ns">timeline.Timebase.frame_step_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L224" target="_blank" rel="noopener" title="timeline.Timebase.frame_step_ns on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.frame_step_ns(tb: Timebase) -> u64
+```
+
+Exact floored duration of one frame (`floor(den * 1_000_000_000 / num)`),
+saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="timeline-Timebase-frame_step_ns_checked" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-frame_step_ns_checked">timeline.Timebase.frame_step_ns_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L218" target="_blank" rel="noopener" title="timeline.Timebase.frame_step_ns_checked on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.frame_step_ns_checked(tb: Timebase) -> u64 fails { Error }
+```
+
+Exact floored duration of one frame (`floor(den * 1_000_000_000 / num)`).
+Fails `Error.Timeline` when the result exceeds `std.u64.MAX`.
+
+<div class="ref-item" id="timeline-Timebase-frame_to_ns" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-frame_to_ns">timeline.Timebase.frame_to_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L212" target="_blank" rel="noopener" title="timeline.Timebase.frame_to_ns on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.frame_to_ns(tb: Timebase, frame: u64) -> u64
+```
+
+Exact drift-free timestamp for `frame`: `floor(frame * den * 1_000_000_000 / num)`,
+saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="timeline-Timebase-frame_to_ns_checked" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-frame_to_ns_checked">timeline.Timebase.frame_to_ns_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L203" target="_blank" rel="noopener" title="timeline.Timebase.frame_to_ns_checked on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.frame_to_ns_checked(tb: Timebase, frame: u64) -> u64 fails { Error }
+```
+
+Exact drift-free timestamp for `frame`: `floor(frame * den * 1_000_000_000 / num)`.
+Fails `Error.Timeline` when the result exceeds `std.u64.MAX`.
+
+<div class="ref-item" id="timeline-Timebase-from_fps" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-from_fps">timeline.Timebase.from_fps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L189" target="_blank" rel="noopener" title="timeline.Timebase.from_fps on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.from_fps(fps: Fps) -> Timebase
+```
+
+Converts a refined integer frame rate `fps` to the canonical timebase `fps / 1`.
+
+<div class="ref-item" id="timeline-Timebase-new" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-new">timeline.Timebase.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L179" target="_blank" rel="noopener" title="timeline.Timebase.new on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.new(num: u64, den: u64) -> Timebase fails { Error }
+```
+
+Constructs a canonical rational timebase `num / den` frames per second.
+Fails `Error.Timeline` when `num == 0` or `den == 0`.
+
+<div class="ref-item" id="timeline-Timebase-ns_to_frame" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-ns_to_frame">timeline.Timebase.ns_to_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L239" target="_blank" rel="noopener" title="timeline.Timebase.ns_to_frame on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.ns_to_frame(tb: Timebase, t_ns: u64) -> u64
+```
+
+Last frame whose exact floored nanosecond boundary is `<= t_ns`, saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="timeline-Timebase-ns_to_frame_checked" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-ns_to_frame_checked">timeline.Timebase.ns_to_frame_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L231" target="_blank" rel="noopener" title="timeline.Timebase.ns_to_frame_checked on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.ns_to_frame_checked(tb: Timebase, t_ns: u64) -> u64 fails { Error }
+```
+
+Last frame whose exact floored nanosecond boundary is `<= t_ns`:
+`floor(((t_ns + 1) * num - 1) / (den * 1_000_000_000))`.
+Fails `Error.Timeline` when the result exceeds `std.u64.MAX`.
+
+<div class="ref-item" id="timeline-Timebase-num" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-num">timeline.Timebase.num</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L195" target="_blank" rel="noopener" title="timeline.Timebase.num on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.num(tb: Timebase) -> u64
+```
+
+Canonical reduced numerator (frames).
+
+<div class="ref-item" id="timeline-Timebase-total_frames_for" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-total_frames_for">timeline.Timebase.total_frames_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L257" target="_blank" rel="noopener" title="timeline.Timebase.total_frames_for on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.total_frames_for(tb: Timebase, duration_ns: u64) -> u64
+```
+
+Total frame count covering `duration_ns` (at least 1 frame), saturating at `std.u64.MAX`.
+
+<div class="ref-item" id="timeline-Timebase-total_frames_for_checked" data-of="timeline.Timebase"><a class="ref-name" href="#timeline-Timebase-total_frames_for_checked">timeline.Timebase.total_frames_for_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L245" target="_blank" rel="noopener" title="timeline.Timebase.total_frames_for_checked on GitHub">pkg/timeline/time.blood ↗</a></div>
+
+```blood sig
+pub fn Timebase.total_frames_for_checked(tb: Timebase, duration_ns: u64) -> u64 fails { Error }
+```
+
+Total frame count covering `duration_ns` (at least 1 frame).
+Fails `Error.Timeline` when the count exceeds `std.u64.MAX`.
+
+</div>
 
 <div class="ref-item" id="timeline-TimePin"><a class="ref-name" href="#timeline-TimePin">timeline.TimePin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L9" target="_blank" rel="noopener" title="timeline.TimePin on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
 
@@ -148,6 +508,50 @@ pub struct TimeRamp
 ```
 
 A piecewise retimed source clock compiled from monotone output pins.
+
+<div class="ref-members" id="of-timeline-TimeRamp">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="timeline-TimeRamp-at" data-of="timeline.TimeRamp"><a class="ref-name" href="#timeline-TimeRamp-at">timeline.TimeRamp.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L90" target="_blank" rel="noopener" title="timeline.TimeRamp.at on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
+
+```blood sig
+pub fn TimeRamp.at(clock: TimeRamp, t: f64) -> f64
+```
+
+Source time at output time `t` (clamped to the first or last pin outside the span; a NaN `t`
+clamps to the first pin).
+
+<div class="ref-item" id="timeline-TimeRamp-compile" data-of="timeline.TimeRamp"><a class="ref-name" href="#timeline-TimeRamp-compile">timeline.TimeRamp.compile</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L68" target="_blank" rel="noopener" title="timeline.TimeRamp.compile on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
+
+```blood sig
+pub fn TimeRamp.compile(pins: [TimePin]) -> TimeRamp fails { Error }
+```
+
+Compiles `pins` (at least two, increasing output, no hidden reversal) into a time ramp.
+
+<div class="ref-item" id="timeline-TimeRamp-exposure" data-of="timeline.TimeRamp"><a class="ref-name" href="#timeline-TimeRamp-exposure">timeline.TimeRamp.exposure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L113" target="_blank" rel="noopener" title="timeline.TimeRamp.exposure on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
+
+```blood sig
+pub fn TimeRamp.exposure(clock: TimeRamp, t: f64, shutter_deg: f64) -> SourceExposure
+```
+
+For pins in output **frames**. A cue in seconds uses `SecondsRamp`. Shutter angle is measured
+against the output clock. Sample both boundaries, not centre ± instantaneous speed: the speed
+can change inside this very shutter, including the last quarter frame of a stop. A negative or
+NaN `shutter_deg` is a closed shutter: `open`, `center` and `close` all sample `t`.
+
+<div class="ref-item" id="timeline-TimeRamp-first_crossing" data-of="timeline.TimeRamp"><a class="ref-name" href="#timeline-TimeRamp-first_crossing">timeline.TimeRamp.first_crossing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L126" target="_blank" rel="noopener" title="timeline.TimeRamp.first_crossing on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
+
+```blood sig
+pub fn TimeRamp.first_crossing(clock: TimeRamp, source: f64) -> Option<f64>
+```
+
+First output time that visits a given source time. Plateaus map to their first frame. A
+retraced beat fires on the first pass; skipped source time outside the take has no timestamp.
+Works in seconds, frames or ticks, provided pins and queries use the same units on each axis.
+
+</div>
 
 
 ## Enums
@@ -347,381 +751,6 @@ pub fn total_frames_for(duration_ns: u64, fps: Fps) -> u64
 ```
 
 Total frame count covering `duration_ns` at `fps` (at least 1 frame for positive durations).
-
-
-## Methods
-
-<p class="ref-owner" id="of-timeline-EditClock"><a href="#timeline-EditClock">timeline.EditClock</a></p>
-
-<div class="ref-item" id="timeline-EditClock-at"><a class="ref-name" href="#timeline-EditClock-at">timeline.EditClock.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L158" target="_blank" rel="noopener" title="timeline.EditClock.at on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
-
-```blood sig
-pub fn EditClock.at(c: EditClock, frame: f64) -> f64
-```
-
-Source playhead at output frame `frame`.
-
-<div class="ref-item" id="timeline-EditClock-capture"><a class="ref-name" href="#timeline-EditClock-capture">timeline.EditClock.capture</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L53" target="_blank" rel="noopener" title="timeline.EditClock.capture on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
-
-```blood sig
-pub fn EditClock.capture(source: Fps, delivery: Fps, first: u64) -> EditClock fails { Error }
-```
-
-Starts a clock at source frame `first`, delivering at `delivery` from a `source` capture.
-
-<div class="ref-item" id="timeline-EditClock-capture_timebase"><a class="ref-name" href="#timeline-EditClock-capture_timebase">timeline.EditClock.capture_timebase</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L45" target="_blank" rel="noopener" title="timeline.EditClock.capture_timebase on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
-
-```blood sig
-pub fn EditClock.capture_timebase(source: Timebase, delivery: Timebase, first: u64) -> EditClock fails { Error }
-```
-
-Starts a clock at source frame `first`, delivering at rational timebase `delivery` from a
-`source` capture timebase. Fails `Error` when `source` is slower than `delivery`.
-
-<div class="ref-item" id="timeline-EditClock-duration"><a class="ref-name" href="#timeline-EditClock-duration">timeline.EditClock.duration</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L58" target="_blank" rel="noopener" title="timeline.EditClock.duration on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
-
-```blood sig
-pub fn EditClock.duration(c: EditClock) -> f64
-```
-
-Output duration in delivery frames of the programmed takes.
-
-<div class="ref-item" id="timeline-EditClock-exposure"><a class="ref-name" href="#timeline-EditClock-exposure">timeline.EditClock.exposure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L170" target="_blank" rel="noopener" title="timeline.EditClock.exposure on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
-
-```blood sig
-pub fn EditClock.exposure(c: EditClock, frame: u64) -> u64
-```
-
-An exposure is one real image, never a dissolve of adjacent pointer poses. Rounds to the
-nearest captured frame while leaving one frame per remaining in-range tick below the
-exclusive end, so fractional-duration takes never duplicate their final exposure.
-
-<div class="ref-item" id="timeline-EditClock-play"><a class="ref-name" href="#timeline-EditClock-play">timeline.EditClock.play</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L92" target="_blank" rel="noopener" title="timeline.EditClock.play on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
-
-```blood sig
-pub fn EditClock.play(mut c: EditClock, to: u64) fails { Error }
-```
-
-Cruise at the current speed, up to but excluding source frame `to`.
-
-<div class="ref-item" id="timeline-EditClock-ramp"><a class="ref-name" href="#timeline-EditClock-ramp">timeline.EditClock.ramp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L99" target="_blank" rel="noopener" title="timeline.EditClock.ramp on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
-
-```blood sig
-pub fn EditClock.ramp(mut c: EditClock, to: u64, rate: f64) fails { Error }
-```
-
-Arrive at `rate` times real time at source frame `to`. Acceleration is zero on either side of
-a join, so consecutive ramps can touch.
-
-<div class="ref-item" id="timeline-EditClock-when"><a class="ref-name" href="#timeline-EditClock-when">timeline.EditClock.when</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/edit_clock.blood#L192" target="_blank" rel="noopener" title="timeline.EditClock.when on GitHub">pkg/timeline/edit_clock.blood ↗</a></div>
-
-```blood sig
-pub fn EditClock.when(c: EditClock, source: u64) -> f64
-```
-
-First output frame whose playhead reaches source frame `source`.
-
-<p class="ref-owner" id="of-timeline-SecondsRamp"><a href="#timeline-SecondsRamp">timeline.SecondsRamp</a></p>
-
-<div class="ref-item" id="timeline-SecondsRamp-at"><a class="ref-name" href="#timeline-SecondsRamp-at">timeline.SecondsRamp.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L173" target="_blank" rel="noopener" title="timeline.SecondsRamp.at on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
-
-```blood sig
-pub fn SecondsRamp.at(clock: SecondsRamp, seconds: f64) -> f64
-```
-
-Source seconds at output `seconds`.
-
-<div class="ref-item" id="timeline-SecondsRamp-compile"><a class="ref-name" href="#timeline-SecondsRamp-compile">timeline.SecondsRamp.compile</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L168" target="_blank" rel="noopener" title="timeline.SecondsRamp.compile on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
-
-```blood sig
-pub fn SecondsRamp.compile(pins: [TimePin]) -> SecondsRamp fails { Error }
-```
-
-Compiles a seconds-domain time ramp from `pins`.
-
-<div class="ref-item" id="timeline-SecondsRamp-exposure"><a class="ref-name" href="#timeline-SecondsRamp-exposure">timeline.SecondsRamp.exposure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L184" target="_blank" rel="noopener" title="timeline.SecondsRamp.exposure on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
-
-```blood sig
-pub fn SecondsRamp.exposure(clock: SecondsRamp, centre_s: f64, fps: Fps, degrees: f64) -> SourceExposure
-```
-
-Source exposure around `centre_s` for a shutter of `degrees` at `fps` (negative or NaN
-`degrees` is a closed shutter).
-
-<div class="ref-item" id="timeline-SecondsRamp-first_crossing"><a class="ref-name" href="#timeline-SecondsRamp-first_crossing">timeline.SecondsRamp.first_crossing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L178" target="_blank" rel="noopener" title="timeline.SecondsRamp.first_crossing on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
-
-```blood sig
-pub fn SecondsRamp.first_crossing(clock: SecondsRamp, source_s: f64) -> Option<f64>
-```
-
-First output second whose source reaches `source_s`.
-
-<p class="ref-owner" id="of-timeline-ShotWindow"><a href="#timeline-ShotWindow">timeline.ShotWindow</a></p>
-
-<div class="ref-item" id="timeline-ShotWindow-at"><a class="ref-name" href="#timeline-ShotWindow-at">timeline.ShotWindow.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L14" target="_blank" rel="noopener" title="timeline.ShotWindow.at on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
-
-```blood sig
-pub fn ShotWindow.at(cuts: [u64], t_ns: u64) -> ShotWindow
-```
-
-The shot containing `t_ns` for a cut list in any order; duplicate cuts are harmless.
-
-<div class="ref-item" id="timeline-ShotWindow-pose_ns"><a class="ref-name" href="#timeline-ShotWindow-pose_ns">timeline.ShotWindow.pose_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L34" target="_blank" rel="noopener" title="timeline.ShotWindow.pose_ns on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
-
-```blood sig
-pub fn ShotWindow.pose_ns(shot: ShotWindow, t_ns: u64, fps: Fps) -> u64
-```
-
-Replicate the nearest in-shot pose rather than measuring a glide across an edit. A still can be
-inside a shot shorter than a frame.
-
-<div class="ref-item" id="timeline-ShotWindow-span"><a class="ref-name" href="#timeline-ShotWindow-span">timeline.ShotWindow.span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L48" target="_blank" rel="noopener" title="timeline.ShotWindow.span on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
-
-```blood sig
-pub fn ShotWindow.span(shot: ShotWindow, centre: u64, fps: Fps, shutter_deg: ShutterDeg) -> (u64, u64)
-```
-
-The exposed sub-interval of this shot around `centre`, clamped to the shot's bounds. Both ends
-clamp to the shot so the interval stays ordered even when `centre` lies outside the shot.
-
-<div class="ref-item" id="timeline-ShotWindow-tap"><a class="ref-name" href="#timeline-ShotWindow-tap">timeline.ShotWindow.tap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L75" target="_blank" rel="noopener" title="timeline.ShotWindow.tap on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
-
-```blood sig
-pub fn ShotWindow.tap(shot: ShotWindow, frame: u64, ix: u8, fps: Fps, samples: SubSamples, shutter_deg: ShutterDeg) -> u64
-```
-
-At a cut, distribute the same weighted taps over the exposed part of this shot. Keep the exact
-original sampling grid everywhere else, including the clamp at the very beginning of the film.
-
-<div class="ref-item" id="timeline-ShotWindow-tap_ns"><a class="ref-name" href="#timeline-ShotWindow-tap_ns">timeline.ShotWindow.tap_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/shot_window.blood#L59" target="_blank" rel="noopener" title="timeline.ShotWindow.tap_ns on GitHub">pkg/timeline/shot_window.blood ↗</a></div>
-
-```blood sig
-pub fn ShotWindow.tap_ns(shot: ShotWindow, centre: u64, ix: u8, fps: Fps, samples: SubSamples, shutter_deg: ShutterDeg) -> u64
-```
-
-At a cut, distribute the same weighted taps over the exposed part of this shot around `centre`
-(an arbitrary timestamp in nanoseconds). Keep the exact original centered midpoint grid
-everywhere else, including the clamp at the very beginning of the film.
-
-<p class="ref-owner" id="of-timeline-Span"><a href="#timeline-Span">timeline.Span</a></p>
-
-<div class="ref-item" id="timeline-Span-after"><a class="ref-name" href="#timeline-Span-after">timeline.Span.after</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L404" target="_blank" rel="noopener" title="timeline.Span.after on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Span.after(s: Span, gap_ns: u64) -> u64
-```
-
-<div class="ref-item" id="timeline-Span-duration_ns"><a class="ref-name" href="#timeline-Span-duration_ns">timeline.Span.duration_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L400" target="_blank" rel="noopener" title="timeline.Span.duration_ns on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Span.duration_ns(s: Span) -> u64
-```
-
-<div class="ref-item" id="timeline-Span-early"><a class="ref-name" href="#timeline-Span-early">timeline.Span.early</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L408" target="_blank" rel="noopener" title="timeline.Span.early on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Span.early(s: Span, lead_ns: u64) -> u64
-```
-
-<div class="ref-item" id="timeline-Span-impulse"><a class="ref-name" href="#timeline-Span-impulse">timeline.Span.impulse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L396" target="_blank" rel="noopener" title="timeline.Span.impulse on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Span.impulse(at_ns: u64) -> Span
-```
-
-<div class="ref-item" id="timeline-Span-join"><a class="ref-name" href="#timeline-Span-join">timeline.Span.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L416" target="_blank" rel="noopener" title="timeline.Span.join on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Span.join(a: Span, b: Span) -> Span
-```
-
-<div class="ref-item" id="timeline-Span-new"><a class="ref-name" href="#timeline-Span-new">timeline.Span.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L392" target="_blank" rel="noopener" title="timeline.Span.new on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Span.new(start_ns: u64, end_ns: u64) -> Span
-```
-
-<div class="ref-item" id="timeline-Span-not_before"><a class="ref-name" href="#timeline-Span-not_before">timeline.Span.not_before</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L412" target="_blank" rel="noopener" title="timeline.Span.not_before on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Span.not_before(at_ns: u64, floor: Span) -> u64
-```
-
-<p class="ref-owner" id="of-timeline-SpeedChange"><a href="#timeline-SpeedChange">timeline.SpeedChange</a></p>
-
-<div class="ref-item" id="timeline-SpeedChange-at_cue"><a class="ref-name" href="#timeline-SpeedChange-at_cue">timeline.SpeedChange.at_cue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L252" target="_blank" rel="noopener" title="timeline.SpeedChange.at_cue on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
-
-```blood sig
-pub fn SpeedChange.at_cue(speed: SpeedChange, cue_ns: u64, end_ns: u64) -> SecondsRamp fails { Error }
-```
-
-Builds the seconds ramp for a speed change starting at `cue_ns` inside a take ending at `end_ns`.
-
-<p class="ref-owner" id="of-timeline-Stagger"><a href="#timeline-Stagger">timeline.Stagger</a></p>
-
-<div class="ref-item" id="timeline-Stagger-at"><a class="ref-name" href="#timeline-Stagger-at">timeline.Stagger.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L435" target="_blank" rel="noopener" title="timeline.Stagger.at on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Stagger.at(s: Stagger, ix: u64) -> u64
-```
-
-<div class="ref-item" id="timeline-Stagger-new"><a class="ref-name" href="#timeline-Stagger-new">timeline.Stagger.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L431" target="_blank" rel="noopener" title="timeline.Stagger.new on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Stagger.new(start_ns: u64, gap_ns: u64, count: u32) -> Stagger
-```
-
-<div class="ref-item" id="timeline-Stagger-span"><a class="ref-name" href="#timeline-Stagger-span">timeline.Stagger.span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L439" target="_blank" rel="noopener" title="timeline.Stagger.span on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Stagger.span(s: Stagger, item_dur_ns: u64) -> Span
-```
-
-<p class="ref-owner" id="of-timeline-Timebase"><a href="#timeline-Timebase">timeline.Timebase</a></p>
-
-<div class="ref-item" id="timeline-Timebase-den"><a class="ref-name" href="#timeline-Timebase-den">timeline.Timebase.den</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L199" target="_blank" rel="noopener" title="timeline.Timebase.den on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.den(tb: Timebase) -> u64
-```
-
-Canonical reduced denominator (seconds).
-
-<div class="ref-item" id="timeline-Timebase-frame_step_ns"><a class="ref-name" href="#timeline-Timebase-frame_step_ns">timeline.Timebase.frame_step_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L224" target="_blank" rel="noopener" title="timeline.Timebase.frame_step_ns on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.frame_step_ns(tb: Timebase) -> u64
-```
-
-Exact floored duration of one frame (`floor(den * 1_000_000_000 / num)`),
-saturating at `std.u64.MAX`.
-
-<div class="ref-item" id="timeline-Timebase-frame_step_ns_checked"><a class="ref-name" href="#timeline-Timebase-frame_step_ns_checked">timeline.Timebase.frame_step_ns_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L218" target="_blank" rel="noopener" title="timeline.Timebase.frame_step_ns_checked on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.frame_step_ns_checked(tb: Timebase) -> u64 fails { Error }
-```
-
-Exact floored duration of one frame (`floor(den * 1_000_000_000 / num)`).
-Fails `Error.Timeline` when the result exceeds `std.u64.MAX`.
-
-<div class="ref-item" id="timeline-Timebase-frame_to_ns"><a class="ref-name" href="#timeline-Timebase-frame_to_ns">timeline.Timebase.frame_to_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L212" target="_blank" rel="noopener" title="timeline.Timebase.frame_to_ns on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.frame_to_ns(tb: Timebase, frame: u64) -> u64
-```
-
-Exact drift-free timestamp for `frame`: `floor(frame * den * 1_000_000_000 / num)`,
-saturating at `std.u64.MAX`.
-
-<div class="ref-item" id="timeline-Timebase-frame_to_ns_checked"><a class="ref-name" href="#timeline-Timebase-frame_to_ns_checked">timeline.Timebase.frame_to_ns_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L203" target="_blank" rel="noopener" title="timeline.Timebase.frame_to_ns_checked on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.frame_to_ns_checked(tb: Timebase, frame: u64) -> u64 fails { Error }
-```
-
-Exact drift-free timestamp for `frame`: `floor(frame * den * 1_000_000_000 / num)`.
-Fails `Error.Timeline` when the result exceeds `std.u64.MAX`.
-
-<div class="ref-item" id="timeline-Timebase-from_fps"><a class="ref-name" href="#timeline-Timebase-from_fps">timeline.Timebase.from_fps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L189" target="_blank" rel="noopener" title="timeline.Timebase.from_fps on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.from_fps(fps: Fps) -> Timebase
-```
-
-Converts a refined integer frame rate `fps` to the canonical timebase `fps / 1`.
-
-<div class="ref-item" id="timeline-Timebase-new"><a class="ref-name" href="#timeline-Timebase-new">timeline.Timebase.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L179" target="_blank" rel="noopener" title="timeline.Timebase.new on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.new(num: u64, den: u64) -> Timebase fails { Error }
-```
-
-Constructs a canonical rational timebase `num / den` frames per second.
-Fails `Error.Timeline` when `num == 0` or `den == 0`.
-
-<div class="ref-item" id="timeline-Timebase-ns_to_frame"><a class="ref-name" href="#timeline-Timebase-ns_to_frame">timeline.Timebase.ns_to_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L239" target="_blank" rel="noopener" title="timeline.Timebase.ns_to_frame on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.ns_to_frame(tb: Timebase, t_ns: u64) -> u64
-```
-
-Last frame whose exact floored nanosecond boundary is `<= t_ns`, saturating at `std.u64.MAX`.
-
-<div class="ref-item" id="timeline-Timebase-ns_to_frame_checked"><a class="ref-name" href="#timeline-Timebase-ns_to_frame_checked">timeline.Timebase.ns_to_frame_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L231" target="_blank" rel="noopener" title="timeline.Timebase.ns_to_frame_checked on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.ns_to_frame_checked(tb: Timebase, t_ns: u64) -> u64 fails { Error }
-```
-
-Last frame whose exact floored nanosecond boundary is `<= t_ns`:
-`floor(((t_ns + 1) * num - 1) / (den * 1_000_000_000))`.
-Fails `Error.Timeline` when the result exceeds `std.u64.MAX`.
-
-<div class="ref-item" id="timeline-Timebase-num"><a class="ref-name" href="#timeline-Timebase-num">timeline.Timebase.num</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L195" target="_blank" rel="noopener" title="timeline.Timebase.num on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.num(tb: Timebase) -> u64
-```
-
-Canonical reduced numerator (frames).
-
-<div class="ref-item" id="timeline-Timebase-total_frames_for"><a class="ref-name" href="#timeline-Timebase-total_frames_for">timeline.Timebase.total_frames_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L257" target="_blank" rel="noopener" title="timeline.Timebase.total_frames_for on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.total_frames_for(tb: Timebase, duration_ns: u64) -> u64
-```
-
-Total frame count covering `duration_ns` (at least 1 frame), saturating at `std.u64.MAX`.
-
-<div class="ref-item" id="timeline-Timebase-total_frames_for_checked"><a class="ref-name" href="#timeline-Timebase-total_frames_for_checked">timeline.Timebase.total_frames_for_checked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time.blood#L245" target="_blank" rel="noopener" title="timeline.Timebase.total_frames_for_checked on GitHub">pkg/timeline/time.blood ↗</a></div>
-
-```blood sig
-pub fn Timebase.total_frames_for_checked(tb: Timebase, duration_ns: u64) -> u64 fails { Error }
-```
-
-Total frame count covering `duration_ns` (at least 1 frame).
-Fails `Error.Timeline` when the count exceeds `std.u64.MAX`.
-
-<p class="ref-owner" id="of-timeline-TimeRamp"><a href="#timeline-TimeRamp">timeline.TimeRamp</a></p>
-
-<div class="ref-item" id="timeline-TimeRamp-at"><a class="ref-name" href="#timeline-TimeRamp-at">timeline.TimeRamp.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L90" target="_blank" rel="noopener" title="timeline.TimeRamp.at on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
-
-```blood sig
-pub fn TimeRamp.at(clock: TimeRamp, t: f64) -> f64
-```
-
-Source time at output time `t` (clamped to the first or last pin outside the span; a NaN `t`
-clamps to the first pin).
-
-<div class="ref-item" id="timeline-TimeRamp-compile"><a class="ref-name" href="#timeline-TimeRamp-compile">timeline.TimeRamp.compile</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L68" target="_blank" rel="noopener" title="timeline.TimeRamp.compile on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
-
-```blood sig
-pub fn TimeRamp.compile(pins: [TimePin]) -> TimeRamp fails { Error }
-```
-
-Compiles `pins` (at least two, increasing output, no hidden reversal) into a time ramp.
-
-<div class="ref-item" id="timeline-TimeRamp-exposure"><a class="ref-name" href="#timeline-TimeRamp-exposure">timeline.TimeRamp.exposure</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L113" target="_blank" rel="noopener" title="timeline.TimeRamp.exposure on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
-
-```blood sig
-pub fn TimeRamp.exposure(clock: TimeRamp, t: f64, shutter_deg: f64) -> SourceExposure
-```
-
-For pins in output **frames**. A cue in seconds uses `SecondsRamp`. Shutter angle is measured
-against the output clock. Sample both boundaries, not centre ± instantaneous speed: the speed
-can change inside this very shutter, including the last quarter frame of a stop. A negative or
-NaN `shutter_deg` is a closed shutter: `open`, `center` and `close` all sample `t`.
-
-<div class="ref-item" id="timeline-TimeRamp-first_crossing"><a class="ref-name" href="#timeline-TimeRamp-first_crossing">timeline.TimeRamp.first_crossing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/timeline/time_ramp.blood#L126" target="_blank" rel="noopener" title="timeline.TimeRamp.first_crossing on GitHub">pkg/timeline/time_ramp.blood ↗</a></div>
-
-```blood sig
-pub fn TimeRamp.first_crossing(clock: TimeRamp, source: f64) -> Option<f64>
-```
-
-First output time that visits a given source time. Plateaus map to their first frame. A
-retraced beat fires on the first pass; skipped source time outside the take has no timestamp.
-Works in seconds, frames or ticks, provided pins and queries use the same units on each axis.
 
 
 ## Constants

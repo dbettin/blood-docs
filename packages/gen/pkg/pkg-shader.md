@@ -210,6 +210,20 @@ pub struct Error { msg: str, line: u64 }
 A refusal from the shader front end, schema or interpreter, with the 1-based source line
 (0 = none).
 
+<div class="ref-members" id="of-shader-Error">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="shader-Error-text" data-of="shader.Error"><a class="ref-name" href="#shader-Error-text">shader.Error.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl.blood#L16" target="_blank" rel="noopener" title="shader.Error.text on GitHub">pkg/shader/wgsl.blood ↗</a></div>
+
+```blood sig
+pub fn Error.text(e: Error) -> str
+```
+
+`line N: msg`, or the bare message when the error has no line.
+
+</div>
+
 <div class="ref-item" id="shader-Ex"><a class="ref-name" href="#shader-Ex">shader.Ex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl.blood#L276" target="_blank" rel="noopener" title="shader.Ex on GitHub">pkg/shader/wgsl.blood ↗</a></div>
 
 ```blood sig
@@ -271,6 +285,102 @@ pub struct Parser { depth: u64, src: str, toks: std.Vec<Tok>, pos: u64, prog: Pr
 
 Parser state over one module's tokens; `prog` collects the arenas as it goes.
 
+<div class="ref-members" id="of-shader-Parser">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="shader-Parser-accept" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-accept">shader.Parser.accept</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L39" target="_blank" rel="noopener" title="shader.Parser.accept on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.accept(mut p: Parser, s: str) -> bool
+```
+
+<div class="ref-item" id="shader-Parser-clear_scope" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-clear_scope">shader.Parser.clear_scope</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L138" target="_blank" rel="noopener" title="shader.Parser.clear_scope on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.clear_scope(mut p: Parser)
+```
+
+<div class="ref-item" id="shader-Parser-declare" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-declare">shader.Parser.declare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L128" target="_blank" rel="noopener" title="shader.Parser.declare on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.declare(mut p: Parser, move name: str, mutable: bool) -> u32
+```
+
+<div class="ref-item" id="shader-Parser-expect" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-expect">shader.Parser.expect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L47" target="_blank" rel="noopener" title="shader.Parser.expect on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.expect(mut p: Parser, s: str) fails { Error }
+```
+
+<div class="ref-item" id="shader-Parser-ident" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-ident">shader.Parser.ident</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L71" target="_blank" rel="noopener" title="shader.Parser.ident on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.ident(mut p: Parser) -> str fails { Error }
+```
+
+<div class="ref-item" id="shader-Parser-is" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-is">shader.Parser.is</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L34" target="_blank" rel="noopener" title="shader.Parser.is on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.is(p: Parser, s: str) -> bool
+```
+
+<div class="ref-item" id="shader-Parser-line" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-line">shader.Parser.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L32" target="_blank" rel="noopener" title="shader.Parser.line on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.line(p: Parser) -> u64
+```
+
+<div class="ref-item" id="shader-Parser-parse_block" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-parse_block">shader.Parser.parse_block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L428" target="_blank" rel="noopener" title="shader.Parser.parse_block on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.parse_block(mut p: Parser) -> u32 fails { Error }
+```
+
+`{ stmts }` as a BLOCK statement.
+
+<div class="ref-item" id="shader-Parser-parse_expr" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-parse_expr">shader.Parser.parse_expr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L410" target="_blank" rel="noopener" title="shader.Parser.parse_expr on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.parse_expr(mut p: Parser) -> u32 fails { Error }
+```
+
+<div class="ref-item" id="shader-Parser-parse_struct" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-parse_struct">shader.Parser.parse_struct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl.blood#L427" target="_blank" rel="noopener" title="shader.Parser.parse_struct on GitHub">pkg/shader/wgsl.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.parse_struct(mut p: Parser) fails { Error }
+```
+
+`struct Params { .. }` (the cursor is past `struct`); the host's `Frame` block is skipped.
+
+<div class="ref-item" id="shader-Parser-parse_type" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-parse_type">shader.Parser.parse_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L97" target="_blank" rel="noopener" title="shader.Parser.parse_type on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.parse_type(mut p: Parser) -> u8 fails { Error }
+```
+
+A type: `f32`, `vec3f`, `vec3<f32>`.
+
+<div class="ref-item" id="shader-Parser-peek" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-peek">shader.Parser.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L26" target="_blank" rel="noopener" title="shader.Parser.peek on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.peek(p: Parser) -> Tok
+```
+
+<div class="ref-item" id="shader-Parser-peek_at" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-peek_at">shader.Parser.peek_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L27" target="_blank" rel="noopener" title="shader.Parser.peek_at on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.peek_at(p: Parser, k: u64) -> Tok
+```
+
+<div class="ref-item" id="shader-Parser-text" data-of="shader.Parser"><a class="ref-name" href="#shader-Parser-text">shader.Parser.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L31" target="_blank" rel="noopener" title="shader.Parser.text on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
+
+```blood sig
+pub fn Parser.text(p: Parser, t: Tok) -> str
+```
+
+</div>
+
 <div class="ref-item" id="shader-Prog"><a class="ref-name" href="#shader-Prog">shader.Prog</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl.blood#L311" target="_blank" rel="noopener" title="shader.Prog on GitHub">pkg/shader/wgsl.blood ↗</a></div>
 
 ```blood sig
@@ -289,6 +399,44 @@ pub struct Schema { meta: Meta, .. }
 Every control of a shader and the uniform buffer size their layout needs (bytes, a multiple
 of 16).
 
+<div class="ref-members" id="of-shader-Schema">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="shader-Schema-animated" data-of="shader.Schema"><a class="ref-name" href="#shader-Schema-animated">shader.Schema.animated</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L72" target="_blank" rel="noopener" title="shader.Schema.animated on GitHub">pkg/shader/schema.blood ↗</a></div>
+
+```blood sig
+pub fn Schema.animated(s: Schema) -> bool
+```
+
+Whether the shader's tags say it moves with `frame.time`.
+
+<div class="ref-item" id="shader-Schema-find" data-of="shader.Schema"><a class="ref-name" href="#shader-Schema-find">shader.Schema.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L64" target="_blank" rel="noopener" title="shader.Schema.find on GitHub">pkg/shader/schema.blood ↗</a></div>
+
+```blood sig
+pub fn Schema.find(s: Schema, name: str) -> Option<u64>
+```
+
+The index of the param named `name`.
+
+<div class="ref-item" id="shader-Schema-params" data-of="shader.Schema"><a class="ref-name" href="#shader-Schema-params">shader.Schema.params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L57" target="_blank" rel="noopener" title="shader.Schema.params on GitHub">pkg/shader/schema.blood ↗</a></div>
+
+```blood sig
+pub fn Schema.params(s: Schema) -> [Param] from { s }
+```
+
+The controls in the order `Params` declares them. Every list of values follows the same order.
+
+<div class="ref-item" id="shader-Schema-size" data-of="shader.Schema"><a class="ref-name" href="#shader-Schema-size">shader.Schema.size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L61" target="_blank" rel="noopener" title="shader.Schema.size on GitHub">pkg/shader/schema.blood ↗</a></div>
+
+```blood sig
+pub fn Schema.size(s: Schema) -> u64
+```
+
+The uniform buffer's size in bytes, which is the length `pack_params` returns.
+
+</div>
+
 <div class="ref-item" id="shader-Setting"><a class="ref-name" href="#shader-Setting">shader.Setting</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/controls.blood#L9" target="_blank" rel="noopener" title="shader.Setting on GitHub">pkg/shader/controls.blood ↗</a></div>
 
 ```blood sig
@@ -305,6 +453,79 @@ pub struct Shader
 ```
 
 A loaded shader. A `GpuOnly` shader's `prog` holds only the Params fields.
+
+<div class="ref-members" id="of-shader-Shader">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="shader-Shader-key" data-of="shader.Shader"><a class="ref-name" href="#shader-Shader-key">shader.Shader.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L29" target="_blank" rel="noopener" title="shader.Shader.key on GitHub">pkg/shader/shader.blood ↗</a></div>
+
+```blood sig
+pub fn Shader.key(sh: Shader) -> u64
+```
+
+The FNV-1a hash of `wgsl()`, a pipeline cache key.
+
+<div class="ref-item" id="shader-Shader-msl" data-of="shader.Shader"><a class="ref-name" href="#shader-Shader-msl">shader.Shader.msl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/msl.blood#L74" target="_blank" rel="noopener" title="shader.Shader.msl on GitHub">pkg/shader/msl.blood ↗</a></div>
+
+```blood sig
+pub fn Shader.msl(sh: Shader) -> str fails { Error }
+```
+
+Emits a standalone MSL 3.x module for `sh` matching the two-buffer `Frame` (`[[buffer(0)]]`) /
+`Params` (`[[buffer(1)]]`) ABI, entry points `shader_vs` / `shader_fs` / `shader_fs_pm`, and
+shared per-fragment loop budget. Callers must compile the emitted source with
+`MTLMathModeSafe` / `-fmetal-math-mode=safe` (MSL 3.2+, macOS 15.0 / iOS 18.0; with `xcrun
+metal` pair it with `-mmacosx-version-min=15.0`). On MSL 3.0–3.1 SDKs (prior to macOS 15.0 /
+iOS 18.0), fall back to `opts.fastMathEnabled = NO` / `-fno-fast-math`; `MTLMathModeSafe`
+retains the default fast math functions while `-fno-fast-math` also switches those functions.
+Either mode disables fast-math assumptions that break `_s_i32`/`_s_u32` `isnan`/infinity
+saturation and the IEEE-754 parity of `_s_mod`, `fma`, `_s_sign`, and `faceforward`
+(including signed zero). Refuses `.GpuOnly` shaders (outside the parsed subset).
+
+<div class="ref-item" id="shader-Shader-render_cpu" data-of="shader.Shader"><a class="ref-name" href="#shader-Shader-render_cpu">shader.Shader.render_cpu</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L173" target="_blank" rel="noopener" title="shader.Shader.render_cpu on GitHub">pkg/shader/shader.blood ↗</a></div>
+
+```blood sig
+pub fn Shader.render_cpu(sh: Shader, vals: Vec<V>, w: u64, h: u64, time: f32, mut out: Vec<u8>) fails { Error }
+```
+
+CPU render: `w` x `h` straight-alpha RGBA8 into `out` at `time` seconds (pointer centred,
+dpr 1, seed 0).
+
+<div class="ref-item" id="shader-Shader-render_frame" data-of="shader.Shader"><a class="ref-name" href="#shader-Shader-render_frame">shader.Shader.render_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L179" target="_blank" rel="noopener" title="shader.Shader.render_frame on GitHub">pkg/shader/shader.blood ↗</a></div>
+
+```blood sig
+pub fn Shader.render_frame(sh: Shader, vals: Vec<V>, frame: Vec<V>, mut out: Vec<u8>) fails { Error }
+```
+
+CPU render with explicit frame uniforms (`frame_values`); the frame's resolution sets the
+image size.
+
+<div class="ref-item" id="shader-Shader-runs" data-of="shader.Shader"><a class="ref-name" href="#shader-Shader-runs">shader.Shader.runs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L37" target="_blank" rel="noopener" title="shader.Shader.runs on GitHub">pkg/shader/shader.blood ↗</a></div>
+
+```blood sig
+pub fn Shader.runs(sh: Shader) -> Runs
+```
+
+Where the shader renders. `render_cpu` refuses a `GpuOnly` one.
+
+<div class="ref-item" id="shader-Shader-schema" data-of="shader.Shader"><a class="ref-name" href="#shader-Shader-schema">shader.Shader.schema</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L33" target="_blank" rel="noopener" title="shader.Shader.schema on GitHub">pkg/shader/shader.blood ↗</a></div>
+
+```blood sig
+pub fn Shader.schema(sh: Shader) -> view Schema from { sh }
+```
+
+The controls and the uniform layout.
+
+<div class="ref-item" id="shader-Shader-wgsl" data-of="shader.Shader"><a class="ref-name" href="#shader-Shader-wgsl">shader.Shader.wgsl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L25" target="_blank" rel="noopener" title="shader.Shader.wgsl on GitHub">pkg/shader/shader.blood ↗</a></div>
+
+```blood sig
+pub fn Shader.wgsl(sh: Shader) -> view str from { sh }
+```
+
+The bounded WGSL module a GPU host compiles.
+
+</div>
 
 <div class="ref-item" id="shader-St"><a class="ref-name" href="#shader-St">shader.St</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl.blood#L295" target="_blank" rel="noopener" title="shader.St on GitHub">pkg/shader/wgsl.blood ↗</a></div>
 
@@ -334,6 +555,76 @@ pub struct V { k: u8, n: u8, f0: f32, f1: f32, f2: f32, f3: f32, u0: u32, u1: u3
 
 One value: kind, lane count (1 = scalar), float lanes and integer lanes.
 
+<div class="ref-members" id="of-shader-V">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="shader-V-as_f" data-of="shader.V"><a class="ref-name" href="#shader-V-as_f">shader.V.as_f</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L68" target="_blank" rel="noopener" title="shader.V.as_f on GitHub">pkg/shader/value.blood ↗</a></div>
+
+```blood sig
+pub fn V.as_f(v: V, i: u8) -> f32
+```
+
+Lane `i` as an f32, whatever the kind (abstract and concrete both keep their exact value
+until the final conversion to f32).
+
+<div class="ref-item" id="shader-V-as_f64" data-of="shader.V"><a class="ref-name" href="#shader-V-as_f64">shader.V.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L78" target="_blank" rel="noopener" title="shader.V.as_f64 on GitHub">pkg/shader/value.blood ↗</a></div>
+
+```blood sig
+pub fn V.as_f64(v: V, i: u8) -> f64
+```
+
+Lane `i` as an AbstractFloat-compatible f64.
+
+<div class="ref-item" id="shader-V-f" data-of="shader.V"><a class="ref-name" href="#shader-V-f">shader.V.f</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L38" target="_blank" rel="noopener" title="shader.V.f on GitHub">pkg/shader/value.blood ↗</a></div>
+
+```blood sig
+pub fn V.f(v: V, i: u8) -> f32
+```
+
+<div class="ref-item" id="shader-V-is_int" data-of="shader.V"><a class="ref-name" href="#shader-V-is_int">shader.V.is_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L63" target="_blank" rel="noopener" title="shader.V.is_int on GitHub">pkg/shader/value.blood ↗</a></div>
+
+```blood sig
+pub fn V.is_int(v: V) -> bool
+```
+
+<div class="ref-item" id="shader-V-set_f" data-of="shader.V"><a class="ref-name" href="#shader-V-set_f">shader.V.set_f</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L50" target="_blank" rel="noopener" title="shader.V.set_f on GitHub">pkg/shader/value.blood ↗</a></div>
+
+```blood sig
+pub fn V.set_f(mut v: V, i: u8, x: f32)
+```
+
+<div class="ref-item" id="shader-V-set_u" data-of="shader.V"><a class="ref-name" href="#shader-V-set_u">shader.V.set_u</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L55" target="_blank" rel="noopener" title="shader.V.set_u on GitHub">pkg/shader/value.blood ↗</a></div>
+
+```blood sig
+pub fn V.set_u(mut v: V, i: u8, x: u32)
+```
+
+<div class="ref-item" id="shader-V-to_kind" data-of="shader.V"><a class="ref-name" href="#shader-V-to_kind">shader.V.to_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L106" target="_blank" rel="noopener" title="shader.V.to_kind on GitHub">pkg/shader/value.blood ↗</a></div>
+
+```blood sig
+pub fn V.to_kind(v: V, k: u8) -> V
+```
+
+`v` converted lane by lane to concrete kind `k` (WGSL value conversion: float to int truncates
+and saturates, int to int keeps the bits, bool is 0/1 and any non-zero is true).
+
+<div class="ref-item" id="shader-V-u" data-of="shader.V"><a class="ref-name" href="#shader-V-u">shader.V.u</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L44" target="_blank" rel="noopener" title="shader.V.u on GitHub">pkg/shader/value.blood ↗</a></div>
+
+```blood sig
+pub fn V.u(v: V, i: u8) -> u32
+```
+
+<div class="ref-item" id="shader-V-widen" data-of="shader.V"><a class="ref-name" href="#shader-V-widen">shader.V.widen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L149" target="_blank" rel="noopener" title="shader.V.widen on GitHub">pkg/shader/value.blood ↗</a></div>
+
+```blood sig
+pub fn V.widen(v: V, n: u8) -> V
+```
+
+`v` with `n` lanes: a scalar splats, a vector keeps its first `n`.
+
+</div>
+
 
 ## Enums
 
@@ -344,6 +635,18 @@ pub enum Control { Knob, Int, Color, Point, Vec, Choice, Toggle, Angle, Seed, Mo
 ```
 
 What a param is drawn as (knobs/leva vocabulary).
+
+<div class="ref-members" id="of-shader-Control">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="shader-Control-name" data-of="shader.Control"><a class="ref-name" href="#shader-Control-name">shader.Control.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L10" target="_blank" rel="noopener" title="shader.Control.name on GitHub">pkg/shader/schema.blood ↗</a></div>
+
+```blood sig
+pub fn Control.name(c: Control) -> str
+```
+
+</div>
 
 <div class="ref-item" id="shader-Runs"><a class="ref-name" href="#shader-Runs">shader.Runs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L9" target="_blank" rel="noopener" title="shader.Runs on GitHub">pkg/shader/shader.blood ↗</a></div>
 
@@ -738,288 +1041,6 @@ pub fn vint(k: u8, n: u8, a: u32, b: u32, c: u32, d: u32) -> V
 ```blood sig
 pub fn vzero() -> V
 ```
-
-
-## Methods
-
-<p class="ref-owner" id="of-shader-Control"><a href="#shader-Control">shader.Control</a></p>
-
-<div class="ref-item" id="shader-Control-name"><a class="ref-name" href="#shader-Control-name">shader.Control.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L10" target="_blank" rel="noopener" title="shader.Control.name on GitHub">pkg/shader/schema.blood ↗</a></div>
-
-```blood sig
-pub fn Control.name(c: Control) -> str
-```
-
-<p class="ref-owner" id="of-shader-Error"><a href="#shader-Error">shader.Error</a></p>
-
-<div class="ref-item" id="shader-Error-text"><a class="ref-name" href="#shader-Error-text">shader.Error.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl.blood#L16" target="_blank" rel="noopener" title="shader.Error.text on GitHub">pkg/shader/wgsl.blood ↗</a></div>
-
-```blood sig
-pub fn Error.text(e: Error) -> str
-```
-
-`line N: msg`, or the bare message when the error has no line.
-
-<p class="ref-owner" id="of-shader-Parser"><a href="#shader-Parser">shader.Parser</a></p>
-
-<div class="ref-item" id="shader-Parser-accept"><a class="ref-name" href="#shader-Parser-accept">shader.Parser.accept</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L39" target="_blank" rel="noopener" title="shader.Parser.accept on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.accept(mut p: Parser, s: str) -> bool
-```
-
-<div class="ref-item" id="shader-Parser-clear_scope"><a class="ref-name" href="#shader-Parser-clear_scope">shader.Parser.clear_scope</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L138" target="_blank" rel="noopener" title="shader.Parser.clear_scope on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.clear_scope(mut p: Parser)
-```
-
-<div class="ref-item" id="shader-Parser-declare"><a class="ref-name" href="#shader-Parser-declare">shader.Parser.declare</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L128" target="_blank" rel="noopener" title="shader.Parser.declare on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.declare(mut p: Parser, move name: str, mutable: bool) -> u32
-```
-
-<div class="ref-item" id="shader-Parser-expect"><a class="ref-name" href="#shader-Parser-expect">shader.Parser.expect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L47" target="_blank" rel="noopener" title="shader.Parser.expect on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.expect(mut p: Parser, s: str) fails { Error }
-```
-
-<div class="ref-item" id="shader-Parser-ident"><a class="ref-name" href="#shader-Parser-ident">shader.Parser.ident</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L71" target="_blank" rel="noopener" title="shader.Parser.ident on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.ident(mut p: Parser) -> str fails { Error }
-```
-
-<div class="ref-item" id="shader-Parser-is"><a class="ref-name" href="#shader-Parser-is">shader.Parser.is</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L34" target="_blank" rel="noopener" title="shader.Parser.is on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.is(p: Parser, s: str) -> bool
-```
-
-<div class="ref-item" id="shader-Parser-line"><a class="ref-name" href="#shader-Parser-line">shader.Parser.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L32" target="_blank" rel="noopener" title="shader.Parser.line on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.line(p: Parser) -> u64
-```
-
-<div class="ref-item" id="shader-Parser-parse_block"><a class="ref-name" href="#shader-Parser-parse_block">shader.Parser.parse_block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L428" target="_blank" rel="noopener" title="shader.Parser.parse_block on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.parse_block(mut p: Parser) -> u32 fails { Error }
-```
-
-`{ stmts }` as a BLOCK statement.
-
-<div class="ref-item" id="shader-Parser-parse_expr"><a class="ref-name" href="#shader-Parser-parse_expr">shader.Parser.parse_expr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L410" target="_blank" rel="noopener" title="shader.Parser.parse_expr on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.parse_expr(mut p: Parser) -> u32 fails { Error }
-```
-
-<div class="ref-item" id="shader-Parser-parse_struct"><a class="ref-name" href="#shader-Parser-parse_struct">shader.Parser.parse_struct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl.blood#L427" target="_blank" rel="noopener" title="shader.Parser.parse_struct on GitHub">pkg/shader/wgsl.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.parse_struct(mut p: Parser) fails { Error }
-```
-
-`struct Params { .. }` (the cursor is past `struct`); the host's `Frame` block is skipped.
-
-<div class="ref-item" id="shader-Parser-parse_type"><a class="ref-name" href="#shader-Parser-parse_type">shader.Parser.parse_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L97" target="_blank" rel="noopener" title="shader.Parser.parse_type on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.parse_type(mut p: Parser) -> u8 fails { Error }
-```
-
-A type: `f32`, `vec3f`, `vec3<f32>`.
-
-<div class="ref-item" id="shader-Parser-peek"><a class="ref-name" href="#shader-Parser-peek">shader.Parser.peek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L26" target="_blank" rel="noopener" title="shader.Parser.peek on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.peek(p: Parser) -> Tok
-```
-
-<div class="ref-item" id="shader-Parser-peek_at"><a class="ref-name" href="#shader-Parser-peek_at">shader.Parser.peek_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L27" target="_blank" rel="noopener" title="shader.Parser.peek_at on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.peek_at(p: Parser, k: u64) -> Tok
-```
-
-<div class="ref-item" id="shader-Parser-text"><a class="ref-name" href="#shader-Parser-text">shader.Parser.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/wgsl/parser.blood#L31" target="_blank" rel="noopener" title="shader.Parser.text on GitHub">pkg/shader/wgsl/parser.blood ↗</a></div>
-
-```blood sig
-pub fn Parser.text(p: Parser, t: Tok) -> str
-```
-
-<p class="ref-owner" id="of-shader-Schema"><a href="#shader-Schema">shader.Schema</a></p>
-
-<div class="ref-item" id="shader-Schema-animated"><a class="ref-name" href="#shader-Schema-animated">shader.Schema.animated</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L72" target="_blank" rel="noopener" title="shader.Schema.animated on GitHub">pkg/shader/schema.blood ↗</a></div>
-
-```blood sig
-pub fn Schema.animated(s: Schema) -> bool
-```
-
-Whether the shader's tags say it moves with `frame.time`.
-
-<div class="ref-item" id="shader-Schema-find"><a class="ref-name" href="#shader-Schema-find">shader.Schema.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L64" target="_blank" rel="noopener" title="shader.Schema.find on GitHub">pkg/shader/schema.blood ↗</a></div>
-
-```blood sig
-pub fn Schema.find(s: Schema, name: str) -> Option<u64>
-```
-
-The index of the param named `name`.
-
-<div class="ref-item" id="shader-Schema-params"><a class="ref-name" href="#shader-Schema-params">shader.Schema.params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L57" target="_blank" rel="noopener" title="shader.Schema.params on GitHub">pkg/shader/schema.blood ↗</a></div>
-
-```blood sig
-pub fn Schema.params(s: Schema) -> [Param] from { s }
-```
-
-The controls in the order `Params` declares them. Every list of values follows the same order.
-
-<div class="ref-item" id="shader-Schema-size"><a class="ref-name" href="#shader-Schema-size">shader.Schema.size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/schema.blood#L61" target="_blank" rel="noopener" title="shader.Schema.size on GitHub">pkg/shader/schema.blood ↗</a></div>
-
-```blood sig
-pub fn Schema.size(s: Schema) -> u64
-```
-
-The uniform buffer's size in bytes, which is the length `pack_params` returns.
-
-<p class="ref-owner" id="of-shader-Shader"><a href="#shader-Shader">shader.Shader</a></p>
-
-<div class="ref-item" id="shader-Shader-key"><a class="ref-name" href="#shader-Shader-key">shader.Shader.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L29" target="_blank" rel="noopener" title="shader.Shader.key on GitHub">pkg/shader/shader.blood ↗</a></div>
-
-```blood sig
-pub fn Shader.key(sh: Shader) -> u64
-```
-
-The FNV-1a hash of `wgsl()`, a pipeline cache key.
-
-<div class="ref-item" id="shader-Shader-msl"><a class="ref-name" href="#shader-Shader-msl">shader.Shader.msl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/msl.blood#L74" target="_blank" rel="noopener" title="shader.Shader.msl on GitHub">pkg/shader/msl.blood ↗</a></div>
-
-```blood sig
-pub fn Shader.msl(sh: Shader) -> str fails { Error }
-```
-
-Emits a standalone MSL 3.x module for `sh` matching the two-buffer `Frame` (`[[buffer(0)]]`) /
-`Params` (`[[buffer(1)]]`) ABI, entry points `shader_vs` / `shader_fs` / `shader_fs_pm`, and
-shared per-fragment loop budget. Callers must compile the emitted source with
-`MTLMathModeSafe` / `-fmetal-math-mode=safe` (MSL 3.2+, macOS 15.0 / iOS 18.0; with `xcrun
-metal` pair it with `-mmacosx-version-min=15.0`). On MSL 3.0–3.1 SDKs (prior to macOS 15.0 /
-iOS 18.0), fall back to `opts.fastMathEnabled = NO` / `-fno-fast-math`; `MTLMathModeSafe`
-retains the default fast math functions while `-fno-fast-math` also switches those functions.
-Either mode disables fast-math assumptions that break `_s_i32`/`_s_u32` `isnan`/infinity
-saturation and the IEEE-754 parity of `_s_mod`, `fma`, `_s_sign`, and `faceforward`
-(including signed zero). Refuses `.GpuOnly` shaders (outside the parsed subset).
-
-<div class="ref-item" id="shader-Shader-render_cpu"><a class="ref-name" href="#shader-Shader-render_cpu">shader.Shader.render_cpu</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L173" target="_blank" rel="noopener" title="shader.Shader.render_cpu on GitHub">pkg/shader/shader.blood ↗</a></div>
-
-```blood sig
-pub fn Shader.render_cpu(sh: Shader, vals: Vec<V>, w: u64, h: u64, time: f32, mut out: Vec<u8>) fails { Error }
-```
-
-CPU render: `w` x `h` straight-alpha RGBA8 into `out` at `time` seconds (pointer centred,
-dpr 1, seed 0).
-
-<div class="ref-item" id="shader-Shader-render_frame"><a class="ref-name" href="#shader-Shader-render_frame">shader.Shader.render_frame</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L179" target="_blank" rel="noopener" title="shader.Shader.render_frame on GitHub">pkg/shader/shader.blood ↗</a></div>
-
-```blood sig
-pub fn Shader.render_frame(sh: Shader, vals: Vec<V>, frame: Vec<V>, mut out: Vec<u8>) fails { Error }
-```
-
-CPU render with explicit frame uniforms (`frame_values`); the frame's resolution sets the
-image size.
-
-<div class="ref-item" id="shader-Shader-runs"><a class="ref-name" href="#shader-Shader-runs">shader.Shader.runs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L37" target="_blank" rel="noopener" title="shader.Shader.runs on GitHub">pkg/shader/shader.blood ↗</a></div>
-
-```blood sig
-pub fn Shader.runs(sh: Shader) -> Runs
-```
-
-Where the shader renders. `render_cpu` refuses a `GpuOnly` one.
-
-<div class="ref-item" id="shader-Shader-schema"><a class="ref-name" href="#shader-Shader-schema">shader.Shader.schema</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L33" target="_blank" rel="noopener" title="shader.Shader.schema on GitHub">pkg/shader/shader.blood ↗</a></div>
-
-```blood sig
-pub fn Shader.schema(sh: Shader) -> view Schema from { sh }
-```
-
-The controls and the uniform layout.
-
-<div class="ref-item" id="shader-Shader-wgsl"><a class="ref-name" href="#shader-Shader-wgsl">shader.Shader.wgsl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/shader.blood#L25" target="_blank" rel="noopener" title="shader.Shader.wgsl on GitHub">pkg/shader/shader.blood ↗</a></div>
-
-```blood sig
-pub fn Shader.wgsl(sh: Shader) -> view str from { sh }
-```
-
-The bounded WGSL module a GPU host compiles.
-
-<p class="ref-owner" id="of-shader-V"><a href="#shader-V">shader.V</a></p>
-
-<div class="ref-item" id="shader-V-as_f"><a class="ref-name" href="#shader-V-as_f">shader.V.as_f</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L68" target="_blank" rel="noopener" title="shader.V.as_f on GitHub">pkg/shader/value.blood ↗</a></div>
-
-```blood sig
-pub fn V.as_f(v: V, i: u8) -> f32
-```
-
-Lane `i` as an f32, whatever the kind (abstract and concrete both keep their exact value
-until the final conversion to f32).
-
-<div class="ref-item" id="shader-V-as_f64"><a class="ref-name" href="#shader-V-as_f64">shader.V.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L78" target="_blank" rel="noopener" title="shader.V.as_f64 on GitHub">pkg/shader/value.blood ↗</a></div>
-
-```blood sig
-pub fn V.as_f64(v: V, i: u8) -> f64
-```
-
-Lane `i` as an AbstractFloat-compatible f64.
-
-<div class="ref-item" id="shader-V-f"><a class="ref-name" href="#shader-V-f">shader.V.f</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L38" target="_blank" rel="noopener" title="shader.V.f on GitHub">pkg/shader/value.blood ↗</a></div>
-
-```blood sig
-pub fn V.f(v: V, i: u8) -> f32
-```
-
-<div class="ref-item" id="shader-V-is_int"><a class="ref-name" href="#shader-V-is_int">shader.V.is_int</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L63" target="_blank" rel="noopener" title="shader.V.is_int on GitHub">pkg/shader/value.blood ↗</a></div>
-
-```blood sig
-pub fn V.is_int(v: V) -> bool
-```
-
-<div class="ref-item" id="shader-V-set_f"><a class="ref-name" href="#shader-V-set_f">shader.V.set_f</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L50" target="_blank" rel="noopener" title="shader.V.set_f on GitHub">pkg/shader/value.blood ↗</a></div>
-
-```blood sig
-pub fn V.set_f(mut v: V, i: u8, x: f32)
-```
-
-<div class="ref-item" id="shader-V-set_u"><a class="ref-name" href="#shader-V-set_u">shader.V.set_u</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L55" target="_blank" rel="noopener" title="shader.V.set_u on GitHub">pkg/shader/value.blood ↗</a></div>
-
-```blood sig
-pub fn V.set_u(mut v: V, i: u8, x: u32)
-```
-
-<div class="ref-item" id="shader-V-to_kind"><a class="ref-name" href="#shader-V-to_kind">shader.V.to_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L106" target="_blank" rel="noopener" title="shader.V.to_kind on GitHub">pkg/shader/value.blood ↗</a></div>
-
-```blood sig
-pub fn V.to_kind(v: V, k: u8) -> V
-```
-
-`v` converted lane by lane to concrete kind `k` (WGSL value conversion: float to int truncates
-and saturates, int to int keeps the bits, bool is 0/1 and any non-zero is true).
-
-<div class="ref-item" id="shader-V-u"><a class="ref-name" href="#shader-V-u">shader.V.u</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L44" target="_blank" rel="noopener" title="shader.V.u on GitHub">pkg/shader/value.blood ↗</a></div>
-
-```blood sig
-pub fn V.u(v: V, i: u8) -> u32
-```
-
-<div class="ref-item" id="shader-V-widen"><a class="ref-name" href="#shader-V-widen">shader.V.widen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/shader/value.blood#L149" target="_blank" rel="noopener" title="shader.V.widen on GitHub">pkg/shader/value.blood ↗</a></div>
-
-```blood sig
-pub fn V.widen(v: V, n: u8) -> V
-```
-
-`v` with `n` lanes: a scalar splats, a vector keeps its first `n`.
 
 
 ## Constants

@@ -93,6 +93,20 @@ pub struct ArrayIter
 
 Zero-allocation, `Copy` forward cursor over an `Array` node's direct elements.
 
+<div class="ref-members" id="of-msgpack-ArrayIter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-ArrayIter-next" data-of="msgpack.ArrayIter"><a class="ref-name" href="#msgpack-ArrayIter-next">msgpack.ArrayIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L832" target="_blank" rel="noopener" title="msgpack.ArrayIter.next on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn ArrayIter.next(mut it: ArrayIter) -> Option<Node>
+```
+
+Advances `it` to the next direct array element in O(1), skipping nested subtrees.
+
+</div>
+
 <div class="ref-item" id="msgpack-Doc"><a class="ref-name" href="#msgpack-Doc">msgpack.Doc</a><a class="ref-of" href="#of-msgpack-Doc">30 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L181" target="_blank" rel="noopener" title="msgpack.Doc on GitHub">pkg/msgpack/doc.blood ↗</a></div>
 
 ```blood sig
@@ -100,6 +114,275 @@ pub struct Doc
 ```
 
 Owned, strictly validated flat-tape MessagePack document.
+
+<div class="ref-members" id="of-msgpack-Doc">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-Doc-array_iter" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-array_iter">msgpack.Doc.array_iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L825" target="_blank" rel="noopener" title="msgpack.Doc.array_iter on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.array_iter(d: Doc, array_node: Node) -> ArrayIter
+```
+
+Creates a forward cursor over `array_node`'s elements (empty if `array_node` is not an `Array`).
+
+<div class="ref-item" id="msgpack-Doc-as_bin" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_bin">msgpack.Doc.as_bin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L751" target="_blank" rel="noopener" title="msgpack.Doc.as_bin on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_bin(d: Doc, node: Node) -> Option<[u8]>
+```
+
+Borrows the binary payload bytes of `node` without copying.
+
+<div class="ref-item" id="msgpack-Doc-as_bool" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_bool">msgpack.Doc.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L685" target="_blank" rel="noopener" title="msgpack.Doc.as_bool on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_bool(d: Doc, node: Node) -> Option<bool>
+```
+
+Returns `bool` when `node` is a boolean.
+
+<div class="ref-item" id="msgpack-Doc-as_ext" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_ext">msgpack.Doc.as_ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L757" target="_blank" rel="noopener" title="msgpack.Doc.as_ext on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_ext(d: Doc, node: Node) -> Option<ExtRef>
+```
+
+Borrows the extension payload of `node` as an `ExtRef` without copying.
+
+<div class="ref-item" id="msgpack-Doc-as_f32" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_f32">msgpack.Doc.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L715" target="_blank" rel="noopener" title="msgpack.Doc.as_f32 on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_f32(d: Doc, node: Node) -> Option<f32>
+```
+
+Returns `f32` when `node` is a `float 32`.
+
+<div class="ref-item" id="msgpack-Doc-as_f64" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_f64">msgpack.Doc.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L722" target="_blank" rel="noopener" title="msgpack.Doc.as_f64 on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_f64(d: Doc, node: Node) -> Option<f64>
+```
+
+Returns `f64` when `node` is a `float 64` or `float 32` (widened losslessly).
+
+<div class="ref-item" id="msgpack-Doc-as_int64" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_int64">msgpack.Doc.as_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L703" target="_blank" rel="noopener" title="msgpack.Doc.as_int64 on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_int64(d: Doc, node: Node) -> Option<i64>
+```
+
+Returns exact `i64` when `node` is an integer fitting in `i64`.
+
+<div class="ref-item" id="msgpack-Doc-as_str" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_str">msgpack.Doc.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L740" target="_blank" rel="noopener" title="msgpack.Doc.as_str on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_str(d: Doc, node: Node) -> Option<str>
+```
+
+Copies the string of `node` into an owned `str`, returning `.None` if `node` is not a `Str` or
+if its bytes are invalid UTF-8 (possible only when decoded with `validate_utf8: false`).
+
+<div class="ref-item" id="msgpack-Doc-as_str_bytes" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_str_bytes">msgpack.Doc.as_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L734" target="_blank" rel="noopener" title="msgpack.Doc.as_str_bytes on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_str_bytes(d: Doc, node: Node) -> Option<[u8]>
+```
+
+Borrows the raw string bytes of `node` without copying or allocating. When decoded with
+`validate_utf8: false`, the returned slice may contain invalid UTF-8.
+
+<div class="ref-item" id="msgpack-Doc-as_timestamp" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_timestamp">msgpack.Doc.as_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L766" target="_blank" rel="noopener" title="msgpack.Doc.as_timestamp on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_timestamp(d: Doc, node: Node) -> Option<Timestamp>
+```
+
+Returns the validated `Timestamp` of `node`.
+
+<div class="ref-item" id="msgpack-Doc-as_uint64" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-as_uint64">msgpack.Doc.as_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L696" target="_blank" rel="noopener" title="msgpack.Doc.as_uint64 on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.as_uint64(d: Doc, node: Node) -> Option<u64>
+```
+
+Returns exact `u64` when `node` is a non-negative integer.
+
+<div class="ref-item" id="msgpack-Doc-at" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-at">msgpack.Doc.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L887" target="_blank" rel="noopener" title="msgpack.Doc.at on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.at(d: Doc, array_node: Node, index: u64) -> Option<Node>
+```
+
+Returns element `index` of an `Array` node (O(index) with O(1) nested-subtree skips).
+
+<div class="ref-item" id="msgpack-Doc-decode" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-decode">msgpack.Doc.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L219" target="_blank" rel="noopener" title="msgpack.Doc.decode on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.decode(data: [u8]) -> Doc fails { Error }
+```
+
+Decodes and validates one complete MessagePack document from `data` using `Options.standard()`.
+Rejects trailing bytes with `Fault.TrailingBytes`. Uses 2 heap allocations when at most 128
+nonempty containers are simultaneously open and the initial tape estimate fits.
+
+<div class="ref-item" id="msgpack-Doc-decode_bytes" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-decode_bytes">msgpack.Doc.decode_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L239" target="_blank" rel="noopener" title="msgpack.Doc.decode_bytes on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.decode_bytes(move raw: std.bytes.Bytes) -> Doc fails { Error }
+```
+
+Takes ownership of `raw` without copying and parses it into a validated `Doc` using
+`Options.standard()`. Rejects trailing bytes with `Fault.TrailingBytes`. Uses 1 heap allocation
+when at most 128 nonempty containers are simultaneously open and the initial tape estimate fits.
+
+<div class="ref-item" id="msgpack-Doc-decode_bytes_with" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-decode_bytes_with">msgpack.Doc.decode_bytes_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L246" target="_blank" rel="noopener" title="msgpack.Doc.decode_bytes_with on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.decode_bytes_with(move raw: std.bytes.Bytes, options: Options) -> Doc fails { Error }
+```
+
+Takes ownership of `raw` without copying and parses it into a validated `Doc` with `options`.
+Rejects trailing bytes with `Fault.TrailingBytes`. Uses 1 heap allocation when at most 128
+nonempty containers are simultaneously open and the initial tape estimate fits.
+
+<div class="ref-item" id="msgpack-Doc-decode_into" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-decode_into">msgpack.Doc.decode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L259" target="_blank" rel="noopener" title="msgpack.Doc.decode_into on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.decode_into(data: [u8], mut doc: Doc, options: Options) fails { Error }
+```
+
+Decodes `data` into an existing `Doc`, reusing its internal buffers. Performs 0 heap allocations
+when `doc`'s retained byte buffer has writable (non-static) backing storage with enough capacity
+for `data`, retained node capacity covers both the initial node-capacity estimate (reserved
+before parsing) and the actual parsed tape, and at most 128 nonempty containers are
+simultaneously open (spills the patch stack to a `Vec` beyond 128 when `max_depth` allows). A
+`Doc` created via `decode_bytes` or `decode_bytes_with` from a static-backed `Bytes` (such as
+`Bytes.from_vec` over a static constant) can detach via copy-on-write and allocate on its first
+nonempty `decode_into`. Clears `doc` on failure, including `Fault.InputTooLarge`.
+
+<div class="ref-item" id="msgpack-Doc-decode_with" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-decode_with">msgpack.Doc.decode_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L226" target="_blank" rel="noopener" title="msgpack.Doc.decode_with on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.decode_with(data: [u8], options: Options) -> Doc fails { Error }
+```
+
+Decodes and validates one complete MessagePack document from `data` with explicit `options`.
+Rejects trailing bytes with `Fault.TrailingBytes`. Uses 2 heap allocations when at most 128
+nonempty containers are simultaneously open and the initial tape estimate fits.
+
+<div class="ref-item" id="msgpack-Doc-entry_value" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-entry_value">msgpack.Doc.entry_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L809" target="_blank" rel="noopener" title="msgpack.Doc.entry_value on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.entry_value(d: Doc, key_node: Node) -> Node
+```
+
+Returns the value node paired with a map's `key_node` in O(1).
+
+<div class="ref-item" id="msgpack-Doc-first_child" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-first_child">msgpack.Doc.first_child</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L786" target="_blank" rel="noopener" title="msgpack.Doc.first_child on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.first_child(d: Doc, container: Node) -> Option<Node>
+```
+
+Returns the first child node of an `Array` or first key node of a `Map`, or `.None` if empty
+or not a container.
+
+<div class="ref-item" id="msgpack-Doc-get" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-get">msgpack.Doc.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L903" target="_blank" rel="noopener" title="msgpack.Doc.get on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.get(d: Doc, map_node: Node, key: view str) -> Option<Node>
+```
+
+Looks up the first value matching string `key` in a `Map` node with zero heap allocations.
+
+<div class="ref-item" id="msgpack-Doc-is_nil" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-is_nil">msgpack.Doc.is_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L678" target="_blank" rel="noopener" title="msgpack.Doc.is_nil on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.is_nil(d: Doc, node: Node) -> bool
+```
+
+True iff `node` is in range and holds `nil`.
+
+<div class="ref-item" id="msgpack-Doc-kind" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-kind">msgpack.Doc.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L657" target="_blank" rel="noopener" title="msgpack.Doc.kind on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.kind(d: Doc, node: Node) -> Kind
+```
+
+High-level `Kind` of `node`, or `.Nil` when `node` is out of range.
+
+<div class="ref-item" id="msgpack-Doc-len" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-len">msgpack.Doc.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L773" target="_blank" rel="noopener" title="msgpack.Doc.len on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.len(d: Doc, node: Node) -> u64
+```
+
+Element count for `Array`, pair count for `Map`, byte length for `Str`/`Bin`/`Ext`, else `0`.
+
+<div class="ref-item" id="msgpack-Doc-map_iter" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-map_iter">msgpack.Doc.map_iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L848" target="_blank" rel="noopener" title="msgpack.Doc.map_iter on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.map_iter(d: Doc, map_node: Node) -> MapIter
+```
+
+Creates a forward cursor over `map_node`'s `(key, value)` pairs (empty if not a `Map`).
+
+<div class="ref-item" id="msgpack-Doc-new" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-new">msgpack.Doc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L212" target="_blank" rel="noopener" title="msgpack.Doc.new on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.new() -> Doc
+```
+
+Creates an empty `Doc` with no heap allocations, ready for `Doc.decode_into`.
+
+<div class="ref-item" id="msgpack-Doc-next_sibling" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-next_sibling">msgpack.Doc.next_sibling</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L796" target="_blank" rel="noopener" title="msgpack.Doc.next_sibling on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.next_sibling(d: Doc, container: Node, child: Node) -> Option<Node>
+```
+
+Returns the next sibling after `child` within `container` in O(1), skipping nested subtrees.
+Checks containment by tape interval only, so callers must pass a direct child of `container`.
+Returns `.None` if `container` is not an `Array`/`Map` or `child` lies outside its interval.
+
+<div class="ref-item" id="msgpack-Doc-node_count" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-node_count">msgpack.Doc.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L645" target="_blank" rel="noopener" title="msgpack.Doc.node_count on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.node_count(d: Doc) -> u64
+```
+
+Total parsed nodes in `d`.
+
+<div class="ref-item" id="msgpack-Doc-raw_bytes" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-raw_bytes">msgpack.Doc.raw_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L651" target="_blank" rel="noopener" title="msgpack.Doc.raw_bytes on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.raw_bytes(d: Doc) -> [u8]
+```
+
+Exact validated MessagePack wire bytes owned by `d`.
+
+<div class="ref-item" id="msgpack-Doc-root" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-root">msgpack.Doc.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L638" target="_blank" rel="noopener" title="msgpack.Doc.root on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.root(d: Doc) -> Node
+```
+
+Root node of the document (ordinal index `0`).
+
+<div class="ref-item" id="msgpack-Doc-to_value" data-of="msgpack.Doc"><a class="ref-name" href="#msgpack-Doc-to_value">msgpack.Doc.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L991" target="_blank" rel="noopener" title="msgpack.Doc.to_value on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn Doc.to_value(d: Doc, node: Node) -> Value
+```
+
+Materializes `node` (and its subtree) iteratively into an owned `Value`. When `d` was decoded
+with `Options { validate_utf8: false, .. }`, invalid UTF-8 bytes in `Str` nodes are replaced
+with `U+FFFD` (matching `std.text.from_utf8_lossy`); use `Doc.as_str` to reject invalid UTF-8 as
+`.None` or `Doc.as_str_bytes` to inspect the raw bytes.
+
+</div>
 
 <div class="ref-item" id="msgpack-Entry"><a class="ref-name" href="#msgpack-Entry">msgpack.Entry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L419" target="_blank" rel="noopener" title="msgpack.Entry on GitHub">pkg/msgpack/types.blood ↗</a></div>
 
@@ -126,6 +409,44 @@ pub struct Ext { kind: i8, data: std.Vec<u8> }
 
 Owned MessagePack extension value (`kind` in `-128..=127` plus payload bytes).
 
+<div class="ref-members" id="of-msgpack-Ext">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-Ext-as_timestamp" data-of="msgpack.Ext"><a class="ref-name" href="#msgpack-Ext-as_timestamp">msgpack.Ext.as_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L409" target="_blank" rel="noopener" title="msgpack.Ext.as_timestamp on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Ext.as_timestamp(e: Ext) -> Timestamp fails { Error }
+```
+
+Interprets `e` as a MessagePack Timestamp when `e.kind == -1`.
+
+<div class="ref-item" id="msgpack-Ext-from_slice" data-of="msgpack.Ext"><a class="ref-name" href="#msgpack-Ext-from_slice">msgpack.Ext.from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L393" target="_blank" rel="noopener" title="msgpack.Ext.from_slice on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Ext.from_slice(kind: i8, data: [u8]) -> Ext
+```
+
+Builds an owned `Ext` by copying `data`.
+
+<div class="ref-item" id="msgpack-Ext-new" data-of="msgpack.Ext"><a class="ref-name" href="#msgpack-Ext-new">msgpack.Ext.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L387" target="_blank" rel="noopener" title="msgpack.Ext.new on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Ext.new(kind: i8, move data: Vec<u8>) -> Ext
+```
+
+Builds an owned `Ext` from a type code and byte vector without copying.
+
+<div class="ref-item" id="msgpack-Ext-view_of" data-of="msgpack.Ext"><a class="ref-name" href="#msgpack-Ext-view_of">msgpack.Ext.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L403" target="_blank" rel="noopener" title="msgpack.Ext.view_of on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Ext.view_of(e: Ext) -> [u8]
+```
+
+Borrows the extension payload bytes without copying.
+
+</div>
+
 <div class="ref-item" id="msgpack-ExtRef"><a class="ref-name" href="#msgpack-ExtRef">msgpack.ExtRef</a><a class="ref-of" href="#of-msgpack-ExtRef">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L364" target="_blank" rel="noopener" title="msgpack.ExtRef on GitHub">pkg/msgpack/types.blood ↗</a></div>
 
 ```blood sig
@@ -134,6 +455,20 @@ pub struct ExtRef { kind: i8, data: [u8] }
 
 Zero-copy borrowed extension payload yielded by `Reader.read_ext` and `Reader.next_event`.
 
+<div class="ref-members" id="of-msgpack-ExtRef">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-ExtRef-as_timestamp" data-of="msgpack.ExtRef"><a class="ref-name" href="#msgpack-ExtRef-as_timestamp">msgpack.ExtRef.as_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L371" target="_blank" rel="noopener" title="msgpack.ExtRef.as_timestamp on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn ExtRef.as_timestamp(e: ExtRef) -> Timestamp fails { Error }
+```
+
+Interprets `e` as a MessagePack Timestamp when `e.kind == -1`.
+
+</div>
+
 <div class="ref-item" id="msgpack-Framer"><a class="ref-name" href="#msgpack-Framer">msgpack.Framer</a><a class="ref-of" href="#of-msgpack-Framer">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L81" target="_blank" rel="noopener" title="msgpack.Framer on GitHub">pkg/msgpack/framer.blood ↗</a></div>
 
 ```blood sig
@@ -141,6 +476,80 @@ pub struct Framer { buf: std.bytes.Bytes, .. }
 ```
 
 Incremental, resumable MessagePack value framer over arbitrary byte chunks.
+
+<div class="ref-members" id="of-msgpack-Framer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-Framer-feed" data-of="msgpack.Framer"><a class="ref-name" href="#msgpack-Framer-feed">msgpack.Framer.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L256" target="_blank" rel="noopener" title="msgpack.Framer.feed on GitHub">pkg/msgpack/framer.blood ↗</a></div>
+
+```blood sig
+pub fn Framer.feed(mut f: Framer, chunk: [u8]) -> FeedResult
+```
+
+Feeds the next chunk of stream bytes. Call in a loop advancing `chunk = chunk[consumed..]`
+while `FeedResult.Value` is returned; when `NeedMore` is returned, supply the next chunk or
+call `finish()` at EOF.
+
+<div class="ref-item" id="msgpack-Framer-finish" data-of="msgpack.Framer"><a class="ref-name" href="#msgpack-Framer-finish">msgpack.Framer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L661" target="_blank" rel="noopener" title="msgpack.Framer.finish on GitHub">pkg/msgpack/framer.blood ↗</a></div>
+
+```blood sig
+pub fn Framer.finish(mut f: Framer) -> FeedResult
+```
+
+Signals end-of-stream. Returns `FeedResult.Eof` when no partial value is pending, or
+`FeedResult.Invalid` with `Fault.UnexpectedEof` if a value was truncated mid-stream.
+
+<div class="ref-item" id="msgpack-Framer-new" data-of="msgpack.Framer"><a class="ref-name" href="#msgpack-Framer-new">msgpack.Framer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L97" target="_blank" rel="noopener" title="msgpack.Framer.new on GitHub">pkg/msgpack/framer.blood ↗</a></div>
+
+```blood sig
+pub fn Framer.new() -> Framer
+```
+
+Creates a `Framer` with `FramerOptions.standard()`.
+
+<div class="ref-item" id="msgpack-Framer-pending_bytes" data-of="msgpack.Framer"><a class="ref-name" href="#msgpack-Framer-pending_bytes">msgpack.Framer.pending_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L134" target="_blank" rel="noopener" title="msgpack.Framer.pending_bytes on GitHub">pkg/msgpack/framer.blood ↗</a></div>
+
+```blood sig
+pub fn Framer.pending_bytes(f: Framer) -> u64
+```
+
+Number of buffered bytes belonging to an in-flight value spanning chunks.
+
+<div class="ref-item" id="msgpack-Framer-reset" data-of="msgpack.Framer"><a class="ref-name" href="#msgpack-Framer-reset">msgpack.Framer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L146" target="_blank" rel="noopener" title="msgpack.Framer.reset on GitHub">pkg/msgpack/framer.blood ↗</a></div>
+
+```blood sig
+pub fn Framer.reset(mut f: Framer)
+```
+
+Resets `f` to a clean top-level state (clearing any sticky error and partial value) while
+preserving its internal carry-buffer allocation.
+
+<div class="ref-item" id="msgpack-Framer-stream_offset" data-of="msgpack.Framer"><a class="ref-name" href="#msgpack-Framer-stream_offset">msgpack.Framer.stream_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L140" target="_blank" rel="noopener" title="msgpack.Framer.stream_offset on GitHub">pkg/msgpack/framer.blood ↗</a></div>
+
+```blood sig
+pub fn Framer.stream_offset(f: Framer) -> u64
+```
+
+Total stream bytes consumed so far.
+
+<div class="ref-item" id="msgpack-Framer-value" data-of="msgpack.Framer"><a class="ref-name" href="#msgpack-Framer-value">msgpack.Framer.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L122" target="_blank" rel="noopener" title="msgpack.Framer.value on GitHub">pkg/msgpack/framer.blood ↗</a></div>
+
+```blood sig
+pub fn Framer.value(f: Framer, chunk: [u8], span: ValueSpan) -> [u8]
+```
+
+Borrows the framed value's bytes corresponding to `span` returned by the most recent `feed`.
+
+<div class="ref-item" id="msgpack-Framer-with_options" data-of="msgpack.Framer"><a class="ref-name" href="#msgpack-Framer-with_options">msgpack.Framer.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L102" target="_blank" rel="noopener" title="msgpack.Framer.with_options on GitHub">pkg/msgpack/framer.blood ↗</a></div>
+
+```blood sig
+pub fn Framer.with_options(options: FramerOptions) -> Framer
+```
+
+Creates a `Framer` with explicit `options`.
+
+</div>
 
 <div class="ref-item" id="msgpack-FramerOptions"><a class="ref-name" href="#msgpack-FramerOptions">msgpack.FramerOptions</a><a class="ref-of" href="#of-msgpack-FramerOptions">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L15" target="_blank" rel="noopener" title="msgpack.FramerOptions on GitHub">pkg/msgpack/framer.blood ↗</a></div>
 
@@ -153,6 +562,20 @@ Configuration for `Framer`.
 - `decode: Options`: Decode/validation limits applied to every framed top-level value.
 - `max_value_bytes: u64`: Hard cap on the total encoded byte length of any single top-level value. `0` inherits `decode.max_bytes`.
 
+<div class="ref-members" id="of-msgpack-FramerOptions">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-FramerOptions-standard" data-of="msgpack.FramerOptions"><a class="ref-name" href="#msgpack-FramerOptions-standard">msgpack.FramerOptions.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L25" target="_blank" rel="noopener" title="msgpack.FramerOptions.standard on GitHub">pkg/msgpack/framer.blood ↗</a></div>
+
+```blood sig
+pub fn FramerOptions.standard() -> FramerOptions
+```
+
+Standard `FramerOptions` using `Options.standard()`.
+
+</div>
+
 <div class="ref-item" id="msgpack-MapIter"><a class="ref-name" href="#msgpack-MapIter">msgpack.MapIter</a><a class="ref-of" href="#of-msgpack-MapIter">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L841" target="_blank" rel="noopener" title="msgpack.MapIter on GitHub">pkg/msgpack/doc.blood ↗</a></div>
 
 ```blood sig
@@ -160,6 +583,20 @@ pub struct MapIter
 ```
 
 Zero-allocation, `Copy` forward cursor over a `Map` node's direct `(key, value)` pairs.
+
+<div class="ref-members" id="of-msgpack-MapIter">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-MapIter-next" data-of="msgpack.MapIter"><a class="ref-name" href="#msgpack-MapIter-next">msgpack.MapIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L855" target="_blank" rel="noopener" title="msgpack.MapIter.next on GitHub">pkg/msgpack/doc.blood ↗</a></div>
+
+```blood sig
+pub fn MapIter.next(mut it: MapIter) -> Option<(Node, Node)>
+```
+
+Advances `it` to the next direct `(key, value)` pair in O(1), skipping nested subtrees.
+
+</div>
 
 <div class="ref-item" id="msgpack-Node"><a class="ref-name" href="#msgpack-Node">msgpack.Node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L176" target="_blank" rel="noopener" title="msgpack.Node on GitHub">pkg/msgpack/doc.blood ↗</a></div>
 
@@ -192,6 +629,60 @@ inputs cannot trigger stack overflows or allocation bombs.
 - `validate_utf8: bool`: Validate UTF-8 on every MessagePack string (default `true`).
 - `decode_timestamps: bool`: Decode extension type `-1` as a validated `Timestamp` (default `true`). When `false`, extension `-1` is surfaced as a raw `Ext` without timestamp validation.
 
+<div class="ref-members" id="of-msgpack-Options">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-Options-standard" data-of="msgpack.Options"><a class="ref-name" href="#msgpack-Options-standard">msgpack.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L236" target="_blank" rel="noopener" title="msgpack.Options.standard on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.standard() -> Options
+```
+
+Standard defensive decode options.
+
+<div class="ref-item" id="msgpack-Options-with_decode_timestamps" data-of="msgpack.Options"><a class="ref-name" href="#msgpack-Options-with_decode_timestamps">msgpack.Options.with_decode_timestamps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L266" target="_blank" rel="noopener" title="msgpack.Options.with_decode_timestamps on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.with_decode_timestamps(options: Options, decode_timestamps: bool) -> Options
+```
+
+Returns `options` with `decode_timestamps` updated.
+
+<div class="ref-item" id="msgpack-Options-with_max_bytes" data-of="msgpack.Options"><a class="ref-name" href="#msgpack-Options-with_max_bytes">msgpack.Options.with_max_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L242" target="_blank" rel="noopener" title="msgpack.Options.with_max_bytes on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.with_max_bytes(options: Options, max_bytes: u64) -> Options
+```
+
+Returns `options` with `max_bytes` updated.
+
+<div class="ref-item" id="msgpack-Options-with_max_depth" data-of="msgpack.Options"><a class="ref-name" href="#msgpack-Options-with_max_depth">msgpack.Options.with_max_depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L248" target="_blank" rel="noopener" title="msgpack.Options.with_max_depth on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.with_max_depth(options: Options, max_depth: u32) -> Options
+```
+
+Returns `options` with `max_depth` updated.
+
+<div class="ref-item" id="msgpack-Options-with_max_elements" data-of="msgpack.Options"><a class="ref-name" href="#msgpack-Options-with_max_elements">msgpack.Options.with_max_elements</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L254" target="_blank" rel="noopener" title="msgpack.Options.with_max_elements on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.with_max_elements(options: Options, max_elements: u32) -> Options
+```
+
+Returns `options` with `max_elements` updated.
+
+<div class="ref-item" id="msgpack-Options-with_validate_utf8" data-of="msgpack.Options"><a class="ref-name" href="#msgpack-Options-with_validate_utf8">msgpack.Options.with_validate_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L260" target="_blank" rel="noopener" title="msgpack.Options.with_validate_utf8 on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.with_validate_utf8(options: Options, validate_utf8: bool) -> Options
+```
+
+Returns `options` with `validate_utf8` updated.
+
+</div>
+
 <div class="ref-item" id="msgpack-Reader"><a class="ref-name" href="#msgpack-Reader">msgpack.Reader</a><a class="ref-of" href="#of-msgpack-Reader">37 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L377" target="_blank" rel="noopener" title="msgpack.Reader on GitHub">pkg/msgpack/reader.blood ↗</a></div>
 
 ```blood sig
@@ -205,6 +696,323 @@ Supports typed reads, zero-copy pull events (`next_event`), iterative skipping a
 (`skip_value`, `read_raw_value`, zero heap allocation up to depth 128), multi-value streams,
 and owned `Value` decoding (`read_value`).
 
+<div class="ref-members" id="of-msgpack-Reader">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-Reader-elements_read" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-elements_read">msgpack.Reader.elements_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L485" target="_blank" rel="noopener" title="msgpack.Reader.elements_read on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.elements_read(r: Reader) -> u64
+```
+
+Total items decoded or skipped by this reader so far.
+
+<div class="ref-item" id="msgpack-Reader-expect_end" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-expect_end">msgpack.Reader.expect_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L498" target="_blank" rel="noopener" title="msgpack.Reader.expect_end on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.expect_end(r: Reader) fails { Error }
+```
+
+Verifies that no unconsumed bytes remain. Fails `Fault.TrailingBytes` otherwise.
+
+<div class="ref-item" id="msgpack-Reader-is_empty" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-is_empty">msgpack.Reader.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L479" target="_blank" rel="noopener" title="msgpack.Reader.is_empty on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.is_empty(r: Reader) -> bool
+```
+
+True iff all input bytes have been consumed.
+
+<div class="ref-item" id="msgpack-Reader-new" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-new">msgpack.Reader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L449" target="_blank" rel="noopener" title="msgpack.Reader.new on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.new(src: [u8]) -> Reader fails { Error }
+```
+
+Creates a `Reader` over `src` with `Options.standard()`.
+
+<div class="ref-item" id="msgpack-Reader-next_event" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-next_event">msgpack.Reader.next_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L984" target="_blank" rel="noopener" title="msgpack.Reader.next_event on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.next_event(mut r: Reader) -> Event fails { Error }
+```
+
+Pulls the next zero-copy `Event` from `r`.
+
+Enforces all configured length, element, UTF-8, and timestamp bounds. Performs zero heap
+allocations.
+
+<div class="ref-item" id="msgpack-Reader-peek_byte" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-peek_byte">msgpack.Reader.peek_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L505" target="_blank" rel="noopener" title="msgpack.Reader.peek_byte on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.peek_byte(r: Reader) -> u8 fails { Error }
+```
+
+Peeks the next format byte without advancing `r`.
+
+<div class="ref-item" id="msgpack-Reader-peek_kind" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-peek_kind">msgpack.Reader.peek_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L526" target="_blank" rel="noopener" title="msgpack.Reader.peek_kind on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.peek_kind(r: Reader) -> Kind fails { Error }
+```
+
+Peeks the high-level `Kind` of the next value without advancing `r`.
+When `options.decode_timestamps` is true and the next header is extension type `-1`, returns
+`Kind.Timestamp`.
+
+<div class="ref-item" id="msgpack-Reader-peek_marker" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-peek_marker">msgpack.Reader.peek_marker</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L512" target="_blank" rel="noopener" title="msgpack.Reader.peek_marker on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.peek_marker(r: Reader) -> Marker fails { Error }
+```
+
+Peeks the next `Marker` without advancing `r`. Fails `InvalidFormat` on `0xc1`.
+
+<div class="ref-item" id="msgpack-Reader-pos" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-pos">msgpack.Reader.pos</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L466" target="_blank" rel="noopener" title="msgpack.Reader.pos on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.pos(r: Reader) -> u64
+```
+
+Current byte offset in the input slice.
+
+<div class="ref-item" id="msgpack-Reader-read_array_len" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_array_len">msgpack.Reader.read_array_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L892" target="_blank" rel="noopener" title="msgpack.Reader.read_array_len on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_array_len(mut r: Reader) -> u32 fails { Error }
+```
+
+Reads an array header (`fixarray`, `array 16`, or `array 32`) and returns its element count.
+Enforces `Options.max_array_len` and rejects impossible counts exceeding remaining input bytes.
+
+<div class="ref-item" id="msgpack-Reader-read_bin" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_bin">msgpack.Reader.read_bin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L863" target="_blank" rel="noopener" title="msgpack.Reader.read_bin on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_bin(mut r: Reader) -> [u8] fails { Error }
+```
+
+Reads a MessagePack binary payload as a zero-copy `[u8]` slice (`bin 8/16/32`).
+
+<div class="ref-item" id="msgpack-Reader-read_bin_owned" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_bin_owned">msgpack.Reader.read_bin_owned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L873" target="_blank" rel="noopener" title="msgpack.Reader.read_bin_owned on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_bin_owned(mut r: Reader) -> Vec<u8> fails { Error }
+```
+
+Reads a MessagePack binary payload into an owned `Vec<u8>`.
+
+<div class="ref-item" id="msgpack-Reader-read_bool" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_bool">msgpack.Reader.read_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L563" target="_blank" rel="noopener" title="msgpack.Reader.read_bool on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_bool(mut r: Reader) -> bool fails { Error }
+```
+
+Reads `bool` (`0xc2` false or `0xc3` true).
+
+<div class="ref-item" id="msgpack-Reader-read_ext" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_ext">msgpack.Reader.read_ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L936" target="_blank" rel="noopener" title="msgpack.Reader.read_ext on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_ext(mut r: Reader) -> ExtRef fails { Error }
+```
+
+Reads a complete extension as a zero-copy `ExtRef` (does not special-case `-1`).
+
+<div class="ref-item" id="msgpack-Reader-read_ext_owned" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_ext_owned">msgpack.Reader.read_ext_owned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L946" target="_blank" rel="noopener" title="msgpack.Reader.read_ext_owned on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_ext_owned(mut r: Reader) -> Ext fails { Error }
+```
+
+Reads a complete extension into an owned `Ext`.
+
+<div class="ref-item" id="msgpack-Reader-read_f32" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_f32">msgpack.Reader.read_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L721" target="_blank" rel="noopener" title="msgpack.Reader.read_f32 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_f32(mut r: Reader) -> f32 fails { Error }
+```
+
+Reads a `float 32` (`0xca`).
+
+<div class="ref-item" id="msgpack-Reader-read_f64" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_f64">msgpack.Reader.read_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L733" target="_blank" rel="noopener" title="msgpack.Reader.read_f64 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_f64(mut r: Reader) -> f64 fails { Error }
+```
+
+Reads a `float 64` (`0xcb`).
+
+<div class="ref-item" id="msgpack-Reader-read_float" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_float">msgpack.Reader.read_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L745" target="_blank" rel="noopener" title="msgpack.Reader.read_float on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_float(mut r: Reader) -> f64 fails { Error }
+```
+
+Reads either `float 32` (widened losslessly) or `float 64`.
+
+<div class="ref-item" id="msgpack-Reader-read_int16" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_int16">msgpack.Reader.read_int16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L709" target="_blank" rel="noopener" title="msgpack.Reader.read_int16 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_int16(mut r: Reader) -> i16 fails { Error }
+```
+
+Reads an integer fitting in `i16`.
+
+<div class="ref-item" id="msgpack-Reader-read_int32" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_int32">msgpack.Reader.read_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L715" target="_blank" rel="noopener" title="msgpack.Reader.read_int32 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_int32(mut r: Reader) -> i32 fails { Error }
+```
+
+Reads an integer fitting in `i32`.
+
+<div class="ref-item" id="msgpack-Reader-read_int64" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_int64">msgpack.Reader.read_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L638" target="_blank" rel="noopener" title="msgpack.Reader.read_int64 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_int64(mut r: Reader) -> i64 fails { Error }
+```
+
+Reads any MessagePack integer that fits in `i64` (`i64.MIN..=i64.MAX`).
+Accepts positive/negative fixint, `int 8/16/32/64`, and in-range `uint 8/16/32/64`.
+
+<div class="ref-item" id="msgpack-Reader-read_int8" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_int8">msgpack.Reader.read_int8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L703" target="_blank" rel="noopener" title="msgpack.Reader.read_int8 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_int8(mut r: Reader) -> i8 fails { Error }
+```
+
+Reads an integer fitting in `i8`.
+
+<div class="ref-item" id="msgpack-Reader-read_map_len" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_map_len">msgpack.Reader.read_map_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L919" target="_blank" rel="noopener" title="msgpack.Reader.read_map_len on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_map_len(mut r: Reader) -> u32 fails { Error }
+```
+
+Reads a map header (`fixmap`, `map 16`, or `map 32`) and returns its key-value pair count.
+Enforces `Options.max_map_len` and rejects impossible counts exceeding `remaining / 2`.
+
+<div class="ref-item" id="msgpack-Reader-read_nil" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_nil">msgpack.Reader.read_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L553" target="_blank" rel="noopener" title="msgpack.Reader.read_nil on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_nil(mut r: Reader) fails { Error }
+```
+
+Reads `nil` (`0xc0`).
+
+<div class="ref-item" id="msgpack-Reader-read_raw_value" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_raw_value">msgpack.Reader.read_raw_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L1325" target="_blank" rel="noopener" title="msgpack.Reader.read_raw_value on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_raw_value(mut r: Reader) -> [u8] fails { Error }
+```
+
+Validates and returns the exact zero-copy byte slice of the next complete MessagePack value.
+
+<div class="ref-item" id="msgpack-Reader-read_str" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_str">msgpack.Reader.read_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L832" target="_blank" rel="noopener" title="msgpack.Reader.read_str on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_str(mut r: Reader) -> str fails { Error }
+```
+
+Reads a MessagePack string into an owned `str` (inline up to 23 bytes; always UTF-8 validated).
+
+<div class="ref-item" id="msgpack-Reader-read_str_bytes" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_str_bytes">msgpack.Reader.read_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L800" target="_blank" rel="noopener" title="msgpack.Reader.read_str_bytes on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_str_bytes(mut r: Reader) -> [u8] fails { Error }
+```
+
+Reads a MessagePack string as a zero-copy `[u8]` slice.
+Enforces `Options.max_string_bytes` and, when `Options.validate_utf8` is true, validates UTF-8
+without allocating (branchless SWAR ASCII fast path for `fixstr`, full SIMD fallback otherwise).
+
+<div class="ref-item" id="msgpack-Reader-read_timestamp" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_timestamp">msgpack.Reader.read_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L966" target="_blank" rel="noopener" title="msgpack.Reader.read_timestamp on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_timestamp(mut r: Reader) -> Timestamp fails { Error }
+```
+
+Reads and validates a MessagePack Timestamp (extension type `-1`, length 4, 8, or 12 bytes).
+
+<div class="ref-item" id="msgpack-Reader-read_uint16" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_uint16">msgpack.Reader.read_uint16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L691" target="_blank" rel="noopener" title="msgpack.Reader.read_uint16 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_uint16(mut r: Reader) -> u16 fails { Error }
+```
+
+Reads an integer fitting in `u16`.
+
+<div class="ref-item" id="msgpack-Reader-read_uint32" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_uint32">msgpack.Reader.read_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L697" target="_blank" rel="noopener" title="msgpack.Reader.read_uint32 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_uint32(mut r: Reader) -> u32 fails { Error }
+```
+
+Reads an integer fitting in `u32`.
+
+<div class="ref-item" id="msgpack-Reader-read_uint64" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_uint64">msgpack.Reader.read_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L596" target="_blank" rel="noopener" title="msgpack.Reader.read_uint64 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_uint64(mut r: Reader) -> u64 fails { Error }
+```
+
+Reads any MessagePack integer that fits in `u64` (`0..=u64.MAX`).
+Accepts positive fixint, `uint 8/16/32/64`, and non-negative `int 8/16/32/64`.
+
+<div class="ref-item" id="msgpack-Reader-read_uint8" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_uint8">msgpack.Reader.read_uint8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L685" target="_blank" rel="noopener" title="msgpack.Reader.read_uint8 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_uint8(mut r: Reader) -> u8 fails { Error }
+```
+
+Reads an integer fitting in `u8`.
+
+<div class="ref-item" id="msgpack-Reader-read_value" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-read_value">msgpack.Reader.read_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L1547" target="_blank" rel="noopener" title="msgpack.Reader.read_value on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.read_value(mut r: Reader) -> Value fails { Error }
+```
+
+Decodes one complete dynamic `Value` from `r`, advancing `r` past the value (allowing
+subsequent values in a concatenated stream).
+
+<div class="ref-item" id="msgpack-Reader-remaining" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-remaining">msgpack.Reader.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L472" target="_blank" rel="noopener" title="msgpack.Reader.remaining on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.remaining(r: Reader) -> u64
+```
+
+Unconsumed bytes remaining in the input slice.
+
+<div class="ref-item" id="msgpack-Reader-rest" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-rest">msgpack.Reader.rest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L491" target="_blank" rel="noopener" title="msgpack.Reader.rest on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.rest(r: Reader) -> [u8]
+```
+
+Unconsumed suffix of the input slice.
+
+<div class="ref-item" id="msgpack-Reader-skip_value" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-skip_value">msgpack.Reader.skip_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L1288" target="_blank" rel="noopener" title="msgpack.Reader.skip_value on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.skip_value(mut r: Reader) fails { Error }
+```
+
+Iteratively validates and skips one complete MessagePack value (including nested arrays and
+maps). Zero heap allocations up to nesting depth 128; uses a compact 16-slot stack frame on
+typical depths (`<= 16`) and transitions seamlessly to a 128-slot stack (then `Vec`) if deeper.
+
+<div class="ref-item" id="msgpack-Reader-with_options" data-of="msgpack.Reader"><a class="ref-name" href="#msgpack-Reader-with_options">msgpack.Reader.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L456" target="_blank" rel="noopener" title="msgpack.Reader.with_options on GitHub">pkg/msgpack/reader.blood ↗</a></div>
+
+```blood sig
+pub fn Reader.with_options(src: [u8], options: Options) -> Reader fails { Error }
+```
+
+Creates a `Reader` over `src` with explicit `options`.
+Fails `InputTooLarge` if `src.len() > options.max_bytes`.
+
+</div>
+
 <div class="ref-item" id="msgpack-Timestamp"><a class="ref-name" href="#msgpack-Timestamp">msgpack.Timestamp</a><a class="ref-of" href="#of-msgpack-Timestamp">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L276" target="_blank" rel="noopener" title="msgpack.Timestamp on GitHub">pkg/msgpack/types.blood ↗</a></div>
 
 ```blood sig
@@ -217,6 +1025,60 @@ epoch plus `nanoseconds` in `0..=999_999_999`.
 For timestamps before 1970-01-01T00:00:00Z, `seconds` is negative and `nanoseconds` remains
 non-negative (for example `-0.5s` is `seconds = -1, nanoseconds = 500_000_000`).
 
+<div class="ref-members" id="of-msgpack-Timestamp">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-Timestamp-decode_payload" data-of="msgpack.Timestamp"><a class="ref-name" href="#msgpack-Timestamp-decode_payload">msgpack.Timestamp.decode_payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L330" target="_blank" rel="noopener" title="msgpack.Timestamp.decode_payload on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamp.decode_payload(payload: [u8]) -> Timestamp fails { Error }
+```
+
+Decodes a raw extension `-1` payload (4, 8, or 12 bytes) into a validated `Timestamp`.
+
+<div class="ref-item" id="msgpack-Timestamp-encoded_payload_len" data-of="msgpack.Timestamp"><a class="ref-name" href="#msgpack-Timestamp-encoded_payload_len">msgpack.Timestamp.encoded_payload_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L315" target="_blank" rel="noopener" title="msgpack.Timestamp.encoded_payload_len on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamp.encoded_payload_len(ts: Timestamp) -> u64
+```
+
+Returns the canonical MessagePack timestamp payload length in bytes (`4`, `8`, or `12`).
+
+<div class="ref-item" id="msgpack-Timestamp-from_secs" data-of="msgpack.Timestamp"><a class="ref-name" href="#msgpack-Timestamp-from_secs">msgpack.Timestamp.from_secs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L297" target="_blank" rel="noopener" title="msgpack.Timestamp.from_secs on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamp.from_secs(seconds: i64) -> Timestamp
+```
+
+Constructs a `Timestamp` with zero nanoseconds.
+
+<div class="ref-item" id="msgpack-Timestamp-nanoseconds" data-of="msgpack.Timestamp"><a class="ref-name" href="#msgpack-Timestamp-nanoseconds">msgpack.Timestamp.nanoseconds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L309" target="_blank" rel="noopener" title="msgpack.Timestamp.nanoseconds on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamp.nanoseconds(ts: Timestamp) -> u32
+```
+
+Nanoseconds offset within the second (`0..=999_999_999`).
+
+<div class="ref-item" id="msgpack-Timestamp-new" data-of="msgpack.Timestamp"><a class="ref-name" href="#msgpack-Timestamp-new">msgpack.Timestamp.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L288" target="_blank" rel="noopener" title="msgpack.Timestamp.new on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamp.new(seconds: i64, nanoseconds: u32) -> Timestamp fails { Error }
+```
+
+Constructs a validated `Timestamp`. Fails `Fault.InvalidTimestamp` if `nanoseconds > 999_999_999`.
+
+<div class="ref-item" id="msgpack-Timestamp-seconds" data-of="msgpack.Timestamp"><a class="ref-name" href="#msgpack-Timestamp-seconds">msgpack.Timestamp.seconds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L303" target="_blank" rel="noopener" title="msgpack.Timestamp.seconds on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Timestamp.seconds(ts: Timestamp) -> i64
+```
+
+Signed whole seconds since 1970-01-01T00:00:00Z.
+
+</div>
+
 <div class="ref-item" id="msgpack-Writer"><a class="ref-name" href="#msgpack-Writer">msgpack.Writer</a><a class="ref-of" href="#of-msgpack-Writer">35 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L19" target="_blank" rel="noopener" title="msgpack.Writer on GitHub">pkg/msgpack/writer.blood ↗</a></div>
 
 ```blood sig
@@ -228,6 +1090,306 @@ Incremental, reusable MessagePack encoder backed by `std.bytes.Bytes`.
 Pre-allocate with `Writer.with_capacity` and reuse with `Writer.clear` for zero-allocation
 encoding on hot paths. All integer, string, binary, array, map, extension, and timestamp
 writers emit the canonical shortest MessagePack wire representation.
+
+<div class="ref-members" id="of-msgpack-Writer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-Writer-clear" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-clear">msgpack.Writer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L67" target="_blank" rel="noopener" title="msgpack.Writer.clear on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.clear(mut w: Writer)
+```
+
+Clears the buffer while keeping its allocated capacity for reuse.
+
+<div class="ref-item" id="msgpack-Writer-finish" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-finish">msgpack.Writer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L73" target="_blank" rel="noopener" title="msgpack.Writer.finish on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.finish(move w: Writer) -> Vec<u8>
+```
+
+Consumes `w` and returns its encoded bytes as a `Vec<u8>` without copying.
+
+<div class="ref-item" id="msgpack-Writer-finish_bytes" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-finish_bytes">msgpack.Writer.finish_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L80" target="_blank" rel="noopener" title="msgpack.Writer.finish_bytes on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.finish_bytes(move w: Writer) -> std.bytes.Bytes
+```
+
+Consumes `w` and returns the underlying `std.bytes.Bytes` without copying.
+
+<div class="ref-item" id="msgpack-Writer-from_bytes" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-from_bytes">msgpack.Writer.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L37" target="_blank" rel="noopener" title="msgpack.Writer.from_bytes on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.from_bytes(move out: std.bytes.Bytes) -> Writer
+```
+
+Creates a writer that appends MessagePack bytes after the existing contents of `out`.
+
+<div class="ref-item" id="msgpack-Writer-is_empty" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-is_empty">msgpack.Writer.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L49" target="_blank" rel="noopener" title="msgpack.Writer.is_empty on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.is_empty(w: Writer) -> bool
+```
+
+True iff the underlying buffer is empty.
+
+<div class="ref-item" id="msgpack-Writer-len" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-len">msgpack.Writer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L43" target="_blank" rel="noopener" title="msgpack.Writer.len on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.len(w: Writer) -> u64
+```
+
+Number of encoded bytes currently in the buffer.
+
+<div class="ref-item" id="msgpack-Writer-new" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-new">msgpack.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L25" target="_blank" rel="noopener" title="msgpack.Writer.new on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.new() -> Writer
+```
+
+Creates an empty writer with no initial allocation.
+
+<div class="ref-item" id="msgpack-Writer-reserve" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-reserve">msgpack.Writer.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L61" target="_blank" rel="noopener" title="msgpack.Writer.reserve on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.reserve(mut w: Writer, spare: u64)
+```
+
+Reserves room for at least `spare` additional bytes without reallocating.
+
+<div class="ref-item" id="msgpack-Writer-view_of" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-view_of">msgpack.Writer.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L55" target="_blank" rel="noopener" title="msgpack.Writer.view_of on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.view_of(w: Writer) -> [u8]
+```
+
+Borrowed view of all encoded bytes written so far.
+
+<div class="ref-item" id="msgpack-Writer-with_capacity" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-with_capacity">msgpack.Writer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L31" target="_blank" rel="noopener" title="msgpack.Writer.with_capacity on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.with_capacity(cap: u64) -> Writer
+```
+
+Creates an empty writer with capacity reserved for at least `cap` bytes.
+
+<div class="ref-item" id="msgpack-Writer-write_array_len" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_array_len">msgpack.Writer.write_array_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L409" target="_blank" rel="noopener" title="msgpack.Writer.write_array_len on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_array_len(mut w: Writer, len: u32)
+```
+
+Writes an array header (`fixarray`, `array 16`, or `array 32`) for `len` elements.
+
+<div class="ref-item" id="msgpack-Writer-write_bin" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_bin">msgpack.Writer.write_bin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L390" target="_blank" rel="noopener" title="msgpack.Writer.write_bin on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_bin(mut w: Writer, data: [u8]) fails { Error }
+```
+
+Writes a binary byte slice (`bin 8`, `bin 16`, or `bin 32`).
+Fails `Fault.LengthOverflow` if `data.len > 2^32 - 1`.
+
+<div class="ref-item" id="msgpack-Writer-write_bin_header" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_bin_header">msgpack.Writer.write_bin_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L377" target="_blank" rel="noopener" title="msgpack.Writer.write_bin_header on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_bin_header(mut w: Writer, len: u32)
+```
+
+Writes only the MessagePack binary header for `len` bytes. Follow with `len` payload bytes via
+`Writer.write_raw_bytes` for chunked streaming.
+
+<div class="ref-item" id="msgpack-Writer-write_bool" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_bool">msgpack.Writer.write_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L122" target="_blank" rel="noopener" title="msgpack.Writer.write_bool on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_bool(mut w: Writer, v: bool)
+```
+
+Writes MessagePack `false` (`0xc2`) or `true` (`0xc3`).
+
+<div class="ref-item" id="msgpack-Writer-write_ext" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_ext">msgpack.Writer.write_ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L464" target="_blank" rel="noopener" title="msgpack.Writer.write_ext on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_ext(mut w: Writer, kind: i8, data: [u8]) fails { Error }
+```
+
+Writes a MessagePack extension value in canonical shortest format.
+Fails `Fault.LengthOverflow` if `data.len > 2^32 - 1`.
+
+<div class="ref-item" id="msgpack-Writer-write_ext_header" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_ext_header">msgpack.Writer.write_ext_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L449" target="_blank" rel="noopener" title="msgpack.Writer.write_ext_header on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_ext_header(mut w: Writer, kind: i8, len: u32)
+```
+
+Writes an extension header (`fixext 1/2/4/8/16`, `ext 8`, `ext 16`, or `ext 32`) for `kind`
+and `len` payload bytes. Follow with `len` payload bytes via `Writer.write_raw_bytes`.
+
+<div class="ref-item" id="msgpack-Writer-write_f32" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_f32">msgpack.Writer.write_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L252" target="_blank" rel="noopener" title="msgpack.Writer.write_f32 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_f32(mut w: Writer, v: f32)
+```
+
+Writes IEEE 754 `float 32` (`0xca` + 4 big-endian bytes).
+
+<div class="ref-item" id="msgpack-Writer-write_f64" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_f64">msgpack.Writer.write_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L258" target="_blank" rel="noopener" title="msgpack.Writer.write_f64 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_f64(mut w: Writer, v: f64)
+```
+
+Writes IEEE 754 `float 64` (`0xcb` + 8 big-endian bytes).
+
+<div class="ref-item" id="msgpack-Writer-write_int16" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_int16">msgpack.Writer.write_int16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L197" target="_blank" rel="noopener" title="msgpack.Writer.write_int16 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_int16(mut w: Writer, v: i16)
+```
+
+Writes `i16` in minimal MessagePack format.
+
+<div class="ref-item" id="msgpack-Writer-write_int32" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_int32">msgpack.Writer.write_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L211" target="_blank" rel="noopener" title="msgpack.Writer.write_int32 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_int32(mut w: Writer, v: i32)
+```
+
+Writes `i32` in minimal MessagePack format.
+
+<div class="ref-item" id="msgpack-Writer-write_int64" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_int64">msgpack.Writer.write_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L236" target="_blank" rel="noopener" title="msgpack.Writer.write_int64 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_int64(mut w: Writer, v: i64)
+```
+
+Writes `i64` in minimal MessagePack format (unsigned encodings for `>= 0`, signed for `< 0`).
+
+<div class="ref-item" id="msgpack-Writer-write_int8" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_int8">msgpack.Writer.write_int8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L187" target="_blank" rel="noopener" title="msgpack.Writer.write_int8 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_int8(mut w: Writer, v: i8)
+```
+
+Writes `i8` in minimal MessagePack format (positive/negative fixint or `int 8`).
+
+<div class="ref-item" id="msgpack-Writer-write_map_len" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_map_len">msgpack.Writer.write_map_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L421" target="_blank" rel="noopener" title="msgpack.Writer.write_map_len on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_map_len(mut w: Writer, len: u32)
+```
+
+Writes a map header (`fixmap`, `map 16`, or `map 32`) for `len` key-value pairs.
+
+<div class="ref-item" id="msgpack-Writer-write_nil" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_nil">msgpack.Writer.write_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L116" target="_blank" rel="noopener" title="msgpack.Writer.write_nil on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_nil(mut w: Writer)
+```
+
+Writes MessagePack `nil` (`0xc0`).
+
+<div class="ref-item" id="msgpack-Writer-write_raw_bytes" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_raw_bytes">msgpack.Writer.write_raw_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L280" target="_blank" rel="noopener" title="msgpack.Writer.write_raw_bytes on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_raw_bytes(mut w: Writer, data: [u8])
+```
+
+Writes raw bytes verbatim (for chunked string, binary, or extension payloads after a header,
+or splicing pre-encoded MessagePack values).
+
+<div class="ref-item" id="msgpack-Writer-write_str" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_str">msgpack.Writer.write_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L353" target="_blank" rel="noopener" title="msgpack.Writer.write_str on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_str(mut w: Writer, s: view str) fails { Error }
+```
+
+Writes a UTF-8 string (`fixstr`, `str 8`, `str 16`, or `str 32`).
+Accepts borrowed `view str` so string literals avoid temporary ownership drops.
+Fails `Fault.LengthOverflow` if `s.len() > 2^32 - 1`.
+
+<div class="ref-item" id="msgpack-Writer-write_str_bytes" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_str_bytes">msgpack.Writer.write_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L361" target="_blank" rel="noopener" title="msgpack.Writer.write_str_bytes on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_str_bytes(mut w: Writer, raw: [u8]) fails { Error }
+```
+
+Writes a string from raw bytes (`fixstr`, `str 8`, `str 16`, or `str 32`).
+Fails `Fault.LengthOverflow` if `raw.len > 2^32 - 1`.
+
+<div class="ref-item" id="msgpack-Writer-write_str_header" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_str_header">msgpack.Writer.write_str_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L265" target="_blank" rel="noopener" title="msgpack.Writer.write_str_header on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_str_header(mut w: Writer, len: u32)
+```
+
+Writes only the MessagePack string header for `len` bytes. Follow with `len` payload bytes via
+`Writer.write_raw_bytes` for chunked streaming.
+
+<div class="ref-item" id="msgpack-Writer-write_timestamp" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_timestamp">msgpack.Writer.write_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L488" target="_blank" rel="noopener" title="msgpack.Writer.write_timestamp on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_timestamp(mut w: Writer, ts: Timestamp)
+```
+
+Writes a validated MessagePack `Timestamp` (ext type `-1`) in its canonical shortest wire form:
+- **timestamp 32** (`fixext 4`, 6 bytes) when `0 <= seconds <= 2^32 - 1` and `nanoseconds == 0`
+- **timestamp 64** (`fixext 8`, 10 bytes) when `0 <= seconds <= 2^34 - 1`
+- **timestamp 96** (`ext 8` len 12, 15 bytes) otherwise
+
+<div class="ref-item" id="msgpack-Writer-write_uint16" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_uint16">msgpack.Writer.write_uint16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L138" target="_blank" rel="noopener" title="msgpack.Writer.write_uint16 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_uint16(mut w: Writer, v: u16)
+```
+
+Writes `u16` in minimal MessagePack format (positive fixint, `uint 8`, or `uint 16`).
+
+<div class="ref-item" id="msgpack-Writer-write_uint32" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_uint32">msgpack.Writer.write_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L150" target="_blank" rel="noopener" title="msgpack.Writer.write_uint32 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_uint32(mut w: Writer, v: u32)
+```
+
+Writes `u32` in minimal MessagePack format (positive fixint, `uint 8`, `uint 16`, or `uint 32`).
+
+<div class="ref-item" id="msgpack-Writer-write_uint64" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_uint64">msgpack.Writer.write_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L173" target="_blank" rel="noopener" title="msgpack.Writer.write_uint64 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_uint64(mut w: Writer, v: u64)
+```
+
+Writes `u64` in minimal MessagePack format (positive fixint or `uint 8/16/32/64`).
+
+<div class="ref-item" id="msgpack-Writer-write_uint8" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_uint8">msgpack.Writer.write_uint8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L128" target="_blank" rel="noopener" title="msgpack.Writer.write_uint8 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_uint8(mut w: Writer, v: u8)
+```
+
+Writes `u8` in minimal MessagePack format (positive fixint or `uint 8`).
+
+<div class="ref-item" id="msgpack-Writer-write_value" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_value">msgpack.Writer.write_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L550" target="_blank" rel="noopener" title="msgpack.Writer.write_value on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_value(mut w: Writer, v: Value) fails { Error }
+```
+
+Encodes a dynamic `Value` into `w` with default depth limit (`DEFAULT_MAX_DEPTH`).
+Restores the writer buffer to its prior length on failure.
+
+<div class="ref-item" id="msgpack-Writer-write_value_with_depth" data-of="msgpack.Writer"><a class="ref-name" href="#msgpack-Writer-write_value_with_depth">msgpack.Writer.write_value_with_depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L556" target="_blank" rel="noopener" title="msgpack.Writer.write_value_with_depth on GitHub">pkg/msgpack/writer.blood ↗</a></div>
+
+```blood sig
+pub fn Writer.write_value_with_depth(mut w: Writer, v: Value, max_depth: u64) fails { Error }
+```
+
+Encodes a dynamic `Value` into `w`, rejecting container nesting deeper than `max_depth`.
+Restores the writer buffer to its prior length on failure.
+
+</div>
 
 
 ## Enums
@@ -298,6 +1460,20 @@ pub enum Marker { FixPos (u8), FixNeg (i8), Nil, False, True, Bin8, Bin16, Bin32
 
 Exact MessagePack wire-format marker decoded from the leading byte.
 
+<div class="ref-members" id="of-msgpack-Marker">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-Marker-from_byte" data-of="msgpack.Marker"><a class="ref-name" href="#msgpack-Marker-from_byte">msgpack.Marker.from_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L110" target="_blank" rel="noopener" title="msgpack.Marker.from_byte on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Marker.from_byte(b: u8) -> Option<Marker>
+```
+
+Classifies a single MessagePack format byte. Returns `.None` only for the reserved `0xc1` byte.
+
+</div>
+
 <div class="ref-item" id="msgpack-Value"><a class="ref-name" href="#msgpack-Value">msgpack.Value</a><a class="ref-of" href="#of-msgpack-Value">13 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L430" target="_blank" rel="noopener" title="msgpack.Value on GitHub">pkg/msgpack/types.blood ↗</a></div>
 
 ```blood sig
@@ -309,6 +1485,116 @@ Owned dynamic MessagePack value tree.
 Decoded integers are canonicalized: non-negative integers decode to `Value.Uint(u64)` and
 strictly negative integers decode to `Value.Int(i64)` so logically equal integers compare equal
 regardless of which integer wire format carried them.
+
+<div class="ref-members" id="of-msgpack-Value">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="msgpack-Value-as_bin_view" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-as_bin_view">msgpack.Value.as_bin_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L537" target="_blank" rel="noopener" title="msgpack.Value.as_bin_view on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_bin_view(v: Value) -> Option<[u8]>
+```
+
+Borrows the binary payload without copying when `v` is `Value.Bin`.
+
+<div class="ref-item" id="msgpack-Value-as_bool" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-as_bool">msgpack.Value.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L482" target="_blank" rel="noopener" title="msgpack.Value.as_bool on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_bool(v: Value) -> Option<bool>
+```
+
+Extracts `bool` if `v` is `Value.Bool`.
+
+<div class="ref-item" id="msgpack-Value-as_f32" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-as_f32">msgpack.Value.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L511" target="_blank" rel="noopener" title="msgpack.Value.as_f32 on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_f32(v: Value) -> Option<f32>
+```
+
+Extracts `f32` if `v` is `Value.F32`.
+
+<div class="ref-item" id="msgpack-Value-as_f64" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-as_f64">msgpack.Value.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L520" target="_blank" rel="noopener" title="msgpack.Value.as_f64 on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_f64(v: Value) -> Option<f64>
+```
+
+Extracts `f64` from `Value.F64`, or widens `Value.F32` losslessly to `f64`.
+
+<div class="ref-item" id="msgpack-Value-as_i64" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-as_i64">msgpack.Value.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L491" target="_blank" rel="noopener" title="msgpack.Value.as_i64 on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_i64(v: Value) -> Option<i64>
+```
+
+Extracts an exact `i64` from `Value.Int` or in-range `Value.Uint`.
+
+<div class="ref-item" id="msgpack-Value-as_str_view" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-as_str_view">msgpack.Value.as_str_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L529" target="_blank" rel="noopener" title="msgpack.Value.as_str_view on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_str_view(v: Value) -> Option<view str>
+```
+
+Borrows the string without copying when `v` is `Value.Str`.
+
+<div class="ref-item" id="msgpack-Value-as_timestamp" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-as_timestamp">msgpack.Value.as_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L546" target="_blank" rel="noopener" title="msgpack.Value.as_timestamp on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_timestamp(v: Value) -> Option<Timestamp>
+```
+
+Extracts `Timestamp` if `v` is `Value.Timestamp`.
+
+<div class="ref-item" id="msgpack-Value-as_u64" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-as_u64">msgpack.Value.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L501" target="_blank" rel="noopener" title="msgpack.Value.as_u64 on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.as_u64(v: Value) -> Option<u64>
+```
+
+Extracts an exact `u64` from `Value.Uint` or non-negative `Value.Int`.
+
+<div class="ref-item" id="msgpack-Value-at_view" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-at_view">msgpack.Value.at_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L577" target="_blank" rel="noopener" title="msgpack.Value.at_view on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.at_view(v: Value, index: u64) -> Option<view Value>
+```
+
+Returns array element `index`, borrowed without cloning.
+
+<div class="ref-item" id="msgpack-Value-from_i64" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-from_i64">msgpack.Value.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L447" target="_blank" rel="noopener" title="msgpack.Value.from_i64 on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.from_i64(n: i64) -> Value
+```
+
+Canonical integer constructor: `>= 0` becomes `Value.Uint`, `< 0` becomes `Value.Int`.
+
+<div class="ref-item" id="msgpack-Value-get_view" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-get_view">msgpack.Value.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L554" target="_blank" rel="noopener" title="msgpack.Value.get_view on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.get_view(v: Value, key: str) -> Option<view Value>
+```
+
+Returns the first map value matching string key `key`, borrowed without cloning.
+
+<div class="ref-item" id="msgpack-Value-is_nil" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-is_nil">msgpack.Value.is_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L476" target="_blank" rel="noopener" title="msgpack.Value.is_nil on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.is_nil(v: Value) -> bool
+```
+
+True iff `v` is `Value.Nil`.
+
+<div class="ref-item" id="msgpack-Value-kind" data-of="msgpack.Value"><a class="ref-name" href="#msgpack-Value-kind">msgpack.Value.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L457" target="_blank" rel="noopener" title="msgpack.Value.kind on GitHub">pkg/msgpack/types.blood ↗</a></div>
+
+```blood sig
+pub fn Value.kind(v: Value) -> Kind
+```
+
+High-level `Kind` of `v`.
+
+</div>
 
 <div class="ref-item" id="msgpack-ValueSpan"><a class="ref-name" href="#msgpack-ValueSpan">msgpack.ValueSpan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L32" target="_blank" rel="noopener" title="msgpack.ValueSpan on GitHub">pkg/msgpack/framer.blood ↗</a></div>
 
@@ -399,1243 +1685,6 @@ pub fn validate_with(data: [u8], options: Options) fails { Error }
 ```
 
 Validates that `data` contains exactly one well-formed MessagePack value under `options`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-msgpack-ArrayIter"><a href="#msgpack-ArrayIter">msgpack.ArrayIter</a></p>
-
-<div class="ref-item" id="msgpack-ArrayIter-next"><a class="ref-name" href="#msgpack-ArrayIter-next">msgpack.ArrayIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L832" target="_blank" rel="noopener" title="msgpack.ArrayIter.next on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn ArrayIter.next(mut it: ArrayIter) -> Option<Node>
-```
-
-Advances `it` to the next direct array element in O(1), skipping nested subtrees.
-
-<p class="ref-owner" id="of-msgpack-Doc"><a href="#msgpack-Doc">msgpack.Doc</a></p>
-
-<div class="ref-item" id="msgpack-Doc-array_iter"><a class="ref-name" href="#msgpack-Doc-array_iter">msgpack.Doc.array_iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L825" target="_blank" rel="noopener" title="msgpack.Doc.array_iter on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.array_iter(d: Doc, array_node: Node) -> ArrayIter
-```
-
-Creates a forward cursor over `array_node`'s elements (empty if `array_node` is not an `Array`).
-
-<div class="ref-item" id="msgpack-Doc-as_bin"><a class="ref-name" href="#msgpack-Doc-as_bin">msgpack.Doc.as_bin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L751" target="_blank" rel="noopener" title="msgpack.Doc.as_bin on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_bin(d: Doc, node: Node) -> Option<[u8]>
-```
-
-Borrows the binary payload bytes of `node` without copying.
-
-<div class="ref-item" id="msgpack-Doc-as_bool"><a class="ref-name" href="#msgpack-Doc-as_bool">msgpack.Doc.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L685" target="_blank" rel="noopener" title="msgpack.Doc.as_bool on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_bool(d: Doc, node: Node) -> Option<bool>
-```
-
-Returns `bool` when `node` is a boolean.
-
-<div class="ref-item" id="msgpack-Doc-as_ext"><a class="ref-name" href="#msgpack-Doc-as_ext">msgpack.Doc.as_ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L757" target="_blank" rel="noopener" title="msgpack.Doc.as_ext on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_ext(d: Doc, node: Node) -> Option<ExtRef>
-```
-
-Borrows the extension payload of `node` as an `ExtRef` without copying.
-
-<div class="ref-item" id="msgpack-Doc-as_f32"><a class="ref-name" href="#msgpack-Doc-as_f32">msgpack.Doc.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L715" target="_blank" rel="noopener" title="msgpack.Doc.as_f32 on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_f32(d: Doc, node: Node) -> Option<f32>
-```
-
-Returns `f32` when `node` is a `float 32`.
-
-<div class="ref-item" id="msgpack-Doc-as_f64"><a class="ref-name" href="#msgpack-Doc-as_f64">msgpack.Doc.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L722" target="_blank" rel="noopener" title="msgpack.Doc.as_f64 on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_f64(d: Doc, node: Node) -> Option<f64>
-```
-
-Returns `f64` when `node` is a `float 64` or `float 32` (widened losslessly).
-
-<div class="ref-item" id="msgpack-Doc-as_int64"><a class="ref-name" href="#msgpack-Doc-as_int64">msgpack.Doc.as_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L703" target="_blank" rel="noopener" title="msgpack.Doc.as_int64 on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_int64(d: Doc, node: Node) -> Option<i64>
-```
-
-Returns exact `i64` when `node` is an integer fitting in `i64`.
-
-<div class="ref-item" id="msgpack-Doc-as_str"><a class="ref-name" href="#msgpack-Doc-as_str">msgpack.Doc.as_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L740" target="_blank" rel="noopener" title="msgpack.Doc.as_str on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_str(d: Doc, node: Node) -> Option<str>
-```
-
-Copies the string of `node` into an owned `str`, returning `.None` if `node` is not a `Str` or
-if its bytes are invalid UTF-8 (possible only when decoded with `validate_utf8: false`).
-
-<div class="ref-item" id="msgpack-Doc-as_str_bytes"><a class="ref-name" href="#msgpack-Doc-as_str_bytes">msgpack.Doc.as_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L734" target="_blank" rel="noopener" title="msgpack.Doc.as_str_bytes on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_str_bytes(d: Doc, node: Node) -> Option<[u8]>
-```
-
-Borrows the raw string bytes of `node` without copying or allocating. When decoded with
-`validate_utf8: false`, the returned slice may contain invalid UTF-8.
-
-<div class="ref-item" id="msgpack-Doc-as_timestamp"><a class="ref-name" href="#msgpack-Doc-as_timestamp">msgpack.Doc.as_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L766" target="_blank" rel="noopener" title="msgpack.Doc.as_timestamp on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_timestamp(d: Doc, node: Node) -> Option<Timestamp>
-```
-
-Returns the validated `Timestamp` of `node`.
-
-<div class="ref-item" id="msgpack-Doc-as_uint64"><a class="ref-name" href="#msgpack-Doc-as_uint64">msgpack.Doc.as_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L696" target="_blank" rel="noopener" title="msgpack.Doc.as_uint64 on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.as_uint64(d: Doc, node: Node) -> Option<u64>
-```
-
-Returns exact `u64` when `node` is a non-negative integer.
-
-<div class="ref-item" id="msgpack-Doc-at"><a class="ref-name" href="#msgpack-Doc-at">msgpack.Doc.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L887" target="_blank" rel="noopener" title="msgpack.Doc.at on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.at(d: Doc, array_node: Node, index: u64) -> Option<Node>
-```
-
-Returns element `index` of an `Array` node (O(index) with O(1) nested-subtree skips).
-
-<div class="ref-item" id="msgpack-Doc-decode"><a class="ref-name" href="#msgpack-Doc-decode">msgpack.Doc.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L219" target="_blank" rel="noopener" title="msgpack.Doc.decode on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.decode(data: [u8]) -> Doc fails { Error }
-```
-
-Decodes and validates one complete MessagePack document from `data` using `Options.standard()`.
-Rejects trailing bytes with `Fault.TrailingBytes`. Uses 2 heap allocations when at most 128
-nonempty containers are simultaneously open and the initial tape estimate fits.
-
-<div class="ref-item" id="msgpack-Doc-decode_bytes"><a class="ref-name" href="#msgpack-Doc-decode_bytes">msgpack.Doc.decode_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L239" target="_blank" rel="noopener" title="msgpack.Doc.decode_bytes on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.decode_bytes(move raw: std.bytes.Bytes) -> Doc fails { Error }
-```
-
-Takes ownership of `raw` without copying and parses it into a validated `Doc` using
-`Options.standard()`. Rejects trailing bytes with `Fault.TrailingBytes`. Uses 1 heap allocation
-when at most 128 nonempty containers are simultaneously open and the initial tape estimate fits.
-
-<div class="ref-item" id="msgpack-Doc-decode_bytes_with"><a class="ref-name" href="#msgpack-Doc-decode_bytes_with">msgpack.Doc.decode_bytes_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L246" target="_blank" rel="noopener" title="msgpack.Doc.decode_bytes_with on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.decode_bytes_with(move raw: std.bytes.Bytes, options: Options) -> Doc fails { Error }
-```
-
-Takes ownership of `raw` without copying and parses it into a validated `Doc` with `options`.
-Rejects trailing bytes with `Fault.TrailingBytes`. Uses 1 heap allocation when at most 128
-nonempty containers are simultaneously open and the initial tape estimate fits.
-
-<div class="ref-item" id="msgpack-Doc-decode_into"><a class="ref-name" href="#msgpack-Doc-decode_into">msgpack.Doc.decode_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L259" target="_blank" rel="noopener" title="msgpack.Doc.decode_into on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.decode_into(data: [u8], mut doc: Doc, options: Options) fails { Error }
-```
-
-Decodes `data` into an existing `Doc`, reusing its internal buffers. Performs 0 heap allocations
-when `doc`'s retained byte buffer has writable (non-static) backing storage with enough capacity
-for `data`, retained node capacity covers both the initial node-capacity estimate (reserved
-before parsing) and the actual parsed tape, and at most 128 nonempty containers are
-simultaneously open (spills the patch stack to a `Vec` beyond 128 when `max_depth` allows). A
-`Doc` created via `decode_bytes` or `decode_bytes_with` from a static-backed `Bytes` (such as
-`Bytes.from_vec` over a static constant) can detach via copy-on-write and allocate on its first
-nonempty `decode_into`. Clears `doc` on failure, including `Fault.InputTooLarge`.
-
-<div class="ref-item" id="msgpack-Doc-decode_with"><a class="ref-name" href="#msgpack-Doc-decode_with">msgpack.Doc.decode_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L226" target="_blank" rel="noopener" title="msgpack.Doc.decode_with on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.decode_with(data: [u8], options: Options) -> Doc fails { Error }
-```
-
-Decodes and validates one complete MessagePack document from `data` with explicit `options`.
-Rejects trailing bytes with `Fault.TrailingBytes`. Uses 2 heap allocations when at most 128
-nonempty containers are simultaneously open and the initial tape estimate fits.
-
-<div class="ref-item" id="msgpack-Doc-entry_value"><a class="ref-name" href="#msgpack-Doc-entry_value">msgpack.Doc.entry_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L809" target="_blank" rel="noopener" title="msgpack.Doc.entry_value on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.entry_value(d: Doc, key_node: Node) -> Node
-```
-
-Returns the value node paired with a map's `key_node` in O(1).
-
-<div class="ref-item" id="msgpack-Doc-first_child"><a class="ref-name" href="#msgpack-Doc-first_child">msgpack.Doc.first_child</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L786" target="_blank" rel="noopener" title="msgpack.Doc.first_child on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.first_child(d: Doc, container: Node) -> Option<Node>
-```
-
-Returns the first child node of an `Array` or first key node of a `Map`, or `.None` if empty
-or not a container.
-
-<div class="ref-item" id="msgpack-Doc-get"><a class="ref-name" href="#msgpack-Doc-get">msgpack.Doc.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L903" target="_blank" rel="noopener" title="msgpack.Doc.get on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.get(d: Doc, map_node: Node, key: view str) -> Option<Node>
-```
-
-Looks up the first value matching string `key` in a `Map` node with zero heap allocations.
-
-<div class="ref-item" id="msgpack-Doc-is_nil"><a class="ref-name" href="#msgpack-Doc-is_nil">msgpack.Doc.is_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L678" target="_blank" rel="noopener" title="msgpack.Doc.is_nil on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.is_nil(d: Doc, node: Node) -> bool
-```
-
-True iff `node` is in range and holds `nil`.
-
-<div class="ref-item" id="msgpack-Doc-kind"><a class="ref-name" href="#msgpack-Doc-kind">msgpack.Doc.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L657" target="_blank" rel="noopener" title="msgpack.Doc.kind on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.kind(d: Doc, node: Node) -> Kind
-```
-
-High-level `Kind` of `node`, or `.Nil` when `node` is out of range.
-
-<div class="ref-item" id="msgpack-Doc-len"><a class="ref-name" href="#msgpack-Doc-len">msgpack.Doc.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L773" target="_blank" rel="noopener" title="msgpack.Doc.len on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.len(d: Doc, node: Node) -> u64
-```
-
-Element count for `Array`, pair count for `Map`, byte length for `Str`/`Bin`/`Ext`, else `0`.
-
-<div class="ref-item" id="msgpack-Doc-map_iter"><a class="ref-name" href="#msgpack-Doc-map_iter">msgpack.Doc.map_iter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L848" target="_blank" rel="noopener" title="msgpack.Doc.map_iter on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.map_iter(d: Doc, map_node: Node) -> MapIter
-```
-
-Creates a forward cursor over `map_node`'s `(key, value)` pairs (empty if not a `Map`).
-
-<div class="ref-item" id="msgpack-Doc-new"><a class="ref-name" href="#msgpack-Doc-new">msgpack.Doc.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L212" target="_blank" rel="noopener" title="msgpack.Doc.new on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.new() -> Doc
-```
-
-Creates an empty `Doc` with no heap allocations, ready for `Doc.decode_into`.
-
-<div class="ref-item" id="msgpack-Doc-next_sibling"><a class="ref-name" href="#msgpack-Doc-next_sibling">msgpack.Doc.next_sibling</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L796" target="_blank" rel="noopener" title="msgpack.Doc.next_sibling on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.next_sibling(d: Doc, container: Node, child: Node) -> Option<Node>
-```
-
-Returns the next sibling after `child` within `container` in O(1), skipping nested subtrees.
-Checks containment by tape interval only, so callers must pass a direct child of `container`.
-Returns `.None` if `container` is not an `Array`/`Map` or `child` lies outside its interval.
-
-<div class="ref-item" id="msgpack-Doc-node_count"><a class="ref-name" href="#msgpack-Doc-node_count">msgpack.Doc.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L645" target="_blank" rel="noopener" title="msgpack.Doc.node_count on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.node_count(d: Doc) -> u64
-```
-
-Total parsed nodes in `d`.
-
-<div class="ref-item" id="msgpack-Doc-raw_bytes"><a class="ref-name" href="#msgpack-Doc-raw_bytes">msgpack.Doc.raw_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L651" target="_blank" rel="noopener" title="msgpack.Doc.raw_bytes on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.raw_bytes(d: Doc) -> [u8]
-```
-
-Exact validated MessagePack wire bytes owned by `d`.
-
-<div class="ref-item" id="msgpack-Doc-root"><a class="ref-name" href="#msgpack-Doc-root">msgpack.Doc.root</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L638" target="_blank" rel="noopener" title="msgpack.Doc.root on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.root(d: Doc) -> Node
-```
-
-Root node of the document (ordinal index `0`).
-
-<div class="ref-item" id="msgpack-Doc-to_value"><a class="ref-name" href="#msgpack-Doc-to_value">msgpack.Doc.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L991" target="_blank" rel="noopener" title="msgpack.Doc.to_value on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn Doc.to_value(d: Doc, node: Node) -> Value
-```
-
-Materializes `node` (and its subtree) iteratively into an owned `Value`. When `d` was decoded
-with `Options { validate_utf8: false, .. }`, invalid UTF-8 bytes in `Str` nodes are replaced
-with `U+FFFD` (matching `std.text.from_utf8_lossy`); use `Doc.as_str` to reject invalid UTF-8 as
-`.None` or `Doc.as_str_bytes` to inspect the raw bytes.
-
-<p class="ref-owner" id="of-msgpack-Ext"><a href="#msgpack-Ext">msgpack.Ext</a></p>
-
-<div class="ref-item" id="msgpack-Ext-as_timestamp"><a class="ref-name" href="#msgpack-Ext-as_timestamp">msgpack.Ext.as_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L409" target="_blank" rel="noopener" title="msgpack.Ext.as_timestamp on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Ext.as_timestamp(e: Ext) -> Timestamp fails { Error }
-```
-
-Interprets `e` as a MessagePack Timestamp when `e.kind == -1`.
-
-<div class="ref-item" id="msgpack-Ext-from_slice"><a class="ref-name" href="#msgpack-Ext-from_slice">msgpack.Ext.from_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L393" target="_blank" rel="noopener" title="msgpack.Ext.from_slice on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Ext.from_slice(kind: i8, data: [u8]) -> Ext
-```
-
-Builds an owned `Ext` by copying `data`.
-
-<div class="ref-item" id="msgpack-Ext-new"><a class="ref-name" href="#msgpack-Ext-new">msgpack.Ext.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L387" target="_blank" rel="noopener" title="msgpack.Ext.new on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Ext.new(kind: i8, move data: Vec<u8>) -> Ext
-```
-
-Builds an owned `Ext` from a type code and byte vector without copying.
-
-<div class="ref-item" id="msgpack-Ext-view_of"><a class="ref-name" href="#msgpack-Ext-view_of">msgpack.Ext.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L403" target="_blank" rel="noopener" title="msgpack.Ext.view_of on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Ext.view_of(e: Ext) -> [u8]
-```
-
-Borrows the extension payload bytes without copying.
-
-<p class="ref-owner" id="of-msgpack-ExtRef"><a href="#msgpack-ExtRef">msgpack.ExtRef</a></p>
-
-<div class="ref-item" id="msgpack-ExtRef-as_timestamp"><a class="ref-name" href="#msgpack-ExtRef-as_timestamp">msgpack.ExtRef.as_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L371" target="_blank" rel="noopener" title="msgpack.ExtRef.as_timestamp on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn ExtRef.as_timestamp(e: ExtRef) -> Timestamp fails { Error }
-```
-
-Interprets `e` as a MessagePack Timestamp when `e.kind == -1`.
-
-<p class="ref-owner" id="of-msgpack-Framer"><a href="#msgpack-Framer">msgpack.Framer</a></p>
-
-<div class="ref-item" id="msgpack-Framer-feed"><a class="ref-name" href="#msgpack-Framer-feed">msgpack.Framer.feed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L256" target="_blank" rel="noopener" title="msgpack.Framer.feed on GitHub">pkg/msgpack/framer.blood ↗</a></div>
-
-```blood sig
-pub fn Framer.feed(mut f: Framer, chunk: [u8]) -> FeedResult
-```
-
-Feeds the next chunk of stream bytes. Call in a loop advancing `chunk = chunk[consumed..]`
-while `FeedResult.Value` is returned; when `NeedMore` is returned, supply the next chunk or
-call `finish()` at EOF.
-
-<div class="ref-item" id="msgpack-Framer-finish"><a class="ref-name" href="#msgpack-Framer-finish">msgpack.Framer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L661" target="_blank" rel="noopener" title="msgpack.Framer.finish on GitHub">pkg/msgpack/framer.blood ↗</a></div>
-
-```blood sig
-pub fn Framer.finish(mut f: Framer) -> FeedResult
-```
-
-Signals end-of-stream. Returns `FeedResult.Eof` when no partial value is pending, or
-`FeedResult.Invalid` with `Fault.UnexpectedEof` if a value was truncated mid-stream.
-
-<div class="ref-item" id="msgpack-Framer-new"><a class="ref-name" href="#msgpack-Framer-new">msgpack.Framer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L97" target="_blank" rel="noopener" title="msgpack.Framer.new on GitHub">pkg/msgpack/framer.blood ↗</a></div>
-
-```blood sig
-pub fn Framer.new() -> Framer
-```
-
-Creates a `Framer` with `FramerOptions.standard()`.
-
-<div class="ref-item" id="msgpack-Framer-pending_bytes"><a class="ref-name" href="#msgpack-Framer-pending_bytes">msgpack.Framer.pending_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L134" target="_blank" rel="noopener" title="msgpack.Framer.pending_bytes on GitHub">pkg/msgpack/framer.blood ↗</a></div>
-
-```blood sig
-pub fn Framer.pending_bytes(f: Framer) -> u64
-```
-
-Number of buffered bytes belonging to an in-flight value spanning chunks.
-
-<div class="ref-item" id="msgpack-Framer-reset"><a class="ref-name" href="#msgpack-Framer-reset">msgpack.Framer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L146" target="_blank" rel="noopener" title="msgpack.Framer.reset on GitHub">pkg/msgpack/framer.blood ↗</a></div>
-
-```blood sig
-pub fn Framer.reset(mut f: Framer)
-```
-
-Resets `f` to a clean top-level state (clearing any sticky error and partial value) while
-preserving its internal carry-buffer allocation.
-
-<div class="ref-item" id="msgpack-Framer-stream_offset"><a class="ref-name" href="#msgpack-Framer-stream_offset">msgpack.Framer.stream_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L140" target="_blank" rel="noopener" title="msgpack.Framer.stream_offset on GitHub">pkg/msgpack/framer.blood ↗</a></div>
-
-```blood sig
-pub fn Framer.stream_offset(f: Framer) -> u64
-```
-
-Total stream bytes consumed so far.
-
-<div class="ref-item" id="msgpack-Framer-value"><a class="ref-name" href="#msgpack-Framer-value">msgpack.Framer.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L122" target="_blank" rel="noopener" title="msgpack.Framer.value on GitHub">pkg/msgpack/framer.blood ↗</a></div>
-
-```blood sig
-pub fn Framer.value(f: Framer, chunk: [u8], span: ValueSpan) -> [u8]
-```
-
-Borrows the framed value's bytes corresponding to `span` returned by the most recent `feed`.
-
-<div class="ref-item" id="msgpack-Framer-with_options"><a class="ref-name" href="#msgpack-Framer-with_options">msgpack.Framer.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L102" target="_blank" rel="noopener" title="msgpack.Framer.with_options on GitHub">pkg/msgpack/framer.blood ↗</a></div>
-
-```blood sig
-pub fn Framer.with_options(options: FramerOptions) -> Framer
-```
-
-Creates a `Framer` with explicit `options`.
-
-<p class="ref-owner" id="of-msgpack-FramerOptions"><a href="#msgpack-FramerOptions">msgpack.FramerOptions</a></p>
-
-<div class="ref-item" id="msgpack-FramerOptions-standard"><a class="ref-name" href="#msgpack-FramerOptions-standard">msgpack.FramerOptions.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/framer.blood#L25" target="_blank" rel="noopener" title="msgpack.FramerOptions.standard on GitHub">pkg/msgpack/framer.blood ↗</a></div>
-
-```blood sig
-pub fn FramerOptions.standard() -> FramerOptions
-```
-
-Standard `FramerOptions` using `Options.standard()`.
-
-<p class="ref-owner" id="of-msgpack-MapIter"><a href="#msgpack-MapIter">msgpack.MapIter</a></p>
-
-<div class="ref-item" id="msgpack-MapIter-next"><a class="ref-name" href="#msgpack-MapIter-next">msgpack.MapIter.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/doc.blood#L855" target="_blank" rel="noopener" title="msgpack.MapIter.next on GitHub">pkg/msgpack/doc.blood ↗</a></div>
-
-```blood sig
-pub fn MapIter.next(mut it: MapIter) -> Option<(Node, Node)>
-```
-
-Advances `it` to the next direct `(key, value)` pair in O(1), skipping nested subtrees.
-
-<p class="ref-owner" id="of-msgpack-Marker"><a href="#msgpack-Marker">msgpack.Marker</a></p>
-
-<div class="ref-item" id="msgpack-Marker-from_byte"><a class="ref-name" href="#msgpack-Marker-from_byte">msgpack.Marker.from_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L110" target="_blank" rel="noopener" title="msgpack.Marker.from_byte on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Marker.from_byte(b: u8) -> Option<Marker>
-```
-
-Classifies a single MessagePack format byte. Returns `.None` only for the reserved `0xc1` byte.
-
-<p class="ref-owner" id="of-msgpack-Options"><a href="#msgpack-Options">msgpack.Options</a></p>
-
-<div class="ref-item" id="msgpack-Options-standard"><a class="ref-name" href="#msgpack-Options-standard">msgpack.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L236" target="_blank" rel="noopener" title="msgpack.Options.standard on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.standard() -> Options
-```
-
-Standard defensive decode options.
-
-<div class="ref-item" id="msgpack-Options-with_decode_timestamps"><a class="ref-name" href="#msgpack-Options-with_decode_timestamps">msgpack.Options.with_decode_timestamps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L266" target="_blank" rel="noopener" title="msgpack.Options.with_decode_timestamps on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.with_decode_timestamps(options: Options, decode_timestamps: bool) -> Options
-```
-
-Returns `options` with `decode_timestamps` updated.
-
-<div class="ref-item" id="msgpack-Options-with_max_bytes"><a class="ref-name" href="#msgpack-Options-with_max_bytes">msgpack.Options.with_max_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L242" target="_blank" rel="noopener" title="msgpack.Options.with_max_bytes on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.with_max_bytes(options: Options, max_bytes: u64) -> Options
-```
-
-Returns `options` with `max_bytes` updated.
-
-<div class="ref-item" id="msgpack-Options-with_max_depth"><a class="ref-name" href="#msgpack-Options-with_max_depth">msgpack.Options.with_max_depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L248" target="_blank" rel="noopener" title="msgpack.Options.with_max_depth on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.with_max_depth(options: Options, max_depth: u32) -> Options
-```
-
-Returns `options` with `max_depth` updated.
-
-<div class="ref-item" id="msgpack-Options-with_max_elements"><a class="ref-name" href="#msgpack-Options-with_max_elements">msgpack.Options.with_max_elements</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L254" target="_blank" rel="noopener" title="msgpack.Options.with_max_elements on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.with_max_elements(options: Options, max_elements: u32) -> Options
-```
-
-Returns `options` with `max_elements` updated.
-
-<div class="ref-item" id="msgpack-Options-with_validate_utf8"><a class="ref-name" href="#msgpack-Options-with_validate_utf8">msgpack.Options.with_validate_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L260" target="_blank" rel="noopener" title="msgpack.Options.with_validate_utf8 on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.with_validate_utf8(options: Options, validate_utf8: bool) -> Options
-```
-
-Returns `options` with `validate_utf8` updated.
-
-<p class="ref-owner" id="of-msgpack-Reader"><a href="#msgpack-Reader">msgpack.Reader</a></p>
-
-<div class="ref-item" id="msgpack-Reader-elements_read"><a class="ref-name" href="#msgpack-Reader-elements_read">msgpack.Reader.elements_read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L485" target="_blank" rel="noopener" title="msgpack.Reader.elements_read on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.elements_read(r: Reader) -> u64
-```
-
-Total items decoded or skipped by this reader so far.
-
-<div class="ref-item" id="msgpack-Reader-expect_end"><a class="ref-name" href="#msgpack-Reader-expect_end">msgpack.Reader.expect_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L498" target="_blank" rel="noopener" title="msgpack.Reader.expect_end on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.expect_end(r: Reader) fails { Error }
-```
-
-Verifies that no unconsumed bytes remain. Fails `Fault.TrailingBytes` otherwise.
-
-<div class="ref-item" id="msgpack-Reader-is_empty"><a class="ref-name" href="#msgpack-Reader-is_empty">msgpack.Reader.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L479" target="_blank" rel="noopener" title="msgpack.Reader.is_empty on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.is_empty(r: Reader) -> bool
-```
-
-True iff all input bytes have been consumed.
-
-<div class="ref-item" id="msgpack-Reader-new"><a class="ref-name" href="#msgpack-Reader-new">msgpack.Reader.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L449" target="_blank" rel="noopener" title="msgpack.Reader.new on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.new(src: [u8]) -> Reader fails { Error }
-```
-
-Creates a `Reader` over `src` with `Options.standard()`.
-
-<div class="ref-item" id="msgpack-Reader-next_event"><a class="ref-name" href="#msgpack-Reader-next_event">msgpack.Reader.next_event</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L984" target="_blank" rel="noopener" title="msgpack.Reader.next_event on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.next_event(mut r: Reader) -> Event fails { Error }
-```
-
-Pulls the next zero-copy `Event` from `r`.
-
-Enforces all configured length, element, UTF-8, and timestamp bounds. Performs zero heap
-allocations.
-
-<div class="ref-item" id="msgpack-Reader-peek_byte"><a class="ref-name" href="#msgpack-Reader-peek_byte">msgpack.Reader.peek_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L505" target="_blank" rel="noopener" title="msgpack.Reader.peek_byte on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.peek_byte(r: Reader) -> u8 fails { Error }
-```
-
-Peeks the next format byte without advancing `r`.
-
-<div class="ref-item" id="msgpack-Reader-peek_kind"><a class="ref-name" href="#msgpack-Reader-peek_kind">msgpack.Reader.peek_kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L526" target="_blank" rel="noopener" title="msgpack.Reader.peek_kind on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.peek_kind(r: Reader) -> Kind fails { Error }
-```
-
-Peeks the high-level `Kind` of the next value without advancing `r`.
-When `options.decode_timestamps` is true and the next header is extension type `-1`, returns
-`Kind.Timestamp`.
-
-<div class="ref-item" id="msgpack-Reader-peek_marker"><a class="ref-name" href="#msgpack-Reader-peek_marker">msgpack.Reader.peek_marker</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L512" target="_blank" rel="noopener" title="msgpack.Reader.peek_marker on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.peek_marker(r: Reader) -> Marker fails { Error }
-```
-
-Peeks the next `Marker` without advancing `r`. Fails `InvalidFormat` on `0xc1`.
-
-<div class="ref-item" id="msgpack-Reader-pos"><a class="ref-name" href="#msgpack-Reader-pos">msgpack.Reader.pos</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L466" target="_blank" rel="noopener" title="msgpack.Reader.pos on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.pos(r: Reader) -> u64
-```
-
-Current byte offset in the input slice.
-
-<div class="ref-item" id="msgpack-Reader-read_array_len"><a class="ref-name" href="#msgpack-Reader-read_array_len">msgpack.Reader.read_array_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L892" target="_blank" rel="noopener" title="msgpack.Reader.read_array_len on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_array_len(mut r: Reader) -> u32 fails { Error }
-```
-
-Reads an array header (`fixarray`, `array 16`, or `array 32`) and returns its element count.
-Enforces `Options.max_array_len` and rejects impossible counts exceeding remaining input bytes.
-
-<div class="ref-item" id="msgpack-Reader-read_bin"><a class="ref-name" href="#msgpack-Reader-read_bin">msgpack.Reader.read_bin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L863" target="_blank" rel="noopener" title="msgpack.Reader.read_bin on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_bin(mut r: Reader) -> [u8] fails { Error }
-```
-
-Reads a MessagePack binary payload as a zero-copy `[u8]` slice (`bin 8/16/32`).
-
-<div class="ref-item" id="msgpack-Reader-read_bin_owned"><a class="ref-name" href="#msgpack-Reader-read_bin_owned">msgpack.Reader.read_bin_owned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L873" target="_blank" rel="noopener" title="msgpack.Reader.read_bin_owned on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_bin_owned(mut r: Reader) -> Vec<u8> fails { Error }
-```
-
-Reads a MessagePack binary payload into an owned `Vec<u8>`.
-
-<div class="ref-item" id="msgpack-Reader-read_bool"><a class="ref-name" href="#msgpack-Reader-read_bool">msgpack.Reader.read_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L563" target="_blank" rel="noopener" title="msgpack.Reader.read_bool on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_bool(mut r: Reader) -> bool fails { Error }
-```
-
-Reads `bool` (`0xc2` false or `0xc3` true).
-
-<div class="ref-item" id="msgpack-Reader-read_ext"><a class="ref-name" href="#msgpack-Reader-read_ext">msgpack.Reader.read_ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L936" target="_blank" rel="noopener" title="msgpack.Reader.read_ext on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_ext(mut r: Reader) -> ExtRef fails { Error }
-```
-
-Reads a complete extension as a zero-copy `ExtRef` (does not special-case `-1`).
-
-<div class="ref-item" id="msgpack-Reader-read_ext_owned"><a class="ref-name" href="#msgpack-Reader-read_ext_owned">msgpack.Reader.read_ext_owned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L946" target="_blank" rel="noopener" title="msgpack.Reader.read_ext_owned on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_ext_owned(mut r: Reader) -> Ext fails { Error }
-```
-
-Reads a complete extension into an owned `Ext`.
-
-<div class="ref-item" id="msgpack-Reader-read_f32"><a class="ref-name" href="#msgpack-Reader-read_f32">msgpack.Reader.read_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L721" target="_blank" rel="noopener" title="msgpack.Reader.read_f32 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_f32(mut r: Reader) -> f32 fails { Error }
-```
-
-Reads a `float 32` (`0xca`).
-
-<div class="ref-item" id="msgpack-Reader-read_f64"><a class="ref-name" href="#msgpack-Reader-read_f64">msgpack.Reader.read_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L733" target="_blank" rel="noopener" title="msgpack.Reader.read_f64 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_f64(mut r: Reader) -> f64 fails { Error }
-```
-
-Reads a `float 64` (`0xcb`).
-
-<div class="ref-item" id="msgpack-Reader-read_float"><a class="ref-name" href="#msgpack-Reader-read_float">msgpack.Reader.read_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L745" target="_blank" rel="noopener" title="msgpack.Reader.read_float on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_float(mut r: Reader) -> f64 fails { Error }
-```
-
-Reads either `float 32` (widened losslessly) or `float 64`.
-
-<div class="ref-item" id="msgpack-Reader-read_int16"><a class="ref-name" href="#msgpack-Reader-read_int16">msgpack.Reader.read_int16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L709" target="_blank" rel="noopener" title="msgpack.Reader.read_int16 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_int16(mut r: Reader) -> i16 fails { Error }
-```
-
-Reads an integer fitting in `i16`.
-
-<div class="ref-item" id="msgpack-Reader-read_int32"><a class="ref-name" href="#msgpack-Reader-read_int32">msgpack.Reader.read_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L715" target="_blank" rel="noopener" title="msgpack.Reader.read_int32 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_int32(mut r: Reader) -> i32 fails { Error }
-```
-
-Reads an integer fitting in `i32`.
-
-<div class="ref-item" id="msgpack-Reader-read_int64"><a class="ref-name" href="#msgpack-Reader-read_int64">msgpack.Reader.read_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L638" target="_blank" rel="noopener" title="msgpack.Reader.read_int64 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_int64(mut r: Reader) -> i64 fails { Error }
-```
-
-Reads any MessagePack integer that fits in `i64` (`i64.MIN..=i64.MAX`).
-Accepts positive/negative fixint, `int 8/16/32/64`, and in-range `uint 8/16/32/64`.
-
-<div class="ref-item" id="msgpack-Reader-read_int8"><a class="ref-name" href="#msgpack-Reader-read_int8">msgpack.Reader.read_int8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L703" target="_blank" rel="noopener" title="msgpack.Reader.read_int8 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_int8(mut r: Reader) -> i8 fails { Error }
-```
-
-Reads an integer fitting in `i8`.
-
-<div class="ref-item" id="msgpack-Reader-read_map_len"><a class="ref-name" href="#msgpack-Reader-read_map_len">msgpack.Reader.read_map_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L919" target="_blank" rel="noopener" title="msgpack.Reader.read_map_len on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_map_len(mut r: Reader) -> u32 fails { Error }
-```
-
-Reads a map header (`fixmap`, `map 16`, or `map 32`) and returns its key-value pair count.
-Enforces `Options.max_map_len` and rejects impossible counts exceeding `remaining / 2`.
-
-<div class="ref-item" id="msgpack-Reader-read_nil"><a class="ref-name" href="#msgpack-Reader-read_nil">msgpack.Reader.read_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L553" target="_blank" rel="noopener" title="msgpack.Reader.read_nil on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_nil(mut r: Reader) fails { Error }
-```
-
-Reads `nil` (`0xc0`).
-
-<div class="ref-item" id="msgpack-Reader-read_raw_value"><a class="ref-name" href="#msgpack-Reader-read_raw_value">msgpack.Reader.read_raw_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L1325" target="_blank" rel="noopener" title="msgpack.Reader.read_raw_value on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_raw_value(mut r: Reader) -> [u8] fails { Error }
-```
-
-Validates and returns the exact zero-copy byte slice of the next complete MessagePack value.
-
-<div class="ref-item" id="msgpack-Reader-read_str"><a class="ref-name" href="#msgpack-Reader-read_str">msgpack.Reader.read_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L832" target="_blank" rel="noopener" title="msgpack.Reader.read_str on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_str(mut r: Reader) -> str fails { Error }
-```
-
-Reads a MessagePack string into an owned `str` (inline up to 23 bytes; always UTF-8 validated).
-
-<div class="ref-item" id="msgpack-Reader-read_str_bytes"><a class="ref-name" href="#msgpack-Reader-read_str_bytes">msgpack.Reader.read_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L800" target="_blank" rel="noopener" title="msgpack.Reader.read_str_bytes on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_str_bytes(mut r: Reader) -> [u8] fails { Error }
-```
-
-Reads a MessagePack string as a zero-copy `[u8]` slice.
-Enforces `Options.max_string_bytes` and, when `Options.validate_utf8` is true, validates UTF-8
-without allocating (branchless SWAR ASCII fast path for `fixstr`, full SIMD fallback otherwise).
-
-<div class="ref-item" id="msgpack-Reader-read_timestamp"><a class="ref-name" href="#msgpack-Reader-read_timestamp">msgpack.Reader.read_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L966" target="_blank" rel="noopener" title="msgpack.Reader.read_timestamp on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_timestamp(mut r: Reader) -> Timestamp fails { Error }
-```
-
-Reads and validates a MessagePack Timestamp (extension type `-1`, length 4, 8, or 12 bytes).
-
-<div class="ref-item" id="msgpack-Reader-read_uint16"><a class="ref-name" href="#msgpack-Reader-read_uint16">msgpack.Reader.read_uint16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L691" target="_blank" rel="noopener" title="msgpack.Reader.read_uint16 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_uint16(mut r: Reader) -> u16 fails { Error }
-```
-
-Reads an integer fitting in `u16`.
-
-<div class="ref-item" id="msgpack-Reader-read_uint32"><a class="ref-name" href="#msgpack-Reader-read_uint32">msgpack.Reader.read_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L697" target="_blank" rel="noopener" title="msgpack.Reader.read_uint32 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_uint32(mut r: Reader) -> u32 fails { Error }
-```
-
-Reads an integer fitting in `u32`.
-
-<div class="ref-item" id="msgpack-Reader-read_uint64"><a class="ref-name" href="#msgpack-Reader-read_uint64">msgpack.Reader.read_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L596" target="_blank" rel="noopener" title="msgpack.Reader.read_uint64 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_uint64(mut r: Reader) -> u64 fails { Error }
-```
-
-Reads any MessagePack integer that fits in `u64` (`0..=u64.MAX`).
-Accepts positive fixint, `uint 8/16/32/64`, and non-negative `int 8/16/32/64`.
-
-<div class="ref-item" id="msgpack-Reader-read_uint8"><a class="ref-name" href="#msgpack-Reader-read_uint8">msgpack.Reader.read_uint8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L685" target="_blank" rel="noopener" title="msgpack.Reader.read_uint8 on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_uint8(mut r: Reader) -> u8 fails { Error }
-```
-
-Reads an integer fitting in `u8`.
-
-<div class="ref-item" id="msgpack-Reader-read_value"><a class="ref-name" href="#msgpack-Reader-read_value">msgpack.Reader.read_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L1547" target="_blank" rel="noopener" title="msgpack.Reader.read_value on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.read_value(mut r: Reader) -> Value fails { Error }
-```
-
-Decodes one complete dynamic `Value` from `r`, advancing `r` past the value (allowing
-subsequent values in a concatenated stream).
-
-<div class="ref-item" id="msgpack-Reader-remaining"><a class="ref-name" href="#msgpack-Reader-remaining">msgpack.Reader.remaining</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L472" target="_blank" rel="noopener" title="msgpack.Reader.remaining on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.remaining(r: Reader) -> u64
-```
-
-Unconsumed bytes remaining in the input slice.
-
-<div class="ref-item" id="msgpack-Reader-rest"><a class="ref-name" href="#msgpack-Reader-rest">msgpack.Reader.rest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L491" target="_blank" rel="noopener" title="msgpack.Reader.rest on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.rest(r: Reader) -> [u8]
-```
-
-Unconsumed suffix of the input slice.
-
-<div class="ref-item" id="msgpack-Reader-skip_value"><a class="ref-name" href="#msgpack-Reader-skip_value">msgpack.Reader.skip_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L1288" target="_blank" rel="noopener" title="msgpack.Reader.skip_value on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.skip_value(mut r: Reader) fails { Error }
-```
-
-Iteratively validates and skips one complete MessagePack value (including nested arrays and
-maps). Zero heap allocations up to nesting depth 128; uses a compact 16-slot stack frame on
-typical depths (`<= 16`) and transitions seamlessly to a 128-slot stack (then `Vec`) if deeper.
-
-<div class="ref-item" id="msgpack-Reader-with_options"><a class="ref-name" href="#msgpack-Reader-with_options">msgpack.Reader.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/reader.blood#L456" target="_blank" rel="noopener" title="msgpack.Reader.with_options on GitHub">pkg/msgpack/reader.blood ↗</a></div>
-
-```blood sig
-pub fn Reader.with_options(src: [u8], options: Options) -> Reader fails { Error }
-```
-
-Creates a `Reader` over `src` with explicit `options`.
-Fails `InputTooLarge` if `src.len() > options.max_bytes`.
-
-<p class="ref-owner" id="of-msgpack-Timestamp"><a href="#msgpack-Timestamp">msgpack.Timestamp</a></p>
-
-<div class="ref-item" id="msgpack-Timestamp-decode_payload"><a class="ref-name" href="#msgpack-Timestamp-decode_payload">msgpack.Timestamp.decode_payload</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L330" target="_blank" rel="noopener" title="msgpack.Timestamp.decode_payload on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamp.decode_payload(payload: [u8]) -> Timestamp fails { Error }
-```
-
-Decodes a raw extension `-1` payload (4, 8, or 12 bytes) into a validated `Timestamp`.
-
-<div class="ref-item" id="msgpack-Timestamp-encoded_payload_len"><a class="ref-name" href="#msgpack-Timestamp-encoded_payload_len">msgpack.Timestamp.encoded_payload_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L315" target="_blank" rel="noopener" title="msgpack.Timestamp.encoded_payload_len on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamp.encoded_payload_len(ts: Timestamp) -> u64
-```
-
-Returns the canonical MessagePack timestamp payload length in bytes (`4`, `8`, or `12`).
-
-<div class="ref-item" id="msgpack-Timestamp-from_secs"><a class="ref-name" href="#msgpack-Timestamp-from_secs">msgpack.Timestamp.from_secs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L297" target="_blank" rel="noopener" title="msgpack.Timestamp.from_secs on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamp.from_secs(seconds: i64) -> Timestamp
-```
-
-Constructs a `Timestamp` with zero nanoseconds.
-
-<div class="ref-item" id="msgpack-Timestamp-nanoseconds"><a class="ref-name" href="#msgpack-Timestamp-nanoseconds">msgpack.Timestamp.nanoseconds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L309" target="_blank" rel="noopener" title="msgpack.Timestamp.nanoseconds on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamp.nanoseconds(ts: Timestamp) -> u32
-```
-
-Nanoseconds offset within the second (`0..=999_999_999`).
-
-<div class="ref-item" id="msgpack-Timestamp-new"><a class="ref-name" href="#msgpack-Timestamp-new">msgpack.Timestamp.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L288" target="_blank" rel="noopener" title="msgpack.Timestamp.new on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamp.new(seconds: i64, nanoseconds: u32) -> Timestamp fails { Error }
-```
-
-Constructs a validated `Timestamp`. Fails `Fault.InvalidTimestamp` if `nanoseconds > 999_999_999`.
-
-<div class="ref-item" id="msgpack-Timestamp-seconds"><a class="ref-name" href="#msgpack-Timestamp-seconds">msgpack.Timestamp.seconds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L303" target="_blank" rel="noopener" title="msgpack.Timestamp.seconds on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Timestamp.seconds(ts: Timestamp) -> i64
-```
-
-Signed whole seconds since 1970-01-01T00:00:00Z.
-
-<p class="ref-owner" id="of-msgpack-Value"><a href="#msgpack-Value">msgpack.Value</a></p>
-
-<div class="ref-item" id="msgpack-Value-as_bin_view"><a class="ref-name" href="#msgpack-Value-as_bin_view">msgpack.Value.as_bin_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L537" target="_blank" rel="noopener" title="msgpack.Value.as_bin_view on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_bin_view(v: Value) -> Option<[u8]>
-```
-
-Borrows the binary payload without copying when `v` is `Value.Bin`.
-
-<div class="ref-item" id="msgpack-Value-as_bool"><a class="ref-name" href="#msgpack-Value-as_bool">msgpack.Value.as_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L482" target="_blank" rel="noopener" title="msgpack.Value.as_bool on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_bool(v: Value) -> Option<bool>
-```
-
-Extracts `bool` if `v` is `Value.Bool`.
-
-<div class="ref-item" id="msgpack-Value-as_f32"><a class="ref-name" href="#msgpack-Value-as_f32">msgpack.Value.as_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L511" target="_blank" rel="noopener" title="msgpack.Value.as_f32 on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_f32(v: Value) -> Option<f32>
-```
-
-Extracts `f32` if `v` is `Value.F32`.
-
-<div class="ref-item" id="msgpack-Value-as_f64"><a class="ref-name" href="#msgpack-Value-as_f64">msgpack.Value.as_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L520" target="_blank" rel="noopener" title="msgpack.Value.as_f64 on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_f64(v: Value) -> Option<f64>
-```
-
-Extracts `f64` from `Value.F64`, or widens `Value.F32` losslessly to `f64`.
-
-<div class="ref-item" id="msgpack-Value-as_i64"><a class="ref-name" href="#msgpack-Value-as_i64">msgpack.Value.as_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L491" target="_blank" rel="noopener" title="msgpack.Value.as_i64 on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_i64(v: Value) -> Option<i64>
-```
-
-Extracts an exact `i64` from `Value.Int` or in-range `Value.Uint`.
-
-<div class="ref-item" id="msgpack-Value-as_str_view"><a class="ref-name" href="#msgpack-Value-as_str_view">msgpack.Value.as_str_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L529" target="_blank" rel="noopener" title="msgpack.Value.as_str_view on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_str_view(v: Value) -> Option<view str>
-```
-
-Borrows the string without copying when `v` is `Value.Str`.
-
-<div class="ref-item" id="msgpack-Value-as_timestamp"><a class="ref-name" href="#msgpack-Value-as_timestamp">msgpack.Value.as_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L546" target="_blank" rel="noopener" title="msgpack.Value.as_timestamp on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_timestamp(v: Value) -> Option<Timestamp>
-```
-
-Extracts `Timestamp` if `v` is `Value.Timestamp`.
-
-<div class="ref-item" id="msgpack-Value-as_u64"><a class="ref-name" href="#msgpack-Value-as_u64">msgpack.Value.as_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L501" target="_blank" rel="noopener" title="msgpack.Value.as_u64 on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.as_u64(v: Value) -> Option<u64>
-```
-
-Extracts an exact `u64` from `Value.Uint` or non-negative `Value.Int`.
-
-<div class="ref-item" id="msgpack-Value-at_view"><a class="ref-name" href="#msgpack-Value-at_view">msgpack.Value.at_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L577" target="_blank" rel="noopener" title="msgpack.Value.at_view on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.at_view(v: Value, index: u64) -> Option<view Value>
-```
-
-Returns array element `index`, borrowed without cloning.
-
-<div class="ref-item" id="msgpack-Value-from_i64"><a class="ref-name" href="#msgpack-Value-from_i64">msgpack.Value.from_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L447" target="_blank" rel="noopener" title="msgpack.Value.from_i64 on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.from_i64(n: i64) -> Value
-```
-
-Canonical integer constructor: `>= 0` becomes `Value.Uint`, `< 0` becomes `Value.Int`.
-
-<div class="ref-item" id="msgpack-Value-get_view"><a class="ref-name" href="#msgpack-Value-get_view">msgpack.Value.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L554" target="_blank" rel="noopener" title="msgpack.Value.get_view on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.get_view(v: Value, key: str) -> Option<view Value>
-```
-
-Returns the first map value matching string key `key`, borrowed without cloning.
-
-<div class="ref-item" id="msgpack-Value-is_nil"><a class="ref-name" href="#msgpack-Value-is_nil">msgpack.Value.is_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L476" target="_blank" rel="noopener" title="msgpack.Value.is_nil on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.is_nil(v: Value) -> bool
-```
-
-True iff `v` is `Value.Nil`.
-
-<div class="ref-item" id="msgpack-Value-kind"><a class="ref-name" href="#msgpack-Value-kind">msgpack.Value.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/types.blood#L457" target="_blank" rel="noopener" title="msgpack.Value.kind on GitHub">pkg/msgpack/types.blood ↗</a></div>
-
-```blood sig
-pub fn Value.kind(v: Value) -> Kind
-```
-
-High-level `Kind` of `v`.
-
-<p class="ref-owner" id="of-msgpack-Writer"><a href="#msgpack-Writer">msgpack.Writer</a></p>
-
-<div class="ref-item" id="msgpack-Writer-clear"><a class="ref-name" href="#msgpack-Writer-clear">msgpack.Writer.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L67" target="_blank" rel="noopener" title="msgpack.Writer.clear on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.clear(mut w: Writer)
-```
-
-Clears the buffer while keeping its allocated capacity for reuse.
-
-<div class="ref-item" id="msgpack-Writer-finish"><a class="ref-name" href="#msgpack-Writer-finish">msgpack.Writer.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L73" target="_blank" rel="noopener" title="msgpack.Writer.finish on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.finish(move w: Writer) -> Vec<u8>
-```
-
-Consumes `w` and returns its encoded bytes as a `Vec<u8>` without copying.
-
-<div class="ref-item" id="msgpack-Writer-finish_bytes"><a class="ref-name" href="#msgpack-Writer-finish_bytes">msgpack.Writer.finish_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L80" target="_blank" rel="noopener" title="msgpack.Writer.finish_bytes on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.finish_bytes(move w: Writer) -> std.bytes.Bytes
-```
-
-Consumes `w` and returns the underlying `std.bytes.Bytes` without copying.
-
-<div class="ref-item" id="msgpack-Writer-from_bytes"><a class="ref-name" href="#msgpack-Writer-from_bytes">msgpack.Writer.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L37" target="_blank" rel="noopener" title="msgpack.Writer.from_bytes on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.from_bytes(move out: std.bytes.Bytes) -> Writer
-```
-
-Creates a writer that appends MessagePack bytes after the existing contents of `out`.
-
-<div class="ref-item" id="msgpack-Writer-is_empty"><a class="ref-name" href="#msgpack-Writer-is_empty">msgpack.Writer.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L49" target="_blank" rel="noopener" title="msgpack.Writer.is_empty on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.is_empty(w: Writer) -> bool
-```
-
-True iff the underlying buffer is empty.
-
-<div class="ref-item" id="msgpack-Writer-len"><a class="ref-name" href="#msgpack-Writer-len">msgpack.Writer.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L43" target="_blank" rel="noopener" title="msgpack.Writer.len on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.len(w: Writer) -> u64
-```
-
-Number of encoded bytes currently in the buffer.
-
-<div class="ref-item" id="msgpack-Writer-new"><a class="ref-name" href="#msgpack-Writer-new">msgpack.Writer.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L25" target="_blank" rel="noopener" title="msgpack.Writer.new on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.new() -> Writer
-```
-
-Creates an empty writer with no initial allocation.
-
-<div class="ref-item" id="msgpack-Writer-reserve"><a class="ref-name" href="#msgpack-Writer-reserve">msgpack.Writer.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L61" target="_blank" rel="noopener" title="msgpack.Writer.reserve on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.reserve(mut w: Writer, spare: u64)
-```
-
-Reserves room for at least `spare` additional bytes without reallocating.
-
-<div class="ref-item" id="msgpack-Writer-view_of"><a class="ref-name" href="#msgpack-Writer-view_of">msgpack.Writer.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L55" target="_blank" rel="noopener" title="msgpack.Writer.view_of on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.view_of(w: Writer) -> [u8]
-```
-
-Borrowed view of all encoded bytes written so far.
-
-<div class="ref-item" id="msgpack-Writer-with_capacity"><a class="ref-name" href="#msgpack-Writer-with_capacity">msgpack.Writer.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L31" target="_blank" rel="noopener" title="msgpack.Writer.with_capacity on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.with_capacity(cap: u64) -> Writer
-```
-
-Creates an empty writer with capacity reserved for at least `cap` bytes.
-
-<div class="ref-item" id="msgpack-Writer-write_array_len"><a class="ref-name" href="#msgpack-Writer-write_array_len">msgpack.Writer.write_array_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L409" target="_blank" rel="noopener" title="msgpack.Writer.write_array_len on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_array_len(mut w: Writer, len: u32)
-```
-
-Writes an array header (`fixarray`, `array 16`, or `array 32`) for `len` elements.
-
-<div class="ref-item" id="msgpack-Writer-write_bin"><a class="ref-name" href="#msgpack-Writer-write_bin">msgpack.Writer.write_bin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L390" target="_blank" rel="noopener" title="msgpack.Writer.write_bin on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_bin(mut w: Writer, data: [u8]) fails { Error }
-```
-
-Writes a binary byte slice (`bin 8`, `bin 16`, or `bin 32`).
-Fails `Fault.LengthOverflow` if `data.len > 2^32 - 1`.
-
-<div class="ref-item" id="msgpack-Writer-write_bin_header"><a class="ref-name" href="#msgpack-Writer-write_bin_header">msgpack.Writer.write_bin_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L377" target="_blank" rel="noopener" title="msgpack.Writer.write_bin_header on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_bin_header(mut w: Writer, len: u32)
-```
-
-Writes only the MessagePack binary header for `len` bytes. Follow with `len` payload bytes via
-`Writer.write_raw_bytes` for chunked streaming.
-
-<div class="ref-item" id="msgpack-Writer-write_bool"><a class="ref-name" href="#msgpack-Writer-write_bool">msgpack.Writer.write_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L122" target="_blank" rel="noopener" title="msgpack.Writer.write_bool on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_bool(mut w: Writer, v: bool)
-```
-
-Writes MessagePack `false` (`0xc2`) or `true` (`0xc3`).
-
-<div class="ref-item" id="msgpack-Writer-write_ext"><a class="ref-name" href="#msgpack-Writer-write_ext">msgpack.Writer.write_ext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L464" target="_blank" rel="noopener" title="msgpack.Writer.write_ext on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_ext(mut w: Writer, kind: i8, data: [u8]) fails { Error }
-```
-
-Writes a MessagePack extension value in canonical shortest format.
-Fails `Fault.LengthOverflow` if `data.len > 2^32 - 1`.
-
-<div class="ref-item" id="msgpack-Writer-write_ext_header"><a class="ref-name" href="#msgpack-Writer-write_ext_header">msgpack.Writer.write_ext_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L449" target="_blank" rel="noopener" title="msgpack.Writer.write_ext_header on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_ext_header(mut w: Writer, kind: i8, len: u32)
-```
-
-Writes an extension header (`fixext 1/2/4/8/16`, `ext 8`, `ext 16`, or `ext 32`) for `kind`
-and `len` payload bytes. Follow with `len` payload bytes via `Writer.write_raw_bytes`.
-
-<div class="ref-item" id="msgpack-Writer-write_f32"><a class="ref-name" href="#msgpack-Writer-write_f32">msgpack.Writer.write_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L252" target="_blank" rel="noopener" title="msgpack.Writer.write_f32 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_f32(mut w: Writer, v: f32)
-```
-
-Writes IEEE 754 `float 32` (`0xca` + 4 big-endian bytes).
-
-<div class="ref-item" id="msgpack-Writer-write_f64"><a class="ref-name" href="#msgpack-Writer-write_f64">msgpack.Writer.write_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L258" target="_blank" rel="noopener" title="msgpack.Writer.write_f64 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_f64(mut w: Writer, v: f64)
-```
-
-Writes IEEE 754 `float 64` (`0xcb` + 8 big-endian bytes).
-
-<div class="ref-item" id="msgpack-Writer-write_int16"><a class="ref-name" href="#msgpack-Writer-write_int16">msgpack.Writer.write_int16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L197" target="_blank" rel="noopener" title="msgpack.Writer.write_int16 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_int16(mut w: Writer, v: i16)
-```
-
-Writes `i16` in minimal MessagePack format.
-
-<div class="ref-item" id="msgpack-Writer-write_int32"><a class="ref-name" href="#msgpack-Writer-write_int32">msgpack.Writer.write_int32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L211" target="_blank" rel="noopener" title="msgpack.Writer.write_int32 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_int32(mut w: Writer, v: i32)
-```
-
-Writes `i32` in minimal MessagePack format.
-
-<div class="ref-item" id="msgpack-Writer-write_int64"><a class="ref-name" href="#msgpack-Writer-write_int64">msgpack.Writer.write_int64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L236" target="_blank" rel="noopener" title="msgpack.Writer.write_int64 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_int64(mut w: Writer, v: i64)
-```
-
-Writes `i64` in minimal MessagePack format (unsigned encodings for `>= 0`, signed for `< 0`).
-
-<div class="ref-item" id="msgpack-Writer-write_int8"><a class="ref-name" href="#msgpack-Writer-write_int8">msgpack.Writer.write_int8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L187" target="_blank" rel="noopener" title="msgpack.Writer.write_int8 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_int8(mut w: Writer, v: i8)
-```
-
-Writes `i8` in minimal MessagePack format (positive/negative fixint or `int 8`).
-
-<div class="ref-item" id="msgpack-Writer-write_map_len"><a class="ref-name" href="#msgpack-Writer-write_map_len">msgpack.Writer.write_map_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L421" target="_blank" rel="noopener" title="msgpack.Writer.write_map_len on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_map_len(mut w: Writer, len: u32)
-```
-
-Writes a map header (`fixmap`, `map 16`, or `map 32`) for `len` key-value pairs.
-
-<div class="ref-item" id="msgpack-Writer-write_nil"><a class="ref-name" href="#msgpack-Writer-write_nil">msgpack.Writer.write_nil</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L116" target="_blank" rel="noopener" title="msgpack.Writer.write_nil on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_nil(mut w: Writer)
-```
-
-Writes MessagePack `nil` (`0xc0`).
-
-<div class="ref-item" id="msgpack-Writer-write_raw_bytes"><a class="ref-name" href="#msgpack-Writer-write_raw_bytes">msgpack.Writer.write_raw_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L280" target="_blank" rel="noopener" title="msgpack.Writer.write_raw_bytes on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_raw_bytes(mut w: Writer, data: [u8])
-```
-
-Writes raw bytes verbatim (for chunked string, binary, or extension payloads after a header,
-or splicing pre-encoded MessagePack values).
-
-<div class="ref-item" id="msgpack-Writer-write_str"><a class="ref-name" href="#msgpack-Writer-write_str">msgpack.Writer.write_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L353" target="_blank" rel="noopener" title="msgpack.Writer.write_str on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_str(mut w: Writer, s: view str) fails { Error }
-```
-
-Writes a UTF-8 string (`fixstr`, `str 8`, `str 16`, or `str 32`).
-Accepts borrowed `view str` so string literals avoid temporary ownership drops.
-Fails `Fault.LengthOverflow` if `s.len() > 2^32 - 1`.
-
-<div class="ref-item" id="msgpack-Writer-write_str_bytes"><a class="ref-name" href="#msgpack-Writer-write_str_bytes">msgpack.Writer.write_str_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L361" target="_blank" rel="noopener" title="msgpack.Writer.write_str_bytes on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_str_bytes(mut w: Writer, raw: [u8]) fails { Error }
-```
-
-Writes a string from raw bytes (`fixstr`, `str 8`, `str 16`, or `str 32`).
-Fails `Fault.LengthOverflow` if `raw.len > 2^32 - 1`.
-
-<div class="ref-item" id="msgpack-Writer-write_str_header"><a class="ref-name" href="#msgpack-Writer-write_str_header">msgpack.Writer.write_str_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L265" target="_blank" rel="noopener" title="msgpack.Writer.write_str_header on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_str_header(mut w: Writer, len: u32)
-```
-
-Writes only the MessagePack string header for `len` bytes. Follow with `len` payload bytes via
-`Writer.write_raw_bytes` for chunked streaming.
-
-<div class="ref-item" id="msgpack-Writer-write_timestamp"><a class="ref-name" href="#msgpack-Writer-write_timestamp">msgpack.Writer.write_timestamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L488" target="_blank" rel="noopener" title="msgpack.Writer.write_timestamp on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_timestamp(mut w: Writer, ts: Timestamp)
-```
-
-Writes a validated MessagePack `Timestamp` (ext type `-1`) in its canonical shortest wire form:
-- **timestamp 32** (`fixext 4`, 6 bytes) when `0 <= seconds <= 2^32 - 1` and `nanoseconds == 0`
-- **timestamp 64** (`fixext 8`, 10 bytes) when `0 <= seconds <= 2^34 - 1`
-- **timestamp 96** (`ext 8` len 12, 15 bytes) otherwise
-
-<div class="ref-item" id="msgpack-Writer-write_uint16"><a class="ref-name" href="#msgpack-Writer-write_uint16">msgpack.Writer.write_uint16</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L138" target="_blank" rel="noopener" title="msgpack.Writer.write_uint16 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_uint16(mut w: Writer, v: u16)
-```
-
-Writes `u16` in minimal MessagePack format (positive fixint, `uint 8`, or `uint 16`).
-
-<div class="ref-item" id="msgpack-Writer-write_uint32"><a class="ref-name" href="#msgpack-Writer-write_uint32">msgpack.Writer.write_uint32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L150" target="_blank" rel="noopener" title="msgpack.Writer.write_uint32 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_uint32(mut w: Writer, v: u32)
-```
-
-Writes `u32` in minimal MessagePack format (positive fixint, `uint 8`, `uint 16`, or `uint 32`).
-
-<div class="ref-item" id="msgpack-Writer-write_uint64"><a class="ref-name" href="#msgpack-Writer-write_uint64">msgpack.Writer.write_uint64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L173" target="_blank" rel="noopener" title="msgpack.Writer.write_uint64 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_uint64(mut w: Writer, v: u64)
-```
-
-Writes `u64` in minimal MessagePack format (positive fixint or `uint 8/16/32/64`).
-
-<div class="ref-item" id="msgpack-Writer-write_uint8"><a class="ref-name" href="#msgpack-Writer-write_uint8">msgpack.Writer.write_uint8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L128" target="_blank" rel="noopener" title="msgpack.Writer.write_uint8 on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_uint8(mut w: Writer, v: u8)
-```
-
-Writes `u8` in minimal MessagePack format (positive fixint or `uint 8`).
-
-<div class="ref-item" id="msgpack-Writer-write_value"><a class="ref-name" href="#msgpack-Writer-write_value">msgpack.Writer.write_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L550" target="_blank" rel="noopener" title="msgpack.Writer.write_value on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_value(mut w: Writer, v: Value) fails { Error }
-```
-
-Encodes a dynamic `Value` into `w` with default depth limit (`DEFAULT_MAX_DEPTH`).
-Restores the writer buffer to its prior length on failure.
-
-<div class="ref-item" id="msgpack-Writer-write_value_with_depth"><a class="ref-name" href="#msgpack-Writer-write_value_with_depth">msgpack.Writer.write_value_with_depth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/msgpack/writer.blood#L556" target="_blank" rel="noopener" title="msgpack.Writer.write_value_with_depth on GitHub">pkg/msgpack/writer.blood ↗</a></div>
-
-```blood sig
-pub fn Writer.write_value_with_depth(mut w: Writer, v: Value, max_depth: u64) fails { Error }
-```
-
-Encodes a dynamic `Value` into `w`, rejecting container nesting deeper than `max_depth`.
-Restores the writer buffer to its prior length on failure.
 
 
 ## Constants

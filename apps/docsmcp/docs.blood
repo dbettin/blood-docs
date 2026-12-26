@@ -253,11 +253,11 @@ pub fn std_matches(docs: Docs, name: str) -> Vec<u64> {
 /// The part of a generated std page for the item with HTML id `anchor`: its signature block and
 /// doc text, up to the next item or heading.
 pub fn std_section(markdown: str, anchor: str) -> Option<str> {
-    let marker = "<div class=\"ref-item\" id=\"$anchor\">"
+    let marker = "<div class=\"ref-item\" id=\"$anchor\""
     let at = markdown.find(marker) catch { NotFound => return .None }
     let start = markdown.find_from("\n", at) catch { NotFound => return .None }
     let end = markdown.len()
-    for stop in ["\n<div class=\"ref-item\"", "\n<p class=\"ref-owner\"", "\n## "] {
+    for stop in ["\n<div class=\"ref-", "\n</div>", "\n<p class=\"ref-", "\n## "] {
         let next = markdown.find_from(stop, start) catch { NotFound => continue }
         if next < end { end = next }
     }

@@ -269,6 +269,30 @@ pub struct std.meta.Schema { target: Def, trait_def: Def, defs: std.Vec<DefInfo>
 - `layouts: std.Vec<Layout>`: Each definition's written layout, parallel to `defs`: read it with `std.meta.layout`.
 - `def_attrs: std.Vec<std.Vec<AttrArg>>`: Each definition's header attributes for the derived trait, parallel to `defs`: read with `std.meta.def_attrs`.
 
+<div class="ref-members" id="of-std-meta-Schema">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-meta-Schema-fields" data-of="std.meta.Schema"><a class="ref-name" href="#std-meta-Schema-fields">std.meta.Schema.fields</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/builder.blood#L396" target="_blank" rel="noopener" title="std.meta.Schema.fields on GitHub">std/meta/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.meta.Schema.fields(s: std.meta.Schema) -> std.Vec<std.meta.Field>
+```
+
+The target's fields: empty when the target is an enum, a function or a trait, so a deriver
+asks for the field list instead of matching `def_info(s, s.target).shape`.
+
+<div class="ref-item" id="std-meta-Schema-variants" data-of="std.meta.Schema"><a class="ref-name" href="#std-meta-Schema-variants">std.meta.Schema.variants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/builder.blood#L405" target="_blank" rel="noopener" title="std.meta.Schema.variants on GitHub">std/meta/builder.blood ↗</a></div>
+
+```blood sig
+pub fn std.meta.Schema.variants(s: std.meta.Schema) -> std.Vec<std.meta.Variant>
+```
+
+The target's variants: empty when the target is a struct, a function, a trait or an enum with
+no variants, so ask the shape whether the target is an enum.
+
+</div>
+
 <div class="ref-item" id="std-meta-Source"><a class="ref-name" href="#std-meta-Source">std.meta.Source</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta.blood#L128" target="_blank" rel="noopener" title="std.meta.Source on GitHub">std/meta.blood ↗</a></div>
 
 ```blood sig
@@ -598,6 +622,18 @@ variants carry payloads (use `std.arena.Ordinal` when a fieldless enum also need
 Note: Blood's derive expander currently attaches `T: std.EnumTag` to any type parameter named
 in a payload field (matching `std.Name`), even though `tag` ignores payload values.
 
+<div class="ref-members" id="of-std-EnumTag">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-EnumTag-tag" data-of="std.EnumTag"><a class="ref-name" href="#std-EnumTag-tag">std.EnumTag.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L109" target="_blank" rel="noopener" title="std.EnumTag.tag on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+fn std.EnumTag.tag(x: Self) -> u64
+```
+
+</div>
+
 <div class="ref-item" id="std-FromName"><a class="ref-name" href="#std-FromName">std.FromName</a><a class="ref-of" href="#of-std-FromName">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L88" target="_blank" rel="noopener" title="std.FromName on GitHub">std/meta/name.blood ↗</a></div>
 
 ```blood sig
@@ -610,11 +646,35 @@ the `@std.Name(text: "...")` override shared with `std.Name`).
 Refuses structs, linear enums, enums with payload fields, and enums where two variants
 produce the same printed name.
 
+<div class="ref-members" id="of-std-FromName">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-FromName-from_name" data-of="std.FromName"><a class="ref-name" href="#std-FromName-from_name">std.FromName.from_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L89" target="_blank" rel="noopener" title="std.FromName.from_name on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+fn std.FromName.from_name(text: str) -> Option<Self> from {}
+```
+
+</div>
+
 <div class="ref-item" id="std-Name"><a class="ref-name" href="#std-Name">std.Name</a><a class="ref-of" href="#of-std-Name">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L15" target="_blank" rel="noopener" title="std.Name on GitHub">std/meta/name.blood ↗</a></div>
 
 ```blood sig
 pub trait std.Name
 ```
+
+<div class="ref-members" id="of-std-Name">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Name-name" data-of="std.Name"><a class="ref-name" href="#std-Name-name">std.Name.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L16" target="_blank" rel="noopener" title="std.Name.name on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+fn std.Name.name(x: Self) -> str from {}
+```
+
+</div>
 
 <div class="ref-item" id="std-Variants"><a class="ref-name" href="#std-Variants">std.Variants</a><a class="ref-of" href="#of-std-Variants">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L96" target="_blank" rel="noopener" title="std.Variants on GitHub">std/meta/name.blood ↗</a></div>
 
@@ -626,52 +686,29 @@ Enumerates every variant of a non-linear fieldless enum in declaration order.
 
 Unlike `std.arena.Ordinal.of` (which traps on out-of-range indices), `at` returns `None`.
 
+<div class="ref-members" id="of-std-Variants">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-std-EnumTag"><a href="#std-EnumTag">std.EnumTag</a></p>
-
-<div class="ref-item" id="std-EnumTag-tag"><a class="ref-name" href="#std-EnumTag-tag">std.EnumTag.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L109" target="_blank" rel="noopener" title="std.EnumTag.tag on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-fn std.EnumTag.tag(x: Self) -> u64
-```
-
-<p class="ref-owner" id="of-std-FromName"><a href="#std-FromName">std.FromName</a></p>
-
-<div class="ref-item" id="std-FromName-from_name"><a class="ref-name" href="#std-FromName-from_name">std.FromName.from_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L89" target="_blank" rel="noopener" title="std.FromName.from_name on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-fn std.FromName.from_name(text: str) -> Option<Self> from {}
-```
-
-<p class="ref-owner" id="of-std-Name"><a href="#std-Name">std.Name</a></p>
-
-<div class="ref-item" id="std-Name-name"><a class="ref-name" href="#std-Name-name">std.Name.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L16" target="_blank" rel="noopener" title="std.Name.name on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-fn std.Name.name(x: Self) -> str from {}
-```
-
-<p class="ref-owner" id="of-std-Variants"><a href="#std-Variants">std.Variants</a></p>
-
-<div class="ref-item" id="std-Variants-at"><a class="ref-name" href="#std-Variants-at">std.Variants.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L98" target="_blank" rel="noopener" title="std.Variants.at on GitHub">std/meta/name.blood ↗</a></div>
+<div class="ref-item" id="std-Variants-at" data-of="std.Variants"><a class="ref-name" href="#std-Variants-at">std.Variants.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L98" target="_blank" rel="noopener" title="std.Variants.at on GitHub">std/meta/name.blood ↗</a></div>
 
 ```blood sig
 fn std.Variants.at(index: u64) -> Option<Self>
 ```
 
-<div class="ref-item" id="std-Variants-count"><a class="ref-name" href="#std-Variants-count">std.Variants.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L97" target="_blank" rel="noopener" title="std.Variants.count on GitHub">std/meta/name.blood ↗</a></div>
+<div class="ref-item" id="std-Variants-count" data-of="std.Variants"><a class="ref-name" href="#std-Variants-count">std.Variants.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L97" target="_blank" rel="noopener" title="std.Variants.count on GitHub">std/meta/name.blood ↗</a></div>
 
 ```blood sig
 fn std.Variants.count() -> u64
 ```
 
-<div class="ref-item" id="std-Variants-values"><a class="ref-name" href="#std-Variants-values">std.Variants.values</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L99" target="_blank" rel="noopener" title="std.Variants.values on GitHub">std/meta/name.blood ↗</a></div>
+<div class="ref-item" id="std-Variants-values" data-of="std.Variants"><a class="ref-name" href="#std-Variants-values">std.Variants.values</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L99" target="_blank" rel="noopener" title="std.Variants.values on GitHub">std/meta/name.blood ↗</a></div>
 
 ```blood sig
 fn std.Variants.values() -> Vec<Self>
 ```
+
+</div>
 
 
 ## Functions
@@ -1500,29 +1537,6 @@ pub fn std.meta.zip_walk(mut b: std.meta.Builder, s: std.meta.Schema, z: std.met
 
 The whole walk: `left_v` and `right_v` borrow `param(0)`/`param(1)` and descend through both
 direct `Self` fields and `Vec<Self>` elements via one zero-copy `buf<(view Self, view Self)>`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-meta-Schema"><a href="#std-meta-Schema">std.meta.Schema</a></p>
-
-<div class="ref-item" id="std-meta-Schema-fields"><a class="ref-name" href="#std-meta-Schema-fields">std.meta.Schema.fields</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/builder.blood#L396" target="_blank" rel="noopener" title="std.meta.Schema.fields on GitHub">std/meta/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.meta.Schema.fields(s: std.meta.Schema) -> std.Vec<std.meta.Field>
-```
-
-The target's fields: empty when the target is an enum, a function or a trait, so a deriver
-asks for the field list instead of matching `def_info(s, s.target).shape`.
-
-<div class="ref-item" id="std-meta-Schema-variants"><a class="ref-name" href="#std-meta-Schema-variants">std.meta.Schema.variants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/builder.blood#L405" target="_blank" rel="noopener" title="std.meta.Schema.variants on GitHub">std/meta/builder.blood ↗</a></div>
-
-```blood sig
-pub fn std.meta.Schema.variants(s: std.meta.Schema) -> std.Vec<std.meta.Variant>
-```
-
-The target's variants: empty when the target is a struct, a function, a trait or an enum with
-no variants, so ask the shape whether the target is an enum.
 
 
 ## Constants

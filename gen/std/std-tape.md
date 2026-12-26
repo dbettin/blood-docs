@@ -21,6 +21,30 @@ One property-test progress record as stored in a 64-byte regular-file slot (v2 l
 (40..48), `rejected` (48..56), and `mix64(fnv1a(buf[0..56]))` checksum (56..64).
 `error_tag` is `0` when absent or a 1-based `fails` variant tag.
 
+<div class="ref-members" id="of-std-rt-PropSlot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-rt-PropSlot-decode" data-of="std.rt.PropSlot"><a class="ref-name" href="#std-rt-PropSlot-decode">std.rt.PropSlot.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L687" target="_blank" rel="noopener" title="std.rt.PropSlot.decode on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn PropSlot.decode(bytes: [u8]) -> PropSlot fails { std.Malformed }
+```
+
+Decodes one 64-byte progress slot, checking its length, magic, checksum, version, flags, and
+kind. Any malformed byte fails `std.Malformed` at the offending byte offset.
+
+<div class="ref-item" id="std-rt-PropSlot-encode" data-of="std.rt.PropSlot"><a class="ref-name" href="#std-rt-PropSlot-encode">std.rt.PropSlot.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L659" target="_blank" rel="noopener" title="std.rt.PropSlot.encode on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn PropSlot.encode(slot: PropSlot) -> [u8; 64]
+```
+
+Encodes `slot` as 64 little-endian bytes: magic, meta (version, error_tag, flags, kind), nonce,
+trial, seed, accepted, rejected, and a `mix64(fnv1a(...))` checksum over the first 56 bytes.
+
+</div>
+
 <div class="ref-item" id="std-Tape"><a class="ref-name" href="#std-Tape">std.Tape</a><a class="ref-of" href="#of-std-Tape">20 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L37" target="_blank" rel="noopener" title="std.Tape on GitHub">std/tape.blood ↗</a></div>
 
 ```blood sig
@@ -37,6 +61,207 @@ the record is read, and the first drift a strict replay met.
 - `notes: Vec<std.tape.Note>`: Named notes captured by `std.Tape.show` while `tracing` is `true` (empty with no heap allocation when unused).
 - `zeros_only: bool`: When `true` in `Explore` mode, every fresh raw choice draw (`pick`, `pick_any`, and `pick_span_off`) records and returns offset `0` (pre-populated `draws` entries follow normal replay rules (in-range values as stored; out-of-width entries in `pick` clamp to `0`, while `pick_any` accepts any `u64`)), so the first trial of a property campaign probes an all-zero choice tape: `uint_span` maps offset `0` to `lo`, `int_span` maps offset `0` to the value in `lo..=hi` closest to `0` (`0` only when `0` is in range), and `bool`/`enter` return `false`.
 - `bias_edges: bool`: When `true`, fresh `Explore` span draws (`uint_span` / `int_span`) snap to boundary edges one time in eight; defaults to `false` so `fresh` stays 100% uniform. Opt-in through `fresh_biased`.
+
+<div class="ref-members" id="of-std-Tape">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Tape-assume" data-of="std.Tape"><a class="ref-name" href="#std-Tape-assume">std.Tape.assume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L367" target="_blank" rel="noopener" title="std.Tape.assume on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.assume(mut t: std.Tape, cond: bool)
+```
+
+Marks this run as rejected when `cond` is `false`.
+
+<div class="ref-item" id="std-Tape-bool" data-of="std.Tape"><a class="ref-name" href="#std-Tape-bool">std.Tape.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L373" target="_blank" rel="noopener" title="std.Tape.bool on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.bool(mut t: std.Tape) -> bool
+```
+
+Draws a boolean choice (`false` for `0`, `true` for `1`), matching `std.Draw for bool`.
+
+<div class="ref-item" id="std-Tape-draw_limit_hit" data-of="std.Tape"><a class="ref-name" href="#std-Tape-draw_limit_hit">std.Tape.draw_limit_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L80" target="_blank" rel="noopener" title="std.Tape.draw_limit_hit on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.draw_limit_hit(mut t: std.Tape) -> bool
+```
+
+Whether the next draw on `t` would reach or pass its configured draw limit.
+Call only immediately before attempting another draw; returning `true` marks
+`t.draw_limit_triggered` so strict shrinkers do not adopt a cooperatively truncated run.
+
+<div class="ref-item" id="std-Tape-drift" data-of="std.Tape"><a class="ref-name" href="#std-Tape-drift">std.Tape.drift</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L180" target="_blank" rel="noopener" title="std.Tape.drift on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.drift(mut t: std.Tape, width: u64)
+```
+
+Notes the first draw a strict replay could not honor; a clamping tape notes nothing.
+
+<div class="ref-item" id="std-Tape-enter" data-of="std.Tape"><a class="ref-name" href="#std-Tape-enter">std.Tape.enter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L344" target="_blank" rel="noopener" title="std.Tape.enter on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.enter(mut t: std.Tape) -> bool
+```
+
+Draws whether to enter a nested value: choice `0` skips and `1` enters (stepping `depth` up;
+a `leave` steps it back). Keeping `0` as the skip choice matches the zero-is-simplest rule so
+nested structures shrink away whole and an all-zero tape does not recurse.
+
+<div class="ref-item" id="std-Tape-int_span" data-of="std.Tape"><a class="ref-name" href="#std-Tape-int_span">std.Tape.int_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L310" target="_blank" rel="noopener" title="std.Tape.int_span on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.int_span(mut t: std.Tape, lo: i64, hi: i64) -> i64 requires lo <= hi
+```
+
+A signed choice in `lo..=hi`, both ends included, through one draw (overflow-safe across full
+`i64`). Choices are 0-centered: draw `0` is always the value in `lo..=hi` closest to `0`, and
+when the span crosses `0` the order zig-zags `0, 1, -1, 2, -2, ...` outward from `0` before
+continuing to the farther end, so lowering a draw never increases `|x|` and `fresh_biased`'s
+boundary edges land on `i64.MAX`, `i64.MIN + 1`, and `i64.MIN` directly. An asymmetric
+zero-crossing span also offers the optional nearer-endpoint edge (the exact zig-zag offset of
+`-m` when `hi > -lo`, or `+m` when `hi <= -lo`). On a `fresh_biased` tape, fresh
+`Explore` draws snap to boundary edges one time in eight; `fresh` stays 100% uniform. A
+strictly positive span stays monotone from `lo`, and a strictly negative span stays monotone
+from `hi`.
+
+<div class="ref-item" id="std-Tape-leave" data-of="std.Tape"><a class="ref-name" href="#std-Tape-leave">std.Tape.leave</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L355" target="_blank" rel="noopener" title="std.Tape.leave on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.leave(mut t: std.Tape)
+```
+
+Steps back out of a nested value; a leave without an enter stays at depth 0.
+
+<div class="ref-item" id="std-Tape-mark" data-of="std.Tape"><a class="ref-name" href="#std-Tape-mark">std.Tape.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L400" target="_blank" rel="noopener" title="std.Tape.mark on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.mark(mut t: std.Tape, len_slot: u64, start: u64)
+```
+
+Records that slots `start..(the tape's cursor)` are the draws of one element of the collection
+whose length was drawn at slot `len_slot`, so a later shrink can delete that element in one
+try and step the length down with it.
+
+<div class="ref-item" id="std-Tape-pick" data-of="std.Tape"><a class="ref-name" href="#std-Tape-pick">std.Tape.pick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L156" target="_blank" rel="noopener" title="std.Tape.pick on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.pick(mut t: std.Tape, n: u64) -> u64 requires n >= 1
+```
+
+One recorded choice among `0..n`: a recorded draw is replayed (a recorded draw past its width
+reads as choice `0`, the simplest), and a draw past the record is drawn uniformly from the
+stream and recorded — but a strict replay notes the drift and reads `0` instead of inventing
+a choice. On a fresh draw, a `zeros_only` `Explore` tape records and returns `0`. Boundary
+bias is opt-in through `fresh_biased` and applies only in `uint_span` and `int_span`, never here.
+
+<div class="ref-item" id="std-Tape-pick_any" data-of="std.Tape"><a class="ref-name" href="#std-Tape-pick_any">std.Tape.pick_any</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L248" target="_blank" rel="noopener" title="std.Tape.pick_any on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.pick_any(mut t: std.Tape) -> u64
+```
+
+One recorded full-width `u64` choice across `0..=std.u64.MAX`, for spans of width `2^64`.
+Every recorded `u64` fits; a strict replay past the end records a drift with `width: 0`.
+A draw past the record is uniform from the stream (a `zeros_only` `Explore` tape returns
+and records `0`). Boundary bias is opt-in through `fresh_biased` and applies only in
+`uint_span` and `int_span`, never here.
+
+<div class="ref-item" id="std-Tape-reject" data-of="std.Tape"><a class="ref-name" href="#std-Tape-reject">std.Tape.reject</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L361" target="_blank" rel="noopener" title="std.Tape.reject on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.reject(mut t: std.Tape)
+```
+
+Marks this run as rejected: the value being drawn came out too big to be worth reporting, so
+the runner treats the tape as not failing and saves nothing for it.
+
+<div class="ref-item" id="std-Tape-replaying" data-of="std.Tape"><a class="ref-name" href="#std-Tape-replaying">std.Tape.replaying</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L126" target="_blank" rel="noopener" title="std.Tape.replaying on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.replaying(draws: Vec<u64>) -> std.Tape
+```
+
+A tape that replays `draws` exactly: recorded draws are read in order, and any draw past the
+record comes from the seeded stream at seed 0, so a truncated tape still runs deterministically.
+Borrows the draws and copies them once into the tape's own record: the tape owns its record,
+because a run past the record appends to it, while the caller keeps its candidate list — two
+owners of one list, one of them recording, so the copy is inherent.
+
+<div class="ref-item" id="std-Tape-replaying_strict" data-of="std.Tape"><a class="ref-name" href="#std-Tape-replaying_strict">std.Tape.replaying_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L133" target="_blank" rel="noopener" title="std.Tape.replaying_strict on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.replaying_strict(draws: Vec<u64>) -> std.Tape
+```
+
+A tape that replays `draws` exactly: a draw past its width, a draw past the record, or a draw
+the run leaves unread is a drift `check_exact` names, so a `bt1_` witness that no longer
+matches the run is refused instead of silently taking another branch. `replaying` still clamps.
+
+<div class="ref-item" id="std-Tape-set_draw_limit" data-of="std.Tape"><a class="ref-name" href="#std-Tape-set_draw_limit">std.Tape.set_draw_limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L72" target="_blank" rel="noopener" title="std.Tape.set_draw_limit on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.set_draw_limit(mut t: std.Tape, limit: u64)
+```
+
+Sets an upper bound on EOF recording for `StrictReplay` (`0` disables the limit).
+
+<div class="ref-item" id="std-Tape-set_tracing" data-of="std.Tape"><a class="ref-name" href="#std-Tape-set_tracing">std.Tape.set_tracing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L379" target="_blank" rel="noopener" title="std.Tape.set_tracing on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.set_tracing(mut t: std.Tape, enabled: bool)
+```
+
+Enables or disables `std.Tape.show` witness-note recording without clearing earlier notes.
+
+<div class="ref-item" id="std-Tape-show" data-of="std.Tape"><a class="ref-name" href="#std-Tape-show">std.Tape.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L391" target="_blank" rel="noopener" title="std.Tape.show on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.show<T: std.Show>(mut t: std.Tape, name: str, value: T)
+```
+
+Records `(name, value)` as a witness note when `t.tracing` is `true`; does nothing and
+performs no formatting or allocation when `t.tracing` is `false`.
+
+<div class="ref-item" id="std-Tape-step_in" data-of="std.Tape"><a class="ref-name" href="#std-Tape-step_in">std.Tape.step_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L351" target="_blank" rel="noopener" title="std.Tape.step_in on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.step_in(mut t: std.Tape)
+```
+
+Steps the nesting depth up by one without drawing a choice, paired with `leave`.
+
+<div class="ref-item" id="std-Tape-trace" data-of="std.Tape"><a class="ref-name" href="#std-Tape-trace">std.Tape.trace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L385" target="_blank" rel="noopener" title="std.Tape.trace on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.trace(t: std.Tape) -> [std.tape.Note]
+```
+
+Returns a read-only slice of the witness notes recorded on `t` so far, in call order.
+
+<div class="ref-item" id="std-Tape-uint_span" data-of="std.Tape"><a class="ref-name" href="#std-Tape-uint_span">std.Tape.uint_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L294" target="_blank" rel="noopener" title="std.Tape.uint_span on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.uint_span(mut t: std.Tape, lo: u64, hi: u64) -> u64 requires lo <= hi
+```
+
+A choice in `lo..=hi`, both ends included, through one draw (overflow-safe across full `u64`).
+Raw draw `0` maps to `lo`. On a `fresh_biased` tape, fresh `Explore` draws with `span >= 2`
+(at least three values) snap to boundary edges one time in eight; `fresh` stays 100% uniform.
+No optional zero-crossing nearer-endpoint edge applies here.
+
+<div class="ref-item" id="std-Tape-used_draws" data-of="std.Tape"><a class="ref-name" href="#std-Tape-used_draws">std.Tape.used_draws</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L406" target="_blank" rel="noopener" title="std.Tape.used_draws on GitHub">std/tape.blood ↗</a></div>
+
+```blood sig
+pub fn std.Tape.used_draws(t: std.Tape) -> Vec<u64>
+```
+
+The draws the run actually read (`0..min(t.at, t.draws.len())`), so a witness never carries an
+unread tail.
+
+</div>
 
 <div class="ref-item" id="std-tape-Drift"><a class="ref-name" href="#std-tape-Drift">std.tape.Drift</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L25" target="_blank" rel="noopener" title="std.tape.Drift on GitHub">std/tape.blood ↗</a></div>
 
@@ -75,6 +300,144 @@ strictly simpler tape, the caller replays it, and calls `record_tape` when it st
 
 The cursor owns the phased pass schedule, the ShortLex monotonicity check, the replay budget and
 the smallest witness found, so every driver in Blood shrinks through this one state machine.
+
+<div class="ref-members" id="of-std-tape-ShrinkCursor">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-tape-ShrinkCursor-best" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-best">std.tape.ShrinkCursor.best</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L128" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.best on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.best(c: ShrinkCursor) -> view std.Tape
+```
+
+The smallest failing tape the cursor has accepted so far. It lends the cursor's own tape, so a
+caller that wants to keep it clones its draws.
+
+<div class="ref-item" id="std-tape-ShrinkCursor-cancel_pending" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-cancel_pending">std.tape.ShrinkCursor.cancel_pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L400" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.cancel_pending on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.cancel_pending(mut c: ShrinkCursor)
+```
+
+Refunds an offered candidate that the driver declined to start because an external budget was
+already spent, without calling `record_reject` or counting the unexecuted offer in
+`stats().steps`, then finishes the cursor and trims any framed unread tail.
+
+<div class="ref-item" id="std-tape-ShrinkCursor-for_frames" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-for_frames">std.tape.ShrinkCursor.for_frames</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L102" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.for_frames on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.for_frames(move failing_tape: std.Tape, max_steps: u64, max_frame_steps: u64) -> ShrinkCursor
+```
+
+A framed shrink of `failing_tape` that may spend `max_steps` replays, with spans standing for
+a trial's steps (capped by `max_frame_steps` at slot 0) and a closing reframe that refreshes
+the frames of the accepted witness when replay budget remains (skipping it once the reducing
+passes finish leaves `exhausted` false when an accepted replay already supplied frames).
+
+<div class="ref-item" id="std-tape-ShrinkCursor-new" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-new">std.tape.ShrinkCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L94" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.new on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.new(move failing_tape: std.Tape, max_steps: u64) -> ShrinkCursor
+```
+
+A shrink of `failing_tape` that may spend `max_steps` replays, driven by the full `std.Tape`
+pass schedule. `failing_tape.spans` names the collection elements a deletion pass may remove;
+every accepted replay refreshes them from its own marked spans.
+
+<div class="ref-item" id="std-tape-ShrinkCursor-next_candidate" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-next_candidate">std.tape.ShrinkCursor.next_candidate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L148" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.next_candidate on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.next_candidate(mut c: ShrinkCursor) -> Option<std.Tape>
+```
+
+The next candidate, or `None` at the fixpoint or when the replay budget is spent. Every
+candidate is a strict replay tape starting with empty `spans` and bounded by
+`max(1, best().draws.len())`, so callers may replay the handed tape directly (including calling
+`mark()`) without clearing `spans` first. Drivers that rebuild a fresh tape from `t.used_draws()`
+should set `at = draws.len()` so an executed replay that marks zero spans is not treated as
+unexecuted. Report the result with `record_tape`, `record_reject`, or `cancel_pending`.
+
+The opening `Seed` replay is the one candidate that is not strictly smaller (along with a framed
+cursor's closing `Reframe` replay): it hands the failing tape back once so the driver's replay
+reports the run's marked spans, and it is kept only as a span capture (never counted as an
+accepted shrink). Every reducing candidate is strictly ShortLex-smaller than `best`.
+
+<div class="ref-item" id="std-tape-ShrinkCursor-record_reject" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-record_reject">std.tape.ShrinkCursor.record_reject</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L392" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.record_reject on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.record_reject(mut c: ShrinkCursor)
+```
+
+Rejects the candidate just handed out and advances the pass cursor past it.
+
+<div class="ref-item" id="std-tape-ShrinkCursor-record_tape" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-record_tape">std.tape.ShrinkCursor.record_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L387" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.record_tape on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.record_tape(mut c: ShrinkCursor, move t: std.Tape) -> bool
+```
+
+Adopts the tape a driver actually replayed when it still failed, refreshing the cursor's marked
+spans from that run. Rejects tapes with `rejected`, `draw_limit_triggered`, or drift
+(`bad is .Some`), and returns `false` when no offer is pending.
+
+Unexecuted candidates (`t.at == 0`, empty `spans`, and `t.draws.len()` matching the offered
+candidate) keep their draws verbatim and inherit the cursor's remapped spans for that offer.
+On flat cursors, an executed replay that stopped early (`t.at > 0 && t.at < t.draws.len()`)
+trims its unread suffix (and spans reaching past it) before ShortLex comparison. On framed
+cursors, non-seed executed replays trim unread trailing draws past the larger of `t.at` and the
+largest framed span end before ShortLex comparison; the opening seed keeps its tail until
+`trim_tail` so later steps can still surface secondary failures. Returns whether `t` was kept.
+
+<div class="ref-item" id="std-tape-ShrinkCursor-repair_drift" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-repair_drift">std.tape.ShrinkCursor.repair_drift</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L425" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.repair_drift on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.repair_drift(mut c: ShrinkCursor, drift: std.tape.Drift, mut candidate: Vec<u64>, observed: [u64]) -> bool
+```
+
+Repairs strict-replay drift for the currently pending offer, spending one replay from the
+cursor's budget on success. Clamps an out-of-width draw in `candidate` to `0` (up to
+`candidate.len()` fixes per offer) or, once per offer, replaces `candidate` with a strictly
+ShortLex-smaller EOF zero-extended `observed` draw sequence for strict re-verification. Returns
+`false` without spending budget when no offer is pending, the repair is ineligible, or the
+budget is exhausted.
+
+<div class="ref-item" id="std-tape-ShrinkCursor-set_max_planned" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-set_max_planned">std.tape.ShrinkCursor.set_max_planned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L110" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.set_max_planned on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.set_max_planned(mut c: ShrinkCursor, limit: Option<u64>)
+```
+
+Sets the frozen slot-0 planned step ceiling on a framed cursor (no-op on flat cursors).
+Passing `.None` disables the ceiling; `.Some(0)` enforces a ceiling of `0`.
+
+<div class="ref-item" id="std-tape-ShrinkCursor-stage" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-stage">std.tape.ShrinkCursor.stage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L117" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.stage on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.stage(c: ShrinkCursor) -> ShrinkCursor.Stage
+```
+
+The cursor's current coarse lifecycle stage (`Seed`, `Reduce`, `Reframe`, or `Done`).
+
+<div class="ref-item" id="std-tape-ShrinkCursor-stats" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-stats">std.tape.ShrinkCursor.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L133" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.stats on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.stats(c: ShrinkCursor) -> ShrinkCursor.Stats
+```
+
+What the shrink has spent so far. `exhausted` is true only when the replay budget ran out.
+
+<div class="ref-item" id="std-tape-ShrinkCursor-trim_tail" data-of="std.tape.ShrinkCursor"><a class="ref-name" href="#std-tape-ShrinkCursor-trim_tail">std.tape.ShrinkCursor.trim_tail</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L411" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.trim_tail on GitHub">std/tape/shrink.blood ↗</a></div>
+
+```blood sig
+pub fn ShrinkCursor.trim_tail(mut c: ShrinkCursor)
+```
+
+Trims the unread tail of a framed cursor's best witness: every draw up to `at` (and the largest
+framed span end when framed) is kept, including zero-frame failures, while an unexecuted seed
+(`at == 0` with no framed spans) and flat cursors are left untouched.
+
+</div>
 
 <div class="ref-item" id="std-tape-ShrinkCursor-Stats"><a class="ref-name" href="#std-tape-ShrinkCursor-Stats">std.tape.ShrinkCursor.Stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L14" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.Stats on GitHub">std/tape/shrink.blood ↗</a></div>
 
@@ -304,360 +667,6 @@ attempt 0 of default `prop` runs so the simplest input is probed first (before `
 on subsequent attempts). `zeros_only` is a defaulted bookkeeping field (`false` in `fresh`).
 VM materialization mirrors `bias_edges`, `zeros_only`, and `tracing` one-way from the host
 tape on entry (see `tape_materialize` in `compiler/eval/vm_fibers/tape_wire.blood`).
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-rt-PropSlot"><a href="#std-rt-PropSlot">std.rt.PropSlot</a></p>
-
-<div class="ref-item" id="std-rt-PropSlot-decode"><a class="ref-name" href="#std-rt-PropSlot-decode">std.rt.PropSlot.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L687" target="_blank" rel="noopener" title="std.rt.PropSlot.decode on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn PropSlot.decode(bytes: [u8]) -> PropSlot fails { std.Malformed }
-```
-
-Decodes one 64-byte progress slot, checking its length, magic, checksum, version, flags, and
-kind. Any malformed byte fails `std.Malformed` at the offending byte offset.
-
-<div class="ref-item" id="std-rt-PropSlot-encode"><a class="ref-name" href="#std-rt-PropSlot-encode">std.rt.PropSlot.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L659" target="_blank" rel="noopener" title="std.rt.PropSlot.encode on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn PropSlot.encode(slot: PropSlot) -> [u8; 64]
-```
-
-Encodes `slot` as 64 little-endian bytes: magic, meta (version, error_tag, flags, kind), nonce,
-trial, seed, accepted, rejected, and a `mix64(fnv1a(...))` checksum over the first 56 bytes.
-
-<p class="ref-owner" id="of-std-Tape"><a href="#std-Tape">std.Tape</a></p>
-
-<div class="ref-item" id="std-Tape-assume"><a class="ref-name" href="#std-Tape-assume">std.Tape.assume</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L367" target="_blank" rel="noopener" title="std.Tape.assume on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.assume(mut t: std.Tape, cond: bool)
-```
-
-Marks this run as rejected when `cond` is `false`.
-
-<div class="ref-item" id="std-Tape-bool"><a class="ref-name" href="#std-Tape-bool">std.Tape.bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L373" target="_blank" rel="noopener" title="std.Tape.bool on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.bool(mut t: std.Tape) -> bool
-```
-
-Draws a boolean choice (`false` for `0`, `true` for `1`), matching `std.Draw for bool`.
-
-<div class="ref-item" id="std-Tape-draw_limit_hit"><a class="ref-name" href="#std-Tape-draw_limit_hit">std.Tape.draw_limit_hit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L80" target="_blank" rel="noopener" title="std.Tape.draw_limit_hit on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.draw_limit_hit(mut t: std.Tape) -> bool
-```
-
-Whether the next draw on `t` would reach or pass its configured draw limit.
-Call only immediately before attempting another draw; returning `true` marks
-`t.draw_limit_triggered` so strict shrinkers do not adopt a cooperatively truncated run.
-
-<div class="ref-item" id="std-Tape-drift"><a class="ref-name" href="#std-Tape-drift">std.Tape.drift</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L180" target="_blank" rel="noopener" title="std.Tape.drift on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.drift(mut t: std.Tape, width: u64)
-```
-
-Notes the first draw a strict replay could not honor; a clamping tape notes nothing.
-
-<div class="ref-item" id="std-Tape-enter"><a class="ref-name" href="#std-Tape-enter">std.Tape.enter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L344" target="_blank" rel="noopener" title="std.Tape.enter on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.enter(mut t: std.Tape) -> bool
-```
-
-Draws whether to enter a nested value: choice `0` skips and `1` enters (stepping `depth` up;
-a `leave` steps it back). Keeping `0` as the skip choice matches the zero-is-simplest rule so
-nested structures shrink away whole and an all-zero tape does not recurse.
-
-<div class="ref-item" id="std-Tape-int_span"><a class="ref-name" href="#std-Tape-int_span">std.Tape.int_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L310" target="_blank" rel="noopener" title="std.Tape.int_span on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.int_span(mut t: std.Tape, lo: i64, hi: i64) -> i64 requires lo <= hi
-```
-
-A signed choice in `lo..=hi`, both ends included, through one draw (overflow-safe across full
-`i64`). Choices are 0-centered: draw `0` is always the value in `lo..=hi` closest to `0`, and
-when the span crosses `0` the order zig-zags `0, 1, -1, 2, -2, ...` outward from `0` before
-continuing to the farther end, so lowering a draw never increases `|x|` and `fresh_biased`'s
-boundary edges land on `i64.MAX`, `i64.MIN + 1`, and `i64.MIN` directly. An asymmetric
-zero-crossing span also offers the optional nearer-endpoint edge (the exact zig-zag offset of
-`-m` when `hi > -lo`, or `+m` when `hi <= -lo`). On a `fresh_biased` tape, fresh
-`Explore` draws snap to boundary edges one time in eight; `fresh` stays 100% uniform. A
-strictly positive span stays monotone from `lo`, and a strictly negative span stays monotone
-from `hi`.
-
-<div class="ref-item" id="std-Tape-leave"><a class="ref-name" href="#std-Tape-leave">std.Tape.leave</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L355" target="_blank" rel="noopener" title="std.Tape.leave on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.leave(mut t: std.Tape)
-```
-
-Steps back out of a nested value; a leave without an enter stays at depth 0.
-
-<div class="ref-item" id="std-Tape-mark"><a class="ref-name" href="#std-Tape-mark">std.Tape.mark</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L400" target="_blank" rel="noopener" title="std.Tape.mark on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.mark(mut t: std.Tape, len_slot: u64, start: u64)
-```
-
-Records that slots `start..(the tape's cursor)` are the draws of one element of the collection
-whose length was drawn at slot `len_slot`, so a later shrink can delete that element in one
-try and step the length down with it.
-
-<div class="ref-item" id="std-Tape-pick"><a class="ref-name" href="#std-Tape-pick">std.Tape.pick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L156" target="_blank" rel="noopener" title="std.Tape.pick on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.pick(mut t: std.Tape, n: u64) -> u64 requires n >= 1
-```
-
-One recorded choice among `0..n`: a recorded draw is replayed (a recorded draw past its width
-reads as choice `0`, the simplest), and a draw past the record is drawn uniformly from the
-stream and recorded — but a strict replay notes the drift and reads `0` instead of inventing
-a choice. On a fresh draw, a `zeros_only` `Explore` tape records and returns `0`. Boundary
-bias is opt-in through `fresh_biased` and applies only in `uint_span` and `int_span`, never here.
-
-<div class="ref-item" id="std-Tape-pick_any"><a class="ref-name" href="#std-Tape-pick_any">std.Tape.pick_any</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L248" target="_blank" rel="noopener" title="std.Tape.pick_any on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.pick_any(mut t: std.Tape) -> u64
-```
-
-One recorded full-width `u64` choice across `0..=std.u64.MAX`, for spans of width `2^64`.
-Every recorded `u64` fits; a strict replay past the end records a drift with `width: 0`.
-A draw past the record is uniform from the stream (a `zeros_only` `Explore` tape returns
-and records `0`). Boundary bias is opt-in through `fresh_biased` and applies only in
-`uint_span` and `int_span`, never here.
-
-<div class="ref-item" id="std-Tape-reject"><a class="ref-name" href="#std-Tape-reject">std.Tape.reject</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L361" target="_blank" rel="noopener" title="std.Tape.reject on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.reject(mut t: std.Tape)
-```
-
-Marks this run as rejected: the value being drawn came out too big to be worth reporting, so
-the runner treats the tape as not failing and saves nothing for it.
-
-<div class="ref-item" id="std-Tape-replaying"><a class="ref-name" href="#std-Tape-replaying">std.Tape.replaying</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L126" target="_blank" rel="noopener" title="std.Tape.replaying on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.replaying(draws: Vec<u64>) -> std.Tape
-```
-
-A tape that replays `draws` exactly: recorded draws are read in order, and any draw past the
-record comes from the seeded stream at seed 0, so a truncated tape still runs deterministically.
-Borrows the draws and copies them once into the tape's own record: the tape owns its record,
-because a run past the record appends to it, while the caller keeps its candidate list — two
-owners of one list, one of them recording, so the copy is inherent.
-
-<div class="ref-item" id="std-Tape-replaying_strict"><a class="ref-name" href="#std-Tape-replaying_strict">std.Tape.replaying_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L133" target="_blank" rel="noopener" title="std.Tape.replaying_strict on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.replaying_strict(draws: Vec<u64>) -> std.Tape
-```
-
-A tape that replays `draws` exactly: a draw past its width, a draw past the record, or a draw
-the run leaves unread is a drift `check_exact` names, so a `bt1_` witness that no longer
-matches the run is refused instead of silently taking another branch. `replaying` still clamps.
-
-<div class="ref-item" id="std-Tape-set_draw_limit"><a class="ref-name" href="#std-Tape-set_draw_limit">std.Tape.set_draw_limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L72" target="_blank" rel="noopener" title="std.Tape.set_draw_limit on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.set_draw_limit(mut t: std.Tape, limit: u64)
-```
-
-Sets an upper bound on EOF recording for `StrictReplay` (`0` disables the limit).
-
-<div class="ref-item" id="std-Tape-set_tracing"><a class="ref-name" href="#std-Tape-set_tracing">std.Tape.set_tracing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L379" target="_blank" rel="noopener" title="std.Tape.set_tracing on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.set_tracing(mut t: std.Tape, enabled: bool)
-```
-
-Enables or disables `std.Tape.show` witness-note recording without clearing earlier notes.
-
-<div class="ref-item" id="std-Tape-show"><a class="ref-name" href="#std-Tape-show">std.Tape.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L391" target="_blank" rel="noopener" title="std.Tape.show on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.show<T: std.Show>(mut t: std.Tape, name: str, value: T)
-```
-
-Records `(name, value)` as a witness note when `t.tracing` is `true`; does nothing and
-performs no formatting or allocation when `t.tracing` is `false`.
-
-<div class="ref-item" id="std-Tape-step_in"><a class="ref-name" href="#std-Tape-step_in">std.Tape.step_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L351" target="_blank" rel="noopener" title="std.Tape.step_in on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.step_in(mut t: std.Tape)
-```
-
-Steps the nesting depth up by one without drawing a choice, paired with `leave`.
-
-<div class="ref-item" id="std-Tape-trace"><a class="ref-name" href="#std-Tape-trace">std.Tape.trace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L385" target="_blank" rel="noopener" title="std.Tape.trace on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.trace(t: std.Tape) -> [std.tape.Note]
-```
-
-Returns a read-only slice of the witness notes recorded on `t` so far, in call order.
-
-<div class="ref-item" id="std-Tape-uint_span"><a class="ref-name" href="#std-Tape-uint_span">std.Tape.uint_span</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L294" target="_blank" rel="noopener" title="std.Tape.uint_span on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.uint_span(mut t: std.Tape, lo: u64, hi: u64) -> u64 requires lo <= hi
-```
-
-A choice in `lo..=hi`, both ends included, through one draw (overflow-safe across full `u64`).
-Raw draw `0` maps to `lo`. On a `fresh_biased` tape, fresh `Explore` draws with `span >= 2`
-(at least three values) snap to boundary edges one time in eight; `fresh` stays 100% uniform.
-No optional zero-crossing nearer-endpoint edge applies here.
-
-<div class="ref-item" id="std-Tape-used_draws"><a class="ref-name" href="#std-Tape-used_draws">std.Tape.used_draws</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape.blood#L406" target="_blank" rel="noopener" title="std.Tape.used_draws on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.Tape.used_draws(t: std.Tape) -> Vec<u64>
-```
-
-The draws the run actually read (`0..min(t.at, t.draws.len())`), so a witness never carries an
-unread tail.
-
-<p class="ref-owner" id="of-std-tape-ShrinkCursor"><a href="#std-tape-ShrinkCursor">std.tape.ShrinkCursor</a></p>
-
-<div class="ref-item" id="std-tape-ShrinkCursor-best"><a class="ref-name" href="#std-tape-ShrinkCursor-best">std.tape.ShrinkCursor.best</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L128" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.best on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.best(c: ShrinkCursor) -> view std.Tape
-```
-
-The smallest failing tape the cursor has accepted so far. It lends the cursor's own tape, so a
-caller that wants to keep it clones its draws.
-
-<div class="ref-item" id="std-tape-ShrinkCursor-cancel_pending"><a class="ref-name" href="#std-tape-ShrinkCursor-cancel_pending">std.tape.ShrinkCursor.cancel_pending</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L400" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.cancel_pending on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.cancel_pending(mut c: ShrinkCursor)
-```
-
-Refunds an offered candidate that the driver declined to start because an external budget was
-already spent, without calling `record_reject` or counting the unexecuted offer in
-`stats().steps`, then finishes the cursor and trims any framed unread tail.
-
-<div class="ref-item" id="std-tape-ShrinkCursor-for_frames"><a class="ref-name" href="#std-tape-ShrinkCursor-for_frames">std.tape.ShrinkCursor.for_frames</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L102" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.for_frames on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.for_frames(move failing_tape: std.Tape, max_steps: u64, max_frame_steps: u64) -> ShrinkCursor
-```
-
-A framed shrink of `failing_tape` that may spend `max_steps` replays, with spans standing for
-a trial's steps (capped by `max_frame_steps` at slot 0) and a closing reframe that refreshes
-the frames of the accepted witness when replay budget remains (skipping it once the reducing
-passes finish leaves `exhausted` false when an accepted replay already supplied frames).
-
-<div class="ref-item" id="std-tape-ShrinkCursor-new"><a class="ref-name" href="#std-tape-ShrinkCursor-new">std.tape.ShrinkCursor.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L94" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.new on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.new(move failing_tape: std.Tape, max_steps: u64) -> ShrinkCursor
-```
-
-A shrink of `failing_tape` that may spend `max_steps` replays, driven by the full `std.Tape`
-pass schedule. `failing_tape.spans` names the collection elements a deletion pass may remove;
-every accepted replay refreshes them from its own marked spans.
-
-<div class="ref-item" id="std-tape-ShrinkCursor-next_candidate"><a class="ref-name" href="#std-tape-ShrinkCursor-next_candidate">std.tape.ShrinkCursor.next_candidate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L148" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.next_candidate on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.next_candidate(mut c: ShrinkCursor) -> Option<std.Tape>
-```
-
-The next candidate, or `None` at the fixpoint or when the replay budget is spent. Every
-candidate is a strict replay tape starting with empty `spans` and bounded by
-`max(1, best().draws.len())`, so callers may replay the handed tape directly (including calling
-`mark()`) without clearing `spans` first. Drivers that rebuild a fresh tape from `t.used_draws()`
-should set `at = draws.len()` so an executed replay that marks zero spans is not treated as
-unexecuted. Report the result with `record_tape`, `record_reject`, or `cancel_pending`.
-
-The opening `Seed` replay is the one candidate that is not strictly smaller (along with a framed
-cursor's closing `Reframe` replay): it hands the failing tape back once so the driver's replay
-reports the run's marked spans, and it is kept only as a span capture (never counted as an
-accepted shrink). Every reducing candidate is strictly ShortLex-smaller than `best`.
-
-<div class="ref-item" id="std-tape-ShrinkCursor-record_reject"><a class="ref-name" href="#std-tape-ShrinkCursor-record_reject">std.tape.ShrinkCursor.record_reject</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L392" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.record_reject on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.record_reject(mut c: ShrinkCursor)
-```
-
-Rejects the candidate just handed out and advances the pass cursor past it.
-
-<div class="ref-item" id="std-tape-ShrinkCursor-record_tape"><a class="ref-name" href="#std-tape-ShrinkCursor-record_tape">std.tape.ShrinkCursor.record_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L387" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.record_tape on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.record_tape(mut c: ShrinkCursor, move t: std.Tape) -> bool
-```
-
-Adopts the tape a driver actually replayed when it still failed, refreshing the cursor's marked
-spans from that run. Rejects tapes with `rejected`, `draw_limit_triggered`, or drift
-(`bad is .Some`), and returns `false` when no offer is pending.
-
-Unexecuted candidates (`t.at == 0`, empty `spans`, and `t.draws.len()` matching the offered
-candidate) keep their draws verbatim and inherit the cursor's remapped spans for that offer.
-On flat cursors, an executed replay that stopped early (`t.at > 0 && t.at < t.draws.len()`)
-trims its unread suffix (and spans reaching past it) before ShortLex comparison. On framed
-cursors, non-seed executed replays trim unread trailing draws past the larger of `t.at` and the
-largest framed span end before ShortLex comparison; the opening seed keeps its tail until
-`trim_tail` so later steps can still surface secondary failures. Returns whether `t` was kept.
-
-<div class="ref-item" id="std-tape-ShrinkCursor-repair_drift"><a class="ref-name" href="#std-tape-ShrinkCursor-repair_drift">std.tape.ShrinkCursor.repair_drift</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L425" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.repair_drift on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.repair_drift(mut c: ShrinkCursor, drift: std.tape.Drift, mut candidate: Vec<u64>, observed: [u64]) -> bool
-```
-
-Repairs strict-replay drift for the currently pending offer, spending one replay from the
-cursor's budget on success. Clamps an out-of-width draw in `candidate` to `0` (up to
-`candidate.len()` fixes per offer) or, once per offer, replaces `candidate` with a strictly
-ShortLex-smaller EOF zero-extended `observed` draw sequence for strict re-verification. Returns
-`false` without spending budget when no offer is pending, the repair is ineligible, or the
-budget is exhausted.
-
-<div class="ref-item" id="std-tape-ShrinkCursor-set_max_planned"><a class="ref-name" href="#std-tape-ShrinkCursor-set_max_planned">std.tape.ShrinkCursor.set_max_planned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L110" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.set_max_planned on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.set_max_planned(mut c: ShrinkCursor, limit: Option<u64>)
-```
-
-Sets the frozen slot-0 planned step ceiling on a framed cursor (no-op on flat cursors).
-Passing `.None` disables the ceiling; `.Some(0)` enforces a ceiling of `0`.
-
-<div class="ref-item" id="std-tape-ShrinkCursor-stage"><a class="ref-name" href="#std-tape-ShrinkCursor-stage">std.tape.ShrinkCursor.stage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L117" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.stage on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.stage(c: ShrinkCursor) -> ShrinkCursor.Stage
-```
-
-The cursor's current coarse lifecycle stage (`Seed`, `Reduce`, `Reframe`, or `Done`).
-
-<div class="ref-item" id="std-tape-ShrinkCursor-stats"><a class="ref-name" href="#std-tape-ShrinkCursor-stats">std.tape.ShrinkCursor.stats</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L133" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.stats on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.stats(c: ShrinkCursor) -> ShrinkCursor.Stats
-```
-
-What the shrink has spent so far. `exhausted` is true only when the replay budget ran out.
-
-<div class="ref-item" id="std-tape-ShrinkCursor-trim_tail"><a class="ref-name" href="#std-tape-ShrinkCursor-trim_tail">std.tape.ShrinkCursor.trim_tail</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/tape/shrink.blood#L411" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.trim_tail on GitHub">std/tape/shrink.blood ↗</a></div>
-
-```blood sig
-pub fn ShrinkCursor.trim_tail(mut c: ShrinkCursor)
-```
-
-Trims the unread tail of a framed cursor's best witness: every draw up to `at` (and the largest
-framed span end when framed) is kept, including zero-frame failures, while an unexecuted seed
-(`at == 0` with no framed spans) and flat cursors are left untouched.
 
 
 ## Constants

@@ -128,6 +128,60 @@ pub struct Attribute { name_start: u64, name_end: u64, prefix_end: u64, local_st
 One attribute of a tag, with offsets into the same buffer as its `Token`. Names keep their
 namespace prefix; `quote` is the original `"` or `'` delimiter byte.
 
+<div class="ref-members" id="of-xml-Attribute">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="xml-Attribute-local" data-of="xml.Attribute"><a class="ref-name" href="#xml-Attribute-local">xml.Attribute.local</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L776" target="_blank" rel="noopener" title="xml.Attribute.local on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.local(a: Attribute, buf: [u8]) -> [u8]
+```
+
+The attribute name after its last colon, or the whole name when unprefixed.
+
+<div class="ref-item" id="xml-Attribute-named" data-of="xml.Attribute"><a class="ref-name" href="#xml-Attribute-named">xml.Attribute.named</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L788" target="_blank" rel="noopener" title="xml.Attribute.named on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.named(a: Attribute, buf: [u8], name: str) -> bool
+```
+
+Whether the attribute's local name equals `name` byte for byte.
+
+<div class="ref-item" id="xml-Attribute-prefix" data-of="xml.Attribute"><a class="ref-name" href="#xml-Attribute-prefix">xml.Attribute.prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L782" target="_blank" rel="noopener" title="xml.Attribute.prefix on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.prefix(a: Attribute, buf: [u8]) -> [u8]
+```
+
+The attribute name before its last colon, or empty when unprefixed.
+
+<div class="ref-item" id="xml-Attribute-qualified" data-of="xml.Attribute"><a class="ref-name" href="#xml-Attribute-qualified">xml.Attribute.qualified</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L770" target="_blank" rel="noopener" title="xml.Attribute.qualified on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.qualified(a: Attribute, buf: [u8]) -> [u8]
+```
+
+The attribute's qualified name bytes.
+
+<div class="ref-item" id="xml-Attribute-raw_value" data-of="xml.Attribute"><a class="ref-name" href="#xml-Attribute-raw_value">xml.Attribute.raw_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L794" target="_blank" rel="noopener" title="xml.Attribute.raw_value on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.raw_value(a: Attribute, buf: [u8]) -> [u8]
+```
+
+The attribute value bytes as written, with entities still encoded.
+
+<div class="ref-item" id="xml-Attribute-value" data-of="xml.Attribute"><a class="ref-name" href="#xml-Attribute-value">xml.Attribute.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L799" target="_blank" rel="noopener" title="xml.Attribute.value on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Attribute.value(a: Attribute, buf: [u8]) -> str
+```
+
+The attribute value with XML entities decoded.
+
+</div>
+
 <div class="ref-item" id="xml-Attributes"><a class="ref-name" href="#xml-Attributes">xml.Attributes</a><a class="ref-of" href="#of-xml-Attributes">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L52" target="_blank" rel="noopener" title="xml.Attributes on GitHub">pkg/xml/types.blood ↗</a></div>
 
 ```blood sig
@@ -135,6 +189,20 @@ pub struct Attributes
 ```
 
 Attribute iterator over a start or empty tag, in document order.
+
+<div class="ref-members" id="of-xml-Attributes">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="xml-Attributes-next" data-of="xml.Attributes"><a class="ref-name" href="#xml-Attributes-next">xml.Attributes.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L586" target="_blank" rel="noopener" title="xml.Attributes.next on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Attributes.next(mut a: Attributes, buf: [u8]) -> Option<Attribute>
+```
+
+Parse the next attribute from a validated tag. Returns `None` at the tag terminator.
+
+</div>
 
 <div class="ref-item" id="xml-Options"><a class="ref-name" href="#xml-Options">xml.Options</a><a class="ref-of" href="#of-xml-Options">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L71" target="_blank" rel="noopener" title="xml.Options on GitHub">pkg/xml/types.blood ↗</a></div>
 
@@ -149,6 +217,21 @@ defaults to `2 * max_token_bytes`, saturating at `std.u64.MAX`). When `reject_du
 is `true`, a tag repeating a qualified attribute name fails `Error.Malformed` with
 `Fault.BadAttribute` (XML 1.0 §3.1 WFC: Unique Att Spec).
 
+<div class="ref-members" id="of-xml-Options">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="xml-Options-standard" data-of="xml.Options"><a class="ref-name" href="#xml-Options-standard">xml.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L80" target="_blank" rel="noopener" title="xml.Options.standard on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Options.standard() -> Options
+```
+
+Default options: 16 MiB per pending token, 65,536 attributes per tag, `max_buffer_bytes = 0`
+(effective 32 MiB via `try_push`), and duplicate qualified attributes rejected.
+
+</div>
+
 <div class="ref-item" id="xml-Scanner"><a class="ref-name" href="#xml-Scanner">xml.Scanner</a><a class="ref-of" href="#of-xml-Scanner">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L43" target="_blank" rel="noopener" title="xml.Scanner on GitHub">pkg/xml/scanner.blood ↗</a></div>
 
 ```blood sig
@@ -160,6 +243,101 @@ A pull scanner over XML bytes fed in arbitrary chunks. Offsets in a `Token` inde
 The scanner holds only the unread suffix of the last pending token, bounded by
 `Options.max_token_bytes`; scanning resumes from carried state across chunks so a long
 text run or markup token is walked linearly, not rescanned from its start on every push.
+
+<div class="ref-members" id="of-xml-Scanner">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="xml-Scanner-buffer" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-buffer">xml.Scanner.buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L130" target="_blank" rel="noopener" title="xml.Scanner.buffer on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.buffer(s: Scanner) -> [u8]
+```
+
+The current bytes; token offsets index this view until the next `push`.
+
+<div class="ref-item" id="xml-Scanner-buffered_bytes" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-buffered_bytes">xml.Scanner.buffered_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L142" target="_blank" rel="noopener" title="xml.Scanner.buffered_bytes on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.buffered_bytes(s: Scanner) -> u64
+```
+
+Unread bytes held in the carry buffer.
+
+<div class="ref-item" id="xml-Scanner-examined_bytes" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-examined_bytes">xml.Scanner.examined_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L150" target="_blank" rel="noopener" title="xml.Scanner.examined_bytes on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.examined_bytes(s: Scanner) -> u64
+```
+
+Bytes examined by scanning work so far. Deterministic diagnostic counter used to prove that
+resuming across chunks scales linearly with input and chunk count.
+
+<div class="ref-item" id="xml-Scanner-finish" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-finish">xml.Scanner.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L124" target="_blank" rel="noopener" title="xml.Scanner.finish on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.finish(mut s: Scanner)
+```
+
+Mark physical end of input. An incomplete token then fails `Error.Truncated`.
+
+<div class="ref-item" id="xml-Scanner-new" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-new">xml.Scanner.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L55" target="_blank" rel="noopener" title="xml.Scanner.new on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.new() -> Scanner
+```
+
+A scanner with `Options.standard()`.
+
+<div class="ref-item" id="xml-Scanner-next" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-next">xml.Scanner.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L257" target="_blank" rel="noopener" title="xml.Scanner.next on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.next(mut s: Scanner) -> Step fails { Error }
+```
+
+Pull the next token, `NeedMore`, or `Eof`. Errors are terminal: the scanner is poisoned and
+later calls fail `Error.WrongState`.
+
+<div class="ref-item" id="xml-Scanner-offset" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-offset">xml.Scanner.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L136" target="_blank" rel="noopener" title="xml.Scanner.offset on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.offset(s: Scanner) -> u64
+```
+
+Absolute byte offset of the next unconsumed byte.
+
+<div class="ref-item" id="xml-Scanner-push" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-push">xml.Scanner.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L82" target="_blank" rel="noopener" title="xml.Scanner.push on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.push(mut s: Scanner, chunk: [u8])
+```
+
+Append a chunk, compacting consumed bytes first. Does not enforce `Options.max_buffer_bytes`;
+use `Scanner.try_push` when chunk sizes or draining cadence are untrusted. A push after
+`finish` or an earlier failure poisons the scanner; the next `next` answers `Error.WrongState`.
+
+<div class="ref-item" id="xml-Scanner-try_push" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-try_push">xml.Scanner.try_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L102" target="_blank" rel="noopener" title="xml.Scanner.try_push on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.try_push(mut s: Scanner, chunk: [u8]) fails { Error }
+```
+
+Append a chunk after compacting consumed bytes, checking `Options.max_buffer_bytes` (`0` means
+`2 * max_token_bytes`, saturating at `std.u64.MAX`) before compacting or allocating. If unread
+bytes plus `chunk.len` exceed the cap, fails `Error.TooLarge` without mutating the buffer or
+poisoning the scanner so callers can drain `next` or retry with a smaller slice. Calling on a
+poisoned scanner or after `finish` fails `Error.WrongState` (and pushing after `finish`
+poisons the scanner).
+
+<div class="ref-item" id="xml-Scanner-with_options" data-of="xml.Scanner"><a class="ref-name" href="#xml-Scanner-with_options">xml.Scanner.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L60" target="_blank" rel="noopener" title="xml.Scanner.with_options on GitHub">pkg/xml/scanner.blood ↗</a></div>
+
+```blood sig
+pub fn Scanner.with_options(opts: Options) -> Scanner
+```
+
+A scanner with explicit token and attribute bounds.
+
+</div>
 
 <div class="ref-item" id="xml-Token"><a class="ref-name" href="#xml-Token">xml.Token</a><a class="ref-of" href="#of-xml-Token">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L24" target="_blank" rel="noopener" title="xml.Token on GitHub">pkg/xml/types.blood ↗</a></div>
 
@@ -173,6 +351,76 @@ One token with byte offsets into `Scanner.buffer()`. The offsets stay valid unti
 the colon before `local_start`; both equal `name_start` for an unprefixed name. `body` is the
 inner payload: raw text, comment/CDATA content, PI data after its target, declaration bytes
 after `<!`, or for tags the bytes after the qualified name through the closing delimiter.
+
+<div class="ref-members" id="of-xml-Token">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="xml-Token-attr" data-of="xml.Token"><a class="ref-name" href="#xml-Token-attr">xml.Token.attr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L758" target="_blank" rel="noopener" title="xml.Token.attr on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Token.attr(t: Token, buf: [u8], name: str) -> Option<Attribute>
+```
+
+The first attribute of `t` whose local name equals `name`.
+
+<div class="ref-item" id="xml-Token-attr_qualified" data-of="xml.Token"><a class="ref-name" href="#xml-Token-attr_qualified">xml.Token.attr_qualified</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L764" target="_blank" rel="noopener" title="xml.Token.attr_qualified on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Token.attr_qualified(t: Token, buf: [u8], qualified: str) -> Option<Attribute>
+```
+
+The first attribute of `t` whose qualified name equals `qualified`.
+
+<div class="ref-item" id="xml-Token-attrs" data-of="xml.Token"><a class="ref-name" href="#xml-Token-attrs">xml.Token.attrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L484" target="_blank" rel="noopener" title="xml.Token.attrs on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Token.attrs(t: Token, buf: [u8]) -> Attributes
+```
+
+Iterate the attributes of a start or empty tag; other kinds answer an empty iterator.
+
+<div class="ref-item" id="xml-Token-content" data-of="xml.Token"><a class="ref-name" href="#xml-Token-content">xml.Token.content</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L478" target="_blank" rel="noopener" title="xml.Token.content on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Token.content(t: Token, buf: [u8]) -> [u8]
+```
+
+The token's inner payload bytes; see `Token.body_start`.
+
+<div class="ref-item" id="xml-Token-local" data-of="xml.Token"><a class="ref-name" href="#xml-Token-local">xml.Token.local</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L460" target="_blank" rel="noopener" title="xml.Token.local on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Token.local(t: Token, buf: [u8]) -> [u8]
+```
+
+The token name after its last colon, or the whole name when unprefixed.
+
+<div class="ref-item" id="xml-Token-named" data-of="xml.Token"><a class="ref-name" href="#xml-Token-named">xml.Token.named</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L472" target="_blank" rel="noopener" title="xml.Token.named on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Token.named(t: Token, buf: [u8], name: str) -> bool
+```
+
+Whether the token's local name equals `name` byte for byte.
+
+<div class="ref-item" id="xml-Token-prefix" data-of="xml.Token"><a class="ref-name" href="#xml-Token-prefix">xml.Token.prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L466" target="_blank" rel="noopener" title="xml.Token.prefix on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Token.prefix(t: Token, buf: [u8]) -> [u8]
+```
+
+The token name before its last colon, or empty when unprefixed.
+
+<div class="ref-item" id="xml-Token-qualified" data-of="xml.Token"><a class="ref-name" href="#xml-Token-qualified">xml.Token.qualified</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L454" target="_blank" rel="noopener" title="xml.Token.qualified on GitHub">pkg/xml/types.blood ↗</a></div>
+
+```blood sig
+pub fn Token.qualified(t: Token, buf: [u8]) -> [u8]
+```
+
+The token's qualified name bytes (tag name, PI target or declaration keyword), or empty.
+
+</div>
 
 
 ## Enums
@@ -252,237 +500,6 @@ pub fn escape_text(mut out: std.bytes.Bytes, s: str)
 
 Append `s` escaped for XML text: `& < >` and CR only; quotes stay literal, and invalid
 XML 1.0 control bytes plus `U+FFFE`/`U+FFFF` are dropped.
-
-
-## Methods
-
-<p class="ref-owner" id="of-xml-Attribute"><a href="#xml-Attribute">xml.Attribute</a></p>
-
-<div class="ref-item" id="xml-Attribute-local"><a class="ref-name" href="#xml-Attribute-local">xml.Attribute.local</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L776" target="_blank" rel="noopener" title="xml.Attribute.local on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.local(a: Attribute, buf: [u8]) -> [u8]
-```
-
-The attribute name after its last colon, or the whole name when unprefixed.
-
-<div class="ref-item" id="xml-Attribute-named"><a class="ref-name" href="#xml-Attribute-named">xml.Attribute.named</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L788" target="_blank" rel="noopener" title="xml.Attribute.named on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.named(a: Attribute, buf: [u8], name: str) -> bool
-```
-
-Whether the attribute's local name equals `name` byte for byte.
-
-<div class="ref-item" id="xml-Attribute-prefix"><a class="ref-name" href="#xml-Attribute-prefix">xml.Attribute.prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L782" target="_blank" rel="noopener" title="xml.Attribute.prefix on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.prefix(a: Attribute, buf: [u8]) -> [u8]
-```
-
-The attribute name before its last colon, or empty when unprefixed.
-
-<div class="ref-item" id="xml-Attribute-qualified"><a class="ref-name" href="#xml-Attribute-qualified">xml.Attribute.qualified</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L770" target="_blank" rel="noopener" title="xml.Attribute.qualified on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.qualified(a: Attribute, buf: [u8]) -> [u8]
-```
-
-The attribute's qualified name bytes.
-
-<div class="ref-item" id="xml-Attribute-raw_value"><a class="ref-name" href="#xml-Attribute-raw_value">xml.Attribute.raw_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L794" target="_blank" rel="noopener" title="xml.Attribute.raw_value on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.raw_value(a: Attribute, buf: [u8]) -> [u8]
-```
-
-The attribute value bytes as written, with entities still encoded.
-
-<div class="ref-item" id="xml-Attribute-value"><a class="ref-name" href="#xml-Attribute-value">xml.Attribute.value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L799" target="_blank" rel="noopener" title="xml.Attribute.value on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Attribute.value(a: Attribute, buf: [u8]) -> str
-```
-
-The attribute value with XML entities decoded.
-
-<p class="ref-owner" id="of-xml-Attributes"><a href="#xml-Attributes">xml.Attributes</a></p>
-
-<div class="ref-item" id="xml-Attributes-next"><a class="ref-name" href="#xml-Attributes-next">xml.Attributes.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L586" target="_blank" rel="noopener" title="xml.Attributes.next on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Attributes.next(mut a: Attributes, buf: [u8]) -> Option<Attribute>
-```
-
-Parse the next attribute from a validated tag. Returns `None` at the tag terminator.
-
-<p class="ref-owner" id="of-xml-Options"><a href="#xml-Options">xml.Options</a></p>
-
-<div class="ref-item" id="xml-Options-standard"><a class="ref-name" href="#xml-Options-standard">xml.Options.standard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L80" target="_blank" rel="noopener" title="xml.Options.standard on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Options.standard() -> Options
-```
-
-Default options: 16 MiB per pending token, 65,536 attributes per tag, `max_buffer_bytes = 0`
-(effective 32 MiB via `try_push`), and duplicate qualified attributes rejected.
-
-<p class="ref-owner" id="of-xml-Scanner"><a href="#xml-Scanner">xml.Scanner</a></p>
-
-<div class="ref-item" id="xml-Scanner-buffer"><a class="ref-name" href="#xml-Scanner-buffer">xml.Scanner.buffer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L130" target="_blank" rel="noopener" title="xml.Scanner.buffer on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.buffer(s: Scanner) -> [u8]
-```
-
-The current bytes; token offsets index this view until the next `push`.
-
-<div class="ref-item" id="xml-Scanner-buffered_bytes"><a class="ref-name" href="#xml-Scanner-buffered_bytes">xml.Scanner.buffered_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L142" target="_blank" rel="noopener" title="xml.Scanner.buffered_bytes on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.buffered_bytes(s: Scanner) -> u64
-```
-
-Unread bytes held in the carry buffer.
-
-<div class="ref-item" id="xml-Scanner-examined_bytes"><a class="ref-name" href="#xml-Scanner-examined_bytes">xml.Scanner.examined_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L150" target="_blank" rel="noopener" title="xml.Scanner.examined_bytes on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.examined_bytes(s: Scanner) -> u64
-```
-
-Bytes examined by scanning work so far. Deterministic diagnostic counter used to prove that
-resuming across chunks scales linearly with input and chunk count.
-
-<div class="ref-item" id="xml-Scanner-finish"><a class="ref-name" href="#xml-Scanner-finish">xml.Scanner.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L124" target="_blank" rel="noopener" title="xml.Scanner.finish on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.finish(mut s: Scanner)
-```
-
-Mark physical end of input. An incomplete token then fails `Error.Truncated`.
-
-<div class="ref-item" id="xml-Scanner-new"><a class="ref-name" href="#xml-Scanner-new">xml.Scanner.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L55" target="_blank" rel="noopener" title="xml.Scanner.new on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.new() -> Scanner
-```
-
-A scanner with `Options.standard()`.
-
-<div class="ref-item" id="xml-Scanner-next"><a class="ref-name" href="#xml-Scanner-next">xml.Scanner.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L257" target="_blank" rel="noopener" title="xml.Scanner.next on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.next(mut s: Scanner) -> Step fails { Error }
-```
-
-Pull the next token, `NeedMore`, or `Eof`. Errors are terminal: the scanner is poisoned and
-later calls fail `Error.WrongState`.
-
-<div class="ref-item" id="xml-Scanner-offset"><a class="ref-name" href="#xml-Scanner-offset">xml.Scanner.offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L136" target="_blank" rel="noopener" title="xml.Scanner.offset on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.offset(s: Scanner) -> u64
-```
-
-Absolute byte offset of the next unconsumed byte.
-
-<div class="ref-item" id="xml-Scanner-push"><a class="ref-name" href="#xml-Scanner-push">xml.Scanner.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L82" target="_blank" rel="noopener" title="xml.Scanner.push on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.push(mut s: Scanner, chunk: [u8])
-```
-
-Append a chunk, compacting consumed bytes first. Does not enforce `Options.max_buffer_bytes`;
-use `Scanner.try_push` when chunk sizes or draining cadence are untrusted. A push after
-`finish` or an earlier failure poisons the scanner; the next `next` answers `Error.WrongState`.
-
-<div class="ref-item" id="xml-Scanner-try_push"><a class="ref-name" href="#xml-Scanner-try_push">xml.Scanner.try_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L102" target="_blank" rel="noopener" title="xml.Scanner.try_push on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.try_push(mut s: Scanner, chunk: [u8]) fails { Error }
-```
-
-Append a chunk after compacting consumed bytes, checking `Options.max_buffer_bytes` (`0` means
-`2 * max_token_bytes`, saturating at `std.u64.MAX`) before compacting or allocating. If unread
-bytes plus `chunk.len` exceed the cap, fails `Error.TooLarge` without mutating the buffer or
-poisoning the scanner so callers can drain `next` or retry with a smaller slice. Calling on a
-poisoned scanner or after `finish` fails `Error.WrongState` (and pushing after `finish`
-poisons the scanner).
-
-<div class="ref-item" id="xml-Scanner-with_options"><a class="ref-name" href="#xml-Scanner-with_options">xml.Scanner.with_options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/scanner.blood#L60" target="_blank" rel="noopener" title="xml.Scanner.with_options on GitHub">pkg/xml/scanner.blood ↗</a></div>
-
-```blood sig
-pub fn Scanner.with_options(opts: Options) -> Scanner
-```
-
-A scanner with explicit token and attribute bounds.
-
-<p class="ref-owner" id="of-xml-Token"><a href="#xml-Token">xml.Token</a></p>
-
-<div class="ref-item" id="xml-Token-attr"><a class="ref-name" href="#xml-Token-attr">xml.Token.attr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L758" target="_blank" rel="noopener" title="xml.Token.attr on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Token.attr(t: Token, buf: [u8], name: str) -> Option<Attribute>
-```
-
-The first attribute of `t` whose local name equals `name`.
-
-<div class="ref-item" id="xml-Token-attr_qualified"><a class="ref-name" href="#xml-Token-attr_qualified">xml.Token.attr_qualified</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L764" target="_blank" rel="noopener" title="xml.Token.attr_qualified on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Token.attr_qualified(t: Token, buf: [u8], qualified: str) -> Option<Attribute>
-```
-
-The first attribute of `t` whose qualified name equals `qualified`.
-
-<div class="ref-item" id="xml-Token-attrs"><a class="ref-name" href="#xml-Token-attrs">xml.Token.attrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L484" target="_blank" rel="noopener" title="xml.Token.attrs on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Token.attrs(t: Token, buf: [u8]) -> Attributes
-```
-
-Iterate the attributes of a start or empty tag; other kinds answer an empty iterator.
-
-<div class="ref-item" id="xml-Token-content"><a class="ref-name" href="#xml-Token-content">xml.Token.content</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L478" target="_blank" rel="noopener" title="xml.Token.content on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Token.content(t: Token, buf: [u8]) -> [u8]
-```
-
-The token's inner payload bytes; see `Token.body_start`.
-
-<div class="ref-item" id="xml-Token-local"><a class="ref-name" href="#xml-Token-local">xml.Token.local</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L460" target="_blank" rel="noopener" title="xml.Token.local on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Token.local(t: Token, buf: [u8]) -> [u8]
-```
-
-The token name after its last colon, or the whole name when unprefixed.
-
-<div class="ref-item" id="xml-Token-named"><a class="ref-name" href="#xml-Token-named">xml.Token.named</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L472" target="_blank" rel="noopener" title="xml.Token.named on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Token.named(t: Token, buf: [u8], name: str) -> bool
-```
-
-Whether the token's local name equals `name` byte for byte.
-
-<div class="ref-item" id="xml-Token-prefix"><a class="ref-name" href="#xml-Token-prefix">xml.Token.prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L466" target="_blank" rel="noopener" title="xml.Token.prefix on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Token.prefix(t: Token, buf: [u8]) -> [u8]
-```
-
-The token name before its last colon, or empty when unprefixed.
-
-<div class="ref-item" id="xml-Token-qualified"><a class="ref-name" href="#xml-Token-qualified">xml.Token.qualified</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/xml/types.blood#L454" target="_blank" rel="noopener" title="xml.Token.qualified on GitHub">pkg/xml/types.blood ↗</a></div>
-
-```blood sig
-pub fn Token.qualified(t: Token, buf: [u8]) -> [u8]
-```
-
-The token's qualified name bytes (tag name, PI target or declaration keyword), or empty.
 
 
 ## Trait implementations

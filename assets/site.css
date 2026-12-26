@@ -671,23 +671,30 @@ html:has(.ref-page) { scroll-padding-top: calc(var(--top) + 84px); }
 .ref-kind > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .15s; }
 .ref-kind[open] > summary::before { transform: rotate(45deg); border-color: var(--red-ink); }
 .ref-kind > summary:hover { color: var(--red-ink); }
-.ref-kind > p { margin: 14px 0 6px 22px; font: 600 13.5px/1.5 var(--mono); overflow-wrap: anywhere; }
-.ref-kind > p a { color: var(--ink-2); }
-.ref-kind > p a:hover { color: var(--red-ink); }
+.ref-type > p { margin: 14px 0 6px 22px; font: 600 13.5px/1.5 var(--mono); overflow-wrap: anywhere; }
+.ref-type > p a { color: var(--ink); }
+.ref-type > p a:hover { color: var(--red-ink); }
 .content .ref-kind ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 2px 14px; list-style: none; margin: 0 0 26px 12px; padding: 0; }
 .ref-kind li { margin: 0; min-width: 0; }
 .ref-kind li a { display: block; padding: 6px 10px; border-radius: 3px; font: 13.5px/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.content .ref-type ul { margin: 0 0 16px 28px; }
+.ref-type li a { color: var(--ink-2); }
 .ref-kind li a:hover { background: var(--panel-2); color: var(--red-ink); text-decoration: none; }
 .ref-path { color: var(--ink-3); }
 
 /* Item entries. */
 .ref-page.std-page h1 { text-transform: none; }
 .ref-page .toc a { overflow-wrap: anywhere; }
+.ref-members { margin: 30px 0 0; padding-left: 22px; border-left: 1px solid var(--line-2); }
+.ref-members .ref-name { font-size: 15px; }
+.ref-members .ref-item { margin-top: 32px; padding-top: 22px; }
+.ref-sub { margin: 0; font: 500 12px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.ref-item ~ .ref-sub { margin-top: 44px; }
 .ref-owner { margin: 56px 0 0; padding: 11px 14px; font: 600 15px/1.5 var(--mono); overflow-wrap: anywhere; background: var(--panel); border-left: 2px solid var(--red); }
 .ref-owner a { color: var(--ink); }
 .ref-owner a:hover { color: var(--red-ink); }
 .ref-item { display: flex; flex-wrap: wrap; align-items: baseline; gap: 6px 16px; margin: 44px 0 14px; padding-top: 26px; border-top: 1px solid var(--line); }
-:is(h2, .ref-owner) + .ref-item { margin-top: 0; border-top: 0; }
+:is(h2, .ref-owner, .ref-sub) + .ref-item { margin-top: 0; border-top: 0; }
 .ref-name { font: 600 16.5px/1.5 var(--mono); color: var(--ink) !important; text-decoration: none !important; }
 .ref-name .ref-path { font-weight: 400; }
 .ref-name:hover { color: var(--red-ink) !important; }
@@ -723,7 +730,9 @@ a.name:hover code { color: var(--red-ink); border-color: var(--red-line); backgr
 @media (max-width: 620px) {
   .ref-grid tbody { grid-template-columns: minmax(0, 1fr); }
   .content .ref-kind ul { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-left: 0; }
-  .ref-kind > p { margin-left: 10px; }
+  .ref-type > p { margin-left: 10px; }
+  .content .ref-type ul { margin-left: 12px; }
+  .ref-members { padding-left: 14px; }
   .ref-codes tr { grid-template-columns: minmax(0, 1fr); padding-left: 10px; padding-right: 10px; }
   .crumbs .sec { display: none; }
   .ref-page .am-label { min-width: 0; }

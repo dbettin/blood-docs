@@ -71,11 +71,35 @@ What `std.Ord.cmp` answers.
 pub type NonMaxU16 = u16 where self < std.u16.MAX
 ```
 
+<div class="ref-members" id="of-std-NonMaxU16">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-NonMaxU16-new" data-of="std.NonMaxU16"><a class="ref-name" href="#std-NonMaxU16-new">std.NonMaxU16.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1033" target="_blank" rel="noopener" title="std.NonMaxU16.new on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub fn std.NonMaxU16.new(v: u16) -> std.Option<std.NonMaxU16>
+```
+
+</div>
+
 <div class="ref-item" id="std-NonMaxU32"><a class="ref-name" href="#std-NonMaxU32">std.NonMaxU32</a><a class="ref-of" href="#of-std-NonMaxU32">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1016" target="_blank" rel="noopener" title="std.NonMaxU32 on GitHub">std/num.blood ↗</a></div>
 
 ```blood sig
 pub type NonMaxU32 = u32 where self < std.u32.MAX
 ```
+
+<div class="ref-members" id="of-std-NonMaxU32">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-NonMaxU32-new" data-of="std.NonMaxU32"><a class="ref-name" href="#std-NonMaxU32-new">std.NonMaxU32.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1035" target="_blank" rel="noopener" title="std.NonMaxU32.new on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub fn std.NonMaxU32.new(v: u32) -> std.Option<std.NonMaxU32>
+```
+
+</div>
 
 <div class="ref-item" id="std-NonMaxU64"><a class="ref-name" href="#std-NonMaxU64">std.NonMaxU64</a><a class="ref-of" href="#of-std-NonMaxU64">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1017" target="_blank" rel="noopener" title="std.NonMaxU64 on GitHub">std/num.blood ↗</a></div>
 
@@ -83,11 +107,37 @@ pub type NonMaxU32 = u32 where self < std.u32.MAX
 pub type NonMaxU64 = u64 where self < std.u64.MAX
 ```
 
+<div class="ref-members" id="of-std-NonMaxU64">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-NonMaxU64-new" data-of="std.NonMaxU64"><a class="ref-name" href="#std-NonMaxU64-new">std.NonMaxU64.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1037" target="_blank" rel="noopener" title="std.NonMaxU64.new on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub fn std.NonMaxU64.new(v: u64) -> std.Option<std.NonMaxU64>
+```
+
+</div>
+
 <div class="ref-item" id="std-NonMaxU8"><a class="ref-name" href="#std-NonMaxU8">std.NonMaxU8</a><a class="ref-of" href="#of-std-NonMaxU8">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1014" target="_blank" rel="noopener" title="std.NonMaxU8 on GitHub">std/num.blood ↗</a></div>
 
 ```blood sig
 pub type NonMaxU8 = u8 where self < std.u8.MAX
 ```
+
+<div class="ref-members" id="of-std-NonMaxU8">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-NonMaxU8-new" data-of="std.NonMaxU8"><a class="ref-name" href="#std-NonMaxU8-new">std.NonMaxU8.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1031" target="_blank" rel="noopener" title="std.NonMaxU8.new on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub fn std.NonMaxU8.new(v: u8) -> std.Option<std.NonMaxU8>
+```
+
+Returns `.Some(v)` when `v < MAX`, or `.None` at `MAX`.
+
+</div>
 
 <div class="ref-item" id="std-NonZeroU16"><a class="ref-name" href="#std-NonZeroU16">std.NonZeroU16</a><a class="ref-of" href="#of-std-NonZeroU16">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1011" target="_blank" rel="noopener" title="std.NonZeroU16 on GitHub">std/num.blood ↗</a></div>
 
@@ -95,17 +145,53 @@ pub type NonMaxU8 = u8 where self < std.u8.MAX
 pub type NonZeroU16 = u16 where self != 0
 ```
 
+<div class="ref-members" id="of-std-NonZeroU16">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-NonZeroU16-new" data-of="std.NonZeroU16"><a class="ref-name" href="#std-NonZeroU16-new">std.NonZeroU16.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1023" target="_blank" rel="noopener" title="std.NonZeroU16.new on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub fn std.NonZeroU16.new(v: u16) -> std.Option<std.NonZeroU16>
+```
+
+</div>
+
 <div class="ref-item" id="std-NonZeroU32"><a class="ref-name" href="#std-NonZeroU32">std.NonZeroU32</a><a class="ref-of" href="#of-std-NonZeroU32">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1012" target="_blank" rel="noopener" title="std.NonZeroU32 on GitHub">std/num.blood ↗</a></div>
 
 ```blood sig
 pub type NonZeroU32 = u32 where self != 0
 ```
 
+<div class="ref-members" id="of-std-NonZeroU32">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-NonZeroU32-new" data-of="std.NonZeroU32"><a class="ref-name" href="#std-NonZeroU32-new">std.NonZeroU32.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1025" target="_blank" rel="noopener" title="std.NonZeroU32.new on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub fn std.NonZeroU32.new(v: u32) -> std.Option<std.NonZeroU32>
+```
+
+</div>
+
 <div class="ref-item" id="std-NonZeroU64"><a class="ref-name" href="#std-NonZeroU64">std.NonZeroU64</a><a class="ref-of" href="#of-std-NonZeroU64">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1013" target="_blank" rel="noopener" title="std.NonZeroU64 on GitHub">std/num.blood ↗</a></div>
 
 ```blood sig
 pub type NonZeroU64 = u64 where self != 0
 ```
+
+<div class="ref-members" id="of-std-NonZeroU64">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-NonZeroU64-new" data-of="std.NonZeroU64"><a class="ref-name" href="#std-NonZeroU64-new">std.NonZeroU64.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1027" target="_blank" rel="noopener" title="std.NonZeroU64.new on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub fn std.NonZeroU64.new(v: u64) -> std.Option<std.NonZeroU64>
+```
+
+</div>
 
 <div class="ref-item" id="std-NonZeroU8"><a class="ref-name" href="#std-NonZeroU8">std.NonZeroU8</a><a class="ref-of" href="#of-std-NonZeroU8">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1010" target="_blank" rel="noopener" title="std.NonZeroU8 on GitHub">std/num.blood ↗</a></div>
 
@@ -114,6 +200,20 @@ pub type NonZeroU8 = u8 where self != 0
 ```
 
 Non-zero and non-maximum unsigned integers; each reserves one value for `Option<T>`.
+
+<div class="ref-members" id="of-std-NonZeroU8">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-NonZeroU8-new" data-of="std.NonZeroU8"><a class="ref-name" href="#std-NonZeroU8-new">std.NonZeroU8.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1021" target="_blank" rel="noopener" title="std.NonZeroU8.new on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub fn std.NonZeroU8.new(v: u8) -> std.Option<std.NonZeroU8>
+```
+
+Returns `.Some(v)` when `v != 0`, or `.None` when `v == 0`.
+
+</div>
 
 
 ## Traits
@@ -129,6 +229,18 @@ each field's own default, and for a derived enum the single variant marked with
 `@std.Default(default)`. A trait function that returns `Self` takes its impl from where its
 value goes, so `let p: Point = std.Default.default();` names no type.
 
+<div class="ref-members" id="of-std-Default">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Default-default" data-of="std.Default"><a class="ref-name" href="#std-Default-default">std.Default.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L167" target="_blank" rel="noopener" title="std.Default.default on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+fn std.Default.default() -> Self from {}
+```
+
+</div>
+
 <div class="ref-item" id="std-Eq"><a class="ref-name" href="#std-Eq">std.Eq</a><a class="ref-of" href="#of-std-Eq">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L129" target="_blank" rel="noopener" title="std.Eq on GitHub">std/num.blood ↗</a></div>
 
 ```blood sig
@@ -137,6 +249,18 @@ pub trait Eq
 
 Field-by-field equality.
 
+<div class="ref-members" id="of-std-Eq">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Eq-eq" data-of="std.Eq"><a class="ref-name" href="#std-Eq-eq">std.Eq.eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L130" target="_blank" rel="noopener" title="std.Eq.eq on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+fn std.Eq.eq(a: Self, b: Self) -> bool
+```
+
+</div>
+
 <div class="ref-item" id="std-Hash"><a class="ref-name" href="#std-Hash">std.Hash</a><a class="ref-of" href="#of-std-Hash">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L156" target="_blank" rel="noopener" title="std.Hash on GitHub">std/num.blood ↗</a></div>
 
 ```blood sig
@@ -144,6 +268,18 @@ pub trait Hash
 ```
 
 A 64-bit FNV-1a hash of the fields in order (and an enum's variant position first).
+
+<div class="ref-members" id="of-std-Hash">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Hash-hash" data-of="std.Hash"><a class="ref-name" href="#std-Hash-hash">std.Hash.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L157" target="_blank" rel="noopener" title="std.Hash.hash on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+fn std.Hash.hash(v: Self) -> u64
+```
+
+</div>
 
 <div class="ref-item" id="std-Ord"><a class="ref-name" href="#std-Ord">std.Ord</a><a class="ref-of" href="#of-std-Ord">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L145" target="_blank" rel="noopener" title="std.Ord on GitHub">std/num.blood ↗</a></div>
 
@@ -157,42 +293,17 @@ Lexicographic: the first field that differs decides; an enum's variants order by
 first. A float NaN is the one value that compares with nothing, so `unordered` names it and
 `std.num.min`, `max` and `clamp` return the other operand rather than a NaN.
 
+<div class="ref-members" id="of-std-Ord">
 
-## Trait methods
+<p class="ref-sub">Methods</p>
 
-<p class="ref-owner" id="of-std-Default"><a href="#std-Default">std.Default</a></p>
-
-<div class="ref-item" id="std-Default-default"><a class="ref-name" href="#std-Default-default">std.Default.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L167" target="_blank" rel="noopener" title="std.Default.default on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-fn std.Default.default() -> Self from {}
-```
-
-<p class="ref-owner" id="of-std-Eq"><a href="#std-Eq">std.Eq</a></p>
-
-<div class="ref-item" id="std-Eq-eq"><a class="ref-name" href="#std-Eq-eq">std.Eq.eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L130" target="_blank" rel="noopener" title="std.Eq.eq on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-fn std.Eq.eq(a: Self, b: Self) -> bool
-```
-
-<p class="ref-owner" id="of-std-Hash"><a href="#std-Hash">std.Hash</a></p>
-
-<div class="ref-item" id="std-Hash-hash"><a class="ref-name" href="#std-Hash-hash">std.Hash.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L157" target="_blank" rel="noopener" title="std.Hash.hash on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-fn std.Hash.hash(v: Self) -> u64
-```
-
-<p class="ref-owner" id="of-std-Ord"><a href="#std-Ord">std.Ord</a></p>
-
-<div class="ref-item" id="std-Ord-cmp"><a class="ref-name" href="#std-Ord-cmp">std.Ord.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L146" target="_blank" rel="noopener" title="std.Ord.cmp on GitHub">std/num.blood ↗</a></div>
+<div class="ref-item" id="std-Ord-cmp" data-of="std.Ord"><a class="ref-name" href="#std-Ord-cmp">std.Ord.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L146" target="_blank" rel="noopener" title="std.Ord.cmp on GitHub">std/num.blood ↗</a></div>
 
 ```blood sig
 fn std.Ord.cmp(a: Self, b: Self) -> Ordering
 ```
 
-<div class="ref-item" id="std-Ord-unordered"><a class="ref-name" href="#std-Ord-unordered">std.Ord.unordered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L150" target="_blank" rel="noopener" title="std.Ord.unordered on GitHub">std/num.blood ↗</a></div>
+<div class="ref-item" id="std-Ord-unordered" data-of="std.Ord"><a class="ref-name" href="#std-Ord-unordered">std.Ord.unordered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L150" target="_blank" rel="noopener" title="std.Ord.unordered on GitHub">std/num.blood ↗</a></div>
 
 ```blood sig
 fn std.Ord.unordered(v: Self) -> bool
@@ -201,6 +312,8 @@ fn std.Ord.unordered(v: Self) -> bool
 Whether `v` is unordered, as a float NaN is: no other value takes its place in `cmp`, so
 `min`, `max` and `clamp` skip it. A type derived with `@derive(std.Ord)` answers whether
 any field of it does.
+
+</div>
 
 
 ## Functions
@@ -1113,74 +1226,6 @@ Wrapping negation modulo `2^8` (`0i8.wrapping_sub(x)`): `0` yields `0` and `std.
 ```blood sig
 pub fn std.i8.wrapping_sub(lhs: i8, rhs: i8) -> i8 = @intrinsic("wrapping_sub")
 ```
-
-<p class="ref-owner" id="of-std-NonMaxU16"><a href="#std-NonMaxU16">std.NonMaxU16</a></p>
-
-<div class="ref-item" id="std-NonMaxU16-new"><a class="ref-name" href="#std-NonMaxU16-new">std.NonMaxU16.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1033" target="_blank" rel="noopener" title="std.NonMaxU16.new on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub fn std.NonMaxU16.new(v: u16) -> std.Option<std.NonMaxU16>
-```
-
-<p class="ref-owner" id="of-std-NonMaxU32"><a href="#std-NonMaxU32">std.NonMaxU32</a></p>
-
-<div class="ref-item" id="std-NonMaxU32-new"><a class="ref-name" href="#std-NonMaxU32-new">std.NonMaxU32.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1035" target="_blank" rel="noopener" title="std.NonMaxU32.new on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub fn std.NonMaxU32.new(v: u32) -> std.Option<std.NonMaxU32>
-```
-
-<p class="ref-owner" id="of-std-NonMaxU64"><a href="#std-NonMaxU64">std.NonMaxU64</a></p>
-
-<div class="ref-item" id="std-NonMaxU64-new"><a class="ref-name" href="#std-NonMaxU64-new">std.NonMaxU64.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1037" target="_blank" rel="noopener" title="std.NonMaxU64.new on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub fn std.NonMaxU64.new(v: u64) -> std.Option<std.NonMaxU64>
-```
-
-<p class="ref-owner" id="of-std-NonMaxU8"><a href="#std-NonMaxU8">std.NonMaxU8</a></p>
-
-<div class="ref-item" id="std-NonMaxU8-new"><a class="ref-name" href="#std-NonMaxU8-new">std.NonMaxU8.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1031" target="_blank" rel="noopener" title="std.NonMaxU8.new on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub fn std.NonMaxU8.new(v: u8) -> std.Option<std.NonMaxU8>
-```
-
-Returns `.Some(v)` when `v < MAX`, or `.None` at `MAX`.
-
-<p class="ref-owner" id="of-std-NonZeroU16"><a href="#std-NonZeroU16">std.NonZeroU16</a></p>
-
-<div class="ref-item" id="std-NonZeroU16-new"><a class="ref-name" href="#std-NonZeroU16-new">std.NonZeroU16.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1023" target="_blank" rel="noopener" title="std.NonZeroU16.new on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub fn std.NonZeroU16.new(v: u16) -> std.Option<std.NonZeroU16>
-```
-
-<p class="ref-owner" id="of-std-NonZeroU32"><a href="#std-NonZeroU32">std.NonZeroU32</a></p>
-
-<div class="ref-item" id="std-NonZeroU32-new"><a class="ref-name" href="#std-NonZeroU32-new">std.NonZeroU32.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1025" target="_blank" rel="noopener" title="std.NonZeroU32.new on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub fn std.NonZeroU32.new(v: u32) -> std.Option<std.NonZeroU32>
-```
-
-<p class="ref-owner" id="of-std-NonZeroU64"><a href="#std-NonZeroU64">std.NonZeroU64</a></p>
-
-<div class="ref-item" id="std-NonZeroU64-new"><a class="ref-name" href="#std-NonZeroU64-new">std.NonZeroU64.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1027" target="_blank" rel="noopener" title="std.NonZeroU64.new on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub fn std.NonZeroU64.new(v: u64) -> std.Option<std.NonZeroU64>
-```
-
-<p class="ref-owner" id="of-std-NonZeroU8"><a href="#std-NonZeroU8">std.NonZeroU8</a></p>
-
-<div class="ref-item" id="std-NonZeroU8-new"><a class="ref-name" href="#std-NonZeroU8-new">std.NonZeroU8.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L1021" target="_blank" rel="noopener" title="std.NonZeroU8.new on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub fn std.NonZeroU8.new(v: u8) -> std.Option<std.NonZeroU8>
-```
-
-Returns `.Some(v)` when `v != 0`, or `.None` when `v == 0`.
 
 <p class="ref-owner" id="of-std-u16">std.u16</p>
 

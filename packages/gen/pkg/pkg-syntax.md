@@ -63,6 +63,30 @@ with `(paren >= 32 || brace >= 32)` and `(paren >= 128 || brace >= 128 || angle 
 treated as an expression/body brace so multiline `function`/`class` expression bodies, return
 types, and heritage expressions (e.g. `class extends {Base}.Base\n{} / re/`) keep `/` as division.
 
+<div class="ref-members" id="of-syntax-Lexer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="syntax-Lexer-reset" data-of="syntax.Lexer"><a class="ref-name" href="#syntax-Lexer-reset">syntax.Lexer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/syntax/syntax.blood#L2870" target="_blank" rel="noopener" title="syntax.Lexer.reset on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+
+```blood sig
+pub fn Lexer.reset(mut lexer: Lexer)
+```
+
+Resets all cross-line lexer state and companion metadata back to `.Normal`, keeping the
+configured language and JSX/TSX mode (matching a fresh `start` call).
+
+<div class="ref-item" id="syntax-Lexer-state" data-of="syntax.Lexer"><a class="ref-name" href="#syntax-Lexer-state">syntax.Lexer.state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/syntax/syntax.blood#L455" target="_blank" rel="noopener" title="syntax.Lexer.state on GitHub">pkg/syntax/syntax.blood ↗</a></div>
+
+```blood sig
+pub fn Lexer.state(lexer: Lexer) -> State
+```
+
+The cross-line construct the lexer is inside, such as a block comment. It's a summary, not a
+checkpoint: see `State`.
+
+</div>
+
 <div class="ref-item" id="syntax-Run"><a class="ref-name" href="#syntax-Run">syntax.Run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/syntax/syntax.blood#L32" target="_blank" rel="noopener" title="syntax.Run on GitHub">pkg/syntax/syntax.blood ↗</a></div>
 
 ```blood sig
@@ -206,29 +230,6 @@ pub fn start(language: str) -> Lexer
 
 Start lexing a line stream for the named language.
 JSX closing-tag disambiguation (`</tag>`) is enabled only for `jsx` and `tsx` (not `js`/`ts`).
-
-
-## Methods
-
-<p class="ref-owner" id="of-syntax-Lexer"><a href="#syntax-Lexer">syntax.Lexer</a></p>
-
-<div class="ref-item" id="syntax-Lexer-reset"><a class="ref-name" href="#syntax-Lexer-reset">syntax.Lexer.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/syntax/syntax.blood#L2870" target="_blank" rel="noopener" title="syntax.Lexer.reset on GitHub">pkg/syntax/syntax.blood ↗</a></div>
-
-```blood sig
-pub fn Lexer.reset(mut lexer: Lexer)
-```
-
-Resets all cross-line lexer state and companion metadata back to `.Normal`, keeping the
-configured language and JSX/TSX mode (matching a fresh `start` call).
-
-<div class="ref-item" id="syntax-Lexer-state"><a class="ref-name" href="#syntax-Lexer-state">syntax.Lexer.state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/syntax/syntax.blood#L455" target="_blank" rel="noopener" title="syntax.Lexer.state on GitHub">pkg/syntax/syntax.blood ↗</a></div>
-
-```blood sig
-pub fn Lexer.state(lexer: Lexer) -> State
-```
-
-The cross-line construct the lexer is inside, such as a block comment. It's a summary, not a
-checkpoint: see `State`.
 
 
 ## Trait implementations

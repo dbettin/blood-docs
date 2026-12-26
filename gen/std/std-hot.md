@@ -57,6 +57,30 @@ by them (`Map<FnToken<F>, H>`, ready as a key through the derived `std.Eq` and `
 handler the reloaded image still has is found under the same token, and one it dropped is absent,
 which a caller reports with `FnToken.hex` instead of dispatching a shifted index.
 
+<div class="ref-members" id="of-std-hot-FnToken">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-hot-FnToken-hex" data-of="std.hot.FnToken"><a class="ref-name" href="#std-hot-FnToken-hex">std.hot.FnToken.hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hot.blood#L696" target="_blank" rel="noopener" title="std.hot.FnToken.hex on GitHub">std/hot.blood ↗</a></div>
+
+```blood sig
+pub fn FnToken.hex<F>(t: FnToken<F>) -> str
+```
+
+The token's 64 lowercase hex digits: BLAKE3's digest of its qualified path, which is also what a
+missing-handler diagnostic prints.
+
+<div class="ref-item" id="std-hot-FnToken-of" data-of="std.hot.FnToken"><a class="ref-name" href="#std-hot-FnToken-of">std.hot.FnToken.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hot.blood#L684" target="_blank" rel="noopener" title="std.hot.FnToken.of on GitHub">std/hot.blood ↗</a></div>
+
+```blood sig
+pub fn FnToken.of<F>(qualified: str) -> FnToken<F>
+```
+
+Name `qualified` the way every generation of an image names it: BLAKE3 of the path, its 32 digest
+bytes as four little-endian words. Naming allocates nothing and reads no address.
+
+</div>
+
 <div class="ref-item" id="std-rt-HotCellHeader"><a class="ref-name" href="#std-rt-HotCellHeader">std.rt.HotCellHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hot/rt.blood#L358" target="_blank" rel="noopener" title="std.rt.HotCellHeader on GitHub">std/hot/rt.blood ↗</a></div>
 
 ```blood sig
@@ -561,29 +585,6 @@ pub fn hot_slot_unclaim_leased(entry: u64, gen: u64)
 
 Only for a linear lease: this generation is still exclusively `BUSY`, `entry` is the
 immutable slot address, and `gen` is the verified 48-bit generation carried from claim.
-
-
-## Methods
-
-<p class="ref-owner" id="of-std-hot-FnToken"><a href="#std-hot-FnToken">std.hot.FnToken</a></p>
-
-<div class="ref-item" id="std-hot-FnToken-hex"><a class="ref-name" href="#std-hot-FnToken-hex">std.hot.FnToken.hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hot.blood#L696" target="_blank" rel="noopener" title="std.hot.FnToken.hex on GitHub">std/hot.blood ↗</a></div>
-
-```blood sig
-pub fn FnToken.hex<F>(t: FnToken<F>) -> str
-```
-
-The token's 64 lowercase hex digits: BLAKE3's digest of its qualified path, which is also what a
-missing-handler diagnostic prints.
-
-<div class="ref-item" id="std-hot-FnToken-of"><a class="ref-name" href="#std-hot-FnToken-of">std.hot.FnToken.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hot.blood#L684" target="_blank" rel="noopener" title="std.hot.FnToken.of on GitHub">std/hot.blood ↗</a></div>
-
-```blood sig
-pub fn FnToken.of<F>(qualified: str) -> FnToken<F>
-```
-
-Name `qualified` the way every generation of an image names it: BLAKE3 of the path, its 32 digest
-bytes as four little-endian words. Naming allocates nothing and reads no address.
 
 
 ## Constants

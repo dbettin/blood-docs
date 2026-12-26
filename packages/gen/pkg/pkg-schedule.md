@@ -57,6 +57,108 @@ Construct via `CronSchedule.parse`. `CronSchedule` is `Copy`, `Eq`, `Hash`, `Sho
 `Portable`, and `Shareable`. `std.Show` renders the canonical 5-field expression that
 round-trips back to an equal `CronSchedule`.
 
+<div class="ref-members" id="of-schedule-CronSchedule">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="schedule-CronSchedule-matches" data-of="schedule.CronSchedule"><a class="ref-name" href="#schedule-CronSchedule-matches">schedule.CronSchedule.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L362" target="_blank" rel="noopener" title="schedule.CronSchedule.matches on GitHub">pkg/schedule/cron.blood ↗</a></div>
+
+```blood sig
+pub fn CronSchedule.matches(s: CronSchedule, dt: std.time.DateTime) -> bool
+```
+
+Returns whether the civil date-time `dt` matches `s` at minute resolution (ignoring seconds
+and sub-second nanoseconds).
+
+<div class="ref-item" id="schedule-CronSchedule-matches_at_offset" data-of="schedule.CronSchedule"><a class="ref-name" href="#schedule-CronSchedule-matches_at_offset">schedule.CronSchedule.matches_at_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L379" target="_blank" rel="noopener" title="schedule.CronSchedule.matches_at_offset on GitHub">pkg/schedule/cron.blood ↗</a></div>
+
+```blood sig
+pub fn CronSchedule.matches_at_offset(s: CronSchedule, epoch_ns: i64, offset_secs: i64) -> bool
+```
+
+Returns whether `epoch_ns` (UTC nanoseconds since 1970-01-01T00:00:00Z) matches `s` when viewed
+at fixed UTC offset `offset_secs` (seconds east of UTC; pass `0` for UTC), at minute
+resolution. Returns `false` if `offset_secs` shifts the civil date outside `std.time`'s
+`i32`-year range.
+
+<div class="ref-item" id="schedule-CronSchedule-next_after_at_offset" data-of="schedule.CronSchedule"><a class="ref-name" href="#schedule-CronSchedule-next_after_at_offset">schedule.CronSchedule.next_after_at_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L408" target="_blank" rel="noopener" title="schedule.CronSchedule.next_after_at_offset on GitHub">pkg/schedule/cron.blood ↗</a></div>
+
+```blood sig
+pub fn CronSchedule.next_after_at_offset(s: CronSchedule, epoch_ns: i64, offset_secs: i64) -> Option<i64>
+```
+
+Returns the earliest UTC epoch-nanosecond firing time strictly after `epoch_ns` when evaluated
+on a wall clock at a **fixed** UTC offset `offset_secs` (seconds east of UTC, matching
+`std.time.at_offset`).
+
+This helper is strictly fixed-offset and is **not** DST-aware: it never observes time-zone
+transitions, spring-forward gaps, or fall-back folds. Use `CronSchedule.next_after_with_offset`
+when evaluating against a time zone whose UTC offset varies over time.
+
+The returned instant always lands on an exact local minute boundary (`second == 0, nano == 0`).
+Returns `Option.None` if the next matching instant overflows `i64` nanoseconds or if
+`offset_secs` shifts the civil date outside `std.time`'s `i32`-year range.
+
+<div class="ref-item" id="schedule-CronSchedule-next_after_utc" data-of="schedule.CronSchedule"><a class="ref-name" href="#schedule-CronSchedule-next_after_utc">schedule.CronSchedule.next_after_utc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L393" target="_blank" rel="noopener" title="schedule.CronSchedule.next_after_utc on GitHub">pkg/schedule/cron.blood ↗</a></div>
+
+```blood sig
+pub fn CronSchedule.next_after_utc(s: CronSchedule, epoch_ns: i64) -> Option<i64>
+```
+
+Returns the earliest UTC epoch-nanosecond firing time strictly after `epoch_ns` (at UTC offset
+`0`, with `second == 0, nano == 0`), or `Option.None` if it exceeds `std.i64.MAX`.
+
+<div class="ref-item" id="schedule-CronSchedule-next_after_with_offset" data-of="schedule.CronSchedule"><a class="ref-name" href="#schedule-CronSchedule-next_after_with_offset">schedule.CronSchedule.next_after_with_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L436" target="_blank" rel="noopener" title="schedule.CronSchedule.next_after_with_offset on GitHub">pkg/schedule/cron.blood ↗</a></div>
+
+```blood sig
+pub fn CronSchedule.next_after_with_offset(s: CronSchedule, after_ns: i64, offset_at_utc: i64 -> i32, gap: GapPolicy, fold: FoldPolicy) -> Option<i64>
+```
+
+Returns the earliest UTC epoch-nanosecond firing time strictly after `after_ns` evaluated
+against a time-varying UTC offset callback `offset_at_utc` (returning seconds east of UTC for a
+given UTC epoch-nanosecond timestamp, clamped to `[-18h, +18h]`).
+
+Unlike `next_after_at_offset`, this helper is zone/DST-aware: it resolves spring-forward gaps
+using `gap` (`GapPolicy.Skip` or `GapPolicy.ShiftForward`) and fall-back folds using `fold`
+(`FoldPolicy.First`, `FoldPolicy.Second`, or `FoldPolicy.Both`), and supports fractional
+offsets (such as `+05:30`, `+05:45`, or 30-minute DST transitions) as well as large swings up
+to `[-18h, +18h]`.
+
+This needs no capabilities, and `pkg/schedule` embeds no IANA time-zone database; callers pass a
+pure offset lookup or adapt `std.sys.Clock.zone_offset` (for example handling `IoError` at the
+call site).
+Probes are strictly bounded and returned instants are always strictly greater than `after_ns`,
+returning `Option.None` if no matching whole-second instant fits in signed `i64` nanoseconds or
+if a pathological offset callback exhausts the iteration bound (`8_192`).
+
+<div class="ref-item" id="schedule-CronSchedule-parse" data-of="schedule.CronSchedule"><a class="ref-name" href="#schedule-CronSchedule-parse">schedule.CronSchedule.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L207" target="_blank" rel="noopener" title="schedule.CronSchedule.parse on GitHub">pkg/schedule/cron.blood ↗</a></div>
+
+```blood sig
+pub fn CronSchedule.parse(expr: str) -> CronSchedule fails { CronError }
+```
+
+Parses a 5-field POSIX cron expression (`min hour dom month dow`) or `@`-preset (`@yearly`,
+`@annually`, `@monthly`, `@weekly`, `@daily`, `@midnight`, `@hourly`).
+
+Rejects empty inputs, inputs longer than `MAX_CRON_LEN`, wrong field counts, unknown presets,
+step `0`, out-of-range values, reversed ranges, trailing tokens, and impossible calendar dates
+(such as `0 0 30 2 *` or `0 0 31 4 *`).
+
+<div class="ref-item" id="schedule-CronSchedule-upcoming" data-of="schedule.CronSchedule"><a class="ref-name" href="#schedule-CronSchedule-upcoming">schedule.CronSchedule.upcoming</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L479" target="_blank" rel="noopener" title="schedule.CronSchedule.upcoming on GitHub">pkg/schedule/cron.blood ↗</a></div>
+
+```blood sig
+pub fn CronSchedule.upcoming(s: CronSchedule, after_ns: i64, offset_secs: i64, count: u64) -> Vec<i64>
+```
+
+Returns up to `count` strictly increasing UTC epoch-nanosecond firing times strictly after
+`after_ns`, evaluated at a **fixed** UTC offset `offset_secs` (seconds east of UTC).
+
+This helper is strictly fixed-offset and is **not** DST-aware; for a time-varying zone offset
+(including DST gaps and folds), call `CronSchedule.next_after_with_offset` repeatedly. Stops
+early if `next_after_at_offset` returns `Option.None`.
+
+</div>
+
 <div class="ref-item" id="schedule-Driver"><a class="ref-name" href="#schedule-Driver">schedule.Driver</a><a class="ref-of" href="#of-schedule-Driver">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L74" target="_blank" rel="noopener" title="schedule.Driver on GitHub">pkg/schedule/driver.blood ↗</a></div>
 
 ```blood sig
@@ -64,6 +166,63 @@ pub struct Driver
 ```
 
 Stateful, zero-allocation executor binding one `Schedule` to its own execution slots.
+
+<div class="ref-members" id="of-schedule-Driver">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="schedule-Driver-new" data-of="schedule.Driver"><a class="ref-name" href="#schedule-Driver-new">schedule.Driver.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L766" target="_blank" rel="noopener" title="schedule.Driver.new on GitHub">pkg/schedule/driver.blood ↗</a></div>
+
+```blood sig
+pub fn Driver.new(move s: Schedule) -> Driver
+```
+
+Creates a `Driver` that owns `s`; its origin anchors to the first `Driver.step` timestamp.
+
+<div class="ref-item" id="schedule-Driver-new_at" data-of="schedule.Driver"><a class="ref-name" href="#schedule-Driver-new_at">schedule.Driver.new_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L770" target="_blank" rel="noopener" title="schedule.Driver.new_at on GitHub">pkg/schedule/driver.blood ↗</a></div>
+
+```blood sig
+pub fn Driver.new_at(move s: Schedule, now_ns: u64) -> Driver
+```
+
+Creates a `Driver` that owns `s` with its origin anchored immediately at `now_ns`.
+
+<div class="ref-item" id="schedule-Driver-reset" data-of="schedule.Driver"><a class="ref-name" href="#schedule-Driver-reset">schedule.Driver.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L789" target="_blank" rel="noopener" title="schedule.Driver.reset on GitHub">pkg/schedule/driver.blood ↗</a></div>
+
+```blood sig
+pub fn Driver.reset(mut d: Driver)
+```
+
+Resets `d` to its initial unstarted state (origin re-anchors on the next `step`).
+
+<div class="ref-item" id="schedule-Driver-reset_at" data-of="schedule.Driver"><a class="ref-name" href="#schedule-Driver-reset_at">schedule.Driver.reset_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L792" target="_blank" rel="noopener" title="schedule.Driver.reset_at on GitHub">pkg/schedule/driver.blood ↗</a></div>
+
+```blood sig
+pub fn Driver.reset_at(mut d: Driver, now_ns: u64)
+```
+
+Resets `d` and anchors its origin immediately at `now_ns`.
+
+<div class="ref-item" id="schedule-Driver-step" data-of="schedule.Driver"><a class="ref-name" href="#schedule-Driver-step">schedule.Driver.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L784" target="_blank" rel="noopener" title="schedule.Driver.step on GitHub">pkg/schedule/driver.blood ↗</a></div>
+
+```blood sig
+pub fn Driver.step(mut d: Driver, now_ns: u64, entropy: u64, delay_hint_ns: Option<u64>) -> Step
+```
+
+Advances `d` at monotonic timestamp `now_ns` (backward readings clamp to the previous timestamp)
+using `entropy` for jitter and optional `delay_hint_ns` (such as HTTP `Retry-After`).
+`delay_hint_ns` applies `max(computed, hint)` outside `jittered`/`intersect`/`union` and is
+clamped/checked by any enclosing `capped` or `max_elapsed`.
+
+<div class="ref-item" id="schedule-Driver-steps" data-of="schedule.Driver"><a class="ref-name" href="#schedule-Driver-steps">schedule.Driver.steps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L796" target="_blank" rel="noopener" title="schedule.Driver.steps on GitHub">pkg/schedule/driver.blood ↗</a></div>
+
+```blood sig
+pub fn Driver.steps(d: Driver) -> u64
+```
+
+Number of `Step.Continue` transitions emitted since creation or the last `reset`.
+
+</div>
 
 <div class="ref-item" id="schedule-Error"><a class="ref-name" href="#schedule-Error">schedule.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L52" target="_blank" rel="noopener" title="schedule.Error on GitHub">pkg/schedule/schedule.blood ↗</a></div>
 
@@ -81,6 +240,89 @@ pub struct RetryBudget
 
 Shared, thread-safe saturating token bucket for retry spend and recovery.
 
+<div class="ref-members" id="of-schedule-RetryBudget">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="schedule-RetryBudget-available" data-of="schedule.RetryBudget"><a class="ref-name" href="#schedule-RetryBudget-available">schedule.RetryBudget.available</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L56" target="_blank" rel="noopener" title="schedule.RetryBudget.available on GitHub">pkg/schedule/budget.blood ↗</a></div>
+
+```blood sig
+pub fn RetryBudget.available(b: RetryBudget) -> u64
+```
+
+Current token balance of `b` (`Acquire` ordering).
+
+<div class="ref-item" id="schedule-RetryBudget-capacity" data-of="schedule.RetryBudget"><a class="ref-name" href="#schedule-RetryBudget-capacity">schedule.RetryBudget.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L48" target="_blank" rel="noopener" title="schedule.RetryBudget.capacity on GitHub">pkg/schedule/budget.blood ↗</a></div>
+
+```blood sig
+pub fn RetryBudget.capacity(b: RetryBudget) -> u64
+```
+
+Configured maximum balance of `b`.
+
+<div class="ref-item" id="schedule-RetryBudget-close" data-of="schedule.RetryBudget"><a class="ref-name" href="#schedule-RetryBudget-close">schedule.RetryBudget.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L41" target="_blank" rel="noopener" title="schedule.RetryBudget.close on GitHub">pkg/schedule/budget.blood ↗</a></div>
+
+```blood sig
+pub fn RetryBudget.close(move b: RetryBudget)
+```
+
+Consumes `b` and discards its remaining balance, matching [`std.sync.WaitFlag.close`](std-sync.html#std-sync-WaitFlag-close).
+
+<div class="ref-item" id="schedule-RetryBudget-deposit" data-of="schedule.RetryBudget"><a class="ref-name" href="#schedule-RetryBudget-deposit">schedule.RetryBudget.deposit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L61" target="_blank" rel="noopener" title="schedule.RetryBudget.deposit on GitHub">pkg/schedule/budget.blood ↗</a></div>
+
+```blood sig
+pub fn RetryBudget.deposit(b: RetryBudget, amount: u64) -> u64
+```
+
+Adds `amount` to `b`'s balance, saturating at `capacity`, and returns the new balance.
+
+<div class="ref-item" id="schedule-RetryBudget-new" data-of="schedule.RetryBudget"><a class="ref-name" href="#schedule-RetryBudget-new">schedule.RetryBudget.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L25" target="_blank" rel="noopener" title="schedule.RetryBudget.new on GitHub">pkg/schedule/budget.blood ↗</a></div>
+
+```blood sig
+pub fn RetryBudget.new(capacity: u64, reward: u64) -> RetryBudget
+```
+
+Creates a budget with a full initial balance of `capacity` and `reward` tokens granted per
+successful call using zero heap allocations and zero FDs.
+
+<div class="ref-item" id="schedule-RetryBudget-record_success" data-of="schedule.RetryBudget"><a class="ref-name" href="#schedule-RetryBudget-record_success">schedule.RetryBudget.record_success</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L83" target="_blank" rel="noopener" title="schedule.RetryBudget.record_success on GitHub">pkg/schedule/budget.blood ↗</a></div>
+
+```blood sig
+pub fn RetryBudget.record_success(b: RetryBudget) -> u64
+```
+
+Deposits `b`'s configured `reward`, saturating at `capacity`, and returns the new balance.
+
+<div class="ref-item" id="schedule-RetryBudget-reward" data-of="schedule.RetryBudget"><a class="ref-name" href="#schedule-RetryBudget-reward">schedule.RetryBudget.reward</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L52" target="_blank" rel="noopener" title="schedule.RetryBudget.reward on GitHub">pkg/schedule/budget.blood ↗</a></div>
+
+```blood sig
+pub fn RetryBudget.reward(b: RetryBudget) -> u64
+```
+
+Configured tokens deposited by each `RetryBudget.record_success`.
+
+<div class="ref-item" id="schedule-RetryBudget-try_spend" data-of="schedule.RetryBudget"><a class="ref-name" href="#schedule-RetryBudget-try_spend">schedule.RetryBudget.try_spend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L91" target="_blank" rel="noopener" title="schedule.RetryBudget.try_spend on GitHub">pkg/schedule/budget.blood ↗</a></div>
+
+```blood sig
+pub fn RetryBudget.try_spend(b: RetryBudget, cost: u64) -> bool
+```
+
+Atomically spends `cost` tokens when `available >= cost`, returning `true` on success.
+
+Returns `false` leaving the balance unchanged when fewer than `cost` tokens remain. Spending
+`0` tokens always returns `true` without touching the balance.
+
+<div class="ref-item" id="schedule-RetryBudget-with_initial" data-of="schedule.RetryBudget"><a class="ref-name" href="#schedule-RetryBudget-with_initial">schedule.RetryBudget.with_initial</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L31" target="_blank" rel="noopener" title="schedule.RetryBudget.with_initial on GitHub">pkg/schedule/budget.blood ↗</a></div>
+
+```blood sig
+pub fn RetryBudget.with_initial(capacity: u64, initial: u64, reward: u64) -> RetryBudget
+```
+
+Creates a budget with `initial` tokens clamped to `capacity` and `reward` tokens granted per
+successful call using zero heap allocations and zero FDs.
+
+</div>
+
 <div class="ref-item" id="schedule-Schedule"><a class="ref-name" href="#schedule-Schedule">schedule.Schedule</a><a class="ref-of" href="#of-schedule-Schedule">14 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L81" target="_blank" rel="noopener" title="schedule.Schedule on GitHub">pkg/schedule/schedule.blood ↗</a></div>
 
 ```blood sig
@@ -88,6 +330,126 @@ pub struct Schedule
 ```
 
 Immutable, pure-data retry/repeat schedule. Call `s.start()` or `Driver.new(move s)` to run it.
+
+<div class="ref-members" id="of-schedule-Schedule">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="schedule-Schedule-and_then" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-and_then">schedule.Schedule.and_then</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L483" target="_blank" rel="noopener" title="schedule.Schedule.and_then on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.and_then(a: Schedule, b: Schedule) -> Schedule fails { Error }
+```
+
+Runs `a` until it returns `Step.Done`, then anchors `b` at that handoff timestamp and step 0.
+
+<div class="ref-item" id="schedule-Schedule-capped" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-capped">schedule.Schedule.capped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L446" target="_blank" rel="noopener" title="schedule.Schedule.capped on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.capped(s: Schedule, max_ns: u64) -> Schedule fails { Error }
+```
+
+Clamps delays emitted by `s` (and any `delay_hint_ns` applied inside it) to at most `max_ns`.
+
+<div class="ref-item" id="schedule-Schedule-intersect" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-intersect">schedule.Schedule.intersect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L471" target="_blank" rel="noopener" title="schedule.Schedule.intersect on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.intersect(a: Schedule, b: Schedule) -> Schedule fails { Error }
+```
+
+Runs `a` and `b` together: waits the longer delay and stops when either stops.
+
+<div class="ref-item" id="schedule-Schedule-jittered" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-jittered">schedule.Schedule.jittered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L427" target="_blank" rel="noopener" title="schedule.Schedule.jittered on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.jittered(s: Schedule, kind: Jitter) -> Schedule fails { Error }
+```
+
+Applies `kind` jitter to `s`. Fails `InvalidParam` when `Jitter.Range` has
+`min_bps > max_bps` or `max_bps > MAX_JITTER_BPS`.
+
+<div class="ref-item" id="schedule-Schedule-max_elapsed" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-max_elapsed">schedule.Schedule.max_elapsed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L459" target="_blank" rel="noopener" title="schedule.Schedule.max_elapsed on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.max_elapsed(s: Schedule, limit_ns: u64) -> Schedule fails { Error }
+```
+
+Stops with `Step.Done` whenever waiting the emitted delay would push elapsed time past
+`limit_ns` (proactive: never shortens a delay to squeeze under the limit).
+
+<div class="ref-item" id="schedule-Schedule-min_delay" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-min_delay">schedule.Schedule.min_delay</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L452" target="_blank" rel="noopener" title="schedule.Schedule.min_delay on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.min_delay(s: Schedule, min_ns: u64) -> Schedule fails { Error }
+```
+
+Raises delays emitted by `s` to at least `min_ns`.
+
+<div class="ref-item" id="schedule-Schedule-node_count" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-node_count">schedule.Schedule.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L503" target="_blank" rel="noopener" title="schedule.Schedule.node_count on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.node_count(s: Schedule) -> u64
+```
+
+Number of AST nodes in `s` (`1..=MAX_NODES`).
+
+<div class="ref-item" id="schedule-Schedule-reset_after" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-reset_after">schedule.Schedule.reset_after</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L465" target="_blank" rel="noopener" title="schedule.Schedule.reset_after on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.reset_after(s: Schedule, idle_ns: u64) -> Schedule fails { Error }
+```
+
+Resets `s` (and all stateful descendants inside it) when `now_ns - last_step_ns >= idle_ns`.
+
+<div class="ref-item" id="schedule-Schedule-slot_count" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-slot_count">schedule.Schedule.slot_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L507" target="_blank" rel="noopener" title="schedule.Schedule.slot_count on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.slot_count(s: Schedule) -> u64
+```
+
+Number of stateful execution slots required by `s` (`0..=MAX_SLOTS`).
+
+<div class="ref-item" id="schedule-Schedule-start" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-start">schedule.Schedule.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L774" target="_blank" rel="noopener" title="schedule.Schedule.start on GitHub">pkg/schedule/driver.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.start(s: Schedule) -> Driver
+```
+
+Starts a new `Driver` borrowing `s` (leaving `s` reusable); origin anchors on the first step.
+
+<div class="ref-item" id="schedule-Schedule-start_at" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-start_at">schedule.Schedule.start_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L778" target="_blank" rel="noopener" title="schedule.Schedule.start_at on GitHub">pkg/schedule/driver.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.start_at(s: Schedule, now_ns: u64) -> Driver
+```
+
+Starts a new `Driver` borrowing `s` with its origin anchored at `now_ns`.
+
+<div class="ref-item" id="schedule-Schedule-union" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-union">schedule.Schedule.union</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L477" target="_blank" rel="noopener" title="schedule.Schedule.union on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.union(a: Schedule, b: Schedule) -> Schedule fails { Error }
+```
+
+Runs `a` and `b` together: waits the shorter delay and stops only when both stop.
+
+<div class="ref-item" id="schedule-Schedule-uses_jitter" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-uses_jitter">schedule.Schedule.uses_jitter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L511" target="_blank" rel="noopener" title="schedule.Schedule.uses_jitter on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.uses_jitter(s: Schedule) -> bool
+```
+
+Whether `s` contains at least one `Jittered` node.
+
+<div class="ref-item" id="schedule-Schedule-with_recurs" data-of="schedule.Schedule"><a class="ref-name" href="#schedule-Schedule-with_recurs">schedule.Schedule.with_recurs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L489" target="_blank" rel="noopener" title="schedule.Schedule.with_recurs on GitHub">pkg/schedule/schedule.blood ↗</a></div>
+
+```blood sig
+pub fn Schedule.with_recurs(s: Schedule, n: u64) -> Schedule fails { Error }
+```
+
+Limits `s` to at most `n` continuations (`s.intersect(recurs(n))`).
+
+</div>
 
 
 ## Enums
@@ -428,355 +790,6 @@ pub fn windowed(interval_ns: u64) -> Schedule
 
 Sleeps until the next `interval_ns` window boundary after the driver's origin (`1..=interval_ns`).
 `interval_ns == 0` yields `forever()`.
-
-
-## Methods
-
-<p class="ref-owner" id="of-schedule-CronSchedule"><a href="#schedule-CronSchedule">schedule.CronSchedule</a></p>
-
-<div class="ref-item" id="schedule-CronSchedule-matches"><a class="ref-name" href="#schedule-CronSchedule-matches">schedule.CronSchedule.matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L362" target="_blank" rel="noopener" title="schedule.CronSchedule.matches on GitHub">pkg/schedule/cron.blood ↗</a></div>
-
-```blood sig
-pub fn CronSchedule.matches(s: CronSchedule, dt: std.time.DateTime) -> bool
-```
-
-Returns whether the civil date-time `dt` matches `s` at minute resolution (ignoring seconds
-and sub-second nanoseconds).
-
-<div class="ref-item" id="schedule-CronSchedule-matches_at_offset"><a class="ref-name" href="#schedule-CronSchedule-matches_at_offset">schedule.CronSchedule.matches_at_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L379" target="_blank" rel="noopener" title="schedule.CronSchedule.matches_at_offset on GitHub">pkg/schedule/cron.blood ↗</a></div>
-
-```blood sig
-pub fn CronSchedule.matches_at_offset(s: CronSchedule, epoch_ns: i64, offset_secs: i64) -> bool
-```
-
-Returns whether `epoch_ns` (UTC nanoseconds since 1970-01-01T00:00:00Z) matches `s` when viewed
-at fixed UTC offset `offset_secs` (seconds east of UTC; pass `0` for UTC), at minute
-resolution. Returns `false` if `offset_secs` shifts the civil date outside `std.time`'s
-`i32`-year range.
-
-<div class="ref-item" id="schedule-CronSchedule-next_after_at_offset"><a class="ref-name" href="#schedule-CronSchedule-next_after_at_offset">schedule.CronSchedule.next_after_at_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L408" target="_blank" rel="noopener" title="schedule.CronSchedule.next_after_at_offset on GitHub">pkg/schedule/cron.blood ↗</a></div>
-
-```blood sig
-pub fn CronSchedule.next_after_at_offset(s: CronSchedule, epoch_ns: i64, offset_secs: i64) -> Option<i64>
-```
-
-Returns the earliest UTC epoch-nanosecond firing time strictly after `epoch_ns` when evaluated
-on a wall clock at a **fixed** UTC offset `offset_secs` (seconds east of UTC, matching
-`std.time.at_offset`).
-
-This helper is strictly fixed-offset and is **not** DST-aware: it never observes time-zone
-transitions, spring-forward gaps, or fall-back folds. Use `CronSchedule.next_after_with_offset`
-when evaluating against a time zone whose UTC offset varies over time.
-
-The returned instant always lands on an exact local minute boundary (`second == 0, nano == 0`).
-Returns `Option.None` if the next matching instant overflows `i64` nanoseconds or if
-`offset_secs` shifts the civil date outside `std.time`'s `i32`-year range.
-
-<div class="ref-item" id="schedule-CronSchedule-next_after_utc"><a class="ref-name" href="#schedule-CronSchedule-next_after_utc">schedule.CronSchedule.next_after_utc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L393" target="_blank" rel="noopener" title="schedule.CronSchedule.next_after_utc on GitHub">pkg/schedule/cron.blood ↗</a></div>
-
-```blood sig
-pub fn CronSchedule.next_after_utc(s: CronSchedule, epoch_ns: i64) -> Option<i64>
-```
-
-Returns the earliest UTC epoch-nanosecond firing time strictly after `epoch_ns` (at UTC offset
-`0`, with `second == 0, nano == 0`), or `Option.None` if it exceeds `std.i64.MAX`.
-
-<div class="ref-item" id="schedule-CronSchedule-next_after_with_offset"><a class="ref-name" href="#schedule-CronSchedule-next_after_with_offset">schedule.CronSchedule.next_after_with_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L436" target="_blank" rel="noopener" title="schedule.CronSchedule.next_after_with_offset on GitHub">pkg/schedule/cron.blood ↗</a></div>
-
-```blood sig
-pub fn CronSchedule.next_after_with_offset(s: CronSchedule, after_ns: i64, offset_at_utc: i64 -> i32, gap: GapPolicy, fold: FoldPolicy) -> Option<i64>
-```
-
-Returns the earliest UTC epoch-nanosecond firing time strictly after `after_ns` evaluated
-against a time-varying UTC offset callback `offset_at_utc` (returning seconds east of UTC for a
-given UTC epoch-nanosecond timestamp, clamped to `[-18h, +18h]`).
-
-Unlike `next_after_at_offset`, this helper is zone/DST-aware: it resolves spring-forward gaps
-using `gap` (`GapPolicy.Skip` or `GapPolicy.ShiftForward`) and fall-back folds using `fold`
-(`FoldPolicy.First`, `FoldPolicy.Second`, or `FoldPolicy.Both`), and supports fractional
-offsets (such as `+05:30`, `+05:45`, or 30-minute DST transitions) as well as large swings up
-to `[-18h, +18h]`.
-
-This needs no capabilities, and `pkg/schedule` embeds no IANA time-zone database; callers pass a
-pure offset lookup or adapt `std.sys.Clock.zone_offset` (for example handling `IoError` at the
-call site).
-Probes are strictly bounded and returned instants are always strictly greater than `after_ns`,
-returning `Option.None` if no matching whole-second instant fits in signed `i64` nanoseconds or
-if a pathological offset callback exhausts the iteration bound (`8_192`).
-
-<div class="ref-item" id="schedule-CronSchedule-parse"><a class="ref-name" href="#schedule-CronSchedule-parse">schedule.CronSchedule.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L207" target="_blank" rel="noopener" title="schedule.CronSchedule.parse on GitHub">pkg/schedule/cron.blood ↗</a></div>
-
-```blood sig
-pub fn CronSchedule.parse(expr: str) -> CronSchedule fails { CronError }
-```
-
-Parses a 5-field POSIX cron expression (`min hour dom month dow`) or `@`-preset (`@yearly`,
-`@annually`, `@monthly`, `@weekly`, `@daily`, `@midnight`, `@hourly`).
-
-Rejects empty inputs, inputs longer than `MAX_CRON_LEN`, wrong field counts, unknown presets,
-step `0`, out-of-range values, reversed ranges, trailing tokens, and impossible calendar dates
-(such as `0 0 30 2 *` or `0 0 31 4 *`).
-
-<div class="ref-item" id="schedule-CronSchedule-upcoming"><a class="ref-name" href="#schedule-CronSchedule-upcoming">schedule.CronSchedule.upcoming</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/cron.blood#L479" target="_blank" rel="noopener" title="schedule.CronSchedule.upcoming on GitHub">pkg/schedule/cron.blood ↗</a></div>
-
-```blood sig
-pub fn CronSchedule.upcoming(s: CronSchedule, after_ns: i64, offset_secs: i64, count: u64) -> Vec<i64>
-```
-
-Returns up to `count` strictly increasing UTC epoch-nanosecond firing times strictly after
-`after_ns`, evaluated at a **fixed** UTC offset `offset_secs` (seconds east of UTC).
-
-This helper is strictly fixed-offset and is **not** DST-aware; for a time-varying zone offset
-(including DST gaps and folds), call `CronSchedule.next_after_with_offset` repeatedly. Stops
-early if `next_after_at_offset` returns `Option.None`.
-
-<p class="ref-owner" id="of-schedule-Driver"><a href="#schedule-Driver">schedule.Driver</a></p>
-
-<div class="ref-item" id="schedule-Driver-new"><a class="ref-name" href="#schedule-Driver-new">schedule.Driver.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L766" target="_blank" rel="noopener" title="schedule.Driver.new on GitHub">pkg/schedule/driver.blood ↗</a></div>
-
-```blood sig
-pub fn Driver.new(move s: Schedule) -> Driver
-```
-
-Creates a `Driver` that owns `s`; its origin anchors to the first `Driver.step` timestamp.
-
-<div class="ref-item" id="schedule-Driver-new_at"><a class="ref-name" href="#schedule-Driver-new_at">schedule.Driver.new_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L770" target="_blank" rel="noopener" title="schedule.Driver.new_at on GitHub">pkg/schedule/driver.blood ↗</a></div>
-
-```blood sig
-pub fn Driver.new_at(move s: Schedule, now_ns: u64) -> Driver
-```
-
-Creates a `Driver` that owns `s` with its origin anchored immediately at `now_ns`.
-
-<div class="ref-item" id="schedule-Driver-reset"><a class="ref-name" href="#schedule-Driver-reset">schedule.Driver.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L789" target="_blank" rel="noopener" title="schedule.Driver.reset on GitHub">pkg/schedule/driver.blood ↗</a></div>
-
-```blood sig
-pub fn Driver.reset(mut d: Driver)
-```
-
-Resets `d` to its initial unstarted state (origin re-anchors on the next `step`).
-
-<div class="ref-item" id="schedule-Driver-reset_at"><a class="ref-name" href="#schedule-Driver-reset_at">schedule.Driver.reset_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L792" target="_blank" rel="noopener" title="schedule.Driver.reset_at on GitHub">pkg/schedule/driver.blood ↗</a></div>
-
-```blood sig
-pub fn Driver.reset_at(mut d: Driver, now_ns: u64)
-```
-
-Resets `d` and anchors its origin immediately at `now_ns`.
-
-<div class="ref-item" id="schedule-Driver-step"><a class="ref-name" href="#schedule-Driver-step">schedule.Driver.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L784" target="_blank" rel="noopener" title="schedule.Driver.step on GitHub">pkg/schedule/driver.blood ↗</a></div>
-
-```blood sig
-pub fn Driver.step(mut d: Driver, now_ns: u64, entropy: u64, delay_hint_ns: Option<u64>) -> Step
-```
-
-Advances `d` at monotonic timestamp `now_ns` (backward readings clamp to the previous timestamp)
-using `entropy` for jitter and optional `delay_hint_ns` (such as HTTP `Retry-After`).
-`delay_hint_ns` applies `max(computed, hint)` outside `jittered`/`intersect`/`union` and is
-clamped/checked by any enclosing `capped` or `max_elapsed`.
-
-<div class="ref-item" id="schedule-Driver-steps"><a class="ref-name" href="#schedule-Driver-steps">schedule.Driver.steps</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L796" target="_blank" rel="noopener" title="schedule.Driver.steps on GitHub">pkg/schedule/driver.blood ↗</a></div>
-
-```blood sig
-pub fn Driver.steps(d: Driver) -> u64
-```
-
-Number of `Step.Continue` transitions emitted since creation or the last `reset`.
-
-<p class="ref-owner" id="of-schedule-RetryBudget"><a href="#schedule-RetryBudget">schedule.RetryBudget</a></p>
-
-<div class="ref-item" id="schedule-RetryBudget-available"><a class="ref-name" href="#schedule-RetryBudget-available">schedule.RetryBudget.available</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L56" target="_blank" rel="noopener" title="schedule.RetryBudget.available on GitHub">pkg/schedule/budget.blood ↗</a></div>
-
-```blood sig
-pub fn RetryBudget.available(b: RetryBudget) -> u64
-```
-
-Current token balance of `b` (`Acquire` ordering).
-
-<div class="ref-item" id="schedule-RetryBudget-capacity"><a class="ref-name" href="#schedule-RetryBudget-capacity">schedule.RetryBudget.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L48" target="_blank" rel="noopener" title="schedule.RetryBudget.capacity on GitHub">pkg/schedule/budget.blood ↗</a></div>
-
-```blood sig
-pub fn RetryBudget.capacity(b: RetryBudget) -> u64
-```
-
-Configured maximum balance of `b`.
-
-<div class="ref-item" id="schedule-RetryBudget-close"><a class="ref-name" href="#schedule-RetryBudget-close">schedule.RetryBudget.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L41" target="_blank" rel="noopener" title="schedule.RetryBudget.close on GitHub">pkg/schedule/budget.blood ↗</a></div>
-
-```blood sig
-pub fn RetryBudget.close(move b: RetryBudget)
-```
-
-Consumes `b` and discards its remaining balance, matching [`std.sync.WaitFlag.close`](std-sync.html#std-sync-WaitFlag-close).
-
-<div class="ref-item" id="schedule-RetryBudget-deposit"><a class="ref-name" href="#schedule-RetryBudget-deposit">schedule.RetryBudget.deposit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L61" target="_blank" rel="noopener" title="schedule.RetryBudget.deposit on GitHub">pkg/schedule/budget.blood ↗</a></div>
-
-```blood sig
-pub fn RetryBudget.deposit(b: RetryBudget, amount: u64) -> u64
-```
-
-Adds `amount` to `b`'s balance, saturating at `capacity`, and returns the new balance.
-
-<div class="ref-item" id="schedule-RetryBudget-new"><a class="ref-name" href="#schedule-RetryBudget-new">schedule.RetryBudget.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L25" target="_blank" rel="noopener" title="schedule.RetryBudget.new on GitHub">pkg/schedule/budget.blood ↗</a></div>
-
-```blood sig
-pub fn RetryBudget.new(capacity: u64, reward: u64) -> RetryBudget
-```
-
-Creates a budget with a full initial balance of `capacity` and `reward` tokens granted per
-successful call using zero heap allocations and zero FDs.
-
-<div class="ref-item" id="schedule-RetryBudget-record_success"><a class="ref-name" href="#schedule-RetryBudget-record_success">schedule.RetryBudget.record_success</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L83" target="_blank" rel="noopener" title="schedule.RetryBudget.record_success on GitHub">pkg/schedule/budget.blood ↗</a></div>
-
-```blood sig
-pub fn RetryBudget.record_success(b: RetryBudget) -> u64
-```
-
-Deposits `b`'s configured `reward`, saturating at `capacity`, and returns the new balance.
-
-<div class="ref-item" id="schedule-RetryBudget-reward"><a class="ref-name" href="#schedule-RetryBudget-reward">schedule.RetryBudget.reward</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L52" target="_blank" rel="noopener" title="schedule.RetryBudget.reward on GitHub">pkg/schedule/budget.blood ↗</a></div>
-
-```blood sig
-pub fn RetryBudget.reward(b: RetryBudget) -> u64
-```
-
-Configured tokens deposited by each `RetryBudget.record_success`.
-
-<div class="ref-item" id="schedule-RetryBudget-try_spend"><a class="ref-name" href="#schedule-RetryBudget-try_spend">schedule.RetryBudget.try_spend</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L91" target="_blank" rel="noopener" title="schedule.RetryBudget.try_spend on GitHub">pkg/schedule/budget.blood ↗</a></div>
-
-```blood sig
-pub fn RetryBudget.try_spend(b: RetryBudget, cost: u64) -> bool
-```
-
-Atomically spends `cost` tokens when `available >= cost`, returning `true` on success.
-
-Returns `false` leaving the balance unchanged when fewer than `cost` tokens remain. Spending
-`0` tokens always returns `true` without touching the balance.
-
-<div class="ref-item" id="schedule-RetryBudget-with_initial"><a class="ref-name" href="#schedule-RetryBudget-with_initial">schedule.RetryBudget.with_initial</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/budget.blood#L31" target="_blank" rel="noopener" title="schedule.RetryBudget.with_initial on GitHub">pkg/schedule/budget.blood ↗</a></div>
-
-```blood sig
-pub fn RetryBudget.with_initial(capacity: u64, initial: u64, reward: u64) -> RetryBudget
-```
-
-Creates a budget with `initial` tokens clamped to `capacity` and `reward` tokens granted per
-successful call using zero heap allocations and zero FDs.
-
-<p class="ref-owner" id="of-schedule-Schedule"><a href="#schedule-Schedule">schedule.Schedule</a></p>
-
-<div class="ref-item" id="schedule-Schedule-and_then"><a class="ref-name" href="#schedule-Schedule-and_then">schedule.Schedule.and_then</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L483" target="_blank" rel="noopener" title="schedule.Schedule.and_then on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.and_then(a: Schedule, b: Schedule) -> Schedule fails { Error }
-```
-
-Runs `a` until it returns `Step.Done`, then anchors `b` at that handoff timestamp and step 0.
-
-<div class="ref-item" id="schedule-Schedule-capped"><a class="ref-name" href="#schedule-Schedule-capped">schedule.Schedule.capped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L446" target="_blank" rel="noopener" title="schedule.Schedule.capped on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.capped(s: Schedule, max_ns: u64) -> Schedule fails { Error }
-```
-
-Clamps delays emitted by `s` (and any `delay_hint_ns` applied inside it) to at most `max_ns`.
-
-<div class="ref-item" id="schedule-Schedule-intersect"><a class="ref-name" href="#schedule-Schedule-intersect">schedule.Schedule.intersect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L471" target="_blank" rel="noopener" title="schedule.Schedule.intersect on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.intersect(a: Schedule, b: Schedule) -> Schedule fails { Error }
-```
-
-Runs `a` and `b` together: waits the longer delay and stops when either stops.
-
-<div class="ref-item" id="schedule-Schedule-jittered"><a class="ref-name" href="#schedule-Schedule-jittered">schedule.Schedule.jittered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L427" target="_blank" rel="noopener" title="schedule.Schedule.jittered on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.jittered(s: Schedule, kind: Jitter) -> Schedule fails { Error }
-```
-
-Applies `kind` jitter to `s`. Fails `InvalidParam` when `Jitter.Range` has
-`min_bps > max_bps` or `max_bps > MAX_JITTER_BPS`.
-
-<div class="ref-item" id="schedule-Schedule-max_elapsed"><a class="ref-name" href="#schedule-Schedule-max_elapsed">schedule.Schedule.max_elapsed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L459" target="_blank" rel="noopener" title="schedule.Schedule.max_elapsed on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.max_elapsed(s: Schedule, limit_ns: u64) -> Schedule fails { Error }
-```
-
-Stops with `Step.Done` whenever waiting the emitted delay would push elapsed time past
-`limit_ns` (proactive: never shortens a delay to squeeze under the limit).
-
-<div class="ref-item" id="schedule-Schedule-min_delay"><a class="ref-name" href="#schedule-Schedule-min_delay">schedule.Schedule.min_delay</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L452" target="_blank" rel="noopener" title="schedule.Schedule.min_delay on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.min_delay(s: Schedule, min_ns: u64) -> Schedule fails { Error }
-```
-
-Raises delays emitted by `s` to at least `min_ns`.
-
-<div class="ref-item" id="schedule-Schedule-node_count"><a class="ref-name" href="#schedule-Schedule-node_count">schedule.Schedule.node_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L503" target="_blank" rel="noopener" title="schedule.Schedule.node_count on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.node_count(s: Schedule) -> u64
-```
-
-Number of AST nodes in `s` (`1..=MAX_NODES`).
-
-<div class="ref-item" id="schedule-Schedule-reset_after"><a class="ref-name" href="#schedule-Schedule-reset_after">schedule.Schedule.reset_after</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L465" target="_blank" rel="noopener" title="schedule.Schedule.reset_after on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.reset_after(s: Schedule, idle_ns: u64) -> Schedule fails { Error }
-```
-
-Resets `s` (and all stateful descendants inside it) when `now_ns - last_step_ns >= idle_ns`.
-
-<div class="ref-item" id="schedule-Schedule-slot_count"><a class="ref-name" href="#schedule-Schedule-slot_count">schedule.Schedule.slot_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L507" target="_blank" rel="noopener" title="schedule.Schedule.slot_count on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.slot_count(s: Schedule) -> u64
-```
-
-Number of stateful execution slots required by `s` (`0..=MAX_SLOTS`).
-
-<div class="ref-item" id="schedule-Schedule-start"><a class="ref-name" href="#schedule-Schedule-start">schedule.Schedule.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L774" target="_blank" rel="noopener" title="schedule.Schedule.start on GitHub">pkg/schedule/driver.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.start(s: Schedule) -> Driver
-```
-
-Starts a new `Driver` borrowing `s` (leaving `s` reusable); origin anchors on the first step.
-
-<div class="ref-item" id="schedule-Schedule-start_at"><a class="ref-name" href="#schedule-Schedule-start_at">schedule.Schedule.start_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/driver.blood#L778" target="_blank" rel="noopener" title="schedule.Schedule.start_at on GitHub">pkg/schedule/driver.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.start_at(s: Schedule, now_ns: u64) -> Driver
-```
-
-Starts a new `Driver` borrowing `s` with its origin anchored at `now_ns`.
-
-<div class="ref-item" id="schedule-Schedule-union"><a class="ref-name" href="#schedule-Schedule-union">schedule.Schedule.union</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L477" target="_blank" rel="noopener" title="schedule.Schedule.union on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.union(a: Schedule, b: Schedule) -> Schedule fails { Error }
-```
-
-Runs `a` and `b` together: waits the shorter delay and stops only when both stop.
-
-<div class="ref-item" id="schedule-Schedule-uses_jitter"><a class="ref-name" href="#schedule-Schedule-uses_jitter">schedule.Schedule.uses_jitter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L511" target="_blank" rel="noopener" title="schedule.Schedule.uses_jitter on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.uses_jitter(s: Schedule) -> bool
-```
-
-Whether `s` contains at least one `Jittered` node.
-
-<div class="ref-item" id="schedule-Schedule-with_recurs"><a class="ref-name" href="#schedule-Schedule-with_recurs">schedule.Schedule.with_recurs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/schedule/schedule.blood#L489" target="_blank" rel="noopener" title="schedule.Schedule.with_recurs on GitHub">pkg/schedule/schedule.blood ↗</a></div>
-
-```blood sig
-pub fn Schedule.with_recurs(s: Schedule, n: u64) -> Schedule fails { Error }
-```
-
-Limits `s` to at most `n` continuations (`s.intersect(recurs(n))`).
 
 
 ## Constants
