@@ -38,6 +38,7 @@ Each package name links to its folder in the Blood repository at v{{VERSION}}, w
 - [`config`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/config): Settings merged from `.env` and TOML, with secrets kept out of errors
 - [`csv`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/csv): CSV and TSV reading and writing
 - [`gguf`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/gguf) *(early)*: GGUF model headers, metadata and tensor tables
+- [`html`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/html) *(early)*: Escapes HTML, CSS, JavaScript and URLs for where they appear, with `html"..."` strings that escape what you interpolate
 - [`md`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/md): Markdown and GFM to HTML or terminal text
 - [`mermaid`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mermaid): Mermaid diagrams, laid out and exported as SVG
 - [`msgpack`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/msgpack) *(early)*: MessagePack encoding and decoding
@@ -80,6 +81,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 - [`http.tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/tls): HTTPS for `http` clients
 - [`jsonrpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/jsonrpc) *(early)*: JSON-RPC 2.0 messages, clients and servers
 - [`jwt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/jwt) *(early)*: Signs and verifies JSON Web Tokens
+- [`mcp`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp) *(early)*: Model Context Protocol servers, and [`mcp.stdio`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/stdio) to run one over standard I/O
 - [`quic`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/quic) *(early)*: QUIC through ngtcp2 and OpenSSL
 - [`tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls): TLS 1.3 and certificate checks, without sockets
 - [`tls.io`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/io): TLS 1.3 over sockets

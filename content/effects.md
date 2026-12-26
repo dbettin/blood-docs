@@ -76,7 +76,7 @@ Only `main` and tests write `provide` for system services, and everything else d
 | `std.sys.Env` | Environment variables and arguments | `Env.Test` |
 | `std.sys.Random` | Random numbers | `Random.Fixed` |
 | `std.sys.Net`, `Dns`, `Poll` | Sockets, name lookup, readiness | `std.sim.NetEnv`, `Dns.Memory` |
-| `std.sys.Process` | Running other programs | |
+| `std.sys.Process` | Running other programs (see [Files and processes](files-processes)) | `Process.Test` |
 | `std.tasks.Tasks` | Concurrency | `Tasks.Deterministic`, `PoolTasks` |
 
 `std.sys.Host` bundles the stateless system services, and `provide { std.sys.Host }` in `main` counts only the ones the body uses. In a signature, list the narrowest service that works.

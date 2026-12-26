@@ -323,7 +323,7 @@ blood rewrite --to 0.0.24 --from 0.0.23 --apply   # make the changes
 blood rewrite --pass explicit-visibility          # preview one kind of change
 ```
 
-`--in DIR` limits it to a folder, and `--allow-dirty` lets it run when Git has uncommitted changes. `--to` is new in 0.0.24, the first release with rules for it. Run `blood pkg update` before it. `blood rewrite --list` names the passes, and `explicit-visibility` marks every unmarked item `pub`, so check for ones you want `priv`.
+`--in DIR` limits it to a folder, and `--allow-dirty` lets it run when Git has uncommitted changes. `--to` is new in 0.0.24, the first release with rules for it. Run `blood pkg update` before it. `blood rewrite --list` names the passes, and `explicit-visibility` marks every unmarked item `pub`, so check for ones you want `priv`. `blood rewrite FILE` applies renames and rewrites you write yourself, described in [Migration files](migrations).
 
 ## load
 
