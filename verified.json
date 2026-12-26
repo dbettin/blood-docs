@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.24 (store vintage #e480e909)",
-  "at": "2026-12-26T23:09:11.871Z",
+  "at": "2026-12-26T23:33:55.568Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -193,6 +193,46 @@
       "tests": 1
     },
     "conventions-e06f615f73": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "dates-random-hashing-9e44b4f0e1": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "dates-random-hashing-0e636db5a4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "dates-random-hashing-33f83a3b5e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "dates-random-hashing-baa4b56ddf": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "dates-random-hashing-862e585eaa": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "dates-random-hashing-3a9fff7c0f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "dates-random-hashing-22d4325d51": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "dates-random-hashing-3eac63a89b": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -768,6 +808,26 @@
       "tests": 1
     },
     "releases-32f96dbe16": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "simulation-b60f5e9e73": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
+    "simulation-6f29adca93": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "simulation-a03bc60588": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "simulation-2104325757": {
       "ok": true,
       "kind": "check",
       "tests": 1

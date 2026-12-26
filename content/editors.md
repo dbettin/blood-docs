@@ -3,7 +3,7 @@ title: Editor support
 description: Neovim can use Blood's own language server today, and VS Code can through a community extension. Zed only has highlighting.
 ---
 
-Blood has a language server, `blood lsp`, and it comes with the compiler. It reports errors in edits you haven't saved, shows a function's signature and doc comment when you hover, and jumps to definitions. The Blood project's own editor extensions don't start it yet. In Neovim you can do that with a few lines, and for VS Code other people have published extensions that do.
+Blood has a language server, `blood lsp`, and it comes with the compiler. It reports errors in edits you haven't saved, shows a function's signature and doc comment when you hover, jumps to definitions, lists the symbols in a file or the whole workspace for an outline or a search, and folds blocks. The Blood project's own editor extensions don't start it yet. In Neovim you can do that with a few lines, and for VS Code other people have published extensions that do.
 
 | Editor | Highlighting | Language server |
 |---|---|---|

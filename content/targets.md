@@ -13,7 +13,7 @@ blood build app.main --target wasm32-unknown -o app.wasm
 blood build app.main --target ios-arm64 --emit staticlib -o libapp.a
 ```
 
-`--emit` picks what comes out: `exe` (the default), `cdylib` for a shared library C can load, `staticlib`, `dylib` for hot reload, or `ir` for LLVM IR. `--emit ir` writes a folder of `.ll` files with a `bootstrap.sh` that builds them with Clang.
+`--emit` picks what comes out: `exe` (the default), `cdylib` for a shared library C can load, `staticlib`, `dylib`, or `ir` for LLVM IR. `dylib` is meant for hot reload but isn't usable yet: in 0.0.24 the image keeps your functions private, and Blood ships nothing that loads it. `--emit ir` writes a folder of `.ll` files with a `bootstrap.sh` that builds them with Clang.
 
 Blood compiles to LLVM IR itself and then hands the IR to Clang and a linker for the target, so a cross build needs a Clang that knows the target on the machine you build on, along with the target's C runtime and system libraries to link against. The compiler runs on macOS on Apple silicon, on Linux, and experimentally on Windows.
 

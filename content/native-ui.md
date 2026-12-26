@@ -211,6 +211,20 @@ exec clang -DUI_LINUX_HAS_WGPU=1 -I"$prefix/include" -L"$prefix/lib" -Wl,-rpath,
 
 Up to 0.0.23, a project that added `ui` with `blood pkg add` didn't build on a Linux machine that had the HarfBuzz, FreeType and Fontconfig headers installed. The C compile of `wgpu_linux.c` stopped with `error: GNU-style inline assembly is disabled`. The 0.0.24 notes say that's fixed ([#6534](https://github.com/anomalyco/blood/issues/6534)), but it hasn't been retested for these docs.
 
+## Previewing a view in the browser
+
+Blood's repository has a script that builds one view file into a page you can open in a browser, which is the quickest way to see a `ui` view without the desktop toolchain. It runs from a checkout of the repository at the tag that matches your compiler, and needs Bash, `rsync` and `wasm-ld`:
+
+```sh
+git clone --branch v{{VERSION}} https://github.com/anomalyco/blood && cd blood
+BLOOD=$(command -v blood) tools/ui-preview/build.sh view.blood target/view
+cd target/view && python3 -m http.server 8000
+```
+
+The view file uses `namespace preview` and has a `Model` whose fields all have defaults, a `Msg` enum, and two functions: `pub fn draw(s: Model, mut v: ui.View<Msg>)` and `pub fn on(mut s: Model, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg>`. With no file it builds [`switches.blood`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/tools/ui-preview/switches.blood), a good one to copy. Set `PREVIEW_HEIGHT` to change the page's height.
+
+The first build compiles `std` and the `ui` packages from source, which took 81 seconds on a 4-core Linux machine with 0.0.24, and the same inputs later reuse the module. The page draws with WebGPU and falls back to Canvas 2D without it. It's a tool from Blood's own repository rather than part of the `blood` command, so it may change without notice in the release notes.
+
 ## Terminal apps
 
 `tui` is the same model for the terminal: a `View<Msg>`, keyed groups with trailing blocks, focus, widgets and a `TestApp` for tests. It doesn't depend on C code or the GPU.

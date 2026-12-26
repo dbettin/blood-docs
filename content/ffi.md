@@ -230,7 +230,7 @@ test "a handle C can hold" {
 }
 ```
 
-A handle from `box_new` belongs to the thread that made it, while `box_new_shared` makes one any thread may claim, one at a time. A handle from one Blood library never works in another. The same handles keep state alive across hot-reload builds (`--emit dylib`).
+A handle from `box_new` belongs to the thread that made it, while `box_new_shared` makes one any thread may claim, one at a time. A handle from one Blood library never works in another. The handle table is also built to keep state alive across hot reloads, which [aren't usable yet](targets#pick-a-target).
 
 ## C declarations from Blood types
 
