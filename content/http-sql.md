@@ -47,8 +47,8 @@ layer NotesInMemory: Notes {
 }
 
 test "a new note can be read back" {
-    provide { NotesInMemory, Notes.App, http.Call.Loopback } {
-        let api = Notes.Client { base: "http://local" }
+    provide { NotesInMemory, Notes.Http.App, http.Call.Loopback } {
+        let api = Notes.Http.Client { base: "http://local" }
         let made = api.add(NewNote { text: "milk" })?
         assert api.get(made.id)? == made
         assert api.list()?.len() == 1
@@ -60,7 +60,7 @@ The test goes through the same router and JSON encoding a server uses, but `http
 
 ```blood show
 pub fn main() fails { std.sys.IoError, http.RouteConflict } {
-    provide { std.sys.Host, NotesInMemory, Notes.App } {
+    provide { std.sys.Host, NotesInMemory, Notes.Http.App } {
         http.serve(8080)?
     }
 }
