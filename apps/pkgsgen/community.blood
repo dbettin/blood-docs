@@ -367,7 +367,7 @@ priv struct Found {
 }
 
 /// Writes data/community.json and data/readme/ under `root`; returns the summary line. With
-/// `only`, gathers that one repository and keeps the others as they were.
+/// `only`, gathers that one repository and keeps the others, and the date of the last full scan.
 pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Clock, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, Failed } {
     let names: Vec<str> = []
     if only != "" {
@@ -494,9 +494,11 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
     }
 
     let path = std.path.join(root, "data/community.json")
+    let made = now_rfc3339()
     if only != "" && std.sys.Fs.exists(path)? {
         // Keep everything else from the last full run.
         let before: pkglib.Listings = std.json.decode(std.sys.Fs.read_text(path)?)?
+        made = before.made.clone()
         for l in before.packages {
             if l.repo != only { out.push(l.clone()) }
         }
@@ -506,6 +508,6 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
         write(std.path.join(root, "data/repos.txt"), "${std.text.join(kept, "\n")}\n")?
     }
     let n = out.len()
-    write_listings(path, pkglib.Listings { made: now_rfc3339(), packages: out })?
+    write_listings(path, pkglib.Listings { made, packages: out })?
     "wrote $n community packages to data/community.json"
 }

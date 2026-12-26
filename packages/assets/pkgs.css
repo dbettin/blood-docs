@@ -57,6 +57,7 @@
 .pk-hero h1 { font: 400 clamp(48px, 7vw, 84px)/.95 var(--display); text-transform: uppercase; margin: 0 0 18px; }
 .pk-hero .lede { max-width: 760px; }
 .hero-note { color: var(--ink-3); font-size: 13.5px; margin: -18px 0 0; }
+.hero-note + .hero-note { margin-top: 8px; }
 .drops { position: absolute; right: 4%; top: 0; width: 120px; height: 110px; pointer-events: none; }
 .drops i { position: absolute; top: 0; width: 12px; height: 12px; background: var(--red); border-radius: 0 50% 50% 50%; transform: rotate(45deg); opacity: 0; animation: drip 3.6s cubic-bezier(.5, 0, .9, .5) infinite; }
 .drops i:nth-child(1) { left: 20px; }
