@@ -11,6 +11,8 @@ pub struct Section {
     pub is_ref: bool = false
     /// Links after the first page, as (URL, label), to a part of the site this build doesn't make.
     pub links: Vec<(str, str)> = []
+    /// Small headings inside the section, as (slug, heading): each goes above the page it names.
+    pub groups: Vec<(str, str)> = []
 }
 
 /// A page built from pages/SLUG.html. `script` is its asset; empty means the benchmarks page,
@@ -51,12 +53,15 @@ priv fn section(title: str, pages: [str]) -> Section {
 pub fn nav() -> Vec<Section> {
     [
         section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground", "about"]),
-        section("Language", ["basics", "types", "patterns", "control-flow", "functions", "generics-traits", "refinement-contracts", "text-bytes"]),
+        Section {
+            title: "Language"
+            pages: ["basics", "control-flow", "functions", "types", "patterns", "text-bytes", "generics-traits", "refinement-contracts", "derive", "comptime"]
+            groups: [("basics", "Basics"), ("types", "Types"), ("derive", "Compile time")]
+        },
         section("Effects and errors", ["errors", "effects", "layers", "capabilities"]),
         section("Memory", ["ownership", "ownership-rules", "linear-types", "memory"]),
         section("Concurrency", ["structured-concurrency", "parallelism", "channels-sync"]),
         section("Testing", ["testing", "property-testing", "model-checking"]),
-        section("Compile time", ["derive", "comptime"]),
         section("Compiler", ["cli", "incremental", "diagnostics", "debugging", "content-addressing"]),
         Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [(PACKAGES_URL, "Find packages")] },
         Section { title: "Libraries", pages: ["std", "files-processes", "logging", "batteries", "command-line-apps", "native-ui", "http-sql"], is_ref: true },
@@ -89,6 +94,8 @@ pub fn nav_label(slug: str, title: str) -> str {
         "with-agents" => "Setup",
         "agent-skill" => "Skill",
         "blood-guide" => "Guide",
+        "basics" => "At a glance",
+        "types" => "Structs and enums",
         "patterns" => "Patterns",
         "functions" => "Functions",
         "generics-traits" => "Generics",

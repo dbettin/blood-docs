@@ -90,6 +90,9 @@ kbd { font: 11px/1 var(--mono); border: 1px solid var(--line-2); border-bottom-w
 .nav-group { margin-bottom: 22px; }
 .nav-title { font: 500 11px/1 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); margin: 0 0 8px 10px; }
 .nav-title { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
+.nav-sub { margin: 10px 0 2px; padding: 0 10px; font-size: 12.5px; line-height: 1.6; color: var(--ink-3); }
+.nav-sub:first-child { margin-top: 0; }
+.nav-sub ~ li:not(.nav-sub) { margin-left: 10px; border-left: 1px solid var(--line); }
 .nav-ico { flex: none; width: 14px; height: 14px; color: var(--red-ink); opacity: .85; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }
 .nav-group:hover .nav-ico, .nav-group:has([aria-current]) .nav-ico { opacity: 1; transform: translateY(-1px) scale(1.12); }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }
