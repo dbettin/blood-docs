@@ -155,8 +155,8 @@ pub fn with_list(slug: str, move r: Rendered) -> Rendered {
 }
 
 /// The bar that stays at the top of a reference page: where the page sits, and the way back to its list.
-pub fn push_crumbs(mut out: std.bytes.Bytes, slug: str, title: str) {
-    out.push_str("<nav class=\"crumbs\" aria-label=\"Breadcrumb\"><a href=\"reference.html\">Reference</a>")
+pub fn push_crumbs(mut out: std.bytes.Bytes, slug: str, section: str, title: str) {
+    out.push_str("<nav class=\"crumbs\" aria-label=\"Breadcrumb\"><span class=\"sec\">$section</span>")
     if docslib.is_module(slug) { out.push_str("<a href=\"std.html#in-$slug\" title=\"All std modules\">std</a>") }
     out.push_str("<span aria-current=\"page\">")
     push_esc(mut out, docslib.nav_label(slug, title))

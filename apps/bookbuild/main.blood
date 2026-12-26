@@ -25,7 +25,7 @@ priv fn part_of(section: str) -> (str, str) {
         "FFI" => ("The Old Tongues", "Some things must be spoken in C. They answer."),
         "Libraries" => ("The Library", "The shelves go further back than you think."),
         "Rules and limits" => ("Marginalia", "Scrawled in the margins by those who read it first."),
-        "Reference" => ("The Grimoire", "Look things up. Do not read it all at once."),
+        "Compiler" => ("The Grimoire", "Look things up. Do not read it all at once."),
         "Releases" => ("Chronicles", "A record of everything that changed, and when."),
         other => (other, ""),
     }
@@ -33,7 +33,7 @@ priv fn part_of(section: str) -> (str, str) {
 
 /// Pages the book leaves out: the playground needs a browser and a compiler, and the colophon
 /// points to it. The std pages are generated per module and stay on the site.
-priv fn skipped(slug: str) -> bool { slug == "playground" || slug == "reference" || slug == "std" }
+priv fn skipped(slug: str) -> bool { slug == "playground" || slug == "std" }
 
 /// The fonts in book/fonts, from @fontsource (SIL Open Font License; see book/fonts/LICENSE).
 priv const FONTS: [str; 12] = [

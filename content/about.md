@@ -7,7 +7,7 @@ These are unofficial docs for the [Blood programming language](https://blood-lan
 
 ## What's here
 
-Start with the [introduction](introduction), or take the [tour](tour) if you'd rather run code than read about it. The [reference](reference) lists every public item in `std` and links each one to its source on GitHub.
+Start with the [introduction](introduction), or take the [tour](tour) if you'd rather run code than read about it. The [standard library](std) pages list every public item in `std` and link each one to its source on GitHub.
 
 The [package search](packages/) covers Blood's own packages and the ones people have put on GitHub. You can read a package's source there and rate it. The [benchmarks](benchmarks) come from the numbers the Blood project publishes.
 
@@ -18,6 +18,17 @@ There's also a [horror paperback](book/) of the docs, with pages you turn. Typin
 Every sample marked <span class="badge ok">tested</span> is compiled and its tests are run before the site is published. A job looks for a new Blood release every hour. When one comes out, it tests every sample again, and if any fail, the site stays on the old release until they're fixed. The [changelog](changes) shows what each release changed.
 
 Found a mistake? [Open an issue](https://github.com/dbettin/blood-docs/issues).
+
+## The project's own documents
+
+Blood keeps its documentation in its GitHub repository, and these pages were checked against it.
+
+- [Language guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/language.md)
+- [Ownership rules](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/ownership.md)
+- [Runtime traps](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/traps.md)
+- [Targets](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/targets.md)
+- [Naming](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/naming.md)
+- [std source](https://github.com/anomalyco/blood/tree/v{{VERSION}}/std)
 
 ## MCP servers
 

@@ -9,7 +9,7 @@ pub struct Section {
     pub title: str
     pub pages: Vec<str>
     pub is_ref: bool = false
-    /// Links after the first page, as (URL, label), to another section's page or a part of the site this build doesn't make.
+    /// Links after the first page, as (URL, label), to a part of the site this build doesn't make.
     pub links: Vec<(str, str)> = []
 }
 
@@ -47,7 +47,7 @@ priv fn section(title: str, pages: [str]) -> Section {
     Section { title: title.clone(), pages: v }
 }
 
-/// The sidebar sections. The build adds the generated module pages, A to Z, to the reference.
+/// The sidebar sections. The build adds the generated module pages, A to Z, to Libraries.
 pub fn nav() -> Vec<Section> {
     [
         section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground", "about"]),
@@ -57,12 +57,12 @@ pub fn nav() -> Vec<Section> {
         section("Concurrency", ["structured-concurrency", "parallelism", "channels-sync"]),
         section("Testing", ["testing", "property-testing", "model-checking"]),
         section("Compile time", ["derive", "comptime"]),
-        Section { title: "Packages", pages: ["packages-overview", "packages", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("package-format.html", "Package format")] },
+        section("Compiler", ["cli", "diagnostics"]),
+        Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [(PACKAGES_URL, "Find packages")] },
+        Section { title: "Libraries", pages: ["std", "batteries", "command-line-apps", "native-ui", "http-sql"], is_ref: true },
         section("Performance", ["benchmarks", "tools", "performance", "content-addressing"]),
         section("Cross-compile", ["targets", "webassembly"]),
         section("FFI", ["ffi"]),
-        Section { title: "Reference", pages: ["reference", "cli", "package-format", "diagnostics", "std"], is_ref: true },
-        section("Libraries", ["batteries", "command-line-apps", "native-ui", "http-sql"]),
         section("Agents", ["with-agents", "agent-skill", "blood-guide"]),
         section("Releases", ["changes", "releases", "changelog"]),
         section("Rules and limits", ["style", "conventions", "defaults", "missing-features"]),
@@ -113,7 +113,6 @@ pub fn nav_label(slug: str, title: str) -> str {
         "ffi" => "C, ObjC, Java",
         "webassembly" => "WebAssembly",
         "std" => "Standard library",
-        "reference" => "Overview",
         "diagnostics" => "Compiler errors",
         "command-line-apps" => "CLI apps",
         "style" => "Style",

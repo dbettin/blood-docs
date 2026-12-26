@@ -612,9 +612,9 @@ html:has(.ref-page) { scroll-padding-top: calc(var(--top) + 84px); }
 .ref-page .page-head { position: sticky; top: var(--top); z-index: 15; flex-wrap: nowrap; gap: 8px; margin: -24px 0 22px; padding: 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
 .crumbs { flex: 1; min-width: 0; display: flex; font: 13px/1.6 var(--mono); color: var(--ink); overflow: hidden; white-space: nowrap; }
 .crumbs > * { overflow: hidden; text-overflow: ellipsis; }
-.crumbs a { flex: none; color: var(--ink-3); }
+.crumbs :is(a, .sec) { flex: none; color: var(--ink-3); }
 .crumbs a:hover { color: var(--red-ink); }
-.crumbs a::after { content: "/"; margin: 0 9px; color: var(--line-2); }
+.crumbs :is(a, .sec)::after { content: "/"; margin: 0 9px; color: var(--line-2); }
 .ref-back { display: flex; align-items: center; gap: 8px; color: var(--ink); border-color: var(--red-line); background: var(--red-soft); }
 .ref-back::before { content: ""; width: 11px; height: 9px; background: linear-gradient(currentColor 0 0) 0 0/100% 1.5px, linear-gradient(currentColor 0 0) 0 50%/100% 1.5px, linear-gradient(currentColor 0 0) 0 100%/100% 1.5px; background-repeat: no-repeat; color: var(--red-ink); }
 .ref-back:hover { border-color: var(--red); background: var(--red-soft); }
@@ -695,18 +695,6 @@ pre.ref-sig a:hover { border-color: var(--red); background: var(--red-soft); }
 .ref-impls code { padding: .3em .6em; white-space: normal !important; }
 .ref-impls code:target { outline: 1px solid var(--red); outline-offset: 2px; }
 
-/* The Reference overview. */
-.ref-home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 34px 0 44px; }
-.ref-home > div { padding: 26px 26px 22px; border: 1px solid var(--line); border-top: 2px solid var(--red); border-radius: var(--radius); background: var(--panel); }
-.ref-home > div:last-child { grid-column: 1 / -1; }
-.ref-home p { color: var(--ink-2); font-size: 14.5px; margin: 0 0 18px; }
-.ref-home p:first-child { font: 400 27px/1.15 var(--display); margin-bottom: 12px; }
-.ref-home p:first-child :is(a, strong) { color: var(--ink); font-weight: 400; }
-.ref-home p:first-child a:hover { color: var(--red-ink); text-decoration: none; }
-.ref-home p:nth-child(3) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
-.ref-home p:nth-child(3) a { padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 3px; color: var(--ink); font-size: 13px; }
-.ref-home p:nth-child(3) a:hover { border-color: var(--red-line); background: var(--red-soft); text-decoration: none; }
-
 /* A name in the text that has a page of its own: the code box itself is the link. */
 a.name { text-decoration: none; }
 a.name code { color: var(--ink); border-bottom-color: var(--red-line); }
@@ -725,11 +713,11 @@ a.name:hover code { color: var(--red-ink); border-color: var(--red-line); backgr
 .glance tbody tr:hover { background: none; }
 
 @media (max-width: 620px) {
-  .ref-grid tbody, .ref-home { grid-template-columns: minmax(0, 1fr); }
+  .ref-grid tbody { grid-template-columns: minmax(0, 1fr); }
   .content .ref-file ul { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-left: 0; }
   .ref-file > p { margin-left: 10px; }
   .ref-codes tr { grid-template-columns: minmax(0, 1fr); padding-left: 10px; padding-right: 10px; }
-  .crumbs a:first-child { display: none; }
+  .crumbs .sec { display: none; }
   .ref-page .am-label { min-width: 0; }
   .ref-page .page-head { margin-top: -18px; }
   .glance :is(table, tbody, tr, td) { display: block; }

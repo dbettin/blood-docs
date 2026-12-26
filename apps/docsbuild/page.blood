@@ -12,7 +12,7 @@ pub struct Shell {
     pub body_class: str = ""
 }
 
-/// The sidebar: each section's links and pages, with the std modules folded at the end of theirs.
+/// The sidebar: each section's links and pages, with the std modules folded under the first page of theirs.
 pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> str {
     let out = std.bytes.Bytes.new()
     for sec in nav {
@@ -30,14 +30,15 @@ pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> s
             push_esc(mut out, label)
             out.push_str("</a></li>")
         }
-        nav_items(mut out, pages[first..], titles, current)
-        out.push_str("</ul>")
         if !modules.is_empty() {
+            out.push_str("</ul>")
             let open = if current == "std" || docslib.is_module(current) { " open" } else { "" }
             out.push_str("<details class=\"ref-topic\"$open><summary>std modules, A to Z<span class=\"ref-count\">${modules.len()}</span></summary><ul>")
             nav_items(mut out, modules, titles, current)
-            out.push_str("</ul></details>")
+            out.push_str("</ul></details><ul>")
         }
+        nav_items(mut out, pages[first..], titles, current)
+        out.push_str("</ul>")
         out.push_str("</div>")
     }
     to_text(out)
@@ -100,7 +101,7 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
     <a class="version" href="changes.html" title="What changed in each release">v"##)
     out.push_str(s.version)
     out.push_str(r##"</a>
-    <a href="reference.html">Reference</a>
+    <a href="std.html">Std library</a>
     <a href="packages/">Packages</a>
     <a href="playground.html">Playground</a>
     <a href="benchmarks.html">Benchmarks</a>
@@ -109,7 +110,7 @@ pub fn shell(s: Shell, logo: str, nav: [docslib.Section], titles: Map<str, str>)
   </nav>
 </header>
 <div class="layout">
-  <aside class="sidebar" aria-label="Docs"><nav><div class="side-links"><a href="reference.html">Reference</a><a href="packages/">Packages</a><a href="playground.html">Playground</a><a href="benchmarks.html">Benchmarks</a><a href="book/">Book</a></div>"##)
+  <aside class="sidebar" aria-label="Docs"><nav><div class="side-links"><a href="std.html">Std library</a><a href="packages/">Packages</a><a href="playground.html">Playground</a><a href="benchmarks.html">Benchmarks</a><a href="book/">Book</a></div>"##)
     out.push_str(sidebar(nav, titles, s.current))
     out.push_str(r##"</nav></aside>
   <script>(()=>{const s=document.querySelector('.sidebar'),c=s.querySelector('[aria-current]');let o,y=null;try{o=sessionStorage.getItem('ref-open');y=sessionStorage.getItem('nav-y')}catch{}
@@ -130,7 +131,8 @@ if(c){const r=c.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.t
       <a href="introduction.html">Introduction</a>
       <a href="tour.html">Tour</a>
       <a href="playground.html">Playground</a>
-      <a href="reference.html">Reference</a>
+      <a href="std.html">Standard library</a>
+      <a href="cli.html">blood commands</a>
       <a href="packages/">Package search</a>
       <a href="book/">The horror book</a>
       <a href="about.html">About</a></nav>
@@ -162,7 +164,7 @@ pub fn article(page: Page, version: str, r: Rendered, prev: Option<view Page>, n
     let out = std.bytes.Bytes.with_capacity(r.html.len() + 4096)
     let slug = page.slug.clone()
     out.push_str("<main id=\"main\" class=\"content\">\n    <article>\n      <div class=\"page-head\">\n        ")
-    if list_of(slug) is .Some(_) { push_crumbs(mut out, slug, page.title) } else {
+    if list_of(slug) is .Some(_) { push_crumbs(mut out, slug, page.section, page.title) } else {
         out.push_str("<div class=\"eyebrow\">")
         push_esc(mut out, page.section)
         out.push_str("</div>")
