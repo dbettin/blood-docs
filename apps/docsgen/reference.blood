@@ -388,7 +388,7 @@ pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Proce
         total += count
     }
 
-    // The build appends this list to content/std.md.
+    // The build puts this list at the top of content/std.md.
     let list = "## Every module\n\n"
     list.push("std has $total public items in $version, and each one links to its source on GitHub.\n\n")
     list.push("| Module | What's there | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")

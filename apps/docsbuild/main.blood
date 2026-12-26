@@ -64,13 +64,14 @@ priv fn redirect(to: str, title: str) -> str {
 
 priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let version = verified_version(root)?
+    let std_ref = load_std_ref(root)?
     let site = Site {
         version: version.clone(),
         known: [],
         verified: load_verified(root)?,
         runnable: load_runnable(root)?,
+        names: load_names(root, std_ref)?,
     }
-    let std_ref = load_std_ref(root)?
     let nav: Vec<docslib.Section> = []
     for sec in docslib.nav() {
         let s = sec.clone()
@@ -118,8 +119,8 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
         // Search index: one entry per page and per heading, with nearby text.
         search_entries(page, r.html, mut index)
         let prev: Option<view Page> = if i > 0 { pages.get_view(i - 1) } else { .None }
-        let body = article(page, version, r, prev, pages.get_view(i + 1))
-        write_packed(out, shell(Shell { title, description: page.description.clone(), body, current: page.slug.clone(), version: version.clone() }, logo, nav, titles))?
+        let body = article(page, version, with_list(page.slug, move r), prev, pages.get_view(i + 1))
+        write_packed(out, shell(Shell { title, description: page.description.clone(), body, current: page.slug.clone(), version: version.clone(), body_class: if list_of(page.slug) is .Some(_) { if docslib.is_module(page.slug) { "ref-page std-page" } else { "ref-page" } } else { "" } }, logo, nav, titles))?
     }
     // The tour used to be two pages, and Missing features was called Not yet.
     write(std.path.join(dist, "learn.html"), redirect("tour.html", "A tour of Blood"))?

@@ -1,5 +1,5 @@
 ---
-title: Packages
+title: Using packages
 description: blood pkg add fetches a package and records its exact version in package.lock.
 ---
 

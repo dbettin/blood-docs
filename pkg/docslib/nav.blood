@@ -9,7 +9,7 @@ pub struct Section {
     pub title: str
     pub pages: Vec<str>
     pub is_ref: bool = false
-    /// Links above the pages, as (URL, label), to another section's page or a part of the site this build doesn't make.
+    /// Links after the first page, as (URL, label), to another section's page or a part of the site this build doesn't make.
     pub links: Vec<(str, str)> = []
 }
 
@@ -57,7 +57,7 @@ pub fn nav() -> Vec<Section> {
         section("Concurrency", ["structured-concurrency", "parallelism", "channels-sync"]),
         section("Testing", ["testing", "property-testing", "model-checking"]),
         section("Compile time", ["derive", "comptime"]),
-        Section { title: "Packages", pages: ["packages", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("package-format.html", "Package format")] },
+        Section { title: "Packages", pages: ["packages-overview", "packages", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("package-format.html", "Package format")] },
         section("Performance", ["benchmarks", "tools", "performance", "content-addressing"]),
         section("Cross-compile", ["targets", "webassembly"]),
         section("FFI", ["ffi"]),
@@ -105,7 +105,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "property-testing" => "Property tests",
         "comptime" => "Comptime",
         "cli" => "blood commands",
-        "packages" => "Using packages",
+        "packages-overview" => "Overview",
         "package-format" => "Package format",
         "documenting" => "Doc comments",
         "tools" => "Tools",

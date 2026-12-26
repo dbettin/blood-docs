@@ -66,7 +66,7 @@ A project that [pins](packages#compiler-version) a version keeps using it, and o
 blood toolchain use {{VERSION}}
 ```
 
-Caches rebuild on the first run after an upgrade. Make the changes the tables below list for every release between your old version and the new one, then run `blood check` and `blood test`. A pin older than the compiler is refused, as [Packages](packages#compiler-version) explains.
+Caches rebuild on the first run after an upgrade. Make the changes the tables below list for every release between your old version and the new one, then run `blood check` and `blood test`. A pin older than the compiler is refused, as [Using packages](packages#compiler-version) explains.
 
 Every release ships its notes next to the compiler, so you can read them offline: `UPGRADE.md` says what changed, and `api-diff.txt` lists every `std` and package signature that did.
 
@@ -167,7 +167,7 @@ Changes you may still meet in older code:
 
 | Change | What to do |
 |---|---|
-| A fetched package may only declare names under its own name, such as `url` or `url.parse`. `std` and `blood` are reserved. | Rename declarations that live outside your package's name. See [Packages](packages). |
+| A fetched package may only declare names under its own name, such as `url` or `url.parse`. `std` and `blood` are reserved. | Rename declarations that live outside your package's name. See [Using packages](packages). |
 | A dependency that uses native code, such as `ui.app`, needs permission. | Add `allow_ffi: true` to its `Dep` line. See [Capabilities](capabilities). |
 | `std.sys.Clock` defaults to `Clock.Live`, which replaces `SystemClock`. `Net.Live` and `Poll.Live` are defaults too. | Replace `SystemClock` with `Clock.Live`, or drop it and use the default. |
 | `blood update` never checks in the background. | Run `blood update --check` yourself. It verifies SHA-256 sums and refuses downgrades. |

@@ -3,7 +3,21 @@ title: Package format
 description: Only the name is required in package.blood, and every other field is optional.
 ---
 
-A Blood package is a folder with a `package.blood` in it. That one file says what the package is called, what it depends on and what it's allowed to touch. You'll mostly change it through commands such as `blood pkg add`, which are on [Packages](packages), and come here to look up a field.
+A Blood package is a folder with a `package.blood` in it. That one file says what the package is called, what it depends on and what it's allowed to touch. You'll mostly change it through commands such as `blood pkg add`, which are on [Using packages](packages), and come here to look up a field.
+
+## All fields
+
+| Look up | Fields |
+|---|---|
+| [package.blood](#package-blood) | `name` `version` `entry` `src` `deps` `test_deps` `caps` `test_caps` `grants` `ffi` `batches` `unloaded` `toolchain` `trust` |
+| [Dep](#dep) | `name` `source` `caps` `allow_ffi` `allow_callbacks` |
+| [Git sources](#git-sources) | `url` `tag` `branch` `rev` `path` `version` `hash` |
+| [Grant](#grant) | `via` `caps` `allow_ffi` `allow_callbacks` |
+| [Capabilities](#capabilities) | `.Fs` `.Net` `.Process` `.Env` `.Stdio` `.Tty` `.Clock` `.Random` `.Db` `.Scheduler` |
+| [Ffi and Link](#ffi-and-link) | `symbols` `common` `macos` `linux` `windows` `c_sources` `include_dirs` `c_flags` `libs` `lib_dirs` `frameworks` `ld_flags` |
+| [Batch](#batch) | `name` `include` `exclude` `marks` |
+| [workspace.blood](#workspace-blood) | `members` `toolchain` `grants` `default` |
+| [package.lock](#package-lock) | `schema_version` `root_digest` `deps` |
 
 ## Files
 

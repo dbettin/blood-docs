@@ -37,6 +37,8 @@ priv struct Writer {
     /// How many images are open: their text is the plain alt text.
     priv alt: u64
     priv toc: Vec<TocEntry>
+    /// Whether a heading is being written: names in one aren't links.
+    priv heading: bool
 }
 
 priv fn take(mut b: std.bytes.Bytes) -> std.bytes.Bytes {
@@ -95,9 +97,11 @@ priv fn on_inline(mut w: Writer, site: Site, ev: md.Inline) {
         .Code { text } => {
             if plain { w.cur.push_bytes(text) } else {
                 // Short code never breaks; a long one may, or it would overflow a phone.
+                let to: Option<str> = if w.heading || !w.opened.is_empty() { .None } else { target(site.names, w.slug, std.text.from_utf8_lossy(text)) }
+                if to is .Some(url) { w.cur.push_str("<a class=\"name\" href=\"$url\">") }
                 w.cur.push_str(if text.len() > 32 { "<code class=\"long\">" } else { "<code>" })
                 push_text(mut w.cur, text)
-                w.cur.push_str("</code>")
+                w.cur.push_str(if to is .Some(_) { "</code></a>" } else { "</code>" })
             }
         }
         .Html { text } => w.cur.push_bytes(text),
@@ -166,7 +170,9 @@ priv fn inline_html(mut w: Writer, site: Site, mut inlines: md.Inlines, text: [u
 }
 
 priv fn heading(mut w: Writer, site: Site, mut inlines: md.Inlines, level: u64, text: [u8]) {
+    w.heading = true
     let html = inline_html(mut w, site, mut inlines, text, false)
+    w.heading = false
     // A repeated heading gets -2, -3 and so on, so every link and search result has its own target.
     let base = slugify(html.view_of())
     let id = base.clone()
@@ -226,7 +232,9 @@ priv fn code_block(mut out: std.bytes.Bytes, site: Site, slug: str, info_raw: [u
     let text = std.text.from_utf8_lossy(code_text(raw))
     if lang == "blood sig" {
         out.push_str("<pre class=\"ref-sig\"><code>")
-        docslib.highlight_into(mut out, text, "blood")
+        let sig = std.bytes.Bytes.new()
+        docslib.highlight_into(mut sig, text, "blood")
+        out.push_str(link_sig(site.names, text, to_text(sig)))
         out.push_str("</code></pre>\n")
         return
     }
@@ -418,6 +426,7 @@ pub fn render(site: Site, slug: str, body: str) -> Rendered {
         opened: [],
         alt: 0,
         toc: [],
+        heading: false,
     }
     let src: [u8] = body
     md.parse_events(body, .Gfm) { batch, inlines => on_batch(mut w, site, src, batch, mut inlines) }

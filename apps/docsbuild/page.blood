@@ -20,15 +20,17 @@ pub fn sidebar(nav: [docslib.Section], titles: Map<str, str>, current: str) -> s
         out.push_str(section_icon(sec.title))
         push_esc(mut out, sec.title)
         out.push_str("</div><ul>")
+        let pages: Vec<str> = []
+        let modules: Vec<str> = []
+        for slug in sec.pages { if docslib.is_module(slug) { modules.push(slug.clone()) } else { pages.push(slug.clone()) } }
+        let first = std.num.min(pages.len(), 1)
+        nav_items(mut out, pages[0..first], titles, current)
         for (url, label) in sec.links {
             out.push_str("<li><a href=\"$url\">")
             push_esc(mut out, label)
             out.push_str("</a></li>")
         }
-        let pages: Vec<str> = []
-        let modules: Vec<str> = []
-        for slug in sec.pages { if docslib.is_module(slug) { modules.push(slug.clone()) } else { pages.push(slug.clone()) } }
-        nav_items(mut out, pages, titles, current)
+        nav_items(mut out, pages[first..], titles, current)
         out.push_str("</ul>")
         if !modules.is_empty() {
             let open = if current == "std" || docslib.is_module(current) { " open" } else { "" }
@@ -159,9 +161,13 @@ if(c){const r=c.getBoundingClientRect(),b=s.getBoundingClientRect();if(r.top<b.t
 pub fn article(page: Page, version: str, r: Rendered, prev: Option<view Page>, next: Option<view Page>) -> str {
     let out = std.bytes.Bytes.with_capacity(r.html.len() + 4096)
     let slug = page.slug.clone()
-    out.push_str("<main id=\"main\" class=\"content\">\n    <article>\n      <div class=\"page-head\">\n        <div class=\"eyebrow\">")
-    push_esc(mut out, page.section)
-    out.push_str("</div>\n        <details class=\"agent-menu\" data-md=\"$slug.md\" data-title=\"")
+    out.push_str("<main id=\"main\" class=\"content\">\n    <article>\n      <div class=\"page-head\">\n        ")
+    if list_of(slug) is .Some(_) { push_crumbs(mut out, slug, page.title) } else {
+        out.push_str("<div class=\"eyebrow\">")
+        push_esc(mut out, page.section)
+        out.push_str("</div>")
+    }
+    out.push_str("\n        <details class=\"agent-menu\" data-md=\"$slug.md\" data-title=\"")
     push_esc(mut out, page.title)
     out.push_str(r##"">
           <summary class="act"><span class="am-label">Copy for agent</span></summary>

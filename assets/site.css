@@ -607,18 +607,136 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .ref-count { margin-left: auto; font-size: 12px; color: var(--ink-3); }
 .ref-topic ul { margin: 2px 0 8px 13px; border-left: 1px solid var(--line); }
 .ref-topic li a { padding: 3px 10px; margin-left: -1px; font-size: 13.5px; }
-.ref-kind { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--red-ink); margin: 30px 0 4px; }
-.ref-item { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 22px 0 6px; scroll-margin-top: calc(var(--top) + 20px); }
-.ref-name { font: 500 14px var(--mono); color: var(--ink) !important; text-decoration: none !important; }
+/* The bar at the top of a reference page stays in view, so the way back to the list is always there. */
+html:has(.ref-page) { scroll-padding-top: calc(var(--top) + 84px); }
+.ref-page .page-head { position: sticky; top: var(--top); z-index: 15; flex-wrap: nowrap; gap: 8px; margin: -24px 0 22px; padding: 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
+.crumbs { flex: 1; min-width: 0; display: flex; font: 13px/1.6 var(--mono); color: var(--ink); overflow: hidden; white-space: nowrap; }
+.crumbs > * { overflow: hidden; text-overflow: ellipsis; }
+.crumbs a { flex: none; color: var(--ink-3); }
+.crumbs a:hover { color: var(--red-ink); }
+.crumbs a::after { content: "/"; margin: 0 9px; color: var(--line-2); }
+.ref-back { display: flex; align-items: center; gap: 8px; color: var(--ink); border-color: var(--red-line); background: var(--red-soft); }
+.ref-back::before { content: ""; width: 11px; height: 9px; background: linear-gradient(currentColor 0 0) 0 0/100% 1.5px, linear-gradient(currentColor 0 0) 0 50%/100% 1.5px, linear-gradient(currentColor 0 0) 0 100%/100% 1.5px; background-repeat: no-repeat; color: var(--red-ink); }
+.ref-back:hover { border-color: var(--red); background: var(--red-soft); }
+
+/* A page's list: narrowed by the box above it, with the entry you came from marked. */
+.ref-filter { display: flex; align-items: center; gap: 16px; margin: 0 0 20px; }
+.ref-filter input { flex: 1; min-width: 0; padding: 12px 14px; font: 14px/1.4 var(--mono); color: var(--ink); background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--radius); }
+.ref-filter input::placeholder { color: var(--ink-3); }
+.ref-filter input:focus { outline: none; border-color: var(--red); }
+.ref-filter span { flex: none; font-size: 13px; color: var(--ink-3); }
+.ref-filter span:empty { display: none; }
+.ref-list :is(a, tr) { scroll-margin: 30vh 0; }
+@keyframes ref-was { from { background: var(--red-line); } }
+.ref-list :is(.was, tr:target) { background: var(--red-soft); box-shadow: inset 2px 0 var(--red); animation: ref-was 1.4s ease-out; }
+@media (prefers-reduced-motion: reduce) { .ref-list :is(.was, tr:target) { animation: none; } }
+
+/* Lists of commands, modules and manifest types: a card per row. */
+.table-wrap.ref-grid { border: 0; border-radius: 0; overflow: visible; }
+.ref-grid thead { display: none; }
+.ref-grid :is(table, td) { display: block; }
+.ref-grid tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ref-grid tr { position: relative; display: block; padding: 18px 20px 19px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); transition: border-color .15s; }
+.ref-grid tbody tr:hover { border-color: var(--red-line); }
+.ref-grid td { padding: 0; border: 0; color: var(--ink-2); font-size: 14px; line-height: 1.65; }
+.ref-grid td:first-child { margin-bottom: 7px; padding-right: 44px; font-size: 15.5px; font-weight: 500; }
+.ref-grid td:first-child a { color: var(--ink); text-decoration: none; }
+.ref-grid td:first-child a::after { content: ""; position: absolute; inset: 0; }
+.ref-grid tr:hover td:first-child a { color: var(--red-ink); }
+.ref-grid td:first-child code { padding: 0; border: 0; background: none; font-size: inherit; color: inherit; }
+.ref-grid td:nth-child(2) code { margin: 3px 2px 3px 0; }
+.ref-grid td:nth-child(3) { position: absolute; top: 18px; right: 18px; font-size: 13px; color: var(--ink-3); }
+/* Error codes: the code, then its cause and its fix side by side. */
+.table-wrap.ref-codes { border: 0; border-radius: 0; overflow: visible; }
+.ref-codes thead { display: none; }
+.ref-codes :is(table, tbody, td) { display: block; }
+.ref-codes tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px 32px; padding: 24px 16px 26px; border-top: 1px solid var(--line); }
+.ref-codes tbody tr:hover { background: none; }
+.ref-codes td { padding: 0; border: 0; color: var(--ink-2); line-height: 1.7; overflow-wrap: anywhere; }
+.ref-codes td code { white-space: normal; }
+.ref-codes td:first-child { grid-column: 1 / -1; font-size: 15.5px; font-weight: 600; }
+.ref-codes td:first-child code { padding: 0; border: 0; background: none; font-size: inherit; }
+.ref-codes td:nth-child(n+2)::before { display: block; margin-bottom: 5px; font: 500 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); content: "When"; }
+.ref-codes td:nth-child(3)::before { content: "Fix"; color: var(--red-ink); }
+
+/* Every item of a std module: a fold per file, the names in it by kind. */
+.ref-page #all-items { margin-top: 44px; }
+.ref-file { border-top: 1px solid var(--line); }
+.ref-file:last-child { border-bottom: 1px solid var(--line); }
+.ref-file > summary { display: flex; align-items: center; gap: 12px; padding: 15px 4px; font: 500 14.5px/1.5 var(--mono); cursor: pointer; list-style: none; overflow-wrap: anywhere; }
+.ref-file > summary::-webkit-details-marker { display: none; }
+.ref-file > summary::before { content: ""; flex: none; width: 6px; height: 6px; margin: 0 2px; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .15s; }
+.ref-file[open] > summary::before { transform: rotate(45deg); border-color: var(--red-ink); }
+.ref-file > summary:hover { color: var(--red-ink); }
+.ref-file > p { margin: 14px 0 8px 22px; font: 500 11.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-3); }
+.content .ref-file ul { display: grid; grid-template-columns: repeat(auto-fill, minmax(185px, 1fr)); gap: 2px 14px; list-style: none; margin: 0 0 26px 12px; padding: 0; }
+.ref-file li { margin: 0; min-width: 0; }
+.ref-file li a { display: block; padding: 6px 10px; border-radius: 3px; font: 13.5px/1.5 var(--mono); color: var(--ink); overflow-wrap: anywhere; }
+.ref-file li a:hover { background: var(--panel-2); color: var(--red-ink); text-decoration: none; }
+.ref-path { color: var(--ink-3); }
+
+/* Item entries. */
+.ref-page.std-page :is(h1, h2) { text-transform: none; }
+.ref-page .toc a { overflow-wrap: anywhere; }
+.ref-kind { font: 500 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--red-ink); margin: 52px 0 0; }
+.ref-item { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 44px 0 14px; padding-top: 26px; border-top: 1px solid var(--line); }
+.ref-kind + .ref-item { margin-top: 0; border-top: 0; }
+.ref-name { font: 600 16.5px/1.5 var(--mono); color: var(--ink) !important; text-decoration: none !important; }
+.ref-name .ref-path { font-weight: 400; }
 .ref-name:hover { color: var(--red-ink) !important; }
 .ref-src { flex: none; font: 12px var(--mono); color: var(--ink-3); }
 .ref-src:hover { color: var(--red-ink); }
 .ref-item:target .ref-name { color: var(--red-ink) !important; }
-pre.ref-sig { margin: 0 0 8px; padding: 10px 14px; background: var(--panel); border: 1px solid var(--line); border-left: 2px solid var(--line-2); border-radius: var(--radius); overflow-x: auto; font: 13px/1.6 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.ref-sig { margin: 0 0 18px; padding: 15px 18px; background: var(--panel); border: 1px solid var(--line); border-left: 2px solid var(--line-2); border-radius: var(--radius); overflow-x: auto; font: 13.5px/1.75 var(--mono); white-space: pre-wrap; overflow-wrap: anywhere; }
+pre.ref-sig a { color: inherit; border-bottom: 1px solid var(--line-2); text-decoration: none; }
+pre.ref-sig a:hover { border-color: var(--red); background: var(--red-soft); }
 .ref-item:target + pre.ref-sig { border-left-color: var(--red); }
-.ref-impls { display: flex; flex-wrap: wrap; gap: 6px; }
-.ref-impls code { white-space: normal !important; scroll-margin-top: calc(var(--top) + 20px); }
+.ref-impls { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 20px !important; }
+.ref-impls code { padding: .3em .6em; white-space: normal !important; }
 .ref-impls code:target { outline: 1px solid var(--red); outline-offset: 2px; }
+
+/* The Reference overview. */
+.ref-home { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; margin: 34px 0 44px; }
+.ref-home > div { padding: 26px 26px 22px; border: 1px solid var(--line); border-top: 2px solid var(--red); border-radius: var(--radius); background: var(--panel); }
+.ref-home > div:last-child { grid-column: 1 / -1; }
+.ref-home p { color: var(--ink-2); font-size: 14.5px; margin: 0 0 18px; }
+.ref-home p:first-child { font: 400 27px/1.15 var(--display); margin-bottom: 12px; }
+.ref-home p:first-child :is(a, strong) { color: var(--ink); font-weight: 400; }
+.ref-home p:first-child a:hover { color: var(--red-ink); text-decoration: none; }
+.ref-home p:nth-child(3) { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+.ref-home p:nth-child(3) a { padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 3px; color: var(--ink); font-size: 13px; }
+.ref-home p:nth-child(3) a:hover { border-color: var(--red-line); background: var(--red-soft); text-decoration: none; }
+
+/* A name in the text that has a page of its own: the code box itself is the link. */
+a.name { text-decoration: none; }
+a.name code { color: var(--ink); border-bottom-color: var(--red-line); }
+a.name:hover code { color: var(--red-ink); border-color: var(--red-line); background: var(--red-soft); }
+
+/* Basics: the language at a glance. */
+.glance .table-wrap { border: 0; border-radius: 0; }
+.glance th { background: none; padding-top: 0; }
+.glance :is(th, td) { padding: 17px 20px 17px 0; }
+.glance td:first-child { width: 145px; font-weight: 600; }
+.glance td:first-child a { color: var(--ink); }
+.glance td:first-child a:hover { color: var(--red-ink); }
+.glance td:nth-child(2) { width: 345px; }
+.glance td:nth-child(2) > code { display: inline-block; padding: 6px 11px; white-space: normal; overflow-wrap: anywhere; line-height: 1.6; border-left: 2px solid var(--red); }
+.glance td:nth-child(3) { color: var(--ink-2); padding-right: 0; line-height: 1.7; }
+.glance tbody tr:hover { background: none; }
+
+@media (max-width: 620px) {
+  .ref-grid tbody, .ref-home { grid-template-columns: minmax(0, 1fr); }
+  .content .ref-file ul { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); margin-left: 0; }
+  .ref-file > p { margin-left: 10px; }
+  .ref-codes tr { grid-template-columns: minmax(0, 1fr); padding-left: 10px; padding-right: 10px; }
+  .crumbs a:first-child { display: none; }
+  .ref-page .am-label { min-width: 0; }
+  .ref-page .page-head { margin-top: -18px; }
+  .glance :is(table, tbody, tr, td) { display: block; }
+  .glance thead { display: none; }
+  .glance tr { padding: 18px 0; border-bottom: 1px solid var(--line); }
+  .glance td, .glance td:first-child, .glance td:nth-child(2) { width: auto; padding: 0 0 9px; border: 0; }
+}
 .search-results .more { padding: 9px 12px; font-size: 13px; color: var(--ink-3); }
 
 /* Unofficial notice */

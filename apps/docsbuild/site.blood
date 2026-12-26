@@ -28,6 +28,7 @@ pub struct Site {
     pub known: Set<str>
     pub verified: Map<str, Verdict>
     pub runnable: Set<str>
+    pub names: Names
 }
 
 /// One page, from content/, gen/ or a custom pages/ file.
@@ -135,7 +136,7 @@ pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> 
             }
             let content = std.path.join(std.path.join(root, "content"), "$slug.md")
             let agents = std.path.join(gen, "agents/$slug.md")
-            // The std overview is written by hand; only its list of modules is generated.
+            // The std overview is written by hand; only its list of modules, which comes first, is generated.
             let is_ref = docslib.is_module(slug)
             let file = if is_ref { std.path.join(gen, "std/$slug.md") } else if exists(content) { content } else { agents }
             if !exists(file) {
@@ -144,7 +145,7 @@ pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> 
             }
             let (meta, body) = frontmatter(read_text(file)?.replace("{{VERSION}}", version))
             let modules = std.path.join(gen, "std/modules.md")
-            if slug == "std" && exists(modules) { body.push("\n${read_text(modules)?}") }
+            if slug == "std" && exists(modules) { body = "${read_text(modules)?}\n$body" }
             let title = meta.lookup("title") ?? ""
             let description = meta.lookup("description") ?? ""
             pages.push(Page {

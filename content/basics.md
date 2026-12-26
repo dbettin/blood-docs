@@ -1,13 +1,59 @@
 ---
 title: Basics
-description: Blood has no imports, so you call everything by its full path.
+description: Most of Blood fits in one table, and each row links to the page that explains it.
 ---
+
+## The language at a glance
+
+<div class="glance">
+
+| Idea | Looks like | What to know |
+|---|---|---|
+| [Variable](#variables) | `let n: u64 = 3` | You can always reassign it. There's no `let mut` |
+| [Function](functions) | `fn twice(n: u64) -> u64 { n * 2 }` | The last expression is the result |
+| [Text](#strings) | `"hi $name"` | `$name` puts a variable in the string |
+| [Struct](types) | `struct Point { x: u64, y: u64 = 0 }` | Fields can have defaults |
+| [Method](functions) | `fn Point.sum(p: Point) -> u64 { ... }` | Call it as `p.sum()` |
+| [Enum](types#enums) | `enum Shape { Dot, Circle(u64) }` | Each variant can carry its own data |
+| [Match](patterns) | `match s { .Dot => 0, .Circle(r) => r }` | The compiler refuses a match that misses a case |
+| [Condition](control-flow) | `if n > 9 { "big" } else { "small" }` | It gives back a value |
+| [Loop](control-flow#for) | `for x in xs { total += x }` | Borrows each item and leaves the list as it was |
+| [List and map](std#collections) | `let xs: Vec<u64> = [1, 2]` | `Vec` is the list, and `Map` and `Set` need no import either |
+| [Missing value](types) | `let n = found ?? 0` | `Option` holds a value or nothing, and `??` fills the gap. There's no null |
+| [Error](errors) | `fn load() -> str fails { TooBig }` | The signature lists what can go wrong, and `?` passes it on |
+| [Ownership](ownership) | `add(mut xs, 3)` | A function only reads what you pass, unless you say `mut` or `move` |
+| [Effect](effects) | `fn save() needs { std.sys.Fs }` | A function that touches files, the network or the clock says so |
+| [Rule on a type](refinement-contracts) | `type Percent = u64 where self <= 100` | A literal that breaks the rule doesn't compile |
+| [Tasks](structured-concurrency) | `all { users()?, orders()? }` | Runs both at once and waits for both |
+| [Test](testing) | `test "doubles" { assert twice(2) == 4 }` | Goes next to the code, and `blood test` runs it |
+
+</div>
+
+The rest of this page covers names, variables, numbers and strings. The links above go to the pages on everything else.
 
 ## Files and namespaces
 
-Every `.blood` file belongs to one package, the folder with the nearest `package.blood`. Inside a file, `namespace a.b` names everything up to the next `namespace` line or the end of the file.
+- A package is a folder with a `package.blood`. Each `.blood` file belongs to the nearest one above it.
+- `namespace a.b` names everything below it, up to the next `namespace` line or the end of the file.
+- There are no imports. You reach any public definition by its full dotted path, such as `std.text.join` or `http.Client`.
 
-Blood has no imports, so you reach any public definition by its full dotted path, such as `std.text.join` or `http.Client`. A few common standard library names are marked `@prelude` and work bare: the types `Vec`, `Option`, `Result`, `Map`, `Set`, `Box`, `Ordering`, `NotFound`, `Malformed`, `Shared`, `Mutex` and `Atomic`, the traits `Eq`, `Ord`, `Hash`, `Show`, `Default`, `Copy`, `Clone`, `Discard`, `Portable`, `Shareable` and `Storable`, and the `Arena` service.
+### Names that need no path
+
+The standard library marks its most common names `@prelude`, so you can write `Vec` where the full name is `std.Vec`:
+
+| Kind | Names |
+|---|---|
+| Values that may be missing or fail | `Option` `Result` `NotFound` `Malformed` |
+| Collections | `Vec` `Map` `Set` |
+| Memory | `Box` `Arena` |
+| Sharing between tasks | `Shared` `Mutex` `Atomic` |
+| Comparing and printing | `Eq` `Ord` `Ordering` `Hash` `Show` |
+| Making and copying | `Default` `Copy` `Clone` |
+| What a type may do | `Discard` `Portable` `Shareable` `Storable` |
+
+`Arena` is a [service](effects), and the last three rows are traits, apart from `Ordering`, which is an enum.
+
+### A file
 
 ```blood
 namespace shop.cart

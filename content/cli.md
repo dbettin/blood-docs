@@ -5,7 +5,7 @@ description: Most days you only need blood check, blood test and blood build.
 
 The rest of your work with Blood goes through the same `blood` binary, from linting, benchmarking and profiling to looking up a signature, adding a package, switching compiler versions and running the language server. The verbs and flags here are from blood 0.0.24, and `blood VERB -h` prints the flags for any one verb.
 
-## All the verbs
+## All commands
 
 | Command | Does |
 |---|---|
@@ -28,6 +28,8 @@ The rest of your work with Blood goes through the same `blood` binary, from lint
 | [`blood daemon`](#daemon) | A resident process that keeps the store warm |
 | [`blood lsp`](#lsp) | The language server |
 | [`blood guide`](#guide) | Reference cards, offline |
+| [Global flags](#global-flags) | Flags that go with any command |
+| [Environment](#environment) | Variables Blood and your programs read |
 
 ## The store
 
@@ -341,7 +343,7 @@ blood pkg why tls                       # which chains pull it in, and what it m
 blood pkg info http                     # source, hash, deps and capabilities
 ```
 
-Each subcommand and flag is explained in [Packages](packages#blood-pkg).
+Each subcommand and flag is explained in [Using packages](packages#blood-pkg).
 
 ## cache
 
@@ -417,13 +419,13 @@ These go before or after the verb:
 | `BLOOD_DAEMON_IDLE_MS`, `BLOOD_DAEMON_MAX_MB` | How long the daemon waits idle before it exits (5 minutes by default), and its memory ceiling (1024 MiB by default) |
 | `BLOOD_TOOLCHAIN` | Override the pinned compiler; `local` ignores the pin. Also the only way to run a pin older than the compiler |
 | `BLOOD_TOOLCHAIN_AUTO=0` | Don't download a pinned compiler automatically |
-| `BLOOD_TOOLCHAIN_REPO`, `BLOOD_RELEASE_REPO` | The GitHub repository compilers come from. See [Packages](packages#environment) |
+| `BLOOD_TOOLCHAIN_REPO`, `BLOOD_RELEASE_REPO` | The GitHub repository compilers come from. See [Using packages](packages#environment) |
 | `BLOOD_OFFLINE=1` | No network access at all |
 | `BLOOD_RELEASE_URL` | Where `blood update` looks for releases |
 | `BLOOD_CALLS=1` | Turn on the local command log, `~/.blood/calls.jsonl`. It's off unless you set this |
 | `BLOOD_STD_STORE` | Another prebuilt standard library; `0` for none |
 | `BLOOD_PKG_CACHE` | Where fetched packages are kept |
-| `BLOOD_PKG_OFFICIAL_REPO`, `BLOOD_PKG_ALLOW_LOCAL=1` | Where Blood's own packages come from; let fetched packages use local repositories. See [Packages](packages#environment) |
+| `BLOOD_PKG_OFFICIAL_REPO`, `BLOOD_PKG_ALLOW_LOCAL=1` | Where Blood's own packages come from; let fetched packages use local repositories. See [Using packages](packages#environment) |
 | `BLOOD_GIT` | The `git` to run for `blood pkg`, as an absolute path |
 | `BLOOD_NO_VERDICT_CACHE=1` | Rerun cached tests |
 | `BLOOD_RT_SCRUB=1`, `BLOOD_RT_NOCACHE=1`, `BLOOD_RT_GUARD=1` | Memory debugging in your program. See [Defaults](defaults#memory) |
