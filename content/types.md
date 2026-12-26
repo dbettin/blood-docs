@@ -158,7 +158,7 @@ test "arrays, vecs and slices" {
 
 Arrays, `Vec`s, `str` and byte buffers all pass to a slice parameter directly. `v[i]` borrows the element and traps if `i` is out of range, while `v.get_view(i)` returns an `Option`. `[]` is an empty `Vec`, `Map` or `Set`, depending on the expected type.
 
-There's one exception to direct passing in 0.0.22. If you pass a borrowed `view Vec<T>` or `view Bytes`, such as the `v` in `vs.get_view(0) is .Some(v)`, to a generic function that expects `[T]`, it's refused with `type_mismatch`, so pass `v.view_of()` instead. The 0.0.20 release notes planned to allow direct passing in 0.0.21, but it didn't land.
+There's one exception to direct passing in 0.0.23. If you pass a borrowed `view Vec<T>` or `view Bytes`, such as the `v` in `vs.get_view(0) is .Some(v)`, to a generic function that expects `[T]`, it's refused with `type_mismatch`, so pass `v.view_of()` instead. The 0.0.20 release notes planned to allow direct passing in 0.0.21, but it didn't land.
 
 ## Map and Set
 

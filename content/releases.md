@@ -11,7 +11,7 @@ Nobody has audited Blood's cryptography or TLS code. That means `std.crypto`, BL
 
 ## Known bugs
 
-These bugs are still in blood 0.0.22.
+These bugs are still in blood 0.0.23.
 
 If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug and later notes don't, but it's still there:
 
@@ -63,16 +63,31 @@ On macOS and Linux, `blood update` gets the newest compiler. It only runs when y
 A project that [pins](packages#compiler-version) a version keeps using it, and on macOS and Linux Blood downloads that version if you don't have it. Move the pin when you're ready:
 
 ```sh
-blood toolchain use 0.0.22
+blood toolchain use 0.0.23
 ```
 
-Local `.blood` caches rebuild on the first run after an upgrade. Make the changes the tables below list for every release between your old version and the new one, then run `blood check` and `blood test`. A pin older than 0.0.20 is refused, as [Packages](packages#compiler-version) explains.
+Caches rebuild on the first run after an upgrade. Make the changes the tables below list for every release between your old version and the new one, then run `blood check` and `blood test`. A pin older than 0.0.23 is refused, as [Packages](packages#compiler-version) explains.
 
 Every release ships its notes next to the compiler, so you can read them offline: `UPGRADE.md` says what changed, and `api-diff.txt` lists every `std` and package signature that did.
 
 ```sh
-ls ~/.blood/toolchains/v0.0.22/share/migrations/
+ls ~/.blood/toolchains/v0.0.23/share/migrations/
 ```
+
+### To 0.0.23
+
+| Change | What to do |
+|---|---|
+| Blood refuses a project pinned to a version older than 0.0.23. | Run `blood toolchain use 0.0.23`, then `blood pkg update`. |
+| Caches moved from `.blood/` in your project to `~/.cache/blood`. | Delete the old `.blood/store*` folders. If your CI saves `.blood/`, set `BLOOD_DB` to a folder outside the checkout and save that instead. See [The store](cli#the-store). |
+| The layer and client that `@http` routes generate moved: `Notes.App` is now `Notes.Http.App`, and `Notes.Client` is `Notes.Http.Client`. | Rename them. The official notes don't mention this one. |
+| `http.HtmlBuf` and `http.SafeHtml` left the `http` package. | Look at the new `html` package. |
+| A program whose `main` fails prints only the error's type, such as `blood failure: q.Bad`. | Catch the error in `main` and print the fields you want to see. |
+| `-Wl,-rpath,lib` and other relative rpaths are refused. | Use a system folder, or `@loader_path` and its relatives on macOS. |
+| A file in a fetched package has to declare its namespace. | Add `namespace yourpackage` to files that leave it out. |
+| Calling a method from a sibling package needs that package in `deps` or `test_deps`. | Add it. |
+| `explore_dfs`, `explore_dpor` and the types they used left the `verify` package. | There's no direct replacement in the release notes. |
+| `std.log`'s `SpanId.zero`, `TraceId.zero` and the `is_valid` methods are gone, because an ID can't be zero any more. | Remove the calls. |
 
 ### To 0.0.22
 
@@ -145,6 +160,18 @@ Report ordinary bugs as [GitHub issues](https://github.com/anomalyco/blood/issue
 Open a release to see its main changes.
 
 <details class="rel" open>
+<summary><b>0.0.23</b> · 2026-12-25 · caches move, editor work</summary>
+
+- Caches live in `~/.cache/blood`, outside your project.
+- `blood rewrite --pass NAME` updates older syntax, one pass at a time.
+- Breakpoints work in VS Code, and Neovim gets indentation, folds and language server instructions.
+- Fixes nested loops over pairs that 0.0.21 and 0.0.22 could compile wrongly ([#4872](https://github.com/anomalyco/blood/issues/4872)).
+- `blood lint --fix` no longer adds `@derive(Copy)` by itself.
+- New `html` and `mcp` packages.
+
+</details>
+
+<details class="rel">
 <summary><b>0.0.22</b> · 2026-12-24 · hardening</summary>
 
 - `priv` fields are private to their package for reading too.
@@ -176,7 +203,7 @@ Open a release to see its main changes.
 | The cache format changed, and a project pinned to a version below 0.0.20 is refused. | Run `blood toolchain use 0.0.20` or later in the project. |
 | `sql.sqlite.Memory`, `MemoryWith` and `Open` need `std.sys.Clock`. | Provide `std.sys.Clock.Live` next to them, or a fake one such as `std.sys.Clock.Fixed` in tests. See [HTTP and SQL](http-sql). |
 | `std.url.UrlView` is now `std.url.View`. `std.url.parse_view` returns it. | Rename the type. |
-| Passing a `view Vec<T>` or `view Bytes` straight to a generic function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.22 (see [Known bugs](#known-bugs)). |
+| Passing a `view Vec<T>` or `view Bytes` straight to a generic function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.23 (see [Known bugs](#known-bugs)). |
 | In `ui.engine`, `DisplayedDrag` and `DisplayedInput` became `DisplayedRect`, and `drag_in_list` and `input_in_list` became `rect_in_list`. | Rename, if you use the engine directly. |
 
 The [0.0.20 release notes](https://github.com/anomalyco/blood/releases/tag/v0.0.20) listed one known issue, `wasm32` builds failing with Clang 16 to 18 on Ubuntu 24.04 ([#307](https://github.com/anomalyco/blood/issues/307)), which 0.0.21 fixes.

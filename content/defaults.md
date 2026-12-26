@@ -94,7 +94,7 @@ Compile-time code stops at 50 million steps or 1 million allocations, so a runaw
 
 Your own package may use whatever its code's `needs` add up to, and `caps` narrows that. A fetched package gets nothing until you [grant it](capabilities), and C code needs `allow_ffi`. That runs native code with all of your program's rights, so it isn't a sandbox.
 
-`package.lock` pins the contents of every fetched package. Blood refuses a copy in `.blood/pkgs/` if a pinned file changed or disappeared. If the only difference is extra files, such as `.DS_Store`, Blood can replace the copy from its verified cache on macOS and Linux. Keep your own files out of these folders.
+`package.lock` pins the contents of every fetched package. Blood refuses a cached copy if a pinned file changed or disappeared. If the only difference is extra files, such as `.DS_Store`, Blood can replace the copy from its verified cache on macOS and Linux. Keep your own files out of these folders.
 
 ## TLS
 

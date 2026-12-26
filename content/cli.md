@@ -3,7 +3,7 @@ title: The blood command
 description: Most days you only need blood check, blood test and blood build.
 ---
 
-The rest of your work with Blood goes through the same `blood` binary, from linting, benchmarking and profiling to looking up a signature, adding a package, switching compiler versions and running the language server. The verbs and flags here are from blood 0.0.22, and `blood VERB -h` prints the flags for any one verb.
+The rest of your work with Blood goes through the same `blood` binary, from linting, benchmarking and profiling to looking up a signature, adding a package, switching compiler versions and running the language server. The verbs and flags here are from blood 0.0.23, and `blood VERB -h` prints the flags for any one verb.
 
 ## All the verbs
 
@@ -19,6 +19,7 @@ The rest of your work with Blood goes through the same `blood` binary, from lint
 | [`blood profile`](#profile) | Where a program spends its time and memory |
 | [`blood bench`](#bench) | Statistical benchmarks with a regression gate |
 | [`blood new`](#new) | Start a package, library or workspace |
+| [`blood rewrite`](#rewrite) | Update older syntax |
 | [`blood load`](#load) | Record a checkout in the store |
 | [`blood pkg`](#pkg) | Dependencies |
 | [`blood cache`](#cache) | Trim cached build results |
@@ -30,7 +31,9 @@ The rest of your work with Blood goes through the same `blood` binary, from lint
 
 ## The store
 
-Blood keeps a store of checked results in `.blood/` next to your code, with each function's results keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before.
+Blood keeps a store of checked results for each checkout, with each function's results keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before.
+
+Since 0.0.23 the store is outside your project, in `~/.cache/blood/v1/ws/` (`$XDG_CACHE_HOME/blood` if you set that, or `%LOCALAPPDATA%\blood\cache` on Windows). Nothing cleans these stores up yet, not even deleting the checkout, so delete the folders in `v1/ws/` yourself when they get big. You can also delete the `.blood/store*` folders older versions left behind.
 
 | You edit | Blood rechecks | Tests rerun |
 |---|---|---|
@@ -162,11 +165,12 @@ Each finding is a `warning` or an `advice`, and `blood lint` exits 1 when there'
 
 ### Every lint
 
-This is the full list in 0.0.22 (`compiler/lint/types.blood`), and `--fix` rewrites the rules marked "fix":
+This is the full list in 0.0.23 (`compiler/lint/types.blood`), and `--fix` rewrites the rules marked "fix":
 
 | Rule | Level | Flags |
 |---|---|---|
 | `unused_local` | warning | A local that's never read |
+| `diverging_binary_operand` | warning | An operator with a side that never returns, such as `fail` |
 | `unused_closure_param` | warning | A closure parameter that's never read |
 | `shadowed_param` | advice | A local that shadows a parameter |
 | `empty_catch_swallow` | warning | A `catch` arm that swallows the failure by returning a fixed value |
@@ -200,7 +204,7 @@ This is the full list in 0.0.22 (`compiler/lint/types.blood`), and `--fix` rewri
 | `large_copy_struct` | advice | A `@derive(Copy)` struct over the size limit |
 | `checked_arith_in_wrap_helper` | advice | An `@overflow(wrap)` function calling an `@inline` helper that does checked arithmetic |
 | `redundant_overflow_wrap` | advice | `@overflow(wrap)` on a function with no arithmetic to wrap |
-| `unmarked_copy` | advice, fix | A type made only of copyable values without `@derive(Copy)`. The fix adds it |
+| `unmarked_copy` | advice | A type made only of copyable values without `@derive(Copy)`. Since 0.0.23 `--fix` leaves it to you, because `Copy` changes who owns the value |
 | `dead_provide_arena` | advice, fix | `provide { std.mem.Arena }` around code that never uses the arena |
 | `unused_needs` | advice | A `needs` entry nothing in the function uses |
 | `unused_fails` | advice | A `fails` entry nothing in the function raises |
@@ -310,6 +314,17 @@ blood new mono --workspace   # a workspace
 blood new . --name tools     # in the current folder, with a package name
 ```
 
+## rewrite
+
+`blood rewrite --pass NAME` brings older code up to date, one kind of change at a time. It only says how many files would change until you add `--apply`:
+
+```sh
+blood rewrite --pass explicit-visibility           # count the files
+blood rewrite --pass explicit-visibility --apply   # change them
+```
+
+`--in DIR` limits it to a folder, and `--allow-dirty` lets it run when Git has uncommitted changes. The passes are `namespace-semicolon`, `explicit-visibility`, `bare-match-variant`, `callable-type` and `attribute-syntax`. There's also a `flip-visibility` pass, which the 0.0.23 notes say not to run yet.
+
 ## load
 
 Other verbs read your edits on their own, so you rarely need `load` outside a large checkout or CI. `blood load DIR` records a checkout in the store and checks all of it, where DIR is the package or workspace root, not a member's folder. `--stage-only` records the files without checking, which is quick.
@@ -332,18 +347,18 @@ Each subcommand and flag is explained in [Packages](packages#blood-pkg).
 
 ## cache
 
-`blood cache prune --max-gb N` trims the shared package and build cache, and the parts of this store that can be rebuilt. `--dry-run` reports what it would remove.
+`blood cache prune --max-gb N` trims the compiled code all checkouts share, and the parts of this checkout's store that can be rebuilt. `--dry-run` reports what it would remove.
 
 ## toolchain
 
 ```sh
-blood toolchain use 0.0.22        # pin this project to a version
-blood toolchain install 0.0.22    # download a version
-blood toolchain default 0.0.22    # make it the one ~/.blood/bin/blood runs
+blood toolchain use 0.0.23        # pin this project to a version
+blood toolchain install 0.0.23    # download a version
+blood toolchain default 0.0.23    # make it the one ~/.blood/bin/blood runs
 blood toolchain list              # * marks the version you're running
 ```
 
-A [pinned project](packages#compiler-version) switches to its version automatically, downloading it if needed. Since 0.0.20, a pin older than 0.0.20 is refused unless you set `BLOOD_TOOLCHAIN`, and `blood toolchain use 0.0.22` raises the pin. Downloads and `default` don't work on Windows yet.
+A [pinned project](packages#compiler-version) switches to its version automatically, downloading it if needed. Blood 0.0.23 refuses a pin older than 0.0.23 unless you set `BLOOD_TOOLCHAIN`, and `blood toolchain use 0.0.23` raises the pin. Downloads and `default` don't work on Windows yet.
 
 ## update
 
@@ -380,6 +395,7 @@ These go before or after the verb:
 | `--color WHEN`, `--no-color` | Colors |
 | `--frozen` | Don't read edits from disk; refuse if a file changed |
 | `--db DIR` | Use another store |
+| `--slot NAME` | Use a separate, named store for this checkout |
 | `--store-branch NAME` | The branch name a store belongs to, `main` by default. A store has one, and any other name is refused, so pass a new `--db DIR` with it. `blood test` doesn't take this flag |
 | `--all-errors` | Every error, not just the first in each function |
 | `--self-profile`, `--self-profile-json`, `--self-profile-trace FILE` | Time each stage of the command itself |
@@ -395,11 +411,12 @@ These go before or after the verb:
 | `BLOOD_JOBS` | Compiler worker count |
 | `BLOOD_OBJ_CACHE=0` | Turn off the object cache |
 | `BLOOD_DB` | The store folder, like `--db` |
-| `BLOOD_CACHE_MAX_GB` | The cap `blood cache prune` uses without `--max-gb`. `0`, `off` or `none` turns pruning off |
+| `BLOOD_CACHE_DIR` | Another folder for the whole cache: an absolute path outside the checkout |
+| `BLOOD_CACHE_MAX_GB` | The size limit for shared compiled code, 10 GiB unless you change it. `0`, `off` or `none` turns pruning off |
 | `BLOOD_COMPTIME_NATIVE=0\|1` | Where native compile-time runs are supported: `0` always interprets, `1` builds a missing native library first. See [Compile-time code](comptime) |
 | `BLOOD_DAEMON=1` | Use the resident daemon for `check` and `build` |
 | `BLOOD_DAEMON_IDLE_MS`, `BLOOD_DAEMON_MAX_MB` | How long the daemon waits idle before it exits (5 minutes by default), and its memory ceiling (1024 MiB by default) |
-| `BLOOD_TOOLCHAIN` | Override the pinned compiler; `local` ignores the pin. Also the only way to run a pin older than 0.0.20 |
+| `BLOOD_TOOLCHAIN` | Override the pinned compiler; `local` ignores the pin. Also the only way to run a pin older than 0.0.23 |
 | `BLOOD_TOOLCHAIN_AUTO=0` | Don't download a pinned compiler automatically |
 | `BLOOD_TOOLCHAIN_REPO`, `BLOOD_RELEASE_REPO` | The GitHub repository compilers come from. See [Packages](packages#environment) |
 | `BLOOD_OFFLINE=1` | No network access at all |

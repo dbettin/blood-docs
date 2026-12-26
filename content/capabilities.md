@@ -54,7 +54,7 @@ Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_l
 
 ## Locked contents
 
-`package.lock` pins every fetched file, so if a file in `.blood/pkgs/` changes or disappears, or a new one appears, Blood refuses the copy. Stray files such as `.DS_Store` count too. To restore it, remove the copy (`chmod -R u+w` first, since it's read-only) and run `blood pkg fetch`.
+`package.lock` pins every fetched file, so if a file in a cached package changes or disappears, or a new one appears, Blood refuses the copy. Stray files such as `.DS_Store` count too. To restore it, remove the copy (`chmod -R u+w` first, since it's read-only) and run `blood pkg fetch`.
 
 ## What this protects against
 

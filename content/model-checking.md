@@ -189,7 +189,6 @@ The package keeps these separate on purpose, so a run that stopped early never r
 | `conform` | That real code (a `Sut`) behaves like the model on every edge of the explored graph |
 | `refine` | That real code's observable states map onto the model's, with stuttering |
 | `linearizable` | That a recorded concurrent history matches some sequential order |
-| `explore_dfs`, `explore_dpor` | Every thread interleaving of a small concurrent program |
 | `campaign`, `simulate` | Random walks, for models too big to explore fully |
 | `breaks` | That a planted bug is caught, so you know the check isn't passing vacuously |
 

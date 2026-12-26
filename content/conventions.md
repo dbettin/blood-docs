@@ -99,7 +99,7 @@ Write a `///` [comment](documenting) where the name and types leave something ou
 
 ## What to commit
 
-Commit `package.lock` so everyone builds the same dependencies, and leave out `.blood/`, which only holds caches. The `.gitignore` that `blood new` writes already does this, and `blood new` also adds an `AGENTS.md` that points coding agents at `blood guide`.
+Commit `package.lock` so everyone builds the same dependencies, and leave out `.blood/`, where Blood kept its caches before 0.0.23. The `.gitignore` that `blood new` writes already does this, and `blood new` also adds an `AGENTS.md` that points coding agents at `blood guide`.
 
 ## Checking names
 

@@ -11,7 +11,7 @@ A Blood package is a folder with a `package.blood` in it. That one file says wha
 shop/
   workspace.blood        groups several packages; leave it out for a single one
   package.lock           exact versions of everything fetched; commit it
-  .blood/                caches and fetched packages; don't commit it
+  .blood/                caches from Blood 0.0.22 and older; don't commit it
   app/
     package.blood        makes this folder a package
     main.blood           source
@@ -47,7 +47,7 @@ Package {
     name: "app"
     version: "0.3.0"
     entry: "app.main"
-    toolchain: "0.0.22"
+    toolchain: "0.0.23"
     deps: [
         Dep { name: "regex", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
@@ -225,7 +225,7 @@ The first batch that matches a file claims it, and a pattern that matches nothin
 ```blood show title="workspace.blood"
 Workspace {
     members: ["app", "pkg/*"]
-    toolchain: "0.0.22"
+    toolchain: "0.0.23"
     grants: [Grant { via: ["http", "tls"], caps: [.Fs] }]
 }
 ```
@@ -241,7 +241,7 @@ A command run at the root covers every member unless you name what to check or t
 
 ## package.lock
 
-`blood pkg lock` writes this file, and `add`, `remove` and `update` keep it current. It sits next to the root manifest. This is the start of the one blood 0.0.22 wrote for a package that depends on `http`:
+`blood pkg lock` writes this file, and `add`, `remove` and `update` keep it current. It sits next to the root manifest. This is the start of the one blood 0.0.23 wrote for a package that depends on `http`:
 
 ```text
 Lock {
@@ -250,11 +250,11 @@ Lock {
       name: "http"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"
-      ref: "refs/tags/v0.0.22"
-      commit: "0d07ddcf89721ce27cff19f8a346029fc0f28937"
-      hash: "blake3:8d0f58c94baea36e66b64c931426f3673f28a199db947d452310556f4c67a2ed"
+      ref: "refs/tags/v0.0.23"
+      commit: "f3fc22cb0beab5bef698feaf274a7d472deb61af"
+      hash: "blake3:3d797222d526f8abce5ea11f8e98f57808a157540b92df39b06b63c5da366517"
       path: "pkg/http"
-      deps: ["schedule", "tls", "tls.io"]
+      deps: ["html", "schedule", "tls", "tls.io"]
       caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
     }
     ...
@@ -270,7 +270,7 @@ Lock {
 |---|---|
 | `name`, `version` | As in the package's own manifest |
 | `url`, `path` | The repository, and the folder in it |
-| `ref` | The tag or branch you asked for, such as `refs/tags/v0.0.22` |
+| `ref` | The tag or branch you asked for, such as `refs/tags/v0.0.23` |
 | `commit` | The full commit that turned out to be |
 | `rev` | The revision, when it isn't simply `commit` |
 | `hash` | A BLAKE3 hash of the package's file paths and contents. Permissions don't count, so it's the same on Windows |
@@ -282,13 +282,13 @@ Fields with their default value are left out.
 
 ## Fetched packages
 
-Each fetched package is unpacked read-only into `.blood/pkgs/`, in a folder named after its hash. Blood checks it against the lock file, so a changed, missing or added file is refused. To restore one, make it writable with `chmod -R u+w`, delete it and run `blood pkg fetch`.
+Each fetched package is unpacked read-only into `v1/pkgs/` in [Blood's cache](cli#the-store), in a folder named after its hash. Blood checks it against the lock file, so a changed, missing or added file is refused. To restore one, make it writable with `chmod -R u+w`, delete it and run `blood pkg fetch`.
 
 A single package can hold up to 65,536 entries and 256 MiB, with folders at most 64 deep.
 
 ## Error messages
 
-Manifest errors give the line and column. These came from blood 0.0.22, with the path cut:
+Manifest errors give the line and column. These came from blood 0.0.23, with the path cut:
 
 | You wrote | Blood says |
 |---|---|
@@ -297,5 +297,5 @@ Manifest errors give the line and column. These came from blood 0.0.22, with the
 | `caps: [.Files]` | `'Files' is not a capability in 'caps' (valid: Fs, Net, Process, ...)` |
 | `tag` and `rev` together | `'rev' wants at most one of rev, tag, or branch` |
 | `via: ["http"]` | `'via' wants the dependency chain from a root Dep to the approved package: at least two names` |
-| `toolchain: "v0.0.22"` | `'toolchain' wants a version pin like "0.0.16" (X.Y.Z, no leading 'v')` |
+| `toolchain: "v0.0.23"` | `'toolchain' wants a version pin like "0.0.16" (X.Y.Z, no leading 'v')` |
 | `include: ["nope/*.blood"]` | `'nope/*.blood' matched no files` |

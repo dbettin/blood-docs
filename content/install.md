@@ -62,7 +62,7 @@ Blood sends no usage data. If you set the `BLOOD_CALLS` environment variable, it
 
 Each release ships its upgrade notes next to the compiler, in `~/.blood/toolchains/v<version>/share/migrations/`. `UPGRADE.md` covers what changed, and `api-diff.txt` lists every std signature that was added, removed or changed. Until 1.0, any release can break syntax, APIs and the cache format, so read both before you upgrade a project.
 
-A project can [pin a compiler version](packages#compiler-version). When you run `blood` inside it, Blood switches to that version and downloads it if you don't have it, though the download doesn't work on Windows yet. Blood 0.0.20 changed the cache format, and pins older than 0.0.20 are still refused, so update an old pin with `blood toolchain use 0.0.22`.
+A project can [pin a compiler version](packages#compiler-version). When you run `blood` inside it, Blood switches to that version and downloads it if you don't have it, though the download doesn't work on Windows yet. Blood 0.0.23 refuses to run in a project pinned to anything older, so update an old pin with `blood toolchain use 0.0.23`.
 
 ## Editor support
 

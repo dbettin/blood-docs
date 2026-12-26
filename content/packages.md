@@ -71,7 +71,7 @@ blood pkg add verify --test                        # into test_deps
 | `--dry-run` | Show the change without writing it |
 | `--offline` | Use only the local cache |
 
-When a package needs capabilities you haven't granted, `add` changes nothing, prints the lines to paste and exits 3. `--caps` covers only the `Dep` line, so you still paste the grants yourself. Adding `sql.sqlite` with blood 0.0.22 printed this:
+When a package needs capabilities you haven't granted, `add` changes nothing, prints the lines to paste and exits 3. `--caps` covers only the `Dep` line, so you still paste the grants yourself. Adding `sql.sqlite` with blood 0.0.23 printed this:
 
 ```text
 pkg: authority approval required (no files modified)
@@ -121,11 +121,11 @@ The hashes are shortened here, but Blood prints them in full.
 ```text
 $ blood pkg info http
 http 0.1.0
-  source: https://github.com/anomalyco/blood.git, tag=v0.0.22, rev=0d07ddcf8972, path=pkg/http, blake3:8d0f58c9…
-  deps: [schedule, tls, tls.io]
+  source: https://github.com/anomalyco/blood.git, tag=v0.0.23, rev=f3fc22cb0bea, path=pkg/http, blake3:3d797222…
+  deps: [html, schedule, tls, tls.io]
   caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
   allow_ffi: false
-  cached: .blood/pkgs/8d0f58c9…
+  cached: ~/.cache/blood/v1/pkgs/3d797222…
 ```
 
 ## Publishing
@@ -142,19 +142,19 @@ Others add it with `blood pkg add github:you/mylib@v0.1.0`, plus `--path` for a 
 
 `toolchain: "X.Y.Z"` pins the compiler, with no leading `v`. When you run `blood` in that folder or below, it switches to that version before loading the project, and downloads it if you don't have it.
 
-Since 0.0.20, a pin older than 0.0.20 is refused, and the command exits 2. With blood 0.0.22:
+Blood 0.0.23 refuses a pin older than itself, and the command exits 2:
 
 ```text
-blood: ./package.blood pins Blood 0.0.19, which is older than the minimum allowed checkout pin 0.0.20; raise the pin, or set BLOOD_TOOLCHAIN=0.0.19 (or BLOOD_TOOLCHAIN=local) if you trust this checkout
+blood: ./package.blood pins Blood 0.0.22, which is older than the minimum allowed checkout pin 0.0.23; raise the pin, or set BLOOD_TOOLCHAIN=0.0.22 (or BLOOD_TOOLCHAIN=local) if you trust this checkout
 ```
 
-To raise the pin, run `blood toolchain use 0.0.22`. `blood toolchain use` still writes an older version without complaint, so check the pin you write. Set `BLOOD_TOOLCHAIN` only if you trust the checkout. Local `.blood` caches rebuild on their own when the version changes.
+To raise the pin, run `blood toolchain use 0.0.23`. `blood toolchain use` still writes an older version without complaint, so check the pin you write. Set `BLOOD_TOOLCHAIN` only if you trust the checkout. Caches rebuild on their own when the version changes.
 
 ```sh
-blood toolchain use 0.0.22       # write the pin
-blood toolchain install 0.0.22   # download a version
+blood toolchain use 0.0.23       # write the pin
+blood toolchain install 0.0.23   # download a version
 blood toolchain list             # * marks the active one
-blood toolchain default 0.0.22   # what ~/.blood/bin/blood runs
+blood toolchain default 0.0.23   # what ~/.blood/bin/blood runs
 ```
 
 Downloads and `default` don't work on Windows yet, so install each version there yourself.
@@ -165,7 +165,7 @@ Blood's own packages are locked to `refs/tags/vX.Y.Z`, so run `blood pkg update`
 
 | Variable | Effect |
 |---|---|
-| `BLOOD_TOOLCHAIN=X.Y.Z` | Override the pin; `local` ignores it. Needed to run a pin older than 0.0.20 |
+| `BLOOD_TOOLCHAIN=X.Y.Z` | Override the pin; `local` ignores it. Needed to run a pin older than 0.0.23 |
 | `BLOOD_TOOLCHAIN_AUTO=0`, `BLOOD_OFFLINE=1` | A missing version is an error instead of a download |
 | `BLOOD_TOOLCHAIN_REPO=owner/repo` | Where compilers and Blood's own packages come from. Normally `anomalyco/blood` |
 | `BLOOD_RELEASE_REPO=owner/repo` | Where compilers come from when `BLOOD_TOOLCHAIN_REPO` isn't set |

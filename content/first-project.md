@@ -61,7 +61,7 @@ blood build -o ./hello && ./hello
 
 While you work, edit a `.blood` file and run `blood test`. It checks the code the tests reach and reruns only the tests whose answers could have changed. That means it can skip code no test reaches, such as `main`, so when you're done, run `blood check` and `blood lint` once over everything.
 
-Blood stores checked results in a `.blood/` folder next to your code and reads your edits from disk each time you run it, so there's no separate build step to keep in sync.
+Blood stores checked results in a [cache](cli#the-store) outside your project and reads your edits from disk each time you run it, so there's no separate build step to keep in sync.
 
 ## Make a test fail
 
