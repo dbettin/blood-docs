@@ -10,8 +10,8 @@ Package {
         Dep { name: "pkglib" }
         Dep { name: "srcview", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "bdfdcf5df6a9c589c1fab31953b39ef28ea3a54f", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "b34f8ff0dcac449f7aa7badb5b7251d192ffe167", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
         Dep { name: "jsonrpc", source: .Blood }
-        Dep { name: "bloody_mcp.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "bdfdcf5df6a9c589c1fab31953b39ef28ea3a54f", path: "pkg/bloody_mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "bloody_mcp.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "b34f8ff0dcac449f7aa7badb5b7251d192ffe167", path: "pkg/bloody_mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
 }

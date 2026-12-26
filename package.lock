@@ -12,8 +12,8 @@ Lock {
       name: "bloody_mcp"
       url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
-      commit: "bdfdcf5df6a9c589c1fab31953b39ef28ea3a54f"
-      hash: "blake3:105ac16d9071f1a179f0f06e82f1b96c1362a58a13aa38639a03e8c052202f03"
+      commit: "b34f8ff0dcac449f7aa7badb5b7251d192ffe167"
+      hash: "blake3:91bfc656654862b1d269a85171d9ae08cf0598278d0376d9f13210c3688ea7f9"
       path: "pkg/bloody_mcp"
       deps: ["jsonrpc"]
       caps: [.Clock, .Random, .Scheduler]
@@ -22,8 +22,8 @@ Lock {
       name: "bloody_mcp.http"
       url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
-      commit: "bdfdcf5df6a9c589c1fab31953b39ef28ea3a54f"
-      hash: "blake3:4618c28a4cab42f2f53b587d5e9ed5f36fb1ab55ed5b82147bfa64942026541c"
+      commit: "b34f8ff0dcac449f7aa7badb5b7251d192ffe167"
+      hash: "blake3:cca1d7146a1b27c7fc47e792c563940e6c502b5222b969a319ea7a594e917a81"
       path: "pkg/bloody_mcp/http"
       deps: ["bloody_mcp", "http", "jsonrpc", "tls"]
       caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
@@ -32,8 +32,8 @@ Lock {
       name: "bloody_mcp.stdio"
       url: "https://github.com/dbettin/bloody-mcp.git"
       version: "0.1.0"
-      commit: "bdfdcf5df6a9c589c1fab31953b39ef28ea3a54f"
-      hash: "blake3:1915ba9ca074e4228c5302f1a49f685e65723954835c367c43ad6f0c5e2959fa"
+      commit: "b34f8ff0dcac449f7aa7badb5b7251d192ffe167"
+      hash: "blake3:214446893d9d1c4b62b607717c3aa0630538d02b5e69d3bbf00a7ab03bd3d6e4"
       path: "pkg/bloody_mcp/stdio"
       deps: ["bloody_mcp", "jsonrpc"]
       caps: [.Clock, .Process, .Random, .Scheduler, .Stdio]
