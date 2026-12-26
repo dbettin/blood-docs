@@ -219,14 +219,26 @@ priv fn keep_only(dir: str, keep: [str]) needs { std.sys.Fs } fails { std.sys.Io
     }
 }
 
-/// Installs `version`, regenerates what the site takes from the compiler and runs every example,
-/// all on a copy of `site`. Returns "" once the copy's results are in `site`, or why not.
-priv fn upgrade(site: str, state: str, tools: str, version: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, Stopped } {
+/// Installs `version`'s compiler under STATE and returns its path.
+priv fn install(state: str, version: str) -> str needs { std.sys.Process, std.sys.Env } fails { Stopped } {
     let root = std.path.join(state, "blood")
     let installer = std.path.join(state, "install.sh")
     let _ = need(".", ["curl", "-fsSL", "--retry", "2", "--max-time", "60", "-o", installer.clone(), "$REPO/raw/HEAD/tools/install/install.sh"], [], 5)?
     let _ = need(".", ["sh", installer.clone(), "--version", version.clone(), "--root", root.clone(), "--no-default"], [], 15)?
-    let blood = std.path.join(root, "toolchains/v$version/blood")
+    std.path.join(root, "toolchains/v$version/blood")
+}
+
+/// Whether STATE/toolchain, which the playground compiles with, is `version`.
+priv fn has_compiler(state: str, version: str) -> bool needs { std.sys.Fs } fails { std.sys.IoError } {
+    let link = std.path.join(state, "toolchain")
+    if !std.sys.Fs.exists(std.path.join(link, "blood"))? { return false }
+    std.sys.Fs.resolve(link)?.ends_with("/v$version")
+}
+
+/// Installs `version`, regenerates what the site takes from the compiler and runs every example,
+/// all on a copy of `site`. Returns "" once the copy's results are in `site`, or why not.
+priv fn upgrade(site: str, state: str, tools: str, version: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, Stopped } {
+    let blood = install(state, version)?
 
     let work = std.path.join(state, "work")
     let copy = std.path.join(work, "site")
@@ -307,9 +319,13 @@ pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.
     let current = if words.len() > 1 { words[1].clone() } else { verified }
     let held = ""
     let upgraded = false
-    // STATE/toolchain is missing on a machine that hasn't set up its own compiler yet.
-    let has_compiler = std.sys.Fs.exists(std.path.join(state, "toolchain/blood"))?
-    if newer(newest, current) || !has_compiler {
+    // New site sources can be for another release than the compiler here, and a new machine has none.
+    if !has_compiler(state, current)? {
+        say("installing Blood $current, which the pages are for")
+        let _ = install(state, current)?
+        point(std.path.join(state, "toolchain"), "blood/toolchains/v$current")?
+    }
+    if newer(newest, current) {
         // A release whose examples failed isn't tried again until `held` is deleted, which
         // installing new site sources does.
         let last = text_or_empty(held_file)
@@ -324,7 +340,8 @@ pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.
     let history = docslib.History { unreleased: unreleased(git_dir, newest)?, releases: found, held }
     let after = std.json.encode(history)
     if after != before { std.sys.write_text(file, after)? }
-    let built = std.sys.Fs.exists(std.path.join(state, "dist/index.html"))?
+    // Installing new site sources deletes `published`, and the old pages stay up until the new build.
+    let built = std.sys.Fs.exists(std.path.join(state, "published"))? && std.sys.Fs.exists(std.path.join(state, "dist/index.html"))?
     if after == before && !upgraded && built { return "nothing new; Blood $newest is the newest release" }
     publish(site, state, tools)?
     if upgraded {

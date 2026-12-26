@@ -6,11 +6,10 @@ set -eu
 H=/var/lib/blood-docs; R=/opt/blood-docs; S=$H/state
 id blooddocs >/dev/null 2>&1 || useradd --system --home-dir $H --create-home --shell /usr/sbin/nologin blooddocs
 rm -rf $R.new; mkdir -p $R.new; tar -C $R.new --no-same-owner -xJf /tmp/deploy.tar.xz; chmod -R a+rX $R.new
-# The chown below touches the file blood-docs-restart.path watches, and a restart while there are
-# no pages fails until systemd gives up.
+# The old server keeps running until the end, so nothing may restart it on the way.
 systemctl stop blood-docs-restart.path blood-docs-release.timer blood-docs-release.service 2>/dev/null || true
 # New sources get a fresh try at a release whose examples failed, and a fresh build.
-rm -rf $H/site; cp -r $R.new/site $H/site; mkdir -p $S; rm -f $S/held $S/dist; chown -R blooddocs: $H/site $S
+rm -rf $H/site; cp -r $R.new/site $H/site; mkdir -p $S; rm -f $S/held $S/published; chown -R blooddocs: $H/site $S
 cat > /etc/systemd/system/blood-docs-release.service <<'U'
 [Unit]
 Description=Update the Blood docs when Blood has a new release
@@ -87,7 +86,7 @@ PathChanged=/var/lib/blood-docs/state/published
 [Install]
 WantedBy=multi-user.target
 U
-# The old site keeps serving from $R until the new pages are built.
+# The old server and pages keep serving until the new pages are built.
 mkdir -p $R; rm -rf $R/bin; mv $R.new/bin $R/bin; rm -rf $R.new
 systemctl daemon-reload
 systemctl start blood-docs-release.service || { journalctl -u blood-docs-release -n 20 --no-pager; exit 1; }
