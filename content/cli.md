@@ -428,6 +428,6 @@ These go before or after the verb:
 | `BLOOD_PKG_OFFICIAL_REPO`, `BLOOD_PKG_ALLOW_LOCAL=1` | Where Blood's own packages come from; let fetched packages use local repositories. See [Using packages](packages#environment) |
 | `BLOOD_GIT` | The `git` to run for `blood pkg`, as an absolute path |
 | `BLOOD_NO_VERDICT_CACHE=1` | Rerun cached tests |
-| `BLOOD_RT_SCRUB=1`, `BLOOD_RT_NOCACHE=1`, `BLOOD_RT_GUARD=1` | Memory debugging in your program. See [Defaults](defaults#memory) |
+| `BLOOD_RT_SCRUB=1`, `BLOOD_RT_NOCACHE=1`, `BLOOD_RT_GUARD=1` | Memory debugging in your program. See [Memory](memory#the-allocator) |
 | `BLOOD_RT_GUARD_UNDERFLOW=1`, `BLOOD_RT_GUARD_QUARANTINE=N` | With `BLOOD_RT_GUARD=1`: put the guard page before each allocation, and how many freed blocks to hold back before reuse (65536 by default, `0` never reuses) |
 | `BLOOD_RT_LOCKDEP=1` | Trap with `deadlock` when your program takes locks in an order that could deadlock |

@@ -73,7 +73,7 @@ test "vectors and maps" {
 | `std.SlotMap<T>` | Values behind keys it hands out. A removed value's key stops matching |
 | `std.BTreeMap`, `std.BinaryHeap`, `std.arena.Arena`, `@derive(std.SoA)` | Ordered maps, priority queues, tables indexed by typed IDs, struct-of-arrays |
 
-`Map` and `Set` hash without a random seed, so they're fast and deterministic but [not safe against chosen keys](defaults#maps).
+`Map` and `Set` hash without a random seed, so they're fast and deterministic but [not safe against chosen keys](types#securemap).
 
 `std.SlotMap` is new in 0.0.21. `insert` returns a `SlotMap.Key<T>`, and a lookup is two array reads with no hashing. Each key carries a generation, so after `remove` the old key finds nothing, even when a new value reuses the slot. Use it for things you add and remove while other code holds on to them, such as connections or timers. `key.raw()` turns a key into one `u64` for a poll token or a timer payload, and `SlotMap.Key.from_raw` turns it back. Raw words are easy to guess, so a word that comes from a peer doesn't show the peer may use that slot. Check it like any other input. Use `std.arena.Arena` when nothing is ever removed.
 

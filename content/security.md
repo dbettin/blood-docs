@@ -12,7 +12,7 @@ Blood is designed so that safe code can't corrupt memory and a dependency can't 
 | Packages | Refuses a downloaded package that needs a service, such as files or the network, or C code you haven't [granted](capabilities) | Sandbox C code. `allow_ffi: true` gives the package all your program's privileges |
 | Your own packages | Applies `caps` to a workspace member only when that member's `package.blood` sets it | Limit services a caller passes in |
 | Contracts | Checks `requires`, `ensures` and refinement types while the program runs, and proves some of them at compile time | Prove your program correct |
-| Hash maps | `std.SecureMap` uses seeded SipHash for keys an attacker chooses | Protect `std.Map`, whose hash is predictable on purpose. See [Defaults](defaults#maps) |
+| Hash maps | `std.SecureMap` uses seeded SipHash for keys an attacker chooses | Protect `std.Map`, whose hash is predictable on purpose. See [SecureMap](types#securemap) |
 | Build cache | Keeps its shared cache in `~/.cache/blood`, and `blood new` puts a project's `.blood/` folder in `.gitignore` | Trust a `.blood/` folder that came with someone else's repository. Delete it and let Blood rebuild |
 | Your data | Collects no usage data. The command log `~/.blood/calls.jsonl` is off unless you set `BLOOD_CALLS` | |
 

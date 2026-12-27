@@ -129,7 +129,7 @@ Bugs in the current release, with workarounds, are under [Known bugs](releases#k
 - `region` and `recur` are reserved. Write `r#region` to use them as names.
 - `try f()` turns a call into a `Result<T, E>` only when the call can fail one way. For more failure types, write `let x: Option<T> = try f()` to drop the failures, or `try { f()? } catch { ... }` with an arm for each.
 - A closure with a trailing brace needs parentheses in an `if`, `while`, `for` or `match` header. `if xs.any { x => x > 1 } { ... }` is a syntax error, so write `if (xs.any { x => x > 1 }) { ... }`.
-- `Map` isn't [safe for hostile keys](defaults#maps), so use `std.SecureMap` for them.
+- `Map` isn't [safe for hostile keys](types#securemap), so use `std.SecureMap` for them.
 - Windows support is experimental, and Intel Macs are a cross-compile target only. You can [cross-compile](targets) for both from Linux or an Apple silicon Mac.
 
 ## Traps you'll hit early

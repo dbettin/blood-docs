@@ -180,7 +180,23 @@ test "map and set" {
 `Map` keeps insertion order until you remove a key. If you need the order to survive removals, use `std.OrderedMap`.
 
 > [!WARNING]
-> `Map` and `Set` hash without a random seed. That makes them fast and their order repeatable, but someone who picks the keys can make lookups slow. For keys from users or the network, use `std.SecureMap`.
+> `Map` and `Set` hash without a random seed. That makes them fast and their order repeatable, but someone who picks the keys can make lookups slow. For keys from users or the network, use [`std.SecureMap`](#securemap).
+
+### SecureMap
+
+`std.SecureMap<K, V>` hashes with SipHash-1-3 and a random key of its own, so nobody can work out which keys collide. `std.SecureMap.new()` needs `std.sys.Random` for that key. `with_key(key)` takes a fixed one, for tests and compile-time code.
+
+```blood
+test "secure map for untrusted keys" {
+    provide { std.sys.Random.Fixed } {
+        let m: std.SecureMap<str, u64> = std.SecureMap.new()?
+        m.insert("x-forwarded-for", 1)
+        assert m.get_view_str("x-forwarded-for") is .Some(_)
+    }
+}
+```
+
+The `http` package never puts request headers in a map. It scans them in order and accepts at most 32 for HTTP/1.1, unless you raise `http.ConnLimits.max_headers`.
 
 ## Converting numbers
 

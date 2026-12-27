@@ -51,8 +51,6 @@
   "dates-random-hashing-3a9fff7c0f": true,
   "dates-random-hashing-22d4325d51": true,
   "dates-random-hashing-3eac63a89b": true,
-  "defaults-0656a59e84": true,
-  "defaults-91e9123643": true,
   "derive-8133665119": true,
   "derive-2b63201ff5": true,
   "derive-05dbccea83": true,
@@ -201,6 +199,7 @@
   "types-6812b64b75": true,
   "types-b93369e435": true,
   "types-15b811f352": true,
+  "types-0656a59e84": true,
   "types-c23f6829ce": true,
   "with-agents-e0b4dc3b95": true
 }

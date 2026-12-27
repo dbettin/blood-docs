@@ -127,7 +127,7 @@ test "look up and collect" {
 }
 ```
 
-`Set.insert` tells you whether the value was new. If the keys come from strangers on the network, use [`std.SecureMap`](defaults#maps).
+`Set.insert` tells you whether the value was new. If the keys come from strangers on the network, use [`std.SecureMap`](types#securemap).
 
 ## Box
 

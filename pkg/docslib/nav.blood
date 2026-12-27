@@ -73,7 +73,7 @@ pub fn nav() -> Vec<Section> {
         section("FFI", ["ffi"]),
         section("Agents", ["with-agents", "agent-skill", "blood-guide"]),
         section("Releases", ["changes", "releases", "migrations", "changelog"]),
-        section("Rules and limits", ["style", "conventions", "defaults", "security", "missing-features"]),
+        section("Rules and limits", ["style", "conventions", "security", "missing-features"]),
         section("Compare", ["blood-vs-rust", "blood-vs-zig"]),
     ]
 }
@@ -194,7 +194,6 @@ pub fn nav_label(slug: str, title: str) -> str {
         "changes" => "Changelog",
         "benchmarks" => "Benchmarks",
         "performance" => "Performance",
-        "defaults" => "Defaults",
         "missing-features" => "Missing features",
         _ => if title.starts_with("std/") { title[4..title.len()].clone() } else { title.clone() },
     }

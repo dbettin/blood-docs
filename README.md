@@ -11,7 +11,7 @@
 
 <p align="center">
   <a href="https://github.com/anomalyco/blood"><img alt="Blood 0.0.24" src="https://img.shields.io/badge/Blood-0.0.24-7f1d1d"></a>
-  <a href="#build"><img alt="238 examples tested" src="https://img.shields.io/badge/examples-238%20tested-b91c1c"></a>
+  <a href="#build"><img alt="237 examples tested" src="https://img.shields.io/badge/examples-237%20tested-b91c1c"></a>
   <img alt="Unofficial" src="https://img.shields.io/badge/unofficial-not%20affiliated-444">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444"></a>
 </p>
@@ -23,7 +23,7 @@
   <a href="#license">License</a>
 </p>
 
-- **Tested examples.** 238 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
+- **Tested examples.** 237 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
 - **A tour you can run.** 17 short lessons, each with a program you can edit and run in the browser as WebAssembly. The playground works the same way.
 - **The whole standard library,** generated from the compiler and searchable down to single functions.
 - **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
