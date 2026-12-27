@@ -170,7 +170,7 @@ Run `blood pkg update` after changing the version, because Blood's own packages 
 | `BLOOD_TOOLCHAIN_REPO=owner/repo` | Where compilers and Blood's own packages come from. Normally `anomalyco/blood` |
 | `BLOOD_RELEASE_REPO=owner/repo` | Where compilers come from when `BLOOD_TOOLCHAIN_REPO` isn't set |
 | `BLOOD_PKG_OFFICIAL_REPO` | Where Blood's own packages come from, still at the release tag: an `https://` URL or a clone's full path |
-| `BLOOD_PKG_CACHE` | Where fetched packages are kept. Normally `~/.cache/blood/pkgs`, or `%LOCALAPPDATA%\blood\pkgs` on Windows |
+| `BLOOD_PKG_CACHE` | Where fetched packages are kept. Normally `~/.cache/blood/v1/pkgs`, or `%LOCALAPPDATA%\blood\cache\v1\pkgs` on Windows |
 | `BLOOD_PKG_ALLOW_LOCAL=1` | For testing: lets packages you fetch depend on local `file://` repositories. Your own `deps` never need it |
 | `BLOOD_STD_STORE` | Another prebuilt standard library; `0` for none. A path is ignored when `blood` switches to another version |
 

@@ -78,7 +78,7 @@ pub fn total(price: u64, count: u64) -> u64 { price * count }
 pub fn receipt(price: u64) -> u64 { total@#1aba2260(price, 3) + 5 }
 ```
 
-**This doesn't work in 0.0.24.** The compiler refuses the pin even though the hash is the right one for `total`:
+**This doesn't work in 0.0.25.** The compiler refuses the pin even though the hash is the right one for `total`:
 
 ```text
 [load] rejected not_built_yet: construct: malformed
@@ -94,4 +94,4 @@ Pins appear only in the compiler's source and tests and in the editor grammar. B
 
 Cached results live in the [store](cli#the-store). Its source code also has snapshots that record their parents, and a three-way merge that works on definitions. With that merge, renaming a function on one side and editing its body on the other can combine cleanly.
 
-No command in 0.0.24 lets you browse those snapshots or merge them, so keep using Git. The `--store-branch` flag sounds related, but it only [names a store](cli#global-flags).
+No command in 0.0.25 lets you browse those snapshots or merge them, so keep using Git. The `--store-branch` flag sounds related, but it only [names a store](cli#global-flags).

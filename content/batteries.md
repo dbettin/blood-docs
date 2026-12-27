@@ -75,7 +75,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 
 ## Networking
 
-- [`grpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/grpc): GRPC clients and servers
+- [`grpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/grpc): gRPC clients and servers
 - [`http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http): [HTTP/1.1 and HTTP/2 clients and servers](http-sql), routing, SSE and WebSockets
 - [`http.h3`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/h3) *(early)*: HTTP/3 over `quic`
 - [`http.tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/tls): HTTPS for `http` clients

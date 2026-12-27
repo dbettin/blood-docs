@@ -71,7 +71,7 @@ These are published by other people and run `blood lsp` for you:
 
 ## Other editors
 
-If your editor lets you name a language server's command, use `blood lsp`, which runs over standard input and output. Remove `--stdio` if the editor adds it, because 0.0.24 refuses that flag.
+If your editor lets you name a language server's command, use `blood lsp`, which runs over standard input and output. Remove `--stdio` if the editor adds it, because 0.0.25 refuses that flag.
 
 For highlighting in Sublime Text, copy [one file](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/sublime/README.md#install). For anything else, load [`blood.tmLanguage.json`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/editors/textmate) if it takes TextMate grammars, as Shiki does, or use the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood).
 

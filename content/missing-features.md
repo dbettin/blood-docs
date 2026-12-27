@@ -141,7 +141,7 @@ Bugs in the current release, with workarounds, are under [Known bugs](releases#k
 | `moved_read_param` | The parameter borrows. Take it with `move`, or clone it |
 | `service_wiring` | A helper calls a service it didn't list. Add it to `needs`, and `provide` it in `main` or a test |
 | `convention_mismatch` | You wrote `move` or `mut` at a call the function only reads, or left it off where it's needed |
-| `type_mismatch`: expected `[T0]`, found `view std.Vec<...>` | In 0.0.24, a `view Vec<T>` or `view Bytes` can't go straight to a generic function that takes `[T]`. Pass `v.view_of()` |
+| `type_mismatch`: expected `[T0]`, found `view std.Vec<...>` | In 0.0.25, a `view Vec<T>` or `view Bytes` can't go straight to a function that takes `[T]`. Pass `v.view_of()` |
 | `duplicate_definition` on a test | A test's name matches a function's. Describe the behavior instead |
 | Exit status 2 from `blood test` | No test matched, or you're outside a project |
 

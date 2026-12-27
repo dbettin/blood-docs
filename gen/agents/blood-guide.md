@@ -1,6 +1,6 @@
 ---
 title: blood guide
-description: Run blood guide and the compiler prints these 16 short cards, which are copied here from blood 0.0.24.
+description: Run blood guide and the compiler prints these 16 short cards, which are copied here from blood 0.0.25.
 ---
 
 The cards ship inside the compiler, so they work offline and always match the version you run. They're terse because agents read them too.

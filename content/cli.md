@@ -3,7 +3,7 @@ title: The blood command
 description: Every Blood tool is a verb of one program called blood.
 ---
 
-The verbs and flags here are from blood 0.0.24, and `blood VERB -h` prints the flags for any one verb. `check`, `test` and `build` cover most daily work.
+The verbs and flags here are from blood 0.0.25, and `blood VERB -h` prints the flags for any one verb. `check`, `test` and `build` cover most daily work.
 
 ## All commands
 
@@ -167,7 +167,7 @@ Each finding is a `warning` or an `advice`, and `blood lint` exits 1 when there'
 
 ### Every lint
 
-This is the full list in 0.0.24 (`compiler/lint/types.blood`), and `--fix` rewrites the rules marked "fix":
+This is the full list in 0.0.25 (`compiler/lint/types.blood`), and `--fix` rewrites the rules marked "fix":
 
 | Rule | Level | Flags |
 |---|---|---|

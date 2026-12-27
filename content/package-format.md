@@ -61,7 +61,7 @@ Package {
     name: "app"
     version: "0.3.0"
     entry: "app.main"
-    toolchain: "0.0.24"
+    toolchain: "0.0.25"
     deps: [
         Dep { name: "regex", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
@@ -239,7 +239,7 @@ The first batch that matches a file claims it, and a pattern that matches nothin
 ```blood show title="workspace.blood"
 Workspace {
     members: ["app", "pkg/*"]
-    toolchain: "0.0.24"
+    toolchain: "0.0.25"
     grants: [Grant { via: ["http", "tls"], caps: [.Fs] }]
 }
 ```

@@ -16,7 +16,7 @@ description: Write, test and ship Blood code, or work on the Blood compiler. Use
 ---
 ```
 
-The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, and the top of that copy names the version it matches: the 0.0.24 copy says `The v0.0.24 snapshot matches the syntax below`. The file in the repository at the v0.0.24 tag still says `v0.0.23` there.
+The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, and the top of that copy names the version it matches: the 0.0.25 copy says `The v0.0.25 snapshot matches the syntax below`. The file in the repository at the v0.0.25 tag still says `v0.0.23` there.
 
 ## Install it
 

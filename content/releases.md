@@ -11,7 +11,7 @@ Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`,
 
 ## Known bugs
 
-These bugs are still in blood 0.0.24.
+These bugs are still in blood 0.0.25.
 
 If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug and later notes don't, but it's still there:
 
@@ -37,7 +37,7 @@ test "copy before the call" {
 }
 ```
 
-Passing a `view Vec<T>` or `view Bytes` to a generic function that takes `[T]` is refused with a type mismatch such as ``expected `[u64]`, found `view std.Vec<u64>` ``. The 0.0.20 notes said direct passing would come back in 0.0.21, but it hasn't yet ([#3077](https://github.com/anomalyco/blood/issues/3077)). Pass `v.view_of()` instead, or call a method on it directly.
+Passing a `view Vec<T>` or `view Bytes` to a function that takes `[T]` is refused with a type mismatch such as ``expected `[u64]`, found `view std.Vec<u64>` ``. The 0.0.20 notes said direct passing would come back in 0.0.21, but it hasn't yet ([#3077](https://github.com/anomalyco/blood/issues/3077)). Pass `v.view_of()` instead, or call a method on it directly.
 
 Passing a slice to a function that clones it is refused too: `fn first(s: str) -> str { owned(s[..1]) }`, where `owned` returns `s.clone()`, fails with `view_escapes`. The fix for [#363](https://github.com/anomalyco/blood/issues/363) isn't released ([#3109](https://github.com/anomalyco/blood/issues/3109)).
 
@@ -73,6 +73,10 @@ Every release ships its notes next to the compiler, so you can read them offline
 ```sh
 ls ~/.blood/toolchains/v{{VERSION}}/share/migrations/
 ```
+
+### To 0.0.25
+
+Move the pin. Nothing in your code has to change. If you're on 0.0.23, follow the steps for 0.0.24 too.
 
 ### To 0.0.24
 
@@ -181,6 +185,15 @@ Report ordinary bugs as [GitHub issues](https://github.com/anomalyco/blood/issue
 Open a release to see its main changes.
 
 <details class="rel" open>
+<summary><b>0.0.25</b> · 2026-12-26 · fixes for 0.0.24</summary>
+
+- Some loops that 0.0.24 wrongly refused with `view_escapes` compile again.
+- The slowdown 0.0.24 brought to a project's first `blood check` is fixed.
+- Link-time optimization can inline bounds-checked functions across modules again.
+
+</details>
+
+<details class="rel">
 <summary><b>0.0.24</b> · 2026-12-26 · automatic upgrades</summary>
 
 - `blood rewrite --to` makes the renames a release needs and lists the rest.
@@ -234,7 +247,7 @@ Open a release to see its main changes.
 | The cache format changed, and a project pinned to a version below 0.0.20 is refused. | Run `blood toolchain use 0.0.20` or later in the project. |
 | `sql.sqlite.Memory`, `MemoryWith` and `Open` need `std.sys.Clock`. | Provide `std.sys.Clock.Live` next to them, or a fake one such as `std.sys.Clock.Fixed` in tests. See [HTTP and SQL](http-sql). |
 | `std.url.UrlView` is now `std.url.View`. `std.url.parse_view` returns it. | Rename the type. |
-| Passing a `view Vec<T>` or `view Bytes` straight to a generic function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.24 (see [Known bugs](#known-bugs)). |
+| Passing a `view Vec<T>` or `view Bytes` straight to a function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.25 (see [Known bugs](#known-bugs)). |
 | In `ui.engine`, `DisplayedDrag` and `DisplayedInput` became `DisplayedRect`, and `drag_in_list` and `input_in_list` became `rect_in_list`. | Rename, if you use the engine directly. |
 
 The [0.0.20 release notes](https://github.com/anomalyco/blood/releases/tag/v0.0.20) listed one known issue, `wasm32` builds failing with Clang 16 to 18 on Ubuntu 24.04 ([#307](https://github.com/anomalyco/blood/issues/307)), which 0.0.21 fixes.

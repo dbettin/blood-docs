@@ -136,7 +136,7 @@ test "the last wrapper runs first" {
 
 ## How provide orders layers
 
-Within one `provide`, layers for different services can come in any order, because Blood sorts them by what they need. A layer whose service nobody provides is `missing_provider`, two layers for the same service that don't wrap each other are `ambiguous_provider`, and a cycle is `provider_cycle`.
+Within one `provide`, layers for different services can come in any order, because Blood sorts them by what they need. A layer that needs a service nobody provides is `missing_provider`, two layers for the same service that don't wrap each other are `ambiguous_provider`, and a cycle is `provider_cycle`.
 
 To choose between layers that provide several services, write `Service = Layer`.
 

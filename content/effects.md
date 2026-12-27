@@ -64,7 +64,7 @@ fn report() -> str needs { std.sys.Fs, std.sys.Clock } {
 }
 ```
 
-Only `main` and tests write `provide` for system services, and everything else declares `needs`. `main` gets the real layer for each system service it lists.
+Only `main` and tests write `provide` for system services, and everything else declares `needs`. `main` gets the real layer for each `std.sys` service it lists. `std.tasks.Tasks` has no default, and `main` has to [provide a pool](structured-concurrency#running-tasks) for it.
 
 ## The system services
 

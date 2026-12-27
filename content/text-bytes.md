@@ -16,7 +16,7 @@ description: A str is always valid UTF-8, and a short one is stored without allo
 
 `str`, `Vec<u8>`, byte arrays and `Bytes` all pass to a `[u8]` parameter directly.
 
-The exception in 0.0.24 is a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way. Passing one to a `[T]` or `[u8]` parameter is refused with `type_mismatch`, so call `.view_of()` on it first:
+The exception in 0.0.25 is a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way. Passing one to a `[T]` or `[u8]` parameter is refused with `type_mismatch`, so call `.view_of()` on it first:
 
 ```blood
 pub fn count<T>(xs: [T]) -> u64 { xs.len() }
@@ -33,7 +33,7 @@ test "view_of" {
 }
 ```
 
-The 0.0.20 release notes planned to bring direct passing back in 0.0.21, but it isn't in 0.0.24 either.
+The 0.0.20 release notes planned to bring direct passing back in 0.0.21, but it isn't in 0.0.25 either.
 
 ## Working with str
 
