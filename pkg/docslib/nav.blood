@@ -74,7 +74,7 @@ pub fn nav() -> Vec<Section> {
         section("Agents", ["with-agents", "agent-skill", "blood-guide"]),
         section("Releases", ["changes", "releases", "migrations", "changelog"]),
         section("Rules and limits", ["style", "conventions", "defaults", "security", "missing-features"]),
-        section("Compare", ["blood-vs-rust", "blood-vs-zig"]),
+        section("Compare", ["blood-vs-rust", "blood-vs-zig", "blood-vs-go", "blood-vs-effect"]),
     ]
 }
 
@@ -131,6 +131,8 @@ pub fn nav_label(slug: str, title: str) -> str {
         "about" => "About",
         "blood-vs-rust" => "vs Rust",
         "blood-vs-zig" => "vs Zig",
+        "blood-vs-go" => "vs Go",
+        "blood-vs-effect" => "vs Effect-TS",
         "with-agents" => "Setup",
         "agent-skill" => "Skill",
         "blood-guide" => "Guide",
