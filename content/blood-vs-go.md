@@ -200,7 +200,9 @@ Blood refuses a task that changes a local from outside it. Have each task return
 
 ## Where Go is ahead
 
-A goroutine starts with a few kilobytes of stack, and Go's scheduler is mature enough that a server can hold hundreds of thousands of them, each blocked on its own connection. `select` waits on any mix of channels. Nobody has published how many Blood tasks a program can hold or how fast they start.
+A goroutine starts with a few kilobytes of stack, and Go's scheduler is mature enough that a server can hold hundreds of thousands of them, each blocked on its own connection. `select` waits on any mix of channels.
+
+A waiting Blood task holds on to an OS thread, and the pool has [room for 254](std-tasks#std-tasks-Tasks-carrier_limit) on a machine with up to 16 cores. The rest queue until one finishes. For thousands of open connections, you write an event loop with `std.sys.Poll` instead.
 
 </div>
 
@@ -411,9 +413,20 @@ Go's `testing/synctest` runs a test in a bubble with a fake clock that jumps ahe
 
 ## Speed
 
-Nobody has published a benchmark of Blood against Go, so there's no telling which program runs faster. Blood optimizes with LLVM and has no garbage collector, and Go's compiler favors short build times. The [benchmarks](benchmarks) page has Blood against C, C++ and Rust.
+Blood's [benchmark repository](https://github.com/anomalyco/blood-benchmarks) times a few programs against Go. Everything here ran on a shared cloud VM with the Blood 0.0.17 compiler, so treat the numbers as rough. The workflow rows also used library code from just after that release.
 
-Blood rechecks quickly after an edit: 65 ms for a one-line change in a million-line project, according to [Incremental checking](incremental). A dev build of a project that size still takes seconds after each edit.
+| | Blood | Go |
+|---|---|---|
+| Parse a JSON file into a tree | 19 to 30 times faster | `encoding/json` |
+| Decode JSON into structs | 6 to 10 times faster | `encoding/json` |
+| 10,000 workflows, event loop in Blood and goroutines in Go | 508 ms, 6 MiB | 763 ms, 109 MiB |
+| The same 10,000 workflows with Blood tasks | 4,490 ms, 99 MiB | 763 ms, 109 MiB |
+| First dev build of a million lines | 37.7 s | 34.2 s |
+| Dev build after a one-line edit | 9.5 s | 1.5 s |
+
+The two workflow rows aren't a like-for-like test of tasks against goroutines. Blood's pool had room for 63 waiting tasks in that build, so most of the 10,000 workflows sat in a queue, while Go had nearly all of its goroutines waiting at once. The pool has room for 254 in Blood 0.0.24, and nobody has published a run with that.
+
+In the build rows, `blood build` is the slow part. [`blood check`](incremental) finds the errors in a project that size 65 ms after an edit, measured with Blood 0.0.24.
 
 </div>
 
