@@ -90,8 +90,9 @@ pub fn char_at(s: [u8], at: u64) -> (u32, u64) {
     (c, n)
 }
 
-/// The text of `h` from `at` up to `end`, or to the end of `h`.
+/// The text of `h` from `at` up to `end`, or to the end of `h`; "" when `at` is past the end.
 pub fn upto(h: [u8], at: u64, end: [u8]) -> str {
+    if at >= h.len() { return "" }
     std.text.from_utf8_lossy(h[at..find_from(h, at, end)])
 }
 

@@ -193,6 +193,7 @@ priv fn push_example(mut out: std.bytes.Bytes, e: Ex, build: str) {
 }
 
 priv fn push_src(mut out: std.bytes.Bytes, x: Entry, label: str) {
+    if x.url.is_empty() { return }
     out.push_str("<a class=\"bd-src\" href=\"${x.url}\" target=\"_blank\" rel=\"noopener\" title=\"${x.name} on GitHub\">$label<span aria-hidden=\"true\"> ↗</span></a>")
 }
 
@@ -305,8 +306,9 @@ pub fn page(html: str, o: Options) -> str {
             let head_end = docslib.find_from(h, at, b"</div>")
             let of = if of_at < head_end { docslib.upto(h, std.bytes.find_byte(h, of_at, h.len(), '>') + 1, b"</a>") } else { "" }
             let src_at = docslib.find_from(h, at, b"<a class=\"ref-src\"")
-            let url = attr(h, src_at, "href")
-            let file = docslib.upto(h, std.bytes.find_byte(h, src_at, h.len(), '>') + 1, " ↗")
+            let has_src = src_at < head_end
+            let url = if has_src { attr(h, src_at, "href") } else { "" }
+            let file = if has_src { docslib.upto(h, std.bytes.find_byte(h, src_at, h.len(), '>') + 1, " ↗") } else { "" }
             ents.push(Entry { id, name, kind: "", url, file, of, body: "", ex: .None, members: [] })
             let k = ents.len() - 1
             if in_members && top is .Some(t) {

@@ -84,3 +84,11 @@ test "a first sentence stops at a period outside code and links" {
     assert first_sentence("<p>No period here</p>") == "No period here"
     assert first_sentence("<pre>x</pre>") == ""
 }
+
+test "an item without a source link or a closing section still gets a card, and no borrowed link" {
+    let html = "<p>intro</p>$START<h2 id=\"structs\">Structs</h2><div class=\"ref-item\" id=\"t-A\"><a class=\"ref-name\" href=\"#t-A\">t.A</a></div><p>A.</p>${head("t-B", "t.B", "", "")}<p>B.</p>"
+    let out = page(html, Options { prefixes: ["t."], build: "", assets: "" })
+    let a = out[out.find("id=\"t-A\"")?..out.find("id=\"t-B\"")?].clone()
+    assert !a.contains("bd-src")
+    assert out.contains("href=\"U/t-B\"")
+}
