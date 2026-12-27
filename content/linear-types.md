@@ -69,9 +69,9 @@ check_header(fd)?
 fd
 ```
 
-## Only the home package builds and takes apart
+## Who can create one
 
-Construction and destructuring of a linear type are sealed to the package and namespace that declare it, even if every field is public. Other code has to call the functions you export, such as `Ticket.open` and `Ticket.close`. It can't build a ticket itself or take one apart without closing it.
+Only the package and namespace that declare a linear type can build one or take it apart, even if every field is public. Other code has to call the functions you export, such as `Ticket.open` and `Ticket.close`.
 
 ## Linear values in Option and Vec
 

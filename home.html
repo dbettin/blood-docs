@@ -180,8 +180,8 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
     <div class="explainer">
       <div>
         <h3><span class="num">02</span>Borrow without lifetimes</h3>
-        <p><code>w</code> is a view into <code>v</code>. The checker works out where it points and ends the loan at its last use.</p>
-        <p>If you use <code>w</code> after the push, the push is refused, because it could move the memory <code>w</code> points into.</p>
+        <p><code>w</code> is a view into <code>v</code>. You can change <code>v</code> again once you've finished with <code>w</code>. There are no lifetimes to write.</p>
+        <p>If you still need <code>w</code> after the push, the compiler refuses the push. Adding an element can move the list, and <code>w</code> would point at freed memory.</p>
         <a class="more" href="ownership.html">More about ownership →</a>
       </div>
       <div class="demo" data-demo>

@@ -1,15 +1,13 @@
 ---
 title: The ownership rules
-description: The ownership checker accepts a program only if it follows these sixteen rules.
+description: What the compiler checks when you borrow, move or change a value, with code it accepts and code it refuses.
 ---
 
-Rules 1 to 14 and 16 are built, and rule 15 is partly built. Most rules come with a program the checker accepts, and some with one it refuses. All of them were run through the checker when these docs were built.
+[Ownership](ownership) explains the ideas. This page goes through the checks one at a time, for when the compiler refuses something and you want to know why. Everything here works today except part of rule 15, on closures.
 
-## Terms
+Three words come up throughout. The *owner* of a value is the variable that frees it. A *view* lets you read a value without owning it. A *place* is a variable or something inside one, such as `g`, `g.name` or `rows[i].n`.
 
-The rules use a few terms in a narrow sense. A place is a local or a path into one, such as `g`, `g.name` or `rows[i].n`. The owner is the one binding that frees a value, and a view is a read-only borrow of a place. A holder is anything that keeps a view: a local, a `view T` field, a `Vec<view T>` or a returned value. The places a view may point into are its origins, and the checker infers them for you.
-
-## 1. A signature says what happens to each argument
+## 1. What a function can do with its arguments
 
 A function can only write to a parameter declared `mut`, and only move out of one declared `move`. Writing to a read-only parameter is `cannot_mutate_immutable_borrow`, and moving out of one is `moved_read_param`.
 
@@ -26,9 +24,9 @@ pub struct Cart { total: u64 }
 pub fn add_read(c: Cart, price: u64) { c.total = c.total + price }
 ```
 
-## 2. A moved value is gone
+## 2. Using a value after you move it
 
-After `keep(move s)`, reading `s` is refused until you assign it again.
+After `keep(move s)`, you can't read `s` until you give it a new value.
 
 ```blood refused=use_after_move
 pub fn keep(move s: str) -> u64 { s.len() }
@@ -36,7 +34,9 @@ pub fn keep(move s: str) -> u64 { s.len() }
 pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 ```
 
-## 3. A loan ends at the holder's last use
+## 3. Changing a value you have a view of
+
+You can't change `v` while you still need a view into it. Once you've used the view for the last time, `v` is free again, even in the middle of a block. Here `w` isn't used after `w.len()`, and the `push` is fine:
 
 ```blood
 pub fn early(mut v: Vec<str>) -> u64 {
@@ -47,6 +47,8 @@ pub fn early(mut v: Vec<str>) -> u64 {
 }
 ```
 
+Move the `push` above `w.len()` and the compiler refuses it. `push` may move the elements, leaving `w` pointing at freed memory.
+
 ```blood refused=live_view
 pub fn late(mut v: Vec<str>) -> u64 {
     let w = v[0]
@@ -55,9 +57,9 @@ pub fn late(mut v: Vec<str>) -> u64 {
 }
 ```
 
-## 4. A live view locks only its own place
+## 4. A view of one field leaves the others free
 
-With a view of `g.name` live, you can still write `g.score`:
+`n` is a view of `g.name`. You can still change `g.score`:
 
 ```blood
 pub struct Game { name: str, score: u64 }
@@ -69,6 +71,8 @@ pub fn play(mut g: Game) -> u64 {
 }
 ```
 
+Changing `g.name` itself has to wait until you're done with `n`:
+
 ```blood refused=live_view
 pub struct Game { name: str, score: u64 }
 
@@ -79,9 +83,9 @@ pub fn play_rename(mut g: Game) -> u64 {
 }
 ```
 
-## 5. A mut call conflicts only with what it can change
+## 5. Calling a function while you have a view
 
-`advance` changes only `g.score`, so a view of `g.name` survives the call. Rust refuses this, but Blood accepts it because it knows what `advance` changes.
+The compiler knows which fields a function changes. `advance` only touches `g.score`, and you can call it while you have a view of `g.name`. Rust refuses the same code.
 
 ```blood
 pub struct Game { name: str, score: u64 }
@@ -95,7 +99,7 @@ pub fn play(mut g: Game) -> u64 {
 }
 ```
 
-`rename` changes `g.name`, so the same view makes the call a conflict:
+`rename` changes `g.name`, which `n` is still looking at:
 
 ```blood refused=live_view
 pub struct Game { name: str, score: u64 }
@@ -109,9 +113,9 @@ pub fn play_rename(mut g: Game) -> u64 {
 }
 ```
 
-## 6. An element is a place
+## 6. Changing an element of a Vec
 
-`rows[i].n = ...` writes the element, while `let r = rows[i]` is a view of it. Writing `rows[i].n` while `r` is still used is `live_view`, and assigning `r.n` changes a local copy, not `rows`.
+To change an element, write to it through the `Vec`, as in `rows[i].n = 2`. `let r = rows[i]` gives you a view for reading. Assigning to `r.n` changes a local copy and leaves `rows` alone, and writing `rows[i].n` while you still need `r` is a `live_view` error.
 
 ```blood
 pub struct Row { n: u64, name: str }
@@ -125,9 +129,9 @@ test "write through the element" {
 }
 ```
 
-## 7. Arguments finish before the call takes mut
+## 7. Calls like v.push(v.len())
 
-`v.push(v.len())` and `v.push(wipe(mut v))` work because the arguments run left to right before `push` takes `v`. This needs the first argument to be a local, a `mut` parameter or a field of one. An element such as `xs[0]`, or a `mut` argument in a later position, is locked from the start, so the other arguments can't change it.
+You can use `v` in the arguments of a call that changes `v`. The arguments are worked out first, left to right, and only then does `push` take `v`.
 
 ```blood
 pub fn wipe(mut v: Vec<u64>) -> u64 { v.clear(); 1 }
@@ -141,11 +145,13 @@ test "arguments first" {
 }
 ```
 
-Passing the same place twice, once as `mut`, is refused with `call_aliases` or `aliased_call_arguments`.
+This works when the value being changed comes first and is a local, a `mut` parameter or a field of one. If it's an element such as `xs[0]`, or a `mut` argument later in the list, it's locked from the start and the other arguments can't change it.
 
-## 8. A mut place can be empty for a while
+You also can't pass the same value twice in one call when one of them is `mut`. The errors are `call_aliases` and `aliased_call_arguments`.
 
-Move a field out and put a new value back, with no `mem::replace`:
+## 8. Swapping out a field
+
+You can move a field out of a `mut` parameter if you put something back before the function ends. Rust needs `mem::replace` for this.
 
 ```blood
 pub struct Pair { a: str, b: str }
@@ -159,7 +165,7 @@ pub fn swap_out(mut p: Pair) -> str {
 }
 ```
 
-Leaving it empty at the end is refused:
+Forget to put a value back and you get `mut_place_empty`:
 
 ```blood refused=mut_place_empty
 pub struct Pair { a: str, b: str }
@@ -169,9 +175,9 @@ pub fn keep(move s: str) -> str { s }
 pub fn take_out(mut p: Pair) -> str { keep(move p.a) }
 ```
 
-## 9. A moved struct is gone as a whole
+## 9. Reusing a struct after you move it
 
-After `move p` you can assign all of `p` again, but not one field.
+After you move `p`, you can give it a whole new value. You can't fill in one field, because the rest of the struct would still be missing.
 
 ```blood
 pub struct Pair { a: str, b: str }
@@ -198,9 +204,9 @@ pub fn reuse_field(move p: Pair) -> u64 {
 }
 ```
 
-## 10. Copy out of an element; don't move out of one
+## 10. Taking an element out of a Vec
 
-Moving `v[0]` would leave a hole in `v`.
+Moving `v[0]` would leave a gap in `v`. Clone the element if you only need a copy:
 
 ```blood
 pub fn keep(move s: str) -> u64 { s.len() }
@@ -214,9 +220,11 @@ pub fn keep(move s: str) -> u64 { s.len() }
 pub fn first_move(mut v: Vec<str>) -> u64 { keep(move v[0]) }
 ```
 
-To take an element, use `std.Vec.take(mut v, i)` or `std.Vec.replace(mut v, i, move x)`.
+When you want the element itself, use `std.Vec.take(mut v, i)`, or `std.Vec.replace(mut v, i, move x)` to put another in its position.
 
-## 11. A returned view stays tied to its source
+## 11. Returning a view
+
+A function can return a view of something it was given:
 
 ```blood
 pub fn pick(a: view str, b: view str, first: bool) -> view str {
@@ -224,7 +232,7 @@ pub fn pick(a: view str, b: view str, first: bool) -> view str {
 }
 ```
 
-The caller can't change `a` or `b` while it uses the result. A slice of a borrowed parameter is a view too, so the caller's source stays locked:
+The caller can't change `a` or `b` until it's done with the result. Slicing works the same way. `head` returns a view into `t`, and `t` can't be reassigned while `h` is still needed:
 
 ```blood refused=live_view
 pub fn head(s: str) -> str { s[0..1] }
@@ -236,7 +244,7 @@ pub fn use_late(mut t: str) -> u64 {
 }
 ```
 
-Return `s[0..1].clone()` for an owned result. A view of a local can't be returned at all:
+Return `s[0..1].clone()` if the caller should get its own copy. You can't return a view of a local variable, because the local is freed when the function ends:
 
 ```blood refused=view_escapes
 pub fn made() -> str {
@@ -245,7 +253,9 @@ pub fn made() -> str {
 }
 ```
 
-## 12. An arena slice stays inside its block
+## 12. Slices made in an arena
+
+An arena frees everything in it when its `provide` block ends. Use the slice inside the block and return what you worked out from it:
 
 ```blood
 pub fn total(n: u64) -> u64 {
@@ -256,6 +266,8 @@ pub fn total(n: u64) -> u64 {
 }
 ```
 
+Returning the slice itself is refused:
+
 ```blood refused=region_escape_return
 pub fn leak(n: u64) -> u64 {
     let xs: [u64] = provide { Arena } { std.slice.new(n, 2) }
@@ -263,9 +275,9 @@ pub fn leak(n: u64) -> u64 {
 }
 ```
 
-## 13. A field can keep a view
+## 13. Keeping a view in a struct
 
-Spell the field's type `view T`, and the source stays locked while the struct is used, even after you move or clone the struct.
+Give the field the type `view T`. You can't change the original while the struct is still in use, even after you move or clone the struct.
 
 ```blood
 pub struct Place { root: u32, steps: Vec<u32> }
@@ -277,9 +289,9 @@ pub fn hold(p: Place) -> u64 {
 }
 ```
 
-## 14. A Vec of views
+## 14. Keeping views in a Vec
 
-`Vec<view str>` holds views, and `Vec<str>` holds only owned text. `w.trim()` returns owned text, so it can go in a `Vec<str>`, but `w.trim_view()` there is `type_mismatch` and a borrowed parameter is `convention_mismatch`.
+Use `Vec<view str>` for views. A `Vec<str>` only takes text it can own, such as the result of `w.trim()`. Putting `w.trim_view()` in one is a `type_mismatch`, and a borrowed parameter is a `convention_mismatch`.
 
 ```blood
 pub fn count_words(text: str) -> u64 {
@@ -290,26 +302,28 @@ pub fn count_words(text: str) -> u64 {
 test "split views" { assert count_words("a b c") == 3 }
 ```
 
-## 15. A capturing closure can't be kept yet
+## 15. Storing a closure
 
-For now, pass a capturing closure straight to a call. Only a closure that captures nothing and can't fail can be stored where a `fn(...)` type is expected, and storing any other closure is refused with `unsupported closure`. The planned design treats a closure as a struct of what it captures, with the receiving parameter saying whether it's called by view, `mut` or `move`.
+A closure that uses variables from around it can only be passed straight to a call for now. You can store one as a `fn(...)` value if it captures nothing and can't fail. Anything else is refused with `unsupported closure`.
 
-## 16. A view can't outlive the block that owns its source
+The plan is to treat a closure as a struct of the variables it captures. The parameter that receives it would say whether it's called by view, `mut` or `move`.
 
-A `let` ends with its block. A view of it that's still used afterwards, through an outer variable, a container, a `mut` parameter, a result or a capture, is `view_escapes`. If nothing reads the view again, it's allowed.
+## 16. Views of a variable whose block has ended
+
+A variable is freed at the end of its block. If a view of it is still needed after that, you get `view_escapes`. It doesn't matter how the view got out: an outer variable, a container, a `mut` parameter, a return value or a closure. A view that nothing reads again is fine.
 
 ## Where a view can go
 
 | Keep it | Allowed | Rule |
 |---|---|---|
-| In a local | Until its last use | 3 |
+| In a local | Yes, until you change the original | 3 |
 | Across a call that changes something else | Yes | 5 |
-| In a returned value | Yes, and the caller's source stays locked | 11 |
+| In a returned value | Yes, and the caller can't change the original meanwhile | 11 |
 | In a struct field | Yes, as `view T` | 13 |
 | In a `Vec` | Yes, as `Vec<view T>` | 14 |
 | In a stored closure | Not yet | 15 |
 
-Blood also accepts a pattern Rust refuses, where one branch returns a view and the other changes the source:
+One more thing Blood accepts and Rust refuses is a function that returns a view from one branch and changes the original in the other:
 
 ```blood
 pub struct Names { vals: Vec<str> }
@@ -330,4 +344,4 @@ test "first_or_add" {
 }
 ```
 
-If you keep the `Option` in a local and look at it again after the `push`, the `push` is `live_view`.
+This stops working if you save the `Option` in a local and read it again after the `push`. Then the `push` is a `live_view` error.

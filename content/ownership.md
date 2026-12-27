@@ -59,7 +59,7 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 When you write `let w = v[0]`, `w` is a view of `v[0]`: a read-only borrow kept in a variable, with nothing copied. Slices such as `s[1..4]` are views too.
 
-While a view is alive, the place it points into is locked. The lock lasts until the view's last use, which can come well before the end of the block:
+You can't change something while you still need a view of it. Once you've used the view for the last time you can, even if the block hasn't ended:
 
 ```blood
 pub fn first_len(mut v: Vec<str>) -> u64 {
@@ -75,7 +75,7 @@ test "loan ends at last use" {
 }
 ```
 
-If you use the view after the push, the push is refused, because it could move the list's storage and leave `w` pointing at freed memory:
+Use `w` after the push and the compiler refuses the push. Adding an element can move the whole list, and `w` would point at freed memory:
 
 ```blood refused=live_view
 pub fn first_len(mut v: Vec<str>) -> u64 {
@@ -142,4 +142,4 @@ Open files and running tasks are [linear](linear-types), which is how the compil
 > [!WARNING]
 > The ownership checker has [known gaps](https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md#what-blood-does-and-doesnt-protect) while Blood is pre-alpha, and still accepts some unsafe programs. The two gaps the 0.0.20 release notes listed were fixed for 0.0.21: changing a detached-copy `is` binding in place is now refused with `cannot_mutate_immutable_borrow` (#276), and a write-level read is no longer folded into an active storage slot (#61). Where the checker can't decide, the compiler adds run-time checks that trap with `empty_read`, `use_after_free`, `double_free` or `change_under_view`.
 
-Exactly what the checker accepts is set out in [the sixteen rules](ownership-rules).
+[The ownership rules](ownership-rules) go through each check with examples.

@@ -44,7 +44,7 @@ Your own package may do what its `needs` add up to. `caps` narrows that (`caps: 
 
 [`blood pkg add`](packages#blood-pkg) prints the lines you need and changes nothing until you add them.
 
-## C code is all or nothing
+## Packages that call C
 
 Capabilities can't limit C code, which can do anything the process can. A fetched package may call C only with `allow_ffi: true` on its `Dep` or `Grant`, and may define C callbacks only for names you list in `allow_callbacks`. Its `ffi.symbols` list says exactly which C symbols it links, so read it before you allow it.
 

@@ -90,7 +90,7 @@ A pin also has to follow a bare name. `shop.total@#…` is a syntax error, and s
 
 Pins appear only in the compiler's source and tests and in the editor grammar. Blood's documentation doesn't mention them, so they could change or disappear.
 
-## History is stored but has no commands
+## Snapshots and merging
 
 Cached results live in the [store](cli#the-store). Its source code also has snapshots that record their parents, and a three-way merge that works on definitions. With that merge, renaming a function on one side and editing its body on the other can combine cleanly.
 

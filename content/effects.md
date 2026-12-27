@@ -54,7 +54,7 @@ test "forgot to provide" {
 }
 ```
 
-## Needs of callees
+## Calling a function that has needs
 
 A function must list every service it uses, directly or through the functions it calls, so if `report` calls `page_size` it needs `std.sys.Fs` too:
 

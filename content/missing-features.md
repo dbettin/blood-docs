@@ -10,7 +10,7 @@ Some of these were left out on purpose and others aren't built yet.
 | [Imports](#no-imports) | The full path, such as `std.text.join` |
 | [Casts with `as`](#no-casts) | A conversion method, such as `x.to_u64()` |
 | [Untyped number literals](#no-untyped-number-literals) | A type on the variable, or a suffix such as `5u64` |
-| [Closures in variables or fields](#closures-are-second-class) | A closure written at the call, or a `fn(...)` type if it captures nothing |
+| [Closures in variables or fields](#storing-closures) | A closure written at the call, or a `fn(...)` type if it captures nothing |
 | [Trait objects](#no-trait-objects-or-operator-overloading) | Generics, or an `enum` |
 | [Operator overloading](#no-trait-objects-or-operator-overloading) | A method, such as `a.add(b)` |
 | [Iterators on collections](#no-iterators-on-collections) | `for x in v`, or `map`, `filter` and `fold` |
@@ -59,7 +59,7 @@ fn count() -> u64 {
 
 Write `let n: u64 = 5` or `5u64`, or use it where a type is already fixed, such as an argument or a return value.
 
-## Closures are second-class
+## Storing closures
 
 A closure can be passed straight to a call, but not kept in a local or a field:
 
