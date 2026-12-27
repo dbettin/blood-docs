@@ -43,7 +43,7 @@ test "read the page size from a file" {
 
 ## Where to start
 
-Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order, and then use the sidebar to look things up. If you already know Rust or Zig, [Blood vs Rust](blood-vs-rust) or [Blood vs Zig](blood-vs-zig) is a quicker way in. [Compiler](cli) in the sidebar covers every command and [error](diagnostics), Libraries starts with the [standard library](std), and [Missing features](missing-features) lists what isn't built yet.
+Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order, and then use the sidebar to look things up. If you already know another language, [Blood vs Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) or [Effect-TS](blood-vs-effect) is a quicker way in. [Compiler](cli) in the sidebar covers every command and [error](diagnostics), Libraries starts with the [standard library](std), and [Missing features](missing-features) lists what isn't built yet.
 
 Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood {{VERSION}}. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives. Press **run** on a sample to compile it and run its tests in your browser. Samples marked **run locally** need something the browser doesn't have, such as files or threads.
 

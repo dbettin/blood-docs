@@ -228,7 +228,7 @@ test "both errors reach the caller" {
 
 ## Speed
 
-Nobody has published a benchmark of the same program written in both languages. What the Blood project does publish is a comparison of finished tools, compile times and WebAssembly size.
+Blood's [benchmark repository](https://github.com/anomalyco/blood-benchmarks) compares finished tools, compile times, WebAssembly size and a few programs written in both languages. In one of those, which runs 10,000 workflows at once, Blood took 508 ms and 6 MiB, and Rust with Tokio took 557 to 691 ms and 31 MiB. The designs differ, though: the Blood program is a hand-written event loop, and the Rust one starts a task per workflow. The numbers are for a build just after Blood 0.0.17, on a shared cloud VM.
 
 ### Search
 
