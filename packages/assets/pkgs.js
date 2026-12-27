@@ -124,44 +124,48 @@
     if (state.get('kind')) kind = state.get('kind')
     if (state.get('sort')) sort.value = state.get('sort')
     const avg = (c) => { const r = rated[c.dataset.id]; return r && r.n >= 3 ? r.sum / r.n : -1 }
-    // A filter that hides little can leave the top of the list unchanged, so the cards in view
-    // come in again and the count bumps, to show the click did something.
+    // The list holds only the cards that match: hiding thousands of cards in place makes the
+    // browser lay them all out again, which took seconds on a phone.
+    // A filter that hides little can leave the top of the list unchanged, so the first cards
+    // come in again and the count bumps, to show the click did something. Restarting an
+    // animation needs a layout, so they are all restarted after one.
     const redraw = () => {
-      let n = 0
-      for (const c of list.children) {
-        if (c.hidden || !c.classList.contains('card')) continue
-        c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter')
-        c.style.animationDelay = `${Math.min(n, 12) * 25}ms`
-        if (++n > 24) break
-      }
-      const count = $('.count'); count.classList.remove('bump'); void count.offsetWidth; count.classList.add('bump')
+      const first = [...list.children].slice(0, 24)
+      const count = $('.count')
+      for (const c of first) c.classList.remove('enter')
+      count.classList.remove('bump')
+      void list.offsetWidth
+      first.forEach((c, n) => { c.style.animationDelay = `${Math.min(n, 12) * 25}ms`; c.classList.add('enter') })
+      count.classList.add('bump')
     }
+    // Every card in the current sort, worked out again only when the sort changes.
+    let sorted = cards
+    let order = ''
     const apply = () => {
       const words = q.value.trim().toLowerCase().split(/\s+/).filter(Boolean)
-      let shown = 0
-      for (const c of cards) {
+      if (order !== sort.value) {
+        const by = {
+          score: (a, b) => b.dataset.score - a.dataset.score,
+          rating: (a, b) => avg(b) - avg(a) || b.dataset.score - a.dataset.score,
+          updated: (a, b) => (b.dataset.updated > a.dataset.updated ? 1 : b.dataset.updated < a.dataset.updated ? -1 : 0),
+          stars: (a, b) => b.dataset.stars - a.dataset.stars || b.dataset.score - a.dataset.score,
+          name: (a, b) => a.dataset.id.localeCompare(b.dataset.id),
+        }[sort.value]
+        sorted = cards.slice().sort((a, b) => by(a, b) || a.dataset.id.localeCompare(b.dataset.id))
+        order = sort.value
+      }
+      const shown = sorted.filter((c) => {
         const f = c.dataset.flags
-        const ok = (kind === 'all' || c.dataset.kind === kind) &&
+        return (kind === 'all' || c.dataset.kind === kind) &&
           (!cat.value || c.dataset.cat === cat.value) &&
           (!libs.checked || !f.includes('app')) &&
           (!safe.checked || !(f.includes('native') || f.includes('unaudited'))) &&
           (!nocaps.checked || !f.includes('caps')) &&
           words.every((w) => c.dataset.text.includes(w))
-        if (ok && c.hidden) { c.style.animationDelay = ''; c.classList.remove('enter'); void c.offsetWidth; c.classList.add('enter') }
-        c.hidden = !ok
-        if (ok) shown++
-      }
-      const by = {
-        score: (a, b) => b.dataset.score - a.dataset.score,
-        rating: (a, b) => avg(b) - avg(a) || b.dataset.score - a.dataset.score,
-        updated: (a, b) => (b.dataset.updated > a.dataset.updated ? 1 : b.dataset.updated < a.dataset.updated ? -1 : 0),
-        stars: (a, b) => b.dataset.stars - a.dataset.stars || b.dataset.score - a.dataset.score,
-        name: (a, b) => a.dataset.id.localeCompare(b.dataset.id),
-      }[sort.value]
-      const name = (a, b) => a.dataset.id.localeCompare(b.dataset.id)
-      list.append(...cards.slice().sort((a, b) => by(a, b) || name(a, b)))
-      $('#shown').textContent = shown
-      $('.empty').hidden = shown > 0
+      })
+      list.replaceChildren(...shown)
+      $('#shown').textContent = shown.length
+      $('.empty').hidden = shown.length > 0
       const p = new URLSearchParams()
       if (q.value.trim()) p.set('q', q.value.trim())
       if (kind !== 'all') p.set('kind', kind)
@@ -190,7 +194,7 @@
         t.title = `Rated ${(r.sum / r.n).toFixed(1)} of 5 by ${r.n} people`
         t.hidden = false
       }
-      if (sort.value === 'rating') apply()
+      if (sort.value === 'rating') { order = ''; apply() }
     })
   }
 
