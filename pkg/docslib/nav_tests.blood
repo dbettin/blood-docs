@@ -1,0 +1,14 @@
+namespace docslib
+
+test "every page in the sidebar has a label without its title" {
+    for sec in nav() {
+        for slug in sec.pages { std.test.assert_msg(nav_label(slug, "") != "", slug) }
+    }
+}
+
+test "a std module no topic lists still shows up" {
+    let got = std_groups(["std-brand_new", "std-vec", "std-map"])
+    assert got.len() == 2
+    assert got[0].0 == "Collections" && got[0].1.len() == 2 && got[0].1[0] == "std-map"
+    assert got[1].0 == "More" && got[1].1[0] == "std-brand_new"
+}

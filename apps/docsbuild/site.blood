@@ -108,6 +108,30 @@ pub fn frontmatter(src: str) -> (Map<str, str>, str) {
     (meta, std.text.from_utf8_lossy(s[close + 5..]))
 }
 
+/// The generated list of std modules with its one table split into a table per topic.
+pub fn by_topic(md: str) -> str {
+    let rows: Map<str, str> = Map.new()
+    let slugs: Vec<str> = []
+    let head: Vec<str> = []
+    let tail: Vec<str> = []
+    for line in md.lines() {
+        if line.starts_with("| [std/") {
+            let from = (line.find("](") ?? 0) + 2
+            let slug = line[from..line.find_from(")", from) ?? line.len()].clone()
+            rows.insert(slug.clone(), line.clone())
+            slugs.push(slug)
+        } else if line.starts_with("|") { continue } else if slugs.is_empty() { head.push(line.clone()) } else { tail.push(line.clone()) }
+    }
+    let out = head
+    for (topic, here) in docslib.std_groups(slugs) {
+        out.push("### $topic\n\n| Module | What's there | Items |\n|---|---|---|")
+        for slug in here { out.push(rows.lookup(slug) ?? "") }
+        out.push("")
+    }
+    out.append_move(tail)
+    std.text.join(out, "\n")
+}
+
 /// Every page in sidebar order. `nav` already holds the std reference section.
 pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
     let gen = std.path.join(root, "gen")
@@ -129,7 +153,7 @@ pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> 
             }
             let (meta, body) = frontmatter(read_text(file)?.replace("{{VERSION}}", version))
             let modules = std.path.join(gen, "std/modules.md")
-            if slug == "std" && exists(modules) { body = "${read_text(modules)?}\n$body" }
+            if slug == "std" && exists(modules) { body = "${by_topic(read_text(modules)?)}\n$body" }
             let title = meta.lookup("title") ?? ""
             let description = meta.lookup("description") ?? ""
             pages.push(Page {

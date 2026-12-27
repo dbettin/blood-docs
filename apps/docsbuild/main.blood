@@ -79,7 +79,7 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
     for sec in docslib.nav() {
         let s = sec.clone()
         if s.is_ref && std_ref is .Some(r) {
-            for p in r.pages { s.pages.push(p.clone()) }
+            for (_, slugs) in docslib.std_groups(r.pages) { for p in slugs { s.pages.push(p.clone()) } }
         }
         nav.push(s)
     }
@@ -111,8 +111,8 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
             let html = if page.slug == "changes" { changes_html(site, history) } else { read_text(std.path.join(std.path.join(root, "pages"), "${page.slug}.html"))?.replace("{{VERSION}}", version) }
             let data = if page.slug == "tour" { tour_data.clone() } else { "" }
             let script = if page.script != "" { "$data<script src=\"assets/${page.script}\" defer></script>" } else { "$bench_data<script src=\"assets/bench.js\" defer></script>" }
-            let shell_in = Shell { title, description: page.description.clone(), body: "$html$script", current: page.slug.clone(), version: version.clone(), body_class: if page.slug == "changes" { "wide" } else { "home" } }
-            write(out, shell(shell_in, logo, nav, titles))?
+            let shell_in = pagelib.Shell { title, description: page.description.clone(), body: "$html$script", current: page.slug.clone(), md: "${page.slug}.md", version: version.clone(), body_class: if page.slug == "changes" { "wide" } else { "home" } }
+            write(out, pagelib.shell(shell_in, logo, nav, titles))?
             index.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: page.description.clone() })
             if page.slug == "changes" { changes_entries(site, history, mut index) }
             continue
@@ -122,7 +122,7 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
         search_entries(page, r.html, mut index)
         let prev: Option<view Page> = if i > 0 { pages.get_view(i - 1) } else { .None }
         let body = article(page, version, with_list(page.slug, move r), prev, pages.get_view(i + 1))
-        write_packed(out, shell(Shell { title, description: page.description.clone(), body, current: page.slug.clone(), version: version.clone(), body_class: if list_of(page.slug) is .Some(_) { if docslib.is_module(page.slug) { "ref-page std-page" } else { "ref-page" } } else { "" } }, logo, nav, titles))?
+        write_packed(out, pagelib.shell(pagelib.Shell { title, description: page.description.clone(), body, current: page.slug.clone(), md: "${page.slug}.md", version: version.clone(), body_class: if list_of(page.slug) is .Some(_) { if docslib.is_module(page.slug) { "ref-page std-page" } else { "ref-page" } } else { "" } }, logo, nav, titles))?
     }
     // The tour used to be two pages, Missing features was called Not yet, and Reference was a section with an overview.
     write(std.path.join(dist, "learn.html"), redirect("tour.html", "A tour of Blood"))?
@@ -153,7 +153,7 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
     let home = read_text(std.path.join(root, "home.html"))?.replace("{{VERSION}}", version)
     let body = home_body("$home$bench_data<script src=\"assets/fast.js\" defer></script><script src=\"assets/demos.js\" defer></script>", logo)
     let description = "Documentation for Blood, a fast systems language with typed effects, ownership without lifetimes and built-in verification."
-    write(std.path.join(dist, "index.html"), shell(Shell { title: "Blood docs", description, body, current: "", version: version.clone(), body_class: "home" }, logo, nav, titles))?
+    write(std.path.join(dist, "index.html"), pagelib.shell(pagelib.Shell { title: "Blood docs", description, body, current: "", version: version.clone(), body_class: "home" }, logo, nav, titles))?
     pages.len()
 }
 

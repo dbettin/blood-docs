@@ -71,6 +71,7 @@ kbd { font: 11px/1 var(--mono); border: 1px solid var(--line-2); border-bottom-w
 .search-btn span { flex: 1; text-align: left; }
 .top-links { margin-left: auto; display: flex; align-items: center; gap: 20px; font: 13px var(--mono); }
 .top-links a { color: var(--ink-2); }
+.top-links a[aria-current="page"] { color: var(--ink); }
 .top-links a:hover { color: var(--ink); text-decoration: none; }
 .version { text-decoration: none;  color: var(--red-ink); border: 1px solid var(--red-line); padding: 2px 7px; border-radius: 3px; font-size: 12px; }
 .version:hover { background: var(--red-soft); }
@@ -610,6 +611,14 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .ref-count { margin-left: auto; font-size: 12px; color: var(--ink-3); }
 .ref-topic ul { margin: 2px 0 8px 13px; border-left: 1px solid var(--line); }
 .ref-topic li a { padding: 3px 10px; margin-left: -1px; font-size: 13.5px; }
+.ref-topic .ref-topic { margin-left: 13px; border-left: 1px solid var(--line); }
+.ref-topic .ref-topic summary { padding: 4px 10px; font-size: 13.5px; }
+/* The std page's modules: a heading and a grid of cards per topic, hidden when the filter leaves none. */
+.content .ref-topics h3 { display: flex; align-items: center; gap: 14px; margin: 40px 0 16px; font: 500 15px/1.3 var(--cond); letter-spacing: .08em; text-transform: uppercase; }
+.content .ref-topics h3::after { content: ""; flex: 1; height: 1px; background: var(--line); }
+.content .ref-topics h3 .anchor { position: absolute; }
+.ref-topics section:first-child h3 { margin-top: 26px; }
+.ref-topics section:not(:has(tbody tr:not([hidden]))) { display: none; }
 /* The bar at the top of a reference page stays in view, so the way back to the list is always there. */
 html:has(.ref-page) { scroll-padding-top: calc(var(--top) + 84px); }
 .ref-page .page-head { position: sticky; top: var(--top); z-index: 15; flex-wrap: nowrap; gap: 8px; margin: -24px 0 22px; padding: 12px 0; background: var(--bg); border-bottom: 1px solid var(--line); }
@@ -723,7 +732,7 @@ a.name:hover code { color: var(--red-ink); border-color: var(--red-line); backgr
 .glance td:first-child a { color: var(--ink); }
 .glance td:first-child a:hover { color: var(--red-ink); }
 .glance td:nth-child(2) { width: 345px; }
-.glance td:nth-child(2) > code { display: inline-block; padding: 6px 11px; white-space: normal; overflow-wrap: anywhere; line-height: 1.6; border-left: 2px solid var(--red); }
+.glance td:nth-child(2) :is(td > code, a > code) { display: inline-block; padding: 6px 11px; white-space: normal; overflow-wrap: anywhere; line-height: 1.6; border-left: 2px solid var(--red); }
 .glance td:nth-child(3) { color: var(--ink-2); padding-right: 0; line-height: 1.7; }
 .glance tbody tr:hover { background: none; }
 
@@ -989,3 +998,51 @@ html.js article:not(.tabbed) .pane ~ .pane { display: none; }
 .content .commits li { display: grid; grid-template-columns: 8ch minmax(0, 1fr); gap: 14px; margin: 0; padding: 7px 0; font-size: 14px; border-bottom: 1px dashed var(--line); }
 .content .commits li:last-child { border-bottom: 0; }
 .commits li span { overflow-wrap: anywhere; }
+
+/* Section overviews: a picture, then a card per page. */
+.content figure.ov { margin: 28px 0 34px; padding: 26px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); }
+.ov code { background: none; border: 0; padding: 0; font: 13px/1.5 var(--mono); color: var(--red-ink); overflow-wrap: anywhere; }
+.ov b { font-weight: 600; color: var(--ink); }
+.ov figcaption { margin-top: 18px; font-size: 14px; line-height: 1.6; color: var(--ink-2); }
+.content .ov-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(118px, 1fr)); gap: 26px 18px; }
+.content .ov-steps li { position: relative; margin: 0; padding-top: 26px; display: flex; flex-direction: column; gap: 6px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); animation: ov-in .5s ease-out both; }
+.ov-steps li::before { content: ""; position: absolute; top: 4px; left: 0; width: 11px; height: 11px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); background: var(--red); }
+.ov-steps li::after { content: ""; position: absolute; top: 9px; left: 22px; right: -12px; height: 1px; background: var(--line-2); }
+.ov-steps li:last-child::after { display: none; }
+.ov-steps li.end::before { background: none; box-shadow: inset 0 0 0 1.5px var(--ink-3); }
+.ov-steps li:nth-child(2) { animation-delay: .12s; } .ov-steps li:nth-child(3) { animation-delay: .24s; } .ov-steps li:nth-child(4) { animation-delay: .36s; } .ov-steps li:nth-child(5) { animation-delay: .48s; }
+@keyframes ov-in { from { opacity: 0; transform: translateY(8px); } }
+.ov-sig > code { display: block; font-size: 15px; line-height: 2; color: var(--ink); overflow-wrap: normal; }
+.ov-sig > code b { color: var(--red-ink); }
+.ov-sig > code span { padding: 3px 0; white-space: nowrap; border-bottom: 2px solid var(--c); }
+.ov-sig > code :is(.p2, .p3) { display: table; margin: 8px 0 0 4ch; line-height: 1.6; }
+.ov-sig .p1 { --c: var(--ink-3); } .ov-sig .p2 { --c: var(--red); } .ov-sig .p3 { --c: #d9a13b; }
+.content .ov-sig ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.content .ov-sig li { margin: 0; padding-top: 10px; border-top: 2px solid var(--c); font-size: 14px; line-height: 1.55; color: var(--ink-2); }
+.ov-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; }
+.ov-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 26px; }
+.content :is(.ov-pair, .ov-three) p { margin: 12px 0 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.lane { box-sizing: border-box; margin: 9px 0 0 var(--a, 0); width: var(--w); padding: 5px 10px; border-radius: 3px; background: var(--red-soft); border: 1px solid var(--red-line); font: 12.5px/1.4 var(--mono); color: var(--ink); overflow: hidden; white-space: nowrap; animation: ov-run 1.1s ease-out both; }
+.lane.fn { background: none; border-color: var(--line-2); color: var(--ink-2); }
+.lane.lost { background: none; border-style: dashed; color: var(--red-ink); }
+.lane.cut { color: var(--ink-3); border-style: dashed; background: none; text-decoration: line-through; }
+.lane.win { background: var(--red); border-color: var(--red); color: #fff; }
+.lane.mark { background: none; border-width: 0 2px 0 0; border-radius: 0; border-color: var(--red); text-align: right; color: var(--red-ink); }
+@keyframes ov-run { from { width: 0; } }
+.content .ov-graph { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.content .ov-graph li { margin: 0; padding: 14px; border: 1px solid var(--line-2); border-radius: 3px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+.ov-graph code { color: var(--ink); }
+.content .ov-graph li.hot { border-color: var(--red); background: var(--red-soft); color: var(--ink); }
+.ov-cards .table-wrap { border: 0; border-radius: 0; overflow: visible; }
+.ov-cards thead { display: none; }
+.ov-cards :is(table, td) { display: block; }
+.ov-cards tbody { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+.ov-cards tr { position: relative; display: block; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); transition: border-color .15s, transform .15s; }
+.ov-cards tbody tr:hover { border-color: var(--red-line); background: var(--panel); transform: translateY(-2px); }
+.ov-cards td { padding: 0; border: 0; color: var(--ink-2); font-size: 14px; line-height: 1.6; }
+.ov-cards td:first-child { margin-bottom: 5px; font-size: 15.5px; font-weight: 600; }
+.ov-cards td:first-child a { color: var(--ink); text-decoration: none; }
+.ov-cards td:first-child a::after { content: ""; position: absolute; inset: 0; }
+.ov-cards tr:hover td:first-child a { color: var(--red-ink); }
+@media (max-width: 700px) { .content figure.ov { padding: 20px 18px; } :is(.ov-pair, .ov-three, .ov-cards tbody), .content .ov-sig ul { grid-template-columns: minmax(0, 1fr); } .content .ov-graph { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-sig > code span { white-space: normal; } }
+@media (prefers-reduced-motion: reduce) { .lane, .content .ov-steps li { animation: none; } .ov-cards tr { transition: none; } }

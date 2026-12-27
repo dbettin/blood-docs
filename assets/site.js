@@ -11,20 +11,6 @@
   })
 
   // Mobile menu
-  const menu = $('.menu-btn')
-  menu?.addEventListener('click', () => {
-    const open = document.body.classList.toggle('nav-open')
-    menu.setAttribute('aria-expanded', String(open))
-  })
-  $('.layout')?.addEventListener('click', (e) => {
-    if (document.body.classList.contains('nav-open') && !e.target.closest('.sidebar')) document.body.classList.remove('nav-open')
-  })
-  // The std module list stays as you left it while you move between pages.
-  const modules = $('.ref-topic')
-  modules?.addEventListener('toggle', () => { try { sessionStorage.setItem('ref-open', modules.open ? '1' : '') } catch {} })
-  // The next page puts the sidebar back where it was, in a script right after it (page.blood).
-  addEventListener('pagehide', () => { try { sessionStorage.setItem('nav-y', $('.sidebar').scrollTop) } catch {} })
-
   // Copy buttons
   const flash = (btn, text = 'copied') => { const old = (btn.dataset.label ||= btn.textContent); btn.textContent = text; clearTimeout(btn.flashing); btn.flashing = setTimeout(() => (btn.textContent = old), 1200) }
   document.addEventListener('click', (e) => {
@@ -174,6 +160,10 @@
     const es = await fetch('assets/search.json').then((r) => r.json()).catch(() => [])
     index = es.map((e) => ({ ...e, lt: e.t.toLowerCase(), lx: e.x.toLowerCase(), ls: e.u.includes('#') ? '' : e.s.toLowerCase(), item: e.u.startsWith('std-') && e.u.includes('#') }))
     run() // for anything typed while the index loaded
+    // Packages come second: Blood's own rank like a heading, and the community's below the docs.
+    const ps = await fetch('packages/assets/search.json').then((r) => r.json()).catch(() => [])
+    index = index.concat(ps.map((e) => ({ ...e, s: `Package · ${e.s}`, lt: e.t.toLowerCase(), lx: e.x.toLowerCase(), ls: '', less: e.s.startsWith('Community') ? 24 : 1 })))
+    run()
   }
   const close = () => { search.hidden = true }
   const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
@@ -204,7 +194,7 @@
         else { score = 0; break }
       }
       if (score && e.ls === q) score += 30
-      if (score) scored.push([score + (e.u.includes('#') ? 0 : 2), e])
+      if (score) scored.push([score + (e.u.includes('#') ? 0 : 2) - (e.less || 0), e])
     }
     scored.sort((a, b) => b[0] - a[0])
     sel = 0

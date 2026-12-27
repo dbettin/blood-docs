@@ -9,7 +9,7 @@ pub struct Section {
     pub title: str
     pub pages: Vec<str>
     pub is_ref: bool = false
-    /// Links after the first page, as (URL, label), to a part of the site this build doesn't make.
+    /// Links after the first page, as (URL, label), to pages of the package site.
     pub links: Vec<(str, str)> = []
     /// Small headings inside the section, as (slug, heading): each goes above the page it names.
     pub groups: Vec<(str, str)> = []
@@ -51,23 +51,23 @@ priv fn section(title: str, pages: [str]) -> Section {
     Section { title: title.clone(), pages: v }
 }
 
-/// The sidebar sections. The build adds the generated module pages, A to Z, to Libraries.
+/// The sidebar sections. The build adds the generated module pages, in `std_groups` order, to Libraries.
 pub fn nav() -> Vec<Section> {
     [
         section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground", "about"]),
         Section {
             title: "Language"
-            pages: ["basics", "control-flow", "functions", "types", "patterns", "text-bytes", "generics-traits", "refinement-contracts", "derive", "comptime"]
-            groups: [("basics", "Basics"), ("types", "Types"), ("derive", "Compile time")]
+            pages: ["basics", "control-flow", "functions", "common-types", "types", "patterns", "text-bytes", "generics-traits", "refinement-contracts", "derive", "comptime"]
+            groups: [("basics", "Basics"), ("common-types", "Types"), ("derive", "Compile time")]
             also: [("refinement-contracts", "linear-types")]
         },
-        section("Effects and errors", ["errors", "effects", "layers", "capabilities"]),
-        section("Memory", ["ownership", "ownership-rules", "linear-types", "memory"]),
-        section("Concurrency", ["structured-concurrency", "parallelism", "channels-sync"]),
-        section("Testing", ["testing", "property-testing", "model-checking", "simulation"]),
-        section("Compiler", ["cli", "incremental", "diagnostics", "debugging", "content-addressing"]),
-        Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [(PACKAGES_URL, "Find packages")] },
-        Section { title: "Libraries", pages: ["std", "files-processes", "logging", "dates-random-hashing", "batteries", "command-line-apps", "native-ui", "http-sql"], is_ref: true },
+        section("Effects and errors", ["effects-overview", "errors", "effects", "layers", "capabilities"]),
+        section("Memory", ["memory-overview", "ownership", "ownership-rules", "linear-types", "memory"]),
+        section("Concurrency", ["concurrency-overview", "structured-concurrency", "parallelism", "channels-sync"]),
+        section("Testing", ["testing-overview", "testing", "property-testing", "model-checking", "simulation"]),
+        section("Compiler", ["compiler-overview", "cli", "incremental", "diagnostics", "debugging", "content-addressing"]),
+        Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("${PACKAGES_URL}scoring.html", "Package scores"), ("${PACKAGES_URL}publish.html", "Publish a package")] },
+        Section { title: "Libraries", pages: ["libraries-overview", "std", "files-processes", "logging", "dates-random-hashing", "batteries", "command-line-apps", "native-ui", "http-sql"], is_ref: true },
         section("Performance", ["benchmarks", "tools", "performance"]),
         section("Cross-compile", ["targets", "webassembly"]),
         section("FFI", ["ffi"]),
@@ -78,6 +78,42 @@ pub fn nav() -> Vec<Section> {
     ]
 }
 
+/// The std modules by topic, in reading order, each group A to Z.
+priv fn std_topics() -> Vec<(str, Vec<str>)> {
+    [
+        ("Core types", ["copy", "core", "iter", "option", "option_ops", "ord", "patch", "result", "tuple"]),
+        ("Text", ["bytes", "text", "unicode", "utf16"]),
+        ("Collections", ["algebra", "btree", "heap", "map", "slice", "slot_map", "soa", "sort", "vec", "worklist"]),
+        ("Numbers", ["bigint", "bit", "bits", "math", "num", "parse", "rand"]),
+        ("Data formats", ["compress", "enc", "json", "mime", "url", "uuid"]),
+        ("Files and system", ["fs_ops", "io", "log", "os", "path", "sys", "time"]),
+        ("Concurrency", ["sync", "tasks"]),
+        ("Testing", ["asserts", "draw", "gen", "sim", "tape", "test"]),
+        ("Hashing and crypto", ["crypto", "hash", "hash_fast"]),
+        ("Low level", ["arena", "cpu", "ffi", "hot", "mem", "meta", "perf", "simd"]),
+    ]
+}
+
+/// The module pages `slugs`, such as `std-json`, by topic. A module no topic lists, such as one a
+/// new release adds, goes under "More" at the end, so none goes missing.
+pub fn std_groups(slugs: [str]) -> Vec<(str, Vec<str>)> {
+    let out: Vec<(str, Vec<str>)> = []
+    let left: Set<str> = Set.new()
+    for slug in slugs { let _ = left.insert(slug.clone()) }
+    for (topic, names) in std_topics() {
+        let here: Vec<str> = []
+        for name in names {
+            let slug = "std-$name"
+            if left.remove(slug) { here.push(slug) }
+        }
+        if !here.is_empty() { out.push((topic.clone(), here)) }
+    }
+    let more: Vec<str> = []
+    for slug in slugs { if left.contains(slug) { more.push(slug.clone()) } }
+    if !more.is_empty() { out.push(("More", more)) }
+    out
+}
+
 /// Whether `slug` is a generated std module page, such as `std-json`.
 pub fn is_module(slug: str) -> bool { slug.starts_with("std-") }
 
@@ -85,7 +121,8 @@ pub fn is_module(slug: str) -> bool { slug.starts_with("std-") }
 pub const PACKAGES_URL: str = "packages/"
 
 /// The sidebar's label for a page: short enough for one line, read under its section's title.
-/// Pages not listed keep their title; std modules drop `std/`.
+/// Every page of `nav` is listed, since the package site has no titles to fall back on.
+/// Std modules drop `std/` from their title.
 pub fn nav_label(slug: str, title: str) -> str {
     match slug {
         "first-project" => "First project",
@@ -98,6 +135,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "agent-skill" => "Skill",
         "blood-guide" => "Guide",
         "basics" => "At a glance",
+        "common-types" => "Common types",
         "types" => "Structs and enums",
         "patterns" => "Patterns",
         "functions" => "Functions",
@@ -112,7 +150,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "simulation" => "Simulation",
         "comptime" => "Comptime",
         "cli" => "blood commands",
-        "packages-overview" => "Overview",
+        "packages-overview" | "effects-overview" | "memory-overview" | "concurrency-overview" | "testing-overview" | "compiler-overview" | "libraries-overview" => "Overview",
         "package-format" => "Package format",
         "documenting" => "Doc comments",
         "tools" => "Tools",
@@ -132,6 +170,31 @@ pub fn nav_label(slug: str, title: str) -> str {
         "releases" => "Known bugs",
         "migrations" => "Migrations",
         "changelog" => "Tool releases",
+        "introduction" => "Introduction",
+        "install" => "Install",
+        "playground" => "Playground",
+        "control-flow" => "Control flow",
+        "derive" => "Derive",
+        "errors" => "Errors",
+        "effects" => "Effects",
+        "capabilities" => "Capabilities",
+        "ownership" => "Ownership",
+        "linear-types" => "Linear types",
+        "memory" => "Memory",
+        "parallelism" => "Parallelism",
+        "testing" => "Testing",
+        "model-checking" => "Model checking",
+        "debugging" => "Debugging",
+        "content-addressing" => "Content addressing",
+        "packages" => "Using packages",
+        "batteries" => "Included packages",
+        "native-ui" => "Native UI",
+        "http-sql" => "HTTP and SQL",
+        "changes" => "Changelog",
+        "benchmarks" => "Benchmarks",
+        "performance" => "Performance",
+        "defaults" => "Defaults",
+        "missing-features" => "Missing features",
         _ => if title.starts_with("std/") { title[4..title.len()].clone() } else { title.clone() },
     }
 }

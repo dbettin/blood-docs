@@ -5,13 +5,14 @@ namespace pkgsbuild
 
 pub const UNOFFICIAL: str = "Unofficial. This site is a community project. It is not affiliated with, endorsed by or maintained by the Blood language project or Anomaly."
 
-/// What the shell wraps. `md` is the page's Markdown twin, `/p/csv.md`, or "".
+/// One page of the package site. `md` is its Markdown twin, `/p/csv.md`, or "".
 pub struct Shell {
     pub title: str
     pub description: str
     pub body: str
     pub md: str = ""
-    pub current: str = ""
+    /// The sidebar entry to mark, from `docslib.nav`.
+    pub current: str = docslib.PACKAGES_URL
     pub body_class: str = ""
     /// Where the site sits under its host, such as `/packages`, or "" for the root.
     pub base: str = ""
@@ -19,105 +20,38 @@ pub struct Shell {
     pub updated: str = ""
 }
 
-priv fn nav_link(mut out: std.bytes.Bytes, href: str, label: str, current: str, key: str) {
-    out.push_str("<a href=\"$href\"")
-    if current == key { out.push_str(" aria-current=\"page\"") }
-    out.push_str(">$label</a>")
-}
-
-/// The whole HTML document for a page.
-pub fn shell(s: Shell, logo: str) -> str {
-    // The docs are the site above `/packages`. A copy served on its own links to the public docs.
-    let docs = if s.base == "" { "https://blood-docs.exe.xyz" } else { "" }
-    let out = std.bytes.Bytes.with_capacity(s.body.len() + 8192)
-    out.push_str(r##"<!doctype html>
-<html lang="en" data-theme="dark">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>"##)
-    pagelib.push_esc(mut out, s.title)
-    out.push_str(r##"</title>
-<meta name="generator" content="Unofficial Blood packages, not affiliated with the Blood language project">
-<meta name="description" content=""##)
-    pagelib.push_esc(mut out, s.description)
-    out.push_str(r##"">
-<link rel="icon" href="{{BASE}}/assets/favicon.svg">
-<link rel="preload" href="{{BASE}}/assets/fonts/openmono-kinky-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="{{BASE}}/assets/fonts/anton.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="{{BASE}}/assets/site.css">
-<link rel="stylesheet" href="{{BASE}}/assets/pkgs.css">
-<link rel="alternate" type="text/plain" href="{{BASE}}/llms.txt" title="llms.txt">
-<link rel="alternate" type="application/json" href="{{BASE}}/packages.json" title="Every package as JSON">"##.replace("{{BASE}}", s.base))
-    if s.md != "" { out.push_str("\n<link rel=\"alternate\" type=\"text/markdown\" href=\"${s.md}\">") }
-    out.push_str(r##"
-<script>try{const t=localStorage.getItem('theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
-</head>
-<body data-base="{{BASE}}" class="pk "##.replace("{{BASE}}", s.base))
-    out.push_str(s.body_class)
-    out.push_str(r##"">
-<a class="skip" href="#main">Skip to content</a>
-<header class="topbar">
-  <a class="brand" href="{{BASE}}/" aria-label="Blood packages home">"##.replace("{{BASE}}", s.base))
-    out.push_str(logo)
-    out.push_str(r##"<span class="brand-docs">packages</span></a>
-  <span class="unofficial" title="Not affiliated with the Blood language project">unofficial</span>
-  <button class="search-btn" type="button" aria-label="Search packages and their APIs"><svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Search packages</span><kbd>/</kbd></button>
-  <nav class="top-links" aria-label="Site">
-    <a class="version" href="https://github.com/anomalyco/blood/releases/tag/v"##)
-    out.push_str(pkglib.BLOOD_VERSION)
-    out.push_str(r##"" target="_blank" rel="noopener" title="The Blood release these packages were read from">v"##)
-    out.push_str(pkglib.BLOOD_VERSION)
-    out.push_str("</a>\n    ")
-    out.push_str("<a class=\"to-docs\" href=\"$docs/\">Docs</a>")
-    nav_link(mut out, "${s.base}/", "Browse", s.current, "browse")
-    nav_link(mut out, "${s.base}/scoring.html", "Scoring", s.current, "scoring")
-    nav_link(mut out, "${s.base}/publish.html", "Publish", s.current, "publish")
-    out.push_str(r##"
-    <button class="theme-btn" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
-  </nav>
-</header>
-"##)
-    out.push_str(s.body)
-    out.push_str(r##"
-<footer class="site-foot">
-  <div class="foot-in">
-    <div class="foot-about">
-      <p><b>Unofficial Blood packages.</b> A community project, not affiliated with or endorsed by the Blood language project or Anomaly. Package code belongs to its authors and was not reviewed here.</p>
-  "##.replace("{{BASE}}", s.base))
-    if s.updated != "" { out.push_str("<p class=\"scanned\">Community packages last scanned from GitHub ${s.updated}.</p>\n  ") }
-    out.push_str(r##"    <a class="foot-src" href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>Site source</a>
-    </div>
-    <nav aria-label="Packages"><h2>Packages</h2>
-      <a href="{{BASE}}/">Browse</a>
-      <a href="{{BASE}}/scoring.html">How scores work</a>
-      <a href="{{BASE}}/publish.html">Publish</a></nav>
-    <nav aria-label="Docs"><h2>Docs</h2>
-      <a href="{{DOCS}}/">Blood docs</a>
-      <a href="{{DOCS}}/packages-overview.html">Using packages</a>
-      <a href="{{DOCS}}/package-format.html">Package format</a>
-      <a href="{{DOCS}}/std.html">Standard library</a></nav>
-    <nav aria-label="Agents"><h2>Agents</h2>
-      <a href="{{BASE}}/llms.txt">llms.txt</a>
-      <a href="{{BASE}}/packages.json">packages.json</a></nav>
-    <nav aria-label="Blood"><h2>Blood</h2>
-      <a href="https://blood-lang.org" target="_blank" rel="noopener">Official site</a>
-      <a href="https://github.com/anomalyco/blood" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://github.com/anomalyco/blood/tree/v"##.replace("{{BASE}}", s.base).replace("{{DOCS}}", docs))
-    out.push_str(pkglib.BLOOD_VERSION)
-    out.push_str(r##"/pkg" target="_blank" rel="noopener">Blood's own packages</a></nav>
-  </div></footer>
-<div class="search" hidden>
-  <div class="search-panel" role="dialog" aria-modal="true" aria-label="Search">
-    <input type="search" placeholder="Search: csv, http, sqlite, Cursor…" autocomplete="off" spellcheck="false">
-    <ol class="search-results"></ol>
-    <div class="search-hint"><kbd>↑</kbd><kbd>↓</kbd> move <kbd>↵</kbd> open <kbd>esc</kbd> close</div>
-  </div>
-</div>
-<script src="{{BASE}}/assets/pkgs.js" defer></script>"##.replace("{{BASE}}", s.base))
-    if s.body_class == "ref-page" { out.push_str("\n<script src=\"${s.base}/assets/reference.js\" defer></script>") }
-    out.push_str("\n</body>\n</html>\n")
-    pagelib.to_text(out)
+/// The whole HTML document for a page, in the docs' frame. `modules` are the std module pages the
+/// sidebar lists.
+pub fn shell(s: Shell, logo: str, modules: [str]) -> str {
+    let nav: Vec<docslib.Section> = []
+    let titles: Map<str, str> = Map.new()
+    for sec in docslib.nav() {
+        let one = sec.clone()
+        if one.is_ref { for m in modules { one.pages.push(m.clone()) } }
+        for slug in one.pages { titles.insert(slug.clone(), if docslib.is_module(slug) { slug.replace("std-", "std/") } else { docslib.nav_label(slug, "") }) }
+        nav.push(one)
+    }
+    let scanned = if s.updated == "" { "" } else { " Community packages were last scanned from GitHub ${s.updated}." }
+    pagelib.shell(pagelib.Shell {
+        title: s.title.clone()
+        description: s.description.clone()
+        body: s.body.clone()
+        current: s.current.clone()
+        version: pkglib.BLOOD_VERSION
+        body_class: "pk ${s.body_class}"
+        md: s.md.clone()
+        // The docs are the site above `/packages`. A copy served on its own links to the public docs.
+        docs: if s.base == "" { "https://blood-docs.exe.xyz/" } else { "/" }
+        packages: "${s.base}/"
+        assets: "${s.base}/assets/"
+        llms: "${s.base}/llms.txt"
+        head: "\n<link rel=\"stylesheet\" href=\"${s.base}/assets/pkgs.css\">\n<link rel=\"alternate\" type=\"application/json\" href=\"${s.base}/packages.json\" title=\"Every package as JSON\">"
+        foot: "<p class=\"scanned\">Package code belongs to its authors and was not reviewed here.$scanned</p>"
+        body_attrs: " data-base=\"${s.base}\""
+        search_label: "Search packages"
+        search_hint: "Search: csv, http, sqlite, Cursor…"
+        script: "pkgs.js"
+    }, logo, nav, titles)
 }
 
 /// The seven checks of the score as one bar of 100 points, each part as wide as the points it

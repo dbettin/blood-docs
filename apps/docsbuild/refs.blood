@@ -22,33 +22,58 @@ pub fn list_of(slug: str) -> Option<List> {
     }
 }
 
-/// `h` with the first table after the heading `id` marked as the page's list. In std's list each
-/// module's row gets the id `in-SLUG`, which the link back from its page goes to.
+/// `h` with the first table after the heading `id` marked as the page's list.
 priv fn mark_list(html: str, slug: str, id: str) -> str {
     let h: [u8] = html
     let open: [u8] = b"<div class=\"table-wrap\">"
     let heading = docslib.find_from(h, 0, "<h2 id=\"$id\"")
     let at = docslib.find_from(h, heading, open)
     if at >= h.len() { return html.clone() }
+    if slug == "std" { return mark_modules(h, docslib.find_from(h, heading, b"<h3"), docslib.find_from(h, at, b"<h2")) }
     let end = docslib.find_from(h, at, b"</table>")
     let out = std.bytes.Bytes.with_capacity(h.len() + 4096)
     out.push_bytes(h[0..at])
-    if slug == "std" { docslib.push_filter(mut out, "modules") } else if slug == "diagnostics" { docslib.push_filter(mut out, "error codes") }
+    if slug == "diagnostics" { docslib.push_filter(mut out, "error codes") }
     out.push_str(if slug == "diagnostics" { "<div class=\"table-wrap ref-list ref-codes\">" } else { "<div class=\"table-wrap ref-list ref-grid\">" })
     let i = at + open.len()
     // Each error code's row gets the code as its id.
-    let row: [u8] = if slug == "diagnostics" { b"<tr><td><a class=\"name\" href=\"diagnostics.html#" } else { b"<tr><td><a href=\"std-" }
-    while i < end {
+    let row: [u8] = b"<tr><td><a class=\"name\" href=\"diagnostics.html#"
+    while i < end && slug == "diagnostics" {
         let hit = std.num.min(docslib.find_from(h, i, row), end)
         out.push_bytes(h[i..hit])
         i = hit
         if hit < end {
-            out.push_str(if slug == "diagnostics" { "<tr id=\"${docslib.upto(h, hit + row.len(), b"\"")}\">" } else { "<tr id=\"in-std-${docslib.upto(h, hit + row.len(), b".html")}\">" })
+            out.push_str("<tr id=\"${docslib.upto(h, hit + row.len(), b"\"")}\">")
             i += 4
         }
     }
-    out.push_bytes(h[end..])
+    out.push_bytes(h[i..])
     pagelib.to_text(out)
+}
+
+/// `h` with the tables of std modules in `at..end`, a heading and a table per topic, as one list.
+/// Each module's row gets the id `in-SLUG`, which the link back from its page goes to.
+priv fn mark_modules(h: [u8], at: u64, end: u64) -> str {
+    let out = std.bytes.Bytes.with_capacity(h.len() + 4096)
+    out.push_bytes(h[0..at])
+    docslib.push_filter(mut out, "modules")
+    let list = std.text.from_utf8_lossy(h[at..end]).replace("<div class=\"table-wrap\">", "<div class=\"table-wrap ref-grid\">").replace("<h3 ", "</section><section><h3 ")
+    let l: [u8] = list
+    out.push_str("<div class=\"ref-list ref-topics\"><section>")
+    let row: [u8] = b"<tr><td><a href=\"std-"
+    let i: u64 = 0
+    while i < l.len() {
+        let hit = docslib.find_from(l, i, row)
+        out.push_bytes(l[i..hit])
+        i = hit
+        if hit < l.len() {
+            out.push_str("<tr id=\"in-std-${docslib.upto(l, hit + row.len(), b".html")}\">")
+            i += 4
+        }
+    }
+    out.push_str("</section></div>")
+    out.push_bytes(h[end..])
+    pagelib.to_text(out).replace("<section></section>", "")
 }
 
 /// A page's HTML and contents with its list in place, if it has one.

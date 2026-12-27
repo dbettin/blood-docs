@@ -1,12 +1,9 @@
 /* The package site's own parts, on top of the docs site's site.css. */
 
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
-.top-links a[aria-current="page"] { color: var(--ink); }
 
 /* Package page: article and table of contents, no sidebar. */
-.pk-layout { display: grid; grid-template-columns: minmax(0, 1fr) 230px; max-width: 1220px; margin: 0 auto; }
-.pk-layout .content article { max-width: 860px; }
-.pk-layout .lede { margin-bottom: 14px; }
+.pk .content .lede { margin-bottom: 14px; }
 .pk-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; }
 .install { margin-top: 8px; max-width: none; }
 .from { color: var(--ink-3); font-size: 13.5px; }
@@ -94,17 +91,10 @@
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .empty { text-align: center; color: var(--ink-3); padding: 40px 0; }
 
-@media (max-width: 1100px) { .pk-layout { grid-template-columns: minmax(0, 1fr); } .pk-layout .toc { display: none; } }
 @media (max-width: 760px) {
   .pk-grades { grid-template-columns: 1fr; }
   .browse { padding: 30px 16px 50px; }
   .drops { display: none; }
-  .search-btn { min-width: 0; margin-left: 6px; }
-  .search-btn span, .search-btn kbd { display: none; }
-  .top-links { gap: 12px; }
-  .top-links .version { display: none; }
-  .topbar .top-links { margin-left: auto; }
-  .top-links .to-docs { display: inline; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
@@ -134,9 +124,6 @@
 .src-view .code { overflow-x: auto; padding-left: 16px; padding-right: 16px; }
 .src-view .code code { background: none; border: 0; padding: 0; font: inherit; }
 
-/* Footer: one more column than on the docs site. */
-@media (min-width: 861px) { .foot-in { grid-template-columns: minmax(0, 2.2fr) repeat(4, minmax(0, 1fr)); } }
-@media (max-width: 860px) { .foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .foot-about .scanned { margin: -8px 0 20px; font-size: 13px; color: var(--ink-3); }
 .foot-about .scanned time { color: var(--ink-2); border-bottom: 1px dotted var(--line-2); cursor: help; }
 
