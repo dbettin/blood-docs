@@ -51,11 +51,11 @@ test "str methods" {
 }
 ```
 
-The methods you'll use most are `len`, `is_empty`, `trim`, `split`, `lines`, `find`, `find_from`, `contains`, `starts_with`, `ends_with`, `replace`, `chars`, `byte(i)` and `push`. Keep in mind that `len()` counts bytes, not characters.
+Common methods are `len`, `is_empty`, `trim`, `split`, `lines`, `find`, `find_from`, `contains`, `starts_with`, `ends_with`, `replace`, `chars`, `byte(i)` and `push`. `len()` counts bytes rather than characters.
 
 ## Slicing text
 
-`s[a..b]` is a view into `s`, not a copy, and it traps if `a` or `b` falls inside a multi-byte character.
+`s[a..b]` borrows part of `s` without copying it, and traps if `a` or `b` falls inside a multi-byte character.
 
 ```blood
 pub fn extension(name: str) -> view str {
@@ -70,7 +70,7 @@ test "slices" {
 }
 ```
 
-A slice borrows from its source, so it can't outlive it. To keep the text in a field or a `Vec<str>`, make an owned copy: `s[a..b].clone()` on a slice expression, or `.to_owned()` on a `view str` value. Cloning a `view str` only copies the borrow. `s.is_char_boundary(i)` and `s.floor_char_boundary(i)` help you cut text safely.
+A slice can't outlive the text it came from. To keep the text in a field or a `Vec<str>`, make an owned copy: `s[a..b].clone()` on a slice expression, or `.to_owned()` on a `view str` value. Cloning a `view str` only copies the borrow. `s.is_char_boundary(i)` and `s.floor_char_boundary(i)` help you cut text safely.
 
 A function can't return part of a `str` that `??`, `if` or `match` picked, as in `rest(o ?? "")`. Take the part inside each branch instead:
 
@@ -119,7 +119,7 @@ test "read a Bytes back" {
 }
 ```
 
-To choose a type for bytes: take a `[u8]` to read them, build them or read input into a `Bytes`, and return or store them as a `Vec<u8>`. The readers in `std.sys` and the JSON writers in `std.json` append to a `Bytes`, and `std.compress` appends to a `Vec<u8>`.
+A function that only reads bytes should take a `[u8]`. Use a `Bytes` to build output or read input into, and a `Vec<u8>` to return or store the result. The readers in `std.sys` and the JSON writers in `std.json` append to a `Bytes`, and `std.compress` appends to a `Vec<u8>`.
 
 ## UTF-8
 

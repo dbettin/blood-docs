@@ -1,17 +1,17 @@
 ---
 title: Testing overview
-description: blood test runs plain tests, makes up inputs, tries every state of a design and cuts the power on a simulated disk.
+description: Tests go in test blocks next to the code they check, and blood test runs them.
 ---
 
-All four kinds of test go in a `test` block next to your code, and `blood test` runs them. Start with the first kind and move right when the bug you're worried about needs it.
+Most tests check one example. Blood can also generate the inputs, search every state of a design, or fail the disk and the network partway through a run.
 
 <figure class="ov" aria-label="Four kinds of test, from one input to every crash point">
-<ol class="ov-steps four"><li><b>Example</b><code>assert f(2) == 4</code><span>Tries the one input you wrote</span></li><li><b>Property</b><code>(seed: u64)</code><span>Makes up inputs, and shrinks one that fails</span></li><li><b>Model</b><code>verify.Model</code><span>Tries every state your design can reach</span></li><li><b>Simulation</b><code>std.sim</code><span>Breaks the disk and the network on purpose</span></li></ol>
+<ol class="ov-steps four"><li><b>Example</b><code>assert f(2) == 4</code><span>Checks the input you wrote</span></li><li><b>Property</b><code>(seed: u64)</code><span>Generates inputs, and shrinks one that fails</span></li><li><b>Model</b><code>verify.Model</code><span>Tries every state your design can reach</span></li><li><b>Simulation</b><code>std.sim</code><span>Makes the disk or the network fail</span></li></ol>
 </figure>
 
-## An example and a property
+## Example and property tests
 
-The first test checks one case. The second states a rule, and Blood looks for a number of rows that breaks it:
+The first test here checks one case. The second states a rule, and Blood generates row counts to look for one that breaks it:
 
 ```blood
 pub fn page_count(rows: u64) -> u64 { (rows + 24) / 25 }
@@ -26,18 +26,18 @@ test "every row fits on a page" (seed: u64, mut random: std.Tape) {
 }
 ```
 
-## Tests don't touch your machine
+## Files, clocks and networks
 
-Files, the clock and the network reach a function through [services](effects), so a test hands it versions that live in memory. A test that forgets one doesn't compile, so it can't write to your real disk by accident.
+A function gets files, the clock and the network through [services](effects), and a test has to provide them. If you leave one out, the test doesn't compile. It never falls back to your real disk.
 
-## Which one do I want?
+## Which kind to write
 
-| You're worried that | Write |
+| To catch | Write |
 |---|---|
-| A change breaks something that works | An [example test](testing#writing-a-test) |
-| There's an input you didn't think of | A [property test](property-testing) |
-| Two things happen in an unlucky order | A [model](model-checking) |
-| The power fails halfway through a save | A [simulation](simulation#pulling-the-plug-during-a-save) |
+| A change that breaks working code | An [example test](testing#writing-a-test) |
+| An input you didn't think of | A [property test](property-testing) |
+| Events that arrive in a bad order | A [model](model-checking) |
+| A crash halfway through a save | A [simulation](simulation#crashing-at-every-step) |
 
 ## Pages in this section
 

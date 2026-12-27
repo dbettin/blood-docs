@@ -1,9 +1,9 @@
 ---
 title: Missing features
-description: If you know Rust, Go or TypeScript, you'll reach for some things Blood doesn't have.
+description: Blood is missing some features that Rust, Go and TypeScript programmers are used to.
 ---
 
-Some of these were left out on purpose and others aren't built yet. Each has something you can use today:
+Some of these were left out on purpose and others aren't built yet.
 
 | Blood doesn't have | Use instead |
 |---|---|
@@ -123,16 +123,16 @@ Bugs in the current release, with workarounds, are under [Known bugs](releases#k
 
 ## Smaller gaps
 
-- There are no block comments. `/* */` is a syntax error, so use `//` and `///`.
+- There are no block comments, and `/* */` is a syntax error. Use `//` and `///`.
 - Tail calls aren't guaranteed. For state machines, write `loop` with `continue(...)`.
-- Patterns have no positional rest. `.Note { score, .. }` works, but `.Pt(a, ..)` doesn't, so write `.Pt(a, _)`.
+- Patterns have no positional rest. `.Note { score, .. }` works, but `.Pt(a, ..)` has to be written `.Pt(a, _)`.
 - `region` and `recur` are reserved. Write `r#region` to use them as names.
 - `try f()` turns a call into a `Result<T, E>` only when the call can fail one way. For more failure types, write `let x: Option<T> = try f()` to drop the failures, or `try { f()? } catch { ... }` with an arm for each.
-- A closure with a trailing brace needs parentheses in an `if`, `while`, `for` or `match` header. `if xs.any { x => x > 1 } { ... }` is a syntax error, so write `if (xs.any { x => x > 1 }) { ... }`.
-- `Map` isn't [safe for hostile keys](types#securemap), so use `std.SecureMap` for them.
+- A closure with a trailing brace needs parentheses in an `if`, `while`, `for` or `match` header. Write `if (xs.any { x => x > 1 }) { ... }`, because `if xs.any { x => x > 1 } { ... }` is a syntax error.
+- `Map` isn't [safe for hostile keys](types#securemap). Use `std.SecureMap` for them.
 - Windows support is experimental, and Intel Macs are a cross-compile target only. You can [cross-compile](targets) for both from Linux or an Apple silicon Mac.
 
-## Traps you'll hit early
+## Common early errors
 
 | You see | Do |
 |---|---|

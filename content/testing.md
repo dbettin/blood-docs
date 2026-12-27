@@ -43,11 +43,11 @@ test "shouting" {
 | `std.test.fail_msg(label)` | Fails the test with `label` |
 | `std.test.expect(got, content)` | `got` equals the text `content` |
 
-Failures from these report the caller's line. When an `expect` fails, `blood test --update` rewrites its `content` in your source to what the code produced, so you can review the change with `git diff`.
+Failures from these report the caller's line. When an `expect` fails, `blood test --update` rewrites its `content` in your source to what the code produced. Review the change with `git diff`.
 
 ## Test layers
 
-Every effect a test might have goes through a [service](effects), so a test can swap in a layer that stays in memory:
+Because every effect goes through a [service](effects), a test can replace it with a layer that stays in memory:
 
 ```blood
 pub fn save(path: str, body: str) needs { std.sys.Fs } fails { std.sys.IoError } {
@@ -91,7 +91,7 @@ test "writes into a scratch folder" {
 }
 ```
 
-A failed `assert` or a trap skips `defer` and cleanup. `blood test` gives each native test that touches the host its own temp directory (mode `0700` on Linux and macOS) and deletes it when the test ends, so folders made under it don't pile up. A folder you make with `new_in` somewhere else is only removed when the code returns or fails normally.
+A failed `assert` or a trap skips `defer` and cleanup. `blood test` gives each native test that touches the host its own temp directory (mode `0700` on Linux and macOS) and deletes it, with any folders made under it, when the test ends. A folder you make with `new_in` somewhere else is only removed when the code returns or fails normally.
 
 ## Debugging output
 
@@ -118,7 +118,7 @@ blood test --engine vm        # Blood's interpreter, no Clang needed
 blood test --slowest 10
 ```
 
-`blood test` caches results per test, keyed by everything the test reaches. A test whose code, dependencies and compiler haven't changed isn't run again and reports as `cached`, which keeps reruns fast in a large codebase. [Content addressing](content-addressing) shows which edits count as a change.
+`blood test` caches results per test, keyed by everything the test reaches. A test whose code, dependencies and compiler haven't changed isn't run again and is reported as `cached`. [Content addressing](content-addressing) shows which edits count as a change.
 
 Naming a file runs the tests in its sibling `*_tests.blood` file and in the functions one step up the call graph. If a name would select more than 500 tests, add `--all-reaching`. A run that matches no test exits with status 2.
 
@@ -166,8 +166,8 @@ test "sum doesn't allocate" {
 }
 ```
 
-If `sum` ever allocates, the test traps with `heap_budget_exceeded` at the allocation that broke the budget. Put budgets on a small wrapper like this, not on the hot function, because a budget stops inlining.
+If `sum` ever allocates, the test traps with `heap_budget_exceeded` at the allocation that broke the budget. A budget stops the function it's on from being inlined, which is why this one is on a small wrapper.
 
 ## Property tests and model checking
 
-When a handful of examples isn't enough, [property tests](property-testing) run a test on generated input and shrink any failure, and [model checking](model-checking) checks every reachable state of a model.
+[Property tests](property-testing) run on generated input and shrink any failure. [Model checking](model-checking) checks every reachable state of a model you write.

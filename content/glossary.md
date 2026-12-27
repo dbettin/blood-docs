@@ -1,9 +1,9 @@
 ---
 title: Glossary
-description: Short definitions of the words you'll run into while learning Blood, each with a link to the page that explains it.
+description: Short definitions of Blood's terms, each linked to the page that explains it.
 ---
 
-If you're new, read the first group and look up the rest when you meet them. Press `/` to search for a word from any page.
+The first group is worth reading before you start. For a single word, press `/` on any page and search.
 
 <div class="gloss">
 
@@ -31,11 +31,11 @@ Either a value, `.Ok(3)`, or an error, `.Err(e)`. Most Blood functions declare `
 
 ### Slice
 
-A look at part of a list or a string, such as `xs[1..3]`, without copying it. [Vec and slices](common-types#vec-and-slices)
+Part of a list or a string, such as `xs[1..3]`, borrowed without copying it. [Vec and slices](common-types#vec-and-slices)
 
 ### Pattern
 
-A shape you compare a value with, which can also pull out its parts. `.Circle(r)` fits a circle and names its radius `r`. [Patterns](patterns)
+A shape to match a value against. `.Circle(r)` matches a circle and puts its radius in `r`. [Patterns](patterns)
 
 ### Method
 
@@ -51,9 +51,9 @@ The first part of a definition's full name. In `std.text.join` it's `std.text`. 
 
 ### Prelude
 
-The few standard library names you can write without a path, such as `Vec` and `Option`. [Names that need no path](basics#names-that-need-no-path)
+The standard library names you can write without a path, such as `Vec` and `Option`. [Names that need no path](basics#names-that-need-no-path)
 
-## Types that work for many types
+## Generics and traits
 
 ### Generic
 
@@ -61,7 +61,7 @@ Code written once for many types. `Vec<T>` is generic: `T` stands for whatever t
 
 ### Trait
 
-A list of functions a type can provide. A type with the `Ord` trait can be compared and sorted. [Traits](generics-traits#traits)
+A set of functions a type can implement. A type with the `Ord` trait can be compared and sorted. [Traits](generics-traits#traits)
 
 ### Bound
 
@@ -69,7 +69,7 @@ The traits a generic type must have, written after a colon. `<T: std.Ord>` accep
 
 ### Derive
 
-`@derive(Eq, Show)` above a type has the compiler write the code for those traits. [Derive](derive)
+Having the compiler write a trait's code for you. `@derive(Eq, Show)` above a type does it for `Eq` and `Show`. [Derive](derive)
 
 ### Refinement type
 
@@ -77,11 +77,11 @@ A type with a rule attached, such as `u64 where self <= 100`. The value is check
 
 ### Contract
 
-A rule on a function. `requires` is what the caller must get right, and `ensures` is what the function promises about its answer. [Contracts on functions](refinement-contracts#contracts-on-functions)
+A rule on a function. `requires` must be true when it's called, and `ensures` must be true of its result. [Contracts on functions](refinement-contracts#contracts-on-functions)
 
 ### Comptime
 
-Code the compiler runs during the build, such as a function called from a `const`. The program starts with the answer already stored in it. [Compile-time code](comptime)
+Code the compiler runs during the build, such as a function called from a `const`. The result is stored in the program. [Compile-time code](comptime)
 
 ## Memory
 
@@ -91,7 +91,7 @@ The one binding responsible for a value. The value is freed when its owner goes 
 
 ### Borrow
 
-Using a value without taking it over. Many readers can borrow a value at once, or one writer. [Owners and borrows](ownership#owners-and-borrows)
+Using a value without taking ownership of it. A value can have many readers at once or one writer. [Owners and borrows](ownership#owners-and-borrows)
 
 ### Move
 
@@ -107,7 +107,7 @@ The place a view points into. The compiler works this out, so you never write a 
 
 ### Clone
 
-A full second copy, made only when you write `.clone()`. [Copies are explicit](ownership#copies-are-explicit)
+A full copy of a value. Blood makes one only when you write `.clone()`. [Copies are explicit](ownership#copies-are-explicit)
 
 ### Copy type
 
@@ -127,13 +127,13 @@ Memory for values that can grow or outlive the call that made them. A `Vec` keep
 
 ### Arena
 
-A block of memory that many small values share. They're all freed together, in one go. [Arenas](memory#arenas)
+A block of memory shared by many small values, which are all freed together. [Arenas](memory#arenas)
 
 ## Effects and errors
 
 ### Effect
 
-Anything a function does besides working out its answer, such as reading a file or checking the clock. [Effects](effects)
+Anything a function does besides computing its result, such as reading a file or checking the clock. [Effects](effects)
 
 ### needs
 
@@ -141,15 +141,15 @@ The part of a function's first line that lists the services it uses, as in `need
 
 ### Service
 
-A list of things a function can ask for. `std.sys.Fs` is the service for files. [Effects](effects)
+A set of operations a function can declare that it needs. `std.sys.Fs` is the service for files. [Effects](effects)
 
 ### Layer
 
-The code that answers for a service. One layer can use the real disk and another can keep files in memory for a test. [Layers](layers)
+An implementation of a service. The file service has one layer for the real disk and one that keeps files in memory for tests. [Layers](layers)
 
 ### provide
 
-The block that picks which layer answers for a service. [How provide orders layers](layers#how-provide-orders-layers)
+A block that sets which layers the code inside it uses. [How provide orders layers](layers#how-provide-orders-layers)
 
 ### Capability
 
@@ -157,7 +157,7 @@ Permission for a package to touch something outside itself, such as files or the
 
 ### Failure
 
-A problem the program should expect, such as a missing file. The function lists it in `fails`, and the caller has to deal with it. [Errors](errors)
+A problem the program should expect, such as a missing file. The function lists it in `fails`, and the caller has to handle it or pass it on. [Errors](errors)
 
 ### Trap
 
@@ -165,7 +165,7 @@ A bug that stops the program and prints where, such as an index out of range. [T
 
 ### defer
 
-Cleanup that runs when you leave its block, whether by `return` or by a failure. `errdefer` runs only after a failure. [defer and errdefer](control-flow#defer-and-errdefer)
+Code that runs when its block ends, including after a `return` or a failure. `errdefer` runs only after a failure. [defer and errdefer](control-flow#defer-and-errdefer)
 
 ## Concurrency
 
@@ -179,7 +179,7 @@ The rule that a task belongs to the block that started it, and the block waits f
 
 ### Scope
 
-A block you can start any number of tasks in with `fork`. It ends when they've all finished. [scope and fork](structured-concurrency#scope-and-fork)
+A block where you start tasks with `fork`. It ends when they've all finished. [scope and fork](structured-concurrency#scope-and-fork)
 
 ### Cancellation
 
@@ -201,11 +201,11 @@ A number or a `bool` that several threads can change safely without a lock. [Ato
 
 ### Property test
 
-A test that states a rule and lets Blood make up inputs to try to break it. [Property testing](property-testing)
+A test that states a rule, which Blood checks against inputs it generates. [Property testing](property-testing)
 
 ### Shrinking
 
-Cutting a failing input down to a smaller one that still fails, so it's easier to debug. [Property testing](property-testing)
+Reducing a failing input to a smaller one that still fails. [Property testing](property-testing)
 
 ### Seed
 
@@ -213,7 +213,7 @@ The number that random inputs are made from. The same seed gives the same run, s
 
 ### Model checking
 
-Trying every state a design can reach, to find the unlucky order of events that breaks it. [Model checking](model-checking)
+Checking every state a design can reach, to find an order of events that breaks it. [Model checking](model-checking)
 
 ### Invariant
 
@@ -221,7 +221,7 @@ A rule that must be true in every state, such as "both doors are never open". [M
 
 ### Simulation
 
-Running real code against a pretend disk, network and clock, so a test can cause a crash or a slow reply. [Simulation testing](simulation)
+Running real code against a simulated disk, network and clock. The test decides when the disk crashes or a reply is slow. [Simulation testing](simulation)
 
 ## Tools and packages
 
@@ -251,11 +251,11 @@ A format for programs that run in a web browser. The [playground](playground) co
 
 ### FFI
 
-Calling C code from Blood, or Blood from C. The letters stand for foreign function interface. [FFI](ffi)
+Foreign function interface: calling C code from Blood, or Blood from C. [FFI](ffi)
 
 ### Definition hash
 
-A fingerprint worked out from a function's code. Blood uses it to tell what an edit changed. [Content addressing](content-addressing)
+A hash computed from a function's code. Blood uses it to tell what an edit changed. [Content addressing](content-addressing)
 
 ### Incremental compilation
 
@@ -263,6 +263,6 @@ Checking only what an edit can affect, and reusing saved results for the rest. [
 
 ### Typed hole
 
-A gap you leave in your code on purpose, written `?1: u64`. The compiler lists the variables that would fit. [Typed holes](diagnostics#typed-holes)
+A placeholder such as `?1: u64`. The compiler lists the variables that would fit there. [Typed holes](diagnostics#typed-holes)
 
 </div>

@@ -1,9 +1,9 @@
 ---
 title: Blood vs Effect-TS
-description: Effect brings typed effects, errors and structured concurrency to TypeScript as a library, and Blood builds the same ideas into its compiler.
+description: Blood's compiler does the effect and error tracking that Effect adds to TypeScript as a library.
 ---
 
-Effect is a TypeScript library whose main type, `Effect<A, E, R>`, records what a computation returns, how it can fail and which services it needs. A Blood signature records the same three things as its return type, `fails` and `needs`. The ideas line up closely, so most differences come from where they live. Effect runs anywhere JavaScript does and only sees code written as an `Effect`, while Blood compiles to native code and checks every function. Effect 4 is stable, and Blood is pre-alpha.
+Effect's main type, `Effect<A, E, R>`, records what a computation returns, how it can fail and which services it needs. In a Blood signature those are the return type, `fails` and `needs`. Because Effect is a library, it runs anywhere JavaScript does, but it only sees code written as an `Effect`. Blood checks every function and compiles to native code. It's also pre-alpha, and Effect 4 is stable.
 
 The Effect examples use Effect 4.2.2 and TypeScript 7.1 with `@effect/vitest`, and the Blood examples {{VERSION}}.
 
@@ -34,9 +34,9 @@ The Effect examples use Effect 4.2.2 and TypeScript 7.1 with `@effect/vitest`, a
 
 ## When to pick Effect
 
-If your code is TypeScript, pick Effect. It's stable, it runs in the browser and on any server that runs JavaScript, and it comes with far more than Blood's standard library: schema validation, an HTTP client and server, SQL, RPC, OpenTelemetry tracing and software transactional memory. TypeScript also infers the error and service lists for you.
+If your code is TypeScript, pick Effect. It's stable, it runs in the browser and on any server that runs JavaScript, and TypeScript infers the error and service lists for you. It also comes with far more than Blood's standard library, including schema validation, an HTTP client and server, SQL, RPC, OpenTelemetry tracing and software transactional memory.
 
-Blood is worth a look if you want the same guarantees without a library in every signature. You write plain code instead of generators, the compiler checks every function, including ones that never touch the effect system, and tasks run on every core. Read [Missing features](missing-features) before you start.
+Blood is worth a look if you want the same guarantees without a library in every signature. Function bodies are plain code instead of generators, and tasks run on every core. The checks also cover functions that never touch the effect system. [Missing features](missing-features) lists what Blood doesn't have.
 
 </div>
 
@@ -44,7 +44,7 @@ Blood is worth a look if you want the same guarantees without a library in every
 
 ## Services and layers
 
-The two models match almost one to one. A Blood `service` is a `Context.Service`, a `layer` is a `Layer`, and `provide` is `Effect.provide`.
+The two models match almost one to one. Blood's `service` corresponds to `Context.Service`, `layer` to `Layer` and `provide` to `Effect.provide`.
 
 <div class="vs">
 
@@ -104,11 +104,13 @@ test "pick a layer" {
 
 </div>
 
-TypeScript works out that `welcome` needs `Greeter`, where Blood has you write `needs { Greeter }`. The bigger difference is when the wiring happens. Effect keeps services in a map that travels with the fiber and looks `Greeter` up when the code runs, so you can build a layer from config at startup or swap one for a single request. Blood turns each service call into a direct call to its layer while compiling, which costs nothing at run time, but the layers in a `provide` are fixed in the source.
+TypeScript infers that `welcome` needs `Greeter`. In Blood you write `needs { Greeter }` yourself.
 
-## What the type can't see
+The bigger difference is when the wiring happens. Effect keeps services in a map that travels with the fiber and looks `Greeter` up when the code runs. That lets you build a layer from config at startup or swap one for a single request. Blood does the wiring while compiling and turns each service call into a direct call to its layer. There's no lookup at run time, but the layers in a `provide` are fixed in the source.
 
-This effect reads a file with Node's `readFileSync`, and its type still says it needs nothing. `R` lists the services an effect asks Effect for, and TypeScript can't see anything else the code does.
+## Side effects missing from the type
+
+This effect reads a file with Node's `readFileSync`, and its type still says it needs nothing. `R` only lists services that the code gets through Effect. TypeScript doesn't track any other side effect.
 
 <div class="vs">
 
@@ -133,7 +135,7 @@ pub fn page_size() -> u64 {
 
 </div>
 
-The Effect way is to go through its `FileSystem` service, which then shows up in `R`, but nothing makes you. Blood has no other way in: files, clocks, sockets and processes are all services, so a function that reaches one without `needs` doesn't compile. The same lists let you [limit what a package may do](capabilities).
+If you read the file through Effect's `FileSystem` service, it shows up in `R`, but using that service is optional. In Blood, files, clocks, sockets and processes can only be reached through services, and a function that uses one without listing it in `needs` doesn't compile. The same lists let you [limit what a package may do](capabilities).
 
 </div>
 
@@ -141,7 +143,7 @@ The Effect way is to go through its `FileSystem` service, which then shows up in
 
 ## Typed errors
 
-Both keep errors apart from the result and pass them up without extra code. Effect infers the union `Missing | BadPort` from the code, and Blood wants it written after `fails`, except in tests.
+Both keep errors apart from the result and pass them up without extra code. The union `Missing | BadPort` is inferred in Effect. In Blood you have to write the list after `fails`, except in tests.
 
 <div class="vs">
 
@@ -221,15 +223,17 @@ test "both errors reach the caller" {
 
 ## Defects and traps
 
-Effect calls an error nobody planned for a defect. An exception thrown inside `Effect.sync` becomes one, and so does `Effect.die`. Defects stay out of `E`, but finalizers still run, and `Effect.catchCause` or `Effect.catchDefect` can still catch them. Blood's [traps](errors#traps), such as an index out of range or an integer overflow, stop the program. They can't be caught and they skip `defer`, so anything a correct program can run into should be a failure instead.
+Effect calls an unexpected error a defect. You get one from an exception thrown inside `Effect.sync`, or by calling `Effect.die`. Defects stay out of `E`, but finalizers still run, and `Effect.catchCause` or `Effect.catchDefect` can catch them.
+
+Blood's [traps](errors#traps), such as an index out of range or an integer overflow, stop the program. They can't be caught and they skip `defer`. Use a failure for anything a correct program can run into.
 
 </div>
 
 <div class="pane" data-tab="Concurrency">
 
-## Two at once, then a race
+## Running and racing calls
 
-Both run two calls at once and then race two more. `Effect.all` runs its effects one after another unless you pass `concurrency`, while Blood's `all` always runs its arms at once.
+`Effect.all` runs its effects one after another unless you pass `concurrency`. Blood's `all` always runs its arms at once.
 
 <div class="vs">
 
@@ -286,27 +290,27 @@ test "two at once, then a race" {
 
 </div>
 
-`Effect.race` returns the first effect to succeed, like Blood's `race_ok`. Blood's `race` returns the first arm to finish even if it failed, which is `Effect.raceFirst`. Both cancel the losers and wait for them to stop.
+`Effect.race` returns the first effect to succeed, like Blood's `race_ok`. Blood's `race` returns the first arm to finish even if it failed, which is `Effect.raceFirst`. Effect and Blood both cancel the losers and wait for them to stop.
 
-The tests handle time differently. Effect's `TestClock` stands still until the test calls `TestClock.adjust`, so the work has to run in a forked fiber. `Tasks.Deterministic` sleeps for real, in the same order every run, and adding `std.tasks.SimClock` skips the waiting.
+The Effect test runs the program in a forked fiber because `TestClock` stands still until the test calls `TestClock.adjust`. `Tasks.Deterministic` sleeps for real, in the same order every run. Add `std.tasks.SimClock` to skip the waiting.
 
 ## Fibers and tasks
 
-A fiber started with `Effect.forkChild` belongs to its parent, and when the parent finishes, the fiber is interrupted. A Blood `scope` waits for its tasks instead, and the handle `fork` returns is [linear](linear-types), so the compiler makes you join or cancel it. Effect also has `forkDetach` for a fiber with no parent, and Blood has nothing like it.
+A fiber started with `Effect.forkChild` belongs to its parent and is interrupted when the parent finishes. A Blood `scope` waits for its tasks instead. You also have to join or cancel each one, because the handle `fork` returns is [linear](linear-types). Blood has nothing like Effect's `forkDetach`, which starts a fiber with no parent.
 
-Effect's fibers take turns on one JavaScript thread, so they overlap while waiting but not while computing, unless you move the work to a worker. Blood's `PoolTasks` runs tasks on a pool of OS threads, and [`par_map`](parallelism) splits CPU work across cores.
+Effect's fibers take turns on one JavaScript thread. They overlap while waiting but not while computing, unless you move the work to a worker. Blood's `PoolTasks` runs tasks on a pool of OS threads, and [`par_map`](parallelism) splits CPU work across cores.
 
 ## Interruption
 
-Effect can interrupt a fiber between any two steps of an effect, without the fiber's code checking for it. A long synchronous function inside one step still runs to the end. Blood's cancellation is cooperative: a task stops at its next `sleep`, wait or `is_cancelled` check, so a loop that never waits or checks runs to the end too.
+Effect can interrupt a fiber between any two steps of an effect, without the fiber's code checking for it, although a long synchronous function inside one step still runs to the end. Blood's cancellation is cooperative. A task stops at its next `sleep`, wait or `is_cancelled` check, and a loop that has none of those runs to the end.
 
 </div>
 
 <div class="pane" data-tab="Resources">
 
-## Closing what you open
+## Releasing resources
 
-`acquireRelease` pairs opening with closing and adds `Scope` to the effect's requirements, and `Effect.scoped` closes it at the end. Blood gets the same guarantee from a [linear](linear-types) type: `Conn.open` returns a value that has to reach `Conn.close` exactly once, and `defer` does that on every way out.
+`acquireRelease` pairs opening with closing and adds `Scope` to the effect's requirements, and `Effect.scoped` closes it at the end. In Blood you make the connection a [linear](linear-types) type. The compiler then checks that the value from `Conn.open` reaches `Conn.close` exactly once, and `defer` takes care of that on every way out of the function.
 
 <div class="vs">
 
@@ -355,13 +359,13 @@ test "closed when the block ends" {
 
 </div>
 
-Both catch the obvious mistake. Without `Effect.scoped`, the effect still needs `Scope`, and `Effect.runPromise` won't accept it. Without the `defer`, Blood refuses `query` with `linear_not_consumed`.
+Forgetting the cleanup is a compile error in both. An effect without `Effect.scoped` still needs `Scope`, and `Effect.runPromise` won't accept it. Blood refuses `query` with `linear_not_consumed` if the `defer` is missing.
 
-They differ once the resource is closed. `Effect.scoped(conn)` compiles and hands back a connection that has already been closed, because TypeScript doesn't track the value itself. A closed Blood value is gone, and using it again is a compile error, `use_after_move`.
+Only Blood catches a connection that is used after it's closed, with the error `use_after_move`. TypeScript doesn't track the value itself, which is why `Effect.scoped(conn)` compiles even though the connection it returns has already been closed.
 
-## Layers that open and close
+## Resources in layers
 
-A `Layer` built with `Layer.effect` can acquire a resource, such as a database pool, and release it when the program or test that provided it ends. A Blood layer does the same with `let` and `defer` steps that run when its `provide` block starts and ends. [Layers in depth](layers#state-in-a-layer) has an example.
+A `Layer` built with `Layer.effect` can acquire a resource, such as a database pool, and release it when the program or test that provided it ends. In a Blood layer you write `let` and `defer` steps, which run when its `provide` block starts and ends. [Layers in depth](layers#state-in-a-layer) has an example.
 
 </div>
 

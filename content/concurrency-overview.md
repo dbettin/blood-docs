@@ -3,20 +3,16 @@ title: Concurrency overview
 description: Blood runs tasks inside a block of code, and the block doesn't end until every task in it has.
 ---
 
-Blood has **structured concurrency**. You can only start a task inside a block, and the block waits for it. In many languages a task you start can keep running after the function that started it has returned, where nobody sees its error and nobody stops it.
+This is called **structured concurrency**. In many languages a task can outlive the function that started it, and if it fails later the error is easy to miss. In Blood you can only start one inside a block that waits for it.
 
 <figure class="ov ov-pair" aria-label="A loose task outlives its function. In Blood the block waits for both tasks.">
 <div><b>Loose tasks</b><div class="lane fn" style="--w:46%">function</div><div class="lane" style="--a:8%;--w:30%">task</div><div class="lane lost" style="--a:16%;--w:80%">still running</div></div>
 <div><b>In Blood</b><div class="lane fn" style="--w:92%">block</div><div class="lane" style="--a:8%;--w:30%">task</div><div class="lane" style="--a:16%;--w:70%">task</div></div>
 </figure>
 
-That gives you three things:
+Once a block returns, none of its tasks is still holding memory or a connection. A task's failure comes back to the code that started it, like the failure of an ordinary call. Cancelling a block cancels every task inside it, and each one stops at its next sleep or wait.
 
-- When a block returns, its tasks are done, so none is left using memory or a connection behind your back.
-- A task's failure comes back to the code that started it, like the failure of an ordinary call.
-- Cancelling a block cancels every task inside it. Each one stops at its next sleep or wait.
-
-## Pick a block
+## all, race and with_timeout
 
 <figure class="ov ov-three" aria-label="How all, race and with_timeout end">
 <div><b>all</b><div class="lane" style="--w:90%">users</div><div class="lane" style="--w:34%">orders</div><p>Waits for both and returns both results</p></div>
@@ -40,18 +36,18 @@ test "two at once, then the faster of two" {
 }
 ```
 
-When you don't know the number of tasks up front, open a `scope` and `fork` tasks into it. The scope still waits for all of them.
+If you don't know how many tasks you'll need, open a `scope` and `fork` them into it. The scope waits for all of them.
 
-## Same code, different scheduler
+## Choosing a scheduler
 
-A function that runs tasks says `needs { std.tasks.Tasks }`, and the caller picks how they run. `main` provides a pool of threads. A test can provide `Tasks.Deterministic`, which runs the tasks in the same order every time, so a test that catches a timing bug catches it on every run.
+A function that runs tasks says `needs { std.tasks.Tasks }`, and its caller provides the scheduler. In `main` that's a pool of threads. The test above uses `Tasks.Deterministic`, which runs tasks in the same order every time. If a timing bug fails the test once, it fails it on every run.
 
-## Which one do I want?
+## Which to use
 
-| You want to | Use |
+| To | Use |
 |---|---|
 | Wait for a few things at once | [`all`](structured-concurrency#all) |
-| Take the first answer | [`race` or `race_ok`](structured-concurrency#race-and-race-ok) |
+| Take whichever finishes first | [`race` or `race_ok`](structured-concurrency#race-and-race-ok) |
 | Give up after a while | [`with_timeout`](structured-concurrency#with-timeout) |
 | Start tasks in a loop | [`scope` and `fork`](structured-concurrency#scope-and-fork) |
 | Work through a long list on every core | [`par_map`](parallelism#par-map) |

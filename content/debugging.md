@@ -14,9 +14,9 @@ backtrace:
   #2 main (0x5641a9bb7379)
 ```
 
-The first line comes from the compiler, so it names the file and line even in a release build without symbols. What the backtrace shows depends on the build. A `--dev` build lists every Blood function. A release build inlines small functions into their callers, so `average` disappears into `main`, and without `--symbols` it prints bare addresses.
+The first line comes from the compiler and names the file and line even in a release build without symbols. The backtrace depends on the build. With `--dev` it lists every Blood function, but a release build inlines small functions such as `average` into their callers, and without `--symbols` it prints bare addresses.
 
-For a value you want to see without stopping, `dbg(x)` prints it with its location in a `--dev` build. [Testing](testing#debugging-output) has the details, and `blood test --show-output` shows what passing tests printed.
+To see a value without stopping the program, use [`dbg(x)`](testing#debugging-output), which prints it with its location in a `--dev` build. `blood test --show-output` shows what passing tests printed.
 
 ## Stepping through a program
 
@@ -27,7 +27,7 @@ blood build --dev --symbols -o hello
 gdb ./hello
 ```
 
-On Linux, gdb works with it directly. Breakpoints take a file and line or a function's full name:
+On Linux, gdb reads the debug information directly, and a breakpoint takes a file and line or a function's full name:
 
 ```text
 (gdb) break main.blood:11
@@ -60,9 +60,9 @@ Blood writes debug information that C debuggers understand only in part. With 0.
 
 Plain lldb on Linux stops at breakpoints and prints the call stack, but shows no variables, because it doesn't recognize the language.
 
-## Stopping where it traps
+## Breaking on a trap
 
-A trap ends the program before the debugger gets a look. Each kind of trap goes through its own runtime function, named `__blood_trap_` and the trap's code, so a breakpoint on all of them stops at the trap with the stack still there:
+A trap ends the program before you can inspect it. To stop there with the stack intact, set a breakpoint on the runtime functions that handle traps. Each kind of trap has its own, named `__blood_trap_` followed by the trap's code:
 
 ```text
 (gdb) rbreak ^__blood_trap_
@@ -75,7 +75,7 @@ Breakpoint 2, 0x000055555555b644 in __blood_trap_division_by_zero ()
 (gdb) frame 1
 ```
 
-These are names inside Blood's runtime, not a documented interface, so they may change between releases.
+The names are undocumented internals of Blood's runtime and may change between releases.
 
 ## In VS Code
 
@@ -97,10 +97,10 @@ $ blood test --trace 'average of nothing'
     arg2 = [0 items]
 ```
 
-Locals show up by position, not by name. For a property test, add `--seed N` or pass the `bt1_` token it printed, as described in [property tests](property-testing#more-seeds-fuzzing-and-replay).
+Locals are numbered by position and their names aren't shown. For a property test, add `--seed N` or pass the `bt1_` token it printed, as described in [property tests](property-testing#more-seeds-fuzzing-and-replay).
 
-## What's missing
+## Limits
 
 - Windows builds get no source lines from `--symbols`, so breakpoints by line don't work there.
 - There's no Blood plugin for gdb or lldb that prints strings, enums or `Vec` items.
-- The language server doesn't speak the Debug Adapter Protocol, so editors other than VS Code need their own gdb or lldb setup.
+- The language server doesn't implement the Debug Adapter Protocol, so editors other than VS Code need their own gdb or lldb setup.

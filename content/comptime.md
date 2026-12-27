@@ -1,13 +1,13 @@
 ---
 title: Compile-time code
-description: A const can call an ordinary function, and the compiler runs it for you.
+description: A const can call an ordinary function, which the compiler runs during the build.
 ---
 
-If a value never changes, like a table of primes, there's no reason for every run of the program to work it out again. Blood can compute it during the build, so the finished program starts with the answer already in it.
+The value of a `const` is stored in the program instead of being computed on every run, which suits data that never changes, such as a table of primes.
 
 ## Calling functions from a const
 
-Write the function as usual and call it from a `const`. The compiler runs the call and stores the result in the program:
+Write the function as usual and call it from a `const`:
 
 ```blood
 pub fn fib(n: u64) -> u64 {
@@ -25,11 +25,11 @@ const TABLE: [u64; 4] = squares()
 test "constants" { assert FIB_50 == 12586269025 && TABLE[3] == 9 }
 ```
 
-Blood has no macro language or constant-only subset for this, so lookup tables, parsed configuration and other precomputed data come from the same kind of functions as the rest of your code. The compiler runs them in Blood's interpreter, or from a cached native build that behaves the same.
+Lookup tables, parsed configuration and other precomputed data all come from ordinary functions, because Blood has no macro language or constant-only subset. The compiler runs them in Blood's interpreter, or from a cached native build that behaves the same.
 
 The native build is used on Linux x86-64, macOS arm64 and Windows x86-64, and other hosts always interpret. On those three, a run reuses a native library already in the cache and otherwise interprets. `BLOOD_COMPTIME_NATIVE=1` builds a missing library first, `BLOOD_COMPTIME_NATIVE=0` always interprets, and `BLOOD_COMPTIME_DIFF=1` runs both ways and refuses any difference.
 
-To keep builds reproducible, code that runs at compile time can't use services, so it can't read files, reach the network or check the clock.
+To keep builds reproducible, code that runs at compile time can't use services, which rules out files, the network and the clock.
 
 ## Budgets
 

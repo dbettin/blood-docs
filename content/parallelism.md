@@ -67,7 +67,7 @@ These functions take `[T]`. In 0.0.24, a value typed `view Vec<T>`, such as a pa
 
 ## What workers can reach
 
-A worker can only use `shareable` services and thread-safe state such as `Atomic` and `Mutex`. When a worker waits on a channel, a lock or most `std.sys` I/O, it gives up its slot so other work can run, but most `std.os` calls and C calls hold on to it, so keep them out of hot parallel loops.
+A worker can only use `shareable` services and thread-safe state such as `Atomic` and `Mutex`. When a worker waits on a channel, a lock or most `std.sys` I/O, it gives up its slot so other work can run. Keep most `std.os` calls and C calls out of hot parallel loops, because they hold on to the slot.
 
 ## Pool size
 

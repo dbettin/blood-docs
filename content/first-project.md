@@ -59,9 +59,9 @@ blood build -o ./hello && ./hello
 
 ## Edit, test, check
 
-While you work, edit a `.blood` file and run `blood test`. It checks the code the tests reach and reruns only the tests whose answers could have changed. That means it can skip code no test reaches, such as `main`, so when you're done, run `blood check` and `blood lint` once over everything.
+`blood test` checks the code your tests reach and reruns only the tests whose answers could have changed. It can skip code that no test reaches, such as `main`. Run `blood check` and `blood lint` when you're done to cover everything.
 
-Blood stores checked results in a [cache](cli#the-store) outside your project and reads your edits from disk each time you run it, so there's no separate build step to keep in sync.
+Checked results are stored in a [cache](cli#the-store) outside your project. Blood reads your files from disk each time you run it, and there's no separate build step to keep in sync.
 
 ## Make a test fail
 
@@ -78,7 +78,7 @@ hello.greets (depth 0, Direct) native
 listed=0 picked=1 executed=1 passed=0 failed=1 skipped=0 refused=0
 ```
 
-An `assert a == b` shows both values when it fails, so you rarely need a print.
+When an `assert a == b` fails, it shows both values.
 
 ## Print while debugging
 
@@ -92,7 +92,7 @@ fn area(w: u64, h: u64) -> u64 {
 test "area of a 3 by 4 rectangle" { assert area(3, 4) == 12 }
 ```
 
-Release builds strip `dbg` and warn about it, so it can't leak into a shipped program.
+Release builds strip `dbg` and warn about it.
 
 ## Scripts
 
@@ -102,7 +102,7 @@ Release builds strip `dbg` and warn about it, so it can't leak into a shipped pr
 blood run script.blood -- some arguments
 ```
 
-A script can start with a `#!` line, so on macOS and Linux you can make it executable and run it directly:
+On macOS and Linux, you can also start the script with a `#!` line, make it executable and run it directly:
 
 ```sh
 #!/usr/bin/env -S blood run

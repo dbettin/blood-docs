@@ -3,11 +3,11 @@ title: Capabilities
 description: A package you depend on can't read files, open sockets or run C code unless your manifest says it may.
 ---
 
-Capabilities work for packages the way permissions work for apps on a phone. A CSV parser has no reason to open a network connection, so if it wants one it has to ask, and you decide.
+Capabilities are permissions for packages, much like the ones for apps on a phone. A CSV parser has no reason to open a network connection, and it can't open one unless you grant it `.Net`.
 
 ## Dependencies get nothing by default
 
-A package you fetch can't use any of the capabilities in the table until you grant them. Your manifest is able to decide this because every way a program touches the outside world goes through a [service](effects): files through `std.sys.Fs`, sockets through `std.sys.Net` and so on.
+A package you fetch can't use any of the capabilities in the table until you grant them. The manifest can control this because all outside access goes through a [service](effects), such as `std.sys.Fs` for files or `std.sys.Net` for sockets.
 
 | Capability | Covers |
 |---|---|
@@ -42,11 +42,11 @@ A direct dependency gets what its `Dep { caps }` lists, and its own manifest can
 
 Your own package may do what its `needs` add up to. `caps` narrows that (`caps: []` allows nothing), and `test_caps` adds access for tests.
 
-You don't have to work these lines out by hand. [`blood pkg add`](packages#blood-pkg) prints the ones you need and changes nothing until you add them.
+[`blood pkg add`](packages#blood-pkg) prints the lines you need and changes nothing until you add them.
 
 ## C code is all or nothing
 
-C code can do anything the process can, so capabilities can't limit it. A fetched package may call C only with `allow_ffi: true` on its `Dep` or `Grant`, and may define C callbacks only for names you list in `allow_callbacks`. Its `ffi.symbols` list says exactly which C symbols it links, so read it before you allow it.
+Capabilities can't limit C code, which can do anything the process can. A fetched package may call C only with `allow_ffi: true` on its `Dep` or `Grant`, and may define C callbacks only for names you list in `allow_callbacks`. Its `ffi.symbols` list says exactly which C symbols it links, so read it before you allow it.
 
 ```blood show
 Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
@@ -54,7 +54,7 @@ Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_l
 
 ## Locked contents
 
-`package.lock` pins every fetched file, so if a file in a cached package changes or disappears, or a new one appears, Blood refuses the copy. Stray files such as `.DS_Store` count too. To restore it, remove the copy (`chmod -R u+w` first, since it's read-only) and run `blood pkg fetch`.
+`package.lock` pins every fetched file. If a file in a cached package changes or disappears, or a new one appears, Blood refuses the copy, even when the new file is a stray `.DS_Store`. To restore it, remove the copy (`chmod -R u+w` first, since it's read-only) and run `blood pkg fetch`.
 
 ## What this protects against
 

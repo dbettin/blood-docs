@@ -1,9 +1,9 @@
 ---
 title: Dates, random numbers and hashing
-description: std has dates and times, random numbers, IDs, hashes, base64 and hex, big integers and compression, with no package to add.
+description: You can work with dates, random numbers, hashes and compressed data using only std, which comes with the compiler.
 ---
 
-Everything here comes with the compiler. The examples use the common calls, and the [reference](std) has the others.
+The examples use the most common calls, and the [reference](std) has the rest.
 
 ## Dates and times
 
@@ -23,9 +23,11 @@ test "dates and times" {
 }
 ```
 
-`add_months` clamps to the end of a shorter month, so January 31 plus a month is February 28. `std.time.date` fails with `std.Malformed` for a day the month doesn't have. `format_civil` knows `%Y %y %m %d %e %H %M %S %N %a %A %b %B %F %T` and `%%`.
+`add_months` clamps to the end of a shorter month, so January 31 plus a month is February 28. `std.time.date` fails with `std.Malformed` for a day the month doesn't have. `format_civil` accepts `%Y %y %m %d %e %H %M %S %N %a %A %b %B %F %T` and `%%`.
 
-The current time comes from the `std.sys.Clock` service: `std.sys.Clock.now()` counts nanoseconds on a clock that never goes backwards, and `std.sys.Clock.wall()` returns the date and time as a `Timestamp`. `std.time.local(t)` uses the machine's time zone. For other zones, add the [`time`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/time) package. To measure how long something took, start a `Timer`. Because it reads the clock service, a test can move time by hand:
+The current time comes from the `std.sys.Clock` service: `std.sys.Clock.now()` counts nanoseconds on a clock that never goes backwards, and `std.sys.Clock.wall()` returns the date and time as a `Timestamp`. `std.time.local(t)` uses the machine's time zone. For other zones, add the [`time`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/time) package.
+
+To measure how long something took, start a `Timer`. It reads the clock service, and a test can move that clock by hand:
 
 ```blood
 test "time a piece of work" {
@@ -39,7 +41,7 @@ test "time a piece of work" {
 
 ## Random numbers and IDs
 
-`std.rand.seeded(seed)` makes a fast generator that gives the same numbers for the same seed, which is what simulations and games want. `std.rand.below(n)` draws from the `std.sys.Random` service instead, which reads the operating system's random source. A test can provide `std.sys.Random.Fixed` to get the same bytes every run:
+`std.rand.seeded(seed)` makes a fast generator for simulations and games, where the same seed should give the same numbers. `std.rand.below(n)` draws from the `std.sys.Random` service, which reads the operating system's random source. A test can provide `std.sys.Random.Fixed` to get the same bytes every run:
 
 ```blood
 test "random numbers" {
@@ -91,7 +93,9 @@ test "hashes" {
 | Passwords | `std.crypto.argon2id(password, salt, ...)`, or `scrypt` and `pbkdf2_hmac_sha256` |
 | Encryption and public-key signatures | `std.crypto.chacha20_poly1305_seal` and `aes_gcm_seal`, `ed25519_sign` and `ed25519_verify` |
 
-Nobody has audited Blood's cryptography, including BLAKE3 in `std.hash`. Don't rely on it in production. `std.Hash`, the trait that `Map` uses, is a different thing: derive it with `@derive(Hash)` and leave the choice of function to `Map`.
+Don't rely on Blood's cryptography in production, because it hasn't been audited. That includes BLAKE3 in `std.hash`.
+
+`std.Hash` is separate from all of these. It's the trait that `Map` uses, and you derive it with `@derive(Hash)` and leave the choice of function to `Map`.
 
 ## Base64 and hex
 

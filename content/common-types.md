@@ -1,6 +1,6 @@
 ---
 title: Common types
-description: You'll meet about a dozen types in almost every Blood program, and none of them needs an import.
+description: These types turn up in almost every Blood program, and none of them needs an import.
 ---
 
 <div class="glance">
@@ -15,7 +15,7 @@ description: You'll meet about a dozen types in almost every Blood program, and 
 | [`Option<T>`](#option) | `.Some(3)`, `.None` | A value that may not be there |
 | [`Result<T, E>`](#result) | `.Ok(3)`, `.Err(e)` | A value, or the error you got in its place |
 | [`Vec<T>`](#vec-and-slices) | `[1, 2, 3]` | A list that can grow |
-| [`[T]`](#vec-and-slices) | `xs[1..3]` | A look at part of a list, without copying it |
+| [`[T]`](#vec-and-slices) | `xs[1..3]` | Part of a list, borrowed without copying it |
 | [`Map<K, V>`](#map-and-set) | `Map.new()` | Values you look up by key |
 | [`Set<T>`](#map-and-set) | `Set.new()` | Values with no repeats |
 | [`Box<T>`](#box) | `Box.new(x)` | One value kept on the heap |
@@ -25,7 +25,7 @@ description: You'll meet about a dozen types in almost every Blood program, and 
 
 ## Option
 
-There's no null in Blood. If a value might be missing, its type is `Option<T>`, and you can't use what's inside until you've said what happens when it's empty.
+Blood has no null. A value that might be missing has the type `Option<T>`, and the compiler makes you handle the empty case before you can use it.
 
 ```blood
 pub fn nickname(name: str) -> Option<str> {
@@ -51,14 +51,14 @@ test "three ways to open an Option" {
 | Write | To get |
 |---|---|
 | `o ?? x` | The value, or `x` when there is none |
-| `o?` | The value. When there is none, the function returns `.None` right there |
+| `o?` | The value. If there is none, the function returns `.None` |
 | `o.is_some()`, `o.is_none()` | A `bool` |
 | `o.map(f)` | `f` applied to the value, if there is one |
 | `o.ok_or(e)` | A `Result`, with `e` as the error when it's empty |
 
 ## Result
 
-A `Result<T, E>` is what you get when you catch an error and keep it as a value. Blood functions don't usually return one. They list their errors in [`fails`](errors), and you put `try` in front of the call when you'd like the outcome in a variable:
+Blood functions don't usually return a `Result`. They list their errors in [`fails`](errors). To keep the outcome of a call in a variable, put `try` in front of it, and you get a `Result<T, E>`:
 
 ```blood
 @derive(Show)
@@ -88,11 +88,11 @@ test "keep the outcome" {
 | `r.map_err(f)` | The same result with its error changed by `f` |
 
 > [!TIP]
-> Use `Option` when something can be absent and nobody needs to know why, such as a search that finds nothing. Use `fails` when the caller will want the reason.
+> Use `Option` when a missing value needs no explanation, such as a search that finds nothing. Use `fails` when the caller will want the reason.
 
 ## Vec and slices
 
-A `Vec` owns its items and can grow. A function that only reads a list should take a slice, `[T]`, because a `Vec`, an array or part of either can be passed to it.
+A `Vec` owns its items and can grow. If a function only reads a list, have it take a slice, `[T]`. Callers can then pass a `Vec`, an array or part of either.
 
 ```blood
 pub fn sum(xs: [u64]) -> u64 {
@@ -110,7 +110,7 @@ test "a list and part of it" {
 }
 ```
 
-`xs[9]` on that list would stop the program, so use `get_view` when the index might be out of range.
+`xs[9]` on that list would stop the program. When an index might be out of range, use `get_view`, which returns an `Option`.
 
 ## Map and Set
 
@@ -127,11 +127,11 @@ test "look up and collect" {
 }
 ```
 
-`Set.insert` tells you whether the value was new. If the keys come from strangers on the network, use [`std.SecureMap`](types#securemap).
+`Set.insert` returns whether the value was new. If an attacker could choose the keys, as in a web server, use [`std.SecureMap`](types#securemap).
 
 ## Box
 
-A `Box` is a pointer to one value on the heap, with one owner. You mostly need it when a type contains itself, such as a tree, because a struct can't hold a whole copy of its own type.
+A `Box` is a pointer that owns one value on the heap. A type that contains itself, such as a tree or this linked list, needs one, because a struct can't hold a whole copy of its own type.
 
 ```blood
 pub struct Node { n: u64, next: Option<Box<Node>> = .None }
@@ -145,7 +145,7 @@ test "a list of two nodes" {
 
 ## Ordering
 
-Comparing two values gives `.Less`, `.Equal` or `.Greater`. You meet it when you sort by your own rule:
+`cmp` compares two values and returns `.Less`, `.Equal` or `.Greater`. To sort by your own rule, return one from the closure:
 
 ```blood
 test "longest first" {
@@ -155,9 +155,9 @@ test "longest first" {
 }
 ```
 
-## Error types you'll see
+## Common error types
 
-These come from the standard library, and you'll find them in many `fails` lists:
+Many `fails` lists include one of these from the standard library:
 
 | Error | Means |
 |---|---|
@@ -168,4 +168,4 @@ These come from the standard library, and you'll find them in many `fails` lists
 | `std.tasks.Cancelled` | The task was told to stop |
 | `std.tasks.Timeout` | Time ran out |
 
-To make your own, declare a struct or an enum. [Errors](errors#declare-what-can-fail) shows how.
+Your own error types are ordinary structs or enums. [Errors](errors#declare-what-can-fail) shows how to declare one.

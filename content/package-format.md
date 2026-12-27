@@ -3,11 +3,11 @@ title: Package format
 description: Only the name is required in package.blood, and every other field is optional.
 ---
 
-A Blood package is a folder with a `package.blood` in it. That one file says what the package is called, what it depends on and what it's allowed to touch. You'll mostly change it through commands such as `blood pkg add`, which are on [Using packages](packages), and come here to look up a field.
+A Blood package is a folder with a `package.blood` in it. The file has the package's name, its dependencies and the capabilities it may use. Commands such as `blood pkg add` edit it for you, and [Using packages](packages) explains those.
 
 ## All fields
 
-| Look up | Fields |
+| Section | Fields |
 |---|---|
 | [package.blood](#package-blood) | `name` `version` `entry` `src` `deps` `test_deps` `caps` `test_caps` `grants` `ffi` `batches` `unloaded` `toolchain` `trust` |
 | [Dep](#dep) | `name` `source` `caps` `allow_ffi` `allow_callbacks` |
@@ -113,7 +113,7 @@ Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_l
 | `allow_ffi` | `false` | It may call C, which runs with all your program's rights |
 | `allow_callbacks` | `[]` | The exact `@export` or `@c_fn` names it may define for C to call. Needs `allow_ffi: true` and a `.Blood` or `.Git` source |
 
-A name can appear once, in `deps` or in `test_deps`. Tests can use everything in `deps`, so there's no reason to list it twice.
+A name can appear once, in `deps` or in `test_deps`. Tests can use everything in `deps` as well.
 
 ### Where a package comes from
 
@@ -124,7 +124,7 @@ A name can appear once, in `deps` or in `test_deps`. Tests can use everything in
 | `.Blood` | One of Blood's own packages, at your compiler's `vX.Y.Z` release tag |
 | `.Git { ... }` | A Git repository |
 
-`.Path` doesn't reach outside a workspace. If the two folders don't share one, Blood says so:
+`.Path` doesn't reach outside a workspace. If the two folders don't share one, you get this error:
 
 ```text
 error: package.blood: dependency 'shared' at '../shared' does not resolve to a workspace member; declare both packages in a workspace at their common ancestor
@@ -162,7 +162,7 @@ Put grants in `workspace.blood`, or in `package.blood` when there's no workspace
 
 ## Capabilities
 
-`caps`, `test_caps` and grants take words from this list and nothing else:
+`caps`, `test_caps` and grants only accept these words:
 
 | Cap | Covers |
 |---|---|
@@ -285,7 +285,7 @@ Lock {
 | `name`, `version` | As in the package's own manifest |
 | `url`, `path` | The repository, and the folder in it |
 | `ref` | The tag or branch you asked for, such as `refs/tags/v0.0.24` |
-| `commit` | The full commit that turned out to be |
+| `commit` | The full commit it resolved to |
 | `rev` | The revision, when it isn't simply `commit` |
 | `hash` | A BLAKE3 hash of the package's file paths and contents. Permissions don't count, so it's the same on Windows |
 | `deps` | The names of its own dependencies |
@@ -304,7 +304,7 @@ A single package can hold up to 65,536 entries and 256 MiB, with folders at most
 
 Manifest errors give the line and column. These came from blood 0.0.24, with the path cut:
 
-| You wrote | Blood says |
+| You wrote | Error |
 |---|---|
 | `dependencies: []` | `Package has no field 'dependencies'` |
 | no `name` | `Package needs a field 'name'` |

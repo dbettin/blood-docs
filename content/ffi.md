@@ -48,7 +48,7 @@ void stats_each(const double *xs, size_t n, void (*visit)(double, void *), void 
 
 This is [`examples/c-library`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/c-library) from the Blood repository. Its test passes with blood 0.0.21, and `blood run` prints `mean 5.0, with 1 of 3 above it`.
 
-Because the C library is a service, `above_mean` says in its signature that it reaches into C, and a test can provide a Blood layer in its place and skip C.
+The `needs { Stats }` on `above_mean` shows that it calls C. A test that should skip C can provide a Blood layer for `Stats` instead.
 
 ## The manifest lists every symbol
 
@@ -70,7 +70,7 @@ Package {
 
 A package you fetch can't call C at all unless you set `allow_ffi: true` on its `Dep` or, for a package deeper in the tree, on a [`Grant`](capabilities) in the root manifest. That includes packages that only wrap one that calls C, such as `ui.app`. The flag runs native code with all of your program's rights, so read the package's `ffi.symbols` first, and list the callbacks it registers in `allow_callbacks`. With `allow_ffi` on a direct dependency, your `main` or a test can `provide` its service without an `ffi` field of its own.
 
-## How Blood types cross
+## How Blood types map to C
 
 | Blood | C |
 |---|---|
@@ -216,7 +216,7 @@ test "trap codes C sees" {
 
 ### Keeping Blood state in C
 
-C libraries often hold a `void *` or an integer handle for the caller between calls, and `std.hot` gives you such a handle for Blood data. `box_new` moves a value into a slot and returns a `u64` you can hand to C. The `try_` functions check the handle and answer `.None` or `false` for a stale, freed or mistyped one instead of trapping:
+C libraries often hold a `void *` or an integer handle for the caller between calls, and `std.hot` gives you such a handle for Blood data. `box_new` moves a value into a slot and returns a `u64` you can hand to C. The `try_` functions check the handle and return `.None` or `false` for a stale, freed or mistyped one instead of trapping:
 
 ```blood
 struct Counter { hits: u64 }

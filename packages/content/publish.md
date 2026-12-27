@@ -11,7 +11,7 @@ cd mylib
 blood check && blood test
 ```
 
-`package.blood` needs only a `name`. Set `caps` to what the package really needs, such as `caps: []` for pure code. People can see it on the package's page here, and `blood pkg add` gives an added package nothing unless they grant it.
+`package.blood` needs only a `name`. Set `caps` to what the package needs, such as `caps: []` for pure code. The package's page here shows it, and `blood pkg add` grants none of it until the person adding the package allows it.
 
 ## Push and tag it
 
@@ -30,8 +30,8 @@ For a package in a folder of a bigger repository, they add `--path DIR`. Without
 
 ## Get listed here
 
-This index looks for repositories that GitHub's code search finds with a `package.blood`, and for repositories with the `blood-lang` topic. Adding the topic is the surest way in. Forks and archived repositories are skipped.
+This index looks for repositories that GitHub's code search finds with a `package.blood`, and for repositories with the `blood-lang` topic. Adding the topic is the most reliable way to get listed. Forks and archived repositories are skipped.
 
 ## Raise your score
 
-The score counts what helps someone pick up your package: a README, doc comments on public items, tests, an example, a release tag, a license and a recent commit. [How scores work](scoring) lists the exact rule. None of it needs anything from this site.
+Points come from a README, doc comments on public items, tests, an example, a release tag, a license and a recent commit. [How scores work](scoring) has the exact rule for each.

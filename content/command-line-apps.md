@@ -7,7 +7,7 @@ description: Write a struct, and the cli library turns its fields into options w
 
 ## Parsing into a struct
 
-Derive `cli.Command` on a struct and each field becomes an option. `cli.run` parses the arguments, prints help or errors, and calls your closure when the line is valid, and whatever the closure returns is the exit code:
+Derive `cli.Command` on a struct and each field becomes an option. `cli.run` parses the arguments and prints help or errors. If the line is valid it calls your closure, and the closure's return value is the exit code:
 
 ```blood
 /// Greet people.
@@ -38,9 +38,9 @@ test "options can come before or after names" {
 }
 ```
 
-The package needs `caps: [.Env, .Process, .Stdio]` in its [manifest](packages). `cli.run` uses `Process` only to find the program's own file name for the help text, so if you call `cli.run_as<Greet>("greet", "greet 0.1.0") { g => ... }` and pass the name and version yourself, you don't need `Process`.
+The package needs `caps: [.Env, .Process, .Stdio]` in its [manifest](packages). `cli.run` uses `Process` only to find the program's own file name for the help text. You can leave it out if you pass the name and version yourself with `cli.run_as<Greet>("greet", "greet 0.1.0") { g => ... }`.
 
-A `cli` program gets `-h`, `--help`, `--help-all` and `--completions` without writing any code for them, plus `-V` and `--version` if you set a `version`. The version text is printed as you wrote it, so include the program's name.
+Every `cli` program accepts `-h`, `--help`, `--help-all` and `--completions`, plus `-V` and `--version` if you set a `version`. The version text is printed as you wrote it, so include the program's name.
 
 ## Fields and types
 
@@ -174,7 +174,7 @@ To do something when no subcommand is given, mark one variant `root: true`. Its 
 
 ## Environment variables
 
-`env: "SHOT_TOKEN"` reads the variable when the option isn't on the command line, so the command line wins, then the variable, then the default. Help shows `[env: SHOT_TOKEN]`.
+With `env: "SHOT_TOKEN"`, an option that isn't on the command line takes its value from that variable, and falls back to the default if the variable isn't set either. Help shows `[env: SHOT_TOKEN]`.
 
 `cli.run`, `cli.run_as`, `cli.parse_self` and `cli.try_parse_env_as` read the environment. `cli.parse` only sees the arguments you pass it, which keeps tests predictable.
 

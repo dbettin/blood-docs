@@ -3,9 +3,9 @@ title: Migration files
 description: A migration file lists renames and rewrites, and blood rewrite applies them to every place your code uses those names, checked by the compiler.
 ---
 
-`blood rewrite --to` applies the renames each Blood release needs, and it reads them from migration files that ship with the compiler. You can write the same kind of file yourself. Blood then renames a function in your code and updates every caller, rewrites calls to an old API into a new shape, and lists the places it couldn't fix on its own. It matches names the way the compiler resolves them, so a local variable that happens to share an old name is left alone.
+The renames that `blood rewrite --to` applies for each Blood release come from migration files that ship with the compiler. You can write the same kind of file to rename a function in your own code along with its callers, or to rewrite calls to an old API into a new shape. Blood lists any places it couldn't fix. Names are matched the way the compiler resolves them, so a local variable that happens to share an old name is left alone.
 
-## A first file
+## Writing a migration file
 
 This project has a function to rename and one to replace:
 
@@ -63,7 +63,9 @@ notes (not edited automatically):
 1 file would change, 1 note. Nothing written (re-run with --apply).
 ```
 
-The rename moved the definition and updated the call, and does the same in other files and in tests. The call written as `old_tax(t)` matched the pattern `shop.old_tax($x)` because the pattern is matched against what the name means, not how it's spelled. Add `--apply` to write the changes. It refuses to run when Git has uncommitted changes, so you can always see and undo what it did. `--allow-dirty` turns that check off, and `--in DIR` limits the edits to one folder.
+Calls in other files and in tests are renamed as well. The call `old_tax(t)` has no `shop.` in front, but it matched the pattern `shop.old_tax($x)` because Blood compares what the names refer to.
+
+Add `--apply` to write the changes. It refuses to run when Git has uncommitted changes, so you can always see and undo what it did. `--allow-dirty` turns that check off. `--in DIR` limits the edits to one folder.
 
 ## The rules
 
@@ -76,9 +78,9 @@ The rename moved the definition and updated the call, and does the same in other
 
 A rule can add `origin:` to say where the old name lives: `.Workspace` for your own code, `.Std`, `.Blood` for the packages that ship with Blood, or `.Git` for a Git dependency. A rename of something you don't own, such as a function in a dependency that was renamed upstream, changes only your calls to it.
 
-Blood runs the rules in a fixed order whatever order you list them in: renames and notes first, then replacements against the renamed code, then passes. So a `.Replace` pattern uses the new names.
+Whatever order you list the rules in, Blood runs renames and notes first, then replacements, then passes. Write `.Replace` patterns with the new names, because they run against the renamed code.
 
-Renaming a method such as `cart.Cart.total` is blocked when code calls it as `c.total()`, because Blood can't yet tell which type the receiver has. It writes nothing and names the call, so rename those by hand or call the method as `Cart.total(c)` first.
+Renaming a method such as `cart.Cart.total` is blocked when code calls it as `c.total()`, because Blood can't yet tell which type the receiver has. The command then names the call and writes nothing. Rename the method by hand, or change the call to `Cart.total(c)` and run it again.
 
 ## Shipping a file with a library
 
@@ -102,7 +104,9 @@ blood rewrite money-0.2.0.blood --apply   # still on money 0.1.0
 blood pkg update money
 ```
 
-Keep the file somewhere that isn't part of the user's package, or it won't compile. Blood's own files for each release are in [`releases/migrations`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/releases/migrations) and make good examples. `to` names the version the file brings code up to, and `bridge: true` makes `blood rewrite --to` stop at that release before applying later ones. `--to` can also read names a release removed, which a file you pass yourself can't.
+Keep the file somewhere that isn't part of the user's package, or it won't compile. Blood's own files for each release are in [`releases/migrations`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/releases/migrations).
+
+`to` names the version the file brings code up to, and `bridge: true` makes `blood rewrite --to` stop at that release before applying later ones. `--to` can also read names a release removed, which a file you pass yourself can't.
 
 ## Limits
 

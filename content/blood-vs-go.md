@@ -1,9 +1,9 @@
 ---
 title: Blood vs Go
-description: Go lets a goroutine outlive the code that started it and frees memory with a garbage collector, while Blood ties every task to a block and checks ownership.
+description: Blood's compiler catches some concurrency bugs that Go finds at run time, but Blood is pre-alpha and Go 1 code has kept compiling since 2012.
 ---
 
-Go and Blood both build a single native binary and both put concurrency in the language. A goroutine runs until it returns, whether or not anyone is waiting for it, while a Blood task belongs to the block that started it and can't outlive it. The other big differences are memory, where Go has a garbage collector and Blood checks ownership, and age: Go 1 code has kept compiling since 2012, and Blood is pre-alpha.
+Go and Blood both build a single native binary and have concurrency in the language. A goroutine runs until it returns, whether or not anyone is waiting for it. Blood tasks belong to the block that started them and can't outlive it. Memory is the other big difference. Blood has no garbage collector, and its compiler checks ownership instead.
 
 The Go examples were compiled with Go 1.27.5 and the Blood examples with {{VERSION}}.
 
@@ -34,9 +34,9 @@ The Go examples were compiled with Go 1.27.5 and the Blood examples with {{VERSI
 
 ## When to pick Go
 
-Pick Go for anything you have to ship or maintain. It's stable, it builds quickly, it cross-compiles with two environment variables, and its standard library has an HTTP server, TLS and cryptography that has been audited. The garbage collector means you never think about who owns a value, and there's a module for most jobs.
+Pick Go for anything you have to ship or maintain. It's stable and builds quickly, and cross-compiling takes two environment variables. The standard library has an HTTP server, TLS and cryptography that has been audited, and there's a module for most other jobs.
 
-Blood is worth a try if you'd like the compiler to catch the concurrency bugs Go finds at run time, such as a goroutine nobody waits for or two goroutines changing one variable, and to see a function's errors and side effects in its signature. Read [Missing features](missing-features) before you start.
+Blood is worth a try if you want a compile error for a task that is never waited for, or for two tasks changing one variable. It also puts a function's errors and side effects in its signature. Check [Missing features](missing-features) for what you'd have to do without.
 
 </div>
 
@@ -44,7 +44,7 @@ Blood is worth a try if you'd like the compiler to catch the concurrency bugs Go
 
 ## Two calls at once
 
-Both versions run two fetches at once and wait for both. In Go, `errgroup` from `golang.org/x/sync` cancels the context when one call fails, and `Wait` returns the first error. Each fetch has to take that context and watch `ctx.Done()` itself.
+In Go, `errgroup` from `golang.org/x/sync` cancels the context when one call fails, and `Wait` returns the first error once both calls are done. Each fetch has to take that context and watch `ctx.Done()` itself.
 
 <div class="vs">
 
@@ -98,11 +98,11 @@ test "both at once" {
 
 </div>
 
-`all` is part of Blood. If one arm fails, it cancels the other and waits for it to stop before passing the failure up. A task's cancellation reaches `std.tasks.sleep` without being passed in, so `fetch` takes no context.
+`all` is part of the Blood language. If one arm fails, `all` cancels the other and waits for it to stop before passing the failure up. The Blood `fetch` takes no context because a task's cancellation reaches `std.tasks.sleep` without one.
 
-## A goroutine left behind
+## Goroutine leaks
 
-`first` gives up when the context's deadline passes, but the goroutine it started keeps going. When `slow` returns, that goroutine waits to send on `ch` forever, because nobody is left to receive.
+`first` gives up when the context's deadline passes, but the goroutine it started keeps going. Once `slow` returns, that goroutine blocks forever trying to send on `ch`, which no longer has a receiver.
 
 <div class="vs">
 
@@ -154,11 +154,11 @@ pub fn first() -> str needs { std.tasks.Tasks } {
 
 </div>
 
-The Go test fails with `deadlock: main bubble goroutine has exited but blocked goroutines remain`. Without `testing/synctest` it passes, and the goroutine stays around until the program exits. Go 1.27's `goroutineleak` profile can find it in a running program, and the usual fix is `make(chan string, 1)`, so the send never blocks.
+The Go test fails with `deadlock: main bubble goroutine has exited but blocked goroutines remain`. Without `testing/synctest` it passes, and the goroutine stays around until the program exits. Go 1.27's `goroutineleak` profile can find it in a running program. The usual fix is `make(chan string, 1)`. With room for one value in the channel, the send never blocks.
 
-In Blood, `fork` returns a [linear](linear-types) handle that has to be joined or cancelled, so the version that walks away from it doesn't compile. What you'd write instead is [`with_timeout`](structured-concurrency#with-timeout), which cancels the work when time runs out and waits for it to stop.
+The Blood version doesn't compile, because `fork` returns a [linear](linear-types) handle that has to be joined or cancelled. For a timeout, use [`with_timeout`](structured-concurrency#with-timeout). It cancels the work when time runs out and waits for it to stop.
 
-## Two tasks, one variable
+## Data races
 
 Both goroutines add one to `n`. The test usually passes, and `go test -race` fails it with `WARNING: DATA RACE`.
 
@@ -196,13 +196,13 @@ pub fn count() -> u64 needs { std.tasks.Tasks } {
 
 </div>
 
-Blood refuses a task that changes a local from outside it. Have each task return its result and add them up after `join`, or keep the count in an `Atomic` or a [`Mutex`](channels-sync#mutex). The race detector only sees races in code your tests run, while the check covers every `fork`.
+A Blood task can't change a local declared outside it. Have each task return its result and add them up after `join`, or keep the count in an `Atomic` or a [`Mutex`](channels-sync#mutex). The compiler checks every `fork` for this, including any that no test runs. Go's race detector only sees races in code your tests run.
 
 ## Where Go is ahead
 
 A goroutine starts with a few kilobytes of stack, and Go's scheduler is mature enough that a server can hold hundreds of thousands of them, each blocked on its own connection. `select` waits on any mix of channels.
 
-A waiting Blood task holds on to an OS thread, and the pool has [room for 254](std-tasks#std-tasks-Tasks-carrier_limit) on a machine with up to 16 cores. The rest queue until one finishes. For thousands of open connections, you write an event loop with `std.sys.Poll` instead.
+A waiting Blood task holds on to an OS thread, and the pool has [room for 254](std-tasks#std-tasks-Tasks-carrier_limit) on a machine with up to 16 cores. The rest queue until one finishes. A server with thousands of open connections has to be written as an event loop with `std.sys.Poll`.
 
 </div>
 
@@ -210,7 +210,7 @@ A waiting Blood task holds on to an OS thread, and the pool has [room for 254](s
 
 ## Errors in the signature
 
-A Go function that can fail returns an `error`, which is an interface, so the signature tells you it can fail but not how. To find out whether `load` failed on a bad port, the caller asks with `errors.AsType`, and nothing tells it which types are worth asking about. Blood lists them after `fails`.
+A Go signature tells you that a function can fail but not how, because `error` is an interface. The caller of `load` can test for a bad port with `errors.AsType`, but `BadPortError` doesn't appear anywhere in the signature. Blood lists the error types after `fails`.
 
 <div class="vs">
 
@@ -279,11 +279,11 @@ test "the caller sees which error" {
 
 </div>
 
-`?` does what Go's `if err != nil { return 0, err }` does. Go's `%w` adds context to the message and keeps the original error reachable for `errors.Is`. In Blood, context you want the caller to see goes in a field of your own error type.
+`?` does what Go's `if err != nil { return 0, err }` does. Go's `%w` adds context to the message and keeps the original error reachable for `errors.Is`. To add context in Blood, put it in a field of your own error type.
 
 ## Panics and traps
 
-Go panics on a nil pointer or an index out of range, and a deferred `recover` can stop the panic. Blood's [traps](errors#traps) stop the program, can't be caught, and skip `defer`. Integer overflow is where they differ most: add 10 to a `uint8` holding 250 and Go gives you 4, while Blood stops in every build unless the function says `@overflow(wrap)`.
+Go panics on a nil pointer or an index out of range, and a deferred `recover` can stop the panic. Blood's [traps](errors#traps) stop the program, can't be caught, and skip `defer`. Integer overflow is a trap too. Adding 10 to a `uint8` holding 250 gives 4 in Go, but the same sum stops a Blood program in every build unless the function says `@overflow(wrap)`.
 
 </div>
 
@@ -291,11 +291,11 @@ Go panics on a nil pointer or an index out of range, and a deferred `recover` ca
 
 ## Garbage collection
 
-Go frees memory with a garbage collector that runs alongside your program and pauses it only briefly. You never decide who owns a value, and you can keep a pointer for as long as you like. Blood frees each value when its owner goes away, so there's no collector to tune with `GOGC` or `GOMEMLIMIT`, but you have to follow the [ownership rules](ownership), and some code Go accepts won't compile.
+Go's garbage collector runs alongside your program and pauses it only briefly. You never decide who owns a value, and you can keep a pointer for as long as you like. Blood frees each value when its owner goes away. There's no collector to tune with `GOGC` or `GOMEMLIMIT`, but the [ownership rules](ownership) reject some code that Go would accept.
 
 ## Closing files
 
-Both close the file with `defer`. Go's `f.Close()` returns an error that this code drops, which is common enough that linters such as `errcheck` warn about it. In Blood, the `?` after the deferred close passes a failed close up when the function would otherwise succeed.
+The Go function drops the error that `f.Close()` returns, which is common enough that linters such as `errcheck` warn about it. In the Blood one, the `?` after the deferred close passes a failed close up when the function would otherwise succeed.
 
 <div class="vs">
 
@@ -331,7 +331,7 @@ test "write a line" {
 
 </div>
 
-Leave out the `defer` and the Go version still compiles, and the file is closed whenever the garbage collector gets to it. A Blood `std.os.Fd` is a [linear type](linear-types), so leaving out the close is a compile error, `linear_not_consumed`. The same goes for task handles, channels and mutexes.
+If you forget the `defer`, the Go version still compiles and the file stays open until the garbage collector gets to it. In Blood you get a compile error, `linear_not_consumed`, because `std.os.Fd` is a [linear type](linear-types). Task handles, channels and mutexes are linear too.
 
 </div>
 
@@ -339,7 +339,7 @@ Leave out the `defer` and the Go version still compiles, and the file is closed 
 
 ## Side effects
 
-Go code that should be testable without the disk takes an `fs.FS`, and the test hands it an `fstest.MapFS`. Blood's version lists `std.sys.Fs` in `needs`, and the test provides a file system that lives in memory.
+To test Go code without the disk, you write it to take an `fs.FS` and pass in an `fstest.MapFS`. A Blood function lists `std.sys.Fs` in `needs` instead of taking a parameter, and `std.sys.MemFs` is the in-memory file system for tests.
 
 <div class="vs">
 
@@ -383,11 +383,13 @@ test "read the page size from a file" {
 
 </div>
 
-In Go that's a convention. `fs.FS` only reads, and nothing stops `pageSize`, or anything it calls, from calling `os.ReadFile` directly. A Blood function without `needs { std.sys.Fs }` can't reach a file, and neither can anything it calls. The same lists are what [capabilities](capabilities) use to limit a package.
+Taking an `fs.FS` is only a convention in Go, and the interface has no way to write. `pageSize`, or anything it calls, could still use `os.ReadFile` directly. A Blood function without `needs { std.sys.Fs }` can't reach a file, even through another function. [Capabilities](capabilities) use the same lists to limit a package.
 
 ## Time and order in tests
 
-Go's `testing/synctest` runs a test in a bubble with a fake clock that jumps ahead whenever every goroutine in it is waiting, so testing a 10 ms timeout takes no real time. Blood's `std.tasks.SimClock` does the same for tasks. `Tasks.Deterministic` also runs tasks in the same order every time, and prints a seed you can replay when a run fails. Go's scheduler has no mode like that.
+Go's `testing/synctest` runs a test in a bubble with a fake clock. The clock jumps ahead whenever every goroutine in the bubble is waiting, which means testing a 10 ms timeout takes no real time. `std.tasks.SimClock` does the same for Blood tasks.
+
+With `Tasks.Deterministic`, Blood also runs tasks in the same order every time and prints a seed you can replay when a run fails. Go's scheduler has no mode like that.
 
 </div>
 
@@ -413,7 +415,7 @@ Go's `testing/synctest` runs a test in a bubble with a fake clock that jumps ahe
 
 ## Speed
 
-Blood's [benchmark repository](https://github.com/anomalyco/blood-benchmarks) times a few programs against Go. Everything here ran on a shared cloud VM with the Blood 0.0.17 compiler, so treat the numbers as rough. The workflow rows also used library code from just after that release.
+Blood's [benchmark repository](https://github.com/anomalyco/blood-benchmarks) times a few programs against Go. These numbers are rough, because everything ran on a shared cloud VM. The compiler was Blood 0.0.17, and the workflow rows also used library code from just after that release.
 
 | | Blood | Go |
 |---|---|---|
@@ -426,7 +428,7 @@ Blood's [benchmark repository](https://github.com/anomalyco/blood-benchmarks) ti
 
 The two workflow rows aren't a like-for-like test of tasks against goroutines. Blood's pool had room for 63 waiting tasks in that build, so most of the 10,000 workflows sat in a queue, while Go had nearly all of its goroutines waiting at once. The pool has room for 254 in Blood 0.0.24, and nobody has published a run with that.
 
-In the build rows, `blood build` is the slow part. [`blood check`](incremental) finds the errors in a project that size 65 ms after an edit, measured with Blood 0.0.24.
+The build rows time `blood build`. If you only want the errors, [`blood check`](incremental) takes 65 ms after an edit in a project that size, measured with Blood 0.0.24.
 
 </div>
 

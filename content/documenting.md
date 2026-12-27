@@ -3,7 +3,7 @@ title: Documenting code
 description: Comments that start with /// show up in your editor and in blood show --docs.
 ---
 
-Blood has no command that makes a docs site: `blood doc` doesn't exist in 0.0.24. You can [build one](#build-your-own-reference) from the JSON it prints, which is how this site's std pages are made.
+There's no `blood doc` in 0.0.24, or any other command that makes a docs site. You can [build one](#build-your-own-reference) from the JSON that Blood prints.
 
 ## Write `///` above an item
 
@@ -40,9 +40,9 @@ Start with a sentence that makes sense alone, because `blood map` shows only tha
 
 To point at another definition, put its name in double brackets, as in `[[std.sys.Fs.read]]`, which the standard library does throughout. The compiler doesn't check these names, so a typo goes unnoticed.
 
-A few places take no docs. A `///` on a parameter is refused with `syntax_error: misplaced doc`, so describe parameters in the function's comment. A `///` above `namespace` is accepted but no command shows it, so describe a package in its `README.md` instead. `//!` is an ordinary comment, and `/* */` isn't part of the language.
+Describe parameters in the function's comment, because a `///` on a parameter is refused with `syntax_error: misplaced doc`. A `///` above `namespace` is accepted but no command shows it. Describe a package in its `README.md` instead. `//!` is an ordinary comment, and `/* */` isn't part of the language.
 
-Code in a doc comment isn't compiled or run, so put examples you want checked in a [test](testing).
+Code in a doc comment isn't compiled or run. Put examples you want checked in a [test](testing).
 
 Blood's own [style guide](style) asks for a doc comment only where the name and types don't already say it: a contract, a unit, a range, who owns what.
 
@@ -78,8 +78,8 @@ Add `--json` and the same commands print data you can turn into pages:
 blood --json show --docs shapes.Circle
 ```
 
-Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`. `blood --json map --sig --docs` lists every item in its `sigs` array, but with only the first sentence of each comment, and it leaves out the operations inside a service and the methods inside a trait, so ask `blood show --sig` for those.
+Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`. `blood --json map --sig --docs` lists every item in its `sigs` array, but with only the first sentence of each comment, and it leaves out the operations inside a service and the methods inside a trait. Use `blood show --sig` for those.
 
-[`docsgen`](https://github.com/dbettin/blood-docs/tree/main/apps/docsgen), the program behind the [std](std) pages here, does exactly this.
+[`docsgen`](https://github.com/dbettin/blood-docs/tree/main/apps/docsgen) builds the [std](std) pages here this way.
 
 Each Blood release also ships `api-sigs.tar.gz`, with every public signature, and `api-diff.txt`, with what changed since the last one. They're on the [release page](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}).

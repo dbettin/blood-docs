@@ -28,7 +28,7 @@ The last expression in the body is the result, and `return` leaves early.
 | `mut x: T` | A borrow it can change | `f(mut x)` |
 | `move x: T` | Ownership | `f(move x)` |
 
-The caller writes `mut` and `move` again at the call, so you can read a call and see what it can change. A method call is the exception, where the receiver's `mut` is implied, as in `v.push(1)`.
+Because the caller repeats `mut` and `move`, you can see from a call what it can change. Method calls leave out the receiver's `mut`, as in `v.push(1)`.
 
 ```blood
 pub fn bump(mut n: u64) { n += 1 }
@@ -144,7 +144,7 @@ A closure literal can't declare its own failures. A function that takes a callba
 | `A -> B from { x }` | The result may borrow from `x` |
 | `fn(A) -> B` | A plain function pointer |
 
-`A -> B -> C` means `A -> (B -> C)`. Both `twice` and `apply_all` take a callback as their last parameter, so the test can pass trailing closures:
+`A -> B -> C` means `A -> (B -> C)`. When the callback is the last parameter, as it is here, the caller can pass a trailing closure:
 
 ```blood
 pub fn twice<T>(x: T, f: T -> T from { f }) -> T { f(f(x)) }

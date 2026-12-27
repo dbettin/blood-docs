@@ -66,7 +66,7 @@ An agent can use that list to work out what a function can reach.
 
 ## Runtime traps and exit codes
 
-Some mistakes only show up while the program runs. Blood stops the program at the operation that went wrong, before it can carry on with a wrong value:
+When a check fails while the program runs, Blood stops it at that operation instead of carrying on with a wrong value:
 
 | Trap | Raised by |
 |---|---|

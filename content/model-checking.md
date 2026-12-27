@@ -3,17 +3,17 @@ title: Model checking
 description: blood test can try every state your design can reach and show you the steps that break it.
 ---
 
-Some bugs only show up after an unlucky order of events, such as two people pressing a button at the same moment, or a message arriving after the connection has closed. To find them, you write a small model of the system, and the model checker starts from its first state, tries every legal move, then every move after that, until no new states are left, much as you'd work through a board game from the opening position.
+Some bugs need an unlucky order of events, such as a message arriving after the connection has closed, or two people pressing a button at the same moment. To find them, you write a small model of the system. The checker starts from the model's first state and tries every legal move, then every move after that, until no new states are left, the way you might work through a board game from its opening position.
 
-Along the way it checks two kinds of rule. An invariant must be true in every state, such as "both doors are never open". A liveness property says something good does happen in the end, such as "everyone who waits gets in".
+An invariant is a rule that must be true in every state, such as "both doors are never open". A liveness property says that something good does happen in the end, such as "everyone who waits gets in".
 
 ## Checking every state
 
 The [`verify`](https://github.com/anomalyco/blood/tree/HEAD/pkg/verify) package checks models written in plain Blood, inside `blood test`.
 
-A model has four parts:
+A model implements these functions:
 
-| Part | Says |
+| Function | Gives |
 |---|---|
 | `init` | The starting states |
 | `actions` | What can happen next from a state |
@@ -178,7 +178,7 @@ A random test could miss this, since it takes one exact order of four moves.
 | `Violated` | A counterexample, with a witness trace and a replay token |
 | `Unknown` | Nothing was checked, such as when every trial was rejected |
 
-The package keeps these separate on purpose, so a run that stopped early never reports `Proved`.
+A run that stopped early never reports `Proved`.
 
 ## Drivers
 

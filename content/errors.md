@@ -1,9 +1,9 @@
 ---
 title: Errors
-description: A function lists the errors it can raise, and the compiler makes every caller deal with them.
+description: A function lists the errors it can raise, and its callers must handle them or list them too.
 ---
 
-Some problems a program should expect and handle, such as a missing file, and Blood calls those **failures**. Others are bugs, such as an index out of range, and those are **traps**, which stop the program.
+Blood separates **failures**, which a program should expect and handle, from **traps**, which stop it. A missing file is a failure. An index out of range is a bug, and it traps.
 
 ## Declare what can fail
 

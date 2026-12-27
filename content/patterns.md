@@ -72,7 +72,7 @@ test "while is" {
 
 ## let else
 
-When the code can only go on if a pattern fits, `let ... else` binds it and makes the other case leave:
+`let ... else` binds a pattern for the rest of the block. If the pattern doesn't fit, the `else` block runs, and it must leave with `return`, `break`, `continue` or `fail`:
 
 ```blood
 pub fn port(text: str) -> u64 {
@@ -85,8 +85,6 @@ test "let else" {
     assert port("example.com") == 80
 }
 ```
-
-The `else` block must leave with `return`, `break`, `continue` or `fail`.
 
 ## Matching owned values
 

@@ -100,7 +100,7 @@ blood map --sig 'std.text.*'             # every public signature in a module
 blood map --sig 'csv.*'                  # a package you've added
 ```
 
-These work offline and match the installed compiler exactly, so they stay correct while the language changes quickly. The [blood guide](blood-guide) page shows every card as {{VERSION}} prints it.
+These work offline and match the installed compiler exactly. The [blood guide](blood-guide) page shows every card as {{VERSION}} prints it.
 
 ## Effects and capabilities
 

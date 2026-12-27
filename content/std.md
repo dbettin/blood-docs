@@ -5,7 +5,7 @@ description: The standard library comes with the compiler, so there's nothing to
 
 ## Names in scope
 
-Blood has no imports. Besides built-in types such as `str`, `bool` and the numbers, a handful of names are in scope everywhere: `Vec`, `Map`, `Set`, `Option`, `Result`, `Ordering`, `NotFound`, `Mutex`, and traits such as `Eq`, `Ord`, `Hash` and `Copy`. Everything else you write with its full path, such as `std.text.join` or `std.sys.Fs.read_text`, so you can tell where a name comes from without scrolling up, and so can a coding agent.
+Blood has no imports. Besides built-in types such as `str`, `bool` and the numbers, a handful of names are in scope everywhere: `Vec`, `Map`, `Set`, `Option`, `Result`, `Ordering`, `NotFound`, `Mutex`, and traits such as `Eq`, `Ord`, `Hash` and `Copy`. Everything else is written with its full path, such as `std.text.join` or `std.sys.Fs.read_text`.
 
 To see what a module has:
 
@@ -14,7 +14,7 @@ blood map --sig 'std.text.*'
 blood show --docs std.path.join
 ```
 
-When you read a signature there, a parameter borrows unless it's marked `mut` or `move`, `fails` lists what the function can fail with, and `needs` lists the parts of the outside world it touches.
+In a signature, a parameter borrows unless it's marked `mut` or `move`. `fails` lists the errors the function can fail with, and `needs` lists the services it uses, such as files or the network.
 
 ## Text
 
@@ -75,7 +75,7 @@ test "vectors and maps" {
 
 `Map` and `Set` hash without a random seed, so they're fast and deterministic but [not safe against chosen keys](types#securemap).
 
-`std.SlotMap` is new in 0.0.21. `insert` returns a `SlotMap.Key<T>`, and a lookup is two array reads with no hashing. Each key carries a generation, so after `remove` the old key finds nothing, even when a new value reuses the slot. Use it for things you add and remove while other code holds on to them, such as connections or timers. `key.raw()` turns a key into one `u64` for a poll token or a timer payload, and `SlotMap.Key.from_raw` turns it back. Raw words are easy to guess, so a word that comes from a peer doesn't show the peer may use that slot. Check it like any other input. Use `std.arena.Arena` when nothing is ever removed.
+`std.SlotMap` is new in 0.0.21. `insert` returns a `SlotMap.Key<T>`, and a lookup is two array reads with no hashing. Each key carries a generation, so after `remove` the old key finds nothing, even when a new value reuses the slot. Use it for things you add and remove while other code holds on to them, such as connections or timers. `key.raw()` turns a key into one `u64` for a poll token or a timer payload, and `SlotMap.Key.from_raw` turns it back. Raw words are easy to guess. Check one that comes from a peer like any other input, because it doesn't show the peer may use that slot. Use `std.arena.Arena` when nothing is ever removed.
 
 ```blood
 test "slot map keys go stale" {
@@ -90,7 +90,7 @@ test "slot map keys go stale" {
 }
 ```
 
-A removal moves the last value into the gap, so it changes the order of `values_view()` but never a key.
+A removal moves the last value into the gap, which changes the order of `values_view()` but never a key.
 
 ## JSON
 
@@ -108,7 +108,7 @@ test "json round trip" {
 
 `std.json.Cursor` reads fields from a document without decoding all of it, and `std.json.format_pretty` indents. Decoding fails with `std.json.Bad`.
 
-## Files, processes and the outside world
+## Files, processes and other services
 
 A function lists the [services](effects) it uses in `needs`, and `main` provides all of them at once with `std.sys.Host`:
 
@@ -125,9 +125,9 @@ A function lists the [services](effects) it uses in `needs`, and `main` provides
 
 Each has [test layers](testing#test-layers) that stay in memory: `std.sys.MemFs`, `Clock.Test`, `Stdio.Capture`, `Env.Test`, `Random.Fixed`.
 
-## Picking a fast path for the CPU
+## AVX-512 detection
 
-`std.cpu`, new in 0.0.21, asks whether the running machine supports AVX-512, so you can pick a faster code path: `has_avx512_v4()` for the x86-64-v4 base, and `has_avx512_vnni()`, `has_avx512_vbmi2()` and `has_avx512_bitalg()` for the extensions. Each returns `false` where the code can't run safely: on other architectures, on macOS x86-64, in builds that target a baseline CPU or turn the feature off, in the VM and on the direct native backend. Because the answer depends on the machine, a `const` initializer or compile-time code such as a deriver can't call them.
+`std.cpu`, new in 0.0.21, reports whether the running machine supports AVX-512, so you can pick a faster code path: `has_avx512_v4()` for the x86-64-v4 base, and `has_avx512_vnni()`, `has_avx512_vbmi2()` and `has_avx512_bitalg()` for the extensions. Each returns `false` where the code can't run safely: on other architectures, on macOS x86-64, in builds that target a baseline CPU or turn the feature off, in the VM and on the direct native backend. Because the answer depends on the machine, a `const` initializer or compile-time code such as a deriver can't call them.
 
 ```blood
 test "the extensions include the base" {
@@ -135,7 +135,7 @@ test "the extensions include the base" {
 }
 ```
 
-## Beside std
+## cli and bind
 
 Two libraries ship with `std` under their own paths: `cli`, which builds [command-line apps](command-line-apps), and `bind.Pack`, a compact positional codec for caches and handoffs inside one build.
 

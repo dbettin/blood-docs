@@ -3,7 +3,7 @@ title: Structured concurrency
 description: A block that starts tasks can't return until all of them have finished.
 ---
 
-When you start two downloads at once, each one runs as a task. In Blood every task belongs to the block of code that started it, the way a school bus doesn't leave until every child is back on it. If the block is cancelled its tasks are cancelled too, and a task's failure comes back to the code that started it, so no task is left running on its own.
+When you start two downloads at once, each one runs as a task. Every task belongs to the block of code that started it, and the block waits for all of them, like a school bus that doesn't leave until every child is back on it. Cancelling the block cancels its tasks. If a task fails, the failure comes back to the code that started it.
 
 ## Running tasks
 
@@ -122,11 +122,11 @@ let token = std.tasks.scope_token()
 while !token.is_cancelled() { work_a_bit() }
 ```
 
-`CancelSource` lets you cancel a group of tasks from outside. Cancelling wakes `sleep`, `CancelToken.wait`, `WaitFlag.wait_cancel`, `Channel.recv` and `Channel.send` and, except on VM fibers, `wait_any`. A cancelled `recv` or `send` answers as if the [channel](channels-sync#channel) were closed. Up to 0.0.20, channels didn't wake on cancel. Cancelling doesn't wake `Semaphore.acquire` or `Latch.wait`, so use their `_timeout` forms.
+`CancelSource` lets you cancel a group of tasks from outside. Cancelling wakes `sleep`, `CancelToken.wait`, `WaitFlag.wait_cancel`, `Channel.recv` and `Channel.send` and, except on VM fibers, `wait_any`. A cancelled `recv` or `send` behaves as if the [channel](channels-sync#channel) were closed. Up to 0.0.20, channels didn't wake on cancel. Cancelling doesn't wake `Semaphore.acquire` or `Latch.wait`, so use their `_timeout` forms.
 
 ## Testing concurrent code
 
-`std.tasks.Tasks.Deterministic` runs tasks as fibers on one thread with a seeded scheduler, so a concurrency test gives the same interleaving every run. Add `std.tasks.SimClock` and sleeps cost no real time. A failing run prints a seed you can replay.
+`std.tasks.Tasks.Deterministic` runs tasks as fibers on one thread, and its seeded scheduler gives a test the same interleaving every run. With `std.tasks.SimClock` added, sleeps take no real time. A failing run prints a seed you can replay.
 
 The fibers exist only in Blood's VM. `blood test` runs a test that provides `Deterministic` or `SimClock` there on its own, and refuses `--engine native` for it. In a built program, `Deterministic` runs each `fork` to the end on the calling thread, so `race` can pick a different winner and `with_timeout` can't cut a blocked or slow body short. Use `PoolTasks` outside tests.
 

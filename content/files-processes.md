@@ -3,7 +3,7 @@ title: Files, processes and sockets
 description: Everything a Blood program does with the disk, other programs or the network goes through a service in std.sys, so tests can run it in memory.
 ---
 
-Blood reaches the outside world through services in `std.sys`: `Fs` for files, `Process` for other programs, `Net` for sockets and `Stdio` for the terminal. A function names the ones it uses in `needs`, `main` gets the real ones, and a test can [provide](effects) an in-memory layer instead, so every example on this page runs without touching your disk.
+The services in `std.sys` are `Fs` for files, `Process` for other programs, `Net` for sockets and `Stdio` for the terminal. A function lists the ones it calls in `needs`. `main` provides the real services, but the file examples on this page [provide](effects) an in-memory layer and never touch your disk.
 
 Each call can fail with `std.sys.IoError`, which has a `kind` (`NotFound`, `Denied`, `Exists`, `IsDir`, `NotEmpty`, `TimedOut`, `BrokenPipe` and a few more) and the `path`, program or address it was about.
 
@@ -37,11 +37,11 @@ test "save and load settings" {
 | `Fs.exists`, `make_dir_all`, `create_dir`, `remove`, `remove_tree`, `rename`, `copy_file` | What their names say |
 | `Fs.read_regular_bounded(path, max)` | Read a regular file, refusing one larger than `max` bytes or that isn't a regular file |
 
-None of the three leaves a half-written file behind if the program crashes. Use `write_atomic` for files you rewrite often, such as caches, where losing the last write in a power cut doesn't matter and the flush would cost time.
+None of the write calls in the table leaves a half-written file behind if the program crashes. For files you rewrite often, such as caches, `write_atomic` saves the time a flush takes, as long as losing the last write in a power cut doesn't matter.
 
 Paths are `str`, and `std.path.join(a, b)` puts them together with the right separator. A name that may not be valid UTF-8 has an `_os` version of each call that takes a `std.path.OsPath`.
 
-## When a file isn't there
+## Handling a missing file
 
 Catch the kind of failure you expect and pass the rest on:
 
@@ -62,7 +62,7 @@ test "a missing file falls back" {
 
 When any failure should give the default, `std.sys.Fs.read_text(path) ?? "theme = light"` is shorter.
 
-## Large files, a piece at a time
+## Reading a file in pieces
 
 `Fs.open` returns a `std.os.Fd`, a [linear](linear-types) handle the compiler makes you close. `defer` closes it on every way out of the block, failures included:
 
@@ -107,7 +107,7 @@ test "lock a file while you change it" {
 
 ## Running other programs
 
-`std.sys.command(program)` makes a `std.sys.Command`, which captures standard output and error by default. `std.sys.arg` adds one argument at a time, so nothing goes through a shell and spaces in an argument are safe. `Process.run` waits for the program and returns its `Output`:
+`std.sys.command(program)` makes a `std.sys.Command`, which captures standard output and error by default. `std.sys.arg` adds one argument, and spaces in it are safe because nothing goes through a shell. `Process.run` waits for the program and returns its `Output`:
 
 ```blood
 test "run a program" {
@@ -132,7 +132,7 @@ test "a failing program" {
 
 `run` fails with `std.sys.Nonzero` when the exit code isn't 0, and that failure keeps the whole `Output` with `stdout`, `stderr` and `status`. A program that can't be found fails with `IoError`.
 
-`Command` is a struct, so set the other fields when you make it:
+The working directory, environment and time limit are fields you set when you make the `Command`:
 
 ```blood
 test "a working directory, an environment and a time limit" {
@@ -153,7 +153,7 @@ test "a working directory, an environment and a time limit" {
 
 `env: .Some(...)` replaces the whole environment, and `.None` keeps yours. A program still running after `timeout_ns` is killed and the run fails with `TimedOut`. In a Blood string, `$$` is a literal `$`.
 
-To run many programs, `std.sys.run_batch(cmds, width)` keeps up to `width` of them going at once and returns the outputs in the order you gave:
+`std.sys.run_batch(cmds, width)` runs a list of commands, up to `width` at a time, and returns their outputs in the order of the list:
 
 ```blood
 test "several programs at once" {
@@ -170,7 +170,7 @@ test "several programs at once" {
 }
 ```
 
-In a test that shouldn't start real programs, provide `std.sys.Process.Test`. Every command then succeeds with empty output, and you check what your code did with it:
+In a test that shouldn't start real programs, provide `std.sys.Process.Test`, which makes every command succeed with empty output:
 
 ```blood
 test "a fake process layer" {
@@ -209,7 +209,7 @@ test "standard input and output" {
 
 `std.sys.Net` has TCP and UDP. `listen` returns a listening socket, `accept` waits for a client, `connect` opens a connection, and `send` and `recv_upto` move bytes. Every socket is a linear `std.os.Fd`, closed with `Net.close` or `close_quiet`.
 
-`std.sim.NetEnv` runs the same calls on a simulated network inside the test, so a client and a server can talk without opening a port:
+In a test, `std.sim.NetEnv` runs the same calls on a simulated network without opening a port:
 
 ```blood
 fn answer(move client: std.os.Fd) needs { std.sys.Net } fails { std.sys.IoError } {
@@ -237,9 +237,9 @@ test "a client and a server on the in-memory network" {
 }
 ```
 
-Port 0 asks for any free port, and `local_port` says which one you got. `ListenOptions` sets `backlog`, `reuse_addr`, `reuse_port` and `v6_only`. For UDP, make a socket with `Net.socket(family, .Datagram)`, `bind` it, and use `send_to` and `recv_from`. Name lookup is its own service, `std.sys.Dns`.
+Listening on port 0 picks any free port, and `local_port` returns its number. `ListenOptions` sets `backlog`, `reuse_addr`, `reuse_port` and `v6_only`. For UDP, make a socket with `Net.socket(family, .Datagram)`, `bind` it, and use `send_to` and `recv_from`. Name lookup is its own service, `std.sys.Dns`.
 
-To wait on many sockets in one thread, `std.sys.Poll` registers descriptors under tokens and `wait` returns the ones that are ready, using epoll on Linux and kqueue on macOS. Most programs are better served by the [`http`](http-sql) package, or by [tasks](structured-concurrency) that each block on one connection.
+To wait on many sockets in one thread, register their descriptors with `std.sys.Poll`, each under a token. Its `wait` returns the ones that are ready, using epoll on Linux and kqueue on macOS. Most programs are better served by the [`http`](http-sql) package, or by [tasks](structured-concurrency) that each block on one connection.
 
 ## In main
 
@@ -253,4 +253,4 @@ fn main() -> u8 {
 }
 ```
 
-The functions below `main` keep their own `needs` lists, so each one says what it touches and a test can provide just that.
+The functions `main` calls still list their own `needs`, and a test of one provides only those services.

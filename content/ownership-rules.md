@@ -1,11 +1,11 @@
 ---
 title: The ownership rules
-description: Look here when the ownership checker refuses code you think is fine.
+description: The ownership checker accepts a program only if it follows these sixteen rules.
 ---
 
-The ownership checker accepts a program only if it follows the sixteen rules here. Rules 1 to 14 and 16 are built, and rule 15 is partly built. Each rule has a program the checker accepts and, where it helps, one it refuses, and both were run through the checker when these docs were built.
+Rules 1 to 14 and 16 are built, and rule 15 is partly built. Most rules come with a program the checker accepts, and some with one it refuses. All of them were run through the checker when these docs were built.
 
-## Words
+## Terms
 
 The rules use a few terms in a narrow sense. A place is a local or a path into one, such as `g`, `g.name` or `rows[i].n`. The owner is the one binding that frees a value, and a view is a read-only borrow of a place. A holder is anything that keeps a view: a local, a `view T` field, a `Vec<view T>` or a returned value. The places a view may point into are its origins, and the checker infers them for you.
 
@@ -277,7 +277,7 @@ pub fn hold(p: Place) -> u64 {
 }
 ```
 
-## 14. A Vec of views says so
+## 14. A Vec of views
 
 `Vec<view str>` holds views, and `Vec<str>` holds only owned text. `w.trim()` returns owned text, so it can go in a `Vec<str>`, but `w.trim_view()` there is `type_mismatch` and a borrowed parameter is `convention_mismatch`.
 

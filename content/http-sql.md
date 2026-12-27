@@ -5,7 +5,7 @@ description: Describe an HTTP API as a service, and Blood writes the router and 
 
 ## Declaring an API
 
-Put `@derive(http.Api)` on a [service](effects) and give each operation its method and path. The derive writes a router and a typed client from that one definition, and you answer the calls in an ordinary layer:
+Put `@derive(http.Api)` on a [service](effects) and give each operation its method and path. The derive writes the router and a typed client, and you implement the operations in an ordinary layer:
 
 ```blood
 @derive(std.Json, Eq, Show)
@@ -104,7 +104,7 @@ Each error in a handler's `fails` list becomes a response status, and it affects
 
 ### Calling other APIs
 
-The HTTP client is a service too, so a test can answer the requests with a stub, and the fetching code doesn't change:
+The HTTP client is a service too. In a test, a stub returns the responses and the fetching code stays the same:
 
 ```blood
 @derive(std.Json)
@@ -162,9 +162,9 @@ The `http` package also has cookies, forms, HTML and WebSockets.
 
 ### Routing by hand
 
-To read requests and build responses yourself, write an `http.App` layer, where `routes` gives each path a number and `handle` answers it. `main` provides it like a service layer: `provide { std.sys.Host, Site } { http.serve(8080)? }`.
+To read requests and build responses yourself, write an `http.App` layer, where `routes` gives each path a number and `handle` returns the response for that number. `main` provides it like a service layer: `provide { std.sys.Host, Site } { http.serve(8080)? }`.
 
-`http.serve_file`, new in 0.0.21, answers from a directory. It sets `Content-Type`, `ETag` and `Last-Modified`, answers `If-None-Match` with 304 and `Range` with 206, and never lists a directory. It refuses paths that leave the root, including encoded ones such as `..%2F`:
+`http.serve_file`, new in 0.0.21, serves files from a directory. It sets `Content-Type`, `ETag` and `Last-Modified`, responds to `If-None-Match` with 304 and to `Range` with 206, and never lists a directory. It refuses paths that leave the root, including encoded ones such as `..%2F`:
 
 ```blood
 layer Site: http.App needs { std.sys.Fs } {
@@ -297,7 +297,7 @@ test "a transaction commits when its block returns" {
 
 The transaction commits when the block returns and rolls back when it fails. `sql.tx` starts a deferred transaction, `sql.tx_write` takes the write lock up front on SQLite, and `sql.tx_with(mode, ...)` takes any `sql.TxMode`.
 
-`sql.tx_retry` and `sql.tx_retry_write` take the total number of attempts and run the block again, with no delay, when the database reports `Busy` or `Timeout`. Their block returns a `Result`, so wrap its body in `try`, because a bare `?` fails at once without retrying. A `Timeout` during commit also retries, even if the commit went through, so keep the block safe to repeat.
+`sql.tx_retry` and `sql.tx_retry_write` take the total number of attempts and run the block again, with no delay, when the database reports `Busy` or `Timeout`. Their block returns a `Result`. Wrap its body in `try`, because a bare `?` fails at once without retrying. A `Timeout` during commit also retries, even if the commit went through, so keep the block safe to repeat.
 
 To call your existing `needs { sql.Db }` functions inside a transaction, wrap them in `provide { sql.InTx(tx.id()) } { ... }`. A transaction they start becomes a savepoint, and `sql.exec_script` fails with `Usage`. Without `InTx`, a nested transaction is a second transaction: SQLite fails with `Busy`, and PostgreSQL runs it on another connection.
 
@@ -367,7 +367,7 @@ let inserted = out.exec(ins)?
 let item = out.one(one)?
 ```
 
-Three more layers wrap whatever database layer you provide:
+These layers wrap the database layer you provide:
 
 | Layer | Effect |
 |---|---|

@@ -1,9 +1,9 @@
 ---
 title: The blood command
-description: Most days you only need blood check, blood test and blood build.
+description: Every Blood tool is a verb of one program called blood.
 ---
 
-The rest of your work with Blood goes through the same `blood` binary, from linting, benchmarking and profiling to looking up a signature, adding a package, switching compiler versions and running the language server. The verbs and flags here are from blood 0.0.24, and `blood VERB -h` prints the flags for any one verb.
+The verbs and flags here are from blood 0.0.24, and `blood VERB -h` prints the flags for any one verb. `check`, `test` and `build` cover most daily work.
 
 ## All commands
 
@@ -267,9 +267,9 @@ Ask for several names in one call, since each call opens the store again. `--all
 
 ## profile
 
-`blood profile ENTRY` builds a program, runs it, and prints a one-screen diagnosis. The flags choose what it measures, and [Performance](performance) has a table of which one answers which question:
+`blood profile ENTRY` builds a program, runs it, and prints a one-screen diagnosis. The flags choose what it measures, and [Performance](performance) lists them by what you want to find:
 
-| Flag | Answers |
+| Flag | Effect |
 |---|---|
 | `--lines`, `--sample` | Which lines take the time, from a sampling profiler |
 | `--callers SUBSTR` | Who calls a hot function |
@@ -327,7 +327,7 @@ blood rewrite --pass explicit-visibility          # preview one kind of change
 
 ## load
 
-Other verbs read your edits on their own, so you rarely need `load` outside a large checkout or CI. `blood load DIR` records a checkout in the store and checks all of it, where DIR is the package or workspace root, not a member's folder. `--stage-only` records the files without checking, which is quick.
+`load` is mainly for large checkouts and CI, because other verbs read your edits on their own. `blood load DIR` records a checkout in the store and checks all of it, where DIR is the package or workspace root, not a member's folder. `--stage-only` records the files without checking, which is quick.
 
 ## pkg
 

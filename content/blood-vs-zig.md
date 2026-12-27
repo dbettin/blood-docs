@@ -1,9 +1,9 @@
 ---
 title: Blood vs Zig
-description: Zig trusts you to free memory correctly, and Blood's compiler checks that you did.
+description: Blood frees memory for you and checks how you use it, which Zig mostly leaves to the programmer.
 ---
 
-Blood and Zig are both young, neither has a garbage collector, and both avoid hidden allocations and hidden control flow. They differ most on memory: Zig catches some mistakes while the program runs, and Blood refuses to compile code that breaks its ownership rules.
+Blood and Zig are both young. Neither has a garbage collector, and both avoid hidden allocations and hidden control flow. They differ most in how they handle memory mistakes. Zig catches some while the program runs, and Blood refuses to compile code that breaks its ownership rules.
 
 The Zig examples were compiled with Zig 0.17.1 and the Blood examples with {{VERSION}}.
 
@@ -71,7 +71,7 @@ test "view into a list" {
 
 </div>
 
-Zig compiled this, and the test printed `expected 1, found 6148914691236517205`. The strange number is there because the test allocator overwrites freed memory to expose exactly this kind of bug. Blood refused to compile its version, which uses strings because `v[0]` on a list of numbers is a copy and can't go wrong this way.
+The Zig version compiles, and its test prints `expected 1, found 6148914691236517205`. That number comes from the test allocator, which overwrites freed memory to expose this kind of bug. Blood refuses to compile its version. The Blood test uses strings because `v[0]` on a list of numbers is a copy and can't go wrong this way.
 
 ## Freeing memory
 
@@ -100,7 +100,7 @@ test "freed for you" {
 
 </div>
 
-Blood frees the list when its owner goes away. Files and tasks are different, because somebody has to decide what happens to them, so they are [linear types](linear-types) and forgetting to close one is a compile error.
+Blood frees the list when its owner goes away. It doesn't do that for files and tasks, because you have to decide what happens to them. They are [linear types](linear-types), and forgetting to close one is a compile error.
 
 You get more control in Zig, where every function that allocates takes the allocator as an argument and you can pick a different one for each call. Blood has one general allocator, plus [arenas](memory#arenas) for scratch memory.
 
@@ -110,7 +110,7 @@ You get more control in Zig, where every function that allocates takes the alloc
 
 ## Side effects
 
-The two are close here. In Zig, code that reads files, opens sockets or sleeps is handed an `Io` value. In Blood it lists the services in `needs` and the caller provides them.
+The two are close here. Zig code that reads files, opens sockets or sleeps takes an `Io` value as an argument. A Blood function lists the services in `needs`, and its caller provides them.
 
 <div class="vs">
 
@@ -157,7 +157,7 @@ test "read the page size from a file" {
 
 </div>
 
-`Io` is an ordinary argument, so a Zig function can get by without it: `std.debug.print` writes to stderr and never asks for one. Blood checks the list, which means a function without `needs` can't reach a file or the clock, and neither can anything it calls. The same lists are what [capabilities](capabilities) use to limit a package.
+`Io` is an ordinary argument, and a Zig function can have side effects without it. `std.debug.print`, for example, writes to stderr and doesn't take one. Blood checks the list. A function without `needs` can't reach a file or the clock, even through another function. [Capabilities](capabilities) use the same lists to limit a package.
 
 ## Errors
 
@@ -207,7 +207,7 @@ If you write `!u64`, Zig infers the whole error set. In Blood you have to list t
 
 ## Code that runs while compiling
 
-Both run ordinary functions at compile time, but Zig takes it further. Types are values there, so a function can take a type and return a new one, and that's how Zig does generics. Blood has separate syntax for generics, and code that writes other code goes through [`@derive`](derive). That's less flexible, but a generic function is checked once against its bounds, so a mistake shows up where the function is written.
+Both run ordinary functions at compile time, but Zig takes it further. Types are values in Zig, and its generics are functions that take a type and return a new one. Blood has separate syntax for generics, and code that writes other code goes through [`@derive`](derive). That's less flexible, but a generic function is checked once against its bounds, so a mistake shows up where the function is written.
 
 ## Overflow
 
@@ -215,9 +215,9 @@ Add 10 to a `u8` holding 250 and both programs stop, in a normal build. With `-O
 
 ## Speed
 
-Nobody has published a benchmark of Blood against Zig, so there's no telling which is faster. Both use LLVM for optimized builds. The [benchmarks](benchmarks) page has Blood against C, C++ and Rust programs.
+Nobody has published a benchmark of Blood against Zig. Both use LLVM for optimized builds. The [benchmarks](benchmarks) page has Blood against C, C++ and Rust programs.
 
-Both can recheck quickly after an edit. Blood does this by default, while in Zig 0.17 you turn it on with `zig build -fincremental --watch`, which works for most projects on x86-64 Linux.
+Both can recheck quickly after an edit. Blood does this by default. In Zig 0.17 you turn it on with `zig build -fincremental --watch`, which works for most projects on x86-64 Linux.
 
 </div>
 

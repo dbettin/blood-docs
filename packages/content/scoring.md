@@ -3,7 +3,7 @@ title: How scores work
 description: Every package gets a score out of 100 from facts anyone can check in its source, and a separate star rating from the people who use this site.
 ---
 
-A package page shows two numbers, kept apart so you can tell a well-documented package from a well-liked one.
+Both numbers are on the package's page. They're kept apart because a well-documented package isn't always a well-liked one.
 
 <div class="two-nums">
 <div class="num-card"><span class="num-kind">Score, 0 to 100</span><b>From the source</b><p>Seven checks read from the package's files. Same rule for every package, and you can check each line.</p><a href="#the-score">How it adds up</a></div>
@@ -12,7 +12,7 @@ A package page shows two numbers, kept apart so you can tell a well-documented p
 
 ## The score
 
-The score adds up seven checks. Each one reads the package's files at the commit shown on its page, with the same rule for every package. Nothing is weighted by hand and no package gets extra points.
+The score adds up seven checks, which read the package's files at the commit shown on its page. The rule is the same for every package, and no scores are adjusted by hand.
 
 {{SCORE_PARTS}}
 
@@ -32,7 +32,7 @@ Each package page lists the seven lines with what was found, such as "70 of 71 p
 
 ### What the score doesn't say
 
-The score can't tell you whether the code is correct, fast or safe. It doesn't compile the package. A package can score well and still not build with the current Blood, or be a good package with a low score because its author keeps docs elsewhere.
+The package is never compiled, so one with a high score may not even build with the current Blood. The score can't tell you if the code is correct, fast or safe either. A good package can also score low because its author keeps docs elsewhere.
 
 GitHub stars are shown on community pages but don't count. They mostly measure how long a repository has been public.
 
@@ -46,9 +46,9 @@ Anyone can give a package one to five stars on its page. Ratings start empty: ev
 - The page shows the average and how many people rated. Below three ratings it shows the count only.
 - Ratings never change the score.
 - One address can send at most 30 ratings an hour.
-- They are stored on this site's server, with a random id your browser makes. No account and no cookie.
+- They are stored on this site's server, with a random id your browser makes. You don't need an account, and no cookie is set.
 
-This is mostly an honor system. Someone who wants to can clear their browser storage and rate twice, within that limit, so read a rating with a few votes as a hint, not a verdict.
+This is mostly an honor system. Someone who wants to can clear their browser storage and rate twice, within that limit. Don't rely much on a rating with only a few votes.
 
 ## Where the facts come from
 

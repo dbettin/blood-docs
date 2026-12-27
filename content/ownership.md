@@ -3,13 +3,13 @@ title: Ownership
 description: Every value has one owner, and the compiler refuses code that uses a value after it's gone.
 ---
 
-Blood doesn't need a garbage collector, because the compiler tracks who owns each value and who is borrowing it. Think of a book you own: several friends can read it at once, or one can take it to write notes in, and once you give it away it's no longer yours to lend.
+Blood has no garbage collector. The compiler tracks which variable owns each value and which code is borrowing it. Think of a book you own. Several friends can read it at once, or one can take it to write notes in, and after you give it away you can't lend it to anyone.
 
 ## Owners and borrows
 
-Each value has one owner, and the owner frees it. Other code can borrow the value, with either many readers at once or one writer, and the compiler checks that your code keeps to this.
+The owner frees the value. Until then other code can borrow it, with either many readers at once or a single writer.
 
-The rules are close to Rust's, but you never write a lifetime. The checker works out, for each function, what its result can point into and what it can change, and then checks every caller against that.
+The rules are close to Rust's, but you never write a lifetime. For each function, the checker works out what its result can point into and what it can change, and then checks every caller against that.
 
 > [!RUST]
 > There's no `'a`, and no `&` or `&mut` in types. Parameters and call sites say `mut` or `move` instead, and you don't need `mem::replace`. Blood also accepts some code Rust refuses, such as a `mut` call that changes a different field from the one you're viewing (see [the ownership rules](ownership-rules)).
@@ -121,9 +121,9 @@ test "clone is visible" {
 
 To get an owner from a view, use `.to_owned()` for a `view T`, or `.to_vec()` for a slice.
 
-When you're choosing how to pass a value, borrow it if you can, by passing it as a plain parameter or keeping a view with `v[i]` or `get_view`. If the caller is done with it, move it, though a local's last use moves it automatically, so that's often done for you. Only when neither works, copy it with `.clone()`, `.to_owned()` or `.to_vec()`.
+Borrow by default: pass a plain parameter, or keep a view with `v[i]` or `get_view`. If the caller is done with a value, move it. You often don't have to write that, because a local's last use moves it automatically. Copy with `.clone()`, `.to_owned()` or `.to_vec()` only when neither works.
 
-## Types decide how they're passed
+## Copy, affine and linear types
 
 | Kind | Declared with | On assignment |
 |---|---|---|
@@ -131,7 +131,7 @@ When you're choosing how to pass a value, borrow it if you can, by passing it as
 | Affine (default) | nothing | Moved; `.clone()` for a second copy |
 | Linear | `linear struct` / `linear enum` | Moved, and must be consumed exactly once |
 
-Blood uses [linear types](linear-types) to make sure files get closed and tasks get joined.
+Open files and running tasks are [linear](linear-types), which is how the compiler catches a file you never close or a task you never join.
 
 ## What the checker refuses
 

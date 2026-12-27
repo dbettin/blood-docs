@@ -3,9 +3,9 @@ title: Refinement types and contracts
 description: You can write a rule such as "at most 100" into a type, and the compiler removes the check where it can prove the rule holds.
 ---
 
-A refinement type is an ordinary type with a rule attached, such as "a number, but never more than 100". A value is checked once, where it enters the type, much like the height sign at a fairground ride, and the functions that receive it don't check it again.
+A refinement type is an ordinary type with a rule attached. A value is checked once, where it enters the type, like the height check at the entrance to a ride. The functions that receive it don't check it again.
 
-A contract puts the same kind of rule on a function. `requires` is what the caller has to get right before calling, and `ensures` is what the function promises about its answer.
+A contract puts the same kind of rule on a function. `requires` states what must be true before the call, and `ensures` what must be true of the result.
 
 ## Refinement types
 
@@ -43,7 +43,7 @@ pub fn half(p: Percent) -> u64 { p / 2 }
 pub fn unchecked(n: u64) -> u64 { half(n) }
 ```
 
-The error message names three fixes. You can guard the value with an `if`, convert with `Percent(n)`, which traps if the rule fails, or call `Percent.check(n)`, which returns an `Option`:
+As the error message says, you can guard the value with an `if`, convert with `Percent(n)`, which traps if the rule fails, or call `Percent.check(n)`, which returns an `Option`:
 
 ```blood
 pub type Percent = u64 where self <= 100
@@ -69,7 +69,7 @@ pub fn half(p: Percent) -> u64 { p / 2 }
 test "too big" { assert half(150) == 75 }
 ```
 
-### What rules can say
+### Supported rules
 
 The rule is a `bool` expression over `self`. Over unsigned integers the checker reasons about comparisons. Rules on other types, such as `type AbsPath = str where self.starts_with("/")`, are checked where the value is built with `AbsPath(s)`.
 

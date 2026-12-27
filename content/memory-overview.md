@@ -1,17 +1,17 @@
 ---
 title: Memory overview
-description: Every value has one owner, which frees it, so Blood needs no garbage collector and you never call free.
+description: Blood frees a value when its owner goes away. There's no garbage collector, and you never call free.
 ---
 
-The compiler follows each value from the line that makes it to the line that uses it last. It puts the free in for you and refuses code that would use a value after that.
+Every value has one owner at a time. The compiler tracks who that is, adds the code that frees the value, and rejects code that would use it after that.
 
 <figure class="ov" aria-label="The life of a list: made, borrowed, changed, moved and freed">
-<ol class="ov-steps"><li><b>Make</b><code>let xs = [1, 2]</code><span>This function owns the list</span></li><li><b>Lend</b><code>total(xs)</code><span>The call may read it</span></li><li><b>Lend to change</b><code>add(mut xs, 3)</code><span>The call may change it, and nobody else can look</span></li><li><b>Give away</b><code>keep(move xs)</code><span>The call owns it now</span></li><li class="end"><b>Freed</b><span>Where its last owner ends</span></li></ol>
+<ol class="ov-steps"><li><b>Make</b><code>let xs = [1, 2]</code><span>This function owns the list</span></li><li><b>Borrow</b><code>total(xs)</code><span>The call may read it</span></li><li><b>Borrow to change</b><code>add(mut xs, 3)</code><span>Only this call can use it until it returns</span></li><li><b>Move</b><code>keep(move xs)</code><span>The call owns it now</span></li><li class="end"><b>Freed</b><span>Where its last owner ends</span></li></ol>
 </figure>
 
-## Ownership in one example
+## Borrowing and moving
 
-Reading is the default. A call that changes a value says `mut`, and a call that takes it says `move`, both in the signature and where you call it:
+Unless you say otherwise, a function only reads its arguments. `mut` lets it change one and `move` hands it over, and you write the word both in the signature and at the call:
 
 ```blood
 pub fn total(xs: Vec<u64>) -> u64 {
@@ -32,15 +32,15 @@ test "lend, change, give away" {
 }
 ```
 
-If you know Rust, these are borrows and moves without lifetimes to write. If you know Go or Python, the new part is that a value you've given away is gone, and the compiler tells you when you forget.
+These are Rust's borrows and moves, without lifetimes to write. In Go or Python you could still use `xs` after the last line. Here that's a compile error, because `keep` owns it.
 
-## Values you have to finish with
+## Linear types
 
-Some values need more than freeing. A file has to be closed and a task has to be waited for. Those types are marked `linear`, and code that forgets one doesn't compile.
+Freeing the memory isn't enough for an open file, which has to be closed, or a task, which has to be waited for. Types like these are marked `linear`, and code that forgets one doesn't compile.
 
-## When one free per value is too slow
+## Arenas
 
-A parser may make thousands of small values and drop them all together. An arena gives them memory from one block and frees the block in one go.
+A parser can make thousands of small values and drop them all together, and freeing them one by one is slow. An arena puts them in one block of memory and frees the block.
 
 ## Pages in this section
 
@@ -48,9 +48,9 @@ A parser may make thousands of small values and drop them all together. An arena
 
 | Page | Read it to |
 |---|---|
-| [Ownership](ownership) | Learn borrows, moves and views |
+| [Ownership](ownership) | Learn how borrows, moves and views work |
 | [Ownership rules](ownership-rules) | Find out why the checker refused your code |
-| [Linear types](linear-types) | Make a value nobody can forget to close |
+| [Linear types](linear-types) | Define a type that has to be closed |
 | [Memory](memory) | See sizes, arenas, buffers and sharing between threads |
 
 </div>

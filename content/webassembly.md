@@ -35,7 +35,7 @@ Package {
 }
 ```
 
-`caps: []` says the package touches nothing outside its own memory. You test it natively like any other package and then build the module:
+`caps: []` means the package touches nothing outside its own memory. Test it natively, then build the module:
 
 ```sh
 blood test
@@ -64,7 +64,7 @@ console.log(e.count_words(ptr, text.length))   // 3n
 e.blood_free(ptr, text.length)
 ```
 
-A few details catch people out the first time they call a module:
+Other details of calling a module:
 
 - A `u64` comes back as a JavaScript `BigInt`, which is why the output is `3n`. A `u32` comes back as a signed number, so write `x >>> 0` to read it unsigned.
 - `blood_alloc` returns 0 when it fails.

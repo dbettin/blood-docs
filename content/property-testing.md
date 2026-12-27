@@ -3,7 +3,7 @@ title: Property testing
 description: blood test can make up inputs for you, then shrink a failing one until it's easy to read.
 ---
 
-The examples you write by hand, such as "25 rows need one page", only cover the cases you thought of. In a property test you state a rule that should hold for any input, such as "every row fits on some page", and let the runner try inputs against it. When one breaks the rule, Blood keeps looking for a smaller input that also breaks it, since "fails with 1 row" is easier to debug than "fails with 535".
+A test written by hand, such as "25 rows need one page", covers only a case you thought of. In a property test you state a rule that should hold for any input, such as "every row fits on some page", and the runner tries inputs against it. When one breaks the rule, Blood keeps looking for a smaller input that also breaks it, because a failure with 1 row is easier to debug than one with 535.
 
 ## A test with generated input
 
@@ -86,7 +86,7 @@ Use a `test` with a tape when one draw depends on another, as in the vault below
 
 ## A bank vault
 
-This example also comes from blood-lang.org. A vault takes deposits and withdrawals, and once it's locked its balance must never go down. The test draws up to ten random actions and checks the rule after each one. The version below has the fix, in which `Withdraw` returns early when the vault is locked.
+This example comes from blood-lang.org. A vault takes deposits and withdrawals, and once it's locked its balance must never go down. The test draws up to ten random actions and checks the rule after each one. The version below has the fix, in which `Withdraw` returns early when the vault is locked.
 
 ```blood
 @derive(Copy, std.Draw)

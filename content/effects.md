@@ -3,9 +3,9 @@ title: Effects
 description: A function lists the services it uses, and its caller picks the implementation.
 ---
 
-An effect is anything a function does besides working out its answer, such as reading a file, checking the clock or sending a request. In most languages you find out by reading the body and the body of everything it calls, but a Blood function says so on its first line.
+An effect is anything a function does besides working out its answer, such as reading a file, checking the clock or sending a request. Blood puts these in the function's signature. In most languages you'd have to read the body, and the body of everything it calls, to find them.
 
-Two more terms go with it. A **service** is the list of things you can ask for, such as "read this file", and a **layer** is the code that does the work. A lamp needs a wall socket but doesn't care whether a power station or a battery is behind it, and the same split lets a test plug in a battery.
+A **service** is a named set of operations, such as reading and writing files, and a **layer** is an implementation of a service. A service is like a wall socket: the lamp works the same whether the power comes from the grid or a battery. Tests use this to swap in a layer of their own.
 
 ## Declaring needs
 
@@ -13,9 +13,9 @@ Two more terms go with it. A **service** is the list of things you can ask for, 
 fn page_size() -> u64 needs { std.sys.Fs }
 ```
 
-`std.sys.Fs` is the service for files. One layer behind it is the real file system, and another keeps files in memory. `main` or a test picks the layers with `provide`, and everything it calls uses them.
+`std.sys.Fs` is the service for files. It has a layer for the real file system and one that keeps files in memory. `main` or a test picks the layers with `provide`, and everything it calls uses them.
 
-A function without `needs` can't read files, open sockets or check the clock, and neither can anything it calls. That lets a test swap in fake services without temp directories or a mocking library. The compiler turns each service call into a direct call to its layer, so there's no run-time cost.
+A function without `needs` can't read files, open sockets or check the clock, and neither can anything it calls. Tests can swap in fake services without temp directories or a mocking library. The compiler turns each service call into a direct call to its layer, which adds no run-time cost.
 
 ## Swap a service in a test
 
@@ -41,7 +41,7 @@ test "falls back when the file can't be read" {
 
 `std.sys.MemFs` keeps files in memory and starts empty in each `provide`, while `std.sys.Fs.Empty` fails every read.
 
-If a test forgets to provide the service, it doesn't compile, so it can't reach the real disk by accident:
+A test can't reach the real disk by accident, because it doesn't compile until it provides the service:
 
 ```blood refused=service_wiring
 pub fn page_size() -> u64 needs { std.sys.Fs } {
@@ -143,7 +143,7 @@ pub fn main() -> u8 needs { Greeter, std.sys.Stdio } {
 
 `default Greeter.Plain` lets a `main` that `needs { Greeter }` get that layer without a `provide`, though tests still choose explicitly. The default only works if `main` can build it: the layer must have no parameters and no `let`, `defer` or `errdefer` steps, and it can't fail. For any other layer, `main` leaves the service out of its `needs` and provides the layer in its body, or the checker refuses it with `service_wiring`. The same goes for a service with no default, such as `std.tasks.Tasks`.
 
-A `bundle` names a group of layers so tests can provide them together. Name layers `Service.Kind`, with `.Live` for the real thing, `.Memory` for in-memory, and other names for other behavior.
+A `bundle` names a group of layers so tests can provide them together. Name layers `Service.Kind`, with `.Live` for the real implementation, `.Memory` for an in-memory one, and other names for other behavior.
 
 Layers can also hold state, wrap other layers and clean up after themselves, which [Layers in depth](layers) covers.
 

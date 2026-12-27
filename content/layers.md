@@ -1,9 +1,9 @@
 ---
 title: Layers in depth
-description: The provide block decides which layer answers, and one layer can wrap another.
+description: A provide block picks the layer for each service, and one layer can wrap another.
 ---
 
-A [service](effects) says what can be asked for, and a layer is the code that answers. For a `Notes` service, one layer might keep notes in memory and another in a database, and the code that saves a note can't tell which it got.
+A layer is an implementation of a [service](effects). A `Notes` service might have one layer that keeps notes in memory and another that keeps them in a database. The code that saves a note is the same for both.
 
 A small layer is only a few functions, but a layer can also keep state, open a connection when its `provide` block starts and close it when the block ends, or wrap another layer to add logging.
 
@@ -105,7 +105,7 @@ test "wrapping layers" {
 }
 ```
 
-Wrapping layers stack on top of the base layer wherever the base sits in the list, and they stack left to right, so the last one written sits closest to the body. In the test above, a write goes through `Log.Upper` first, then `Log.Stamped`, then `Log.Memory`. Layers called with arguments, such as `provide { Log.Memory, Log.Tag(2), Log.Tag(3) }`, follow the same rule, so `Log.Tag(3)` sits closest to the body.
+Wrapping layers stack on top of the base layer wherever the base sits in the list, and they stack left to right, with the last one written closest to the body. In the test above, a write goes through `Log.Upper` first, then `Log.Stamped`, then `Log.Memory`. Layers called with arguments, such as `provide { Log.Memory, Log.Tag(2), Log.Tag(3) }`, follow the same rule, which puts `Log.Tag(3)` closest to the body.
 
 Up to 0.0.20, bare names like `Log.Upper` stacked in a fixed order that ignored the order you wrote. If you relied on that order, check your `provide` lists.
 
@@ -140,9 +140,9 @@ Within one `provide`, layers for different services can come in any order, becau
 
 To choose between layers that provide several services, write `Service = Layer`.
 
-## Who may provide what
+## Where provide is allowed
 
-Only roots, meaning `main` and tests, provide the system's services such as the file system and the network. A helper function that wants to provide one must already hold that service in its own `needs`, or the checker refuses it with `service_wiring`. Without this rule, a function could start using the disk by providing it to itself, and its `needs` would no longer tell you what it touches.
+Only roots, meaning `main` and tests, provide the system's services such as the file system and the network. A helper function can provide one only if that service is already in its own `needs`. Otherwise the checker refuses it with `service_wiring`, because a function that provided the file system to itself could use the disk without listing it in `needs`.
 
 Any function may write `provide { std.mem.Arena }`, because an [arena](memory#arenas) only hands out memory.
 

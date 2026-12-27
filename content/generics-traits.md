@@ -3,9 +3,9 @@ title: Generics and traits
 description: Write a function once and it works for every type that has the operations it uses.
 ---
 
-The `T` in `largest` is a type parameter, so you write `largest` once instead of once per number type. Its bound, `std.Ord + std.Copy`, limits `T` to types that can be compared and copied. Each name in a bound is a trait, which lists functions a type must have, such as the one that compares two values.
-
 ## Generic functions
+
+The `T` in `largest` is a type parameter. Its bound, `std.Ord + std.Copy`, limits `T` to types that can be compared and copied. Each name in a bound is a trait, which lists functions a type must have, such as the one that compares two values.
 
 ```blood
 pub fn largest<T: std.Ord + std.Copy>(xs: [T]) -> Option<T> {
@@ -23,7 +23,7 @@ test "generic function" {
 }
 ```
 
-The compiler infers type arguments from the arguments and the expected result, so you only write them, as in `largest<u64>(...)`, when nothing else fixes them. Generic code is compiled once per type it's used with, so there's no run-time dispatch.
+The compiler infers type arguments from the arguments and the expected result. When neither fixes them, write them out, as in `largest<u64>(...)`. Generic code is compiled once per type it's used with and has no run-time dispatch.
 
 ## Generic types
 
@@ -44,7 +44,7 @@ test "generic struct" {
 
 ## Traits
 
-A trait names operations a type can provide, and its methods can have default bodies:
+A trait's methods can have default bodies, as `describe` does here:
 
 ```blood
 pub trait Area {
@@ -71,7 +71,7 @@ test "traits" {
 }
 ```
 
-There are no trait objects (`dyn Trait`) yet. When you need a list of different shapes, use an enum with one variant per shape, and when the choice depends on configuration, use a [service](effects) with one layer per implementation.
+There are no trait objects (`dyn Trait`) yet. For a list of different shapes, use an enum with one variant per shape. If configuration decides which implementation runs, use a [service](effects) with one layer per implementation.
 
 ## The standard traits
 

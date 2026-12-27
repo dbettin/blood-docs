@@ -1,11 +1,11 @@
 ---
 title: Control flow
-description: if and loop return values, so you rarely declare a variable just to fill it in later.
+description: if and loop return values that you can assign to a variable.
 ---
 
 ## if
 
-`if` is an expression, so the branch that runs gives its value:
+The value of an `if` is the last expression of the branch that runs:
 
 ```blood
 pub fn sign(x: i64) -> str {
@@ -145,4 +145,4 @@ test "defer and errdefer" {
 }
 ```
 
-`errdefer` runs only when the block fails, and it can't fail itself. A trap stops the program, so deferred actions don't run at all in that case. Cleanup comes up again in [Errors](errors#cleanup), and [Linear types](linear-types) covers values that must be consumed.
+`errdefer` runs only when the block fails, and it can't fail itself. Neither `defer` nor `errdefer` runs after a trap, which stops the program. [Errors](errors#cleanup) has an example that closes a file with `defer`, and [Linear types](linear-types) covers values that must be consumed.

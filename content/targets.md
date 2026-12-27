@@ -159,7 +159,7 @@ By default, Blood builds for a modern CPU baseline, because its SIMD code gains 
 | Apple silicon | `apple-m1` |
 | WebAssembly | 128-bit SIMD, bulk memory, sign extension |
 
-A program built this way won't start on an older CPU, so to build for one, set `BLOOD_CPU`:
+A program built this way won't start on an older CPU. Set `BLOOD_CPU` to build for one:
 
 ```sh
 BLOOD_CPU=generic blood build app.main      # any CPU of that architecture
@@ -178,4 +178,4 @@ A Blood library can be called from C, Swift, or anything else that speaks the C 
 blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 ```
 
-[FFI](ffi) covers what goes in the library and how to shape its functions.
+The header declares the functions you mark with `@export`, which [FFI](ffi) describes.

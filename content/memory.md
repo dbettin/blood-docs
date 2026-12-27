@@ -7,7 +7,7 @@ description: Blood frees a value when its owner goes away, and an arena frees ma
 
 The compiler picks the point where each value is freed, based on where its [owner](ownership) goes away. There's no garbage collector, ordinary values aren't reference counted or copied on write, and if your program copies something on the heap you'll see a `.clone()` in the code that does it.
 
-Reference counts exist only in the types built for sharing between threads, and their names tell you: `Shared<T>`, `Channel<T>`, `Sink<T>` and `std.sys.Waker`.
+Reference counts exist only in the types built for sharing between threads: `Shared<T>`, `Channel<T>`, `Sink<T>` and `std.sys.Waker`.
 
 ## Layout
 
@@ -50,7 +50,7 @@ pub fn sum_of_doubles(n: u64) -> u64 {
 test "arena" { assert sum_of_doubles(5) == 10 }
 ```
 
-An arena is the one service that needs no permission, because it only hands out memory, so any function can provide one. Arena memory doesn't count toward `@budget` limits.
+An arena is the one service any function can provide without permission, because it only hands out memory. Arena memory doesn't count toward `@budget` limits.
 
 ## Stable keys with SlotMap
 
@@ -69,7 +69,7 @@ test "slot map" {
 }
 ```
 
-A removed value's key goes stale and never matches the value that later reuses its slot. `get_view` and `remove` return `.None` for a stale key, and `update` fails with `NotFound`. Removing moves the last value into the gap, so the order of `values_view()` changes but no key does. `key.raw()` turns a key into a nonzero `u64`, for a poll token or a timer payload, and `SlotMap.Key.from_raw(n)` turns it back, or gives `.None` for a word no map hands out. A raw word is easy to guess, so treat one that comes from outside as input to check.
+A removed value's key goes stale and never matches the value that later reuses its slot. `get_view` and `remove` return `.None` for a stale key, and `update` fails with `NotFound`. Removing moves the last value into the gap, which changes the order of `values_view()` but no key. `key.raw()` turns a key into a nonzero `u64`, for a poll token or a timer payload, and `SlotMap.Key.from_raw(n)` turns it back, or gives `.None` for a word no map hands out. A raw word is easy to guess, so treat one that comes from outside as input to check.
 
 `into_values(move m)` ends the map and returns its values, which is how a map of linear values ends. When nothing is ever removed, use an arena instead, and when you already have a key, use `Map`.
 
@@ -108,7 +108,7 @@ If you forget to release a `Shared<T>`, the build fails, since it's a [linear ty
 
 Each thread keeps freed small blocks and reuses them. After a burst, a thread keeps part of its peak, and it gives everything back when it exits. Larger blocks go to the system allocator.
 
-Three variables help find memory bugs:
+These environment variables help find memory bugs:
 
 | Variable | Effect |
 |---|---|

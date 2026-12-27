@@ -20,7 +20,7 @@ The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/
 
 ## Install it
 
-The quickest way is to let the agent do it. Paste this into Claude Code, Amp, Codex or another coding agent:
+To have the agent install it, paste this into Claude Code, Amp, Codex or another coding agent:
 
 ```text
 Set up Blood from https://github.com/anomalyco/blood and read its skill.
@@ -44,12 +44,12 @@ Run `blood guide` for syntax/laws, `blood guide std` for typed stdlib signatures
 Run `blood check` and `blood test` after edits (both auto-sync disk).
 ```
 
-## What's in it
+## Contents
 
 | Part | Covers |
 |---|---|
 | The loop | Edit, then `blood test`. `check`, `lint` and `build` once at the end |
-| Write this, not that | A table of current syntax next to the old or Rust-like form an agent will reach for |
+| Write this, not that | A table of current syntax next to the old or Rust-like form agents tend to write |
 | Everyday std signatures | Text, bytes, `Vec`, `Map`, `Option`, `Result`, files, stdio, JSON and paths, with exact types. The same card as [`blood guide std`](blood-guide#std) |
 | Already exists | Blood's own packages by area, so an agent adds a dependency instead of writing a CSV parser |
 | A project | Requirements and the smallest manifest |
@@ -86,4 +86,4 @@ From the skill's own table:
 
 ## Help from the compiler
 
-[`blood guide`](blood-guide), `blood show --sig` and `blood map --sig` answer lookups offline from the installed version, so an agent can look a signature up where it would otherwise guess. Each [diagnostic](diagnostics) has a stable code and a fix, and `--json` makes them easy to parse. [`blood test`](cli) reruns only what an edit could affect, so an agent can run it after every change, which is the loop [Working with agents](with-agents) describes.
+[`blood guide`](blood-guide), `blood show --sig` and `blood map --sig` look up syntax and signatures offline from the installed version. Each [diagnostic](diagnostics) has a stable code and a fix, and `--json` makes them easy to parse. [`blood test`](cli) reruns only what an edit could affect, so an agent can run it after every change, as [Working with agents](with-agents) describes.

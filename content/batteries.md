@@ -1,18 +1,18 @@
 ---
 title: Included packages
-description: Packages for CSV, SQL, TLS, regex and images live in the compiler's own repository.
+description: Blood's own packages live in the same repository as the compiler.
 ---
 
 ## Adding a package
 
-Every package on this list is tested with the compiler on each change, and `blood pkg add csv` fetches the version of `csv` that matches the compiler you have. Most of them are written entirely in Blood, the SQLite engine, the TLS stack, the regex engine and the image codecs included.
+Every package on this list is tested with the compiler on each change, and `blood pkg add csv` fetches the version of `csv` that matches the compiler you have. Most of them are written entirely in Blood, including the SQLite engine, the TLS stack, the regex engine and the image codecs.
 
 ```sh
 blood pkg add csv
 blood map 'csv.*' --docs     # what it offers
 ```
 
-Some of this is in the standard library, so there's no package to add:
+Gzip and some other common formats are in the standard library and need no package:
 
 ```blood
 test "gzip round trip" {

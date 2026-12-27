@@ -60,9 +60,9 @@ blood update --check   # only say whether there is one
 
 Blood sends no usage data. If you set the `BLOOD_CALLS` environment variable, it logs the commands you run to `~/.blood/calls.jsonl` on your machine.
 
-Each release ships its upgrade notes next to the compiler, in `~/.blood/toolchains/v<version>/share/migrations/`. `UPGRADE.md` covers what changed, and `api-diff.txt` lists every std signature that was added, removed or changed. Until 1.0, any release can break syntax, APIs and the cache format, so read both before you upgrade a project.
+Each release ships its upgrade notes next to the compiler, in `~/.blood/toolchains/v<version>/share/migrations/`. `UPGRADE.md` covers what changed, and `api-diff.txt` lists every std signature that was added, removed or changed. Read both before you upgrade a project, because until 1.0 any release can break syntax, APIs and the cache format.
 
-A project can [pin a compiler version](packages#compiler-version). When you run `blood` inside it, Blood switches to that version and downloads it if you don't have it, though the download doesn't work on Windows yet. Blood {{VERSION}} refuses to run in a project pinned to anything older, so update an old pin with `blood toolchain use {{VERSION}}`.
+A project can [pin a compiler version](packages#compiler-version). When you run `blood` inside it, Blood switches to that version and downloads it if you don't have it, though the download doesn't work on Windows yet. Blood {{VERSION}} refuses to run in a project pinned to anything older. Update the pin with `blood toolchain use {{VERSION}}`.
 
 ## Editor support
 
@@ -70,7 +70,7 @@ Neovim can use `blood lsp`, the language server in the compiler, for errors, hov
 
 ## Offline help
 
-Short guides are compiled into the `blood` binary, so they work without a network connection:
+Short guides are compiled into the `blood` binary and work without a network connection:
 
 ```sh
 blood guide            # a one-screen start

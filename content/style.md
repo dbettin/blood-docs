@@ -5,7 +5,7 @@ description: Most of these habits come from Blood's own style guide.
 
 ## Comprehensions
 
-Say each entry has a `name` and an `ok` flag, and you want the names of the good ones. A loop collects them like this:
+This loop collects the names of the entries whose `ok` flag is set:
 
 ```blood show
 let names: Vec<str> = []
@@ -16,7 +16,7 @@ for entry in entries {
 }
 ```
 
-A comprehension says which names belong in the list instead:
+A comprehension puts the loop and the condition in one expression. This one collects sizes:
 
 ```blood
 @derive(Copy)
@@ -29,9 +29,9 @@ test "comprehension keeps the good ones" {
 }
 ```
 
-When the element owns its data, as `name` does in the loop, keep the `.clone()` in the comprehension too. The copy belongs to the new list, and the call shows the reader where it's made.
+When the element owns its data, as `name` does in the loop, keep the `.clone()` in the comprehension too, because the new list owns its copy.
 
-## Everyday idioms
+## Idioms
 
 - Leave out what context already fixes: `;`, binder types, generic arguments and number suffixes. Keep one cue such as `0u8` when the type is ambiguous.
 - Write variants with a leading dot: `.Some(v)`, `.None`, `.Ok(x)`.
@@ -48,7 +48,7 @@ With two flags, a door can be open and locked at the same time:
 @derive(Copy) pub struct Door { pub open: bool, pub locked: bool }
 ```
 
-As an enum it can't, so no code has to check for it:
+An enum rules that out:
 
 ```blood
 @derive(Copy, Eq) pub enum Door { Open, Closed, Locked }
@@ -69,11 +69,11 @@ test "only an open door lets you through" {
 
 ## Naming
 
-Start with `["Ada", "Bo", "Cam", "Dee"]` and take Bo out at index 1. `names.remove(1)` keeps the rest in order: Ada, Cam, Dee. `names.swap_remove(1)` fills the gap with the last name instead: Ada, Dee, Cam. Both return Bo. The longer name tells a reviewer you gave up order to avoid shifting every later element.
+Start with `["Ada", "Bo", "Cam", "Dee"]` and take Bo out at index 1. `names.remove(1)` keeps the rest in order: Ada, Cam, Dee. `names.swap_remove(1)` fills the gap with the last name instead: Ada, Dee, Cam. Both return Bo. `swap_remove` gives up the order to avoid shifting every later element, and a reviewer can see that from the name.
 
 Blood's library names follow one lexicon, so a name predicts what a call costs:
 
-| Prefix or word | Promise |
+| Prefix or word | Meaning |
 |---|---|
 | `as_*` | Reads the same data another way. `as_str_view` borrows |
 | `to_*` | Borrows and returns a new owned value |
@@ -88,7 +88,7 @@ Blood's library names follow one lexicon, so a name predicts what a call costs:
 | `finish` | Ends a builder |
 | `is_*`, `has_*`, `contains` | Questions that return `bool` |
 
-The way names are put together follows a few rules too:
+Rules for putting names together:
 
 - The path is the first word: `csv.parse_row`, `sql.Error`. Don't repeat it in the name, as in `csv.CsvParser`.
 - `Error` is a recoverable failure, `Options` holds per-call choices with defaults, `Config` holds long-lived settings, `Context` carries request-scoped data. Spell them out instead of writing `Opts`, `Cfg` or `Ctx`.

@@ -43,7 +43,7 @@ pub fn main() -> u8 needs { ui.WindowHost } {
 }
 ```
 
-Clicking a switch sends `Msg.Toggle(i)`, `on` flips that entry, and the next `draw` shows it. The state lives only in the `State` value, so there's no second copy to keep in sync.
+Clicking a switch sends `Msg.Toggle(i)`, `on` flips that entry, and the next `draw` shows it. The state lives only in the `State` value.
 
 To run it from a Blood checkout:
 
@@ -100,13 +100,13 @@ A shortcut matches its modifiers exactly, and it takes the key before a focused 
 
 ## Commands and motion
 
-`on` gets a `ui.Cmds<Msg>` to ask for things beyond the next frame: `push` and `send` a message, `after` a delay, `focus` an element, `animate`, `fullscreen` or `quit`.
+For anything beyond changing the state, `on` uses the `ui.Cmds<Msg>` it's passed: `push` and `send` a message, `after` a delay, `focus` an element, `animate`, `fullscreen` or `quit`.
 
 Animation is set in the style: `Style.transition` animates changes between frames, and `fade_enter` and `fade_exit` animate elements as they appear and disappear. `v.spring_size()` springs a fixed width or height to its new value, as the progress bar above does, and goes right after a leaf such as `v.rect`, first inside a group, or right after a group closes. For an animated number to draw with, use `v.spring(name, target, token)`. The app follows the system's reduced-motion setting, and `w.prefer(.Reduced)` turns reduced motion on.
 
 ## Skipping unchanged parts
 
-`draw` runs for every frame, so when part of the screen depends on a little data, use `v.memo(key, deps, body)`. It reuses that part from the last frame while `deps` is unchanged, and calls `body` only when it changes. `body` is a plain `fn` that can't capture locals or use services, so everything it reads comes in through `deps`.
+`draw` runs for every frame. When part of the screen depends on a little data, `v.memo(key, deps, body)` reuses that part from the last frame and calls `body` only when `deps` changes. `body` is a plain `fn` that can't capture locals or use services, so everything it reads comes in through `deps`.
 
 `deps` must implement `ui.Stamp`, which numbers, short strings, `Option`, tuples of up to four and `ui` value types such as `ui.Color` and `ui.Theme` do. For a large value such as a `Vec`, keep it in a `ui.Rev<T>`, new in 0.0.21. A `Rev` carries a stamp that changes on every `set` or `edit`, so the check compares one number instead of hashing the contents. `v.memo2` and `v.memo3` take two or three dependencies.
 
@@ -177,7 +177,7 @@ assert std.perf.heap_allocs() == before
 
 `ui.desktop` has file dialogs, opening links, revealing files in the file manager, dock badges, notifications, files and PNG images on the clipboard, and stored credentials in the macOS Keychain. Windows has dialogs and links but no badges, notifications or credentials. On Linux every call returns `Unsupported`. `ui.terminal` puts a terminal pane, built on `vt` and `pty`, inside a `ui` window.
 
-Limits to plan around:
+Limits:
 
 - On the desktop, only the left mouse button reaches your app.
 - On Linux there's no screen reader support, no input method under Wayland and no horizontal scrolling, and triangle edges aren't antialiased.
@@ -213,7 +213,7 @@ Up to 0.0.23, a project that added `ui` with `blood pkg add` didn't build on a L
 
 ## Previewing a view in the browser
 
-Blood's repository has a script that builds one view file into a page you can open in a browser, which is the quickest way to see a `ui` view without the desktop toolchain. It runs from a checkout of the repository at the tag that matches your compiler, and needs Bash, `rsync` and `wasm-ld`:
+Blood's repository has a script that builds one view file into a page you can open in a browser, without the desktop toolchain. It runs from a checkout of the repository at the tag that matches your compiler, and needs Bash, `rsync` and `wasm-ld`:
 
 ```sh
 git clone --branch v{{VERSION}} https://github.com/anomalyco/blood && cd blood
@@ -223,7 +223,7 @@ cd target/view && python3 -m http.server 8000
 
 The view file uses `namespace preview` and has a `Model` whose fields all have defaults, a `Msg` enum, and two functions: `pub fn draw(s: Model, mut v: ui.View<Msg>)` and `pub fn on(mut s: Model, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg>`. With no file it builds [`switches.blood`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/tools/ui-preview/switches.blood), a good one to copy. For your own view, `PREVIEW_HEIGHT` sets the height in pixels.
 
-The first build compiles `std` and the `ui` packages from source, which took 81 seconds on a 4-core Linux machine with 0.0.24, and the same inputs later reuse the module. The page draws with WebGPU and falls back to Canvas 2D without it. The script isn't part of the `blood` command, so the release notes may not mention changes to it.
+The first build compiles `std` and the `ui` packages from source, which took 81 seconds on a 4-core Linux machine with 0.0.24, and the same inputs later reuse the module. The page draws with WebGPU and falls back to Canvas 2D without it. The script isn't part of the `blood` command, and the release notes may not mention changes to it.
 
 ## Terminal apps
 

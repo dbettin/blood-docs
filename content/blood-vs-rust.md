@@ -3,7 +3,7 @@ title: Blood vs Rust
 description: Blood keeps Rust's ownership and drops its lifetimes, but it's pre-alpha and has far fewer libraries.
 ---
 
-If you know Rust, most of Blood will look familiar: it compiles to native code, has no garbage collector and checks ownership while compiling. A Blood signature also lists the files, clocks and sockets a function can touch. In practice the difference you'll feel most is age, since Rust has been stable since 2015 and Blood is pre-alpha.
+If you know Rust, most of Blood will look familiar: it compiles to native code, has no garbage collector and checks ownership while compiling. A Blood signature also lists the files, clocks and sockets a function can touch. The biggest practical difference is age. Rust has been stable since 2015, and Blood is pre-alpha.
 
 The Rust examples were compiled with Rust 1.100.1 and the Blood examples with {{VERSION}}.
 
@@ -42,7 +42,7 @@ Blood is worth a try if you like the idea of side effects in the signature, or y
 
 ## Lifetimes
 
-The result here could borrow from either argument, so Rust wants a lifetime to tie them together. Blood reads the body and works it out.
+The result here could borrow from either argument, and Rust needs a lifetime that says so. Blood works it out from the body.
 
 <div class="vs">
 
@@ -60,11 +60,11 @@ pub fn longer(a: str, b: str) -> view str {
 
 </div>
 
-What you lose is that the Blood signature no longer shows which argument the result borrows from. If that matters to callers, add `from { a, b }`.
+The drawback is that the Blood signature no longer shows which argument the result borrows from. If that matters to callers, add `from { a, b }`.
 
 ## Borrowing through a call
 
-`advance` only touches the score, so it should be fine to hold on to the name across the call. Rust goes by the signature, which borrows the whole struct, and refuses. Blood knows which fields `advance` changes and lets it through.
+`play` keeps a borrow of the name across a call that only changes the score. Rust refuses this because the signature of `advance` borrows the whole struct. Blood knows which fields `advance` changes and accepts it.
 
 <div class="vs">
 
@@ -98,13 +98,13 @@ pub fn play(mut g: Game) -> u64 {
 
 </div>
 
-In Rust you'd write `g.score += 1` in place, or pass only the score to a function. The stricter rule does buy you something, though: you can change the body of `advance` without ever breaking its callers, and in Blood you can't count on that.
+In Rust you'd write `g.score += 1` in place, or pass only the score to a function. The stricter rule has an advantage, though. You can change the body of `advance` without ever breaking its callers, and in Blood you can't count on that.
 
 Rust also refuses a function that returns a borrow from one branch and changes the source in the other. Rust's next borrow checker, Polonius, is meant to allow that and is [being tested on nightly](https://blog.rust-lang.org/2026/08/04/enabling-polonius-alpha-on-nighty). [The ownership rules](ownership-rules) has the Blood version.
 
 ## Cleanup
 
-Rust closes a file for you when its owner goes out of scope, but if closing fails you don't hear about it. Blood makes files [linear values](linear-types): you close them yourself, usually with `defer`, and the program doesn't compile if you forget. Strings, lists and other ordinary values are freed automatically in both.
+Rust closes a file when its owner goes out of scope, and an error from closing it is lost. In Blood, files are [linear values](linear-types). You close them yourself, usually with `defer`, and the program doesn't compile if you forget. Strings, lists and other ordinary values are freed automatically in both.
 
 </div>
 
@@ -112,7 +112,7 @@ Rust closes a file for you when its owner goes out of scope, but if closing fail
 
 ## Side effects
 
-Both of these read a file, but you can only tell from the signature in Blood. That also lets the test swap in an empty file system.
+Both functions read a file, but only the Blood signature says so. Listing the service also lets the test swap in an empty file system.
 
 <div class="vs">
 
@@ -142,7 +142,7 @@ test "no file" {
 
 </div>
 
-You can do the same in Rust by writing a trait for the file system and passing it in, but it's up to you where, and nothing flags the functions that go straight to `std::fs`. In Blood every function [works this way](effects).
+You can do the same in Rust by writing a trait for the file system and passing it in, but it's up to you where, and the compiler won't point out functions that go straight to `std::fs`. In Blood every function [works this way](effects).
 
 ## Errors
 
@@ -261,7 +261,7 @@ This is a generated workspace of 1.045 million lines, built with Blood and with 
 
 </div>
 
-So checking after an edit is much faster in Blood, but if you need a new binary after that edit, Cargo gets there first. Take the exact figures as provisional. They come from two or three runs each on a shared machine, and the packages form one long chain, which is hard on Cargo.
+Checking after an edit is much faster in Blood, but Cargo is quicker if you need a new binary after that edit. The exact figures are provisional. They come from two or three runs each on a shared machine, and the packages form one long chain, which is hard on Cargo.
 
 ### WebAssembly size
 

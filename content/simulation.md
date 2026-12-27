@@ -3,15 +3,15 @@ title: Simulation testing
 description: std.sim runs your code against a simulated disk, network and clock, cuts the power at chosen points, and replays any run exactly from its seed.
 ---
 
-Some bugs only show up when the power fails halfway through a save, or a reply arrives 30 ms late. `std.sim` lets a test cause those on purpose. It has layers for `std.sys.Fs`, `Net`, `Clock`, `Random` and the rest of `std.sys` that keep everything in memory, and every choice they make, such as which bytes a crash keeps or how long a packet takes, comes from one seeded stream. The same seed gives the same run, so a failure you find once you can repeat forever.
+Some bugs only show up when the power fails halfway through a save, or a reply arrives 30 ms late. `std.sim` lets a test cause those on purpose. It has in-memory layers for `std.sys.Fs`, `Net`, `Clock`, `Random` and the rest of `std.sys`. Every choice they make, such as which bytes a crash keeps or how long a packet takes, comes from one seeded stream.
 
-Your code doesn't change. It still says `needs { std.sys.Fs }`, and the test [provides](effects) a simulated layer instead of the real one.
+The code under test doesn't change. It keeps its `needs { std.sys.Fs }`, and the test [provides](effects) the simulated layer.
 
-## Pulling the plug during a save
+## Crashing the disk after a save
 
-`std.sim.SimDisk` holds a simulated disk, and `std.sys.SimFs` is the file system on it. The disk remembers what a real one would: bytes you wrote but didn't flush, and renames whose folder wasn't flushed. `std.sim.Disk.crash(seed)` simulates a power cut. Flushed data survives, and the seed decides whether each unflushed write is kept, lost or torn.
+`std.sim.SimDisk` holds a simulated disk, and `std.sys.SimFs` is the file system on it. Like a real disk, it can hold bytes you wrote but didn't flush, and renames whose folder wasn't flushed. `std.sim.Disk.crash(seed)` simulates a power cut. Flushed data survives, and the seed determines whether each unflushed write is kept, lost or torn.
 
-This test saves a file in two ways, cuts the power, and reads what's left:
+These tests save a file with and without a flush, cut the power, and read what's left:
 
 ```blood
 fn save_in_place(text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
@@ -54,11 +54,11 @@ test "an in-place save can lose the file" {
 }
 ```
 
-`save_in_place` truncates the file and writes it without a flush, so some seeds leave an empty file. `Fs.write_durable` writes a temporary file, flushes it, renames it over the old one and flushes the folder, so every seed leaves the old text or the new.
+Some seeds leave an empty file after `save_in_place`, because it truncates the file and writes it without a flush. `Fs.write_durable` writes a temporary file, flushes it, renames it over the old one and flushes the folder. With that, every seed leaves the old text or the new.
 
-## Every point the power could fail
+## Crashing at every step
 
-A crash after the save returns is only one case. The power could also fail between any two steps of it. `std.sim.sim_fs_cut_sweep` tries them all: it runs your operation once to count its writes, syncs and renames, then runs it again for each one, stops it just before and just after that step, and crashes the disk with 16 seeds at each stop. It also crashes the disk 16 times after a run that finished. You describe the test as a layer with three functions:
+The tests above only crash after the save returns, but the power could also fail between any two of its steps. `std.sim.sim_fs_cut_sweep` runs your operation once to count its writes, syncs and renames. Then it runs the operation again for each of those steps, stops it just before and just after the step, and crashes the disk with 16 seeds at each stop. It also crashes the disk 16 times after a run that finished. You describe the test as a layer with three functions:
 
 ```blood
 fn save_in_place(text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
@@ -97,11 +97,13 @@ test "every crash point" {
 }
 ```
 
-`setup` makes the starting files, `run` is the operation under test, and `verify` says whether a recovered disk is acceptable. For `write_durable` the sweep found 5 steps and ran 176 crash checks, and all of them kept the old or the new text. `bad.first_bad()` names the first step that failed. `(0, true)` means even a crash after the operation finished lost data, because nothing was flushed.
+`setup` makes the starting files, `run` is the operation under test, and `verify` returns whether a recovered disk is acceptable. For `write_durable` the sweep found 5 steps and ran 176 crash checks, and all of them kept the old or the new text.
+
+`bad.first_bad()` returns the first step that failed. Here `(0, true)` means even a crash after the operation finished lost data, because nothing was flushed.
 
 ## A failing disk
 
-`std.sim.Disk.faults` makes the disk fail on purpose. `eio_at: N` fails the Nth write, sync or truncate with `EIO`, and `space` caps the disk in bytes so a write past it fails with `ENOSPC`:
+Set disk errors with `std.sim.Disk.faults`. `eio_at: N` fails the Nth write, sync or truncate with `EIO`, and `space` caps the disk in bytes so a write past it fails with `ENOSPC`:
 
 ```blood
 fn errno(e: std.sys.IoError) -> i32 {
@@ -164,11 +166,11 @@ test "a slow network, replayed exactly" {
 }
 ```
 
-Nothing sleeps for real: `advance_ns` moves the simulated clock and delivers whatever is due, so the test runs in milliseconds. The random ID, the jitter and the timing all come from the recorded draws, and `check_exact` confirms the replay used every draw and no more.
+The test runs in milliseconds because it never sleeps. `advance_ns` moves the simulated clock and delivers whatever is due. The random ID, the jitter and the timing all come from the recorded draws, and `check_exact` confirms the replay used every draw and no more.
 
 `NetFaults` can also reset connections, return `EAGAIN`, drop UDP datagrams and time out connects, each one time in N, and `short_io` makes reads and writes short. When the tape's choice is 0 every fault is off, so shrinking a failure removes the faults it didn't need.
 
-## Finding the seed that breaks it
+## Testing many seeds
 
 Give a test a `seed: u64` parameter, as in [property tests](property-testing), and `blood test` runs it with many seeds and shrinks the one that fails. With `std.sim.Env.seed(seed)` at the top, the seed drives the whole simulated machine:
 
@@ -182,7 +184,7 @@ test "the server survives any network" (seed: u64) {
 }
 ```
 
-A failure prints a `bt1_` token, and `blood test --replay TOKEN` runs that exact machine again. `std.sim.Env.replay_token(suite, seed)` makes a token from inside a test, for logging.
+A failure prints a `bt1_` token, and `blood test --replay TOKEN` repeats that exact run. `std.sim.Env.replay_token(suite, seed)` makes a token from inside a test, for logging.
 
 ## Limits
 

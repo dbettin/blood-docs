@@ -3,11 +3,11 @@ title: Derive
 description: Write @derive above a type and the compiler fills in its equality, printing or JSON code.
 ---
 
-Comparing two structs field by field, or turning one into JSON, is dull code that's easy to get wrong when you write it by hand. With `@derive` you name the trait you want, and Blood writes that code from the type's own definition.
+Code that compares two structs field by field, or turns one into JSON, is easy to get wrong when you write it by hand. `@derive` takes the names of the traits you want and generates that code from the type's definition.
 
 ## Available derives
 
-Behind each `@derive(...)` is a Blood function that runs at compile time and writes the code. The compiler checks what it writes like code you wrote yourself, and regenerates it whenever the type changes, so the type and its code can't drift apart.
+Each derive is a Blood function that runs at compile time. The compiler checks the generated code like code you wrote yourself, and regenerates it whenever the type changes.
 
 | Derive | Generates |
 |---|---|
@@ -126,7 +126,7 @@ test "subcommands" {
 }
 ```
 
-In `main`, `cli.run<Notes> { n => ... }` parses the process's arguments, prints help and errors, and calls the closure with the result. [Command-line apps](command-line-apps) covers the rest: every attribute, environment variables, error styles and shell completions.
+In `main`, `cli.run<Notes> { n => ... }` parses the process's arguments, prints help and errors, and calls the closure with the result. [Command-line apps](command-line-apps) lists every attribute and explains environment variables, error styles and shell completions.
 
 ## Struct of arrays
 

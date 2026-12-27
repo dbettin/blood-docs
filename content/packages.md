@@ -11,7 +11,7 @@ Each package has a `package.blood`. It holds a plain Blood value that the compil
 Package { name: "app" }
 ```
 
-An app with dependencies has more in it:
+With dependencies it looks like this:
 
 ```blood show title="package.blood"
 Package {
@@ -130,7 +130,7 @@ http 0.1.0
 
 ## Publishing
 
-There's no central registry, so to publish a library, run `blood new mylib --lib`, push it to Git and tag it:
+Blood has no central registry. To publish a library, run `blood new mylib --lib`, push it to Git and tag it:
 
 ```sh
 git tag v0.1.0 && git push --tags
@@ -159,7 +159,7 @@ blood toolchain default {{VERSION}}   # what ~/.blood/bin/blood runs
 
 Downloads and `default` don't work on Windows yet, so install each version there yourself.
 
-Blood's own packages are locked to `refs/tags/vX.Y.Z`, so run `blood pkg update` after changing the version.
+Run `blood pkg update` after changing the version, because Blood's own packages are locked to `refs/tags/vX.Y.Z`.
 
 ## Environment
 

@@ -3,7 +3,7 @@ title: Basics
 description: Most of Blood fits in one table, and each row links to the page that explains it.
 ---
 
-## The language at a glance
+## Syntax summary
 
 <div class="glance">
 
@@ -22,14 +22,12 @@ description: Most of Blood fits in one table, and each row links to the page tha
 | [Missing value](types) | `let n = found ?? 0` | `Option` holds a value or nothing, and `??` fills the gap. There's no null |
 | [Error](errors) | `fn load() -> str fails { TooBig }` | The signature lists what can go wrong, and `?` passes it on |
 | [Ownership](ownership) | `add(mut xs, 3)` | A function only reads what you pass, unless you say `mut` or `move` |
-| [Effect](effects) | `fn save() needs { std.sys.Fs }` | A function that touches files, the network or the clock says so |
+| [Effect](effects) | `fn save() needs { std.sys.Fs }` | `needs` lists the outside services a function uses, such as files, the network or the clock |
 | [Rule on a type](refinement-contracts) | `type Percent = u64 where self <= 100` | A literal that breaks the rule doesn't compile |
 | [Tasks](structured-concurrency) | `all { users()?, orders()? }` | Runs both at once and waits for both |
 | [Test](testing) | `test "doubles" { assert twice(2) == 4 }` | Goes next to the code, and `blood test` runs it |
 
 </div>
-
-The rest of this page covers names, variables, numbers and strings. The links above go to the pages on everything else.
 
 ## Files and namespaces
 
@@ -70,7 +68,7 @@ test "Line.total multiplies" {
 }
 ```
 
-Paths use dots, never `::`. A function named `Line.total` whose first parameter is a `Line` is a method, so you can call it as `line.total(3)`. Constructors follow the same pattern: `T.new`, `T.with_capacity(n)`, `T.from_*`, and `T.open` for a resource.
+Paths use dots, never `::`. A function named `Line.total` whose first parameter is a `Line` is a method, called as `line.total(3)`. Constructors follow the same pattern: `T.new`, `T.with_capacity(n)`, `T.from_*`, and `T.open` for a resource.
 
 Only `//` and `///` comments exist, and `/* */` is a syntax error. A statement ends at the end of its line, and although `;` is accepted, you only need it to put two statements on one line. An empty block is `{}`.
 
@@ -87,9 +85,9 @@ test "let is reassignable" {
 }
 ```
 
-Every compound assignment exists: `+= -= *= /= %= |= &= ^= <<= >>=`.
+The compound assignments are `+= -= *= /= %= |= &= ^= <<= >>=`.
 
-Parameters, on the other hand, are [read-only borrows](ownership) unless the signature says `mut` or `move`.
+Parameters are [read-only borrows](ownership) unless the signature says `mut` or `move`.
 
 ## Constants
 
@@ -264,6 +262,6 @@ Bare items are public today, but that will change, so mark new items `pub` or `p
 
 Types, variants, traits and services are `UpperCamelCase`. Everything else is `snake_case`.
 
-These words are reserved, so you can't use them as names: `_`, `break`, `const`, `continue`, `else`, `ensures`, `enum`, `false`, `fn`, `for`, `if`, `let`, `loop`, `match`, `move`, `mut`, `namespace`, `priv`, `provide`, `recur`, `region`, `requires`, `return`, `self`, `Self`, `struct`, `test`, `true`, `try` and `while`. `recur` and `region` belong to old syntax but are still reserved. Other keywords, such as `needs`, `fails`, `catch`, `is`, `in`, `defer`, `scope`, `race` and `view`, only count where the grammar expects them, so they also work as ordinary names.
+These words are reserved and can't be used as names: `_`, `break`, `const`, `continue`, `else`, `ensures`, `enum`, `false`, `fn`, `for`, `if`, `let`, `loop`, `match`, `move`, `mut`, `namespace`, `priv`, `provide`, `recur`, `region`, `requires`, `return`, `self`, `Self`, `struct`, `test`, `true`, `try` and `while`. `recur` and `region` belong to old syntax but are still reserved. Others, such as `needs`, `fails`, `catch`, `is`, `in`, `defer`, `scope`, `race` and `view`, are keywords only where the grammar expects them, and elsewhere they work as ordinary names.
 
 A reserved word used as a name is written `r#name`, such as `std.r#test` or `let r#region: u64 = 1`. The [style page](style) has the naming conventions Blood's own code follows.

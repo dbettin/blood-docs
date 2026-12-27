@@ -1,9 +1,9 @@
 ---
 title: Linear types
-description: The compiler won't let you forget to close a file or wait for a task.
+description: The compiler refuses code that forgets to close a file or wait for a task.
 ---
 
-Some values come with a job that someone has to finish: an open file has to be closed, and a running task has to be waited for or cancelled. Make such a type linear and the compiler tracks every value of it, refusing code that drops one or finishes it twice. It's like a rental car, which you can drive around all day but can't leave at the side of the road or return twice.
+Some values come with a job to finish. An open file has to be closed, and a running task has to be waited for or cancelled. Their types are linear, which works like a rental car: you must return it, exactly once. The compiler tracks every linear value and refuses code that drops one or finishes it twice.
 
 ## Declaring a linear type
 
@@ -25,7 +25,7 @@ test "a ticket is closed" {
 }
 ```
 
-If you let one go without consuming it, the checker refuses the code:
+Dropping a ticket without consuming it is refused:
 
 ```blood refused=linear_not_consumed
 pub linear struct Ticket { id: u64 }
@@ -38,7 +38,7 @@ pub fn forget() {
 ```
 
 
-## Where Blood uses them
+## Linear types in the libraries
 
 | Type | Must end with |
 |---|---|
@@ -71,7 +71,7 @@ fd
 
 ## Only the home package builds and takes apart
 
-Construction and destructuring of a linear type are sealed to the package and namespace that declare it, even if every field is public. Other code goes through the functions you export, such as `Ticket.open` and `Ticket.close`, so nobody can forge a ticket or take one apart without closing it.
+Construction and destructuring of a linear type are sealed to the package and namespace that declare it, even if every field is public. Other code has to call the functions you export, such as `Ticket.open` and `Ticket.close`. It can't build a ticket itself or take one apart without closing it.
 
 ## Linear values in Option and Vec
 

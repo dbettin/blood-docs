@@ -3,7 +3,7 @@ title: Channels and sync
 description: Use a channel to hand a value from one task to another, and a mutex when several tasks change the same one.
 ---
 
-Tasks that cooperate mostly do one of two things: one produces values that another consumes, or several take turns changing the same data. A channel carries items from the sending task to the receiving one in the order they were sent. A mutex is like the only key to a room, so whichever task holds it can change what's inside while the others wait.
+A channel delivers items in the order they were sent. A mutex is like the only key to a room. One task at a time can hold it, and the others wait until it's given back.
 
 ## Channel
 
@@ -42,7 +42,7 @@ test "producer and consumer" {
 
 A channel is linear, so your code has to release it. Close a channel before you join the tasks that read from it, because otherwise they wait forever.
 
-Once a task's scope is cancelled, a `send` or `recv` that would have to wait answers as if the channel were closed: `recv` fails with `ChannelClosed`, and `send` hands the item back in `.Err(.Closed { item })`, though the channel itself stays open. Up to 0.0.20, cancelling didn't wake them, and a blocked task waited until someone closed the channel. In this test the cancel from `with_timeout` ends the `recv`:
+Once a task's scope is cancelled, a `send` or `recv` that would have to wait behaves as if the channel were closed: `recv` fails with `ChannelClosed`, and `send` hands the item back in `.Err(.Closed { item })`, though the channel itself stays open. Up to 0.0.20, cancelling didn't wake them, and a blocked task waited until someone closed the channel. In this test the cancel from `with_timeout` ends the `recv`:
 
 ```blood
 test "a cancelled recv stops waiting" {
@@ -163,7 +163,7 @@ Call `x.share()` inside the `fork` to give the task its own handle. `with_mutex`
 
 ## SingleFlight
 
-`std.sync.SingleFlight<K, V, E>` (new in 0.0.21) runs one piece of work per key at a time. Tasks that ask for a key while its work runs wait and get the same result, so ten requests for the same missing cache entry load it once. Nothing is kept afterwards, so the next call runs the work again.
+`std.sync.SingleFlight<K, V, E>` (new in 0.0.21) runs one piece of work per key at a time. A task that calls it with a key whose work is already running waits and gets the same result. Ten requests for the same missing cache entry, for example, load it once. The result isn't kept, and the next call runs the work again.
 
 ```blood
 @derive(Copy)
@@ -189,7 +189,7 @@ test "single flight" {
 
 The work returns a `Result`, and an `.Err` goes to everyone waiting. If the work fails out of its block with `fail` or `?`, only that caller gets the failure, and one of the waiting callers runs its own work next. A caller whose scope is cancelled fails with `std.tasks.Cancelled` and leaves the others waiting.
 
-`run_cloned` gives each caller a clone, while `run_shared` gives each a `Shared<V>` or `Shared<E>` handle instead, with no clone. A `SingleFlight` is itself a linear handle, so borrow it in a `fork` or take another with `sf.share()`, and give each one back with `sf.release()`. `sf.forget(key)` lets the next call start fresh while the current work finishes. A work block that asks for its own key waits on itself until its scope is cancelled, so call `forget` first. `K`, `V` and `E` must be `Portable` and `Shareable`, and `K` needs `Eq` and `Hash`.
+`run_cloned` gives each caller a clone, while `run_shared` gives each a `Shared<V>` or `Shared<E>` handle instead, with no clone. A `SingleFlight` is itself a linear handle. Borrow it in a `fork` or take another with `sf.share()`, and give each one back with `sf.release()`. `sf.forget(key)` lets the next call start fresh while the current work finishes. Call it before a work block runs its own key again, because otherwise the block waits on itself until its scope is cancelled. `K`, `V` and `E` must be `Portable` and `Shareable`, and `K` needs `Eq` and `Hash`.
 
 ## Other primitives
 

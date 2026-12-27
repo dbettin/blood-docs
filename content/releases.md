@@ -1,13 +1,13 @@
 ---
 title: Known bugs and upgrading
-description: Blood is pre-alpha and releases break things, so look here before you upgrade.
+description: Expect to change some of your code when you move to a new Blood release.
 ---
 
 Every example on this site was compiled and tested with Blood {{VERSION}}. The official notes for each release, and what's waiting for the next one, are in the [changelog](changes).
 
 Blood is pre-alpha. Until 1.0, any release can change the syntax, the APIs or the local cache format, with no promise of compatibility.
 
-Nobody has audited Blood's cryptography or TLS code. That means `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages. Don't use them in production. For production TLS, put a proxy such as Caddy, nginx, HAProxy or Cloudflare in front of a Blood server, or call an audited C library over [FFI](ffi).
+Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages. Don't use them in production. For production TLS, put a proxy such as Caddy, nginx, HAProxy or Cloudflare in front of a Blood server, or call an audited C library over [FFI](ffi).
 
 ## Known bugs
 
@@ -76,7 +76,7 @@ ls ~/.blood/toolchains/v{{VERSION}}/share/migrations/
 
 ### To 0.0.24
 
-This release can make some of the changes for you. Update Blood's packages first, then preview the changes and apply them:
+`blood rewrite` can make some of these changes. Update Blood's packages first, then preview the changes and apply them:
 
 ```sh
 export BLOOD_TOOLCHAIN=local
@@ -163,7 +163,7 @@ The cache format changed, and `sql.sqlite.Memory`, `MemoryWith` and `Open` now n
 
 ### From 0.0.19
 
-Changes you may still meet in older code:
+Older code may still need these changes:
 
 | Change | What to do |
 |---|---|
