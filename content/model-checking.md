@@ -218,7 +218,7 @@ test "states, edges and labels" {
 }
 ```
 
-A struct can derive it too, and its diagram is that of its one field whose type derives `verify.Statechart`. When it has two such fields, mark the one to draw with `@verify.Statechart(phase: true)`. `Spec.render_statechart` draws the explored model, marking states no run reached as unreachable.
+A struct can derive it too, and its diagram is that of its one field whose type derives `verify.Statechart`. When it has two such fields, mark the one to draw with `@verify.Statechart(phase: true)`. `Spec.render_statechart` draws the model as the checker explored it. A state it never reached is noted as `unreachable` only when the result is `Proved`. If the run hit a limit first, the note says `unvisited within bound`.
 
 ## Running models with blood test
 

@@ -113,7 +113,7 @@ A parameter with no attribute comes from the path when the path names it. Otherw
 | `@http.headers(tenant: "X-Tenant")` | A request header |
 | `@http.cookies(sid: "session")` | A cookie |
 | `@http.body(note)` | The JSON body. Fails with 422 when the JSON is wrong |
-| `@http.form(login)` | A `application/x-www-form-urlencoded` body, into a struct that derives `http.Query` |
+| `@http.form(login)` | An `application/x-www-form-urlencoded` body, into a struct that derives `http.Query` |
 | `@http.raw_body(raw)` | The body bytes as sent. Can go with `body` or `form`, for example to check a webhook signature before decoding |
 | `@http.request(req)` | The whole `http.Request`, for anything the others don't cover |
 
