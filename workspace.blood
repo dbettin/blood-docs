@@ -1,6 +1,6 @@
 /// The site's programs are in `apps/` and the library they share is in `pkg/`.
 Workspace {
-    members: ["pkg/**", "apps/*"]
+    members: ["pkg/**", "apps/*", "examples"]
     toolchain: "0.0.24"
     grants: [
         Grant { via: ["bloody_mcp.http", "tls"], caps: [.Fs] }

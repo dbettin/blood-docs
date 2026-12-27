@@ -1,0 +1,500 @@
+namespace examples.std_time
+
+// One example per item of the reference. Each `/// NAME` function is shown on NAME's entry,
+// with the code above it back to the last example or `namespace` line.
+
+/// Runs every example in order: `blood run examples.std_time.main`.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("== std.time.Date\n")?
+    ex_Date()?
+    std.sys.Stdio.write_out("== std.time.DateTime\n")?
+    ex_DateTime()?
+    std.sys.Stdio.write_out("== std.time.Duration\n")?
+    ex_Duration()?
+    std.sys.Stdio.write_out("== std.time.Instant\n")?
+    ex_Instant()?
+    std.sys.Stdio.write_out("== std.time.TimeOfDay\n")?
+    ex_TimeOfDay()?
+    std.sys.Stdio.write_out("== std.time.Timer\n")?
+    ex_Timer()?
+    std.sys.Stdio.write_out("== std.time.Timer.elapsed_ms\n")?
+    ex_Timer_elapsed_ms()?
+    std.sys.Stdio.write_out("== std.time.Timer.elapsed_ns\n")?
+    ex_Timer_elapsed_ns()?
+    std.sys.Stdio.write_out("== std.time.Timer.start\n")?
+    ex_Timer_start()?
+    std.sys.Stdio.write_out("== std.time.Timestamp\n")?
+    ex_Timestamp()?
+    std.sys.Stdio.write_out("== std.time.Weekday\n")?
+    ex_Weekday()?
+    std.sys.Stdio.write_out("== std.time.Day\n")?
+    ex_Day()?
+    std.sys.Stdio.write_out("== std.time.Hour\n")?
+    ex_Hour()?
+    std.sys.Stdio.write_out("== std.time.Minute\n")?
+    ex_Minute()?
+    std.sys.Stdio.write_out("== std.time.Month\n")?
+    ex_Month()?
+    std.sys.Stdio.write_out("== std.time.Nano\n")?
+    ex_Nano()?
+    std.sys.Stdio.write_out("== std.time.Second\n")?
+    ex_Second()?
+    std.sys.Stdio.write_out("== std.time.add\n")?
+    ex_add()?
+    std.sys.Stdio.write_out("== std.time.add_days\n")?
+    ex_add_days()?
+    std.sys.Stdio.write_out("== std.time.add_days_checked\n")?
+    ex_add_days_checked()?
+    std.sys.Stdio.write_out("== std.time.add_months\n")?
+    ex_add_months()?
+    std.sys.Stdio.write_out("== std.time.add_months_checked\n")?
+    ex_add_months_checked()?
+    std.sys.Stdio.write_out("== std.time.at_offset\n")?
+    ex_at_offset()?
+    std.sys.Stdio.write_out("== std.time.between\n")?
+    ex_between()?
+    std.sys.Stdio.write_out("== std.time.civil_from_days\n")?
+    ex_civil_from_days()?
+    std.sys.Stdio.write_out("== std.time.date\n")?
+    ex_date()?
+    std.sys.Stdio.write_out("== std.time.days_from_civil\n")?
+    ex_days_from_civil()?
+    std.sys.Stdio.write_out("== std.time.days_in_month\n")?
+    ex_days_in_month()?
+    std.sys.Stdio.write_out("== std.time.format_civil\n")?
+    ex_format_civil()?
+    std.sys.Stdio.write_out("== std.time.format_date\n")?
+    ex_format_date()?
+    std.sys.Stdio.write_out("== std.time.format_datetime_utc\n")?
+    ex_format_datetime_utc()?
+    std.sys.Stdio.write_out("== std.time.format_rfc3339\n")?
+    ex_format_rfc3339()?
+    std.sys.Stdio.write_out("== std.time.format_time\n")?
+    ex_format_time()?
+    std.sys.Stdio.write_out("== std.time.is_leap\n")?
+    ex_is_leap()?
+    std.sys.Stdio.write_out("== std.time.local\n")?
+    ex_local()?
+    std.sys.Stdio.write_out("== std.time.millis\n")?
+    ex_millis()?
+    std.sys.Stdio.write_out("== std.time.month_long\n")?
+    ex_month_long()?
+    std.sys.Stdio.write_out("== std.time.month_short\n")?
+    ex_month_short()?
+    std.sys.Stdio.write_out("== std.time.nanos\n")?
+    ex_nanos()?
+    std.sys.Stdio.write_out("== std.time.parse_date\n")?
+    ex_parse_date()?
+    std.sys.Stdio.write_out("== std.time.parse_rfc3339\n")?
+    ex_parse_rfc3339()?
+    std.sys.Stdio.write_out("== std.time.push_civil\n")?
+    ex_push_civil()?
+    std.sys.Stdio.write_out("== std.time.push_date\n")?
+    ex_push_date()?
+    std.sys.Stdio.write_out("== std.time.push_time\n")?
+    ex_push_time()?
+    std.sys.Stdio.write_out("== std.time.seconds\n")?
+    ex_seconds()?
+    std.sys.Stdio.write_out("== std.time.since\n")?
+    ex_since()?
+    std.sys.Stdio.write_out("== std.time.sleep\n")?
+    ex_sleep()?
+    std.sys.Stdio.write_out("== std.time.utc\n")?
+    ex_utc()?
+    std.sys.Stdio.write_out("== std.time.wall_ns\n")?
+    ex_wall_ns()?
+    std.sys.Stdio.write_out("== std.time.weekday\n")?
+    ex_weekday()?
+    std.sys.Stdio.write_out("== std.time.weekday_long\n")?
+    ex_weekday_long()?
+    std.sys.Stdio.write_out("== std.time.weekday_short\n")?
+    ex_weekday_short()?
+    std.sys.Stdio.write_out("== std.time.CIVIL_MAX_DAY\n")?
+    ex_CIVIL_MAX_DAY()?
+    std.sys.Stdio.write_out("== std.time.CIVIL_MIN_DAY\n")?
+    ex_CIVIL_MIN_DAY()?
+}
+
+/// std.time.Date
+fn ex_Date() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.date(2024, 2, 29)?
+    std.sys.Stdio.write_out("$d\n")?
+    std.sys.Stdio.write_out("year ${d.year}, month ${d.month.to_u64()}, day ${d.day.to_u64()}\n")?
+}
+
+/// std.time.DateTime
+fn ex_DateTime() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let dt = std.time.utc(std.time.parse_rfc3339("2026-12-27T18:30:00Z")?)
+    std.sys.Stdio.write_out("$dt\n")?
+    std.sys.Stdio.write_out("${dt.date} at ${dt.time}\n")?
+}
+
+/// std.time.Duration
+fn ex_Duration() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.seconds(90)
+    std.sys.Stdio.write_out("$d is ${d.ns} ns\n")?
+    std.sys.Stdio.write_out("longer than a minute: ${d > std.time.seconds(60)}\n")?
+}
+
+/// std.time.Instant
+fn ex_Instant() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let a = std.time.Instant { ns: 1_000 }
+    let b = std.time.Instant { ns: 251_000 }
+    std.sys.Stdio.write_out("${std.time.since(a, b)} between the readings\n")?
+}
+
+/// std.time.TimeOfDay
+fn ex_TimeOfDay() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let t = std.time.TimeOfDay { hour: 9, minute: 5, second: 30, nano: 250_000_000 }
+    std.sys.Stdio.write_out("$t\n")?
+    std.sys.Stdio.write_out("${std.time.format_time(t)}\n")?
+}
+
+/// std.time.Timer
+fn ex_Timer() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Clock.Test only moves on sleep, so every run prints the same.
+    provide { std.sys.Clock.Test } {
+        let t = std.time.Timer.start()
+        std.time.sleep(std.time.millis(30))
+        std.sys.Stdio.write_out("${t.elapsed_ms()} ms\n")?
+    }
+}
+
+/// std.time.Timer.elapsed_ms
+fn ex_Timer_elapsed_ms() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Clock.Test only moves on sleep, so every run prints the same.
+    provide { std.sys.Clock.Test } {
+        let t = std.time.Timer.start()
+        std.time.sleep(std.time.seconds(2))
+        std.sys.Stdio.write_out("${t.elapsed_ms()} ms\n")?
+    }
+}
+
+/// std.time.Timer.elapsed_ns
+fn ex_Timer_elapsed_ns() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Clock.Test only moves on sleep, so every run prints the same.
+    provide { std.sys.Clock.Test } {
+        let t = std.time.Timer.start()
+        std.time.sleep(std.time.millis(3))
+        std.sys.Stdio.write_out("${t.elapsed_ns()} ns\n")?
+    }
+}
+
+/// std.time.Timer.start
+fn ex_Timer_start() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Clock.Test only moves on sleep, so every run prints the same.
+    provide { std.sys.Clock.Test } {
+        let t = std.time.Timer.start()
+        std.time.sleep(std.time.millis(250))
+        std.sys.Stdio.write_out("${t.elapsed_ms()} ms since start\n")?
+    }
+}
+
+/// std.time.Timestamp
+fn ex_Timestamp() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let t = std.time.Timestamp { ns: 0 }
+    std.sys.Stdio.write_out("$t\n")?
+    std.sys.Stdio.write_out("${std.time.utc(t)}\n")?
+}
+
+/// std.time.Weekday
+fn ex_Weekday() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let w = std.time.weekday(std.time.date(2026, 12, 27)?)
+    std.sys.Stdio.write_out("$w\n")?
+    std.sys.Stdio.write_out("weekend: ${w is .Sat | .Sun}\n")?
+}
+
+/// std.time.Day
+fn ex_Day() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d: std.time.Day = 31
+    // let bad: std.time.Day = 32 would trap: a Day is 1 to 31
+    std.sys.Stdio.write_out("${d.to_u64()}\n")?
+    std.sys.Stdio.write_out("32 fits: ${std.time.Day.check(32) is .Some(_)}\n")?
+}
+
+/// std.time.Hour
+fn ex_Hour() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let h: std.time.Hour = 23
+    std.sys.Stdio.write_out("${h.to_u64()} fits, 24 fits: ${std.time.Hour.check(24) is .Some(_)}\n")?
+}
+
+/// std.time.Minute
+fn ex_Minute() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let m: std.time.Minute = 59
+    std.sys.Stdio.write_out("${m.to_u64()} fits, 60 fits: ${std.time.Minute.check(60) is .Some(_)}\n")?
+}
+
+/// std.time.Month
+fn ex_Month() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let m: std.time.Month = 12
+    std.sys.Stdio.write_out("${m.to_u64()} is ${std.time.month_long(m)}\n")?
+    std.sys.Stdio.write_out("13 fits: ${std.time.Month.check(13) is .Some(_)}\n")?
+}
+
+/// std.time.Nano
+fn ex_Nano() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let n: std.time.Nano = 999_999_999
+    std.sys.Stdio.write_out("${n.to_u64()} fits, 1_000_000_000 fits: ${std.time.Nano.check(1_000_000_000) is .Some(_)}\n")?
+}
+
+/// std.time.Second
+fn ex_Second() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let s: std.time.Second = 59
+    // No leap seconds, so 60 never fits.
+    std.sys.Stdio.write_out("${s.to_u64()} fits, 60 fits: ${std.time.Second.check(60) is .Some(_)}\n")?
+}
+
+/// std.time.add
+fn ex_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let t = std.time.parse_rfc3339("2026-12-31T23:59:30Z")?
+    let later = std.time.add(t, std.time.seconds(45))?
+    std.sys.Stdio.write_out("${std.time.format_rfc3339(later)}\n")?
+}
+
+/// std.time.add_days
+fn ex_add_days() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.date(2026, 12, 27)?
+    std.sys.Stdio.write_out("${std.time.add_days(d, 7)}\n")?
+    std.sys.Stdio.write_out("${std.time.add_days(d, -365)}\n")?
+}
+
+/// std.time.add_days_checked
+fn ex_add_days_checked() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let last = std.time.civil_from_days(std.time.CIVIL_MAX_DAY)
+    std.sys.Stdio.write_out("past the last day: ${std.time.add_days_checked(last, 1) is .None}\n")?
+    std.sys.Stdio.write_out("${std.time.add_days_checked(last, -1) ?? last}\n")?
+}
+
+/// std.time.add_months
+fn ex_add_months() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.date(2024, 1, 31)?
+    // The day is clamped to the end of a shorter month.
+    std.sys.Stdio.write_out("${std.time.add_months(d, 1)}\n")?
+    std.sys.Stdio.write_out("${std.time.add_months(d, 12)}\n")?
+}
+
+/// std.time.add_months_checked
+fn ex_add_months_checked() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let last = std.time.civil_from_days(std.time.CIVIL_MAX_DAY)
+    std.sys.Stdio.write_out("past the last month: ${std.time.add_months_checked(last, 1) is .None}\n")?
+    std.sys.Stdio.write_out("${std.time.add_months_checked(last, -1) ?? last}\n")?
+}
+
+/// std.time.at_offset
+fn ex_at_offset() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let t = std.time.parse_rfc3339("2026-12-27T18:00:00Z")?
+    std.sys.Stdio.write_out("Tokyo:    ${std.time.at_offset(t, 9 * 3600)}\n")?
+    std.sys.Stdio.write_out("New York: ${std.time.at_offset(t, -5 * 3600)}\n")?
+}
+
+/// std.time.between
+fn ex_between() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let a = std.time.parse_rfc3339("2026-12-27T09:00:00Z")?
+    let b = std.time.parse_rfc3339("2026-12-27T17:30:00Z")?
+    let d = std.time.between(a, b)
+    std.sys.Stdio.write_out("$d, ${d.ns / 60_000_000_000} minutes\n")?
+}
+
+/// std.time.civil_from_days
+fn ex_civil_from_days() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.time.civil_from_days(0)}\n")?
+    std.sys.Stdio.write_out("${std.time.civil_from_days(20_000)}\n")?
+}
+
+/// std.time.date
+fn ex_date() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.time.date(2024, 2, 29)?}\n")?
+    let bad = try { std.time.date(2023, 2, 29)? } catch { e => { std.sys.Stdio.write_out("2023-02-29: $e\n")?; std.time.date(2023, 2, 28)? } }
+    std.sys.Stdio.write_out("fell back to $bad\n")?
+}
+
+/// std.time.days_from_civil
+fn ex_days_from_civil() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.date(2026, 12, 27)?
+    std.sys.Stdio.write_out("${std.time.days_from_civil(d)} days since 1970-01-01\n")?
+}
+
+/// std.time.days_in_month
+fn ex_days_in_month() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("Feb 2024: ${std.time.days_in_month(2024, 2)}\n")?
+    std.sys.Stdio.write_out("Feb 2023: ${std.time.days_in_month(2023, 2)}\n")?
+}
+
+/// std.time.format_civil
+fn ex_format_civil() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let dt = std.time.utc(std.time.parse_rfc3339("2026-12-27T18:05:00Z")?)
+    std.sys.Stdio.write_out("${std.time.format_civil(dt, "%A %e %B %Y, %H:%M")}\n")?
+    std.sys.Stdio.write_out("${std.time.format_civil(dt, "%a %d/%m/%y")}\n")?
+}
+
+/// std.time.format_date
+fn ex_format_date() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.date(-44, 3, 15)?
+    std.sys.Stdio.write_out("${std.time.format_date(d)}\n")?
+}
+
+/// std.time.format_datetime_utc
+fn ex_format_datetime_utc() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let dt = std.time.utc(std.time.Timestamp { ns: 1_798_394_400_500_000_000 })
+    std.sys.Stdio.write_out("${std.time.format_datetime_utc(dt)}\n")?
+}
+
+/// std.time.format_rfc3339
+fn ex_format_rfc3339() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let t = std.time.Timestamp { ns: 1_798_394_400_000_000_000 }
+    std.sys.Stdio.write_out("${std.time.format_rfc3339(t)}\n")?
+}
+
+/// std.time.format_time
+fn ex_format_time() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let t = std.time.TimeOfDay { hour: 7, minute: 4, second: 9, nano: 0 }
+    std.sys.Stdio.write_out("${std.time.format_time(t)}\n")?
+}
+
+/// std.time.is_leap
+fn ex_is_leap() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    for y in [1900i32, 2000, 2024, 2026] {
+        std.sys.Stdio.write_out("$y: ${std.time.is_leap(y)}\n")?
+    }
+}
+
+/// std.time.local
+fn ex_local() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Clock.Fixed reports UTC, so the example prints the same anywhere.
+    provide { std.sys.Clock.Fixed } {
+        let dt = std.time.local(std.time.Timestamp { ns: 0 })?
+        std.sys.Stdio.write_out("$dt\n")?
+    }
+}
+
+/// std.time.millis
+fn ex_millis() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.millis(1_500)
+    std.sys.Stdio.write_out("$d is ${d.ns} ns\n")?
+}
+
+/// std.time.month_long
+fn ex_month_long() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let months: [std.time.Month; 3] = [1, 6, 12]
+    for m in months {
+        std.sys.Stdio.write_out("${std.time.month_long(m)}\n")?
+    }
+}
+
+/// std.time.month_short
+fn ex_month_short() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let months: [std.time.Month; 3] = [1, 6, 12]
+    for m in months {
+        std.sys.Stdio.write_out("${std.time.month_short(m)}\n")?
+    }
+}
+
+/// std.time.nanos
+fn ex_nanos() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.nanos(1_250)
+    std.sys.Stdio.write_out("$d\n")?
+}
+
+/// std.time.parse_date
+fn ex_parse_date() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.time.parse_date("2026-12-27")?}\n")?
+    let r = try { std.time.parse_date("2026-13-01")? } catch { e => { std.sys.Stdio.write_out("2026-13-01: $e\n")?; std.time.date(2026, 12, 1)? } }
+    std.sys.Stdio.write_out("used $r\n")?
+}
+
+/// std.time.parse_rfc3339
+fn ex_parse_rfc3339() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let t = std.time.parse_rfc3339("2026-11-06T22:05:00.125+01:00")?
+    std.sys.Stdio.write_out("${t.ns} ns\n")?
+    std.sys.Stdio.write_out("${std.time.format_rfc3339(t)}\n")?
+}
+
+/// std.time.push_civil
+fn ex_push_civil() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let dt = std.time.utc(std.time.Timestamp { ns: 0 })
+    let out = "log "
+    std.time.push_civil(mut out, dt, "%F %T")
+    std.sys.Stdio.write_out("$out\n")?
+}
+
+/// std.time.push_date
+fn ex_push_date() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let out = "due: "
+    std.time.push_date(mut out, std.time.date(2027, 1, 15)?)
+    std.sys.Stdio.write_out("$out\n")?
+}
+
+/// std.time.push_time
+fn ex_push_time() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let out = "opens at "
+    std.time.push_time(mut out, std.time.TimeOfDay { hour: 8, minute: 30, second: 0, nano: 0 })
+    std.sys.Stdio.write_out("$out\n")?
+}
+
+/// std.time.seconds
+fn ex_seconds() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.seconds(3_600)
+    std.sys.Stdio.write_out("$d\n")?
+}
+
+/// std.time.since
+fn ex_since() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let a = std.time.Instant { ns: 5_000_000 }
+    let b = std.time.Instant { ns: 7_500_000 }
+    std.sys.Stdio.write_out("${std.time.since(a, b)}\n")?
+    std.sys.Stdio.write_out("${std.time.since(b, a)}\n")?
+}
+
+/// std.time.sleep
+fn ex_sleep() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Clock.Test only moves on sleep, so every run prints the same.
+    provide { std.sys.Clock.Test } {
+        let a = std.time.wall_ns()
+        std.time.sleep(std.time.seconds(5))
+        std.sys.Stdio.write_out("${(std.time.wall_ns() - a) / 1_000_000_000} s later\n")?
+    }
+}
+
+/// std.time.utc
+fn ex_utc() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let dt = std.time.utc(std.time.Timestamp { ns: -86_400_000_000_000 })
+    std.sys.Stdio.write_out("$dt\n")?
+}
+
+/// std.time.wall_ns
+fn ex_wall_ns() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Clock.Test only moves on sleep, so every run prints the same.
+    provide { std.sys.Clock.Test } {
+        std.sys.Stdio.write_out("${std.time.wall_ns()}\n")?
+        std.time.sleep(std.time.seconds(1))
+        std.sys.Stdio.write_out("${std.time.wall_ns()}\n")?
+    }
+}
+
+/// std.time.weekday
+fn ex_weekday() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = std.time.date(1970, 1, 1)?
+    std.sys.Stdio.write_out("${std.time.weekday(d)}\n")?
+}
+
+/// std.time.weekday_long
+fn ex_weekday_long() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let w = std.time.weekday(std.time.date(2026, 12, 25)?)
+    std.sys.Stdio.write_out("${std.time.weekday_long(w)}\n")?
+}
+
+/// std.time.weekday_short
+fn ex_weekday_short() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let w = std.time.weekday(std.time.date(2026, 12, 25)?)
+    std.sys.Stdio.write_out("${std.time.weekday_short(w)}\n")?
+}
+
+/// std.time.CIVIL_MAX_DAY
+fn ex_CIVIL_MAX_DAY() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.time.CIVIL_MAX_DAY}: ${std.time.civil_from_days(std.time.CIVIL_MAX_DAY)}\n")?
+}
+
+/// std.time.CIVIL_MIN_DAY
+fn ex_CIVIL_MIN_DAY() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.time.CIVIL_MIN_DAY}: ${std.time.civil_from_days(std.time.CIVIL_MIN_DAY)}\n")?
+}

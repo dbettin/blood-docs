@@ -1,11 +1,23 @@
-namespace docslib
+namespace blooddoc
 
-// The API reference's layout, which the std pages and the package pages share: items by what they
-// are (structs, traits, functions and so on), each linked to the file it's in. `by_kind` writes the
-// Markdown; `with_index` adds the page's list of every item to its HTML.
+// A reference page's Markdown: items by what they are, Traits first, then types with their
+// methods in their entry, then functions and the rest, as Rust's docs order them. Each item links
+// to the file it's in and carries its example, when it has one. `page` turns the rendered HTML
+// into the site's layout.
+
+/// An item's example: the lines of a `main`, and the code they need above it (types, impls).
+/// `main` is the line that opens it, such as `pub fn main() needs { std.sys.Stdio } fails { .. }`.
+/// `dep` names a package of Blood's own the example adds, or is "".
+@derive(Eq, Show)
+pub struct Example {
+    pub top: str
+    pub body: str
+    pub main: str
+    pub dep: str
+}
 
 /// One item of a reference page. `text` is the Markdown after its name, or for a trait
-/// implementation the HTML of what implements what.
+/// implementation the HTML of what implements what. An empty `example.body` means none.
 @derive(Eq, Show)
 pub struct Item {
     pub name: str
@@ -16,19 +28,23 @@ pub struct Item {
     /// Where its source is on the web.
     pub url: str
     pub text: str
+    pub example: Example
 }
 
-/// What comes before a page's items in its Markdown, and where `with_index` puts the list.
+/// No example.
+pub fn no_example() -> Example { Example { top: "", body: "", main: "", dep: "" } }
+
+/// What comes before a page's items in its Markdown, and where `page` puts its index.
 pub const START: str = "<div class=\"ref-start\"></div>"
 
-/// The sections of a reference page in order, each with its heading. A type's functions are
-/// `methods`, apart from the ones called by a full name.
+/// The sections of a reference page in order, each with its heading: traits, then types, then
+/// what you call. A type's functions are `methods`, apart from the ones called by a full name.
 priv fn sections() -> Vec<(str, str)> {
     [
+        ("trait", "Traits"),
         ("struct", "Structs"),
         ("enum", "Enums"),
         ("refined", "Refined types"),
-        ("trait", "Traits"),
         ("service", "Services"),
         ("bundle", "Service bundles"),
         ("layer", "Layers"),
@@ -40,7 +56,7 @@ priv fn sections() -> Vec<(str, str)> {
 }
 
 /// `std.Vec` for `std.Vec.push`, or "" for a name without a dot.
-priv fn owner_of(name: str) -> str {
+pub fn owner_of(name: str) -> str {
     let n = name.len()
     while n > 0 && name.byte(n - 1) != '.' { n -= 1 }
     if n == 0 { "" } else { name[0..n - 1].clone() }
@@ -65,11 +81,11 @@ pub fn anchor(name: str) -> str {
     let out = std.bytes.Bytes.with_capacity(b.len())
     let i: u64 = 0
     while i < b.len() {
-        if is_word(b[i]) {
+        if docslib.is_word(b[i]) {
             out.push_byte(b[i])
             i += 1
         } else {
-            while i < b.len() && !is_word(b[i]) { i += 1 }
+            while i < b.len() && !docslib.is_word(b[i]) { i += 1 }
             out.push_byte('-')
         }
     }
@@ -114,6 +130,24 @@ priv fn how_many(n: u64, what: str) -> str {
     if n == 0 { "" } else { "$n $what${if n == 1 { "" } else { "s" }}" }
 }
 
+/// `s` as an attribute value: `&`, `"`, `<` and `>` escaped.
+pub fn attr_escape(s: str) -> str {
+    s.replace("&", "&amp;").replace("\"", "&quot;").replace("<", "&lt;").replace(">", "&gt;")
+}
+
+/// The Markdown of an example: a line saying so, with what `page` needs to run it, then its code.
+/// The code above `main` and the lines in it are separate blocks, so the page can put them back
+/// together.
+priv fn push_example_md(mut md: std.bytes.Bytes, e: Example) {
+    if e.body.is_empty() { return }
+    md.push_str("<p class=\"bd-example\" data-main=\"${attr_escape(e.main)}\"")
+    if e.dep != "" { md.push_str(" data-dep=\"${attr_escape(e.dep)}\"") }
+    if e.top != "" { md.push_str(" data-top") }
+    md.push_str(">Example</p>\n\n")
+    if e.top != "" { md.push_str("```blood show\n${e.top}\n```\n\n") }
+    md.push_str("```blood show\n${e.body}\n```\n\n")
+}
+
 /// An item's Markdown. `of` is the type, trait or service whose entry it's in, or "".
 priv fn push_item(mut md: std.bytes.Bytes, x: Item, of: str, members: str) {
     let id = anchor(x.name)
@@ -121,13 +155,14 @@ priv fn push_item(mut md: std.bytes.Bytes, x: Item, of: str, members: str) {
     md.push_str("<div class=\"ref-item\" id=\"$id\"$held><a class=\"ref-name\" href=\"#$id\">${x.name}</a>")
     if members != "" { md.push_str("<a class=\"ref-of\" href=\"#of-$id\">$members</a>") }
     md.push_str("<a class=\"ref-src\" href=\"${x.url}\" target=\"_blank\" rel=\"noopener\" title=\"${x.name} on GitHub\">${x.file} ↗</a></div>\n\n${x.text}")
+    push_example_md(mut md, x.example)
 }
 
 /// The Markdown of a page's items: a section per kind, sorted by name, then a table of the files
 /// they're in. Each type, trait and service is followed by its methods and operations. The ones
 /// of a type that isn't on the page, such as `str`, keep a section. `file_url` is what a file's
 /// path is appended to.
-pub fn by_kind(items: [Item], file_url: str) -> str {
+pub fn markdown(items: [Item], file_url: str) -> str {
     let groups: Map<str, Vec<Item>> = Map.new()
     let owners: Set<str> = Set.new()
     let counts: Map<str, u64> = Map.new()
@@ -193,138 +228,4 @@ pub fn by_kind(items: [Item], file_url: str) -> str {
     md.push_str("\n## Files\n\n| File | Items |\n|---|---|\n")
     for f in files { md.push_str("| [$f]($file_url$f) | ${counts.lookup(f) ?? 0} |\n") }
     std.text.from_utf8_lossy(md.view_of())
-}
-
-/// The text of `h` from `at` up to `end`, or to the end of `h`.
-pub fn upto(h: [u8], at: u64, end: [u8]) -> str {
-    std.text.from_utf8_lossy(h[at..find_from(h, at, end)])
-}
-
-/// A box that narrows the list after it. Hidden until the page's script runs.
-pub fn push_filter(mut out: std.bytes.Bytes, what: str) {
-    out.push_str("<div class=\"ref-filter\" hidden><input type=\"search\" placeholder=\"Filter $what\" aria-label=\"Filter $what\" autocomplete=\"off\" spellcheck=\"false\"><span role=\"status\"></span></div>")
-}
-
-/// `std.sys.Fs.read` as HTML, with everything before the last name dimmed.
-priv fn push_name(mut out: std.bytes.Bytes, name: str) {
-    let owner = owner_of(name)
-    let cut = if owner == "" { 0 } else { owner.len() + 1 }
-    if cut > 0 { out.push_str("<span class=\"ref-path\">${name[0..cut]}</span>") }
-    out.push_str(name[cut..name.len()])
-}
-
-/// The HTML of a page that holds `by_kind`'s sections, with a list of every item in front of them:
-/// a fold per kind, and in it the names, each type's members under it. Pages with few items start
-/// with every fold open. Names drop the first of `prefixes` that fits.
-pub fn with_index(html: str, prefixes: [str]) -> str {
-    let h: [u8] = html
-    let start = find_from(h, 0, START)
-    if start >= h.len() { return html.clone() }
-    let item: [u8] = b"<div class=\"ref-item\" id=\""
-    let owned: [u8] = b"<p class=\"ref-owner\" id=\""
-    let total: u64 = 0
-    let seen = find_from(h, start, item)
-    while seen < h.len() {
-        total += 1
-        seen = find_from(h, seen + 1, item)
-    }
-
-    let index = std.bytes.Bytes.new()
-    let body = std.bytes.Bytes.with_capacity(h.len() + total * 40)
-    // The section being read: its heading, its items, and whether any of them has members.
-    let title = ""
-    let rows: Vec<Row> = []
-    let count: u64 = 0
-    let owner = ""
-    let folds: u64 = 0
-    let i = start + START.len()
-    let copied = i
-    loop {
-        let at = std.bytes.find_byte(h, i, h.len(), '<')
-        let heading = starts_at(h, at, b"<h2 id=\"")
-        if (heading || at >= h.len()) && count > 0 {
-            index.push_str("<details class=\"ref-kind\"${if folds == 0 || total <= 200 { " open" } else { "" }}><summary>$title<span class=\"ref-count\">$count</span></summary>")
-            push_rows(mut index, rows, prefixes)
-            index.push_str("</details>")
-            folds += 1
-        }
-        if at >= h.len() { break }
-        i = at + 1
-        if heading {
-            title = upto(h, find_from(h, at, b"</a>") + 4, b"</h2>")
-            rows = []
-            count = 0
-            owner = ""
-        } else if starts_at(h, at, owned) {
-            owner = upto(h, find_from(h, at, b">") + 1, b"</p>")
-            rows.push(Row { id: upto(h, at + owned.len(), b"\""), name: owner.clone(), kind: .Owner })
-        } else if starts_at(h, at, item) {
-            let id = upto(h, at + item.len(), b"\"")
-            let member = starts_at(h, at + item.len() + id.len(), b"\" data-of=")
-            let from = find_from(h, find_from(h, at, b"class=\"ref-name\""), b">") + 1
-            let name = upto(h, from, b"</a>")
-            body.push_bytes(h[copied..from])
-            push_name(mut body, name)
-            copied = from + name.len()
-            i = copied
-            rows.push(Row { id, name, kind: if member || owner != "" { .Member } else { .Item } })
-            if !member { count += 1 }
-        }
-    }
-    body.push_bytes(h[copied..])
-
-    let out = std.bytes.Bytes.with_capacity(h.len() + index.len() + total * 40)
-    out.push_bytes(h[0..start])
-    out.push_str("<h2 id=\"all-items\">All items</h2>")
-    push_filter(mut out, "$total items")
-    out.push_str("<div class=\"ref-list ref-index\">")
-    out.push_bytes(index.view_of())
-    out.push_str("</div>\n")
-    out.push_bytes(body.view_of())
-    std.text.from_utf8_lossy(out.view_of())
-}
-
-/// A name in the list of items: an item, a member of the one before it, or a type the page has
-/// methods of but no entry for.
-priv enum RowKind { Item, Member, Owner }
-
-priv struct Row {
-    priv id: str
-    priv name: str
-    priv kind: RowKind
-}
-
-/// One fold's names. Once any of them has members, each gets a line of its own, so a name is
-/// never taken for a member of the type above it.
-priv fn push_rows(mut out: std.bytes.Bytes, rows: [Row], prefixes: [str]) {
-    if !rows.any({ r => r.kind is .Member }) {
-        out.push_str("<ul>")
-        for r in rows {
-            out.push_str("<li><a href=\"#${r.id}\">")
-            push_name(mut out, shorter(r.name, prefixes))
-            out.push_str("</a></li>")
-        }
-        out.push_str("</ul>")
-        return
-    }
-    let open = false
-    for i in 0..rows.len() {
-        let r = rows[i]
-        if !(r.kind is .Member) {
-            if open { out.push_str("</ul></div>") }
-            open = i + 1 < rows.len() && rows[i + 1].kind is .Member
-            out.push_str("<div class=\"ref-type\"><p${if r.kind is .Item { " class=\"entry\"" } else { "" }}><a href=\"#${r.id}\">")
-            push_name(mut out, shorter(r.name, prefixes))
-            out.push_str(if open { "</a></p><ul>" } else { "</a></p></div>" })
-        } else {
-            let cut = owner_of(r.name).len() + 1
-            out.push_str("<li><a href=\"#${r.id}\">${r.name[cut..r.name.len()]}</a></li>")
-        }
-    }
-    if open { out.push_str("</ul></div>") }
-}
-
-priv fn shorter(name: str, prefixes: [str]) -> str {
-    for p in prefixes { if name.starts_with(p) && name.len() > p.len() { return name[p.len()..name.len()].clone() } }
-    name.clone()
 }

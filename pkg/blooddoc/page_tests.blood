@@ -1,0 +1,86 @@
+namespace blooddoc
+
+priv fn head(id: str, name: str, of: str, members: str) -> str {
+    let m = if members == "" { "" } else { "<a class=\"ref-of\" href=\"#of-$id\">$members</a>" }
+    "<div class=\"ref-item\" id=\"$id\"$of><a class=\"ref-name\" href=\"#$id\">$name</a>$m<a class=\"ref-src\" href=\"U/$id\" target=\"_blank\" rel=\"noopener\" title=\"$name on GitHub\">a.blood ↗</a></div>"
+}
+
+priv fn sig(code: str) -> str { "<pre class=\"ref-sig\"><code>$code</code></pre>\n" }
+
+priv fn figure(code: str) -> str { "<figure class=\"code\"><figcaption><span class=\"lang\">blood</span><button class=\"copy\">copy</button></figcaption><pre><code>$code</code></pre></figure>\n" }
+
+priv fn rendered() -> str {
+    let bag = "${head("std-Bag", "std.Bag", "", "1 method")}${sig("pub struct std.Bag")}<p>A bag. It holds <code>u8</code>s.</p>\n"
+    let push = "${head("std-Bag-push", "std.Bag.push", " data-of=\"std.Bag\"", "")}${sig("pub fn std.Bag.push(mut b: std.Bag, x: u8) needs { std.sys.Clock }")}<p>Adds <code>x</code>. Then more.</p>\n<p class=\"bd-example\" data-main=\"pub fn main() needs { std.sys.Stdio }\">Example</p>\n${figure("let b = 1")}"
+    let members = "<div class=\"ref-members\" id=\"of-std-Bag\">\n<p class=\"ref-sub\">Methods</p>\n$push<div class=\"table-wrap\"><table></table></div>\n</div>\n"
+    let sink = "${head("std-Sink", "std.Sink", "", "")}${sig("pub trait std.Sink")}<p class=\"bd-example\" data-main=\"pub fn main()\" data-dep=\"csv\" data-top>Example</p>\n${figure("struct S {}")}${figure("let s = S {}")}"
+    let owner = "<p class=\"ref-owner\" id=\"of-std-u8\">std.u8</p>\n${head("std-u8-half", "std.u8.half", "", "")}${sig("pub fn std.u8.half(x: u8) -&gt; u8")}"
+    let impls = "<p class=\"ref-impls\"><code id=\"std-Eq-for-std-Bag\">std.Eq for std.Bag</code> <code id=\"std-Show-for-std-Bag\">std.Show for std.Bag</code></p>\n"
+    "<p>intro</p>$START<h2 id=\"traits\"><a class=\"anchor\">#</a>Traits</h2>$sink<h2 id=\"structs\"><a class=\"anchor\">#</a>Structs</h2>$bag$members<h2 id=\"methods\"><a class=\"anchor\">#</a>Methods</h2>$owner<h2 id=\"trait-implementations\"><a>#</a>Trait implementations</h2>$impls<h2 id=\"files\"><a>#</a>Files</h2><table>files</table>"
+}
+
+priv fn ids_in(html: str) -> Vec<str> {
+    let out: Vec<str> = []
+    let h: [u8] = html
+    let i = docslib.find_from(h, 0, b" id=\"")
+    while i < h.len() {
+        out.push(docslib.upto(h, i + 5, b"\""))
+        i = docslib.find_from(h, i + 1, b" id=\"")
+    }
+    out
+}
+
+test "every id on the page stays, on the card or method that holds it" {
+    let before = rendered()
+    let after = page(before, Options { prefixes: ["std."], build: "/api/build", assets: "" })
+    let want = ids_in(before)
+    want.push("all-items")
+    let got = ids_in(after)
+    for id in want { assert got.contains(id) }
+    assert after.starts_with("<p>intro</p><h2 id=\"all-items\">All items</h2>")
+    let linked = page(before, Options { prefixes: [], build: "", assets: "/a/" })
+    assert linked.starts_with("<p>intro</p><link rel=\"stylesheet\" href=\"/a/blooddoc.css\"><script src=\"/a/blooddoc.js\" defer></script><h2 id=\"all-items\">")
+    assert after.ends_with("<h2 id=\"files\"><a>#</a>Files</h2><table>files</table>")
+}
+
+test "a type's card holds its methods, each with a short signature and first sentence" {
+    let out = page(rendered(), Options { prefixes: ["std."], build: "/api/build", assets: "" })
+    assert out.contains("<article class=\"bd-item\" id=\"std-Bag\" data-n=\"std.bag\"><header class=\"bd-head\"><span class=\"bd-kind k-struct\">struct</span><a class=\"bd-name\" href=\"#std-Bag\"><span class=\"bd-path\">std.</span>Bag</a>")
+    assert out.contains("<details class=\"bd-members\" id=\"of-std-Bag\" open><summary>1 method</summary><ul><li class=\"bd-m\" id=\"std-Bag-push\"")
+    // No `pub fn`, owner or `needs` in the method's line; its first sentence beside it.
+    assert out.contains("<code class=\"bd-msig\"><span class=\"t-fn\">push</span>(")
+    assert !out.contains("bd-msig\">pub")
+    assert out.contains("<span class=\"bd-one\">Adds <code>x</code>.</span>")
+    // A table inside a member list doesn't end it early.
+    assert out.contains("<div class=\"table-wrap\"><table></table></div>")
+    let close = out.find("</ul></details></article>") ?? 0
+    assert close > (out.find("table-wrap") ?? 0)
+}
+
+test "examples become a runnable block, with the code above main kept apart" {
+    let out = page(rendered(), Options { prefixes: ["std."], build: "/api/build", assets: "" })
+    assert out.contains("<div class=\"bd-glance\" data-build=\"/api/build\">")
+    assert out.contains("<div class=\"bd-ex\" data-main=\"pub fn main()\" data-dep=\"csv\">")
+    assert out.contains("<pre class=\"bd-ex-code bd-ex-top\"><code>struct S {}</code></pre>")
+    assert out.contains("<pre class=\"bd-ex-code bd-ex-body\"><code>let s = S {}</code></pre>")
+    assert out.contains("class=\"bd-ex-run\"")
+    assert !out.contains("<figure")
+    let quiet = page(rendered(), Options { prefixes: [], build: "", assets: "" })
+    assert !quiet.contains("bd-ex-run")
+}
+
+test "the index lists top-level items by kind, and trait impls group by type" {
+    let out = page(rendered(), Options { prefixes: ["std."], build: "", assets: "" })
+    assert out.contains("<tr data-n=\"std.bag\"><td><span class=\"bd-kind k-struct\">struct</span></td><td><a href=\"#std-Bag\">Bag</a> <span class=\"bd-count\">+1</span></td><td>A bag.</td></tr>")
+    assert out.contains("<a class=\"bd-chip\" href=\"#traits\"><span class=\"bd-kind k-trait\">Traits</span><b>1</b></a>")
+    assert out.contains("placeholder=\"Filter 4 items\"")
+    assert out.contains("<h3 class=\"bd-owner\" id=\"of-std-u8\">std.u8</h3>")
+    assert out.contains("<tr><th>Bag</th><td><code id=\"std-Eq-for-std-Bag\" title=\"std.Eq for std.Bag\">Eq</code> <code id=\"std-Show-for-std-Bag\" title=\"std.Show for std.Bag\">Show</code></td></tr>")
+    assert page("<p>a README</p>", Options { prefixes: [], build: "", assets: "" }) == "<p>a README</p>"
+}
+
+test "a first sentence stops at a period outside code and links" {
+    assert first_sentence("<p>Reads <code>a.b</code> once. Then more.</p>") == "Reads <code>a.b</code> once."
+    assert first_sentence("<p>No period here</p>") == "No period here"
+    assert first_sentence("<pre>x</pre>") == ""
+}

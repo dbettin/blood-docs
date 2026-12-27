@@ -1,0 +1,70 @@
+namespace blooddoc
+
+test "locale_compare sorts as localeCompare does" {
+    let names: Vec<str> = ["std.Map2", "std.mapx", "std.map.x", "std.Map", "std.map_x", "std.map"]
+    names.sort_by { a, b => locale_compare(a, b) }
+    assert names == ["std.map", "std.Map", "std.map_x", "std.map.x", "std.Map2", "std.mapx"]
+    assert locale_compare("std/sys/fs.blood", "std/sys.blood") == .Greater
+}
+
+test "an item's id keeps letters, digits and underscores" {
+    assert anchor("std.Map.r#x__y") == "std-Map-r-x__y"
+}
+
+priv fn item(name: str, kind: str, file: str) -> Item {
+    Item { name: name.clone(), kind: kind.clone(), file: file.clone(), url: "U/$file#L1", text: "about $name\n\n", example: no_example() }
+}
+
+priv fn sample() -> str {
+    let push = item("std.Bag.push", "fn", "std/b.blood")
+    push.example = Example { top: "", body: "let b = std.Bag.new()\nb.push(1)", main: "pub fn main() needs { std.sys.Stdio }", dep: "" }
+    let sink = item("std.Sink", "trait", "std/b.blood")
+    sink.example = Example { top: "struct S {}\nimpl std.Sink for S {}", body: "let s = S {}", main: "pub fn main()", dep: "csv" }
+    markdown([
+        item("std.b.load", "fn", "std/b.blood"),
+        push,
+        item("std.u8.half", "fn", "std/a.blood"),
+        item("std.Bag", "struct", "std/a.blood"),
+        item("std.b.Disk", "service", "std/b.blood"),
+        item("std.b.Disk.read", "op", "std/b.blood"),
+        item("std.b.Disk.exists", "fn", "std/b.blood"),
+        item("std.Eq for std.Bag", "impl", "std/c.blood"),
+        sink,
+    ], "U/")
+}
+
+test "a reference page goes traits first, then types with their methods, then functions" {
+    let md = sample()
+    let heads: Vec<str> = []
+    for line in md.lines() { if line.starts_with("## ") { heads.push(line.clone()) } }
+    assert heads == ["## Traits", "## Structs", "## Services", "## Functions", "## Methods", "## Trait implementations", "## Files"]
+    assert md.contains("<a class=\"ref-name\" href=\"#std-Bag\">std.Bag</a><a class=\"ref-of\" href=\"#of-std-Bag\">1 method</a><a class=\"ref-src\" href=\"U/std/a.blood#L1\"")
+    // The method follows the struct's own text, though its file differs.
+    assert md.contains("about std.Bag\n\n<div class=\"ref-members\" id=\"of-std-Bag\">\n\n<p class=\"ref-sub\">Methods</p>\n\n<div class=\"ref-item\" id=\"std-Bag-push\" data-of=\"std.Bag\">")
+    // A service has operations, and can have methods too.
+    assert md.contains("href=\"#of-std-b-Disk\">1 operation, 1 method</a>")
+    // A built-in type has methods but no entry of its own.
+    assert md.contains("## Methods\n\n<p class=\"ref-owner\" id=\"of-std-u8\">std.u8</p>")
+    assert md.contains("| [std/a.blood](U/std/a.blood) | 2 |\n| [std/b.blood](U/std/b.blood) | 6 |\n| [std/c.blood](U/std/c.blood) | 0 |\n")
+}
+
+test "an example follows its item's text, with the code above main in a block of its own" {
+    let md = sample()
+    assert md.contains("about std.Bag.push\n\n<p class=\"bd-example\" data-main=\"pub fn main() needs { std.sys.Stdio }\">Example</p>\n\n```blood show\nlet b = std.Bag.new()\nb.push(1)\n```\n\n")
+    assert md.contains("about std.Sink\n\n<p class=\"bd-example\" data-main=\"pub fn main()\" data-dep=\"csv\" data-top>Example</p>\n\n```blood show\nstruct S {}\nimpl std.Sink for S {}\n```\n\n```blood show\nlet s = S {}\n```\n\n")
+    // Items without one get no marker.
+    assert !md.contains("about std.b.load\n\n<p class=\"bd-example\"")
+}
+
+test "examples come from the functions named by their doc comments, with the code above them" {
+    let src = "namespace ex.a\n\n// Runs them.\npub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {\n    one()?\n}\n\n/// std.a.one\nfn one() needs { std.sys.Stdio } fails { std.sys.IoError } {\n    let x = 1\n\n    std.sys.Stdio.write_out(\"$$x\\n\")?\n}\n\nnamespace ex.a.two\n\n// A type for it.\nstruct T { n: u64 }\n\n/// std.a.Two\nfn two() {\n    if true {\n        let t = T { n: 2 }\n    }\n}\n"
+    let ex = examples(src, "csv")
+    assert ex.len() == 2
+    let one = ex.lookup("std.a.one") ?? no_example()
+    assert one == Example { top: "", body: "let x = 1\n\nstd.sys.Stdio.write_out(\"$$x\\n\")?", main: "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }", dep: "csv" }
+    let two = ex.lookup("std.a.Two") ?? no_example()
+    assert two.top == "// A type for it.\nstruct T { n: u64 }"
+    assert two.body == "if true {\n    let t = T { n: 2 }\n}"
+    assert two.main == "pub fn main()"
+    assert main_line("fn ex(x: u64) {") == ""
+}

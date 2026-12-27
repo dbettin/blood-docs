@@ -3,7 +3,7 @@ namespace docsgen
 // Writes the generated parts of the docs into a site folder. A port of gen-std.mjs,
 // gen-guide.mjs and gen-runnable.mjs, one subcommand each.
 
-const USAGE: str = "usage: docsgen std [ROOT [PROJECT]] | guide [ROOT] | runnable [ROOT [PLAY_DIR]]\n"
+const USAGE: str = "usage: docsgen std [ROOT [PROJECT]] | packages [ROOT [BLOOD_CHECKOUT]] | guide [ROOT] | runnable [ROOT [PLAY_DIR]]\n"
 
 /// A command failed or printed something the generator can't read.
 pub struct Failed { pub why: str }
@@ -70,6 +70,8 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
     try {
         let said = if what == "std" {
             gen_std(root, arg_or(args, 2, root))?
+        } else if what == "packages" {
+            gen_packages(root, arg_or(args, 2, "../blood"))?
         } else if what == "guide" {
             gen_guide(root)?
         } else if what == "runnable" {

@@ -244,9 +244,10 @@ pub fn front_matter(title: str, description: str) -> str {
     "---\ntitle: $title\ndescription: $description\n---\n\n"
 }
 
-/// The items of one page, by kind. Files and items link to `src`.
-pub fn item_sections(xs: Vec<Item>, home: Map<str, str>, src: Source) -> str {
-    let items: Vec<docslib.Item> = []
+/// The items of one page, by kind, each with its example from `examples` when it has one. Files
+/// and items link to `src`.
+pub fn item_sections(xs: Vec<Item>, home: Map<str, str>, src: Source, examples: Map<str, blooddoc.Example>) -> str {
+    let items: Vec<blooddoc.Item> = []
     for x in xs {
         let sig = clean_sig(x.sig)
         let text = if x.kind == "impl" {
@@ -254,9 +255,10 @@ pub fn item_sections(xs: Vec<Item>, home: Map<str, str>, src: Source) -> str {
         } else {
             "```blood sig\n$sig\n```\n\n${if x.doc.is_empty() { "" } else { "${link_refs(trim(x.doc), home)}\n\n" }}"
         }
-        items.push(docslib.Item { name: x.name.clone(), kind: x.kind.clone(), file: x.file.clone(), url: source_url(src, x.file, x.name), text })
+        let example = examples.lookup(x.name) ?? blooddoc.no_example()
+        items.push(blooddoc.Item { name: x.name.clone(), kind: x.kind.clone(), file: x.file.clone(), url: source_url(src, x.file, x.name), text, example })
     }
-    docslib.by_kind(items, source_url(src, "", ""))
+    blooddoc.markdown(items, source_url(src, "", ""))
 }
 
 /// Items split by area, with where each one's docs live.
@@ -281,7 +283,7 @@ pub fn group(items: Vec<Item>, prefix: str, move known: Map<str, str>) -> Groupe
         let a = area(x.file)
         // std/rt is the runtime the compiler calls into.
         if a == "rt" { continue }
-        let url = "$prefix-$a.html#${docslib.anchor(x.name)}"
+        let url = "$prefix-$a.html#${blooddoc.anchor(x.name)}"
         let row = "["
         push_json_str(mut row, x.name)
         row.push(",")
@@ -294,7 +296,7 @@ pub fn group(items: Vec<Item>, prefix: str, move known: Map<str, str>) -> Groupe
         if !groups.contains(a) { areas.push(a.clone()) }
         let _ = groups.update_or_insert(a, { => [x.clone()] }, { mut xs => xs.push(x.clone()) })
     }
-    areas.sort_by { x, y => docslib.locale_compare(x, y) }
+    areas.sort_by { x, y => blooddoc.locale_compare(x, y) }
     Grouped { areas, items: groups, home, rows }
 }
 
@@ -307,6 +309,13 @@ pub fn write_index(out: str, slugs: [str], rows: [str]) needs { std.sys.Fs } fai
         pages.push(q)
     }
     write(std.path.join(out, "index.json"), "{\"pages\":[${std.text.join(pages, ",")}],\"items\":[${std.text.join(rows.to_vec(), ",")}]}")?
+}
+
+/// The examples in the file `path`, by item, or none when there's no such file. `dep` is the
+/// package of Blood's own they use, or "".
+pub fn read_examples(path: str, dep: str) -> Map<str, blooddoc.Example> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    if !std.sys.Fs.exists(path)? { return Map.new() }
+    blooddoc.examples(std.sys.Fs.read_text(path)?, dep)
 }
 
 /// Empties or creates the folder `out`.
@@ -334,7 +343,7 @@ pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Proce
         let count = count_real(xs.view_of())
         let md = front_matter("std/$a", about)
         md.push("`std/$a` has $count public items in $version. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.\n\n")
-        md.push(item_sections(xs.clone(), g.home, src))
+        md.push(item_sections(xs.clone(), g.home, src, read_examples(std.path.join(root, "examples/std/$a.blood"), "")?))
         write(std.path.join(out, "std-$a.md"), md)?
         rows.push("| [std/$a](std-$a) | $about | $count |")
         slugs.push("std-$a")

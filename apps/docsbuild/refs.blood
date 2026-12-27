@@ -82,7 +82,7 @@ pub fn with_list(slug: str, move r: pagelib.Rendered) -> pagelib.Rendered {
     if !docslib.is_module(slug) { return pagelib.Rendered { html: mark_list(r.html, slug, list.id), toc: r.toc } }
     let toc: Vec<pagelib.TocEntry> = [pagelib.TocEntry { depth: 2, id: list.id, html: list.label }]
     toc.append_move(r.toc)
-    pagelib.Rendered { html: docslib.with_index(r.html, ["std.${slug[4..slug.len()]}.", "std."]), toc }
+    pagelib.Rendered { html: blooddoc.page(r.html, blooddoc.Options { prefixes: ["std.${slug[4..slug.len()]}.", "std."], build: "/api/build", assets: "assets/" }), toc }
 }
 
 /// The bar that stays at the top of a reference page: where the page sits, and the way back to its list.

@@ -1,0 +1,9 @@
+/// `examples`: the API reference's examples, one file per page. Each `/// NAME` function is shown
+/// on NAME's entry, and each file's `main` runs all of them: `blood run examples.std_time.main`.
+Package {
+    name: "examples"
+    src: "."
+    deps: [
+        Dep { name: "csv", source: .Blood }
+    ]
+}

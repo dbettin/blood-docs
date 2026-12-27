@@ -89,3 +89,13 @@ pub fn char_at(s: [u8], at: u64) -> (u32, u64) {
     }
     (c, n)
 }
+
+/// The text of `h` from `at` up to `end`, or to the end of `h`.
+pub fn upto(h: [u8], at: u64, end: [u8]) -> str {
+    std.text.from_utf8_lossy(h[at..find_from(h, at, end)])
+}
+
+/// A box that narrows the list after it. Hidden until the page's script runs.
+pub fn push_filter(mut out: std.bytes.Bytes, what: str) {
+    out.push_str("<div class=\"ref-filter\" hidden><input type=\"search\" placeholder=\"Filter $what\" aria-label=\"Filter $what\" autocomplete=\"off\" spellcheck=\"false\"><span role=\"status\"></span></div>")
+}

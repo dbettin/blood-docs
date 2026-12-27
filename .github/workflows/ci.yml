@@ -49,6 +49,14 @@ jobs:
         env:
           DOCS_VERIFY_DIR: ${{ runner.temp }}/verify
 
+      - name: Run every API reference example
+        run: |
+          for f in examples/std/*.blood examples/pkg/*.blood; do
+            ns=$(sed -n '1s/^namespace //p' "$f")
+            echo "== $ns"
+            (cd examples && blood run "$ns.main" > /dev/null)
+          done
+
       - name: Build the site
         run: blood run docsbuild.main
 

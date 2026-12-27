@@ -1,0 +1,853 @@
+namespace examples.csv
+
+// One example per item of the reference. Each `/// NAME` function is shown on NAME's entry,
+// with the code above it back to the last example or `namespace` line.
+
+/// Runs every example in order: `blood run examples.csv.main`.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    std.sys.Stdio.write_out("== csv.CountResult\n")?
+    ex_CountResult()?
+    std.sys.Stdio.write_out("== csv.Cursor\n")?
+    ex_Cursor()?
+    std.sys.Stdio.write_out("== csv.Cursor.new\n")?
+    ex_Cursor_new()?
+    std.sys.Stdio.write_out("== csv.Cursor.next_record\n")?
+    ex_Cursor_next_record()?
+    std.sys.Stdio.write_out("== csv.Cursor.next_row\n")?
+    ex_Cursor_next_row()?
+    std.sys.Stdio.write_out("== csv.Cursor.scan_row\n")?
+    ex_Cursor_scan_row()?
+    std.sys.Stdio.write_out("== csv.FieldSpan\n")?
+    ex_FieldSpan()?
+    std.sys.Stdio.write_out("== csv.FieldSpan.slice\n")?
+    ex_FieldSpan_slice()?
+    std.sys.Stdio.write_out("== csv.NoopSink\n")?
+    ex_NoopSink()?
+    std.sys.Stdio.write_out("== csv.Options\n")?
+    ex_Options()?
+    std.sys.Stdio.write_out("== csv.Options.rfc4180\n")?
+    ex_Options_rfc4180()?
+    std.sys.Stdio.write_out("== csv.Options.tsv\n")?
+    ex_Options_tsv()?
+    std.sys.Stdio.write_out("== csv.OwnedRecord\n")?
+    ex_OwnedRecord()?
+    std.sys.Stdio.write_out("== csv.OwnedRecord.byte_len\n")?
+    ex_OwnedRecord_byte_len()?
+    std.sys.Stdio.write_out("== csv.OwnedRecord.clear\n")?
+    ex_OwnedRecord_clear()?
+    std.sys.Stdio.write_out("== csv.OwnedRecord.field\n")?
+    ex_OwnedRecord_field()?
+    std.sys.Stdio.write_out("== csv.OwnedRecord.is_empty\n")?
+    ex_OwnedRecord_is_empty()?
+    std.sys.Stdio.write_out("== csv.OwnedRecord.len\n")?
+    ex_OwnedRecord_len()?
+    std.sys.Stdio.write_out("== csv.OwnedRecord.new\n")?
+    ex_OwnedRecord_new()?
+    std.sys.Stdio.write_out("== csv.OwnedRecord.raw\n")?
+    ex_OwnedRecord_raw()?
+    std.sys.Stdio.write_out("== csv.OwnedRecord.with_capacity\n")?
+    ex_OwnedRecord_with_capacity()?
+    std.sys.Stdio.write_out("== csv.Row\n")?
+    ex_Row()?
+    std.sys.Stdio.write_out("== csv.ScanStats\n")?
+    ex_ScanStats()?
+    std.sys.Stdio.write_out("== csv.StreamReader\n")?
+    ex_StreamReader()?
+    std.sys.Stdio.write_out("== csv.StreamReader.buffer\n")?
+    ex_StreamReader_buffer()?
+    std.sys.Stdio.write_out("== csv.StreamReader.buffered_bytes\n")?
+    ex_StreamReader_buffered_bytes()?
+    std.sys.Stdio.write_out("== csv.StreamReader.consumed_bytes\n")?
+    ex_StreamReader_consumed_bytes()?
+    std.sys.Stdio.write_out("== csv.StreamReader.drain_sink\n")?
+    ex_StreamReader_drain_sink()?
+    std.sys.Stdio.write_out("== csv.StreamReader.feed\n")?
+    ex_StreamReader_feed()?
+    std.sys.Stdio.write_out("== csv.StreamReader.feed_count\n")?
+    ex_StreamReader_feed_count()?
+    std.sys.Stdio.write_out("== csv.StreamReader.feed_projected\n")?
+    examples.csv.streamreader_feed_projected.ex_StreamReader_feed_projected()?
+    std.sys.Stdio.write_out("== csv.StreamReader.feed_sink\n")?
+    ex_StreamReader_feed_sink()?
+    std.sys.Stdio.write_out("== csv.StreamReader.finish\n")?
+    ex_StreamReader_finish()?
+    std.sys.Stdio.write_out("== csv.StreamReader.finish_count\n")?
+    ex_StreamReader_finish_count()?
+    std.sys.Stdio.write_out("== csv.StreamReader.finish_sink\n")?
+    ex_StreamReader_finish_sink()?
+    std.sys.Stdio.write_out("== csv.StreamReader.is_finished\n")?
+    ex_StreamReader_is_finished()?
+    std.sys.Stdio.write_out("== csv.StreamReader.line\n")?
+    ex_StreamReader_line()?
+    std.sys.Stdio.write_out("== csv.StreamReader.new\n")?
+    ex_StreamReader_new()?
+    std.sys.Stdio.write_out("== csv.StreamReader.next_record\n")?
+    ex_StreamReader_next_record()?
+    std.sys.Stdio.write_out("== csv.StreamReader.next_row\n")?
+    ex_StreamReader_next_row()?
+    std.sys.Stdio.write_out("== csv.StreamReader.scan_row\n")?
+    ex_StreamReader_scan_row()?
+    std.sys.Stdio.write_out("== csv.StreamReader.skip_comments\n")?
+    ex_StreamReader_skip_comments()?
+    std.sys.Stdio.write_out("== csv.StreamReader.with_capacity\n")?
+    ex_StreamReader_with_capacity()?
+    std.sys.Stdio.write_out("== csv.Error\n")?
+    ex_Error()?
+    std.sys.Stdio.write_out("== csv.Error.shifted\n")?
+    ex_Error_shifted()?
+    std.sys.Stdio.write_out("== csv.Quoting\n")?
+    ex_Quoting()?
+    std.sys.Stdio.write_out("== csv.StreamStep\n")?
+    ex_StreamStep()?
+    std.sys.Stdio.write_out("== csv.FieldSink\n")?
+    examples.csv.fieldsink.ex_FieldSink()?
+    std.sys.Stdio.write_out("== csv.PlainSink\n")?
+    examples.csv.plainsink.ex_PlainSink()?
+    std.sys.Stdio.write_out("== csv.QuotedSink\n")?
+    examples.csv.quotedsink.ex_QuotedSink()?
+    std.sys.Stdio.write_out("== csv.RowSink\n")?
+    examples.csv.rowsink.ex_RowSink()?
+    std.sys.Stdio.write_out("== csv.bom_len\n")?
+    ex_bom_len()?
+    std.sys.Stdio.write_out("== csv.chunk_cut\n")?
+    ex_chunk_cut()?
+    std.sys.Stdio.write_out("== csv.count_rows\n")?
+    ex_count_rows()?
+    std.sys.Stdio.write_out("== csv.count_rows_prefix\n")?
+    ex_count_rows_prefix()?
+    std.sys.Stdio.write_out("== csv.fold_all\n")?
+    ex_fold_all()?
+    std.sys.Stdio.write_out("== csv.fold_rows\n")?
+    examples.csv.fold_rows.ex_fold_rows()?
+    std.sys.Stdio.write_out("== csv.for_each_record\n")?
+    ex_for_each_record()?
+    std.sys.Stdio.write_out("== csv.for_each_row\n")?
+    ex_for_each_row()?
+    std.sys.Stdio.write_out("== csv.index_rows_prefix\n")?
+    ex_index_rows_prefix()?
+    std.sys.Stdio.write_out("== csv.needs_quotes\n")?
+    ex_needs_quotes()?
+    std.sys.Stdio.write_out("== csv.parse_record\n")?
+    ex_parse_record()?
+    std.sys.Stdio.write_out("== csv.parse_row\n")?
+    ex_parse_row()?
+    std.sys.Stdio.write_out("== csv.scan_all\n")?
+    ex_scan_all()?
+    std.sys.Stdio.write_out("== csv.scan_rows\n")?
+    examples.csv.scan_rows.ex_scan_rows()?
+    std.sys.Stdio.write_out("== csv.unescape_into\n")?
+    ex_unescape_into()?
+    std.sys.Stdio.write_out("== csv.unescape_to_slice\n")?
+    ex_unescape_to_slice()?
+    std.sys.Stdio.write_out("== csv.write_field\n")?
+    ex_write_field()?
+    std.sys.Stdio.write_out("== csv.write_record\n")?
+    ex_write_record()?
+    std.sys.Stdio.write_out("== csv.write_row\n")?
+    ex_write_row()?
+    std.sys.Stdio.write_out("== csv.write_span\n")?
+    ex_write_span()?
+}
+
+/// csv.CountResult
+fn ex_CountResult() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "a,b\n1,2\n3,"
+    let r = csv.count_rows_prefix(data, 0, 1, csv.Options.rfc4180(), false)?
+    std.sys.Stdio.write_out("$r\n")?
+    std.sys.Stdio.write_out("safe to cut at byte ${r.consumed}\n")?
+}
+
+/// csv.Cursor
+fn ex_Cursor() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "name,age\nAda,36\nLin,85\n"
+    let opts = csv.Options.rfc4180()
+    let cur = csv.Cursor.new(0, 1)
+    let rec = csv.OwnedRecord.new()
+    while cur.next_record(data, opts, mut rec)? is .Some(row) {
+        std.sys.Stdio.write_out("line ${row.line - 1}: ${std.text.from_utf8_lossy(rec.field(0))}\n")?
+    }
+}
+
+/// csv.Cursor.new
+fn ex_Cursor_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "\u{FEFF}id\n7\n"
+    // Start after the byte order mark, on line 1.
+    let cur = csv.Cursor.new(csv.bom_len(data), 1)
+    std.sys.Stdio.write_out("starts at byte ${cur.at}, line ${cur.line}\n")?
+}
+
+/// csv.Cursor.next_record
+fn ex_Cursor_next_record() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "x,\"say \"\"hi\"\"\"\n"
+    let cur = csv.Cursor.new(0, 1)
+    let rec = csv.OwnedRecord.new()
+    if cur.next_record(data, csv.Options.rfc4180(), mut rec)? is .Some(row) {
+        std.sys.Stdio.write_out("${row.fields} fields, second is ${std.text.from_utf8_lossy(rec.field(1))}\n")?
+    }
+}
+
+/// csv.Cursor.next_row
+fn ex_Cursor_next_row() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "a,b,c\n"
+    let cur = csv.Cursor.new(0, 1)
+    let spans: Vec<csv.FieldSpan> = []
+    if cur.next_row(data, csv.Options.rfc4180(), mut spans)? is .Some(_) {
+        for sp in spans { std.sys.Stdio.write_out("${sp.start}..${sp.end} ")? }
+        std.sys.Stdio.write_out("\n")?
+    }
+}
+
+/// csv.Cursor.scan_row
+fn ex_Cursor_scan_row() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "1,2,3\n4,5,6\n"
+    let cur = csv.Cursor.new(0, 1)
+    let spans: Vec<csv.FieldSpan> = []
+    let row = cur.scan_row(data, csv.Options.rfc4180(), mut spans)?
+    std.sys.Stdio.write_out("$row, ${spans.len()} spans\n")?
+}
+
+/// csv.FieldSpan
+fn ex_FieldSpan() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "plain,\"quoted\"\n"
+    let spans: Vec<csv.FieldSpan> = []
+    let _ = csv.parse_row(data, 0, csv.Options.rfc4180(), 1, mut spans)?
+    for sp in spans { std.sys.Stdio.write_out("$sp\n")? }
+}
+
+/// csv.FieldSpan.slice
+fn ex_FieldSpan_slice() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "plain,\"quoted\"\n"
+    let spans: Vec<csv.FieldSpan> = []
+    let _ = csv.parse_row(data, 0, csv.Options.rfc4180(), 1, mut spans)?
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(spans[1].slice(data))}\n")?
+}
+
+/// csv.NoopSink
+fn ex_NoopSink() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    // NoopSink checks syntax and counts without keeping any field.
+    let s = csv.NoopSink {}
+    let stats = csv.scan_all("a,b\n1,2\n", csv.Options.rfc4180(), mut s)?
+    std.sys.Stdio.write_out("$stats\n")?
+}
+
+/// csv.Options
+fn ex_Options() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let semi = csv.Options { delimiter: ';', strict_quotes: true }
+    std.sys.Stdio.write_out("${csv.count_rows("a;b\n1;2\n", semi)?} rows\n")?
+    std.sys.Stdio.write_out("delimiter byte ${semi.delimiter}, quote byte ${semi.quote}\n")?
+}
+
+/// csv.Options.rfc4180
+fn ex_Options_rfc4180() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let o = csv.Options.rfc4180()
+    std.sys.Stdio.write_out("$o\n")?
+}
+
+/// csv.Options.tsv
+fn ex_Options_tsv() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let o = csv.Options.tsv()
+    std.sys.Stdio.write_out("${csv.count_rows("a\tb\n1\t2\n", o)?} rows, tab is ${o.delimiter}\n")?
+}
+
+/// csv.OwnedRecord
+fn ex_OwnedRecord() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    let _ = csv.parse_record("one,\"t,wo\",three\n", 0, csv.Options.rfc4180(), 1, mut rec)?
+    for i in 0..rec.len() {
+        std.sys.Stdio.write_out("$i: ${std.text.from_utf8_lossy(rec.field(i))}\n")?
+    }
+}
+
+/// csv.OwnedRecord.byte_len
+fn ex_OwnedRecord_byte_len() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    let _ = csv.parse_record("ab,\"c\"\"d\"\n", 0, csv.Options.rfc4180(), 1, mut rec)?
+    std.sys.Stdio.write_out("${rec.byte_len()} decoded bytes\n")?
+}
+
+/// csv.OwnedRecord.clear
+fn ex_OwnedRecord_clear() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    let _ = csv.parse_record("a,b\n", 0, csv.Options.rfc4180(), 1, mut rec)?
+    rec.clear()
+    std.sys.Stdio.write_out("empty after clear: ${rec.is_empty()}\n")?
+}
+
+/// csv.OwnedRecord.field
+fn ex_OwnedRecord_field() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    let _ = csv.parse_record("x,,z\n", 0, csv.Options.rfc4180(), 1, mut rec)?
+    std.sys.Stdio.write_out("[${std.text.from_utf8_lossy(rec.field(1))}] [${std.text.from_utf8_lossy(rec.field(2))}]\n")?
+}
+
+/// csv.OwnedRecord.is_empty
+fn ex_OwnedRecord_is_empty() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    std.sys.Stdio.write_out("new record empty: ${rec.is_empty()}\n")?
+}
+
+/// csv.OwnedRecord.len
+fn ex_OwnedRecord_len() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    let _ = csv.parse_record("a,b,c,d\n", 0, csv.Options.rfc4180(), 1, mut rec)?
+    std.sys.Stdio.write_out("${rec.len()} fields\n")?
+}
+
+/// csv.OwnedRecord.new
+fn ex_OwnedRecord_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    std.sys.Stdio.write_out("${rec.len()} fields\n")?
+}
+
+/// csv.OwnedRecord.raw
+fn ex_OwnedRecord_raw() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    let _ = csv.parse_record("a,\"b\"\r\n", 0, csv.Options.rfc4180(), 1, mut rec)?
+    std.sys.Stdio.write_out("raw: ${std.text.from_utf8_lossy(rec.raw())}\n")?
+}
+
+/// csv.OwnedRecord.with_capacity
+fn ex_OwnedRecord_with_capacity() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.with_capacity(4096)
+    let _ = csv.parse_record("big,row\n", 0, csv.Options.rfc4180(), 1, mut rec)?
+    std.sys.Stdio.write_out("${rec.len()} fields\n")?
+}
+
+/// csv.Row
+fn ex_Row() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    if csv.parse_record("a,b\nc,d\n", 0, csv.Options.rfc4180(), 1, mut rec)? is .Some(row) {
+        std.sys.Stdio.write_out("$row\n")?
+    }
+}
+
+/// csv.ScanStats
+fn ex_ScanStats() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let s = csv.NoopSink {}
+    let st = csv.scan_all("a,b\n1,2\n3,4", csv.Options.rfc4180(), mut s)?
+    std.sys.Stdio.write_out("${st.rows} rows, ${st.fields} fields\n")?
+}
+
+/// csv.StreamReader
+fn ex_StreamReader() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let rec = csv.OwnedRecord.new()
+    for chunk in ["name,no", "te\nAda,\"hi", " there\"\n"] {
+        r.feed(chunk)
+        while r.next_record(mut rec)? is .Row { .. } {
+            std.sys.Stdio.write_out("${std.text.from_utf8_lossy(rec.field(1))}\n")?
+        }
+    }
+}
+
+/// csv.StreamReader.buffer
+fn ex_StreamReader_buffer() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    r.feed("a,b\nc,")
+    std.sys.Stdio.write_out("buffered: ${std.text.from_utf8_lossy(r.buffer())}\n")?
+}
+
+/// csv.StreamReader.buffered_bytes
+fn ex_StreamReader_buffered_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    r.feed("a,b\nc,")
+    std.sys.Stdio.write_out("${r.buffered_bytes()} bytes waiting\n")?
+}
+
+/// csv.StreamReader.consumed_bytes
+fn ex_StreamReader_consumed_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let rec = csv.OwnedRecord.new()
+    r.feed("a,b\nc,d\n")
+    let _ = r.next_record(mut rec)?
+    std.sys.Stdio.write_out("${r.consumed_bytes()} bytes consumed\n")?
+}
+
+/// csv.StreamReader.drain_sink
+fn ex_StreamReader_drain_sink() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    r.feed("a,b\n1,2\n")
+    let s = csv.NoopSink {}
+    std.sys.Stdio.write_out("${r.drain_sink(mut s)?}\n")?
+}
+
+/// csv.StreamReader.feed
+fn ex_StreamReader_feed() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let rec = csv.OwnedRecord.new()
+    r.feed("half,a ro")
+    std.sys.Stdio.write_out("${r.next_record(mut rec)?}\n")?
+    r.feed("w\n")
+    std.sys.Stdio.write_out("${r.next_record(mut rec)?}\n")?
+}
+
+/// csv.StreamReader.feed_count
+fn ex_StreamReader_feed_count() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let n = r.feed_count("a\nb\nc")? + r.finish_count()?
+    std.sys.Stdio.write_out("$n rows\n")?
+}
+
+namespace examples.csv.streamreader_feed_projected
+
+// Collects the first column. The plain and quoted fast paths and the
+// ordinary field callbacks all feed the same output.
+struct FirstCol { out: str, col: u64, mark: u64 }
+
+impl csv.FieldSink for FirstCol {
+    fn unescape(_s: FirstCol) -> bool { true }
+    fn on_field(mut s: FirstCol, field: [u8], _o: csv.Options, _sp: csv.FieldSpan) {
+        if s.col == 0 { s.out.push(std.text.from_utf8_lossy(field)) }
+        s.col = s.col + 1
+    }
+    fn on_row(mut s: FirstCol, _row: csv.Row) { s.out.push("\n"); s.col = 0; s.mark = s.out.len() }
+}
+
+impl csv.PlainSink for FirstCol {
+    fn accepts(_s: FirstCol) -> bool { true }
+    fn next_column(s: FirstCol) -> Option<u64> { if s.col == 0 { .Some(0) } else { .None } }
+    fn on_plain_field(mut s: FirstCol, field: [u8]) { s.out.push(std.text.from_utf8_lossy(field)); s.col = 1 }
+    fn on_plain_row(mut s: FirstCol, _raw: [u8], _row: csv.Row) { s.out.push("\n"); s.col = 0; s.mark = s.out.len() }
+}
+
+impl csv.QuotedSink for FirstCol {
+    fn accepts_quoted(_s: FirstCol) -> bool { true }
+    fn next_quoted_col(s: FirstCol) -> Option<u64> { if s.col == 0 { .Some(0) } else { .None } }
+    fn on_quoted_field(mut s: FirstCol, field: [u8], _sp: csv.FieldSpan, _nq: bool) { s.out.push(std.text.from_utf8_lossy(field)); s.col = 1 }
+    fn on_quoted_row(mut s: FirstCol, _raw: [u8], _q: bool, _row: csv.Row) { s.out.push("\n"); s.col = 0; s.mark = s.out.len() }
+    fn rollback_row(mut s: FirstCol) { s.out = s.out[0..s.mark].clone(); s.col = 0 }
+}
+
+/// csv.StreamReader.feed_projected
+fn ex_StreamReader_feed_projected() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let s = FirstCol { out: "", col: 0, mark: 0 }
+    let st = r.feed_projected("id,v\n1,a\n\"2\",b\n", mut s)?
+    std.sys.Stdio.write_out("${st.rows} rows:\n${s.out}")?
+}
+
+namespace examples.csv
+
+/// csv.StreamReader.feed_sink
+fn ex_StreamReader_feed_sink() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let spans: Vec<csv.FieldSpan> = []
+    let st = r.feed_sink("a,b\n1,2\n", mut spans)?
+    std.sys.Stdio.write_out("${st.rows} rows, ${spans.len()} spans\n")?
+}
+
+/// csv.StreamReader.finish
+fn ex_StreamReader_finish() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let rec = csv.OwnedRecord.new()
+    r.feed("no,newline")
+    std.sys.Stdio.write_out("before finish: ${r.next_record(mut rec)?}\n")?
+    r.finish()
+    std.sys.Stdio.write_out("after finish: ${r.next_record(mut rec)?}\n")?
+}
+
+/// csv.StreamReader.finish_count
+fn ex_StreamReader_finish_count() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let n = r.feed_count("a\nb")?
+    std.sys.Stdio.write_out("$n, then ${r.finish_count()?} more at EOF\n")?
+}
+
+/// csv.StreamReader.finish_sink
+fn ex_StreamReader_finish_sink() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let s = csv.NoopSink {}
+    let a = r.feed_sink("a,b\n1,2", mut s)?
+    let b = r.finish_sink(mut s)?
+    std.sys.Stdio.write_out("${a.rows} rows, then ${b.rows} at EOF\n")?
+}
+
+/// csv.StreamReader.is_finished
+fn ex_StreamReader_is_finished() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    std.sys.Stdio.write_out("${r.is_finished()}\n")?
+    r.finish()
+    std.sys.Stdio.write_out("${r.is_finished()}\n")?
+}
+
+/// csv.StreamReader.line
+fn ex_StreamReader_line() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let rec = csv.OwnedRecord.new()
+    r.feed("a\n\"b\nc\"\nd\n")
+    while r.next_record(mut rec)? is .Row { .. } {
+        std.sys.Stdio.write_out("next line ${r.line()}\n")?
+    }
+}
+
+/// csv.StreamReader.new
+fn ex_StreamReader_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.tsv())
+    std.sys.Stdio.write_out("${r.buffered_bytes()} bytes buffered\n")?
+}
+
+/// csv.StreamReader.next_record
+fn ex_StreamReader_next_record() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let rec = csv.OwnedRecord.new()
+    r.feed("k,v\n")
+    r.finish()
+    std.sys.Stdio.write_out("${r.next_record(mut rec)?}\n")?
+    std.sys.Stdio.write_out("${r.next_record(mut rec)?}\n")?
+}
+
+/// csv.StreamReader.next_row
+fn ex_StreamReader_next_row() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let spans: Vec<csv.FieldSpan> = []
+    r.feed("a,bb,ccc\n")
+    if r.next_row(mut spans)? is .Row { row } {
+        std.sys.Stdio.write_out("${row.fields} fields, last ends at ${spans[2].end}\n")?
+    }
+}
+
+/// csv.StreamReader.scan_row
+fn ex_StreamReader_scan_row() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let s = csv.NoopSink {}
+    r.feed("1,2\n3,4\n")
+    std.sys.Stdio.write_out("${r.scan_row(mut s)?}\n")?
+}
+
+/// csv.StreamReader.skip_comments
+fn ex_StreamReader_skip_comments() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let rec = csv.OwnedRecord.new()
+    r.feed("# header comment\nx,1\n")
+    r.finish()
+    while r.skip_comments('#') && r.next_record(mut rec)? is .Row { .. } {
+        std.sys.Stdio.write_out("${std.text.from_utf8_lossy(rec.raw())}\n")?
+    }
+}
+
+/// csv.StreamReader.with_capacity
+fn ex_StreamReader_with_capacity() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.with_capacity(csv.Options.rfc4180(), 1 << 16)
+    r.feed("a,b\n")
+    std.sys.Stdio.write_out("${r.buffered_bytes()} bytes buffered\n")?
+}
+
+/// csv.Error
+fn ex_Error() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = try { csv.count_rows("a,\"open\n", csv.Options.rfc4180())? } catch { e => { std.sys.Stdio.write_out("$e\n")?; 0 } }
+    std.sys.Stdio.write_out("$r rows\n")?
+}
+
+/// csv.Error.shifted
+fn ex_Error_shifted() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    // Errors from a chunk report offsets in that chunk; shift them into the whole file.
+    let e = csv.Error.BareQuote { line: 3, offset: 10 }
+    std.sys.Stdio.write_out("${e.shifted(4096)}\n")?
+}
+
+/// csv.Quoting
+fn ex_Quoting() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let spans: Vec<csv.FieldSpan> = []
+    let _ = csv.parse_row("a,\"b\",\"c\"\"d\"\n", 0, csv.Options.rfc4180(), 1, mut spans)?
+    for sp in spans { std.sys.Stdio.write_out("${sp.quoting}\n")? }
+}
+
+/// csv.StreamStep
+fn ex_StreamStep() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let rec = csv.OwnedRecord.new()
+    r.feed("a\nb")
+    std.sys.Stdio.write_out("${r.next_record(mut rec)?}\n")?
+    std.sys.Stdio.write_out("${r.next_record(mut rec)?}\n")?
+    r.finish()
+    let _ = r.next_record(mut rec)?
+    std.sys.Stdio.write_out("${r.next_record(mut rec)?}\n")?
+}
+
+namespace examples.csv.fieldsink
+
+struct Widest { max: u64 }
+
+impl csv.FieldSink for Widest {
+    fn unescape(_s: Widest) -> bool { false }
+    fn on_field(mut s: Widest, field: [u8], _o: csv.Options, _sp: csv.FieldSpan) {
+        if field.len() > s.max { s.max = field.len() }
+    }
+    fn on_row(mut _s: Widest, _row: csv.Row) {}
+}
+
+/// csv.FieldSink
+fn ex_FieldSink() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let w = Widest { max: 0 }
+    let _ = csv.scan_all("a,bbbb\ncc,d\n", csv.Options.rfc4180(), mut w)?
+    std.sys.Stdio.write_out("widest field: ${w.max} bytes\n")?
+}
+
+namespace examples.csv.plainsink
+
+// Collects the first column. The plain and quoted fast paths and the
+// ordinary field callbacks all feed the same output.
+struct FirstCol { out: str, col: u64, mark: u64 }
+
+impl csv.FieldSink for FirstCol {
+    fn unescape(_s: FirstCol) -> bool { true }
+    fn on_field(mut s: FirstCol, field: [u8], _o: csv.Options, _sp: csv.FieldSpan) {
+        if s.col == 0 { s.out.push(std.text.from_utf8_lossy(field)) }
+        s.col = s.col + 1
+    }
+    fn on_row(mut s: FirstCol, _row: csv.Row) { s.out.push("\n"); s.col = 0; s.mark = s.out.len() }
+}
+
+impl csv.PlainSink for FirstCol {
+    fn accepts(_s: FirstCol) -> bool { true }
+    fn next_column(s: FirstCol) -> Option<u64> { if s.col == 0 { .Some(0) } else { .None } }
+    fn on_plain_field(mut s: FirstCol, field: [u8]) { s.out.push(std.text.from_utf8_lossy(field)); s.col = 1 }
+    fn on_plain_row(mut s: FirstCol, _raw: [u8], _row: csv.Row) { s.out.push("\n"); s.col = 0; s.mark = s.out.len() }
+}
+
+impl csv.QuotedSink for FirstCol {
+    fn accepts_quoted(_s: FirstCol) -> bool { true }
+    fn next_quoted_col(s: FirstCol) -> Option<u64> { if s.col == 0 { .Some(0) } else { .None } }
+    fn on_quoted_field(mut s: FirstCol, field: [u8], _sp: csv.FieldSpan, _nq: bool) { s.out.push(std.text.from_utf8_lossy(field)); s.col = 1 }
+    fn on_quoted_row(mut s: FirstCol, _raw: [u8], _q: bool, _row: csv.Row) { s.out.push("\n"); s.col = 0; s.mark = s.out.len() }
+    fn rollback_row(mut s: FirstCol) { s.out = s.out[0..s.mark].clone(); s.col = 0 }
+}
+
+/// csv.PlainSink
+fn ex_PlainSink() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let s = FirstCol { out: "", col: 0, mark: 0 }
+    let _ = r.feed_projected("ada,1\nlin,2\nbob,3\n", mut s)?
+    std.sys.Stdio.write_out(s.out)?
+}
+
+namespace examples.csv.quotedsink
+
+// Collects the first column. The plain and quoted fast paths and the
+// ordinary field callbacks all feed the same output.
+struct FirstCol { out: str, col: u64, mark: u64 }
+
+impl csv.FieldSink for FirstCol {
+    fn unescape(_s: FirstCol) -> bool { true }
+    fn on_field(mut s: FirstCol, field: [u8], _o: csv.Options, _sp: csv.FieldSpan) {
+        if s.col == 0 { s.out.push(std.text.from_utf8_lossy(field)) }
+        s.col = s.col + 1
+    }
+    fn on_row(mut s: FirstCol, _row: csv.Row) { s.out.push("\n"); s.col = 0; s.mark = s.out.len() }
+}
+
+impl csv.PlainSink for FirstCol {
+    fn accepts(_s: FirstCol) -> bool { true }
+    fn next_column(s: FirstCol) -> Option<u64> { if s.col == 0 { .Some(0) } else { .None } }
+    fn on_plain_field(mut s: FirstCol, field: [u8]) { s.out.push(std.text.from_utf8_lossy(field)); s.col = 1 }
+    fn on_plain_row(mut s: FirstCol, _raw: [u8], _row: csv.Row) { s.out.push("\n"); s.col = 0; s.mark = s.out.len() }
+}
+
+impl csv.QuotedSink for FirstCol {
+    fn accepts_quoted(_s: FirstCol) -> bool { true }
+    fn next_quoted_col(s: FirstCol) -> Option<u64> { if s.col == 0 { .Some(0) } else { .None } }
+    fn on_quoted_field(mut s: FirstCol, field: [u8], _sp: csv.FieldSpan, _nq: bool) { s.out.push(std.text.from_utf8_lossy(field)); s.col = 1 }
+    fn on_quoted_row(mut s: FirstCol, _raw: [u8], _q: bool, _row: csv.Row) { s.out.push("\n"); s.col = 0; s.mark = s.out.len() }
+    fn rollback_row(mut s: FirstCol) { s.out = s.out[0..s.mark].clone(); s.col = 0 }
+}
+
+/// csv.QuotedSink
+fn ex_QuotedSink() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.StreamReader.new(csv.Options.rfc4180())
+    let s = FirstCol { out: "", col: 0, mark: 0 }
+    let _ = r.feed_projected("\"Lin, Grace\",85\n\"Ada\",36\n", mut s)?
+    std.sys.Stdio.write_out(s.out)?
+}
+
+namespace examples.csv.rowsink
+
+struct Firsts { out: str }
+
+impl csv.RowSink for Firsts {
+    fn on_row(mut s: Firsts, data: [u8], _o: csv.Options, _row: csv.Row, fields: [csv.FieldSpan]) {
+        s.out.push(std.text.from_utf8_lossy(fields[0].slice(data)))
+        s.out.push(" ")
+    }
+}
+
+/// csv.RowSink
+fn ex_RowSink() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let f = Firsts { out: "" }
+    let _ = csv.scan_rows("ada,1\nlin,2\n", csv.Options.rfc4180(), mut f)?
+    std.sys.Stdio.write_out("${f.out}\n")?
+}
+
+namespace examples.csv
+
+/// csv.bom_len
+fn ex_bom_len() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    std.sys.Stdio.write_out("${csv.bom_len("\u{FEFF}a,b")} and ${csv.bom_len("a,b")}\n")?
+}
+
+/// csv.chunk_cut
+fn ex_chunk_cut() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let chunk = "a,b\nc,d\ne,"
+    let cut = csv.chunk_cut(chunk)
+    std.sys.Stdio.write_out("send ${cut} bytes now, keep ${chunk.len() - cut}\n")?
+}
+
+/// csv.count_rows
+fn ex_count_rows() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    std.sys.Stdio.write_out("${csv.count_rows("h\n1\n2\n\"3\n3\"\n", csv.Options.rfc4180())?} rows\n")?
+}
+
+/// csv.count_rows_prefix
+fn ex_count_rows_prefix() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let r = csv.count_rows_prefix("a\nb\nc", 0, 1, csv.Options.rfc4180(), false)?
+    std.sys.Stdio.write_out("${r.rows} complete rows, next line ${r.line}\n")?
+}
+
+/// csv.fold_all
+fn ex_fold_all() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let (st, s) = csv.fold_all("a,b\n1,2\n", csv.Options.rfc4180(), csv.NoopSink {})?
+    std.sys.Stdio.write_out("$st\n")?
+}
+
+namespace examples.csv.fold_rows
+
+struct Firsts { out: str }
+
+impl csv.RowSink for Firsts {
+    fn on_row(mut s: Firsts, data: [u8], _o: csv.Options, _row: csv.Row, fields: [csv.FieldSpan]) {
+        s.out.push(std.text.from_utf8_lossy(fields[0].slice(data)))
+        s.out.push(" ")
+    }
+}
+
+/// csv.fold_rows
+fn ex_fold_rows() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let (st, f) = csv.fold_rows("ada,1\nlin,2\n", csv.Options.rfc4180(), Firsts { out: "" })?
+    std.sys.Stdio.write_out("${st.rows} rows: ${f.out}\n")?
+}
+
+namespace examples.csv
+
+/// csv.for_each_record
+fn ex_for_each_record() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let n: u64 = 0
+    csv.for_each_record("a,b\nc,d\n", csv.Options.rfc4180()) { row, rec => n = n + rec.len() }?
+    std.sys.Stdio.write_out("$n fields\n")?
+}
+
+/// csv.for_each_row
+fn ex_for_each_row() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let n: u64 = 0
+    csv.for_each_row("a,b\nc,d,e\n", csv.Options.rfc4180()) { row, spans => n = n + spans.len() }?
+    std.sys.Stdio.write_out("$n fields\n")?
+}
+
+/// csv.index_rows_prefix
+fn ex_index_rows_prefix() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let offsets: Vec<u64> = []
+    let data = "r0\nr1\nr2\nr3\nr4\n"
+    let _ = csv.index_rows_prefix(data, 0, 1, csv.Options.rfc4180(), true, 2, 0, 0, mut offsets)?
+    std.sys.Stdio.write_out("every 2nd row starts at ${offsets}\n")?
+}
+
+/// csv.needs_quotes
+fn ex_needs_quotes() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let o = csv.Options.rfc4180()
+    std.sys.Stdio.write_out("plain: ${csv.needs_quotes("plain", o)}\n")?
+    std.sys.Stdio.write_out("a,b: ${csv.needs_quotes("a,b", o)}\n")?
+}
+
+/// csv.parse_record
+fn ex_parse_record() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    let data = "a,b\nc,d\n"
+    if csv.parse_record(data, 4, csv.Options.rfc4180(), 2, mut rec)? is .Some(row) {
+        std.sys.Stdio.write_out("${std.text.from_utf8_lossy(rec.raw())}, next byte ${row.next}\n")?
+    }
+}
+
+/// csv.parse_row
+fn ex_parse_row() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let spans: Vec<csv.FieldSpan> = []
+    let row = csv.parse_row("x,y,z\n", 0, csv.Options.rfc4180(), 1, mut spans)?
+    std.sys.Stdio.write_out("$row\n")?
+}
+
+/// csv.scan_all
+fn ex_scan_all() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let spans: Vec<csv.FieldSpan> = []
+    let st = csv.scan_all("a,b\n1,2\n", csv.Options.rfc4180(), mut spans)?
+    std.sys.Stdio.write_out("${st.rows} rows, ${spans.len()} spans\n")?
+}
+
+namespace examples.csv.scan_rows
+
+struct Firsts { out: str }
+
+impl csv.RowSink for Firsts {
+    fn on_row(mut s: Firsts, data: [u8], _o: csv.Options, _row: csv.Row, fields: [csv.FieldSpan]) {
+        s.out.push(std.text.from_utf8_lossy(fields[0].slice(data)))
+        s.out.push(" ")
+    }
+}
+
+/// csv.scan_rows
+fn ex_scan_rows() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let f = Firsts { out: "" }
+    let st = csv.scan_rows("ada,1\nlin,2\n", csv.Options.rfc4180(), mut f)?
+    std.sys.Stdio.write_out("$st\n${f.out}\n")?
+}
+
+namespace examples.csv
+
+/// csv.unescape_into
+fn ex_unescape_into() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "\"say \"\"hi\"\"\"\n"
+    let spans: Vec<csv.FieldSpan> = []
+    let _ = csv.parse_row(data, 0, csv.Options.rfc4180(), 1, mut spans)?
+    let out = std.bytes.Bytes.new()
+    csv.unescape_into(data, csv.Options.rfc4180(), spans[0].start, spans[0].end, mut out)
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out.view_of())}\n")?
+}
+
+/// csv.unescape_to_slice
+fn ex_unescape_to_slice() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let out: [u8; 16] = [0; 16]
+    let n = csv.unescape_to_slice("a\"\"b", '"', mut out)
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[..n])}\n")?
+}
+
+/// csv.write_field
+fn ex_write_field() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let out = std.bytes.Bytes.new()
+    csv.write_field(mut out, "Lin, Grace", csv.Options.rfc4180())
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out.view_of())}\n")?
+}
+
+/// csv.write_record
+fn ex_write_record() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let rec = csv.OwnedRecord.new()
+    let _ = csv.parse_record("a,\"b c\"\n", 0, csv.Options.rfc4180(), 1, mut rec)?
+    let out = std.bytes.Bytes.new()
+    csv.write_record(mut out, rec, csv.Options.tsv())
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out.view_of())}")?
+}
+
+/// csv.write_row
+fn ex_write_row() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "a,\"b,c\"\n"
+    let spans: Vec<csv.FieldSpan> = []
+    let _ = csv.parse_row(data, 0, csv.Options.rfc4180(), 1, mut spans)?
+    let out = std.bytes.Bytes.new()
+    csv.write_row(mut out, data, spans, csv.Options { delimiter: ';' })
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out.view_of())}")?
+}
+
+/// csv.write_span
+fn ex_write_span() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, csv.Error } {
+    let data = "x,\"y\"\n"
+    let spans: Vec<csv.FieldSpan> = []
+    let _ = csv.parse_row(data, 0, csv.Options.rfc4180(), 1, mut spans)?
+    let out = std.bytes.Bytes.new()
+    csv.write_span(mut out, data, spans[1], csv.Options.rfc4180())
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out.view_of())}\n")?
+}

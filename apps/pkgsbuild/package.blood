@@ -8,6 +8,7 @@ Package {
     deps: [
         Dep { name: "pkglib" }
         Dep { name: "docslib" }
+        Dep { name: "blooddoc" }
         Dep { name: "pagelib" }
     ]
 }

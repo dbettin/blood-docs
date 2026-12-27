@@ -1,0 +1,86 @@
+namespace blooddoc
+
+// Examples come from a Blood file that builds and runs: one function per item, named by the doc
+// comment above it, and a `main` that runs them all.
+//
+//     /// std.time.Date
+//     fn ex_date() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+//         let d = std.time.date(2024, 2, 29)?
+//         std.sys.Stdio.write_out("$d\n")?
+//     }
+//
+// The code above a function, back to the example before it, a `namespace` line or `main`, is the
+// example's too: the types and impls it uses. On the page the function becomes the program's
+// `main`, with the same `needs` and `fails`.
+
+/// The lines of `s` without its first `n` spaces, where every non-blank line has them.
+priv fn dedent(lines: [str], n: u64) -> str {
+    let pad = " ".repeat(n)
+    let out: Vec<str> = []
+    for l in lines {
+        out.push(if l.starts_with(pad) { l[n..l.len()].clone() } else { l.trim_end() })
+    }
+    std.text.join(out, "\n")
+}
+
+/// `lines` without blank lines at either end, joined.
+priv fn trimmed(lines: [str]) -> str {
+    let a: u64 = 0
+    let b = lines.len()
+    while a < b && lines[a].trim().is_empty() { a += 1 }
+    while b > a && lines[b - 1].trim().is_empty() { b -= 1 }
+    let kept: Vec<str> = []
+    for i in a..b { kept.push(lines[i].clone()) }
+    std.text.join(kept, "\n")
+}
+
+/// `pub fn main() needs { .. } fails { .. }` for `fn ex_x() needs { .. } fails { .. } {`, or ""
+/// when the line isn't a function without parameters.
+pub fn main_line(line: str) -> str {
+    let l = line.trim()
+    if !l.starts_with("fn ") || !l.ends_with("{") { return "" }
+    let open = l.find("()") catch { NotFound => return "" }
+    let rest = l[open + 2..l.len() - 1].trim()
+    if rest.is_empty() { "pub fn main()" } else { "pub fn main() $rest" }
+}
+
+/// The examples in `src` by the name of the item each is for. `dep` is the package of Blood's
+/// own they use, or "".
+pub fn examples(src: str, dep: str) -> Map<str, Example> {
+    let out: Map<str, Example> = Map.new()
+    let lines = src.split("\n")
+    let top: Vec<str> = []
+    let i: u64 = 0
+    while i < lines.len() {
+        let l = lines[i]
+        if l.starts_with("namespace ") {
+            top = []
+            i += 1
+            continue
+        }
+        // `main` runs the examples; the code above it is no example's.
+        if l.starts_with("pub fn main(") {
+            while i < lines.len() && lines[i] != "}" { i += 1 }
+            top = []
+            i += 1
+            continue
+        }
+        let fn_at = i + 1
+        let main = if l.starts_with("/// ") && fn_at < lines.len() { main_line(lines[fn_at]) } else { "" }
+        if main.is_empty() {
+            top.push(l.clone())
+            i += 1
+            continue
+        }
+        let name = l[4..l.len()].trim()
+        let end = fn_at + 1
+        while end < lines.len() && lines[end] != "}" { end += 1 }
+        let inside: Vec<str> = []
+        for j in fn_at + 1..end { inside.push(lines[j].clone()) }
+        let body = dedent(inside, 4)
+        out.insert(name, Example { top: trimmed(top), body: trimmed(body.split("\n")), main, dep: dep.clone() })
+        top = []
+        i = end + 1
+    }
+    out
+}

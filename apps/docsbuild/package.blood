@@ -6,6 +6,7 @@ Package {
     entry: "docsbuild.main"
     deps: [
         Dep { name: "docslib" }
+        Dep { name: "blooddoc" }
         Dep { name: "pagelib" }
     ]
 }

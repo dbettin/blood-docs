@@ -1,0 +1,19 @@
+namespace docslib
+
+test "X-Blood-Deps takes only listed packages, each once, at most four" {
+    assert play_deps("") == .Some([])
+    assert play_deps(" csv , toml,csv") == .Some(["csv", "toml"])
+    assert play_deps("csv, http") == .None
+    assert play_deps("csv\"\n    caps: [.Net]") == .None
+    assert play_deps("csv,toml,yaml,xml,zip") == .None
+    assert play_deps("csv,toml,yaml,xml") is .Some(_)
+}
+
+test "the play manifest adds deps without capabilities, and locks first when it has any" {
+    assert !play_manifest([]).contains("deps")
+    let m = play_manifest(["csv"])
+    assert m.contains("    caps: [.Stdio]\n")
+    assert m.contains("    deps: [\n        Dep { name: \"csv\", source: .Blood }\n    ]\n}\n")
+    assert play_steps([]) == ["check", "build play.main --target wasm32-wasip1 -o play.wasm"]
+    assert play_steps(["csv"])[0] == "pkg lock"
+}

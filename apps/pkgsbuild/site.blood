@@ -220,6 +220,8 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     for name in ["site.css", "reference.js", "favicon.svg"] {
         let _ = std.sys.Fs.copy_file(std.path.join(from, "assets/$name"), std.path.join(dist, "assets/$name"))?
     }
+    write(std.path.join(dist, "assets/blooddoc.css"), blooddoc.CSS)?
+    write(std.path.join(dist, "assets/blooddoc.js"), blooddoc.JS)?
 
     let cards_own = std.bytes.Bytes.new()
     let cards_community = std.bytes.Bytes.new()
@@ -247,7 +249,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
             doc.trusted = false
         }
         let r = pagelib.render(site, doc, body)
-        let has_api = r.html.contains(docslib.START)
+        let has_api = r.html.contains(blooddoc.START)
         if has_api {
             // The list of items comes right after the last "API" heading, in the contents too. A
             // README can have one of its own before it.
@@ -262,7 +264,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         }
         let whose = if l.readme_from_root { "The README of the whole repository, " } else { "From " }
         let readme_note = if l.kind == "community" { "<h2 id=\"readme\"><a class=\"anchor\" href=\"#readme\" aria-hidden=\"true\">#</a>README</h2>\n<p class=\"from\">$whose<a href=\"https://github.com/${pagelib.esc(l.repo)}\" target=\"_blank\" rel=\"noopener\">${pagelib.esc(l.repo)}</a> at its default branch. Images and HTML in it are left out.</p>\n" } else { "" }
-        let article = "${package_head(base, l, s, md, pages, has_api)}$readme_note${fix_relative(docslib.with_index(r.html, ["${l.name}."]), l)}\n${score_table(base, s)}"
+        let article = "${package_head(base, l, s, md, pages, has_api)}$readme_note${fix_relative(blooddoc.page(r.html, blooddoc.Options { prefixes: ["${l.name}."], build: "/api/build", assets: "$base/assets/" }), l)}\n${score_table(base, s)}"
         let toc: Vec<pagelib.TocEntry> = []
         for t in r.toc { toc.push(t.clone()) }
         toc.push(pagelib.TocEntry { depth: 2, id: "score", html: "Score" })
