@@ -67,6 +67,7 @@ On ordinary functions, `@budget` checks at run time and traps when a limit break
 | `@target(os: ...)` | Code that only exists on some targets |
 | `@prelude` | Make a `std` name usable without its path |
 | `@deriver(...)` | Name a trait's derive function |
+| `@std.Json(...)`, `@std.Name(...)`, `@sql.Row(...)` and others | Settings for one derive, defined by its trait. [Derive](derive#your-own-attributes) shows how to add your own |
 
 ## Target-specific code
 
