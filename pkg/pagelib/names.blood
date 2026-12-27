@@ -14,8 +14,6 @@ pub struct Names {
     /// Commands with a section on the blood command page.
     pub commands: Set<str>
     pub codes: Set<str>
-    /// Packages of Blood's own whose items aren't in `items`, linked to their pages on the package site.
-    pub packages: Set<str>
 }
 
 /// Pages about another language or protocol, where a bare `Vec` or `Range` may not be Blood's.
@@ -56,10 +54,7 @@ pub fn target(names: Names, doc: Doc, text: str) -> Option<str> {
     if dotted {
         // `str.trim` and `buf.push` are methods of built-in types.
         if std.text.contains(" str buf bool u8 u16 u32 u64 i8 i16 i32 i64 f32 f64 ", " $first ") { return names.items.lookup("std.$name") }
-        if names.items.lookup(name) is .Some(url) { return .Some(url) }
-        // `http.Client`, but not a file such as `csv.blood`.
-        let file = name.ends_with(".blood") || name.ends_with(".md") || name.ends_with(".json")
-        return if !file && names.packages.contains(first) { .Some("packages/p/$first.html#${name.replace(".", "-")}") } else { .None }
+        return names.items.lookup(name)
     }
     // A method every integer has, such as `wrapping_add`.
     if !name.contains("_") || foreign(doc.slug) { return .None }

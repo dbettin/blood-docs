@@ -206,7 +206,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         pages: links,
         verified: Map.new(),
         runnable: Set.new(),
-        names: pagelib.Names { docs: "$docs/", items, modules, commands: Set.new(), codes: Set.new(), packages: Set.new() },
+        names: pagelib.Names { docs: "$docs/", items, modules, commands: Set.new(), codes: Set.new() },
     }
 
     let logo = read_text(std.path.join(from, "assets/blood.svg"))?
