@@ -235,6 +235,34 @@ priv fn has_compiler(state: str, version: str) -> bool needs { std.sys.Fs } fail
     std.sys.Fs.resolve(link)?.ends_with("/v$version")
 }
 
+/// Downloads Blood's own packages that a playground program may add (`docslib.PLAY_DEPS`) and
+/// builds an empty program with all of them, because the server builds offline and with a time
+/// limit that a compiler's first build doesn't fit in. Does nothing when that's done for
+/// `version`. A failure is only logged: the pages work without the packages, and the next run
+/// tries again.
+priv fn fetch_play_deps(state: str, version: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let done = std.path.join(state, "play-deps")
+    let want = "$version ${std.text.join(docslib.PLAY_DEPS.to_vec(), " ")}\n"
+    if text_or_empty(done) == want { return }
+    let dir = std.path.join(state, "play-fetch")
+    empty_dir(dir)?
+    std.sys.write_text(std.path.join(dir, "package.blood"), docslib.play_manifest(docslib.PLAY_DEPS))?
+    std.sys.write_text(std.path.join(dir, "main.blood"), "namespace play\n\npub fn main() {}\n")?
+    let blood = std.path.join(state, "toolchain/blood")
+    for step in docslib.play_steps(docslib.PLAY_DEPS) {
+        let argv: Vec<str> = [blood.clone()]
+        for a in step.split(" ") { argv.push(a.clone()) }
+        let r = run_in(dir, argv, [("NO_COLOR", "1")], 15)
+        if !r.ok {
+            say("examples that use Blood's packages can't run yet: `blood $step` failed: ${"${r.out}${r.err}".trim()}")
+            return
+        }
+    }
+    std.sys.Fs.remove_tree(dir)?
+    std.sys.write_text(done, want)?
+    say("fetched ${docslib.PLAY_DEPS.len()} packages for the playground")
+}
+
 /// Installs `version`, regenerates what the site takes from the compiler and runs every example,
 /// all on a copy of `site`. Returns "" once the copy's results are in `site`, or why not.
 priv fn upgrade(site: str, state: str, tools: str, version: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, Stopped } {
@@ -335,6 +363,7 @@ pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.
             if held == "" { upgraded = true } else { std.sys.write_text(held_file, "$newest\n$held")? }
         }
     }
+    fetch_play_deps(state, if upgraded { newest.clone() } else { current.clone() })?
     let history = docslib.History { unreleased: unreleased(git_dir, newest)?, releases: found, held }
     let after = std.json.encode(history)
     if after != before { std.sys.write_text(file, after)? }
