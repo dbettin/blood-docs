@@ -79,6 +79,7 @@
 
 .cards { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; }
 .cards > .card { content-visibility: auto; contain-intrinsic-size: auto 170px; overflow-clip-margin: 36px; }
+.cards > .more { grid-column: 1 / -1; height: 1px; list-style: none; }
 .card a { display: flex; gap: 14px; height: 100%; padding: 15px 16px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); color: var(--ink); transition: border-color .15s, transform .2s cubic-bezier(.3, 1.6, .5, 1), box-shadow .2s; }
 .card a:hover { text-decoration: none; border-color: var(--ink-3); transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0, 0, 0, .25); }
 .card a:hover .ring .fill { animation: ring-in .7s cubic-bezier(.3, 1.2, .4, 1) both; }

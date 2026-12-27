@@ -130,7 +130,7 @@
     // come in again and the count bumps, to show the click did something. Restarting an
     // animation needs a layout, so they are all restarted after one.
     const redraw = () => {
-      const first = [...list.children].slice(0, 24)
+      const first = [...list.children].slice(0, 24).filter((c) => c !== more)
       const count = $('.count')
       for (const c of first) c.classList.remove('enter')
       count.classList.remove('bump')
@@ -138,6 +138,24 @@
       first.forEach((c, n) => { c.style.animationDelay = `${Math.min(n, 12) * 25}ms`; c.classList.add('enter') })
       count.classList.add('bump')
     }
+    // Only the first PAGE matches are in the list; more come in as the end of the list
+    // nears the screen. Putting thousands of cards in at once took two seconds on a phone.
+    const PAGE = 60
+    let matches = []
+    const more = document.createElement('li')
+    more.className = 'more'
+    more.setAttribute('aria-hidden', 'true')
+    const grow = () => {
+      const n = list.children.length - 1
+      if (n >= matches.length) return
+      more.before(...matches.slice(n, n + PAGE))
+      more.hidden = n + PAGE >= matches.length
+      watch()
+    }
+    // Observing again reports whether the end is still near the screen, so a tall screen or a
+    // fast scroll keeps filling.
+    const seen = new IntersectionObserver((es) => { if (es.some((e) => e.isIntersecting)) grow() }, { rootMargin: '1200px 0px' })
+    const watch = () => { seen.unobserve(more); if (!more.hidden) seen.observe(more) }
     // Every card in the current sort, worked out again only when the sort changes.
     let sorted = cards
     let order = ''
@@ -163,7 +181,11 @@
           (!nocaps.checked || !f.includes('caps')) &&
           words.every((w) => c.dataset.text.includes(w))
       })
-      list.replaceChildren(...shown)
+      matches = shown
+      list.replaceChildren(...shown.slice(0, PAGE))
+      list.append(more)
+      more.hidden = shown.length <= PAGE
+      watch()
       $('#shown').textContent = shown.length
       $('.empty').hidden = shown.length > 0
       const p = new URLSearchParams()
