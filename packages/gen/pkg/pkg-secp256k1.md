@@ -7,7 +7,7 @@ description: Early. ECDSA verification and key recovery, through `libsecp256k1`.
 blood pkg add secp256k1
 ```
 
-This page has the README from [pkg/secp256k1](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/secp256k1) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/secp256k1](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/secp256k1) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 > [!WARNING]
 > **The Blood `pkg/secp256k1` bindings are early pre-alpha and unaudited. Do not use them in production.** APIs will change. Upstream `bitcoin-core/secp256k1` is maintained and reviewed separately (see upstream for its review status); these Blood bindings and wrappers have not yet been independently audited.

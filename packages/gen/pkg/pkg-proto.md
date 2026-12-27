@@ -7,7 +7,7 @@ description: Protobuf encoding, decoding and code generation. 244 public items.
 blood pkg add proto
 ```
 
-This page has the README from [pkg/proto](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/proto) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/proto](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/proto) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|

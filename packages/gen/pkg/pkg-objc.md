@@ -7,7 +7,7 @@ description: Objective-C interop. 153 public items.
 blood pkg add objc
 ```
 
-This page has the README from [pkg/objc](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/objc) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/objc](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/objc) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Objective-C interop handles, `MainThread` / main-queue dispatch helpers, and the compiler-emitted `blood_objc_try` exception guards for Darwin (macOS and Apple app targets including iOS; `Foundation`).
 
@@ -111,6 +111,31 @@ blood test pkg/objc/
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="objc-ImmutableCopySendable"><a class="ref-name" href="#objc-ImmutableCopySendable">objc.ImmutableCopySendable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L144" target="_blank" rel="noopener" title="objc.ImmutableCopySendable on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+pub trait ImmutableCopySendable
+```
+
+Sealed marker trait for Foundation value classes (`NsString`, `NsData`) whose Objective-C
+type allows mutable subclasses (`NSMutableString`, `NSMutableData`) and therefore requires
+an immutable `-copy` snapshot before entering `SendableRetained<T>`.
+
+<div class="ref-item" id="objc-Sendable"><a class="ref-name" href="#objc-Sendable">objc.Sendable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L137" target="_blank" rel="noopener" title="objc.Sendable on GitHub">pkg/objc/retained.blood ↗</a></div>
+
+```blood sig
+pub trait Sendable
+```
+
+Sealed marker trait for Objective-C object types that are intrinsically safe for
+cross-thread transfer without defensive `-copy`. Mutable-subclassable Foundation types
+(`NsString`, `NsData`) intentionally do NOT implement `Sendable`; convert them via
+[`copy_into_sendable`] (`ImmutableCopySendable`), which invokes `-[obj copy]`.
+AppKit UI classes (`NsWindow`, `NsView`) implement neither trait.
+
 
 ## Structs
 
@@ -522,31 +547,6 @@ Why a `ClassBuilder` step or lookup was refused.
 - `AddFailed`: The runtime answered `NO`: the ivar, method or protocol is already on the class.
 - `InvalidIvar`: A zero-size ivar, or one whose aligned cumulative instance size exceeds `0x7FFF_FFFF` bytes (`objc4` keeps ivar sizes and offsets in 32 bits).
 - `AllocateFailed`: A null superclass, or `objc_allocateClassPair` refused a name no class holds yet.
-
-
-## Traits
-
-<div class="ref-item" id="objc-ImmutableCopySendable"><a class="ref-name" href="#objc-ImmutableCopySendable">objc.ImmutableCopySendable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L144" target="_blank" rel="noopener" title="objc.ImmutableCopySendable on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-pub trait ImmutableCopySendable
-```
-
-Sealed marker trait for Foundation value classes (`NsString`, `NsData`) whose Objective-C
-type allows mutable subclasses (`NSMutableString`, `NSMutableData`) and therefore requires
-an immutable `-copy` snapshot before entering `SendableRetained<T>`.
-
-<div class="ref-item" id="objc-Sendable"><a class="ref-name" href="#objc-Sendable">objc.Sendable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/objc/retained.blood#L137" target="_blank" rel="noopener" title="objc.Sendable on GitHub">pkg/objc/retained.blood ↗</a></div>
-
-```blood sig
-pub trait Sendable
-```
-
-Sealed marker trait for Objective-C object types that are intrinsically safe for
-cross-thread transfer without defensive `-copy`. Mutable-subclassable Foundation types
-(`NsString`, `NsData`) intentionally do NOT implement `Sendable`; convert them via
-[`copy_into_sendable`] (`ImmutableCopySendable`), which invokes `-[obj copy]`.
-AppKit UI classes (`NsWindow`, `NsView`) implement neither trait.
 
 
 ## Services

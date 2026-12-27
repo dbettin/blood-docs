@@ -7,7 +7,7 @@ description: Early. OpenTelemetry tracing. 211 public items.
 blood pkg add otel
 ```
 
-This page has the README from [pkg/otel](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/otel) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/otel](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/otel) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood OpenTelemetry distributed tracing SDK and OTLP/HTTP exporter (`namespace otel`).
 Zero `unsafe`, zero C FFI; builds on `std`, `pkg/proto`, and `pkg/http`.

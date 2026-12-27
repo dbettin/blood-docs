@@ -7,7 +7,7 @@ description: Early. Reads a local Git repository: index, objects, refs, history,
 blood pkg add git
 ```
 
-This page has the README from [pkg/git](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/git) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/git](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/git) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 A modular, read-only local Git library in pure Blood (`caps: [.Env, .Fs]` for `walk` monotonicity; library functions need at most `std.sys.Fs`, no own FFI (`diff` and `walk` declare `ffi` and carry `allow_ffi: true`), zero `unsafe`, zero
 shell-outs). Every filesystem operation declares granular `needs { std.sys.Fs }`, pure decoders

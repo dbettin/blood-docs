@@ -7,7 +7,7 @@ description: Settings merged from `.env` and TOML, with secrets kept out of erro
 blood pkg add config
 ```
 
-This page has the README from [pkg/config](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/config) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/config](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/config) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood configuration core: `.env` and TOML parsing, provenance-tracked snapshots, deterministic layered merging, and secret-safe accumulated error reporting over `std.Redacted<T>` and [`pkg/toml`](pkg-toml). No FFI; the in-memory parsers and snapshot merging require no capabilities, while file and environment loaders on `Loader` / `load_*` declare `std.sys.Fs` and `std.sys.Env`.
 
@@ -46,6 +46,57 @@ blood test pkg/config/
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="config-Config"><a class="ref-name" href="#config-Config">config.Config</a><a class="ref-of" href="#of-config-Config">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/config/derive_config.blood#L89" target="_blank" rel="noopener" title="config.Config on GitHub">pkg/config/derive_config.blood ↗</a></div>
+
+```blood sig
+pub trait Config
+```
+
+Typed configuration decoder derived via `@derive(config.Config)`.
+
+<div class="ref-members" id="of-config-Config">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="config-Config-from_snapshot" data-of="config.Config"><a class="ref-name" href="#config-Config-from_snapshot">config.Config.from_snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/config/derive_config.blood#L92" target="_blank" rel="noopener" title="config.Config.from_snapshot on GitHub">pkg/config/derive_config.blood ↗</a></div>
+
+```blood sig
+fn config.Config.from_snapshot(snapshot: Snapshot) -> Self from {} fails { Error }
+```
+
+Decodes `Self` from an immutable configuration snapshot, collecting every missing and
+invalid field issue in struct declaration order into one `Error`.
+
+</div>
+
+<div class="ref-item" id="config-Value"><a class="ref-name" href="#config-Value">config.Value</a><a class="ref-of" href="#of-config-Value">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/config/derive_config.blood#L17" target="_blank" rel="noopener" title="config.Value on GitHub">pkg/config/derive_config.blood ↗</a></div>
+
+```blood sig
+pub trait Value
+```
+
+Typed decoder for one raw configuration value.
+
+Implementations must use `loader_invalid_err` (or return the same redacted `Issue`) so
+invalid raw values are never echoed in diagnostics.
+
+<div class="ref-members" id="of-config-Value">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="config-Value-from_config" data-of="config.Value"><a class="ref-name" href="#config-Value-from_config">config.Value.from_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/config/derive_config.blood#L19" target="_blank" rel="noopener" title="config.Value.from_config on GitHub">pkg/config/derive_config.blood ↗</a></div>
+
+```blood sig
+fn config.Value.from_config(raw: str, key: str, origin: Origin) -> Self from {} fails { Error }
+```
+
+Decodes `raw`; `key` and `origin` describe where the value came from.
+
+</div>
+
 
 ## Structs
 
@@ -502,57 +553,6 @@ pub fn Origin.inline(label: str, key: str) -> Origin
 ```
 
 Provenance for an inline `(key, value)` entry tagged with source `label`.
-
-</div>
-
-
-## Traits
-
-<div class="ref-item" id="config-Config"><a class="ref-name" href="#config-Config">config.Config</a><a class="ref-of" href="#of-config-Config">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/config/derive_config.blood#L89" target="_blank" rel="noopener" title="config.Config on GitHub">pkg/config/derive_config.blood ↗</a></div>
-
-```blood sig
-pub trait Config
-```
-
-Typed configuration decoder derived via `@derive(config.Config)`.
-
-<div class="ref-members" id="of-config-Config">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="config-Config-from_snapshot" data-of="config.Config"><a class="ref-name" href="#config-Config-from_snapshot">config.Config.from_snapshot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/config/derive_config.blood#L92" target="_blank" rel="noopener" title="config.Config.from_snapshot on GitHub">pkg/config/derive_config.blood ↗</a></div>
-
-```blood sig
-fn config.Config.from_snapshot(snapshot: Snapshot) -> Self from {} fails { Error }
-```
-
-Decodes `Self` from an immutable configuration snapshot, collecting every missing and
-invalid field issue in struct declaration order into one `Error`.
-
-</div>
-
-<div class="ref-item" id="config-Value"><a class="ref-name" href="#config-Value">config.Value</a><a class="ref-of" href="#of-config-Value">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/config/derive_config.blood#L17" target="_blank" rel="noopener" title="config.Value on GitHub">pkg/config/derive_config.blood ↗</a></div>
-
-```blood sig
-pub trait Value
-```
-
-Typed decoder for one raw configuration value.
-
-Implementations must use `loader_invalid_err` (or return the same redacted `Issue`) so
-invalid raw values are never echoed in diagnostics.
-
-<div class="ref-members" id="of-config-Value">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="config-Value-from_config" data-of="config.Value"><a class="ref-name" href="#config-Value-from_config">config.Value.from_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/config/derive_config.blood#L19" target="_blank" rel="noopener" title="config.Value.from_config on GitHub">pkg/config/derive_config.blood ↗</a></div>
-
-```blood sig
-fn config.Value.from_config(raw: str, key: str, origin: Origin) -> Self from {} fails { Error }
-```
-
-Decodes `raw`; `key` and `origin` describe where the value came from.
 
 </div>
 

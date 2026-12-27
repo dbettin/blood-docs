@@ -7,7 +7,7 @@ description: Property tests, model checking and simulation. 190 public items.
 blood pkg add verify
 ```
 
-This page has the README from [pkg/verify](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/verify) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/verify](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/verify) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure Blood verification library (`caps: []`; `test_caps: [.Clock, .Env, .Scheduler, .Stdio]` for its own test
 batch). Bind a model once with `verify.spec<M, S, A>(model)` and drive every engine as a method on
@@ -189,6 +189,321 @@ are printed separately.
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="verify-Judge"><a class="ref-name" href="#verify-Judge">verify.Judge</a><a class="ref-of" href="#of-verify-Judge">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/shrink.blood#L11" target="_blank" rel="noopener" title="verify.Judge on GitHub">pkg/verify/shrink.blood ↗</a></div>
+
+```blood sig
+pub trait Judge
+```
+
+Identity-locked heuristic shrinking: one failing tape walks down strictly in ShortLex order
+(shorter length first, then lexicographically smaller draws) to the smallest witness found by
+its phased pass schedule that still fails the same way and contains no out-of-width draws under
+`StrictReplay`. Because the 1-by-1 boundary scan skips slots above `std.tape.ShrinkCursor`'s internal scan limit (64), finishing
+the schedule (`exhausted == false`) does not certify global ShortLex minimality on non-monotone
+predicates; `exhausted` specifically reports that the replay budget ran out first. A candidate
+that fails a different bug is harvested into `secondary`, never adopted; a candidate that stops
+failing or sets `std.Tape.rejected` is refused outright.
+
+<div class="ref-members" id="of-verify-Judge">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="verify-Judge-run" data-of="verify.Judge"><a class="ref-name" href="#verify-Judge-run">verify.Judge.run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/shrink.blood#L18" target="_blank" rel="noopener" title="verify.Judge.run on GitHub">pkg/verify/shrink.blood ↗</a></div>
+
+```blood sig
+fn verify.Judge.run(j: Self, mut tr: Trial) -> Check
+```
+
+Runs one trial against `tr`. Implementations may draw via `Trial.pick`, or move the
+underlying `std.Tape` out with `Trial.take_tape` and return it with `Trial.put_tape` before
+returning (so `rejected`, `bad`, and `at` stay authoritative for rejection, strict-replay
+drift detection, and shrinking). Record step frames via `Trial.record_span` /
+`Trial.record_spans` so shrinking can delete or swap whole steps, and check
+`Trial.draw_limit_hit()` cooperatively in variable-width or large step loops.
+
+</div>
+
+<div class="ref-item" id="verify-Model"><a class="ref-name" href="#verify-Model">verify.Model</a><a class="ref-of" href="#of-verify-Model">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L576" target="_blank" rel="noopener" title="verify.Model on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+pub trait Model<S, A>
+```
+
+A pure state machine, stated once: its initial states, the actions legal in a state, the state
+one action leads to, and the safety invariants a state breaks. `m` carries configuration only
+(`N`, a cap), never mutable state, and every method is a pure function of its arguments. `out`
+and `broken` are the caller's buffers, cleared and reused, so a walk of a million states
+allocates nothing inside its loop.
+
+<div class="ref-members" id="of-verify-Model">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="verify-Model-actions" data-of="verify.Model"><a class="ref-name" href="#verify-Model-actions">verify.Model.actions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L580" target="_blank" rel="noopener" title="verify.Model.actions on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+fn verify.Model.actions(m: Self, s: S, mut out: std.Vec<A>)
+```
+
+Every action legal in `s`.
+
+<div class="ref-item" id="verify-Model-check" data-of="verify.Model"><a class="ref-name" href="#verify-Model-check">verify.Model.check</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L584" target="_blank" rel="noopener" title="verify.Model.check on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+fn verify.Model.check(_m: Self, _s: S, mut _broken: std.Vec<FailureId>)
+```
+
+Every invariant `s` breaks, appended to `broken` (default: none).
+
+<div class="ref-item" id="verify-Model-init" data-of="verify.Model"><a class="ref-name" href="#verify-Model-init">verify.Model.init</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L578" target="_blank" rel="noopener" title="verify.Model.init on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+fn verify.Model.init(m: Self, mut out: std.Vec<S>)
+```
+
+Every initial state.
+
+<div class="ref-item" id="verify-Model-step" data-of="verify.Model"><a class="ref-name" href="#verify-Model-step">verify.Model.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L582" target="_blank" rel="noopener" title="verify.Model.step on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+fn verify.Model.step(m: Self, s: S, a: A) -> std.Option<S> from {}
+```
+
+The state `a` leads to from `s`, or `None` when `a` is not legal there.
+
+</div>
+
+<div class="ref-item" id="verify-Named"><a class="ref-name" href="#verify-Named">verify.Named</a><a class="ref-of" href="#of-verify-Named">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L595" target="_blank" rel="noopener" title="verify.Named on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+pub trait Named<A>
+```
+
+The one name an action goes by in a failure id, a witness and a printed trace.
+
+<div class="ref-members" id="of-verify-Named">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="verify-Named-action_name" data-of="verify.Named"><a class="ref-name" href="#verify-Named-action_name">verify.Named.action_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L596" target="_blank" rel="noopener" title="verify.Named.action_name on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+fn verify.Named.action_name(m: Self, a: A) -> str
+```
+
+</div>
+
+<div class="ref-item" id="verify-Snapshot"><a class="ref-name" href="#verify-Snapshot">verify.Snapshot</a><a class="ref-of" href="#of-verify-Snapshot">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L26" target="_blank" rel="noopener" title="verify.Snapshot on GitHub">pkg/verify/conform.blood ↗</a></div>
+
+```blood sig
+pub trait Snapshot<Snap>
+```
+
+Code under test that can stand still: `save` keeps where it is and `restore` puts it back, a copy
+of its state in memory or a handle to a sealed snapshot in a store.
+
+<div class="ref-members" id="of-verify-Snapshot">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="verify-Snapshot-restore" data-of="verify.Snapshot"><a class="ref-name" href="#verify-Snapshot-restore">verify.Snapshot.restore</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L28" target="_blank" rel="noopener" title="verify.Snapshot.restore on GitHub">pkg/verify/conform.blood ↗</a></div>
+
+```blood sig
+fn verify.Snapshot.restore(mut sut: Self, move snap: Snap)
+```
+
+<div class="ref-item" id="verify-Snapshot-save" data-of="verify.Snapshot"><a class="ref-name" href="#verify-Snapshot-save">verify.Snapshot.save</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L27" target="_blank" rel="noopener" title="verify.Snapshot.save on GitHub">pkg/verify/conform.blood ↗</a></div>
+
+```blood sig
+fn verify.Snapshot.save(sut: Self) -> Snap from {}
+```
+
+</div>
+
+<div class="ref-item" id="verify-Statechart"><a class="ref-name" href="#verify-Statechart">verify.Statechart</a><a class="ref-of" href="#of-verify-Statechart">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/statechart.blood#L45" target="_blank" rel="noopener" title="verify.Statechart on GitHub">pkg/verify/statechart.blood ↗</a></div>
+
+```blood sig
+pub trait Statechart
+```
+
+<div class="ref-members" id="of-verify-Statechart">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="verify-Statechart-chart_detail" data-of="verify.Statechart"><a class="ref-name" href="#verify-Statechart-chart_detail">verify.Statechart.chart_detail</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/statechart.blood#L51" target="_blank" rel="noopener" title="verify.Statechart.chart_detail on GitHub">pkg/verify/statechart.blood ↗</a></div>
+
+```blood sig
+fn verify.Statechart.chart_detail(_s: Self) -> str from {}
+```
+
+Formatted payload fields of `s` (`"gen=1, frames=2"`), or `""` when fieldless (default: `""`).
+
+<div class="ref-item" id="verify-Statechart-chart_id" data-of="verify.Statechart"><a class="ref-name" href="#verify-Statechart-chart_id">verify.Statechart.chart_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/statechart.blood#L49" target="_blank" rel="noopener" title="verify.Statechart.chart_id on GitHub">pkg/verify/statechart.blood ↗</a></div>
+
+```blood sig
+fn verify.Statechart.chart_id(s: Self) -> str from {}
+```
+
+Mermaid state identifier for `s`.
+
+<div class="ref-item" id="verify-Statechart-chart_nodes" data-of="verify.Statechart"><a class="ref-name" href="#verify-Statechart-chart_nodes">verify.Statechart.chart_nodes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/statechart.blood#L47" target="_blank" rel="noopener" title="verify.Statechart.chart_nodes on GitHub">pkg/verify/statechart.blood ↗</a></div>
+
+```blood sig
+fn verify.Statechart.chart_nodes() -> std.Vec<ChartNode>
+```
+
+Declared control-state nodes in source declaration order.
+
+</div>
+
+<div class="ref-item" id="verify-Sut"><a class="ref-name" href="#verify-Sut">verify.Sut</a><a class="ref-of" href="#of-verify-Sut">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L13" target="_blank" rel="noopener" title="verify.Sut on GitHub">pkg/verify/conform.blood ↗</a></div>
+
+```blood sig
+pub trait Sut<S, A>
+```
+
+The thing under test, bound to the very same `Model`: it starts over at `reset`, applies one
+legal action, and reports the state it is in. Nothing of the model's transition logic is
+written twice: `Spec.try_conform` drives every reachable edge through `apply` and compares
+`observe` with the model's own next state, so code and model cannot drift apart.
+
+`apply` produces no return value: suites that also verify per-step outputs store the latest
+output on the SUT and check it via `Spec.try_refine_out` / `Spec.refine_out`. Keep that output
+field out of `Sut.observe` and `Snapshot.save` identity and overwrite (or clear) it on every
+accepted `apply` so identical concrete realizations do not split by prior output and
+`check_out` cannot read a stale value.
+
+<div class="ref-members" id="of-verify-Sut">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="verify-Sut-apply" data-of="verify.Sut"><a class="ref-name" href="#verify-Sut-apply">verify.Sut.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L15" target="_blank" rel="noopener" title="verify.Sut.apply on GitHub">pkg/verify/conform.blood ↗</a></div>
+
+```blood sig
+fn verify.Sut.apply(mut sut: Self, a: A) fails { Refused }
+```
+
+<div class="ref-item" id="verify-Sut-observe" data-of="verify.Sut"><a class="ref-name" href="#verify-Sut-observe">verify.Sut.observe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L16" target="_blank" rel="noopener" title="verify.Sut.observe on GitHub">pkg/verify/conform.blood ↗</a></div>
+
+```blood sig
+fn verify.Sut.observe(sut: Self) -> S from {}
+```
+
+<div class="ref-item" id="verify-Sut-reset" data-of="verify.Sut"><a class="ref-name" href="#verify-Sut-reset">verify.Sut.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L14" target="_blank" rel="noopener" title="verify.Sut.reset on GitHub">pkg/verify/conform.blood ↗</a></div>
+
+```blood sig
+fn verify.Sut.reset(mut sut: Self)
+```
+
+</div>
+
+<div class="ref-item" id="verify-Symmetric"><a class="ref-name" href="#verify-Symmetric">verify.Symmetric</a><a class="ref-of" href="#of-verify-Symmetric">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L590" target="_blank" rel="noopener" title="verify.Symmetric on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+pub trait Symmetric<S>
+```
+
+A model's symmetry, opted into: `s` in its canonical form, the representative of every state
+the model cannot tell apart. A model with no symmetry does not implement it, and its walks fold
+nothing.
+
+<div class="ref-members" id="of-verify-Symmetric">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="verify-Symmetric-canonical" data-of="verify.Symmetric"><a class="ref-name" href="#verify-Symmetric-canonical">verify.Symmetric.canonical</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L591" target="_blank" rel="noopener" title="verify.Symmetric.canonical on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+fn verify.Symmetric.canonical(m: Self, s: S) -> S from {}
+```
+
+</div>
+
+<div class="ref-item" id="verify-SymmetryMode"><a class="ref-name" href="#verify-SymmetryMode">verify.SymmetryMode</a><a class="ref-of" href="#of-verify-SymmetryMode">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L608" target="_blank" rel="noopener" title="verify.SymmetryMode on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+pub trait SymmetryMode<M, S>
+```
+
+Engine dispatch. Callers never implement or name it.
+
+<div class="ref-members" id="of-verify-SymmetryMode">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="verify-SymmetryMode-copy_mode" data-of="verify.SymmetryMode"><a class="ref-name" href="#verify-SymmetryMode-copy_mode">verify.SymmetryMode.copy_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L611" target="_blank" rel="noopener" title="verify.SymmetryMode.copy_mode on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+fn verify.SymmetryMode.copy_mode(c: Self) -> Self
+```
+
+<div class="ref-item" id="verify-SymmetryMode-folds" data-of="verify.SymmetryMode"><a class="ref-name" href="#verify-SymmetryMode-folds">verify.SymmetryMode.folds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L610" target="_blank" rel="noopener" title="verify.SymmetryMode.folds on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+fn verify.SymmetryMode.folds(c: Self) -> bool
+```
+
+<div class="ref-item" id="verify-SymmetryMode-key" data-of="verify.SymmetryMode"><a class="ref-name" href="#verify-SymmetryMode-key">verify.SymmetryMode.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L609" target="_blank" rel="noopener" title="verify.SymmetryMode.key on GitHub">pkg/verify/model.blood ↗</a></div>
+
+```blood sig
+fn verify.SymmetryMode.key(c: Self, m: M, s: S) -> std.Option<S> from {}
+```
+
+</div>
+
+<div class="ref-item" id="verify-Temporal"><a class="ref-name" href="#verify-Temporal">verify.Temporal</a><a class="ref-of" href="#of-verify-Temporal">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L47" target="_blank" rel="noopener" title="verify.Temporal on GitHub">pkg/verify/liveness.blood ↗</a></div>
+
+```blood sig
+pub trait Temporal<S, A, P, K>
+```
+
+The machine's temporal specification over its own predicate enum `P` and law enum `K`.
+
+<div class="ref-members" id="of-verify-Temporal">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="verify-Temporal-holds" data-of="verify.Temporal"><a class="ref-name" href="#verify-Temporal-holds">verify.Temporal.holds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L49" target="_blank" rel="noopener" title="verify.Temporal.holds on GitHub">pkg/verify/liveness.blood ↗</a></div>
+
+```blood sig
+fn verify.Temporal.holds(m: Self, p: P, s: S) -> bool
+```
+
+Whether `p` holds in `s`.
+
+<div class="ref-item" id="verify-Temporal-law" data-of="verify.Temporal"><a class="ref-name" href="#verify-Temporal-law">verify.Temporal.law</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L51" target="_blank" rel="noopener" title="verify.Temporal.law on GitHub">pkg/verify/liveness.blood ↗</a></div>
+
+```blood sig
+fn verify.Temporal.law(_m: Self, _a: A) -> std.Option<K> from {}
+```
+
+The fairness law `a` answers to, if any (default: `Option.None`).
+
+<div class="ref-item" id="verify-Temporal-law_bit" data-of="verify.Temporal"><a class="ref-name" href="#verify-Temporal-law_bit">verify.Temporal.law_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L55" target="_blank" rel="noopener" title="verify.Temporal.law_bit on GitHub">pkg/verify/liveness.blood ↗</a></div>
+
+```blood sig
+fn verify.Temporal.law_bit(_m: Self, _law: K) -> u8
+```
+
+`law`'s own bit of a `u64` mask, `0..63`: a different one per law (default: `0u8`,
+covering unfair and single-law models; distinct laws sharing a bit in `fair` or checked
+graph edges fail closed with `FailureKind.DuplicateLawBit`).
+
+<div class="ref-item" id="verify-Temporal-properties" data-of="verify.Temporal"><a class="ref-name" href="#verify-Temporal-properties">verify.Temporal.properties</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L59" target="_blank" rel="noopener" title="verify.Temporal.properties on GitHub">pkg/verify/liveness.blood ↗</a></div>
+
+```blood sig
+fn verify.Temporal.properties(_m: Self, mut _props: std.Vec<Property<P>>, mut _fair: std.Vec<Fairness<K>>)
+```
+
+The properties every run must keep, and the fairness laws the runs are held to (default:
+none — useful with `Spec.{try_,}liveness_of`; `Spec.{try_,}liveness` returns
+`Unknown(.EmptyProperties)` when omitted).
+
+</div>
+
 
 ## Structs
 
@@ -1664,321 +1979,6 @@ Where a `TapeWitness` came from: a single failing trial (with separate `trial_se
 `campaign_seed`, 0-based `attempt` index, prior `rejected_before` count, shrunk `draws`,
 optional `bt1_` replay `token`, and optional step count) or a campaign-end failure with no
 single-trial witness (carrying the campaign base `seed` and total `attempted` trials).
-
-
-## Traits
-
-<div class="ref-item" id="verify-Judge"><a class="ref-name" href="#verify-Judge">verify.Judge</a><a class="ref-of" href="#of-verify-Judge">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/shrink.blood#L11" target="_blank" rel="noopener" title="verify.Judge on GitHub">pkg/verify/shrink.blood ↗</a></div>
-
-```blood sig
-pub trait Judge
-```
-
-Identity-locked heuristic shrinking: one failing tape walks down strictly in ShortLex order
-(shorter length first, then lexicographically smaller draws) to the smallest witness found by
-its phased pass schedule that still fails the same way and contains no out-of-width draws under
-`StrictReplay`. Because the 1-by-1 boundary scan skips slots above `std.tape.ShrinkCursor`'s internal scan limit (64), finishing
-the schedule (`exhausted == false`) does not certify global ShortLex minimality on non-monotone
-predicates; `exhausted` specifically reports that the replay budget ran out first. A candidate
-that fails a different bug is harvested into `secondary`, never adopted; a candidate that stops
-failing or sets `std.Tape.rejected` is refused outright.
-
-<div class="ref-members" id="of-verify-Judge">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="verify-Judge-run" data-of="verify.Judge"><a class="ref-name" href="#verify-Judge-run">verify.Judge.run</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/shrink.blood#L18" target="_blank" rel="noopener" title="verify.Judge.run on GitHub">pkg/verify/shrink.blood ↗</a></div>
-
-```blood sig
-fn verify.Judge.run(j: Self, mut tr: Trial) -> Check
-```
-
-Runs one trial against `tr`. Implementations may draw via `Trial.pick`, or move the
-underlying `std.Tape` out with `Trial.take_tape` and return it with `Trial.put_tape` before
-returning (so `rejected`, `bad`, and `at` stay authoritative for rejection, strict-replay
-drift detection, and shrinking). Record step frames via `Trial.record_span` /
-`Trial.record_spans` so shrinking can delete or swap whole steps, and check
-`Trial.draw_limit_hit()` cooperatively in variable-width or large step loops.
-
-</div>
-
-<div class="ref-item" id="verify-Model"><a class="ref-name" href="#verify-Model">verify.Model</a><a class="ref-of" href="#of-verify-Model">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L576" target="_blank" rel="noopener" title="verify.Model on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-pub trait Model<S, A>
-```
-
-A pure state machine, stated once: its initial states, the actions legal in a state, the state
-one action leads to, and the safety invariants a state breaks. `m` carries configuration only
-(`N`, a cap), never mutable state, and every method is a pure function of its arguments. `out`
-and `broken` are the caller's buffers, cleared and reused, so a walk of a million states
-allocates nothing inside its loop.
-
-<div class="ref-members" id="of-verify-Model">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="verify-Model-actions" data-of="verify.Model"><a class="ref-name" href="#verify-Model-actions">verify.Model.actions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L580" target="_blank" rel="noopener" title="verify.Model.actions on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-fn verify.Model.actions(m: Self, s: S, mut out: std.Vec<A>)
-```
-
-Every action legal in `s`.
-
-<div class="ref-item" id="verify-Model-check" data-of="verify.Model"><a class="ref-name" href="#verify-Model-check">verify.Model.check</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L584" target="_blank" rel="noopener" title="verify.Model.check on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-fn verify.Model.check(_m: Self, _s: S, mut _broken: std.Vec<FailureId>)
-```
-
-Every invariant `s` breaks, appended to `broken` (default: none).
-
-<div class="ref-item" id="verify-Model-init" data-of="verify.Model"><a class="ref-name" href="#verify-Model-init">verify.Model.init</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L578" target="_blank" rel="noopener" title="verify.Model.init on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-fn verify.Model.init(m: Self, mut out: std.Vec<S>)
-```
-
-Every initial state.
-
-<div class="ref-item" id="verify-Model-step" data-of="verify.Model"><a class="ref-name" href="#verify-Model-step">verify.Model.step</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L582" target="_blank" rel="noopener" title="verify.Model.step on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-fn verify.Model.step(m: Self, s: S, a: A) -> std.Option<S> from {}
-```
-
-The state `a` leads to from `s`, or `None` when `a` is not legal there.
-
-</div>
-
-<div class="ref-item" id="verify-Named"><a class="ref-name" href="#verify-Named">verify.Named</a><a class="ref-of" href="#of-verify-Named">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L595" target="_blank" rel="noopener" title="verify.Named on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-pub trait Named<A>
-```
-
-The one name an action goes by in a failure id, a witness and a printed trace.
-
-<div class="ref-members" id="of-verify-Named">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="verify-Named-action_name" data-of="verify.Named"><a class="ref-name" href="#verify-Named-action_name">verify.Named.action_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L596" target="_blank" rel="noopener" title="verify.Named.action_name on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-fn verify.Named.action_name(m: Self, a: A) -> str
-```
-
-</div>
-
-<div class="ref-item" id="verify-Snapshot"><a class="ref-name" href="#verify-Snapshot">verify.Snapshot</a><a class="ref-of" href="#of-verify-Snapshot">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L26" target="_blank" rel="noopener" title="verify.Snapshot on GitHub">pkg/verify/conform.blood ↗</a></div>
-
-```blood sig
-pub trait Snapshot<Snap>
-```
-
-Code under test that can stand still: `save` keeps where it is and `restore` puts it back, a copy
-of its state in memory or a handle to a sealed snapshot in a store.
-
-<div class="ref-members" id="of-verify-Snapshot">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="verify-Snapshot-restore" data-of="verify.Snapshot"><a class="ref-name" href="#verify-Snapshot-restore">verify.Snapshot.restore</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L28" target="_blank" rel="noopener" title="verify.Snapshot.restore on GitHub">pkg/verify/conform.blood ↗</a></div>
-
-```blood sig
-fn verify.Snapshot.restore(mut sut: Self, move snap: Snap)
-```
-
-<div class="ref-item" id="verify-Snapshot-save" data-of="verify.Snapshot"><a class="ref-name" href="#verify-Snapshot-save">verify.Snapshot.save</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L27" target="_blank" rel="noopener" title="verify.Snapshot.save on GitHub">pkg/verify/conform.blood ↗</a></div>
-
-```blood sig
-fn verify.Snapshot.save(sut: Self) -> Snap from {}
-```
-
-</div>
-
-<div class="ref-item" id="verify-Statechart"><a class="ref-name" href="#verify-Statechart">verify.Statechart</a><a class="ref-of" href="#of-verify-Statechart">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/statechart.blood#L45" target="_blank" rel="noopener" title="verify.Statechart on GitHub">pkg/verify/statechart.blood ↗</a></div>
-
-```blood sig
-pub trait Statechart
-```
-
-<div class="ref-members" id="of-verify-Statechart">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="verify-Statechart-chart_detail" data-of="verify.Statechart"><a class="ref-name" href="#verify-Statechart-chart_detail">verify.Statechart.chart_detail</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/statechart.blood#L51" target="_blank" rel="noopener" title="verify.Statechart.chart_detail on GitHub">pkg/verify/statechart.blood ↗</a></div>
-
-```blood sig
-fn verify.Statechart.chart_detail(_s: Self) -> str from {}
-```
-
-Formatted payload fields of `s` (`"gen=1, frames=2"`), or `""` when fieldless (default: `""`).
-
-<div class="ref-item" id="verify-Statechart-chart_id" data-of="verify.Statechart"><a class="ref-name" href="#verify-Statechart-chart_id">verify.Statechart.chart_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/statechart.blood#L49" target="_blank" rel="noopener" title="verify.Statechart.chart_id on GitHub">pkg/verify/statechart.blood ↗</a></div>
-
-```blood sig
-fn verify.Statechart.chart_id(s: Self) -> str from {}
-```
-
-Mermaid state identifier for `s`.
-
-<div class="ref-item" id="verify-Statechart-chart_nodes" data-of="verify.Statechart"><a class="ref-name" href="#verify-Statechart-chart_nodes">verify.Statechart.chart_nodes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/statechart.blood#L47" target="_blank" rel="noopener" title="verify.Statechart.chart_nodes on GitHub">pkg/verify/statechart.blood ↗</a></div>
-
-```blood sig
-fn verify.Statechart.chart_nodes() -> std.Vec<ChartNode>
-```
-
-Declared control-state nodes in source declaration order.
-
-</div>
-
-<div class="ref-item" id="verify-Sut"><a class="ref-name" href="#verify-Sut">verify.Sut</a><a class="ref-of" href="#of-verify-Sut">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L13" target="_blank" rel="noopener" title="verify.Sut on GitHub">pkg/verify/conform.blood ↗</a></div>
-
-```blood sig
-pub trait Sut<S, A>
-```
-
-The thing under test, bound to the very same `Model`: it starts over at `reset`, applies one
-legal action, and reports the state it is in. Nothing of the model's transition logic is
-written twice: `Spec.try_conform` drives every reachable edge through `apply` and compares
-`observe` with the model's own next state, so code and model cannot drift apart.
-
-`apply` produces no return value: suites that also verify per-step outputs store the latest
-output on the SUT and check it via `Spec.try_refine_out` / `Spec.refine_out`. Keep that output
-field out of `Sut.observe` and `Snapshot.save` identity and overwrite (or clear) it on every
-accepted `apply` so identical concrete realizations do not split by prior output and
-`check_out` cannot read a stale value.
-
-<div class="ref-members" id="of-verify-Sut">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="verify-Sut-apply" data-of="verify.Sut"><a class="ref-name" href="#verify-Sut-apply">verify.Sut.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L15" target="_blank" rel="noopener" title="verify.Sut.apply on GitHub">pkg/verify/conform.blood ↗</a></div>
-
-```blood sig
-fn verify.Sut.apply(mut sut: Self, a: A) fails { Refused }
-```
-
-<div class="ref-item" id="verify-Sut-observe" data-of="verify.Sut"><a class="ref-name" href="#verify-Sut-observe">verify.Sut.observe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L16" target="_blank" rel="noopener" title="verify.Sut.observe on GitHub">pkg/verify/conform.blood ↗</a></div>
-
-```blood sig
-fn verify.Sut.observe(sut: Self) -> S from {}
-```
-
-<div class="ref-item" id="verify-Sut-reset" data-of="verify.Sut"><a class="ref-name" href="#verify-Sut-reset">verify.Sut.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/conform.blood#L14" target="_blank" rel="noopener" title="verify.Sut.reset on GitHub">pkg/verify/conform.blood ↗</a></div>
-
-```blood sig
-fn verify.Sut.reset(mut sut: Self)
-```
-
-</div>
-
-<div class="ref-item" id="verify-Symmetric"><a class="ref-name" href="#verify-Symmetric">verify.Symmetric</a><a class="ref-of" href="#of-verify-Symmetric">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L590" target="_blank" rel="noopener" title="verify.Symmetric on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-pub trait Symmetric<S>
-```
-
-A model's symmetry, opted into: `s` in its canonical form, the representative of every state
-the model cannot tell apart. A model with no symmetry does not implement it, and its walks fold
-nothing.
-
-<div class="ref-members" id="of-verify-Symmetric">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="verify-Symmetric-canonical" data-of="verify.Symmetric"><a class="ref-name" href="#verify-Symmetric-canonical">verify.Symmetric.canonical</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L591" target="_blank" rel="noopener" title="verify.Symmetric.canonical on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-fn verify.Symmetric.canonical(m: Self, s: S) -> S from {}
-```
-
-</div>
-
-<div class="ref-item" id="verify-SymmetryMode"><a class="ref-name" href="#verify-SymmetryMode">verify.SymmetryMode</a><a class="ref-of" href="#of-verify-SymmetryMode">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L608" target="_blank" rel="noopener" title="verify.SymmetryMode on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-pub trait SymmetryMode<M, S>
-```
-
-Engine dispatch. Callers never implement or name it.
-
-<div class="ref-members" id="of-verify-SymmetryMode">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="verify-SymmetryMode-copy_mode" data-of="verify.SymmetryMode"><a class="ref-name" href="#verify-SymmetryMode-copy_mode">verify.SymmetryMode.copy_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L611" target="_blank" rel="noopener" title="verify.SymmetryMode.copy_mode on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-fn verify.SymmetryMode.copy_mode(c: Self) -> Self
-```
-
-<div class="ref-item" id="verify-SymmetryMode-folds" data-of="verify.SymmetryMode"><a class="ref-name" href="#verify-SymmetryMode-folds">verify.SymmetryMode.folds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L610" target="_blank" rel="noopener" title="verify.SymmetryMode.folds on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-fn verify.SymmetryMode.folds(c: Self) -> bool
-```
-
-<div class="ref-item" id="verify-SymmetryMode-key" data-of="verify.SymmetryMode"><a class="ref-name" href="#verify-SymmetryMode-key">verify.SymmetryMode.key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/model.blood#L609" target="_blank" rel="noopener" title="verify.SymmetryMode.key on GitHub">pkg/verify/model.blood ↗</a></div>
-
-```blood sig
-fn verify.SymmetryMode.key(c: Self, m: M, s: S) -> std.Option<S> from {}
-```
-
-</div>
-
-<div class="ref-item" id="verify-Temporal"><a class="ref-name" href="#verify-Temporal">verify.Temporal</a><a class="ref-of" href="#of-verify-Temporal">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L47" target="_blank" rel="noopener" title="verify.Temporal on GitHub">pkg/verify/liveness.blood ↗</a></div>
-
-```blood sig
-pub trait Temporal<S, A, P, K>
-```
-
-The machine's temporal specification over its own predicate enum `P` and law enum `K`.
-
-<div class="ref-members" id="of-verify-Temporal">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="verify-Temporal-holds" data-of="verify.Temporal"><a class="ref-name" href="#verify-Temporal-holds">verify.Temporal.holds</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L49" target="_blank" rel="noopener" title="verify.Temporal.holds on GitHub">pkg/verify/liveness.blood ↗</a></div>
-
-```blood sig
-fn verify.Temporal.holds(m: Self, p: P, s: S) -> bool
-```
-
-Whether `p` holds in `s`.
-
-<div class="ref-item" id="verify-Temporal-law" data-of="verify.Temporal"><a class="ref-name" href="#verify-Temporal-law">verify.Temporal.law</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L51" target="_blank" rel="noopener" title="verify.Temporal.law on GitHub">pkg/verify/liveness.blood ↗</a></div>
-
-```blood sig
-fn verify.Temporal.law(_m: Self, _a: A) -> std.Option<K> from {}
-```
-
-The fairness law `a` answers to, if any (default: `Option.None`).
-
-<div class="ref-item" id="verify-Temporal-law_bit" data-of="verify.Temporal"><a class="ref-name" href="#verify-Temporal-law_bit">verify.Temporal.law_bit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L55" target="_blank" rel="noopener" title="verify.Temporal.law_bit on GitHub">pkg/verify/liveness.blood ↗</a></div>
-
-```blood sig
-fn verify.Temporal.law_bit(_m: Self, _law: K) -> u8
-```
-
-`law`'s own bit of a `u64` mask, `0..63`: a different one per law (default: `0u8`,
-covering unfair and single-law models; distinct laws sharing a bit in `fair` or checked
-graph edges fail closed with `FailureKind.DuplicateLawBit`).
-
-<div class="ref-item" id="verify-Temporal-properties" data-of="verify.Temporal"><a class="ref-name" href="#verify-Temporal-properties">verify.Temporal.properties</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/verify/liveness.blood#L59" target="_blank" rel="noopener" title="verify.Temporal.properties on GitHub">pkg/verify/liveness.blood ↗</a></div>
-
-```blood sig
-fn verify.Temporal.properties(_m: Self, mut _props: std.Vec<Property<P>>, mut _fair: std.Vec<Fairness<K>>)
-```
-
-The properties every run must keep, and the fairness laws the runs are held to (default:
-none — useful with `Spec.{try_,}liveness_of`; `Spec.{try_,}liveness` returns
-`Unknown(.EmptyProperties)` when omitted).
-
-</div>
 
 
 ## Functions

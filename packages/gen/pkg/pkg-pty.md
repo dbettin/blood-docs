@@ -7,7 +7,7 @@ description: Starts programs in a pseudo-terminal. 35 public items.
 blood pkg add pty
 ```
 
-This page has the README from [pkg/pty](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/pty) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/pty](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/pty) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Cross-platform pseudo-terminal package (`namespace pty`) for spawning interactive child processes
 behind a structurally linear `Pty` handle.

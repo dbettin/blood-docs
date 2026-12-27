@@ -7,7 +7,7 @@ description: Early. MCP server and stdio. 120 public items.
 blood pkg add mcp
 ```
 
-This page has the README from [pkg/mcp](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/mcp) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/mcp](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/mcp) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|

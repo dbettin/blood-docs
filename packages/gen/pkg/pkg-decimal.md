@@ -7,7 +7,7 @@ description: Early. Exact decimal arithmetic for money. 98 public items.
 blood pkg add decimal
 ```
 
-This page has the README from [pkg/decimal](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/decimal) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/decimal](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/decimal) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Exact base-10 money-grade 96-bit `Decimal` arithmetic with explicit scale, rounding modes, overflow policies, and buffer-backed zero-allocation text, binary, and JSON codecs (`to_str` and `encode_json_number` return owned `str`). `caps: []`; no FFI, no `unsafe`.
 

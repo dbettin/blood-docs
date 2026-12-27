@@ -7,7 +7,7 @@ description: Color spaces, corrections and `.cube` LUTs. 61 public items.
 blood pkg add color
 ```
 
-This page has the README from [pkg/color](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/color) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/color](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/color) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-FFI color science (`caps: []`, no `unsafe`, no dependencies outside `std`). All
 per-pixel operations allocate no heap memory (verified with `@budget(max_heap_allocs: 0)` in

@@ -7,7 +7,7 @@ description: Early. Prometheus counters, gauges and histograms. 174 public items
 blood pkg add metrics
 ```
 
-This page has the README from [pkg/metrics](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/metrics) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/metrics](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/metrics) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Thread-safe Prometheus-compatible counters, gauges, histograms, labeled metric families, registries, and Prometheus (`0.0.4`) / OpenMetrics (`1.0.0`) text exposition in pure Blood (`caps: []`, zero FFI, zero `unsafe`).
 

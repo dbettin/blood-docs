@@ -7,7 +7,7 @@ description: Time zones. 21 public items.
 blood pkg add time
 ```
 
-This page has the README from [pkg/time](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/time) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/time](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/time) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood RFC 8536 / RFC 9636 TZif (v1–v4) reader, POSIX TZ footer evaluator, and named time-zone loader. Zero `unsafe`, zero FFI.
 

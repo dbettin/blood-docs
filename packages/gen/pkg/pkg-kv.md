@@ -7,7 +7,7 @@ description: An embedded key-value store. 207 public items.
 blood pkg add kv
 ```
 
-This page has the README from [pkg/kv](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/kv) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/kv](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/kv) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 LSM key/value engine in pure Blood. One `KvDb` owns a directory: a checksummed WAL, memtable, immutable `B2SST01` tables with WiscKey blobs, and atomic `MANIFEST`/`CURRENT`. No C, no FFI, no `unsafe`. Package `caps: [.Fs]`; storage declares `needs { std.sys.Fs }`; tests use `.Env` and `.Fs`.
 

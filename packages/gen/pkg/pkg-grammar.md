@@ -7,7 +7,7 @@ description: Constrains model output to a JSON Schema, regex or EBNF grammar. 40
 blood pkg add grammar
 ```
 
-This page has the README from [pkg/grammar](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/grammar) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/grammar](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/grammar) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood constrained-decoding engine with a C11 shared-library ABI (`bg_*`) supporting JSON Schema, regular expressions, EBNF grammars, and structural tags.
 

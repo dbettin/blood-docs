@@ -7,7 +7,7 @@ description: C, Metal, WGSL and HLSL headers from Blood structs. 20 public items
 blood pkg add abi
 ```
 
-This page has the README from [pkg/abi](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/abi) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/abi](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/abi) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 `@derive(abi.C, abi.Metal, abi.Wgsl, abi.Hlsl)` layout calculation and prototype/header generation for C11, Metal, WGSL, and HLSL. Pure Blood (`caps: []`, no C sources).
 

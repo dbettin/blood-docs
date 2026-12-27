@@ -7,7 +7,7 @@ description: Reads, splits and merges PDFs, and extracts raw text. 58 public ite
 blood pkg add pdf
 ```
 
-This page has the README from [pkg/pdf](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/pdf) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/pdf](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/pdf) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Foundational pure-Blood PDF 1.4–1.7 library for lexing, parsing, structural validation, bounded raw text extraction, and page split/merge serialization over in-memory byte slices.
 

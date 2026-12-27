@@ -7,7 +7,7 @@ description: One interface for SQL databases, on `bsqlite` or `pg`. 371 public i
 blood pkg add sql
 ```
 
-This page has the README from [pkg/sql](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/sql) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/sql](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/sql) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|
@@ -383,6 +383,270 @@ provide { std.sys.Clock.Live, sql.sqlite.Memory } {
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="sql-Column"><a class="ref-name" href="#sql-Column">sql.Column</a><a class="ref-of" href="#of-sql-Column">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L121" target="_blank" rel="noopener" title="sql.Column on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub trait Column
+```
+
+Pure SQL column reference accepted in the column position of clause helpers (`eq`, `ne`, `lt`,
+`le`, `gt`, `ge`, `like`, `is_null`, `is_not_null`, `assign`, `in_list`, `not_in_list`,
+`order`, `asc`, and `desc`).
+
+Implemented only for `Query` (such as `sql.ident`, `sql.frag`, or `Col.of`) and `Col<T>` — not
+for scalar `ToVal` types such as `str` or `i64` — so passing a bare string like
+`sql.eq("status", x)` is rejected at compile time instead of compiling to `? = ?`.
+Validation failures are recorded on `b` via `QueryBuilder.push_ident`, `QueryBuilder.push_query`,
+or `QueryBuilder.record_error`.
+
+<div class="ref-members" id="of-sql-Column">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Column-write_col" data-of="sql.Column"><a class="ref-name" href="#sql-Column-write_col">sql.Column.write_col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L122" target="_blank" rel="noopener" title="sql.Column.write_col on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+fn sql.Column.write_col(x: Self, mut b: QueryBuilder) from {}
+```
+
+</div>
+
+<div class="ref-item" id="sql-FromVal"><a class="ref-name" href="#sql-FromVal">sql.FromVal</a><a class="ref-of" href="#of-sql-FromVal">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L117" target="_blank" rel="noopener" title="sql.FromVal on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+pub trait FromVal
+```
+
+Pure single-cell decoder from a `Val`.
+
+<div class="ref-members" id="of-sql-FromVal">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-FromVal-from_val" data-of="sql.FromVal"><a class="ref-name" href="#sql-FromVal-from_val">sql.FromVal.from_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L118" target="_blank" rel="noopener" title="sql.FromVal.from_val on GitHub">pkg/sql/value.blood ↗</a></div>
+
+```blood sig
+fn sql.FromVal.from_val(v: Val) -> Self from {} fails { Error }
+```
+
+</div>
+
+<div class="ref-item" id="sql-Param"><a class="ref-name" href="#sql-Param">sql.Param</a><a class="ref-of" href="#of-sql-Param">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L108" target="_blank" rel="noopener" title="sql.Param on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+pub trait Param
+```
+
+Pure value or fragment accepted by `QueryBuilder.val` (the interpolation holes of `sql"..."`).
+
+Encoding or validation failures are recorded on `b` via `QueryBuilder.push_to_val` or
+`QueryBuilder.record_error` and surfaced when the finished `Query` is built or executed.
+
+Implemented for all built-in `ToVal` types (`bool`, `i8`–`i64`, `u8`–`u64`, `f32`, `f64`,
+`str`, `Vec<u8>` as a single BLOB, `Val`), `Option<T: ToVal>`, and `Query` (for splicing
+nested fragments, `frag`, `unsafe_raw`, `ident`, `list`, and `bind`). Because Blood forbids blanket
+`impl<T: ToVal> Param for T`, custom `ToVal` types can either implement `Param` in one
+line delegating to `b.push_to_val(x)` or pass `sql.bind(x)`. For borrowed `view str` slices,
+pass `slice.to_owned()` (matching `ToVal` and `sql.text`).
+
+<div class="ref-members" id="of-sql-Param">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Param-write_sql" data-of="sql.Param"><a class="ref-name" href="#sql-Param-write_sql">sql.Param.write_sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L109" target="_blank" rel="noopener" title="sql.Param.write_sql on GitHub">pkg/sql/query.blood ↗</a></div>
+
+```blood sig
+fn sql.Param.write_sql(x: Self, mut b: QueryBuilder) from {}
+```
+
+</div>
+
+<div class="ref-item" id="sql-Params"><a class="ref-name" href="#sql-Params">sql.Params</a><a class="ref-of" href="#of-sql-Params">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L62" target="_blank" rel="noopener" title="sql.Params on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+pub trait Params
+```
+
+Named parameter struct encoder derived via `@derive(sql.Params)`.
+Deriving `sql.Params` also emits `{T}.Slots` and `fn {T}.slots() -> {T}.Slots`.
+
+<div class="ref-members" id="of-sql-Params">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Params-encode_params" data-of="sql.Params"><a class="ref-name" href="#sql-Params-encode_params">sql.Params.encode_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L64" target="_blank" rel="noopener" title="sql.Params.encode_params on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+fn sql.Params.encode_params(p: Self) -> std.Vec<Val> from {} fails { Error }
+```
+
+<div class="ref-item" id="sql-Params-param_count" data-of="sql.Params"><a class="ref-name" href="#sql-Params-param_count">sql.Params.param_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L63" target="_blank" rel="noopener" title="sql.Params.param_count on GitHub">pkg/sql/params.blood ↗</a></div>
+
+```blood sig
+fn sql.Params.param_count() -> u64 from {}
+```
+
+</div>
+
+<div class="ref-item" id="sql-Patch"><a class="ref-name" href="#sql-Patch">sql.Patch</a><a class="ref-of" href="#of-sql-Patch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L177" target="_blank" rel="noopener" title="sql.Patch on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub trait Patch
+```
+
+Pure partial-update emitter derived via `@derive(sql.Patch)` over `std.FieldPatch<T>` and
+`sql.FieldPatch<T>` fields. `.Unchanged` skips a column, `.Default` (on `sql.FieldPatch<T>`)
+emits `DEFAULT` with no bind slot (rejected with `Error.Usage` on dialects where
+`!caps.has_set_default`, such as SQLite), and `.Set(v)` binds `ToVal.to_val(v)`. Non-`Option<T>`
+fields default to `not_null: true` and reject `.Clear` (and any `.Set` encoding to `Val.Null`)
+with `Error.Constraint` unless opted out with `@sql.Patch(not_null: false)`. `Option<T>`
+fields (and fields with `@sql.Patch(not_null: false)`) emit `NULL` with no bind slot for
+`.Clear` (and `.Set(.None)` on `Option<T>`).
+
+<div class="ref-members" id="of-sql-Patch">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Patch-apply" data-of="sql.Patch"><a class="ref-name" href="#sql-Patch-apply">sql.Patch.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L178" target="_blank" rel="noopener" title="sql.Patch.apply on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+fn sql.Patch.apply(patch: Self, mut up: Update) fails { Error }
+```
+
+</div>
+
+<div class="ref-item" id="sql-PatchField"><a class="ref-name" href="#sql-PatchField">sql.PatchField</a><a class="ref-of" href="#of-sql-PatchField">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L150" target="_blank" rel="noopener" title="sql.PatchField on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub trait PatchField
+```
+
+Single-column patch value accepted by `Update.set_patch` and `sql.internal.apply_patch_field`.
+Implemented for `std.FieldPatch<T>` (3-state) and `sql.FieldPatch<T>` (4-state with `.Default`).
+
+<div class="ref-members" id="of-sql-PatchField">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-PatchField-apply_field" data-of="sql.PatchField"><a class="ref-name" href="#sql-PatchField-apply_field">sql.PatchField.apply_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L151" target="_blank" rel="noopener" title="sql.PatchField.apply_field on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+fn sql.PatchField.apply_field(p: Self, mut up: Update, col: str, not_null: bool) fails { Error }
+```
+
+</div>
+
+<div class="ref-item" id="sql-Row"><a class="ref-name" href="#sql-Row">sql.Row</a><a class="ref-of" href="#of-sql-Row">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L14" target="_blank" rel="noopener" title="sql.Row on GitHub">pkg/sql/row.blood ↗</a></div>
+
+```blood sig
+pub trait Row
+```
+
+Pure row decoder derived via `@derive(sql.Row)`.
+`columns` returns the requested SQL column names in `from_indexed` map order;
+`from_indexed` decodes one `Record` using the pre-resolved column-index table.
+
+<div class="ref-members" id="of-sql-Row">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Row-columns" data-of="sql.Row"><a class="ref-name" href="#sql-Row-columns">sql.Row.columns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L15" target="_blank" rel="noopener" title="sql.Row.columns on GitHub">pkg/sql/row.blood ↗</a></div>
+
+```blood sig
+fn sql.Row.columns() -> std.Vec<str>
+```
+
+<div class="ref-item" id="sql-Row-from_indexed" data-of="sql.Row"><a class="ref-name" href="#sql-Row-from_indexed">sql.Row.from_indexed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L16" target="_blank" rel="noopener" title="sql.Row.from_indexed on GitHub">pkg/sql/row.blood ↗</a></div>
+
+```blood sig
+fn sql.Row.from_indexed(r: Record, map: [u32]) -> Self from {} fails { Error }
+```
+
+</div>
+
+<div class="ref-item" id="sql-Table"><a class="ref-name" href="#sql-Table">sql.Table</a><a class="ref-of" href="#of-sql-Table">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L439" target="_blank" rel="noopener" title="sql.Table on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+pub trait Table
+```
+
+Table schema trait derived via `@derive(sql.Table)`.
+Deriving `sql.Table` also emits `{T}.Cols`, schema/DDL helpers, single-table CRUD helpers
+(`find`, `insert`, `update`, `delete`), and `impl sql.Row for {T}`.
+
+<div class="ref-members" id="of-sql-Table">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-Table-cols" data-of="sql.Table"><a class="ref-name" href="#sql-Table-cols">sql.Table.cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L443" target="_blank" rel="noopener" title="sql.Table.cols on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.cols() -> Query from {}
+```
+
+<div class="ref-item" id="sql-Table-cols_as" data-of="sql.Table"><a class="ref-name" href="#sql-Table-cols_as">sql.Table.cols_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L444" target="_blank" rel="noopener" title="sql.Table.cols_as on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.cols_as(alias: str) -> Query from {}
+```
+
+<div class="ref-item" id="sql-Table-column_defs" data-of="sql.Table"><a class="ref-name" href="#sql-Table-column_defs">sql.Table.column_defs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L445" target="_blank" rel="noopener" title="sql.Table.column_defs on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.column_defs() -> std.Vec<ColumnDef> from {}
+```
+
+<div class="ref-item" id="sql-Table-create_table_sql" data-of="sql.Table"><a class="ref-name" href="#sql-Table-create_table_sql">sql.Table.create_table_sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L446" target="_blank" rel="noopener" title="sql.Table.create_table_sql on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.create_table_sql(dialect: Dialect) -> str from {}
+```
+
+<div class="ref-item" id="sql-Table-pk_column" data-of="sql.Table"><a class="ref-name" href="#sql-Table-pk_column">sql.Table.pk_column</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L441" target="_blank" rel="noopener" title="sql.Table.pk_column on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.pk_column() -> str from {}
+```
+
+<div class="ref-item" id="sql-Table-table" data-of="sql.Table"><a class="ref-name" href="#sql-Table-table">sql.Table.table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L442" target="_blank" rel="noopener" title="sql.Table.table on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.table() -> Query from {}
+```
+
+<div class="ref-item" id="sql-Table-table_name" data-of="sql.Table"><a class="ref-name" href="#sql-Table-table_name">sql.Table.table_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L440" target="_blank" rel="noopener" title="sql.Table.table_name on GitHub">pkg/sql/table.blood ↗</a></div>
+
+```blood sig
+fn sql.Table.table_name() -> str from {}
+```
+
+</div>
+
+<div class="ref-item" id="sql-ToVal"><a class="ref-name" href="#sql-ToVal">sql.ToVal</a><a class="ref-of" href="#of-sql-ToVal">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L9" target="_blank" rel="noopener" title="sql.ToVal on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+pub trait ToVal
+```
+
+Pure single-cell encoder into a `Val`.
+Rejects values outside `Val`'s signed 64-bit integer range (such as `u64 > std.i64.MAX`) with
+`Error.Usage`.
+
+<div class="ref-members" id="of-sql-ToVal">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="sql-ToVal-to_val" data-of="sql.ToVal"><a class="ref-name" href="#sql-ToVal-to_val">sql.ToVal.to_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L10" target="_blank" rel="noopener" title="sql.ToVal.to_val on GitHub">pkg/sql/patch.blood ↗</a></div>
+
+```blood sig
+fn sql.ToVal.to_val(v: Self) -> Val from {} fails { Error }
+```
+
+</div>
+
 
 ## Structs
 
@@ -2417,270 +2681,6 @@ pub fn Val.is_null(v: Val) -> bool
 ```
 
 Whether `v` is `Val.Null`.
-
-</div>
-
-
-## Traits
-
-<div class="ref-item" id="sql-Column"><a class="ref-name" href="#sql-Column">sql.Column</a><a class="ref-of" href="#of-sql-Column">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L121" target="_blank" rel="noopener" title="sql.Column on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub trait Column
-```
-
-Pure SQL column reference accepted in the column position of clause helpers (`eq`, `ne`, `lt`,
-`le`, `gt`, `ge`, `like`, `is_null`, `is_not_null`, `assign`, `in_list`, `not_in_list`,
-`order`, `asc`, and `desc`).
-
-Implemented only for `Query` (such as `sql.ident`, `sql.frag`, or `Col.of`) and `Col<T>` — not
-for scalar `ToVal` types such as `str` or `i64` — so passing a bare string like
-`sql.eq("status", x)` is rejected at compile time instead of compiling to `? = ?`.
-Validation failures are recorded on `b` via `QueryBuilder.push_ident`, `QueryBuilder.push_query`,
-or `QueryBuilder.record_error`.
-
-<div class="ref-members" id="of-sql-Column">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="sql-Column-write_col" data-of="sql.Column"><a class="ref-name" href="#sql-Column-write_col">sql.Column.write_col</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L122" target="_blank" rel="noopener" title="sql.Column.write_col on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-fn sql.Column.write_col(x: Self, mut b: QueryBuilder) from {}
-```
-
-</div>
-
-<div class="ref-item" id="sql-FromVal"><a class="ref-name" href="#sql-FromVal">sql.FromVal</a><a class="ref-of" href="#of-sql-FromVal">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L117" target="_blank" rel="noopener" title="sql.FromVal on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-pub trait FromVal
-```
-
-Pure single-cell decoder from a `Val`.
-
-<div class="ref-members" id="of-sql-FromVal">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="sql-FromVal-from_val" data-of="sql.FromVal"><a class="ref-name" href="#sql-FromVal-from_val">sql.FromVal.from_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/value.blood#L118" target="_blank" rel="noopener" title="sql.FromVal.from_val on GitHub">pkg/sql/value.blood ↗</a></div>
-
-```blood sig
-fn sql.FromVal.from_val(v: Val) -> Self from {} fails { Error }
-```
-
-</div>
-
-<div class="ref-item" id="sql-Param"><a class="ref-name" href="#sql-Param">sql.Param</a><a class="ref-of" href="#of-sql-Param">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L108" target="_blank" rel="noopener" title="sql.Param on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-pub trait Param
-```
-
-Pure value or fragment accepted by `QueryBuilder.val` (the interpolation holes of `sql"..."`).
-
-Encoding or validation failures are recorded on `b` via `QueryBuilder.push_to_val` or
-`QueryBuilder.record_error` and surfaced when the finished `Query` is built or executed.
-
-Implemented for all built-in `ToVal` types (`bool`, `i8`–`i64`, `u8`–`u64`, `f32`, `f64`,
-`str`, `Vec<u8>` as a single BLOB, `Val`), `Option<T: ToVal>`, and `Query` (for splicing
-nested fragments, `frag`, `unsafe_raw`, `ident`, `list`, and `bind`). Because Blood forbids blanket
-`impl<T: ToVal> Param for T`, custom `ToVal` types can either implement `Param` in one
-line delegating to `b.push_to_val(x)` or pass `sql.bind(x)`. For borrowed `view str` slices,
-pass `slice.to_owned()` (matching `ToVal` and `sql.text`).
-
-<div class="ref-members" id="of-sql-Param">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="sql-Param-write_sql" data-of="sql.Param"><a class="ref-name" href="#sql-Param-write_sql">sql.Param.write_sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/query.blood#L109" target="_blank" rel="noopener" title="sql.Param.write_sql on GitHub">pkg/sql/query.blood ↗</a></div>
-
-```blood sig
-fn sql.Param.write_sql(x: Self, mut b: QueryBuilder) from {}
-```
-
-</div>
-
-<div class="ref-item" id="sql-Params"><a class="ref-name" href="#sql-Params">sql.Params</a><a class="ref-of" href="#of-sql-Params">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L62" target="_blank" rel="noopener" title="sql.Params on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-pub trait Params
-```
-
-Named parameter struct encoder derived via `@derive(sql.Params)`.
-Deriving `sql.Params` also emits `{T}.Slots` and `fn {T}.slots() -> {T}.Slots`.
-
-<div class="ref-members" id="of-sql-Params">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="sql-Params-encode_params" data-of="sql.Params"><a class="ref-name" href="#sql-Params-encode_params">sql.Params.encode_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L64" target="_blank" rel="noopener" title="sql.Params.encode_params on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-fn sql.Params.encode_params(p: Self) -> std.Vec<Val> from {} fails { Error }
-```
-
-<div class="ref-item" id="sql-Params-param_count" data-of="sql.Params"><a class="ref-name" href="#sql-Params-param_count">sql.Params.param_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/params.blood#L63" target="_blank" rel="noopener" title="sql.Params.param_count on GitHub">pkg/sql/params.blood ↗</a></div>
-
-```blood sig
-fn sql.Params.param_count() -> u64 from {}
-```
-
-</div>
-
-<div class="ref-item" id="sql-Patch"><a class="ref-name" href="#sql-Patch">sql.Patch</a><a class="ref-of" href="#of-sql-Patch">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L177" target="_blank" rel="noopener" title="sql.Patch on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub trait Patch
-```
-
-Pure partial-update emitter derived via `@derive(sql.Patch)` over `std.FieldPatch<T>` and
-`sql.FieldPatch<T>` fields. `.Unchanged` skips a column, `.Default` (on `sql.FieldPatch<T>`)
-emits `DEFAULT` with no bind slot (rejected with `Error.Usage` on dialects where
-`!caps.has_set_default`, such as SQLite), and `.Set(v)` binds `ToVal.to_val(v)`. Non-`Option<T>`
-fields default to `not_null: true` and reject `.Clear` (and any `.Set` encoding to `Val.Null`)
-with `Error.Constraint` unless opted out with `@sql.Patch(not_null: false)`. `Option<T>`
-fields (and fields with `@sql.Patch(not_null: false)`) emit `NULL` with no bind slot for
-`.Clear` (and `.Set(.None)` on `Option<T>`).
-
-<div class="ref-members" id="of-sql-Patch">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="sql-Patch-apply" data-of="sql.Patch"><a class="ref-name" href="#sql-Patch-apply">sql.Patch.apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L178" target="_blank" rel="noopener" title="sql.Patch.apply on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-fn sql.Patch.apply(patch: Self, mut up: Update) fails { Error }
-```
-
-</div>
-
-<div class="ref-item" id="sql-PatchField"><a class="ref-name" href="#sql-PatchField">sql.PatchField</a><a class="ref-of" href="#of-sql-PatchField">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L150" target="_blank" rel="noopener" title="sql.PatchField on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub trait PatchField
-```
-
-Single-column patch value accepted by `Update.set_patch` and `sql.internal.apply_patch_field`.
-Implemented for `std.FieldPatch<T>` (3-state) and `sql.FieldPatch<T>` (4-state with `.Default`).
-
-<div class="ref-members" id="of-sql-PatchField">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="sql-PatchField-apply_field" data-of="sql.PatchField"><a class="ref-name" href="#sql-PatchField-apply_field">sql.PatchField.apply_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L151" target="_blank" rel="noopener" title="sql.PatchField.apply_field on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-fn sql.PatchField.apply_field(p: Self, mut up: Update, col: str, not_null: bool) fails { Error }
-```
-
-</div>
-
-<div class="ref-item" id="sql-Row"><a class="ref-name" href="#sql-Row">sql.Row</a><a class="ref-of" href="#of-sql-Row">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L14" target="_blank" rel="noopener" title="sql.Row on GitHub">pkg/sql/row.blood ↗</a></div>
-
-```blood sig
-pub trait Row
-```
-
-Pure row decoder derived via `@derive(sql.Row)`.
-`columns` returns the requested SQL column names in `from_indexed` map order;
-`from_indexed` decodes one `Record` using the pre-resolved column-index table.
-
-<div class="ref-members" id="of-sql-Row">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="sql-Row-columns" data-of="sql.Row"><a class="ref-name" href="#sql-Row-columns">sql.Row.columns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L15" target="_blank" rel="noopener" title="sql.Row.columns on GitHub">pkg/sql/row.blood ↗</a></div>
-
-```blood sig
-fn sql.Row.columns() -> std.Vec<str>
-```
-
-<div class="ref-item" id="sql-Row-from_indexed" data-of="sql.Row"><a class="ref-name" href="#sql-Row-from_indexed">sql.Row.from_indexed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/row.blood#L16" target="_blank" rel="noopener" title="sql.Row.from_indexed on GitHub">pkg/sql/row.blood ↗</a></div>
-
-```blood sig
-fn sql.Row.from_indexed(r: Record, map: [u32]) -> Self from {} fails { Error }
-```
-
-</div>
-
-<div class="ref-item" id="sql-Table"><a class="ref-name" href="#sql-Table">sql.Table</a><a class="ref-of" href="#of-sql-Table">7 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L439" target="_blank" rel="noopener" title="sql.Table on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-pub trait Table
-```
-
-Table schema trait derived via `@derive(sql.Table)`.
-Deriving `sql.Table` also emits `{T}.Cols`, schema/DDL helpers, single-table CRUD helpers
-(`find`, `insert`, `update`, `delete`), and `impl sql.Row for {T}`.
-
-<div class="ref-members" id="of-sql-Table">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="sql-Table-cols" data-of="sql.Table"><a class="ref-name" href="#sql-Table-cols">sql.Table.cols</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L443" target="_blank" rel="noopener" title="sql.Table.cols on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.cols() -> Query from {}
-```
-
-<div class="ref-item" id="sql-Table-cols_as" data-of="sql.Table"><a class="ref-name" href="#sql-Table-cols_as">sql.Table.cols_as</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L444" target="_blank" rel="noopener" title="sql.Table.cols_as on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.cols_as(alias: str) -> Query from {}
-```
-
-<div class="ref-item" id="sql-Table-column_defs" data-of="sql.Table"><a class="ref-name" href="#sql-Table-column_defs">sql.Table.column_defs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L445" target="_blank" rel="noopener" title="sql.Table.column_defs on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.column_defs() -> std.Vec<ColumnDef> from {}
-```
-
-<div class="ref-item" id="sql-Table-create_table_sql" data-of="sql.Table"><a class="ref-name" href="#sql-Table-create_table_sql">sql.Table.create_table_sql</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L446" target="_blank" rel="noopener" title="sql.Table.create_table_sql on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.create_table_sql(dialect: Dialect) -> str from {}
-```
-
-<div class="ref-item" id="sql-Table-pk_column" data-of="sql.Table"><a class="ref-name" href="#sql-Table-pk_column">sql.Table.pk_column</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L441" target="_blank" rel="noopener" title="sql.Table.pk_column on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.pk_column() -> str from {}
-```
-
-<div class="ref-item" id="sql-Table-table" data-of="sql.Table"><a class="ref-name" href="#sql-Table-table">sql.Table.table</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L442" target="_blank" rel="noopener" title="sql.Table.table on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.table() -> Query from {}
-```
-
-<div class="ref-item" id="sql-Table-table_name" data-of="sql.Table"><a class="ref-name" href="#sql-Table-table_name">sql.Table.table_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/table.blood#L440" target="_blank" rel="noopener" title="sql.Table.table_name on GitHub">pkg/sql/table.blood ↗</a></div>
-
-```blood sig
-fn sql.Table.table_name() -> str from {}
-```
-
-</div>
-
-<div class="ref-item" id="sql-ToVal"><a class="ref-name" href="#sql-ToVal">sql.ToVal</a><a class="ref-of" href="#of-sql-ToVal">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L9" target="_blank" rel="noopener" title="sql.ToVal on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-pub trait ToVal
-```
-
-Pure single-cell encoder into a `Val`.
-Rejects values outside `Val`'s signed 64-bit integer range (such as `u64 > std.i64.MAX`) with
-`Error.Usage`.
-
-<div class="ref-members" id="of-sql-ToVal">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="sql-ToVal-to_val" data-of="sql.ToVal"><a class="ref-name" href="#sql-ToVal-to_val">sql.ToVal.to_val</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/sql/patch.blood#L10" target="_blank" rel="noopener" title="sql.ToVal.to_val on GitHub">pkg/sql/patch.blood ↗</a></div>
-
-```blood sig
-fn sql.ToVal.to_val(v: Self) -> Val from {} fails { Error }
-```
 
 </div>
 

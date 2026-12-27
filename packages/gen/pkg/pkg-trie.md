@@ -7,7 +7,7 @@ description: Early. Radix tries and IP routing tables. 143 public items.
 blood pkg add trie
 ```
 
-This page has the README from [pkg/trie](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/trie) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/trie](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/trie) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Arena-backed adaptive compressed radix/Patricia tries (`RadixMap<V>`, `RadixSet`) and 8-bit-stride IPv4/IPv6 CIDR routing tables (`Ipv4Table<V>`, `Ipv6Table<V>`, `IpTable<V>`) with exact, prefix, and longest-prefix lookup. Pure Blood: `caps: []`, no FFI, zero `unsafe`.
 

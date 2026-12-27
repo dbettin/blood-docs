@@ -7,7 +7,7 @@ description: Where `std.Log` output goes: stderr, files or memory. 95 public ite
 blood pkg add log
 ```
 
-This page has the README from [pkg/log](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/log) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/log](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/log) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|

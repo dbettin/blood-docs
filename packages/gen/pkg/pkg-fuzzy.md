@@ -7,7 +7,7 @@ description: Scored fuzzy matching for pickers. 39 public items.
 blood pkg add fuzzy
 ```
 
-This page has the README from [pkg/fuzzy](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/fuzzy) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/fuzzy](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/fuzzy) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 A scored Smith-Waterman fuzzy matcher and ranker for pickers, in pure Blood: no capabilities, no FFI,
 no `unsafe`, and no allocation per candidate once a `Matcher` is warm.

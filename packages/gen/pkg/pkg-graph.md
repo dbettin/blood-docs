@@ -7,7 +7,7 @@ description: Early. Graphs, traversals and shortest paths. 225 public items.
 blood pkg add graph
 ```
 
-This page has the README from [pkg/graph](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/graph) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/graph](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/graph) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 `graph` provides directed and undirected graphs and core graph algorithms in pure Blood: `caps: []`, no FFI, and zero `unsafe`.
 

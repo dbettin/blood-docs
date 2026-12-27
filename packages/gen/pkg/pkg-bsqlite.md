@@ -7,7 +7,7 @@ description: Reads and writes SQLite 3 files, also from C and WebAssembly. 447 p
 blood pkg add bsqlite
 ```
 
-This page has the README from [pkg/bsqlite](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/bsqlite) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/bsqlite](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/bsqlite) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|

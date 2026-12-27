@@ -7,7 +7,7 @@ description: Early. GGUF model headers, metadata and tensor tables. 74 public it
 blood pkg add gguf
 ```
 
-This page has the README from [pkg/gguf](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/gguf) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/gguf](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/gguf) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-copy GGUF v2/v3 header, KV metadata, and tensor-table validator and reader (`namespace gguf`, `caps: []`, zero `unsafe`, zero FFI, zero dependencies). `inspect`, tensor lookup/iteration, and all KV readers except `Span.to_str`, `KvEntry.to_str`, and `get_str` allocate zero heap memory (verified with `@budget(max_heap_allocs: 0)` test wrappers in `gguf_tests.blood`).
 

@@ -7,7 +7,7 @@ description: Native windows on macOS, Linux and Windows, plus iOS, Android and t
 blood pkg add ui
 ```
 
-This page has the README from [pkg/ui](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/ui) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/ui](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/ui) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|
@@ -900,6 +900,226 @@ blood test pkg/ui/web/
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="ui-App"><a class="ref-name" href="#ui-App">ui.App</a><a class="ref-of" href="#of-ui-App">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L8" target="_blank" rel="noopener" title="ui.App on GitHub">pkg/ui/step.blood ↗</a></div>
+
+```blood sig
+pub trait App<Msg>
+```
+
+`draw` declares the current model, including its input eligibility; `on` is the only place
+app state changes, recording follow-up effects in `cmds`.
+
+<div class="ref-members" id="of-ui-App">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="ui-App-draw" data-of="ui.App"><a class="ref-name" href="#ui-App-draw">ui.App.draw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L9" target="_blank" rel="noopener" title="ui.App.draw on GitHub">pkg/ui/step.blood ↗</a></div>
+
+```blood sig
+fn ui.App.draw(s: Self, mut v: View<Msg>)
+```
+
+<div class="ref-item" id="ui-App-on" data-of="ui.App"><a class="ref-name" href="#ui-App-on">ui.App.on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L10" target="_blank" rel="noopener" title="ui.App.on on GitHub">pkg/ui/step.blood ↗</a></div>
+
+```blood sig
+fn ui.App.on(mut s: Self, msg: Msg, mut cmds: Cmds<Msg>) from {}
+```
+
+</div>
+
+<div class="ref-item" id="ui-Choice"><a class="ref-name" href="#ui-Choice">ui.Choice</a><a class="ref-of" href="#of-ui-Choice">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L9" target="_blank" rel="noopener" title="ui.Choice on GitHub">pkg/ui/choice.blood ↗</a></div>
+
+```blood sig
+pub trait Choice
+```
+
+Typed discrete choice for segmented controls, radios, tabs, and selects.
+
+Derive on any non-empty, non-linear, fieldless enum with `@derive(Copy, ui.Choice)`.
+Variant indices follow declaration order starting at `0`, and `label` returns each
+variant's exact declared name (or `""` when out of range).
+
+<div class="ref-members" id="of-ui-Choice">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="ui-Choice-count" data-of="ui.Choice"><a class="ref-name" href="#ui-Choice-count">ui.Choice.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L11" target="_blank" rel="noopener" title="ui.Choice.count on GitHub">pkg/ui/choice.blood ↗</a></div>
+
+```blood sig
+fn ui.Choice.count() -> u64
+```
+
+Total number of variants (always `>= 1` for derived impls).
+
+<div class="ref-item" id="ui-Choice-from_index" data-of="ui.Choice"><a class="ref-name" href="#ui-Choice-from_index">ui.Choice.from_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L15" target="_blank" rel="noopener" title="ui.Choice.from_index on GitHub">pkg/ui/choice.blood ↗</a></div>
+
+```blood sig
+fn ui.Choice.from_index(index: u64) -> std.Option<Self>
+```
+
+Variant for `index`, or `.None` if out of range.
+
+<div class="ref-item" id="ui-Choice-index" data-of="ui.Choice"><a class="ref-name" href="#ui-Choice-index">ui.Choice.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L13" target="_blank" rel="noopener" title="ui.Choice.index on GitHub">pkg/ui/choice.blood ↗</a></div>
+
+```blood sig
+fn ui.Choice.index(v: Self) -> u64
+```
+
+Zero-based index of `v` in `0..Self.count()`.
+
+<div class="ref-item" id="ui-Choice-label" data-of="ui.Choice"><a class="ref-name" href="#ui-Choice-label">ui.Choice.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L17" target="_blank" rel="noopener" title="ui.Choice.label on GitHub">pkg/ui/choice.blood ↗</a></div>
+
+```blood sig
+fn ui.Choice.label(index: u64) -> str
+```
+
+Display label for `index` (variant name by default, or `""` if out of range).
+
+</div>
+
+<div class="ref-item" id="ui-engine-Backend"><a class="ref-name" href="#ui-engine-Backend">ui.engine.Backend</a><a class="ref-of" href="#of-ui-engine-Backend">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L16" target="_blank" rel="noopener" title="ui.engine.Backend on GitHub">pkg/ui/step.blood ↗</a></div>
+
+```blood sig
+pub trait Backend
+```
+
+Where a committed frame goes: a window and its GPU, a terminal, or `FakeShell`.
+
+<div class="ref-members" id="of-ui-engine-Backend">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="ui-engine-Backend-access" data-of="ui.engine.Backend"><a class="ref-name" href="#ui-engine-Backend-access">ui.engine.Backend.access</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L19" target="_blank" rel="noopener" title="ui.engine.Backend.access on GitHub">pkg/ui/step.blood ↗</a></div>
+
+```blood sig
+fn ui.engine.Backend.access(mut sh: Self, a: Access)
+```
+
+The frame's a11y tree, handed over only when `a.update` is not empty.
+
+<div class="ref-item" id="ui-engine-Backend-fullscreen" data-of="ui.engine.Backend"><a class="ref-name" href="#ui-engine-Backend-fullscreen">ui.engine.Backend.fullscreen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L21" target="_blank" rel="noopener" title="ui.engine.Backend.fullscreen on GitHub">pkg/ui/step.blood ↗</a></div>
+
+```blood sig
+fn ui.engine.Backend.fullscreen(mut sh: Self)
+```
+
+Takes the window into full screen or back out; a shell with no window ignores it.
+
+<div class="ref-item" id="ui-engine-Backend-present" data-of="ui.engine.Backend"><a class="ref-name" href="#ui-engine-Backend-present">ui.engine.Backend.present</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L17" target="_blank" rel="noopener" title="ui.engine.Backend.present on GitHub">pkg/ui/step.blood ↗</a></div>
+
+```blood sig
+fn ui.engine.Backend.present(mut sh: Self, decl: Decl, shown: Shown, out: Projected, kind: FrameKind)
+```
+
+<div class="ref-item" id="ui-engine-Backend-projects_paint" data-of="ui.engine.Backend"><a class="ref-name" href="#ui-engine-Backend-projects_paint">ui.engine.Backend.projects_paint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L25" target="_blank" rel="noopener" title="ui.engine.Backend.projects_paint on GitHub">pkg/ui/step.blood ↗</a></div>
+
+```blood sig
+fn ui.engine.Backend.projects_paint() -> bool
+```
+
+Whether `present` reads `Projected`'s `quads` and `runs`. A shell that encodes `shown` into
+its own buffers answers `false`, so a frame builds only the hit targets it needs and no
+second projection of the same nodes that `present` would throw away.
+
+</div>
+
+<div class="ref-item" id="ui-engine-TextSystem"><a class="ref-name" href="#ui-engine-TextSystem">ui.engine.TextSystem</a><a class="ref-of" href="#of-ui-engine-TextSystem">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/slab.blood#L937" target="_blank" rel="noopener" title="ui.engine.TextSystem on GitHub">pkg/ui/slab/slab.blood ↗</a></div>
+
+```blood sig
+pub trait TextSystem
+```
+
+Pure text metrics for layout. `OutlineText` is the deterministic arm tests use;
+host-backed measurement goes through `HostText`'s inherent methods and `*_host` entry points.
+
+<div class="ref-members" id="of-ui-engine-TextSystem">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="ui-engine-TextSystem-empty" data-of="ui.engine.TextSystem"><a class="ref-name" href="#ui-engine-TextSystem-empty">ui.engine.TextSystem.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/slab.blood#L942" target="_blank" rel="noopener" title="ui.engine.TextSystem.empty on GitHub">pkg/ui/slab/slab.blood ↗</a></div>
+
+```blood sig
+fn ui.engine.TextSystem.empty(t: Self, font: ui.Font) -> GlyphMetrics
+```
+
+<div class="ref-item" id="ui-engine-TextSystem-line" data-of="ui.engine.TextSystem"><a class="ref-name" href="#ui-engine-TextSystem-line">ui.engine.TextSystem.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/slab.blood#L939" target="_blank" rel="noopener" title="ui.engine.TextSystem.line on GitHub">pkg/ui/slab/slab.blood ↗</a></div>
+
+```blood sig
+fn ui.engine.TextSystem.line(t: Self, font: ui.Font, bytes: std.Vec<u8>, at: u32, len: u32) -> GlyphMetrics
+```
+
+`len` bytes of `bytes` from `at` in `font`, set on one line.
+
+<div class="ref-item" id="ui-engine-TextSystem-wrap" data-of="ui.engine.TextSystem"><a class="ref-name" href="#ui-engine-TextSystem-wrap">ui.engine.TextSystem.wrap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/slab.blood#L941" target="_blank" rel="noopener" title="ui.engine.TextSystem.wrap on GitHub">pkg/ui/slab/slab.blood ↗</a></div>
+
+```blood sig
+fn ui.engine.TextSystem.wrap(t: Self, font: ui.Font, bytes: std.Vec<u8>, at: u32, len: u32, width: f32) -> GlyphMetrics
+```
+
+The same text broken into lines no wider than `width`.
+
+</div>
+
+<div class="ref-item" id="ui-Stamp"><a class="ref-name" href="#ui-Stamp">ui.Stamp</a><a class="ref-of" href="#of-ui-Stamp">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/rev.blood#L184" target="_blank" rel="noopener" title="ui.Stamp on GitHub">pkg/ui/slab/rev.blood ↗</a></div>
+
+```blood sig
+pub trait Stamp
+```
+
+Produces a 64-bit dependency stamp for checked `View.memo` calls.
+
+Implemented for `Rev` (in O(1) via its revision token), scalars, short strings/byte slices,
+`Option`, tuples up to arity 4, and self-contained `ui` value types. Wrap large owned
+collections in `Rev` rather than hashing them on every frame.
+
+`ui.StyleId` and `ui.Box` (which embeds `StyleId`) are intentionally excluded: `StyleId` is a
+frame-scoped palette index with no content hash or generation, so reusing slot 1 for a
+different `ui.Style` across frames would serve stale memo content. Pass the underlying values
+(such as `ui.Theme`, `ui.tokens.Theme`, `ui.Color`, or `ui.Rev<ui.Style>`) and intern styles
+inside the memo body instead.
+
+<div class="ref-members" id="of-ui-Stamp">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="ui-Stamp-stamp" data-of="ui.Stamp"><a class="ref-name" href="#ui-Stamp-stamp">ui.Stamp.stamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/rev.blood#L185" target="_blank" rel="noopener" title="ui.Stamp.stamp on GitHub">pkg/ui/slab/rev.blood ↗</a></div>
+
+```blood sig
+fn ui.Stamp.stamp(v: Self) -> u64
+```
+
+</div>
+
+<div class="ref-item" id="ui-tokens-RichMeasurer"><a class="ref-name" href="#ui-tokens-RichMeasurer">ui.tokens.RichMeasurer</a><a class="ref-of" href="#of-ui-tokens-RichMeasurer">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/tokens/rich_text.blood#L211" target="_blank" rel="noopener" title="ui.tokens.RichMeasurer on GitHub">pkg/ui/tokens/rich_text.blood ↗</a></div>
+
+```blood sig
+pub trait RichMeasurer
+```
+
+Pure text-measurement interface consumed by `layout_rich`.
+Implementations return raw `Pt64` (1/64 pt) values; negative widths are clamped to `0`.
+
+<div class="ref-members" id="of-ui-tokens-RichMeasurer">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="ui-tokens-RichMeasurer-measure_text" data-of="ui.tokens.RichMeasurer"><a class="ref-name" href="#ui-tokens-RichMeasurer-measure_text">ui.tokens.RichMeasurer.measure_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/tokens/rich_text.blood#L212" target="_blank" rel="noopener" title="ui.tokens.RichMeasurer.measure_text on GitHub">pkg/ui/tokens/rich_text.blood ↗</a></div>
+
+```blood sig
+fn ui.tokens.RichMeasurer.measure_text(m: Self, text: view str, style: TextStyle) -> i64
+```
+
+<div class="ref-item" id="ui-tokens-RichMeasurer-metrics" data-of="ui.tokens.RichMeasurer"><a class="ref-name" href="#ui-tokens-RichMeasurer-metrics">ui.tokens.RichMeasurer.metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/tokens/rich_text.blood#L213" target="_blank" rel="noopener" title="ui.tokens.RichMeasurer.metrics on GitHub">pkg/ui/tokens/rich_text.blood ↗</a></div>
+
+```blood sig
+fn ui.tokens.RichMeasurer.metrics(m: Self, style: TextStyle) -> RichFontMetrics
+```
+
+</div>
+
 
 ## Structs
 
@@ -19640,226 +19860,6 @@ Window stacking level (`UI_WINDOW_LEVEL_*`).
 
 ```blood sig
 pub fn WindowLevel.bits(l: ui.WindowLevel) -> u64
-```
-
-</div>
-
-
-## Traits
-
-<div class="ref-item" id="ui-App"><a class="ref-name" href="#ui-App">ui.App</a><a class="ref-of" href="#of-ui-App">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L8" target="_blank" rel="noopener" title="ui.App on GitHub">pkg/ui/step.blood ↗</a></div>
-
-```blood sig
-pub trait App<Msg>
-```
-
-`draw` declares the current model, including its input eligibility; `on` is the only place
-app state changes, recording follow-up effects in `cmds`.
-
-<div class="ref-members" id="of-ui-App">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="ui-App-draw" data-of="ui.App"><a class="ref-name" href="#ui-App-draw">ui.App.draw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L9" target="_blank" rel="noopener" title="ui.App.draw on GitHub">pkg/ui/step.blood ↗</a></div>
-
-```blood sig
-fn ui.App.draw(s: Self, mut v: View<Msg>)
-```
-
-<div class="ref-item" id="ui-App-on" data-of="ui.App"><a class="ref-name" href="#ui-App-on">ui.App.on</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L10" target="_blank" rel="noopener" title="ui.App.on on GitHub">pkg/ui/step.blood ↗</a></div>
-
-```blood sig
-fn ui.App.on(mut s: Self, msg: Msg, mut cmds: Cmds<Msg>) from {}
-```
-
-</div>
-
-<div class="ref-item" id="ui-Choice"><a class="ref-name" href="#ui-Choice">ui.Choice</a><a class="ref-of" href="#of-ui-Choice">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L9" target="_blank" rel="noopener" title="ui.Choice on GitHub">pkg/ui/choice.blood ↗</a></div>
-
-```blood sig
-pub trait Choice
-```
-
-Typed discrete choice for segmented controls, radios, tabs, and selects.
-
-Derive on any non-empty, non-linear, fieldless enum with `@derive(Copy, ui.Choice)`.
-Variant indices follow declaration order starting at `0`, and `label` returns each
-variant's exact declared name (or `""` when out of range).
-
-<div class="ref-members" id="of-ui-Choice">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="ui-Choice-count" data-of="ui.Choice"><a class="ref-name" href="#ui-Choice-count">ui.Choice.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L11" target="_blank" rel="noopener" title="ui.Choice.count on GitHub">pkg/ui/choice.blood ↗</a></div>
-
-```blood sig
-fn ui.Choice.count() -> u64
-```
-
-Total number of variants (always `>= 1` for derived impls).
-
-<div class="ref-item" id="ui-Choice-from_index" data-of="ui.Choice"><a class="ref-name" href="#ui-Choice-from_index">ui.Choice.from_index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L15" target="_blank" rel="noopener" title="ui.Choice.from_index on GitHub">pkg/ui/choice.blood ↗</a></div>
-
-```blood sig
-fn ui.Choice.from_index(index: u64) -> std.Option<Self>
-```
-
-Variant for `index`, or `.None` if out of range.
-
-<div class="ref-item" id="ui-Choice-index" data-of="ui.Choice"><a class="ref-name" href="#ui-Choice-index">ui.Choice.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L13" target="_blank" rel="noopener" title="ui.Choice.index on GitHub">pkg/ui/choice.blood ↗</a></div>
-
-```blood sig
-fn ui.Choice.index(v: Self) -> u64
-```
-
-Zero-based index of `v` in `0..Self.count()`.
-
-<div class="ref-item" id="ui-Choice-label" data-of="ui.Choice"><a class="ref-name" href="#ui-Choice-label">ui.Choice.label</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/choice.blood#L17" target="_blank" rel="noopener" title="ui.Choice.label on GitHub">pkg/ui/choice.blood ↗</a></div>
-
-```blood sig
-fn ui.Choice.label(index: u64) -> str
-```
-
-Display label for `index` (variant name by default, or `""` if out of range).
-
-</div>
-
-<div class="ref-item" id="ui-engine-Backend"><a class="ref-name" href="#ui-engine-Backend">ui.engine.Backend</a><a class="ref-of" href="#of-ui-engine-Backend">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L16" target="_blank" rel="noopener" title="ui.engine.Backend on GitHub">pkg/ui/step.blood ↗</a></div>
-
-```blood sig
-pub trait Backend
-```
-
-Where a committed frame goes: a window and its GPU, a terminal, or `FakeShell`.
-
-<div class="ref-members" id="of-ui-engine-Backend">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="ui-engine-Backend-access" data-of="ui.engine.Backend"><a class="ref-name" href="#ui-engine-Backend-access">ui.engine.Backend.access</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L19" target="_blank" rel="noopener" title="ui.engine.Backend.access on GitHub">pkg/ui/step.blood ↗</a></div>
-
-```blood sig
-fn ui.engine.Backend.access(mut sh: Self, a: Access)
-```
-
-The frame's a11y tree, handed over only when `a.update` is not empty.
-
-<div class="ref-item" id="ui-engine-Backend-fullscreen" data-of="ui.engine.Backend"><a class="ref-name" href="#ui-engine-Backend-fullscreen">ui.engine.Backend.fullscreen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L21" target="_blank" rel="noopener" title="ui.engine.Backend.fullscreen on GitHub">pkg/ui/step.blood ↗</a></div>
-
-```blood sig
-fn ui.engine.Backend.fullscreen(mut sh: Self)
-```
-
-Takes the window into full screen or back out; a shell with no window ignores it.
-
-<div class="ref-item" id="ui-engine-Backend-present" data-of="ui.engine.Backend"><a class="ref-name" href="#ui-engine-Backend-present">ui.engine.Backend.present</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L17" target="_blank" rel="noopener" title="ui.engine.Backend.present on GitHub">pkg/ui/step.blood ↗</a></div>
-
-```blood sig
-fn ui.engine.Backend.present(mut sh: Self, decl: Decl, shown: Shown, out: Projected, kind: FrameKind)
-```
-
-<div class="ref-item" id="ui-engine-Backend-projects_paint" data-of="ui.engine.Backend"><a class="ref-name" href="#ui-engine-Backend-projects_paint">ui.engine.Backend.projects_paint</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/step.blood#L25" target="_blank" rel="noopener" title="ui.engine.Backend.projects_paint on GitHub">pkg/ui/step.blood ↗</a></div>
-
-```blood sig
-fn ui.engine.Backend.projects_paint() -> bool
-```
-
-Whether `present` reads `Projected`'s `quads` and `runs`. A shell that encodes `shown` into
-its own buffers answers `false`, so a frame builds only the hit targets it needs and no
-second projection of the same nodes that `present` would throw away.
-
-</div>
-
-<div class="ref-item" id="ui-engine-TextSystem"><a class="ref-name" href="#ui-engine-TextSystem">ui.engine.TextSystem</a><a class="ref-of" href="#of-ui-engine-TextSystem">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/slab.blood#L937" target="_blank" rel="noopener" title="ui.engine.TextSystem on GitHub">pkg/ui/slab/slab.blood ↗</a></div>
-
-```blood sig
-pub trait TextSystem
-```
-
-Pure text metrics for layout. `OutlineText` is the deterministic arm tests use;
-host-backed measurement goes through `HostText`'s inherent methods and `*_host` entry points.
-
-<div class="ref-members" id="of-ui-engine-TextSystem">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="ui-engine-TextSystem-empty" data-of="ui.engine.TextSystem"><a class="ref-name" href="#ui-engine-TextSystem-empty">ui.engine.TextSystem.empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/slab.blood#L942" target="_blank" rel="noopener" title="ui.engine.TextSystem.empty on GitHub">pkg/ui/slab/slab.blood ↗</a></div>
-
-```blood sig
-fn ui.engine.TextSystem.empty(t: Self, font: ui.Font) -> GlyphMetrics
-```
-
-<div class="ref-item" id="ui-engine-TextSystem-line" data-of="ui.engine.TextSystem"><a class="ref-name" href="#ui-engine-TextSystem-line">ui.engine.TextSystem.line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/slab.blood#L939" target="_blank" rel="noopener" title="ui.engine.TextSystem.line on GitHub">pkg/ui/slab/slab.blood ↗</a></div>
-
-```blood sig
-fn ui.engine.TextSystem.line(t: Self, font: ui.Font, bytes: std.Vec<u8>, at: u32, len: u32) -> GlyphMetrics
-```
-
-`len` bytes of `bytes` from `at` in `font`, set on one line.
-
-<div class="ref-item" id="ui-engine-TextSystem-wrap" data-of="ui.engine.TextSystem"><a class="ref-name" href="#ui-engine-TextSystem-wrap">ui.engine.TextSystem.wrap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/slab.blood#L941" target="_blank" rel="noopener" title="ui.engine.TextSystem.wrap on GitHub">pkg/ui/slab/slab.blood ↗</a></div>
-
-```blood sig
-fn ui.engine.TextSystem.wrap(t: Self, font: ui.Font, bytes: std.Vec<u8>, at: u32, len: u32, width: f32) -> GlyphMetrics
-```
-
-The same text broken into lines no wider than `width`.
-
-</div>
-
-<div class="ref-item" id="ui-Stamp"><a class="ref-name" href="#ui-Stamp">ui.Stamp</a><a class="ref-of" href="#of-ui-Stamp">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/rev.blood#L184" target="_blank" rel="noopener" title="ui.Stamp on GitHub">pkg/ui/slab/rev.blood ↗</a></div>
-
-```blood sig
-pub trait Stamp
-```
-
-Produces a 64-bit dependency stamp for checked `View.memo` calls.
-
-Implemented for `Rev` (in O(1) via its revision token), scalars, short strings/byte slices,
-`Option`, tuples up to arity 4, and self-contained `ui` value types. Wrap large owned
-collections in `Rev` rather than hashing them on every frame.
-
-`ui.StyleId` and `ui.Box` (which embeds `StyleId`) are intentionally excluded: `StyleId` is a
-frame-scoped palette index with no content hash or generation, so reusing slot 1 for a
-different `ui.Style` across frames would serve stale memo content. Pass the underlying values
-(such as `ui.Theme`, `ui.tokens.Theme`, `ui.Color`, or `ui.Rev<ui.Style>`) and intern styles
-inside the memo body instead.
-
-<div class="ref-members" id="of-ui-Stamp">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="ui-Stamp-stamp" data-of="ui.Stamp"><a class="ref-name" href="#ui-Stamp-stamp">ui.Stamp.stamp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/slab/rev.blood#L185" target="_blank" rel="noopener" title="ui.Stamp.stamp on GitHub">pkg/ui/slab/rev.blood ↗</a></div>
-
-```blood sig
-fn ui.Stamp.stamp(v: Self) -> u64
-```
-
-</div>
-
-<div class="ref-item" id="ui-tokens-RichMeasurer"><a class="ref-name" href="#ui-tokens-RichMeasurer">ui.tokens.RichMeasurer</a><a class="ref-of" href="#of-ui-tokens-RichMeasurer">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/tokens/rich_text.blood#L211" target="_blank" rel="noopener" title="ui.tokens.RichMeasurer on GitHub">pkg/ui/tokens/rich_text.blood ↗</a></div>
-
-```blood sig
-pub trait RichMeasurer
-```
-
-Pure text-measurement interface consumed by `layout_rich`.
-Implementations return raw `Pt64` (1/64 pt) values; negative widths are clamped to `0`.
-
-<div class="ref-members" id="of-ui-tokens-RichMeasurer">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="ui-tokens-RichMeasurer-measure_text" data-of="ui.tokens.RichMeasurer"><a class="ref-name" href="#ui-tokens-RichMeasurer-measure_text">ui.tokens.RichMeasurer.measure_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/tokens/rich_text.blood#L212" target="_blank" rel="noopener" title="ui.tokens.RichMeasurer.measure_text on GitHub">pkg/ui/tokens/rich_text.blood ↗</a></div>
-
-```blood sig
-fn ui.tokens.RichMeasurer.measure_text(m: Self, text: view str, style: TextStyle) -> i64
-```
-
-<div class="ref-item" id="ui-tokens-RichMeasurer-metrics" data-of="ui.tokens.RichMeasurer"><a class="ref-name" href="#ui-tokens-RichMeasurer-metrics">ui.tokens.RichMeasurer.metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/ui/tokens/rich_text.blood#L213" target="_blank" rel="noopener" title="ui.tokens.RichMeasurer.metrics on GitHub">pkg/ui/tokens/rich_text.blood ↗</a></div>
-
-```blood sig
-fn ui.tokens.RichMeasurer.metrics(m: Self, style: TextStyle) -> RichFontMetrics
 ```
 
 </div>

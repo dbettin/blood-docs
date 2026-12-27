@@ -7,7 +7,7 @@ description: Retry and repeat schedules with jitter. 83 public items.
 blood pkg add schedule
 ```
 
-This page has the README from [pkg/schedule](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/schedule) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/schedule](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/schedule) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-allocation, composable retry and repeat schedules with an inline fixed-capacity AST, epoch-stamped state bound into `Driver`, saturating `u64` nanosecond math, deterministic jitter, and no FFI. Only the runners need a capability, `std.sys.Clock`, so the package declares `caps: [.Clock]`.
 

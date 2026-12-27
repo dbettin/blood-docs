@@ -7,7 +7,7 @@ description: Scans XML 1.0 a chunk at a time. 39 public items.
 blood pkg add xml
 ```
 
-This page has the README from [pkg/xml](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/xml) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/xml](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/xml) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 A bounded, incremental XML 1.0 token scanner with qualified-name attributes, entity decoding and
 escaping. Pure Blood (`caps: []`), no FFI, no I/O, and no external entity loading.

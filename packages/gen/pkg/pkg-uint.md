@@ -7,7 +7,7 @@ description: Early. 128, 256 and 512-bit unsigned integers. 358 public items.
 blood pkg add uint
 ```
 
-This page has the README from [pkg/uint](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/uint) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/uint](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/uint) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, allocation-free fixed-width unsigned integers: `U128`, `U256`, and `U512`.
 `caps: []`, zero dependencies beyond `std`, zero FFI, zero `unsafe`, with zero heap allocations

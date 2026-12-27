@@ -7,7 +7,7 @@ description: A fast lexer for highlighting ten languages. 12 public items.
 blood pkg add syntax
 ```
 
-This page has the README from [pkg/syntax](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/syntax) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/syntax](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/syntax) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Zero-C, zero-allocation line-oriented syntax lexer (`namespace syntax`) for 13 languages: Blood, Rust, Swift, Kotlin, TypeScript/JS, Python, Shell, JSON, C, SQL, YAML/TOML, Diff, and plain text.
 

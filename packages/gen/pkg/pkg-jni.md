@@ -7,7 +7,7 @@ description: Early. Java Native Interface bindings. 186 public items.
 blood pkg add jni
 ```
 
-This page has the README from [pkg/jni](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/jni) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/jni](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/jni) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Minimal, opt-in pure-Blood JNI 1.6 `JNIEnv*` vtable bindings (`namespace jni`).
 

@@ -7,7 +7,7 @@ description: Regular expressions. 241 public items.
 blood pkg add regex
 ```
 
-This page has the README from [pkg/regex](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/regex) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/regex](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/regex) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 A pure Blood regular expression engine. It needs no capabilities or FFI. A splitter is
 compiled once into a `Scanner` (a pattern it can't compile fails `regex.Refused`) and then

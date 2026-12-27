@@ -7,7 +7,7 @@ description: GRPC clients and servers. 263 public items.
 blood pkg add grpc
 ```
 
-This page has the README from [pkg/grpc](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/grpc) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/grpc](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/grpc) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 > [!WARNING]
 > **Blood TLS is early pre-alpha and unaudited. Do not use it in production.** APIs will change.
@@ -120,6 +120,101 @@ Run `blood map pkg/grpc` for the module map and `blood show <symbol>` for detail
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="grpc-Decoder"><a class="ref-name" href="#grpc-Decoder">grpc.Decoder</a><a class="ref-of" href="#of-grpc-Decoder">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/consume.blood#L23" target="_blank" rel="noopener" title="grpc.Decoder on GitHub">pkg/grpc/consume.blood ↗</a></div>
+
+```blood sig
+pub trait Decoder<T>
+```
+
+Decodes one unframed, decompressed gRPC response payload into an owned value.
+`data` borrows the payload bytes for the call only; `from {}` promises `T` owns its data.
+Typed bindings map Protobuf parse failures to `Status.internal` (or another non-Ok Status).
+
+<div class="ref-members" id="of-grpc-Decoder">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="grpc-Decoder-decode_message" data-of="grpc.Decoder"><a class="ref-name" href="#grpc-Decoder-decode_message">grpc.Decoder.decode_message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/consume.blood#L24" target="_blank" rel="noopener" title="grpc.Decoder.decode_message on GitHub">pkg/grpc/consume.blood ↗</a></div>
+
+```blood sig
+fn grpc.Decoder.decode_message(d: Self, data: [u8], max_bytes: u64) -> T from {} fails { Status }
+```
+
+</div>
+
+<div class="ref-item" id="grpc-FastUnaryHandler"><a class="ref-name" href="#grpc-FastUnaryHandler">grpc.FastUnaryHandler</a><a class="ref-of" href="#of-grpc-FastUnaryHandler">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/reactor_server.blood#L12" target="_blank" rel="noopener" title="grpc.FastUnaryHandler on GitHub">pkg/grpc/reactor_server.blood ↗</a></div>
+
+```blood sig
+pub trait FastUnaryHandler
+```
+
+Handler hook for a single unary request after full header/frame validation.
+Implementations must append the encoded response message to `out` and preserve its 5-byte
+framing prefix (and any earlier bytes reserved by the caller); returns `.None` for OK or a
+gRPC status.
+
+<div class="ref-members" id="of-grpc-FastUnaryHandler">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="grpc-FastUnaryHandler-handle_unary_into" data-of="grpc.FastUnaryHandler"><a class="ref-name" href="#grpc-FastUnaryHandler-handle_unary_into">grpc.FastUnaryHandler.handle_unary_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/reactor_server.blood#L13" target="_blank" rel="noopener" title="grpc.FastUnaryHandler.handle_unary_into on GitHub">pkg/grpc/reactor_server.blood ↗</a></div>
+
+```blood sig
+fn grpc.FastUnaryHandler.handle_unary_into(mut h: Self, path: str, payload: [u8], mut out: std.bytes.Bytes) -> std.Option<Status>
+```
+
+</div>
+
+<div class="ref-item" id="grpc-ServerHandler"><a class="ref-name" href="#grpc-ServerHandler">grpc.ServerHandler</a><a class="ref-of" href="#of-grpc-ServerHandler">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L386" target="_blank" rel="noopener" title="grpc.ServerHandler on GitHub">pkg/grpc/server.blood ↗</a></div>
+
+```blood sig
+pub trait ServerHandler
+```
+
+Incremental server handler hooks. Each hook runs on the owning connection's event loop and
+must not block; failures are finalized by the runtime as `Status`.
+
+<div class="ref-members" id="of-grpc-ServerHandler">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="grpc-ServerHandler-cancel" data-of="grpc.ServerHandler"><a class="ref-name" href="#grpc-ServerHandler-cancel">grpc.ServerHandler.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L394" target="_blank" rel="noopener" title="grpc.ServerHandler.cancel on GitHub">pkg/grpc/server.blood ↗</a></div>
+
+```blood sig
+fn grpc.ServerHandler.cancel(mut h: Self, mut call: ServerCall, cause: CancelCause)
+```
+
+The call ended without a server finish (reset, deadline, or connection loss).
+
+<div class="ref-item" id="grpc-ServerHandler-half_close" data-of="grpc.ServerHandler"><a class="ref-name" href="#grpc-ServerHandler-half_close">grpc.ServerHandler.half_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L392" target="_blank" rel="noopener" title="grpc.ServerHandler.half_close on GitHub">pkg/grpc/server.blood ↗</a></div>
+
+```blood sig
+fn grpc.ServerHandler.half_close(mut h: Self, mut call: ServerCall) fails { Status }
+```
+
+The client half-closed the request side cleanly.
+
+<div class="ref-item" id="grpc-ServerHandler-message" data-of="grpc.ServerHandler"><a class="ref-name" href="#grpc-ServerHandler-message">grpc.ServerHandler.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L390" target="_blank" rel="noopener" title="grpc.ServerHandler.message on GitHub">pkg/grpc/server.blood ↗</a></div>
+
+```blood sig
+fn grpc.ServerHandler.message(mut h: Self, mut call: ServerCall, payload: std.Vec<u8>) fails { Status }
+```
+
+One complete request message decoded from the request DATA frames.
+
+<div class="ref-item" id="grpc-ServerHandler-start" data-of="grpc.ServerHandler"><a class="ref-name" href="#grpc-ServerHandler-start">grpc.ServerHandler.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L388" target="_blank" rel="noopener" title="grpc.ServerHandler.start on GitHub">pkg/grpc/server.blood ↗</a></div>
+
+```blood sig
+fn grpc.ServerHandler.start(mut h: Self, mut call: ServerCall) fails { Status }
+```
+
+Request headers parsed successfully. Reject unknown methods here.
+
+</div>
+
 
 ## Structs
 
@@ -1908,101 +2003,6 @@ pub enum ServerEnd { Finished, Failed, Cancelled { cause: CancelCause } }
 Why the typed dispatcher is dropping its per-call state. `Finished` is a server-requested
 finish, `Failed` is a handler/request-decode/protocol failure, and `Cancelled` carries the
 runtime reset, deadline or connection loss cause.
-
-
-## Traits
-
-<div class="ref-item" id="grpc-Decoder"><a class="ref-name" href="#grpc-Decoder">grpc.Decoder</a><a class="ref-of" href="#of-grpc-Decoder">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/consume.blood#L23" target="_blank" rel="noopener" title="grpc.Decoder on GitHub">pkg/grpc/consume.blood ↗</a></div>
-
-```blood sig
-pub trait Decoder<T>
-```
-
-Decodes one unframed, decompressed gRPC response payload into an owned value.
-`data` borrows the payload bytes for the call only; `from {}` promises `T` owns its data.
-Typed bindings map Protobuf parse failures to `Status.internal` (or another non-Ok Status).
-
-<div class="ref-members" id="of-grpc-Decoder">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="grpc-Decoder-decode_message" data-of="grpc.Decoder"><a class="ref-name" href="#grpc-Decoder-decode_message">grpc.Decoder.decode_message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/consume.blood#L24" target="_blank" rel="noopener" title="grpc.Decoder.decode_message on GitHub">pkg/grpc/consume.blood ↗</a></div>
-
-```blood sig
-fn grpc.Decoder.decode_message(d: Self, data: [u8], max_bytes: u64) -> T from {} fails { Status }
-```
-
-</div>
-
-<div class="ref-item" id="grpc-FastUnaryHandler"><a class="ref-name" href="#grpc-FastUnaryHandler">grpc.FastUnaryHandler</a><a class="ref-of" href="#of-grpc-FastUnaryHandler">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/reactor_server.blood#L12" target="_blank" rel="noopener" title="grpc.FastUnaryHandler on GitHub">pkg/grpc/reactor_server.blood ↗</a></div>
-
-```blood sig
-pub trait FastUnaryHandler
-```
-
-Handler hook for a single unary request after full header/frame validation.
-Implementations must append the encoded response message to `out` and preserve its 5-byte
-framing prefix (and any earlier bytes reserved by the caller); returns `.None` for OK or a
-gRPC status.
-
-<div class="ref-members" id="of-grpc-FastUnaryHandler">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="grpc-FastUnaryHandler-handle_unary_into" data-of="grpc.FastUnaryHandler"><a class="ref-name" href="#grpc-FastUnaryHandler-handle_unary_into">grpc.FastUnaryHandler.handle_unary_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/reactor_server.blood#L13" target="_blank" rel="noopener" title="grpc.FastUnaryHandler.handle_unary_into on GitHub">pkg/grpc/reactor_server.blood ↗</a></div>
-
-```blood sig
-fn grpc.FastUnaryHandler.handle_unary_into(mut h: Self, path: str, payload: [u8], mut out: std.bytes.Bytes) -> std.Option<Status>
-```
-
-</div>
-
-<div class="ref-item" id="grpc-ServerHandler"><a class="ref-name" href="#grpc-ServerHandler">grpc.ServerHandler</a><a class="ref-of" href="#of-grpc-ServerHandler">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L386" target="_blank" rel="noopener" title="grpc.ServerHandler on GitHub">pkg/grpc/server.blood ↗</a></div>
-
-```blood sig
-pub trait ServerHandler
-```
-
-Incremental server handler hooks. Each hook runs on the owning connection's event loop and
-must not block; failures are finalized by the runtime as `Status`.
-
-<div class="ref-members" id="of-grpc-ServerHandler">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="grpc-ServerHandler-cancel" data-of="grpc.ServerHandler"><a class="ref-name" href="#grpc-ServerHandler-cancel">grpc.ServerHandler.cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L394" target="_blank" rel="noopener" title="grpc.ServerHandler.cancel on GitHub">pkg/grpc/server.blood ↗</a></div>
-
-```blood sig
-fn grpc.ServerHandler.cancel(mut h: Self, mut call: ServerCall, cause: CancelCause)
-```
-
-The call ended without a server finish (reset, deadline, or connection loss).
-
-<div class="ref-item" id="grpc-ServerHandler-half_close" data-of="grpc.ServerHandler"><a class="ref-name" href="#grpc-ServerHandler-half_close">grpc.ServerHandler.half_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L392" target="_blank" rel="noopener" title="grpc.ServerHandler.half_close on GitHub">pkg/grpc/server.blood ↗</a></div>
-
-```blood sig
-fn grpc.ServerHandler.half_close(mut h: Self, mut call: ServerCall) fails { Status }
-```
-
-The client half-closed the request side cleanly.
-
-<div class="ref-item" id="grpc-ServerHandler-message" data-of="grpc.ServerHandler"><a class="ref-name" href="#grpc-ServerHandler-message">grpc.ServerHandler.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L390" target="_blank" rel="noopener" title="grpc.ServerHandler.message on GitHub">pkg/grpc/server.blood ↗</a></div>
-
-```blood sig
-fn grpc.ServerHandler.message(mut h: Self, mut call: ServerCall, payload: std.Vec<u8>) fails { Status }
-```
-
-One complete request message decoded from the request DATA frames.
-
-<div class="ref-item" id="grpc-ServerHandler-start" data-of="grpc.ServerHandler"><a class="ref-name" href="#grpc-ServerHandler-start">grpc.ServerHandler.start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/grpc/server.blood#L388" target="_blank" rel="noopener" title="grpc.ServerHandler.start on GitHub">pkg/grpc/server.blood ↗</a></div>
-
-```blood sig
-fn grpc.ServerHandler.start(mut h: Self, mut call: ServerCall) fails { Status }
-```
-
-Request headers parsed successfully. Reject unknown methods here.
-
-</div>
 
 
 ## Functions

@@ -7,7 +7,7 @@ description: Tar archives (USTAR, PAX and GNU). 46 public items.
 blood pkg add tar
 ```
 
-This page has the README from [pkg/tar](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/tar) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/tar](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/tar) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 `tar.Reader` accepts arbitrary chunks of USTAR, GNU or PAX. `tar.Writer` emits those
 formats into a caller-owned batch. Neither needs filesystem or process access

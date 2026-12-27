@@ -7,7 +7,7 @@ description: Early. JSON-RPC 2.0 messages, clients and servers. 183 public items
 blood pkg add jsonrpc
 ```
 
-This page has the README from [pkg/jsonrpc](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/jsonrpc) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/jsonrpc](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/jsonrpc) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe`, zero-FFI, transport-independent JSON-RPC 2.0 implementation
 (`namespace jsonrpc`, `caps: []`, `deps: []`).
@@ -91,6 +91,38 @@ BLOOD_JOBS=2 blood --db /tmp/blood-jsonrpc-db test --release pkg/jsonrpc/
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="jsonrpc-Handler"><a class="ref-name" href="#jsonrpc-Handler">jsonrpc.Handler</a><a class="ref-of" href="#of-jsonrpc-Handler">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jsonrpc/server.blood#L130" target="_blank" rel="noopener" title="jsonrpc.Handler on GitHub">pkg/jsonrpc/server.blood ↗</a></div>
+
+```blood sig
+pub trait Handler
+```
+
+Synchronous, transport-independent JSON-RPC 2.0 server handler.
+
+`call` handles requests (with an `id`) by writing a result into `mut out` or failing with
+`RpcError`. `notify` handles notifications (without an `id`); any response is suppressed.
+
+<div class="ref-members" id="of-jsonrpc-Handler">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="jsonrpc-Handler-call" data-of="jsonrpc.Handler"><a class="ref-name" href="#jsonrpc-Handler-call">jsonrpc.Handler.call</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jsonrpc/server.blood#L131" target="_blank" rel="noopener" title="jsonrpc.Handler.call on GitHub">pkg/jsonrpc/server.blood ↗</a></div>
+
+```blood sig
+fn jsonrpc.Handler.call(mut h: Self, req: RequestView, mut out: ResultWriter) fails { RpcError }
+```
+
+<div class="ref-item" id="jsonrpc-Handler-notify" data-of="jsonrpc.Handler"><a class="ref-name" href="#jsonrpc-Handler-notify">jsonrpc.Handler.notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jsonrpc/server.blood#L132" target="_blank" rel="noopener" title="jsonrpc.Handler.notify on GitHub">pkg/jsonrpc/server.blood ↗</a></div>
+
+```blood sig
+fn jsonrpc.Handler.notify(mut h: Self, req: RequestView)
+```
+
+</div>
+
 
 ## Structs
 
@@ -1254,38 +1286,6 @@ pub enum ResponsePacket { Single { response: Response }, Batch { responses: std.
 ```
 
 Owned client-side representation of one decoded JSON-RPC 2.0 response payload (single or batch).
-
-
-## Traits
-
-<div class="ref-item" id="jsonrpc-Handler"><a class="ref-name" href="#jsonrpc-Handler">jsonrpc.Handler</a><a class="ref-of" href="#of-jsonrpc-Handler">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jsonrpc/server.blood#L130" target="_blank" rel="noopener" title="jsonrpc.Handler on GitHub">pkg/jsonrpc/server.blood ↗</a></div>
-
-```blood sig
-pub trait Handler
-```
-
-Synchronous, transport-independent JSON-RPC 2.0 server handler.
-
-`call` handles requests (with an `id`) by writing a result into `mut out` or failing with
-`RpcError`. `notify` handles notifications (without an `id`); any response is suppressed.
-
-<div class="ref-members" id="of-jsonrpc-Handler">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="jsonrpc-Handler-call" data-of="jsonrpc.Handler"><a class="ref-name" href="#jsonrpc-Handler-call">jsonrpc.Handler.call</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jsonrpc/server.blood#L131" target="_blank" rel="noopener" title="jsonrpc.Handler.call on GitHub">pkg/jsonrpc/server.blood ↗</a></div>
-
-```blood sig
-fn jsonrpc.Handler.call(mut h: Self, req: RequestView, mut out: ResultWriter) fails { RpcError }
-```
-
-<div class="ref-item" id="jsonrpc-Handler-notify" data-of="jsonrpc.Handler"><a class="ref-name" href="#jsonrpc-Handler-notify">jsonrpc.Handler.notify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/jsonrpc/server.blood#L132" target="_blank" rel="noopener" title="jsonrpc.Handler.notify on GitHub">pkg/jsonrpc/server.blood ↗</a></div>
-
-```blood sig
-fn jsonrpc.Handler.notify(mut h: Self, req: RequestView)
-```
-
-</div>
 
 
 ## Functions

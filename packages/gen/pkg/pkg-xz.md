@@ -7,7 +7,7 @@ description: Early. XZ and LZMA2. 21 public items.
 blood pkg add xz
 ```
 
-This page has the README from [pkg/xz](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/xz) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/xz](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/xz) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe` XZ stream codec with no capabilities and no FFI.
 

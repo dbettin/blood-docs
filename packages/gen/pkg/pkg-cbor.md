@@ -7,7 +7,7 @@ description: Early. CBOR encoding and decoding. 175 public items.
 blood pkg add cbor
 ```
 
-This page has the README from [pkg/cbor](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/cbor) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/cbor](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/cbor) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe` RFC 8949 Concise Binary Object Representation (CBOR) encoder, bounded
 decoder, Core Deterministic Encoding (RFC 8949 §4.2) encoder/validator, flat-arena tape DOM

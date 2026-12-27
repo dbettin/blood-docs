@@ -7,7 +7,7 @@ description: Parses SVG and draws it on the CPU. 87 public items.
 blood pkg add svg
 ```
 
-This page has the README from [pkg/svg](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/svg) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/svg](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/svg) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood SVG 1.1 parser and analytic anti-aliased RGBA8 CPU renderer (`namespace svg`).
 

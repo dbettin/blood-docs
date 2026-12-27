@@ -7,7 +7,7 @@ description: Early. Signs and verifies JSON Web Tokens. 72 public items.
 blood pkg add jwt
 ```
 
-This page has the README from [pkg/jwt](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/jwt) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/jwt](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/jwt) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 > [!WARNING]
 > **The Blood `pkg/jwt` package is early pre-alpha and unaudited. Do not use it in production.** APIs will change.

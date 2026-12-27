@@ -7,7 +7,7 @@ description: Seeded procedural noise. 51 public items.
 blood pkg add noise
 ```
 
-This page has the README from [pkg/noise](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/noise) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/noise](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/noise) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Deterministic seeded procedural noise in pure Blood: no capabilities (`caps: []`), no FFI,
 no `unsafe`. All functions are allocation-free (verified with `@budget(max_heap_allocs: 0)`

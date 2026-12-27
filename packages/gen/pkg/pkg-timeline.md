@@ -7,7 +7,7 @@ description: Frame and shutter timing for video. 81 public items.
 blood pkg add timeline
 ```
 
-This page has the README from [pkg/timeline](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/timeline) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/timeline](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/timeline) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Deterministic nanosecond timebase and edit-clock primitives in pure Blood: no capabilities, no
 FFI, no dependencies, no UI or motion types.

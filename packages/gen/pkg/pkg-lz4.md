@@ -7,7 +7,7 @@ description: Early. LZ4 blocks and frames. 36 public items.
 blood pkg add lz4
 ```
 
-This page has the README from [pkg/lz4](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/lz4) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/lz4](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/lz4) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe` LZ4 block and LZ4 Frame Format v1.6.4 compression and decompression,
 with one-shot and streaming XXH32 checksums (no capabilities required, no FFI).

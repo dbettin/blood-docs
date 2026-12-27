@@ -7,7 +7,7 @@ description: Early. Dense and Roaring bitmaps. 144 public items.
 blood pkg add bitmap
 ```
 
-This page has the README from [pkg/bitmap](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/bitmap) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/bitmap](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/bitmap) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood dense and Roaring (32-bit and 64-bit) bitmaps with SIMD-accelerated set operations and portable Roaring Format Specification wire interoperability. `caps: []`, zero FFI, zero `unsafe`, no dependencies beyond `std`.
 

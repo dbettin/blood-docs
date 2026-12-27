@@ -7,7 +7,7 @@ description: Building blocks for GPU hosts, with a simulator for tests. 228 publ
 blood pkg add gpu
 ```
 
-This page has the README from [pkg/gpu](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/gpu) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/gpu](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/gpu) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-FFI core primitives designed for GPU hosts (such as `pkg/ui` and native or
 WebGPU backends; used in-repo by `pkg/ui/render_plan` and `pkg/ui`). `caps: []`, zero

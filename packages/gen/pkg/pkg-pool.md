@@ -7,7 +7,7 @@ description: Bounded pools for connections and other resources. 47 public items.
 blood pkg add pool
 ```
 
-This page has the README from [pkg/pool](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/pool) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/pool](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/pool) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Generic, bounded, linear-safe resource pools (`Pool` and `KeyedPool`) with LIFO idle reuse, idle TTL and max-lifetime expiration, linear checkout tickets, and empty-bucket pruning. Pure Blood with no FFI and no capabilities (`caps: []`).
 

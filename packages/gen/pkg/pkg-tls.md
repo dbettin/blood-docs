@@ -7,7 +7,7 @@ description: TLS 1.3 and certificate checks; only `tls.io` uses sockets. 330 pub
 blood pkg add tls
 ```
 
-This page has the README from [pkg/tls](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/tls) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/tls](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/tls) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|

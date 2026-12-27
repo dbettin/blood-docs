@@ -7,7 +7,7 @@ description: Early. Parses and writes YAML 1.2.2. 87 public items.
 blood pkg add yaml
 ```
 
-This page has the README from [pkg/yaml](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/yaml) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/yaml](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/yaml) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe` YAML 1.2.2 parser and emitter (`namespace yaml`, no capabilities required,
 no FFI).

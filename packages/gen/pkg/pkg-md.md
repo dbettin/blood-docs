@@ -7,7 +7,7 @@ description: Markdown and GFM to HTML or terminal text. 63 public items.
 blood pkg add md
 ```
 
-This page has the README from [pkg/md](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/md) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/md](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/md) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 `md` renders Markdown to HTML or a terminal. Both renderers use the same block and inline
 parser. The package is pure Blood (`caps: []`); the [bmd command](https://github.com/anomalyco/blood/tree/v0.0.24/apps/bmd) owns file

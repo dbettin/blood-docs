@@ -7,7 +7,7 @@ description: Diffs, patches and three-way merges. 151 public items.
 blood pkg add diff
 ```
 
-This page has the README from [pkg/diff](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/diff) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/diff](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/diff) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 `pkg/diff` compares bytes, writes unified patches, applies one file's patch, and matches edits in
 pure Blood with `caps: []`. `apps/bdiff` handles files, directories, and terminal output.

@@ -7,7 +7,7 @@ description: Early. MessagePack encoding and decoding. 210 public items.
 blood pkg add msgpack
 ```
 
-This page has the README from [pkg/msgpack](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/msgpack) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/msgpack](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/msgpack) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood MessagePack encoder, bounded decoder, zero-copy streaming cursor and incremental chunked framer, owned flat-tape DOM (`Doc`), mutable value tree (`Value`), extension codec, and Timestamp (`ext -1`) implementation. `caps: []`, zero dependencies beyond `std`, zero FFI, and zero `unsafe`.
 

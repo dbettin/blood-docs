@@ -7,7 +7,7 @@ description: Finds terminal control sequences in text. 6 public items.
 blood pkg add ansi
 ```
 
-This page has the README from [pkg/ansi](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/ansi) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/ansi](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/ansi) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood terminal control sequence scanner shared by renderers and the TTY host.
 

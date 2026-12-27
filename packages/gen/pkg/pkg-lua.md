@@ -7,7 +7,7 @@ description: Early. Sandboxed Lua 5.1 interpreter. 44 public items.
 blood pkg add lua
 ```
 
-This page has the README from [pkg/lua](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/lua) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/lua](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/lua) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, sandboxed Lua 5.1 interpreter (*early*). Zero capabilities (`caps: []`), zero external
 dependencies beyond `std`, zero FFI, and zero `unsafe`.

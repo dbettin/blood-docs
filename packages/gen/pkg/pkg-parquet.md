@@ -7,7 +7,7 @@ description: Early. Reads Apache Parquet files. 49 public items.
 blood pkg add parquet
 ```
 
-This page has the README from [pkg/parquet](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/parquet) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/parquet](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/parquet) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, byte-slice Apache Parquet columnar reader (`namespace parquet`) with Thrift
 TCompactProtocol metadata decoding, row-group statistics pruning, and bounded allocation guards.

@@ -7,7 +7,7 @@ description: Full-screen and inline terminal apps. 432 public items.
 blood pkg add tui
 ```
 
-This page has the README from [pkg/tui](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/tui) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/tui](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/tui) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Whole-cell integer retained-frame TUI toolkit (`tui`, `tui.kit`, and low-level `tui.engine`; `caps: [.Env]`, zero C sources, no dependency on `pkg/ui`). Built on `pkg/terminal`, `pkg/ui/tokens`, `pkg/ui/doc`, and `pkg/fuzzy`, reusing slab collections across frames with integer-only layout coordinates and direct `Copy` value types.
 

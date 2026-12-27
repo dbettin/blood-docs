@@ -7,7 +7,7 @@ description: ELF, Mach-O, PE, archives and DWARF line tables. 415 public items.
 blood pkg add binfmt
 ```
 
-This page has the README from [pkg/binfmt](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/binfmt) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/binfmt](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/binfmt) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood readers and writers for native toolchain binary formats (`caps: []`, zero `unsafe`, zero `.copy()`). Every read is bounds-checked and malformed input returns a typed refusal or `None`.
 

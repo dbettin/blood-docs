@@ -7,7 +7,7 @@ description: HTTP/1.1 and HTTP/2 clients and servers, routing, SSE and WebSocket
 blood pkg add http
 ```
 
-This page has the README from [pkg/http](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/http) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/http](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/http) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|
@@ -367,6 +367,567 @@ blood test pkg/http/tls/native_tls_tests.blood
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="http-Api"><a class="ref-name" href="#http-Api">http.Api</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L269" target="_blank" rel="noopener" title="http.Api on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait Api
+```
+
+Transparent single-derive HTTP API over a pure Blood `service`.
+
+<div class="ref-item" id="http-ApiTable"><a class="ref-name" href="#http-ApiTable">http.ApiTable</a><a class="ref-of" href="#of-http-ApiTable">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L194" target="_blank" rel="noopener" title="http.ApiTable on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait ApiTable
+```
+
+Contract implemented by every `@derive(http.Api)` route-table struct `{T}.Http.Routes` (and by
+hand-written Rung 2 sub-routers mounted inside a Rung 3 `@derive(http.Api)` root via `@http.mount`).
+
+**Parity invariant:** for every `b` whose `b.current_param_count()` equals `param_offset`,
+`layout(base_id, param_offset)` must return the exact same `(table, next_id)` that
+`register(mut b, base_id)` returns when registration succeeds.
+
+<div class="ref-members" id="of-http-ApiTable">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-ApiTable-layout" data-of="http.ApiTable"><a class="ref-name" href="#http-ApiTable-layout">http.ApiTable.layout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L197" target="_blank" rel="noopener" title="http.ApiTable.layout on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+fn http.ApiTable.layout(base_id: u32, param_offset: u8) -> (Self, u32)
+```
+
+Computes this table's route-ID and parameter-offset layout starting at `(base_id, param_offset)`
+with zero heap allocation, returning `(table, next_id)`.
+
+<div class="ref-item" id="http-ApiTable-push_endpoints" data-of="http.ApiTable"><a class="ref-name" href="#http-ApiTable-push_endpoints">http.ApiTable.push_endpoints</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L204" target="_blank" rel="noopener" title="http.ApiTable.push_endpoints on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+fn http.ApiTable.push_endpoints(prefix: str, mut out: std.Vec<EndpointContract>)
+```
+
+Appends every flattened `EndpointContract` under `prefix` into `out`.
+
+<div class="ref-item" id="http-ApiTable-register" data-of="http.ApiTable"><a class="ref-name" href="#http-ApiTable-register">http.ApiTable.register</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L201" target="_blank" rel="noopener" title="http.ApiTable.register on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+fn http.ApiTable.register(mut b: RouterBuilder, base_id: u32) -> (Self, u32) fails { RouteConflict }
+```
+
+Registers every leaf route (and mounted subtree) into `b` starting at `base_id`, returning
+`(table, next_id)`.
+
+</div>
+
+<div class="ref-item" id="http-body"><a class="ref-name" href="#http-body">http.body</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L90" target="_blank" rel="noopener" title="http.body on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait body
+```
+
+Marks the JSON request body parameter decoded via `body_value` (`422` on invalid JSON):
+`@http.body(payload)`.
+
+<div class="ref-item" id="http-connect"><a class="ref-name" href="#http-connect">http.connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L58" target="_blank" rel="noopener" title="http.connect on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait connect
+```
+
+Operation-level `CONNECT` route marker for `@derive(http.Api)`: `@http.connect(path: "/tunnel")`.
+
+<div class="ref-item" id="http-cookies"><a class="ref-name" href="#http-cookies">http.cookies</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L86" target="_blank" rel="noopener" title="http.cookies on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait cookies
+```
+
+Binds operation parameter(s) to request cookies: `@http.cookies(sid: "session_id", pref)`.
+Bare flags (or `""`) use the parameter's own name. Accepts `T` or `Option<T>`.
+
+<div class="ref-item" id="http-delete"><a class="ref-name" href="#http-delete">http.delete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L46" target="_blank" rel="noopener" title="http.delete on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait delete
+```
+
+Operation-level `DELETE` route marker for `@derive(http.Api)`: `@http.delete(path: "/{id}")`.
+
+<div class="ref-item" id="http-form"><a class="ref-name" href="#http-form">http.form</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L94" target="_blank" rel="noopener" title="http.form on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait form
+```
+
+Marks the `application/x-www-form-urlencoded` body parameter decoded via `Query`:
+`@http.form(creds)`.
+
+<div class="ref-item" id="http-get"><a class="ref-name" href="#http-get">http.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L34" target="_blank" rel="noopener" title="http.get on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait get
+```
+
+Operation-level `GET` route marker for `@derive(http.Api)`: `@http.get(path: "/{id}")`.
+
+<div class="ref-item" id="http-Handler"><a class="ref-name" href="#http-Handler">http.Handler</a><a class="ref-of" href="#of-http-Handler">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/h1/conn.blood#L65" target="_blank" rel="noopener" title="http.Handler on GitHub">pkg/http/h1/conn.blood ↗</a></div>
+
+```blood sig
+pub trait Handler
+```
+
+Low-level HTTP/1.1 connection handler: inspects each request head before waiting for its body
+(`check_head`) and writes binary or text responses directly into `tx` (`handle`).
+
+<div class="ref-members" id="of-http-Handler">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-Handler-check_head" data-of="http.Handler"><a class="ref-name" href="#http-Handler-check_head">http.Handler.check_head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/h1/conn.blood#L68" target="_blank" rel="noopener" title="http.Handler.check_head on GitHub">pkg/http/h1/conn.blood ↗</a></div>
+
+```blood sig
+fn http.Handler.check_head(mut h: Self, head: RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool
+```
+
+Validates a complete request head in `rx` before its body is buffered. Return `true` to
+accept, or write a refusal response with `Connection: close` into `tx` and return `false`.
+
+<div class="ref-item" id="http-Handler-handle" data-of="http.Handler"><a class="ref-name" href="#http-Handler-handle">http.Handler.handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/h1/conn.blood#L73" target="_blank" rel="noopener" title="http.Handler.handle on GitHub">pkg/http/h1/conn.blood ↗</a></div>
+
+```blood sig
+fn http.Handler.handle(mut h: Self, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes)
+```
+
+Writes the full HTTP response for `req` into `tx`; emit `Connection: close` when `close`.
+Ordinary handlers cannot accept socket ownership, so `101 Switching Protocols` responses
+are dropped and close the connection; use `StreamHandler` with `StreamAction.UpgradeDetach`
+for protocol upgrades.
+
+</div>
+
+<div class="ref-item" id="http-head"><a class="ref-name" href="#http-head">http.head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L49" target="_blank" rel="noopener" title="http.head on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait head
+```
+
+Operation-level `HEAD` route marker for `@derive(http.Api)`: `@http.head(path: "/{id}")`.
+
+<div class="ref-item" id="http-headers"><a class="ref-name" href="#http-headers">http.headers</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L82" target="_blank" rel="noopener" title="http.headers on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait headers
+```
+
+Binds operation parameter(s) to request headers: `@http.headers(tenant: "X-Tenant", accept)`.
+Bare flags (or `""`) use the parameter's own name. Accepts `T` or `Option<T>`.
+
+<div class="ref-item" id="http-IntoResponse"><a class="ref-name" href="#http-IntoResponse">http.IntoResponse</a><a class="ref-of" href="#of-http-IntoResponse">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/error_response.blood#L161" target="_blank" rel="noopener" title="http.IntoResponse on GitHub">pkg/http/app/error_response.blood ↗</a></div>
+
+```blood sig
+pub trait IntoResponse
+```
+
+Pure conversion from a value or domain error into an HTTP `Response`.
+
+Implement this on an application error when it needs a custom code, message, or headers
+(for example `Retry-After` via `Response.with_header`) beyond a static `Status`. Traits and
+`impl`s stay strictly pure with no `needs`.
+
+<div class="ref-members" id="of-http-IntoResponse">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-IntoResponse-into_response" data-of="http.IntoResponse"><a class="ref-name" href="#http-IntoResponse-into_response">http.IntoResponse.into_response</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/error_response.blood#L162" target="_blank" rel="noopener" title="http.IntoResponse.into_response on GitHub">pkg/http/app/error_response.blood ↗</a></div>
+
+```blood sig
+fn http.IntoResponse.into_response(move value: Self) -> Response
+```
+
+</div>
+
+<div class="ref-item" id="http-last_wins"><a class="ref-name" href="#http-last_wins">http.last_wins</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L78" target="_blank" rel="noopener" title="http.last_wins on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait last_wins
+```
+
+Keeps the last repeated query value on scalar or `Option<T>` parameter(s): `@http.last_wins(q)`.
+
+<div class="ref-item" id="http-mount"><a class="ref-name" href="#http-mount">http.mount</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L65" target="_blank" rel="noopener" title="http.mount on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait mount
+```
+
+Operation-level subtree mount marker for `@derive(http.Api)`:
+`@http.mount(path: "/api/v1/orgs/{org}/todos")`.
+
+<div class="ref-item" id="http-options"><a class="ref-name" href="#http-options">http.options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L52" target="_blank" rel="noopener" title="http.options on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait options
+```
+
+Operation-level `OPTIONS` route marker for `@derive(http.Api)`: `@http.options(path: "/")`.
+
+<div class="ref-item" id="http-ParamValue"><a class="ref-name" href="#http-ParamValue">http.ParamValue</a><a class="ref-of" href="#of-http-ParamValue">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L75" target="_blank" rel="noopener" title="http.ParamValue on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
+
+```blood sig
+pub trait ParamValue
+```
+
+Typed parser and unescaped formatter for a single HTTP parameter value.
+
+`from_param` parses an already percent-decoded parameter value (callers at the path-segment
+boundary decode `%XX` escapes via `std.url.decode_segment` first). `write_param`
+appends the canonical unescaped representation; callers building URLs or queries apply RFC
+3986 percent-encoding once at the boundary via `std.url.encode_component`.
+
+<div class="ref-members" id="of-http-ParamValue">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-ParamValue-from_param" data-of="http.ParamValue"><a class="ref-name" href="#http-ParamValue-from_param">http.ParamValue.from_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L77" target="_blank" rel="noopener" title="http.ParamValue.from_param on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
+
+```blood sig
+fn http.ParamValue.from_param(value: str) -> Self from {} fails { ParamError }
+```
+
+Parses a single already percent-decoded parameter value.
+
+<div class="ref-item" id="http-ParamValue-write_param" data-of="http.ParamValue"><a class="ref-name" href="#http-ParamValue-write_param">http.ParamValue.write_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L79" target="_blank" rel="noopener" title="http.ParamValue.write_param on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
+
+```blood sig
+fn http.ParamValue.write_param(value: Self, mut out: str)
+```
+
+Appends the canonical unescaped textual form of `value` to `out`.
+
+</div>
+
+<div class="ref-item" id="http-patch"><a class="ref-name" href="#http-patch">http.patch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L43" target="_blank" rel="noopener" title="http.patch on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait patch
+```
+
+Operation-level `PATCH` route marker for `@derive(http.Api)`: `@http.patch(path: "/{id}")`.
+
+<div class="ref-item" id="http-post"><a class="ref-name" href="#http-post">http.post</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L37" target="_blank" rel="noopener" title="http.post on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait post
+```
+
+Operation-level `POST` route marker for `@derive(http.Api)`: `@http.post(path: "/", status: 201)`.
+
+<div class="ref-item" id="http-Problem"><a class="ref-name" href="#http-Problem">http.Problem</a><a class="ref-of" href="#of-http-Problem">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/problem.blood#L59" target="_blank" rel="noopener" title="http.Problem on GitHub">pkg/http/app/problem.blood ↗</a></div>
+
+```blood sig
+pub trait Problem
+```
+
+Pure conversion from a domain error into RFC 9457 `ProblemDetails`.
+
+Traits and `impl`s stay strictly pure (`from {}`, no `needs`), matching `IntoResponse`.
+
+<div class="ref-members" id="of-http-Problem">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-Problem-into_problem" data-of="http.Problem"><a class="ref-name" href="#http-Problem-into_problem">http.Problem.into_problem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/problem.blood#L60" target="_blank" rel="noopener" title="http.Problem.into_problem on GitHub">pkg/http/app/problem.blood ↗</a></div>
+
+```blood sig
+fn http.Problem.into_problem(move value: Self) -> ProblemDetails from {}
+```
+
+</div>
+
+<div class="ref-item" id="http-put"><a class="ref-name" href="#http-put">http.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L40" target="_blank" rel="noopener" title="http.put on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait put
+```
+
+Operation-level `PUT` route marker for `@derive(http.Api)`: `@http.put(path: "/{id}")`.
+
+<div class="ref-item" id="http-query"><a class="ref-name" href="#http-query">http.query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L55" target="_blank" rel="noopener" title="http.query on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait query
+```
+
+Operation-level `QUERY` route marker for `@derive(http.Api)`: `@http.query(path: "/search")`.
+
+<div class="ref-item" id="http-Query"><a class="ref-name" href="#http-Query">http.Query</a><a class="ref-of" href="#of-http-Query">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L296" target="_blank" rel="noopener" title="http.Query on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
+
+```blood sig
+pub trait Query
+```
+
+Typed query-string decoder and encoder derived via `@derive(http.Query)`.
+
+<div class="ref-members" id="of-http-Query">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-Query-from_query" data-of="http.Query"><a class="ref-name" href="#http-Query-from_query">http.Query.from_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L298" target="_blank" rel="noopener" title="http.Query.from_query on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
+
+```blood sig
+fn http.Query.from_query(raw: str) -> Self from {} fails { QueryError }
+```
+
+Parses a raw query string (without a leading `?`) into `Self`.
+
+<div class="ref-item" id="http-Query-from_query_pairs" data-of="http.Query"><a class="ref-name" href="#http-Query-from_query_pairs">http.Query.from_query_pairs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L300" target="_blank" rel="noopener" title="http.Query.from_query_pairs on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
+
+```blood sig
+fn http.Query.from_query_pairs(pairs: [(str, str)]) -> Self from {} fails { QueryError }
+```
+
+Decodes `Self` from already-parsed `(key, value)` pairs.
+
+<div class="ref-item" id="http-Query-write_query" data-of="http.Query"><a class="ref-name" href="#http-Query-write_query">http.Query.write_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L303" target="_blank" rel="noopener" title="http.Query.write_query on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
+
+```blood sig
+fn http.Query.write_query(value: Self, mut out: str, mut has_any: bool)
+```
+
+Appends bare encoded query parameters for `value` to `out` (without a leading `?`),
+separating pairs with `&` and updating `has_any`.
+
+</div>
+
+<div class="ref-item" id="http-query_params"><a class="ref-name" href="#http-query_params">http.query_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L72" target="_blank" rel="noopener" title="http.query_params on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait query_params
+```
+
+Binds operation parameter(s) to query-string keys: `@http.query_params(tags: "tag", q)`.
+Bare flags (or `""`) use the parameter's own name. Accepts `T`, `Option<T>`, or `Vec<T>`.
+
+<div class="ref-item" id="http-query_struct"><a class="ref-name" href="#http-query_struct">http.query_struct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L75" target="_blank" rel="noopener" title="http.query_struct on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait query_struct
+```
+
+Marks `@derive(http.Query)` struct parameter(s): `@http.query_struct(page)`.
+
+<div class="ref-item" id="http-raw_body"><a class="ref-name" href="#http-raw_body">http.raw_body</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L98" target="_blank" rel="noopener" title="http.raw_body on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait raw_body
+```
+
+Marks the raw unparsed request body bytes parameter (`[u8]` borrow or owned `Vec<u8>`). May be
+paired with `body` or `form` (for example HMAC webhook verification): `@http.raw_body(raw)`.
+
+<div class="ref-item" id="http-request"><a class="ref-name" href="#http-request">http.request</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L102" target="_blank" rel="noopener" title="http.request on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait request
+```
+
+Marks a Rung 2 escape-hatch parameter (`view`/`mut` `Request` or `RequestHead`):
+`@http.request(req)`.
+
+<div class="ref-item" id="http-Route"><a class="ref-name" href="#http-Route">http.Route</a><a class="ref-of" href="#of-http-Route">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/route.blood#L58" target="_blank" rel="noopener" title="http.Route on GitHub">pkg/http/app/route.blood ↗</a></div>
+
+```blood sig
+pub trait Route
+```
+
+`@derive(http.Route)` on a function writes `Route_for_<name>`, the handler that reads the
+request into the function's parameters, calls it, answers its result, and turns its errors
+into statuses.
+
+<div class="ref-members" id="of-http-Route">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-Route-path" data-of="http.Route"><a class="ref-name" href="#http-Route-path">http.Route.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/route.blood#L61" target="_blank" rel="noopener" title="http.Route.path on GitHub">pkg/http/app/route.blood ↗</a></div>
+
+```blood sig
+fn http.Route.path() -> str
+```
+
+The path pattern the route answers on (`/todos/{id}`), as `Route_for_<name>` sends to the
+table.
+
+</div>
+
+<div class="ref-item" id="http-Status"><a class="ref-name" href="#http-Status">http.Status</a><a class="ref-of" href="#of-http-Status">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/routes.blood#L540" target="_blank" rel="noopener" title="http.Status on GitHub">pkg/http/app/routes.blood ↗</a></div>
+
+```blood sig
+pub trait Status
+```
+
+How a caught error value is answered. Receiving `e: Self` lets enum errors return distinct
+HTTP status codes per variant while single-status structs ignore the value:
+
+    impl http.Status for BadTitle {
+        fn status(_e: Self) -> u16 { 422 }
+    }
+
+Read it with `http.status_of(err)`. A route derived with `@derive(http.Route)` answers each
+error its function lists with that status and its reason phrase as the body
+(`Response.status`); a route function that lists an error with no impl does not check.
+
+<div class="ref-members" id="of-http-Status">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-Status-status" data-of="http.Status"><a class="ref-name" href="#http-Status-status">http.Status.status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/routes.blood#L541" target="_blank" rel="noopener" title="http.Status.status on GitHub">pkg/http/app/routes.blood ↗</a></div>
+
+```blood sig
+fn http.Status.status(e: Self) -> u16
+```
+
+</div>
+
+<div class="ref-item" id="http-StreamHandler"><a class="ref-name" href="#http-StreamHandler">http.StreamHandler</a><a class="ref-of" href="#of-http-StreamHandler">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L188" target="_blank" rel="noopener" title="http.StreamHandler on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
+
+```blood sig
+pub trait StreamHandler
+```
+
+Opt-in request handler for `Reactor.dispatch_stream` supporting live SSE streams and `101`
+upgrade detach alongside ordinary buffered HTTP responses.
+
+<div class="ref-members" id="of-http-StreamHandler">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-StreamHandler-check_head" data-of="http.StreamHandler"><a class="ref-name" href="#http-StreamHandler-check_head">http.StreamHandler.check_head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L190" target="_blank" rel="noopener" title="http.StreamHandler.check_head on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
+
+```blood sig
+fn http.StreamHandler.check_head(mut h: Self, head: RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool
+```
+
+Validates a complete request head before its body is buffered (same contract as `Handler`).
+
+<div class="ref-item" id="http-StreamHandler-handle" data-of="http.StreamHandler"><a class="ref-name" href="#http-StreamHandler-handle">http.StreamHandler.handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L192" target="_blank" rel="noopener" title="http.StreamHandler.handle on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
+
+```blood sig
+fn http.StreamHandler.handle(mut h: Self, id: ConnId, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) -> StreamAction
+```
+
+Handles one complete request on `id`, writing into `tx` and choosing a `StreamAction`.
+
+<div class="ref-item" id="http-StreamHandler-on_stream_close" data-of="http.StreamHandler"><a class="ref-name" href="#http-StreamHandler-on_stream_close">http.StreamHandler.on_stream_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L194" target="_blank" rel="noopener" title="http.StreamHandler.on_stream_close on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
+
+```blood sig
+fn http.StreamHandler.on_stream_close(mut h: Self, id: ConnId, reason: StreamCloseReason)
+```
+
+Invoked once when an SSE stream closes, so callers can drop the subscriber handle without leaks.
+
+<div class="ref-item" id="http-StreamHandler-on_upgrade_detach" data-of="http.StreamHandler"><a class="ref-name" href="#http-StreamHandler-on_upgrade_detach">http.StreamHandler.on_upgrade_detach</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L197" target="_blank" rel="noopener" title="http.StreamHandler.on_upgrade_detach on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
+
+```blood sig
+fn http.StreamHandler.on_upgrade_detach(mut h: Self, move detached: DetachedConn)
+```
+
+Invoked once after a `101 Switching Protocols` response has been completely flushed and the
+connection has been unregistered from the reactor.
+
+</div>
+
+<div class="ref-item" id="http-TickHook"><a class="ref-name" href="#http-TickHook">http.TickHook</a><a class="ref-of" href="#of-http-TickHook">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/routes.blood#L1513" target="_blank" rel="noopener" title="http.TickHook on GitHub">pkg/http/app/routes.blood ↗</a></div>
+
+```blood sig
+pub trait TickHook
+```
+
+What a server answers on its periodic turn: `TickAction.Continue` keeps serving,
+`TickAction.Stop` starts a drain. A hook is a type rather than the `on_tick` closure of
+`serve_on_signals`, so it carries its own state, holds linear handles inside itself
+(`?Discard`) and declares the capabilities its body needs. `serve_on_signals_handler` runs
+one beside a `Handler`.
+
+<div class="ref-members" id="of-http-TickHook">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-TickHook-on_tick" data-of="http.TickHook"><a class="ref-name" href="#http-TickHook-on_tick">http.TickHook.on_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/routes.blood#L1516" target="_blank" rel="noopener" title="http.TickHook.on_tick on GitHub">pkg/http/app/routes.blood ↗</a></div>
+
+```blood sig
+fn http.TickHook.on_tick(mut h: Self, now_ms: u64) -> TickAction
+```
+
+Runs once per `ServeOptions.tick_ms` (once per reactor turn when it is `None`), with the
+monotonic clock in milliseconds.
+
+</div>
+
+<div class="ref-item" id="http-trace"><a class="ref-name" href="#http-trace">http.trace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L61" target="_blank" rel="noopener" title="http.trace on GitHub">pkg/http/app/api.blood ↗</a></div>
+
+```blood sig
+pub trait trace
+```
+
+Operation-level `TRACE` route marker for `@derive(http.Api)`: `@http.trace(path: "/echo")`.
+
+<div class="ref-item" id="http-Transport"><a class="ref-name" href="#http-Transport">http.Transport</a><a class="ref-of" href="#of-http-Transport">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L16" target="_blank" rel="noopener" title="http.Transport on GitHub">pkg/http/server/reactor.blood ↗</a></div>
+
+```blood sig
+pub trait Transport
+```
+
+A server's non-blocking sockets: what `Reactor` asks of the kernel besides readiness. Nothing
+here turns a real failure into a clean EOF: `Flow.Ended` is a read of 0, `Flow.Failed` is not.
+
+<div class="ref-members" id="of-http-Transport">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="http-Transport-accept" data-of="http.Transport"><a class="ref-name" href="#http-Transport-accept">http.Transport.accept</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L18" target="_blank" rel="noopener" title="http.Transport.accept on GitHub">pkg/http/server/reactor.blood ↗</a></div>
+
+```blood sig
+fn http.Transport.accept(mut t: Self) -> Accepted
+```
+
+The next connection waiting on the listener, or why there is none.
+
+<div class="ref-item" id="http-Transport-close" data-of="http.Transport"><a class="ref-name" href="#http-Transport-close">http.Transport.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L25" target="_blank" rel="noopener" title="http.Transport.close on GitHub">pkg/http/server/reactor.blood ↗</a></div>
+
+```blood sig
+fn http.Transport.close(mut t: Self, fd: i32)
+```
+
+<div class="ref-item" id="http-Transport-read" data-of="http.Transport"><a class="ref-name" href="#http-Transport-read">http.Transport.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L20" target="_blank" rel="noopener" title="http.Transport.read on GitHub">pkg/http/server/reactor.blood ↗</a></div>
+
+```blood sig
+fn http.Transport.read(mut t: Self, fd: i32, mut rx: std.bytes.Bytes) -> Flow
+```
+
+One read onto the end of `rx`.
+
+<div class="ref-item" id="http-Transport-shutdown_write" data-of="http.Transport"><a class="ref-name" href="#http-Transport-shutdown_write">http.Transport.shutdown_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L24" target="_blank" rel="noopener" title="http.Transport.shutdown_write on GitHub">pkg/http/server/reactor.blood ↗</a></div>
+
+```blood sig
+fn http.Transport.shutdown_write(mut t: Self, fd: i32)
+```
+
+Ends our side once the last response is out, so the peer reads to its end.
+
+<div class="ref-item" id="http-Transport-write" data-of="http.Transport"><a class="ref-name" href="#http-Transport-write">http.Transport.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L22" target="_blank" rel="noopener" title="http.Transport.write on GitHub">pkg/http/server/reactor.blood ↗</a></div>
+
+```blood sig
+fn http.Transport.write(mut t: Self, fd: i32, tx: std.bytes.Bytes, from: u64) -> Flow
+```
+
+One write of `tx[from..]`: how many bytes the socket took.
+
+</div>
+
 
 ## Structs
 
@@ -11714,567 +12275,6 @@ pub enum http.WsPhase { Handshaking, Open, Closing, Closed }
 ```
 
 Externally observable lifecycle phase of a WebSocket client connection.
-
-
-## Traits
-
-<div class="ref-item" id="http-Api"><a class="ref-name" href="#http-Api">http.Api</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L269" target="_blank" rel="noopener" title="http.Api on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait Api
-```
-
-Transparent single-derive HTTP API over a pure Blood `service`.
-
-<div class="ref-item" id="http-ApiTable"><a class="ref-name" href="#http-ApiTable">http.ApiTable</a><a class="ref-of" href="#of-http-ApiTable">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L194" target="_blank" rel="noopener" title="http.ApiTable on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait ApiTable
-```
-
-Contract implemented by every `@derive(http.Api)` route-table struct `{T}.Http.Routes` (and by
-hand-written Rung 2 sub-routers mounted inside a Rung 3 `@derive(http.Api)` root via `@http.mount`).
-
-**Parity invariant:** for every `b` whose `b.current_param_count()` equals `param_offset`,
-`layout(base_id, param_offset)` must return the exact same `(table, next_id)` that
-`register(mut b, base_id)` returns when registration succeeds.
-
-<div class="ref-members" id="of-http-ApiTable">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-ApiTable-layout" data-of="http.ApiTable"><a class="ref-name" href="#http-ApiTable-layout">http.ApiTable.layout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L197" target="_blank" rel="noopener" title="http.ApiTable.layout on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-fn http.ApiTable.layout(base_id: u32, param_offset: u8) -> (Self, u32)
-```
-
-Computes this table's route-ID and parameter-offset layout starting at `(base_id, param_offset)`
-with zero heap allocation, returning `(table, next_id)`.
-
-<div class="ref-item" id="http-ApiTable-push_endpoints" data-of="http.ApiTable"><a class="ref-name" href="#http-ApiTable-push_endpoints">http.ApiTable.push_endpoints</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L204" target="_blank" rel="noopener" title="http.ApiTable.push_endpoints on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-fn http.ApiTable.push_endpoints(prefix: str, mut out: std.Vec<EndpointContract>)
-```
-
-Appends every flattened `EndpointContract` under `prefix` into `out`.
-
-<div class="ref-item" id="http-ApiTable-register" data-of="http.ApiTable"><a class="ref-name" href="#http-ApiTable-register">http.ApiTable.register</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L201" target="_blank" rel="noopener" title="http.ApiTable.register on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-fn http.ApiTable.register(mut b: RouterBuilder, base_id: u32) -> (Self, u32) fails { RouteConflict }
-```
-
-Registers every leaf route (and mounted subtree) into `b` starting at `base_id`, returning
-`(table, next_id)`.
-
-</div>
-
-<div class="ref-item" id="http-body"><a class="ref-name" href="#http-body">http.body</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L90" target="_blank" rel="noopener" title="http.body on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait body
-```
-
-Marks the JSON request body parameter decoded via `body_value` (`422` on invalid JSON):
-`@http.body(payload)`.
-
-<div class="ref-item" id="http-connect"><a class="ref-name" href="#http-connect">http.connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L58" target="_blank" rel="noopener" title="http.connect on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait connect
-```
-
-Operation-level `CONNECT` route marker for `@derive(http.Api)`: `@http.connect(path: "/tunnel")`.
-
-<div class="ref-item" id="http-cookies"><a class="ref-name" href="#http-cookies">http.cookies</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L86" target="_blank" rel="noopener" title="http.cookies on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait cookies
-```
-
-Binds operation parameter(s) to request cookies: `@http.cookies(sid: "session_id", pref)`.
-Bare flags (or `""`) use the parameter's own name. Accepts `T` or `Option<T>`.
-
-<div class="ref-item" id="http-delete"><a class="ref-name" href="#http-delete">http.delete</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L46" target="_blank" rel="noopener" title="http.delete on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait delete
-```
-
-Operation-level `DELETE` route marker for `@derive(http.Api)`: `@http.delete(path: "/{id}")`.
-
-<div class="ref-item" id="http-form"><a class="ref-name" href="#http-form">http.form</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L94" target="_blank" rel="noopener" title="http.form on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait form
-```
-
-Marks the `application/x-www-form-urlencoded` body parameter decoded via `Query`:
-`@http.form(creds)`.
-
-<div class="ref-item" id="http-get"><a class="ref-name" href="#http-get">http.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L34" target="_blank" rel="noopener" title="http.get on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait get
-```
-
-Operation-level `GET` route marker for `@derive(http.Api)`: `@http.get(path: "/{id}")`.
-
-<div class="ref-item" id="http-Handler"><a class="ref-name" href="#http-Handler">http.Handler</a><a class="ref-of" href="#of-http-Handler">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/h1/conn.blood#L65" target="_blank" rel="noopener" title="http.Handler on GitHub">pkg/http/h1/conn.blood ↗</a></div>
-
-```blood sig
-pub trait Handler
-```
-
-Low-level HTTP/1.1 connection handler: inspects each request head before waiting for its body
-(`check_head`) and writes binary or text responses directly into `tx` (`handle`).
-
-<div class="ref-members" id="of-http-Handler">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-Handler-check_head" data-of="http.Handler"><a class="ref-name" href="#http-Handler-check_head">http.Handler.check_head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/h1/conn.blood#L68" target="_blank" rel="noopener" title="http.Handler.check_head on GitHub">pkg/http/h1/conn.blood ↗</a></div>
-
-```blood sig
-fn http.Handler.check_head(mut h: Self, head: RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool
-```
-
-Validates a complete request head in `rx` before its body is buffered. Return `true` to
-accept, or write a refusal response with `Connection: close` into `tx` and return `false`.
-
-<div class="ref-item" id="http-Handler-handle" data-of="http.Handler"><a class="ref-name" href="#http-Handler-handle">http.Handler.handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/h1/conn.blood#L73" target="_blank" rel="noopener" title="http.Handler.handle on GitHub">pkg/http/h1/conn.blood ↗</a></div>
-
-```blood sig
-fn http.Handler.handle(mut h: Self, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes)
-```
-
-Writes the full HTTP response for `req` into `tx`; emit `Connection: close` when `close`.
-Ordinary handlers cannot accept socket ownership, so `101 Switching Protocols` responses
-are dropped and close the connection; use `StreamHandler` with `StreamAction.UpgradeDetach`
-for protocol upgrades.
-
-</div>
-
-<div class="ref-item" id="http-head"><a class="ref-name" href="#http-head">http.head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L49" target="_blank" rel="noopener" title="http.head on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait head
-```
-
-Operation-level `HEAD` route marker for `@derive(http.Api)`: `@http.head(path: "/{id}")`.
-
-<div class="ref-item" id="http-headers"><a class="ref-name" href="#http-headers">http.headers</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L82" target="_blank" rel="noopener" title="http.headers on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait headers
-```
-
-Binds operation parameter(s) to request headers: `@http.headers(tenant: "X-Tenant", accept)`.
-Bare flags (or `""`) use the parameter's own name. Accepts `T` or `Option<T>`.
-
-<div class="ref-item" id="http-IntoResponse"><a class="ref-name" href="#http-IntoResponse">http.IntoResponse</a><a class="ref-of" href="#of-http-IntoResponse">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/error_response.blood#L161" target="_blank" rel="noopener" title="http.IntoResponse on GitHub">pkg/http/app/error_response.blood ↗</a></div>
-
-```blood sig
-pub trait IntoResponse
-```
-
-Pure conversion from a value or domain error into an HTTP `Response`.
-
-Implement this on an application error when it needs a custom code, message, or headers
-(for example `Retry-After` via `Response.with_header`) beyond a static `Status`. Traits and
-`impl`s stay strictly pure with no `needs`.
-
-<div class="ref-members" id="of-http-IntoResponse">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-IntoResponse-into_response" data-of="http.IntoResponse"><a class="ref-name" href="#http-IntoResponse-into_response">http.IntoResponse.into_response</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/error_response.blood#L162" target="_blank" rel="noopener" title="http.IntoResponse.into_response on GitHub">pkg/http/app/error_response.blood ↗</a></div>
-
-```blood sig
-fn http.IntoResponse.into_response(move value: Self) -> Response
-```
-
-</div>
-
-<div class="ref-item" id="http-last_wins"><a class="ref-name" href="#http-last_wins">http.last_wins</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L78" target="_blank" rel="noopener" title="http.last_wins on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait last_wins
-```
-
-Keeps the last repeated query value on scalar or `Option<T>` parameter(s): `@http.last_wins(q)`.
-
-<div class="ref-item" id="http-mount"><a class="ref-name" href="#http-mount">http.mount</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L65" target="_blank" rel="noopener" title="http.mount on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait mount
-```
-
-Operation-level subtree mount marker for `@derive(http.Api)`:
-`@http.mount(path: "/api/v1/orgs/{org}/todos")`.
-
-<div class="ref-item" id="http-options"><a class="ref-name" href="#http-options">http.options</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L52" target="_blank" rel="noopener" title="http.options on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait options
-```
-
-Operation-level `OPTIONS` route marker for `@derive(http.Api)`: `@http.options(path: "/")`.
-
-<div class="ref-item" id="http-ParamValue"><a class="ref-name" href="#http-ParamValue">http.ParamValue</a><a class="ref-of" href="#of-http-ParamValue">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L75" target="_blank" rel="noopener" title="http.ParamValue on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
-
-```blood sig
-pub trait ParamValue
-```
-
-Typed parser and unescaped formatter for a single HTTP parameter value.
-
-`from_param` parses an already percent-decoded parameter value (callers at the path-segment
-boundary decode `%XX` escapes via `std.url.decode_segment` first). `write_param`
-appends the canonical unescaped representation; callers building URLs or queries apply RFC
-3986 percent-encoding once at the boundary via `std.url.encode_component`.
-
-<div class="ref-members" id="of-http-ParamValue">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-ParamValue-from_param" data-of="http.ParamValue"><a class="ref-name" href="#http-ParamValue-from_param">http.ParamValue.from_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L77" target="_blank" rel="noopener" title="http.ParamValue.from_param on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
-
-```blood sig
-fn http.ParamValue.from_param(value: str) -> Self from {} fails { ParamError }
-```
-
-Parses a single already percent-decoded parameter value.
-
-<div class="ref-item" id="http-ParamValue-write_param" data-of="http.ParamValue"><a class="ref-name" href="#http-ParamValue-write_param">http.ParamValue.write_param</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L79" target="_blank" rel="noopener" title="http.ParamValue.write_param on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
-
-```blood sig
-fn http.ParamValue.write_param(value: Self, mut out: str)
-```
-
-Appends the canonical unescaped textual form of `value` to `out`.
-
-</div>
-
-<div class="ref-item" id="http-patch"><a class="ref-name" href="#http-patch">http.patch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L43" target="_blank" rel="noopener" title="http.patch on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait patch
-```
-
-Operation-level `PATCH` route marker for `@derive(http.Api)`: `@http.patch(path: "/{id}")`.
-
-<div class="ref-item" id="http-post"><a class="ref-name" href="#http-post">http.post</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L37" target="_blank" rel="noopener" title="http.post on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait post
-```
-
-Operation-level `POST` route marker for `@derive(http.Api)`: `@http.post(path: "/", status: 201)`.
-
-<div class="ref-item" id="http-Problem"><a class="ref-name" href="#http-Problem">http.Problem</a><a class="ref-of" href="#of-http-Problem">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/problem.blood#L59" target="_blank" rel="noopener" title="http.Problem on GitHub">pkg/http/app/problem.blood ↗</a></div>
-
-```blood sig
-pub trait Problem
-```
-
-Pure conversion from a domain error into RFC 9457 `ProblemDetails`.
-
-Traits and `impl`s stay strictly pure (`from {}`, no `needs`), matching `IntoResponse`.
-
-<div class="ref-members" id="of-http-Problem">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-Problem-into_problem" data-of="http.Problem"><a class="ref-name" href="#http-Problem-into_problem">http.Problem.into_problem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/problem.blood#L60" target="_blank" rel="noopener" title="http.Problem.into_problem on GitHub">pkg/http/app/problem.blood ↗</a></div>
-
-```blood sig
-fn http.Problem.into_problem(move value: Self) -> ProblemDetails from {}
-```
-
-</div>
-
-<div class="ref-item" id="http-put"><a class="ref-name" href="#http-put">http.put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L40" target="_blank" rel="noopener" title="http.put on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait put
-```
-
-Operation-level `PUT` route marker for `@derive(http.Api)`: `@http.put(path: "/{id}")`.
-
-<div class="ref-item" id="http-query"><a class="ref-name" href="#http-query">http.query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L55" target="_blank" rel="noopener" title="http.query on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait query
-```
-
-Operation-level `QUERY` route marker for `@derive(http.Api)`: `@http.query(path: "/search")`.
-
-<div class="ref-item" id="http-Query"><a class="ref-name" href="#http-Query">http.Query</a><a class="ref-of" href="#of-http-Query">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L296" target="_blank" rel="noopener" title="http.Query on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
-
-```blood sig
-pub trait Query
-```
-
-Typed query-string decoder and encoder derived via `@derive(http.Query)`.
-
-<div class="ref-members" id="of-http-Query">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-Query-from_query" data-of="http.Query"><a class="ref-name" href="#http-Query-from_query">http.Query.from_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L298" target="_blank" rel="noopener" title="http.Query.from_query on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
-
-```blood sig
-fn http.Query.from_query(raw: str) -> Self from {} fails { QueryError }
-```
-
-Parses a raw query string (without a leading `?`) into `Self`.
-
-<div class="ref-item" id="http-Query-from_query_pairs" data-of="http.Query"><a class="ref-name" href="#http-Query-from_query_pairs">http.Query.from_query_pairs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L300" target="_blank" rel="noopener" title="http.Query.from_query_pairs on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
-
-```blood sig
-fn http.Query.from_query_pairs(pairs: [(str, str)]) -> Self from {} fails { QueryError }
-```
-
-Decodes `Self` from already-parsed `(key, value)` pairs.
-
-<div class="ref-item" id="http-Query-write_query" data-of="http.Query"><a class="ref-name" href="#http-Query-write_query">http.Query.write_query</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/derive_query.blood#L303" target="_blank" rel="noopener" title="http.Query.write_query on GitHub">pkg/http/app/derive_query.blood ↗</a></div>
-
-```blood sig
-fn http.Query.write_query(value: Self, mut out: str, mut has_any: bool)
-```
-
-Appends bare encoded query parameters for `value` to `out` (without a leading `?`),
-separating pairs with `&` and updating `has_any`.
-
-</div>
-
-<div class="ref-item" id="http-query_params"><a class="ref-name" href="#http-query_params">http.query_params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L72" target="_blank" rel="noopener" title="http.query_params on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait query_params
-```
-
-Binds operation parameter(s) to query-string keys: `@http.query_params(tags: "tag", q)`.
-Bare flags (or `""`) use the parameter's own name. Accepts `T`, `Option<T>`, or `Vec<T>`.
-
-<div class="ref-item" id="http-query_struct"><a class="ref-name" href="#http-query_struct">http.query_struct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L75" target="_blank" rel="noopener" title="http.query_struct on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait query_struct
-```
-
-Marks `@derive(http.Query)` struct parameter(s): `@http.query_struct(page)`.
-
-<div class="ref-item" id="http-raw_body"><a class="ref-name" href="#http-raw_body">http.raw_body</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L98" target="_blank" rel="noopener" title="http.raw_body on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait raw_body
-```
-
-Marks the raw unparsed request body bytes parameter (`[u8]` borrow or owned `Vec<u8>`). May be
-paired with `body` or `form` (for example HMAC webhook verification): `@http.raw_body(raw)`.
-
-<div class="ref-item" id="http-request"><a class="ref-name" href="#http-request">http.request</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L102" target="_blank" rel="noopener" title="http.request on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait request
-```
-
-Marks a Rung 2 escape-hatch parameter (`view`/`mut` `Request` or `RequestHead`):
-`@http.request(req)`.
-
-<div class="ref-item" id="http-Route"><a class="ref-name" href="#http-Route">http.Route</a><a class="ref-of" href="#of-http-Route">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/route.blood#L58" target="_blank" rel="noopener" title="http.Route on GitHub">pkg/http/app/route.blood ↗</a></div>
-
-```blood sig
-pub trait Route
-```
-
-`@derive(http.Route)` on a function writes `Route_for_<name>`, the handler that reads the
-request into the function's parameters, calls it, answers its result, and turns its errors
-into statuses.
-
-<div class="ref-members" id="of-http-Route">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-Route-path" data-of="http.Route"><a class="ref-name" href="#http-Route-path">http.Route.path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/route.blood#L61" target="_blank" rel="noopener" title="http.Route.path on GitHub">pkg/http/app/route.blood ↗</a></div>
-
-```blood sig
-fn http.Route.path() -> str
-```
-
-The path pattern the route answers on (`/todos/{id}`), as `Route_for_<name>` sends to the
-table.
-
-</div>
-
-<div class="ref-item" id="http-Status"><a class="ref-name" href="#http-Status">http.Status</a><a class="ref-of" href="#of-http-Status">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/routes.blood#L540" target="_blank" rel="noopener" title="http.Status on GitHub">pkg/http/app/routes.blood ↗</a></div>
-
-```blood sig
-pub trait Status
-```
-
-How a caught error value is answered. Receiving `e: Self` lets enum errors return distinct
-HTTP status codes per variant while single-status structs ignore the value:
-
-    impl http.Status for BadTitle {
-        fn status(_e: Self) -> u16 { 422 }
-    }
-
-Read it with `http.status_of(err)`. A route derived with `@derive(http.Route)` answers each
-error its function lists with that status and its reason phrase as the body
-(`Response.status`); a route function that lists an error with no impl does not check.
-
-<div class="ref-members" id="of-http-Status">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-Status-status" data-of="http.Status"><a class="ref-name" href="#http-Status-status">http.Status.status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/routes.blood#L541" target="_blank" rel="noopener" title="http.Status.status on GitHub">pkg/http/app/routes.blood ↗</a></div>
-
-```blood sig
-fn http.Status.status(e: Self) -> u16
-```
-
-</div>
-
-<div class="ref-item" id="http-StreamHandler"><a class="ref-name" href="#http-StreamHandler">http.StreamHandler</a><a class="ref-of" href="#of-http-StreamHandler">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L188" target="_blank" rel="noopener" title="http.StreamHandler on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
-
-```blood sig
-pub trait StreamHandler
-```
-
-Opt-in request handler for `Reactor.dispatch_stream` supporting live SSE streams and `101`
-upgrade detach alongside ordinary buffered HTTP responses.
-
-<div class="ref-members" id="of-http-StreamHandler">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-StreamHandler-check_head" data-of="http.StreamHandler"><a class="ref-name" href="#http-StreamHandler-check_head">http.StreamHandler.check_head</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L190" target="_blank" rel="noopener" title="http.StreamHandler.check_head on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
-
-```blood sig
-fn http.StreamHandler.check_head(mut h: Self, head: RequestHead, rx: [u8], date: [u8], mut tx: std.bytes.Bytes) -> bool
-```
-
-Validates a complete request head before its body is buffered (same contract as `Handler`).
-
-<div class="ref-item" id="http-StreamHandler-handle" data-of="http.StreamHandler"><a class="ref-name" href="#http-StreamHandler-handle">http.StreamHandler.handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L192" target="_blank" rel="noopener" title="http.StreamHandler.handle on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
-
-```blood sig
-fn http.StreamHandler.handle(mut h: Self, id: ConnId, req: WireRequest, rx: [u8], date: [u8], close: bool, mut tx: std.bytes.Bytes) -> StreamAction
-```
-
-Handles one complete request on `id`, writing into `tx` and choosing a `StreamAction`.
-
-<div class="ref-item" id="http-StreamHandler-on_stream_close" data-of="http.StreamHandler"><a class="ref-name" href="#http-StreamHandler-on_stream_close">http.StreamHandler.on_stream_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L194" target="_blank" rel="noopener" title="http.StreamHandler.on_stream_close on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
-
-```blood sig
-fn http.StreamHandler.on_stream_close(mut h: Self, id: ConnId, reason: StreamCloseReason)
-```
-
-Invoked once when an SSE stream closes, so callers can drop the subscriber handle without leaks.
-
-<div class="ref-item" id="http-StreamHandler-on_upgrade_detach" data-of="http.StreamHandler"><a class="ref-name" href="#http-StreamHandler-on_upgrade_detach">http.StreamHandler.on_upgrade_detach</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor_stream.blood#L197" target="_blank" rel="noopener" title="http.StreamHandler.on_upgrade_detach on GitHub">pkg/http/server/reactor_stream.blood ↗</a></div>
-
-```blood sig
-fn http.StreamHandler.on_upgrade_detach(mut h: Self, move detached: DetachedConn)
-```
-
-Invoked once after a `101 Switching Protocols` response has been completely flushed and the
-connection has been unregistered from the reactor.
-
-</div>
-
-<div class="ref-item" id="http-TickHook"><a class="ref-name" href="#http-TickHook">http.TickHook</a><a class="ref-of" href="#of-http-TickHook">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/routes.blood#L1513" target="_blank" rel="noopener" title="http.TickHook on GitHub">pkg/http/app/routes.blood ↗</a></div>
-
-```blood sig
-pub trait TickHook
-```
-
-What a server answers on its periodic turn: `TickAction.Continue` keeps serving,
-`TickAction.Stop` starts a drain. A hook is a type rather than the `on_tick` closure of
-`serve_on_signals`, so it carries its own state, holds linear handles inside itself
-(`?Discard`) and declares the capabilities its body needs. `serve_on_signals_handler` runs
-one beside a `Handler`.
-
-<div class="ref-members" id="of-http-TickHook">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-TickHook-on_tick" data-of="http.TickHook"><a class="ref-name" href="#http-TickHook-on_tick">http.TickHook.on_tick</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/routes.blood#L1516" target="_blank" rel="noopener" title="http.TickHook.on_tick on GitHub">pkg/http/app/routes.blood ↗</a></div>
-
-```blood sig
-fn http.TickHook.on_tick(mut h: Self, now_ms: u64) -> TickAction
-```
-
-Runs once per `ServeOptions.tick_ms` (once per reactor turn when it is `None`), with the
-monotonic clock in milliseconds.
-
-</div>
-
-<div class="ref-item" id="http-trace"><a class="ref-name" href="#http-trace">http.trace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/app/api.blood#L61" target="_blank" rel="noopener" title="http.trace on GitHub">pkg/http/app/api.blood ↗</a></div>
-
-```blood sig
-pub trait trace
-```
-
-Operation-level `TRACE` route marker for `@derive(http.Api)`: `@http.trace(path: "/echo")`.
-
-<div class="ref-item" id="http-Transport"><a class="ref-name" href="#http-Transport">http.Transport</a><a class="ref-of" href="#of-http-Transport">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L16" target="_blank" rel="noopener" title="http.Transport on GitHub">pkg/http/server/reactor.blood ↗</a></div>
-
-```blood sig
-pub trait Transport
-```
-
-A server's non-blocking sockets: what `Reactor` asks of the kernel besides readiness. Nothing
-here turns a real failure into a clean EOF: `Flow.Ended` is a read of 0, `Flow.Failed` is not.
-
-<div class="ref-members" id="of-http-Transport">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="http-Transport-accept" data-of="http.Transport"><a class="ref-name" href="#http-Transport-accept">http.Transport.accept</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L18" target="_blank" rel="noopener" title="http.Transport.accept on GitHub">pkg/http/server/reactor.blood ↗</a></div>
-
-```blood sig
-fn http.Transport.accept(mut t: Self) -> Accepted
-```
-
-The next connection waiting on the listener, or why there is none.
-
-<div class="ref-item" id="http-Transport-close" data-of="http.Transport"><a class="ref-name" href="#http-Transport-close">http.Transport.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L25" target="_blank" rel="noopener" title="http.Transport.close on GitHub">pkg/http/server/reactor.blood ↗</a></div>
-
-```blood sig
-fn http.Transport.close(mut t: Self, fd: i32)
-```
-
-<div class="ref-item" id="http-Transport-read" data-of="http.Transport"><a class="ref-name" href="#http-Transport-read">http.Transport.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L20" target="_blank" rel="noopener" title="http.Transport.read on GitHub">pkg/http/server/reactor.blood ↗</a></div>
-
-```blood sig
-fn http.Transport.read(mut t: Self, fd: i32, mut rx: std.bytes.Bytes) -> Flow
-```
-
-One read onto the end of `rx`.
-
-<div class="ref-item" id="http-Transport-shutdown_write" data-of="http.Transport"><a class="ref-name" href="#http-Transport-shutdown_write">http.Transport.shutdown_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L24" target="_blank" rel="noopener" title="http.Transport.shutdown_write on GitHub">pkg/http/server/reactor.blood ↗</a></div>
-
-```blood sig
-fn http.Transport.shutdown_write(mut t: Self, fd: i32)
-```
-
-Ends our side once the last response is out, so the peer reads to its end.
-
-<div class="ref-item" id="http-Transport-write" data-of="http.Transport"><a class="ref-name" href="#http-Transport-write">http.Transport.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/http/server/reactor.blood#L22" target="_blank" rel="noopener" title="http.Transport.write on GitHub">pkg/http/server/reactor.blood ↗</a></div>
-
-```blood sig
-fn http.Transport.write(mut t: Self, fd: i32, tx: std.bytes.Bytes, from: u64) -> Flow
-```
-
-One write of `tx[from..]`: how many bytes the socket took.
-
-</div>
 
 
 ## Services

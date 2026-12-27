@@ -7,7 +7,7 @@ description: Early. Reads and writes FLAC audio. 30 public items.
 blood pkg add flac
 ```
 
-This page has the README from [pkg/flac](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/flac) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/flac](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/flac) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Read and write native [FLAC streams](https://www.rfc-editor.org/rfc/rfc9639.html) in memory.
 Add `Dep { name: "flac" }` to a workspace package. The caller owns file I/O.

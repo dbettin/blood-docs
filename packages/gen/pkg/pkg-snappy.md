@@ -7,7 +7,7 @@ description: Early. Snappy blocks and frames. 38 public items.
 blood pkg add snappy
 ```
 
-This page has the README from [pkg/snappy](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/snappy) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/snappy](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/snappy) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe` Snappy raw block and Snappy framing format (`.sz`, 2013-10-25 spec)
 compression and decompression with masked Castagnoli CRC-32C checksums, bounded decoding, no

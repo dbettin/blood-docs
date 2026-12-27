@@ -7,7 +7,7 @@ description: ZIP archives. 28 public items.
 blood pkg add zip
 ```
 
-This page has the README from [pkg/zip](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/zip) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/zip](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/zip) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood bounded ZIP container reader and deterministic writer (`caps: []`). It uses
 `std.compress.deflate` for raw DEFLATE (method 8), `std.compress.deflate.deflate` for writing,

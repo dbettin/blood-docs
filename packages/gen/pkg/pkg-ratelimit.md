@@ -7,7 +7,7 @@ description: Early. Token-bucket rate limits. 129 public items.
 blood pkg add ratelimit
 ```
 
-This page has the README from [pkg/ratelimit](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/ratelimit) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/ratelimit](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/ratelimit) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe` token-bucket / GCRA rate limiting (`caps: []`; `test_caps: [.Scheduler]` for threaded tests). Supports exact rational replenishment rates, explicit monotonic timestamps, burst and weighted requests, pacing reservations with cancellation, keyed limiting with idle pruning and optional key caps, lock-free single-key concurrency, and cache-line-padded sharded concurrent keyed limiting.
 

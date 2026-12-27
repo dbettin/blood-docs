@@ -7,7 +7,7 @@ description: Early. BLS12-381 signatures, through the native `blst` library. 61 
 blood pkg add bls
 ```
 
-This page has the README from [pkg/bls](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/bls) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/bls](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/bls) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 > [!WARNING]
 > **The Blood `pkg/bls` bindings are early pre-alpha and unaudited. Do not use them in production.** APIs will change. Upstream `supranational/blst` is maintained separately (see upstream for its review/audit status); these Blood bindings and wrappers have not yet been independently audited.

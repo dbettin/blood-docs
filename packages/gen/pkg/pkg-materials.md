@@ -7,7 +7,7 @@ description: Twenty OpenPBR materials and procedural surfaces. 10 public items.
 blood pkg add materials
 ```
 
-This page has the README from [pkg/materials](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/materials) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/materials](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/materials) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-FFI 20-material SI-metre OpenPBR 1.0 catalog and deterministic seamless
 procedural surface recipes (`namespace materials`, `caps: []`, no `unsafe`). Depends downward

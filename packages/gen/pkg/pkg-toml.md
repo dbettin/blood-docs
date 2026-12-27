@@ -7,7 +7,7 @@ description: Parses, edits and formats TOML, keeping comments. 265 public items.
 blood pkg add toml
 ```
 
-This page has the README from [pkg/toml](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/toml) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/toml](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/toml) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Parse, validate, edit (comment-preserving), and format TOML 1.1 (and strict TOML 1.0 via `toml.Spec.V1_0`) in pure Blood. The package requires no capabilities or
 foreign libraries. It keeps table entries in document order, including when a later

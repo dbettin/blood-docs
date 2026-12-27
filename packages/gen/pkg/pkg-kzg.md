@@ -7,7 +7,7 @@ description: Early. KZG polynomial commitments, through `blst`. 126 public items
 blood pkg add kzg
 ```
 
-This page has the README from [pkg/kzg](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/kzg) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/kzg](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/kzg) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 > [!WARNING]
 > **The Blood `pkg/kzg` package is early pre-alpha and unaudited. Do not use it in production.** APIs will change.

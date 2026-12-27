@@ -7,7 +7,7 @@ description: K-means clustering. 83 public items.
 blood pkg add kmeans
 ```
 
-This page has the README from [pkg/kmeans](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/kmeans) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/kmeans](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/kmeans) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 k-means clustering over row-major `f32` or `f64` samples, in pure Blood: no FFI, no `unsafe`. The
 work is spread over `std.tasks.Tasks`, so the package declares `caps: [.Scheduler]`. It covers what

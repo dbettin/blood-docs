@@ -7,7 +7,7 @@ description: Early. A Redis client. 211 public items.
 blood pkg add redis
 ```
 
-This page has the README from [pkg/redis](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/redis) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/redis](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/redis) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood RESP2/RESP3 bounded incremental codec and Redis client (`namespace redis`). Zero `unsafe` and zero C FFI; depends on `std`, `pkg/tls`, and `pkg/tls/io` for optional TLS 1.3 (`rediss://`) connections. Host I/O flows through `std.sys.{Net, Dns, Poll, Clock, Random, TlsRoots}`.
 

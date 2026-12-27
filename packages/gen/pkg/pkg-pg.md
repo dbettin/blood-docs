@@ -7,7 +7,7 @@ description: A PostgreSQL client. 223 public items.
 blood pkg add pg
 ```
 
-This page has the README from [pkg/pg](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/pg) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/pg](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/pg) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 > [!WARNING]
 > **Blood's cryptography and TLS are early pre-alpha and unaudited. Do not use them in

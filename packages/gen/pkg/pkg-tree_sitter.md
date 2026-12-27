@@ -7,7 +7,7 @@ description: Runs Tree-sitter grammars, with incremental edits. 248 public items
 blood pkg add tree_sitter
 ```
 
-This page has the README from [pkg/tree_sitter](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/tree_sitter) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/tree_sitter](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/tree_sitter) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 An incremental GLR parser runtime for Tree-sitter ABI 14/15 `.bstb` v2 tables, building full concrete syntax trees for navigation, folding, structural editing, and syntax highlighting. Complements `pkg/syntax`, which is a lightweight, zero-allocation, line-oriented lexer for fast coloring without a tree.
 
@@ -72,6 +72,52 @@ Use `pkg/tree_sitter` when you need a concrete syntax tree, named/field-indexed 
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="tree_sitter-PropertyProvider"><a class="ref-name" href="#tree_sitter-PropertyProvider">tree_sitter.PropertyProvider</a><a class="ref-of" href="#of-tree_sitter-PropertyProvider">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2540" target="_blank" rel="noopener" title="tree_sitter.PropertyProvider on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+pub trait PropertyProvider
+```
+
+Caller-supplied property oracle for `#is?` and `#is-not?` predicates.
+`capture` carries the optional `@name` operand (e.g. `(#is? @x local)`).
+
+<div class="ref-members" id="of-tree_sitter-PropertyProvider">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tree_sitter-PropertyProvider-has_property" data-of="tree_sitter.PropertyProvider"><a class="ref-name" href="#tree_sitter-PropertyProvider-has_property">tree_sitter.PropertyProvider.has_property</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2541" target="_blank" rel="noopener" title="tree_sitter.PropertyProvider.has_property on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+fn tree_sitter.PropertyProvider.has_property(s: Self, capture: std.Option<CaptureId>, key: [u8], value: std.Option<[u8]>) -> bool
+```
+
+</div>
+
+<div class="ref-item" id="tree_sitter-TextMatcher"><a class="ref-name" href="#tree_sitter-TextMatcher">tree_sitter.TextMatcher</a><a class="ref-of" href="#of-tree_sitter-TextMatcher">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2523" target="_blank" rel="noopener" title="tree_sitter.TextMatcher on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+pub trait TextMatcher
+```
+
+Caller-supplied regex matcher for `#match?`, `#not-match?`, `#any-match?`, `#any-not-match?`.
+`regex_id` is the interned `StringId` in `Query`, allowing callers to pre-compile matchers
+indexed by `regex_id.index()` before iterating. Matches are unanchored (substring search).
+
+<div class="ref-members" id="of-tree_sitter-TextMatcher">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="tree_sitter-TextMatcher-is_match" data-of="tree_sitter.TextMatcher"><a class="ref-name" href="#tree_sitter-TextMatcher-is_match">tree_sitter.TextMatcher.is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2524" target="_blank" rel="noopener" title="tree_sitter.TextMatcher.is_match on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
+
+```blood sig
+fn tree_sitter.TextMatcher.is_match(mut s: Self, regex_id: StringId, text: [u8]) -> bool
+```
+
+</div>
+
 
 ## Structs
 
@@ -554,52 +600,6 @@ pub enum SymbolType { Regular, Anonymous, Supertype, Auxiliary }
 ```
 
 Visibility/role classification of a grammar symbol (matches `TSSymbolType`).
-
-
-## Traits
-
-<div class="ref-item" id="tree_sitter-PropertyProvider"><a class="ref-name" href="#tree_sitter-PropertyProvider">tree_sitter.PropertyProvider</a><a class="ref-of" href="#of-tree_sitter-PropertyProvider">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2540" target="_blank" rel="noopener" title="tree_sitter.PropertyProvider on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-pub trait PropertyProvider
-```
-
-Caller-supplied property oracle for `#is?` and `#is-not?` predicates.
-`capture` carries the optional `@name` operand (e.g. `(#is? @x local)`).
-
-<div class="ref-members" id="of-tree_sitter-PropertyProvider">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="tree_sitter-PropertyProvider-has_property" data-of="tree_sitter.PropertyProvider"><a class="ref-name" href="#tree_sitter-PropertyProvider-has_property">tree_sitter.PropertyProvider.has_property</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2541" target="_blank" rel="noopener" title="tree_sitter.PropertyProvider.has_property on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-fn tree_sitter.PropertyProvider.has_property(s: Self, capture: std.Option<CaptureId>, key: [u8], value: std.Option<[u8]>) -> bool
-```
-
-</div>
-
-<div class="ref-item" id="tree_sitter-TextMatcher"><a class="ref-name" href="#tree_sitter-TextMatcher">tree_sitter.TextMatcher</a><a class="ref-of" href="#of-tree_sitter-TextMatcher">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2523" target="_blank" rel="noopener" title="tree_sitter.TextMatcher on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-pub trait TextMatcher
-```
-
-Caller-supplied regex matcher for `#match?`, `#not-match?`, `#any-match?`, `#any-not-match?`.
-`regex_id` is the interned `StringId` in `Query`, allowing callers to pre-compile matchers
-indexed by `regex_id.index()` before iterating. Matches are unanchored (substring search).
-
-<div class="ref-members" id="of-tree_sitter-TextMatcher">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="tree_sitter-TextMatcher-is_match" data-of="tree_sitter.TextMatcher"><a class="ref-name" href="#tree_sitter-TextMatcher-is_match">tree_sitter.TextMatcher.is_match</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/tree_sitter/query_cursor.blood#L2524" target="_blank" rel="noopener" title="tree_sitter.TextMatcher.is_match on GitHub">pkg/tree_sitter/query_cursor.blood ↗</a></div>
-
-```blood sig
-fn tree_sitter.TextMatcher.is_match(mut s: Self, regex_id: StringId, text: [u8]) -> bool
-```
-
-</div>
 
 
 ## Functions

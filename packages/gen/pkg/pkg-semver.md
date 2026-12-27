@@ -7,7 +7,7 @@ description: Early. Semantic versions and version requirements. 49 public items.
 blood pkg add semver
 ```
 
-This page has the README from [pkg/semver](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/semver) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/semver](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/semver) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Strict SemVer 2.0.0 parsing, ordering, formatting, and Cargo-dialect version requirements. Pure Blood: `caps: []`, no FFI, no `unsafe`, no dependencies beyond `std`.
 

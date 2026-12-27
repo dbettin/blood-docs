@@ -7,7 +7,7 @@ description: Mermaid diagrams, laid out and exported as SVG. 128 public items.
 blood pkg add mermaid
 ```
 
-This page has the README from [pkg/mermaid](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/mermaid) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/mermaid](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/mermaid) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-FFI Mermaid diagram parser, Sugiyama layered layout engine, engine-neutral `Scene` IR, and static SVG 1.1 exporter in `namespace mermaid`. The package uses `caps: []` and contains zero `unsafe` and zero FFI.
 
@@ -134,6 +134,36 @@ The planned adapter maps the `Scene` IR onto `pkg/ui` as follows:
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="mermaid-TextMeasure"><a class="ref-name" href="#mermaid-TextMeasure">mermaid.TextMeasure</a><a class="ref-of" href="#of-mermaid-TextMeasure">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L442" target="_blank" rel="noopener" title="mermaid.TextMeasure on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+pub trait TextMeasure
+```
+
+Pure text-measurement seam injected into layout (zero FFI).
+A UI adapter can supply host text measurements through these two methods.
+
+<div class="ref-members" id="of-mermaid-TextMeasure">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="mermaid-TextMeasure-measure_line" data-of="mermaid.TextMeasure"><a class="ref-name" href="#mermaid-TextMeasure-measure_line">mermaid.TextMeasure.measure_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L443" target="_blank" rel="noopener" title="mermaid.TextMeasure.measure_line on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+fn mermaid.TextMeasure.measure_line(m: Self, text: str, font: FontSpec) -> TextBox
+```
+
+<div class="ref-item" id="mermaid-TextMeasure-measure_wrap" data-of="mermaid.TextMeasure"><a class="ref-name" href="#mermaid-TextMeasure-measure_wrap">mermaid.TextMeasure.measure_wrap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L444" target="_blank" rel="noopener" title="mermaid.TextMeasure.measure_wrap on GitHub">pkg/mermaid/types.blood ↗</a></div>
+
+```blood sig
+fn mermaid.TextMeasure.measure_wrap(m: Self, text: str, font: FontSpec, max_w: f32) -> TextBox
+```
+
+</div>
+
 
 ## Structs
 
@@ -897,36 +927,6 @@ pub enum TextAlign { Left, Center, Right }
 ```
 
 Horizontal text alignment for a laid-out `Label`.
-
-
-## Traits
-
-<div class="ref-item" id="mermaid-TextMeasure"><a class="ref-name" href="#mermaid-TextMeasure">mermaid.TextMeasure</a><a class="ref-of" href="#of-mermaid-TextMeasure">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L442" target="_blank" rel="noopener" title="mermaid.TextMeasure on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-pub trait TextMeasure
-```
-
-Pure text-measurement seam injected into layout (zero FFI).
-A UI adapter can supply host text measurements through these two methods.
-
-<div class="ref-members" id="of-mermaid-TextMeasure">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="mermaid-TextMeasure-measure_line" data-of="mermaid.TextMeasure"><a class="ref-name" href="#mermaid-TextMeasure-measure_line">mermaid.TextMeasure.measure_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L443" target="_blank" rel="noopener" title="mermaid.TextMeasure.measure_line on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-fn mermaid.TextMeasure.measure_line(m: Self, text: str, font: FontSpec) -> TextBox
-```
-
-<div class="ref-item" id="mermaid-TextMeasure-measure_wrap" data-of="mermaid.TextMeasure"><a class="ref-name" href="#mermaid-TextMeasure-measure_wrap">mermaid.TextMeasure.measure_wrap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/mermaid/types.blood#L444" target="_blank" rel="noopener" title="mermaid.TextMeasure.measure_wrap on GitHub">pkg/mermaid/types.blood ↗</a></div>
-
-```blood sig
-fn mermaid.TextMeasure.measure_wrap(m: Self, text: str, font: FontSpec, max_w: f32) -> TextBox
-```
-
-</div>
 
 
 ## Functions

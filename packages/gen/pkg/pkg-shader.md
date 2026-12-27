@@ -7,7 +7,7 @@ description: WGSL fragment shaders that also run on the CPU. 167 public items.
 blood pkg add shader
 ```
 
-This page has the README from [pkg/shader](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/shader) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/shader](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/shader) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 WGSL fragment shaders as data, in pure Blood with no FFI. A shader is one WGSL file. Its
 annotated `struct Params` is its control schema. The package reflects the schema into typed

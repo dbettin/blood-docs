@@ -7,7 +7,7 @@ description: 2D and 3D vectors, matrices and quaternions. 349 public items.
 blood pkg add math
 ```
 
-This page has the README from [pkg/math](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/math) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/math](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/math) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|
@@ -314,6 +314,78 @@ for i in 0..math_box.items.len() {
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="math-tex-MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics">math.tex.MathMetrics</a><a class="ref-of" href="#of-math-tex-MathMetrics">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L193" target="_blank" rel="noopener" title="math.tex.MathMetrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+pub trait MathMetrics
+```
+
+Metrics interface consumed by `layout`. Implemented by `FallbackMetrics` and `MathFont`,
+and open for host adapters supplying tight OS-queried glyph bounding boxes.
+
+<div class="ref-members" id="of-math-tex-MathMetrics">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="math-tex-MathMetrics-assembly_info" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-assembly_info">math.tex.MathMetrics.assembly_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L201" target="_blank" rel="noopener" title="math.tex.MathMetrics.assembly_info on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+fn math.tex.MathMetrics.assembly_info(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16) -> std.Option<AssemblyInfo>
+```
+
+<div class="ref-item" id="math-tex-MathMetrics-assembly_part" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-assembly_part">math.tex.MathMetrics.assembly_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L202" target="_blank" rel="noopener" title="math.tex.MathMetrics.assembly_part on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+fn math.tex.MathMetrics.assembly_part(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16, index: u64) -> std.Option<GlyphPartRecord>
+```
+
+<div class="ref-item" id="math-tex-MathMetrics-constants" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-constants">math.tex.MathMetrics.constants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L194" target="_blank" rel="noopener" title="math.tex.MathMetrics.constants on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+fn math.tex.MathMetrics.constants(m: Self) -> MathConstants
+```
+
+<div class="ref-item" id="math-tex-MathMetrics-glyph_metrics" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-glyph_metrics">math.tex.MathMetrics.glyph_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L195" target="_blank" rel="noopener" title="math.tex.MathMetrics.glyph_metrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+fn math.tex.MathMetrics.glyph_metrics(m: Self, codepoint: u32) -> GlyphMetrics
+```
+
+<div class="ref-item" id="math-tex-MathMetrics-glyph_metrics_by_id" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-glyph_metrics_by_id">math.tex.MathMetrics.glyph_metrics_by_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L196" target="_blank" rel="noopener" title="math.tex.MathMetrics.glyph_metrics_by_id on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+fn math.tex.MathMetrics.glyph_metrics_by_id(m: Self, glyph_id: u16, fallback_cp: u32) -> GlyphMetrics
+```
+
+<div class="ref-item" id="math-tex-MathMetrics-min_connector_overlap" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-min_connector_overlap">math.tex.MathMetrics.min_connector_overlap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L198" target="_blank" rel="noopener" title="math.tex.MathMetrics.min_connector_overlap on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+fn math.tex.MathMetrics.min_connector_overlap(m: Self) -> f32
+```
+
+<div class="ref-item" id="math-tex-MathMetrics-text_metrics" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-text_metrics">math.tex.MathMetrics.text_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L197" target="_blank" rel="noopener" title="math.tex.MathMetrics.text_metrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+fn math.tex.MathMetrics.text_metrics(m: Self, text: str) -> TextMetrics
+```
+
+<div class="ref-item" id="math-tex-MathMetrics-variant" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-variant">math.tex.MathMetrics.variant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L200" target="_blank" rel="noopener" title="math.tex.MathMetrics.variant on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+fn math.tex.MathMetrics.variant(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16, index: u64) -> std.Option<GlyphVariantRecord>
+```
+
+<div class="ref-item" id="math-tex-MathMetrics-variant_count" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-variant_count">math.tex.MathMetrics.variant_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L199" target="_blank" rel="noopener" title="math.tex.MathMetrics.variant_count on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
+
+```blood sig
+fn math.tex.MathMetrics.variant_count(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16) -> u64
+```
+
+</div>
+
 
 ## Structs
 
@@ -2422,78 +2494,6 @@ Formatting style for an equation `Tag`.
 ```blood sig
 pub enum TokenKind { Eof, Char { codepoint: u32 }, Command { span: TextSpan }, LBrace, RBrace, LBracket, RBracket, Caret, Underscore, Amp, DoubleBackslash, Space { mu: i32 } }
 ```
-
-
-## Traits
-
-<div class="ref-item" id="math-tex-MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics">math.tex.MathMetrics</a><a class="ref-of" href="#of-math-tex-MathMetrics">9 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L193" target="_blank" rel="noopener" title="math.tex.MathMetrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-pub trait MathMetrics
-```
-
-Metrics interface consumed by `layout`. Implemented by `FallbackMetrics` and `MathFont`,
-and open for host adapters supplying tight OS-queried glyph bounding boxes.
-
-<div class="ref-members" id="of-math-tex-MathMetrics">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="math-tex-MathMetrics-assembly_info" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-assembly_info">math.tex.MathMetrics.assembly_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L201" target="_blank" rel="noopener" title="math.tex.MathMetrics.assembly_info on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-fn math.tex.MathMetrics.assembly_info(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16) -> std.Option<AssemblyInfo>
-```
-
-<div class="ref-item" id="math-tex-MathMetrics-assembly_part" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-assembly_part">math.tex.MathMetrics.assembly_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L202" target="_blank" rel="noopener" title="math.tex.MathMetrics.assembly_part on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-fn math.tex.MathMetrics.assembly_part(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16, index: u64) -> std.Option<GlyphPartRecord>
-```
-
-<div class="ref-item" id="math-tex-MathMetrics-constants" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-constants">math.tex.MathMetrics.constants</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L194" target="_blank" rel="noopener" title="math.tex.MathMetrics.constants on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-fn math.tex.MathMetrics.constants(m: Self) -> MathConstants
-```
-
-<div class="ref-item" id="math-tex-MathMetrics-glyph_metrics" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-glyph_metrics">math.tex.MathMetrics.glyph_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L195" target="_blank" rel="noopener" title="math.tex.MathMetrics.glyph_metrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-fn math.tex.MathMetrics.glyph_metrics(m: Self, codepoint: u32) -> GlyphMetrics
-```
-
-<div class="ref-item" id="math-tex-MathMetrics-glyph_metrics_by_id" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-glyph_metrics_by_id">math.tex.MathMetrics.glyph_metrics_by_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L196" target="_blank" rel="noopener" title="math.tex.MathMetrics.glyph_metrics_by_id on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-fn math.tex.MathMetrics.glyph_metrics_by_id(m: Self, glyph_id: u16, fallback_cp: u32) -> GlyphMetrics
-```
-
-<div class="ref-item" id="math-tex-MathMetrics-min_connector_overlap" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-min_connector_overlap">math.tex.MathMetrics.min_connector_overlap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L198" target="_blank" rel="noopener" title="math.tex.MathMetrics.min_connector_overlap on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-fn math.tex.MathMetrics.min_connector_overlap(m: Self) -> f32
-```
-
-<div class="ref-item" id="math-tex-MathMetrics-text_metrics" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-text_metrics">math.tex.MathMetrics.text_metrics</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L197" target="_blank" rel="noopener" title="math.tex.MathMetrics.text_metrics on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-fn math.tex.MathMetrics.text_metrics(m: Self, text: str) -> TextMetrics
-```
-
-<div class="ref-item" id="math-tex-MathMetrics-variant" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-variant">math.tex.MathMetrics.variant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L200" target="_blank" rel="noopener" title="math.tex.MathMetrics.variant on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-fn math.tex.MathMetrics.variant(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16, index: u64) -> std.Option<GlyphVariantRecord>
-```
-
-<div class="ref-item" id="math-tex-MathMetrics-variant_count" data-of="math.tex.MathMetrics"><a class="ref-name" href="#math-tex-MathMetrics-variant_count">math.tex.MathMetrics.variant_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/math/tex/metrics.blood#L199" target="_blank" rel="noopener" title="math.tex.MathMetrics.variant_count on GitHub">pkg/math/tex/metrics.blood ↗</a></div>
-
-```blood sig
-fn math.tex.MathMetrics.variant_count(m: Self, axis: math.tex.MathMetrics.Axis, glyph_id: u16) -> u64
-```
-
-</div>
 
 
 ## Functions

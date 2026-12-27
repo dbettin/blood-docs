@@ -7,7 +7,7 @@ description: Early. Vector and matrix routines, in Blood or on Accelerate and Op
 blood pkg add blas
 ```
 
-This page has the README from [pkg/blas](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/blas) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/blas](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/blas) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|

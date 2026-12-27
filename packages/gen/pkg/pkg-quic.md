@@ -7,7 +7,7 @@ description: Early. QUIC through ngtcp2 and OpenSSL. 158 public items.
 blood pkg add quic
 ```
 
-This page has the README from [pkg/quic](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/quic) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/quic](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/quic) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Interoperable QUIC v1 transport (RFC 9000, RFC 9001, RFC 9002, RFC 9221, RFC 9287) for Blood (`namespace quic`), backed by [`libngtcp2`](https://github.com/ngtcp2/ngtcp2), `libngtcp2_crypto_ossl`, and OpenSSL via a narrow C11 shim (`quic_shim.c`) and explicit `quic.Native` FFI bindings.
 

@@ -7,7 +7,7 @@ description: Early. Entities and escaping. 198 public items.
 blood pkg add html
 ```
 
-This page has the README from [pkg/html](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/html) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/html](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/html) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 WHATWG HTML character reference decoding, sealed `Html`, `Css`, `Js`, and `Url` types, `Srcset`,
 `Css.Value`, `Style`, `Attr` and `Attrs`, context-aware `html"..."` and `html.strict"..."` string
@@ -405,6 +405,40 @@ Every non-`_into` `escape_*` helper returns a `str` (`escape_css_value` also dec
 Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
+
+## Traits
+
+<div class="ref-item" id="html-Render"><a class="ref-name" href="#html-Render">html.Render</a><a class="ref-of" href="#of-html-Render">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/render.blood#L17" target="_blank" rel="noopener" title="html.Render on GitHub">pkg/html/render.blood ↗</a></div>
+
+```blood sig
+pub trait Render
+```
+
+Pure, context-aware rendering into an `Interpolator`.
+
+Implementations may call `Interpolator.text`, `Interpolator.html`, `Interpolator.val`,
+`Interpolator.with_buffer`, and `Interpolator.record_error`. Calling `Interpolator.lit`
+inside `render_into` is refused (latching `Error.DisallowedHole("literal")`) so values cannot
+alter the enclosing template's parser context.
+
+Built-in implementations cover `()`, `str`, `bool`, `u8`..`u64`, `i8`..`i64`, `f32`, `f64`,
+`Html`, `Css`, `Css.Value`, `Style`, `Js`, `Url`, `Srcset`, `Attr`, `Attrs`,
+`Json` (via `json`), `Option<T>`, `Vec<T>`, and `[T]` (`T: Render`). For borrowed
+`view str` values in template holes, pass `slice.to_owned()` (or call `Interpolator.text`
+directly inside `render_into`); for fixed-size arrays `[T; N]`, pass a slice `arr[0..N]`.
+
+<div class="ref-members" id="of-html-Render">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="html-Render-render_into" data-of="html.Render"><a class="ref-name" href="#html-Render-render_into">html.Render.render_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/render.blood#L18" target="_blank" rel="noopener" title="html.Render.render_into on GitHub">pkg/html/render.blood ↗</a></div>
+
+```blood sig
+fn html.Render.render_into(v: Self, mut b: Interpolator)
+```
+
+</div>
+
 
 ## Structs
 
@@ -2117,40 +2151,6 @@ Failure returned by strict `html` constructors, validators, and builders.
 - `InvalidCss { value: str }`: A CSS value, custom property, selector, or layer name fell outside the safe allowlist.
 - `InvalidMediaType { value: str }`: A media type fell outside the allowlist for a `data:` URL or JSON `<script>` block.
 - `MalformedTemplate { at: u64 }`: A template ended mid-construct or contained ambiguous markup at static byte offset `at`, or a scoped callback replaced its `mut` builder (`at` is `0` outside a template).
-
-
-## Traits
-
-<div class="ref-item" id="html-Render"><a class="ref-name" href="#html-Render">html.Render</a><a class="ref-of" href="#of-html-Render">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/render.blood#L17" target="_blank" rel="noopener" title="html.Render on GitHub">pkg/html/render.blood ↗</a></div>
-
-```blood sig
-pub trait Render
-```
-
-Pure, context-aware rendering into an `Interpolator`.
-
-Implementations may call `Interpolator.text`, `Interpolator.html`, `Interpolator.val`,
-`Interpolator.with_buffer`, and `Interpolator.record_error`. Calling `Interpolator.lit`
-inside `render_into` is refused (latching `Error.DisallowedHole("literal")`) so values cannot
-alter the enclosing template's parser context.
-
-Built-in implementations cover `()`, `str`, `bool`, `u8`..`u64`, `i8`..`i64`, `f32`, `f64`,
-`Html`, `Css`, `Css.Value`, `Style`, `Js`, `Url`, `Srcset`, `Attr`, `Attrs`,
-`Json` (via `json`), `Option<T>`, `Vec<T>`, and `[T]` (`T: Render`). For borrowed
-`view str` values in template holes, pass `slice.to_owned()` (or call `Interpolator.text`
-directly inside `render_into`); for fixed-size arrays `[T; N]`, pass a slice `arr[0..N]`.
-
-<div class="ref-members" id="of-html-Render">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="html-Render-render_into" data-of="html.Render"><a class="ref-name" href="#html-Render-render_into">html.Render.render_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/html/render.blood#L18" target="_blank" rel="noopener" title="html.Render.render_into on GitHub">pkg/html/render.blood ↗</a></div>
-
-```blood sig
-fn html.Render.render_into(v: Self, mut b: Interpolator)
-```
-
-</div>
 
 
 ## Functions

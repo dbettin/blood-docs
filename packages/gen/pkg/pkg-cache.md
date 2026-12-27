@@ -7,7 +7,7 @@ description: Early. Bounded caches with LRU or TinyLFU eviction and expiry. 109 
 blood pkg add cache
 ```
 
-This page has the README from [pkg/cache](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/cache) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/cache](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/cache) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood, zero-`unsafe`, zero-FFI bounded generic caches (`Lru`, `Cache`, `ShardedLru`, `ShardedCache`, and `Loading`) with no ambient capabilities (`caps: []`).
 

@@ -7,7 +7,7 @@ description: Early. Reads and writes FFV1 lossless video frames. 24 public items
 blood pkg add ffv1
 ```
 
-This page has the README from [pkg/ffv1](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/ffv1) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/ffv1](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/ffv1) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Encode or decode one lossless video frame in memory. Add `Dep { name: "ffv1" }`
 to a workspace package. The container supplies the frame size, configuration

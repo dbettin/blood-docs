@@ -7,7 +7,7 @@ description: Early. Bloom and cuckoo filters, HyperLogLog, Count-Min and KLL. 13
 blood pkg add sketch
 ```
 
-This page has the README from [pkg/sketch](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/sketch) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/sketch](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/sketch) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Probabilistic data structures and streaming sketches in pure Blood. `caps: []`, zero FFI, zero `unsafe`.
 

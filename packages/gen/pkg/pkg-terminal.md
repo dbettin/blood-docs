@@ -7,7 +7,7 @@ description: Terminal screens, input decoding and drawing, under `tui`. 441 publ
 blood pkg add terminal
 ```
 
-This page has the README from [pkg/terminal](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/terminal) at v0.0.24, then [every public item](#api). Its code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/terminal](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/terminal) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Terminal cell model, diff frame encoder, streaming input decoder, and synchronous host layer (`namespace terminal`; depends on `ansi` and `ui.tokens`). On macOS and Linux, host wait/wake/winsize live in `std/rt/term_exit/host.blood` and abnormal-exit cleanup lives in `std/rt/term_exit/` (zero POSIX C); on Windows, `win_console.blood` calls `kernel32` directly and pairs with `std/rt/term_exit/win_exit.blood` for abnormal-exit cleanup (zero Windows C).
 
