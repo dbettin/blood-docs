@@ -327,6 +327,16 @@ never needs to dismantle a linear descriptor via `into_raw` / `from_raw`. `raw` 
 so code outside `std.os` cannot forge arbitrary descriptor numbers, and `Fd.borrow` /
 `DirFd.borrow` tie the handle's scoped borrow origin directly to its owning descriptor.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let fd = std.os.from_raw(7)
+let a = fd.borrow()
+let line = "$a, same as a second borrow: ${a == fd.borrow()}"
+let _ = std.os.into_raw(move fd)
+std.sys.Stdio.write_out("$line\n")?
+```
+
 <div class="ref-members" id="of-std-os-BorrowedFd">
 
 <p class="ref-sub">Methods</p>
@@ -400,6 +410,15 @@ pub fn std.os.BorrowedFd.raw_fd(fd: std.os.BorrowedFd) -> i32
 The underlying OS descriptor number while the borrowed owner remains open.
 Intended for stdlib-internal syscall wrappers.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let fd = std.os.from_raw(9)
+let n: i32 = fd.borrow().raw_fd()
+let _ = std.os.into_raw(move fd)
+std.sys.Stdio.write_out("raw_fd = $n\n")?
+```
+
 <div class="ref-item" id="std-os-BorrowedFd-read" data-of="std.os.BorrowedFd"><a class="ref-name" href="#std-os-BorrowedFd-read">std.os.BorrowedFd.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd.blood#L261" target="_blank" rel="noopener" title="std.os.BorrowedFd.read on GitHub">std/os/fd.blood ↗</a></div>
 
 ```blood sig
@@ -420,6 +439,13 @@ pub struct std.os.DarwinSigaction { handler: u64, mask: u32, flags: i32 }
 Darwin `struct sigaction` (`16` bytes, 8-aligned): `sa_handler` at 0, `sa_mask` (`sigset_t`
 = `u32`) at 8, and `sa_flags` (`i32`) at 12.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let act = std.os.DarwinSigaction { handler: std.os.SIG_DFL, mask: 0, flags: 0 }
+std.sys.Stdio.write_out("default action: ${act.handler == std.os.SIG_DFL}, mask ${act.mask}\n")?
+```
+
 <div class="ref-item" id="std-os-DirCursor"><a class="ref-name" href="#std-os-DirCursor">std.os.DirCursor</a><a class="ref-of" href="#of-std-os-DirCursor">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd/dirent.blood#L24" target="_blank" rel="noopener" title="std.os.DirCursor on GitHub">std/os/fd/dirent.blood ↗</a></div>
 
 ```blood sig
@@ -429,6 +455,14 @@ pub struct std.os.DirCursor
 Streaming zero-allocation cursor over raw `getdents64` / `__getdirentries64` chunks read into a
 caller-owned `std.bytes.Bytes` scratch buffer. Skips `.` and `..`, validates record framing and
 trailing NUL bytes, and supports arbitrary non-UTF-8 entry names.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// A cursor over a chunk some reader already filled, starting at record offset 48.
+let cur = std.os.DirCursor.over(4096, 48)
+std.sys.Stdio.write_out("at ${cur.at()} of ${cur.chunk_bytes()} bytes\n")?
+```
 
 <div class="ref-members" id="of-std-os-DirCursor">
 
@@ -466,6 +500,13 @@ pub fn std.os.DirCursor.new() -> std.os.DirCursor
 ```
 
 Creates a fresh `DirCursor` positioned at the start of an open `DirFd`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let cur = std.os.DirCursor.new()
+std.sys.Stdio.write_out("at ${cur.at()}, chunk ${cur.chunk_bytes()} bytes\n")?
+```
 
 <div class="ref-item" id="std-os-DirCursor-next" data-of="std.os.DirCursor"><a class="ref-name" href="#std-os-DirCursor-next">std.os.DirCursor.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd/dirent.blood#L196" target="_blank" rel="noopener" title="std.os.DirCursor.next on GitHub">std/os/fd/dirent.blood ↗</a></div>
 
@@ -968,6 +1009,15 @@ pub struct std.os.EpollEvents { words: [u32; 256] }
 The room 64 `epoll_event`s take: 768 bytes on x86_64, 1024 on aarch64, so the buffer is
 always the larger and [`std.os.epoll_layout`](std-os.html#std-os-epoll_layout) reads the kernel's own stride back.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Room for 64 events at the larger aarch64 stride (4 words each).
+let buf = std.os.EpollEvents { words: [0u32; 256] }
+let layout = std.os.epoll_layout(std.os.CpuArch.Aarch64)
+std.sys.Stdio.write_out("${buf.words.len} words hold ${buf.words.len / layout.stride} events\n")?
+```
+
 <div class="ref-item" id="std-os-EpollEvents512"><a class="ref-name" href="#std-os-EpollEvents512">std.os.EpollEvents512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L342" target="_blank" rel="noopener" title="std.os.EpollEvents512 on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -994,6 +1044,15 @@ pub struct std.os.Errno { code: i32 }
 
 A POSIX `errno` code raised when a fallible `std.os.Libc` function returns a negative value.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ENOENT }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+let got = try { std.os.validate_single_leaf_bytes_in(false, "..")?; "ok" } catch { e => "failed with ${e.name()}" }
+std.sys.Stdio.write_out("\"..\": $got\n")?
+```
+
 <div class="ref-members" id="of-std-os-Errno">
 
 <p class="ref-sub">Methods</p>
@@ -1007,6 +1066,13 @@ pub fn std.os.Errno.message(e: std.os.Errno) -> str
 What `strerror` says for `e` on the build target (`No such file or directory`); a code std
 doesn't name reads as the C library's fallback, `Unknown error: 140` (`Unknown error 140` on
 Linux).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.os.Errno { code: std.os.ENOENT }.message()}\n")?
+std.sys.Stdio.write_out("${std.os.Errno { code: std.os.EACCES }.message()}\n")?
+```
 
 <div class="ref-item" id="std-os-Errno-name" data-of="std.os.Errno"><a class="ref-name" href="#std-os-Errno-name">std.os.Errno.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno.blood#L7" target="_blank" rel="noopener" title="std.os.Errno.name on GitHub">std/os/errno.blood ↗</a></div>
 
@@ -1037,6 +1103,16 @@ An owned OS file descriptor. `linear`, so forgetting `std.os.close(move fd)` is 
 destructure an `Fd`. Read the number with `fd.borrow().raw_fd()` or transfer ownership
 with [`std.os.into_raw`](std-os.html#std-os-into_raw) and [`std.os.from_raw`](std-os.html#std-os-from_raw).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Fd is linear: it must be closed or handed back with into_raw.
+let fd = std.os.from_raw(0)
+let line = "descriptor ${fd.borrow().raw_fd()}"
+let raw = std.os.into_raw(move fd)
+std.sys.Stdio.write_out("$line, released as $raw\n")?
+```
+
 <div class="ref-members" id="of-std-os-Fd">
 
 <p class="ref-sub">Methods</p>
@@ -1048,6 +1124,17 @@ pub fn std.os.Fd.borrow(f: view std.os.Fd) -> std.os.BorrowedFd from { f }
 ```
 
 Borrows `f` as a non-owning [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd) without consuming or dismantling `f`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let fd = std.os.from_raw(4)
+let b: std.os.BorrowedFd = fd.borrow()
+// Borrowing leaves fd owned, so it still has to be released.
+let n = b.raw_fd()
+let _ = std.os.into_raw(move fd)
+std.sys.Stdio.write_out("borrowed descriptor $n\n")?
+```
 
 <div class="ref-item" id="std-os-Fd-fstat" data-of="std.os.Fd"><a class="ref-name" href="#std-os-Fd-fstat">std.os.Fd.fstat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd.blood#L437" target="_blank" rel="noopener" title="std.os.Fd.fstat on GitHub">std/os/fd.blood ↗</a></div>
 
@@ -1118,6 +1205,16 @@ Access and modification timestamps (`const struct timespec times[2]`) for [`std.
 and [`std.os.utimensat`](std-os.html#std-os-utimensat). Set `nsec` to [`std.os.UTIME_NOW`](std-os.html#std-os-UTIME_NOW) or [`std.os.UTIME_OMIT`](std-os.html#std-os-UTIME_OMIT) to stamp
 the current time or leave a slot unchanged.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let t = std.os.FileTimes {
+    access: std.os.Timespec { sec: 1_700_000_000, nsec: 0 },
+    modified: std.os.Timespec { sec: 1_700_000_060, nsec: 500 },
+}
+std.sys.Stdio.write_out("modified ${t.modified.sec - t.access.sec} s after access\n")?
+```
+
 <div class="ref-item" id="std-os-Kevent64"><a class="ref-name" href="#std-os-Kevent64">std.os.Kevent64</a><a class="ref-of" href="#of-std-os-Kevent64">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L243" target="_blank" rel="noopener" title="std.os.Kevent64 on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -1127,6 +1224,13 @@ pub struct std.os.Kevent64 { ident: u64, filter: i16, flags: u16, fflags: u32, d
 Darwin's `struct kevent64_s` (48 bytes, 8-aligned): one change or event for `kevent64`.
 `filter` is a negative constant (`EVFILT_READ` = -1, `EVFILT_WRITE` = -2), never a bitmask.
 `fflags`, `data` and `ext` default to zero, so a constructor names only what it sets.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let ev = std.os.Kevent64 { ident: 3, filter: std.os.EVFILT_READ, flags: std.os.EV_ADD | std.os.EV_CLEAR, udata: 42 }
+std.sys.Stdio.write_out("ident ${ev.ident} filter ${ev.filter} flags ${ev.flags} udata ${ev.udata} data ${ev.data}\n")?
+```
 
 <div class="ref-members" id="of-std-os-Kevent64">
 
@@ -1148,6 +1252,13 @@ pub fn std.os.Kevent64.zero() -> std.os.Kevent64
 ```
 
 An all-zero `Kevent64`, to fill an event buffer before `Poll.wait` writes into it.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let ev = std.os.Kevent64.zero()
+std.sys.Stdio.write_out("ident ${ev.ident} filter ${ev.filter} flags ${ev.flags}\n")?
+```
 
 </div>
 
@@ -1190,6 +1301,13 @@ Linux glibc and musl `struct sigaction` (`152` bytes, 8-aligned): `sa_handler` a
 (`128` bytes) at 8, `sa_flags` at 136, and `sa_restorer` at 144. Android's Bionic orders the
 fields differently.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let act = std.os.LinuxSigaction { handler: std.os.SIG_IGN, mask: [0u64; 16], flags: 0, pad: 0, restorer: 0 }
+std.sys.Stdio.write_out("ignores the signal: ${act.handler == std.os.SIG_IGN}\n")?
+```
+
 <div class="ref-item" id="std-os-OsNames"><a class="ref-name" href="#std-os-OsNames">std.os.OsNames</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L60" target="_blank" rel="noopener" title="std.os.OsNames on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -1209,6 +1327,15 @@ The descriptors one `poll` waits on at once: sixteen `struct pollfd` in a row (1
 `nfds` counting the filled ones at the front. A wait on more goes in rounds, or through
 `std.os.Poll`, the kernel's own readiness queue. `Libc.poll` takes one of these by pointer.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let b = std.os.poll_batch(3, std.os.POLLIN)
+b.items[1] = std.os.PollFd { fd: 4, events: std.os.POLLOUT, revents: 0 }
+// Pass nfds = 2 to poll so it reads the first two entries.
+std.sys.Stdio.write_out("${b.items[0].fd}:${b.items[0].events} ${b.items[1].fd}:${b.items[1].events}\n")?
+```
+
 <div class="ref-item" id="std-os-PollFd"><a class="ref-name" href="#std-os-PollFd">std.os.PollFd</a><a class="ref-of" href="#of-std-os-PollFd">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L213" target="_blank" rel="noopener" title="std.os.PollFd on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -1217,6 +1344,13 @@ pub struct std.os.PollFd { fd: i32, events: i16, revents: i16 }
 
 One `struct pollfd` (8 bytes): the descriptor, the `POLL*` events wanted and the ones it
 reported.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let p = std.os.PollFd { fd: 5, events: std.os.POLLIN, revents: std.os.POLLIN | std.os.POLLHUP }
+std.sys.Stdio.write_out("fd ${p.fd} readable: ${(p.revents & std.os.POLLIN) != 0}, hung up: ${(p.revents & std.os.POLLHUP) != 0}\n")?
+```
 
 <div class="ref-members" id="of-std-os-PollFd">
 
@@ -1243,6 +1377,14 @@ Zero-copy coordinates of one non-dot entry inside a `DirCursor` buffer (`buf[nam
 guaranteed NUL-terminated at `buf[name_off + name_len] == 0`). `dtype` is the kernel `DT_*` byte
 (`0` = `DT_UNKNOWN`, `4` = `DT_DIR`, `8` = `DT_REG`, `10` = `DT_LNK`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let d = std.os.RawDirent { name_off: 19, name_len: 5, dtype: 4 }
+std.sys.Stdio.write_out("$d\n")?
+std.sys.Stdio.write_out("is a directory: ${d.dtype == 4u8}\n")?
+```
+
 <div class="ref-item" id="std-os-SignalfdSiginfo"><a class="ref-name" href="#std-os-SignalfdSiginfo">std.os.SignalfdSiginfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L373" target="_blank" rel="noopener" title="std.os.SignalfdSiginfo on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -1265,6 +1407,14 @@ in network byte order. Darwin starts it with `len` (16) and a one-byte `family` 
 Linux with a two-byte little-endian `family`, so there `len` holds 2 and `family` 0
 (`std.os.sockaddr_in`). Crosses into C by pointer.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let sa = std.os.sockaddr_in(std.os.htons(8080), std.os.htonl(0x7f00_0001))
+// port and addr are in network byte order; len and family depend on the OS.
+std.sys.Stdio.write_out("port field ${sa.port}, decoded ${std.os.sockaddr_decode(sa, 16)?}\n")?
+```
+
 <div class="ref-item" id="std-os-SockLen"><a class="ref-name" href="#std-os-SockLen">std.os.SockLen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L165" target="_blank" rel="noopener" title="std.os.SockLen on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -1274,6 +1424,14 @@ pub struct std.os.SockLen { len: u32 }
 `socklen_t` (4 bytes) passed by pointer: the room `accept` may fill on the way in, the
 address length it wrote on the way out.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// The room getpeername may fill; the kernel writes the real length back.
+let len = std.os.SockLen { len: 128 }
+std.sys.Stdio.write_out("room: ${len.len} bytes\n")?
+```
+
 <div class="ref-item" id="std-os-SockOpt"><a class="ref-name" href="#std-os-SockOpt">std.os.SockOpt</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L172" target="_blank" rel="noopener" title="std.os.SockOpt on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -1281,6 +1439,13 @@ pub struct std.os.SockOpt { value: i32 }
 ```
 
 An integer socket option value, the 4 bytes `setsockopt` reads through `optval`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let on = std.os.SockOpt { value: 1 }
+std.sys.Stdio.write_out("setsockopt reads ${on.value}\n")?
+```
 
 <div class="ref-item" id="std-os-SockValue"><a class="ref-name" href="#std-os-SockValue">std.os.SockValue</a><a class="ref-of" href="#of-std-os-SockValue">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L182" target="_blank" rel="noopener" title="std.os.SockValue on GitHub">std/os.blood ↗</a></div>
 
@@ -1292,6 +1457,15 @@ The buffer a kernel call fills through a pointer: 128 zero bytes, enough for `ge
 (`TCP_INFO`, 104 or 112 bytes; an integer option takes the first 4, `std.os.get_option`) and
 `ioctl`'s request-sized argument (a `struct winsize` is 8, a `termios` 72). The caller reads the
 bytes back in the layout its `level`/`request` defines.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let v = std.os.SockValue { bytes: [0u8; 128] }
+v.put_u32_le(0, 212_992)
+std.sys.Stdio.write_out("first four bytes: ${v.bytes[0]} ${v.bytes[1]} ${v.bytes[2]} ${v.bytes[3]}\n")?
+std.sys.Stdio.write_out("as an integer option: ${v.load_u32_le(0)}\n")?
+```
 
 <div class="ref-members" id="of-std-os-SockValue">
 
@@ -1306,6 +1480,15 @@ pub fn std.os.SockValue.load_u32_le(value: std.os.SockValue, at: u64) -> u32 req
 The little-endian `u32` at byte offset `at` of `value`: the integer a `getsockopt` option or an
 `ioctl` request answers with. Both kernels' numbers are little-endian on the targets `std`
 supports (x86_64 and arm64), so the bytes are read in place.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let v = std.os.SockValue { bytes: [0u8; 128] }
+v.bytes[4] = 0x10
+v.bytes[5] = 0x27
+std.sys.Stdio.write_out("u32 at byte 4: ${v.load_u32_le(4)}\n")?
+```
 
 <div class="ref-item" id="std-os-SockValue-load_u64_le" data-of="std.os.SockValue"><a class="ref-name" href="#std-os-SockValue-load_u64_le">std.os.SockValue.load_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L194" target="_blank" rel="noopener" title="std.os.SockValue.load_u64_le on GitHub">std/os.blood ↗</a></div>
 
@@ -1323,6 +1506,14 @@ pub fn std.os.SockValue.put_u32_le(mut value: std.os.SockValue, at: u64, x: u32)
 
 Writes little-endian `x` at byte offset `at` of `value`, the layout `std.os.SockValue.load_u32_le` reads
 and a fake layer answers a `getsockopt`/`ioctl` with.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let v = std.os.SockValue { bytes: [0u8; 128] }
+v.put_u32_le(8, 0x0102_0304)
+std.sys.Stdio.write_out("bytes 8..12: ${v.bytes[8]} ${v.bytes[9]} ${v.bytes[10]} ${v.bytes[11]}\n")?
+```
 
 <div class="ref-item" id="std-os-SockValue-put_u64_le" data-of="std.os.SockValue"><a class="ref-name" href="#std-os-SockValue-put_u64_le">std.os.SockValue.put_u64_le</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L205" target="_blank" rel="noopener" title="std.os.SockValue.put_u64_le on GitHub">std/os.blood ↗</a></div>
 
@@ -1342,6 +1533,15 @@ pub struct std.os.StatxBuf { mask: u32, blksize: u32, attributes: u64, nlink: u3
 
 Fixed-width 256-byte Linux `struct statx` UAPI buffer (`<linux/stat.h>`). Pure integer fields
 keep foreign tag validation zero-cost on every `statx(2)` call.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let stx = std.os.zero_statx()
+stx.mask = std.os.STATX_SIZE
+stx.size = 4096
+std.sys.Stdio.write_out("size known: ${(stx.mask & std.os.STATX_SIZE) != 0}, size ${stx.size}\n")?
+```
 
 <div class="ref-members" id="of-std-os-StatxBuf">
 
@@ -1420,6 +1620,20 @@ What one attempt at a syscall the kernel can interrupt answered: `Done` with the
 `Again` when a signal interrupted it before it did anything, or `Err` with the `errno` any other
 failure left.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let tries: [std.os.Attempt<i64>; 3] = [.Done { value: 12 }, .Again, .Err { code: std.os.EBADF }]
+for t in tries {
+    let s: str = match t {
+        .Done { value } => "done: $value",
+        .Again => "interrupted, try again",
+        .Err { code } => "failed: ${std.os.Errno { code }.name()}",
+    }
+    std.sys.Stdio.write_out("$s\n")?
+}
+```
+
 <div class="ref-item" id="std-os-CpuArch"><a class="ref-name" href="#std-os-CpuArch">std.os.CpuArch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L157" target="_blank" rel="noopener" title="std.os.CpuArch on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -1429,6 +1643,14 @@ pub enum std.os.CpuArch { X86_64, Aarch64 }
 The CPU a host runs: the kernel records std reads differ between them. Linux packs
 `struct epoll_event` to 12 bytes on x86_64 and pads it to 16 with `data` at byte 8 on
 aarch64, and puts `struct stat`'s `st_mode` at byte 24 on x86_64 and byte 16 on aarch64.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let arch = std.os.CpuArch.Aarch64
+let name: str = match arch { .X86_64 => "x86_64", .Aarch64 => "aarch64" }
+std.sys.Stdio.write_out("$name epoll_event stride: ${std.os.epoll_layout(arch).stride} words\n")?
+```
 
 <div class="ref-item" id="std-os-KtlsCipher"><a class="ref-name" href="#std-os-KtlsCipher">std.os.KtlsCipher</a><a class="ref-of" href="#of-std-os-KtlsCipher">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/ktls.blood#L132" target="_blank" rel="noopener" title="std.os.KtlsCipher on GitHub">std/os/ktls.blood ↗</a></div>
 
@@ -1484,6 +1706,13 @@ pub enum std.os.Os { Linux, MacOs, Windows, Wasm }
 The operating system this build targets. Variant tag order (`0..=3`) matches
 `@target(os = ...)` mask bits (`0..=3`) and `std.os.target_os()`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.os.Os.Linux} ${std.os.Os.MacOs} ${std.os.Os.Windows} ${std.os.Os.Wasm}\n")?
+std.sys.Stdio.write_out("Linux < Wasm: ${std.os.Os.Linux < std.os.Os.Wasm}\n")?
+```
+
 <div class="ref-item" id="std-os-TcpConnectStart"><a class="ref-name" href="#std-os-TcpConnectStart">std.os.TcpConnectStart</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L1711" target="_blank" rel="noopener" title="std.os.TcpConnectStart on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
@@ -1497,6 +1726,18 @@ Both variants carry an owned, non-blocking, close-on-exec stream socket (`O_NONB
 [`std.os.stream_options`](std-os.html#std-os-stream_options) (`TCP_NODELAY`, and `SO_NOSIGPIPE` on Darwin) applied; for
 `InProgress`, wait for writability and call [`std.os.tcp_connect_finish`](std-os.html#std-os-tcp_connect_finish) to inspect
 `SO_ERROR` and apply `stream_options`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// A real dial returns this from std.os.tcp_connect_start; here the socket is a stand-in number.
+let start = std.os.TcpConnectStart.InProgress { fd: std.os.from_raw(8) }
+let (state, raw): (str, i32) = match start {
+    std.os.TcpConnectStart.Connected { fd } => ("connected", std.os.into_raw(move fd)),
+    std.os.TcpConnectStart.InProgress { fd } => ("in progress", std.os.into_raw(move fd)),
+}
+std.sys.Stdio.write_out("$state on descriptor $raw\n")?
+```
 
 <div class="ref-item" id="std-os-WinFdKind"><a class="ref-name" href="#std-os-WinFdKind">std.os.WinFdKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/win_fd_table.blood#L876" target="_blank" rel="noopener" title="std.os.WinFdKind on GitHub">std/os/win_fd_table.blood ↗</a></div>
 
@@ -2078,6 +2319,17 @@ Raw OS bytes of the `index`th command-line argument after the program's own name
 
 Reads through the active `std.sys.Env`; [`std.os.args`](std-os.html#std-os-args) gives the same arguments as text.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.push_arg("in.txt")
+    let first: str = match std.os.arg_bytes(0) { .Some(b) => std.bytes.to_str(b.view_of())?, .None => "none" }
+    let past = std.os.arg_bytes(1) is .None
+    std.sys.Stdio.write_out("arg 0: $first, past the end is None: $past\n")?
+}
+```
+
 <div class="ref-item" id="std-os-args"><a class="ref-name" href="#std-os-args">std.os.args</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L495" target="_blank" rel="noopener" title="std.os.args on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -2093,6 +2345,17 @@ enough: no `.Ffi`, because no C argument table is wired. A test that wires its o
 invalid UTF-8 bytes decode lossily with `U+FFFD` instead of trapping. [`std.os.args_bytes`](std-os.html#std-os-args_bytes)
 hands back the same words as raw OS bytes under the same `.Env`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.push_arg("-l")
+    std.sys.Env.Test.push_arg("a b")
+    let args = std.os.args()
+    std.sys.Stdio.write_out("${args.len()} args: ${args}\n")?
+}
+```
+
 <div class="ref-item" id="std-os-args_bytes"><a class="ref-name" href="#std-os-args_bytes">std.os.args_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L537" target="_blank" rel="noopener" title="std.os.args_bytes on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -2103,6 +2366,19 @@ Raw OS bytes of every command-line argument after the program's own name, in ord
 UTF-8 validation on POSIX (UTF-8 bytes decoded from UTF-16 `GetCommandLineW()` on Windows).
 
 Collects [`std.os.arg_bytes`](std-os.html#std-os-arg_bytes) until the first `None`. An empty argument is still a word.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.push_arg("x")
+    std.sys.Env.Test.push_arg("")
+    std.sys.Env.Test.push_arg_bytes(b"\xff")
+    let words = std.os.args_bytes()
+    // The empty argument still counts, and 0xff stays one raw byte.
+    std.sys.Stdio.write_out("${words.len()} words, lengths ${words[0].len()} ${words[1].len()} ${words[2].len()}\n")?
+}
+```
 
 <div class="ref-item" id="std-os-argv0_bytes"><a class="ref-name" href="#std-os-argv0_bytes">std.os.argv0_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L519" target="_blank" rel="noopener" title="std.os.argv0_bytes on GitHub">std/os.blood ↗</a></div>
 
@@ -2121,6 +2397,36 @@ table, so a package declaring `caps: [.Env]` reads it with no `.Ffi`. Reads thro
 `std.sys.Env` ([`std.sys.Env.arg0_bytes`](std-sys.html#std-sys-Env-arg0_bytes)), like [`std.os.arg_bytes`](std-os.html#std-os-arg_bytes); layers that do not
 override it return `None`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }" data-top>Example</p>
+
+```blood show
+// An environment whose only answer is argv[0], for the argv0_bytes example.
+priv layer Argv0ExampleEnv: std.sys.Env {
+    fn var(_name: str) -> Option<str> { Option.None }
+    fn var_bytes(_name: str) -> Option<std.bytes.Bytes> { Option.None }
+    fn vars_bytes() -> Vec<std.sys.EnvEntryBytes> { Vec.new() }
+    fn arg(_i: u64) -> Option<str> { Option.None }
+    fn arg0_bytes() -> Option<std.bytes.Bytes> {
+        let b = std.bytes.Bytes.with_capacity(6)
+        b.push_str("./tool")
+        Option.Some(move b)
+    }
+    fn arg_bytes(_i: u64) -> Option<std.bytes.Bytes> { Option.None }
+    fn hostname() -> str fails { std.sys.IoError } { "" }
+}
+```
+
+```blood show
+provide { Argv0ExampleEnv } {
+    let name: str = match std.os.argv0_bytes() { .Some(b) => std.bytes.to_str(b.view_of())?, .None => "none" }
+    std.sys.Stdio.write_out("argv[0]: $name\n")?
+}
+// Env.Test and Env.Fixed have no argv[0].
+provide { std.sys.Env.Test } {
+    std.sys.Stdio.write_out("under Env.Test: ${std.os.argv0_bytes() is .None}\n")?
+}
+```
+
 <div class="ref-item" id="std-os-bind"><a class="ref-name" href="#std-os-bind">std.os.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L1475" target="_blank" rel="noopener" title="std.os.bind on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
@@ -2138,6 +2444,15 @@ pub fn std.os.borrow_fd_opt(opt: std.Option<std.os.Fd>) -> std.Option<std.os.Bor
 
 Borrows an optional open descriptor without consuming or dismantling it, tying the returned
 [`std.os.BorrowedFd`](std-os.html#std-os-BorrowedFd)'s borrow origin directly to `opt`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let some: Option<std.os.Fd> = Option.Some(std.os.from_raw(6))
+let line: str = match std.os.borrow_fd_opt(some) { .Some(b) => "borrowed ${b.raw_fd()}", .None => "nothing" }
+let _ = match some { .Some(fd) => std.os.into_raw(move fd), .None => -1 }
+std.sys.Stdio.write_out("$line\n")?
+```
 
 <div class="ref-item" id="std-os-bytes_readable"><a class="ref-name" href="#std-os-bytes_readable">std.os.bytes_readable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L2112" target="_blank" rel="noopener" title="std.os.bytes_readable on GitHub">std/os/net.blood ↗</a></div>
 
@@ -2183,6 +2498,14 @@ Returns the calling process's effective group ID on Linux and macOS (`getegid(2)
 specifies never fails), or `None` on Windows and Wasm. Returns `Option<u32>` instead of `0` on
 unsupported targets so callers cannot mistake Windows or Wasm for `root` (`gid 0`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Some(gid) on Linux and macOS, None on Windows and wasm.
+let known = std.os.current_egid() is .Some(_)
+std.sys.Stdio.write_out("follows the target rule: ${known == (std.os.linux() || std.os.macos())}\n")?
+```
+
 <div class="ref-item" id="std-os-current_euid"><a class="ref-name" href="#std-os-current_euid">std.os.current_euid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/unix.blood#L738" target="_blank" rel="noopener" title="std.os.current_euid on GitHub">std/os/unix.blood ↗</a></div>
 
 ```blood sig
@@ -2192,6 +2515,14 @@ pub fn std.os.current_euid() -> Option<u32>
 Returns the calling process's effective user ID on Linux and macOS (`geteuid(2)`, which POSIX
 specifies never fails), or `None` on Windows and Wasm. Returns `Option<u32>` instead of `0` on
 unsupported targets so callers cannot mistake Windows or Wasm for `root` (`uid 0`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Some(uid) on Linux and macOS, None on Windows and wasm.
+let known = std.os.current_euid() is .Some(_)
+std.sys.Stdio.write_out("follows the target rule: ${known == (std.os.linux() || std.os.macos())}\n")?
+```
 
 <div class="ref-item" id="std-os-env"><a class="ref-name" href="#std-os-env">std.os.env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L578" target="_blank" rel="noopener" title="std.os.env on GitHub">std/os.blood ↗</a></div>
 
@@ -2206,6 +2537,17 @@ raw OS bytes.
 
 Read under `std.sys.Env`, the capability for the process's own environment, so a package
 declaring `caps: [.Env]` reads it with no `.Ffi`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("HOME", "/home/ada")
+    std.sys.Stdio.write_out("HOME = ${std.os.env("HOME")?}\n")?
+    let missing = try { std.os.env("EDITOR")? } catch { std.NotFound {} => "NotFound" }
+    std.sys.Stdio.write_out("EDITOR: $missing\n")?
+}
+```
 
 <div class="ref-item" id="std-os-env_bytes"><a class="ref-name" href="#std-os-env_bytes">std.os.env_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L594" target="_blank" rel="noopener" title="std.os.env_bytes on GitHub">std/os.blood ↗</a></div>
 
@@ -2223,6 +2565,18 @@ traps on non-UTF-8 values; on Windows `SystemEnv` delegates to
 Read under `std.sys.Env`, the capability for the process's own environment, so a package
 declaring `caps: [.Env]` reads it with no `.Ffi`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set_bytes("NAME", b"caf\xe9")?
+    // Latin-1 bytes are not UTF-8, so env fails but env_bytes keeps them.
+    let text = try { std.os.env("NAME")? } catch { std.NotFound {} => "NotFound" }
+    let raw: u64 = match std.os.env_bytes("NAME") { .Some(b) => b.len(), .None => 0 }
+    std.sys.Stdio.write_out("env: $text, env_bytes: $raw bytes\n")?
+}
+```
+
 <div class="ref-item" id="std-os-environ_bytes"><a class="ref-name" href="#std-os-environ_bytes">std.os.environ_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L606" target="_blank" rel="noopener" title="std.os.environ_bytes on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -2237,6 +2591,18 @@ omitted and the active `std.sys.Env` layer supplies its own entries. For one nam
 
 Read under `std.sys.Env`, the capability that already reaches every variable: a `needs {}`
 pure function cannot call this.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("LANG", "C")
+    std.sys.Env.Test.set("TERM", "dumb")
+    for entry in std.os.environ_bytes() {
+        std.sys.Stdio.write_out("${std.bytes.to_str(entry.view_of())?}\n")?
+    }
+}
+```
 
 <div class="ref-item" id="std-os-ep_apply"><a class="ref-name" href="#std-os-ep_apply">std.os.ep_apply</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L589" target="_blank" rel="noopener" title="std.os.ep_apply on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -2280,6 +2646,15 @@ pub fn std.os.ep_entry_for(arch: std.os.CpuArch, events: u32, data: u64) -> std.
 An epoll entry carrying `events` and the word `data` ([`std.os.ep_tag`](std-os.html#std-os-ep_tag)) for `arch`:
 x86_64's 12 packed bytes, or aarch64's 16 with `data` after a pad word.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let x = std.os.ep_entry_for(std.os.CpuArch.X86_64, std.os.EPOLLIN, 7)
+let a = std.os.ep_entry_for(std.os.CpuArch.Aarch64, std.os.EPOLLIN, 7)
+std.sys.Stdio.write_out("x86_64:  ${x.words[0]} ${x.words[1]} ${x.words[2]} ${x.words[3]}\n")?
+std.sys.Stdio.write_out("aarch64: ${a.words[0]} ${a.words[1]} ${a.words[2]} ${a.words[3]}\n")?
+```
+
 <div class="ref-item" id="std-os-ep_event_data"><a class="ref-name" href="#std-os-ep_event_data">std.os.ep_event_data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L500" target="_blank" rel="noopener" title="std.os.ep_event_data on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -2287,6 +2662,17 @@ pub fn std.os.ep_event_data(buffer: std.os.EpollEvents, layout: std.os.EpollLayo
 ```
 
 The `data` word of event `index` in `buffer`: its low half at `layout.data_at`, high after.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Fill event 1 by hand, as epoll_wait would on x86_64.
+let layout = std.os.epoll_layout(std.os.CpuArch.X86_64)
+let buf = std.os.EpollEvents { words: [0u32; 256] }
+let entry = std.os.ep_entry_for(std.os.CpuArch.X86_64, std.os.EPOLLIN, 0x1_0000_0002)
+for i in 0..3u64 { buf.words[layout.stride + i] = entry.words[i] }
+std.sys.Stdio.write_out("event 1 data: ${std.os.ep_event_data(buf, layout, 1)}\n")?
+```
 
 <div class="ref-item" id="std-os-ep_event_data_in"><a class="ref-name" href="#std-os-ep_event_data_in">std.os.ep_event_data_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L489" target="_blank" rel="noopener" title="std.os.ep_event_data_in on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -2304,6 +2690,16 @@ pub fn std.os.ep_event_flags(buffer: std.os.EpollEvents, layout: std.os.EpollLay
 ```
 
 The `events` bits of event `index` in `buffer`, at `layout`'s stride.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Fill event 1 by hand, as epoll_wait would on x86_64.
+let layout = std.os.epoll_layout(std.os.CpuArch.X86_64)
+let buf = std.os.EpollEvents { words: [0u32; 256] }
+buf.words[layout.stride] = std.os.EPOLLIN | std.os.EPOLLHUP
+std.sys.Stdio.write_out("event 1 flags: ${std.os.ep_event_flags(buf, layout, 1)}\n")?
+```
 
 <div class="ref-item" id="std-os-ep_event_flags_in"><a class="ref-name" href="#std-os-ep_event_flags_in">std.os.ep_event_flags_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L483" target="_blank" rel="noopener" title="std.os.ep_event_flags_in on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -2351,6 +2747,15 @@ pub fn std.os.epoll_layout(arch: std.os.CpuArch) -> std.os.EpollLayout
 ```
 
 The kernel's `epoll_event` shape for `arch`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let x = std.os.epoll_layout(std.os.CpuArch.X86_64)
+let a = std.os.epoll_layout(std.os.CpuArch.Aarch64)
+std.sys.Stdio.write_out("x86_64: stride ${x.stride}, data at ${x.data_at}\n")?
+std.sys.Stdio.write_out("aarch64: stride ${a.stride}, data at ${a.data_at}\n")?
+```
 
 <div class="ref-item" id="std-os-epoll_wait_kevents"><a class="ref-name" href="#std-os-epoll_wait_kevents">std.os.epoll_wait_kevents</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L642" target="_blank" rel="noopener" title="std.os.epoll_wait_kevents on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -2417,6 +2822,15 @@ pub fn std.os.from_raw(raw: i32) -> std.os.Fd
 Takes ownership of the open descriptor `raw`, as `std.os.into_raw` gave it up or as C or
 the parent process handed it over (`0` for standard input). The caller promises nothing else
 owns `raw`; two `Fd`s for one descriptor close it twice.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let fd = std.os.from_raw(3)
+let n = fd.borrow().raw_fd()
+let _ = std.os.into_raw(move fd)
+std.sys.Stdio.write_out("owns descriptor $n\n")?
+```
 
 <div class="ref-item" id="std-os-ftruncate"><a class="ref-name" href="#std-os-ftruncate">std.os.ftruncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd.blood#L468" target="_blank" rel="noopener" title="std.os.ftruncate on GitHub">std/os/fd.blood ↗</a></div>
 
@@ -2498,6 +2912,13 @@ pub fn std.os.htonl(x: u32) -> u32
 
 Converts a 32-bit integer between host and network byte order on little-endian targets.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let n = std.os.htonl(0x7f00_0001)
+std.sys.Stdio.write_out("0x7f000001 -> 0x${std.text.fmt_hex_u64(n.to_u64(), 8)}\n")?
+```
+
 <div class="ref-item" id="std-os-htons"><a class="ref-name" href="#std-os-htons">std.os.htons</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L164" target="_blank" rel="noopener" title="std.os.htons on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
@@ -2505,6 +2926,13 @@ pub fn std.os.htons(x: u16) -> u16
 ```
 
 Converts a 16-bit integer between host and network byte order on little-endian targets.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Swaps the two bytes on little-endian hosts: 0x1f90 becomes 0x901f.
+std.sys.Stdio.write_out("8080 -> ${std.os.htons(8080)} -> ${std.os.htons(std.os.htons(8080))}\n")?
+```
 
 <div class="ref-item" id="std-os-interrupted"><a class="ref-name" href="#std-os-interrupted">std.os.interrupted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L133" target="_blank" rel="noopener" title="std.os.interrupted on GitHub">std/os.blood ↗</a></div>
 
@@ -2515,6 +2943,16 @@ pub fn std.os.interrupted<T>(code: i32) -> std.os.Attempt<T>
 A syscall's `errno` as a retry answer: `EINTR` means the signal arrived before the call did
 anything, so it runs again, and every other code is the failure the call left.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let a: std.os.Attempt<i64> = std.os.interrupted(std.os.EINTR)
+let b: std.os.Attempt<i64> = std.os.interrupted(std.os.EIO)
+std.sys.Stdio.write_out("EINTR runs again: ${a is .Again}\n")?
+let code: i32 = match b { .Err { code } => code, _ => 0 }
+std.sys.Stdio.write_out("EIO fails with ${std.os.Errno { code }.name()}\n")?
+```
+
 <div class="ref-item" id="std-os-into_raw"><a class="ref-name" href="#std-os-into_raw">std.os.into_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L338" target="_blank" rel="noopener" title="std.os.into_raw on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -2523,6 +2961,15 @@ pub fn std.os.into_raw(move fd: std.os.Fd) -> i32
 
 Gives up ownership of `fd` and returns its descriptor, still open. Whoever holds the integer
 must hand it back with `std.os.from_raw` before it is closed.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let fd = std.os.from_raw(5)
+let raw: i32 = std.os.into_raw(move fd)
+// raw is still open; whoever holds it must close it or call from_raw again.
+std.sys.Stdio.write_out("raw descriptor $raw\n")?
+```
 
 <div class="ref-item" id="std-os-is_linux_kernfs_magic"><a class="ref-name" href="#std-os-is_linux_kernfs_magic">std.os.is_linux_kernfs_magic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd/statx.blood#L101" target="_blank" rel="noopener" title="std.os.is_linux_kernfs_magic on GitHub">std/os/fd/statx.blood ↗</a></div>
 
@@ -2645,6 +3092,12 @@ Hard-links raw OS-byte `from` to `to`, failing `EEXIST` when `to` already exists
 pub fn std.os.linux() -> bool = @intrinsic("target_linux")
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("same as target() is .Linux: ${std.os.linux() == (std.os.target() is .Linux)}\n")?
+```
+
 <div class="ref-item" id="std-os-linux_makedev"><a class="ref-name" href="#std-os-linux_makedev">std.os.linux_makedev</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd/statx.blood#L60" target="_blank" rel="noopener" title="std.os.linux_makedev on GitHub">std/os/fd/statx.blood ↗</a></div>
 
 ```blood sig
@@ -2689,6 +3142,12 @@ Whether this build targets macOS (`std.os.target() is .MacOs`). Callers guarding
 `@target(os: "macos")` foreign ops should branch directly on `std.os.target() is .MacOs`
 (or `== .MacOs`, `!= .MacOs`, or `match std.os.target()`) so `prune_target_blocks` cuts the
 dead branch before LLVM inlining.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("macOS build: ${std.os.macos()}\n")?
+```
 
 <div class="ref-item" id="std-os-mkdir_bytes"><a class="ref-name" href="#std-os-mkdir_bytes">std.os.mkdir_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd/paths.blood#L68" target="_blank" rel="noopener" title="std.os.mkdir_bytes on GitHub">std/os/fd/paths.blood ↗</a></div>
 
@@ -2755,6 +3214,14 @@ pub fn std.os.o_directory() -> i32
 The running host's `O_DIRECTORY` flag for `std.os.open`, refusing non-directories with
 `ENOTDIR`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// The number depends on OS and CPU, so test bits rather than printing it.
+let flags = std.os.o_directory() | std.os.o_nofollow()
+std.sys.Stdio.write_out("has O_DIRECTORY: ${(flags & std.os.o_directory()) != 0}\n")?
+```
+
 <div class="ref-item" id="std-os-o_directory_for"><a class="ref-name" href="#std-os-o_directory_for">std.os.o_directory_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd/dir.blood#L26" target="_blank" rel="noopener" title="std.os.o_directory_for on GitHub">std/os/fd/dir.blood ↗</a></div>
 
 ```blood sig
@@ -2772,6 +3239,14 @@ pub fn std.os.o_nofollow() -> i32
 
 The running host's `O_NOFOLLOW` flag for `std.os.open`, refusing a trailing symlink with
 `ELOOP`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// The number depends on OS and CPU; it never overlaps O_DIRECTORY.
+let f = std.os.o_nofollow()
+std.sys.Stdio.write_out("set: ${f != 0}, separate from o_directory: ${(f & std.os.o_directory()) == 0}\n")?
+```
 
 <div class="ref-item" id="std-os-o_nofollow_for"><a class="ref-name" href="#std-os-o_nofollow_for">std.os.o_nofollow_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd/dir.blood#L7" target="_blank" rel="noopener" title="std.os.o_nofollow_for on GitHub">std/os/fd/dir.blood ↗</a></div>
 
@@ -2828,6 +3303,14 @@ pub fn std.os.poll_batch(fd: i32, events: i16) -> std.os.PollBatch
 A batch whose first descriptor is `fd`, waiting for `events` (`std.os.POLLIN`,
 `std.os.POLLOUT`): the one-descriptor wait, as `nfds` of 1.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let b = std.os.poll_batch(0, std.os.POLLIN)
+let first = b.items[0]
+std.sys.Stdio.write_out("fd ${first.fd}, events ${first.events}, revents ${first.revents}; unused slots hold fd ${b.items[1].fd}\n")?
+```
+
 <div class="ref-item" id="std-os-poll_batch_fd"><a class="ref-name" href="#std-os-poll_batch_fd">std.os.poll_batch_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L724" target="_blank" rel="noopener" title="std.os.poll_batch_fd on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -2836,6 +3319,15 @@ pub fn std.os.poll_batch_fd(fd: std.os.BorrowedFd, events: i16) -> std.os.PollBa
 
 Borrowed-descriptor counterpart of [`std.os.poll_batch`](std-os.html#std-os-poll_batch): a batch whose first entry watches
 `fd` for `events` (`nfds = 1`). Must only be polled while `fd`'s owner stays open.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let fd = std.os.from_raw(4)
+let b = std.os.poll_batch_fd(fd.borrow(), std.os.POLLOUT)
+let _ = std.os.into_raw(move fd)
+std.sys.Stdio.write_out("watching fd ${b.items[0].fd} for events ${b.items[0].events}\n")?
+```
 
 <div class="ref-item" id="std-os-port_of"><a class="ref-name" href="#std-os-port_of">std.os.port_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L1655" target="_blank" rel="noopener" title="std.os.port_of on GitHub">std/os/net.blood ↗</a></div>
 
@@ -2927,6 +3419,14 @@ How many whole milliseconds a `poll` may still wait until the monotonic instant 
 `std.os.tcp_connect` deadline's clock reading) at `now`: rounded up, and `0` once the deadline
 has passed, which is what makes a deadline hold across a signal that interrupts the wait again
 and again.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Deadline and now are monotonic nanoseconds.
+std.sys.Stdio.write_out("${std.os.remaining_ms(5_000_000, 1_500_000)} ms left\n")?
+std.sys.Stdio.write_out("${std.os.remaining_ms(5_000_000, 9_000_000)} ms left after the deadline\n")?
+```
 
 <div class="ref-item" id="std-os-rename_bytes"><a class="ref-name" href="#std-os-rename_bytes">std.os.rename_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd/paths.blood#L93" target="_blank" rel="noopener" title="std.os.rename_bytes on GitHub">std/os/fd/paths.blood ↗</a></div>
 
@@ -3044,6 +3544,18 @@ re-raised as the call's failure. Every interruptible call in `std.os` loops thro
 each attempt ends with the same check:
 `if std.os.settle(got)? is .Some(value) { break value } else { continue }`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let done = std.os.settle(std.os.Attempt<i64>.Done { value: 4 })?
+let again = std.os.settle(std.os.Attempt<i64>.Again)?
+let d: str = match done { .Some(v) => "Some($v)", .None => "None" }
+let a: str = match again { .Some(v) => "Some($v)", .None => "None" }
+std.sys.Stdio.write_out("done: $d, again: $a\n")?
+let err = try { let _ = std.os.settle(std.os.Attempt<i64>.Err { code: std.os.EIO })?; "ok" } catch { e => e.name() }
+std.sys.Stdio.write_out("error: $err\n")?
+```
+
 <div class="ref-item" id="std-os-shell_quote"><a class="ref-name" href="#std-os-shell_quote">std.os.shell_quote</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L654" target="_blank" rel="noopener" title="std.os.shell_quote on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -3052,6 +3564,14 @@ pub fn std.os.shell_quote(x: str) -> str
 
 `x` quoted for `/bin/sh`: one single-quoted word with every `'` closed, escaped and
 reopened, so no byte of `x` can end the word or trigger shell expansion.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.os.shell_quote("plain")}\n")?
+std.sys.Stdio.write_out("${std.os.shell_quote("don't; ls *")}\n")?
+std.sys.Stdio.write_out("${std.os.shell_quote("")}\n")?
+```
 
 <div class="ref-item" id="std-os-shutdown_write"><a class="ref-name" href="#std-os-shutdown_write">std.os.shutdown_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L1636" target="_blank" rel="noopener" title="std.os.shutdown_write on GitHub">std/os/net.blood ↗</a></div>
 
@@ -3068,6 +3588,15 @@ pub fn std.os.sockaddr_decode(peer: std.os.SockAddrIn, peer_len: u32) -> std.sys
 ```
 
 Decodes an `AF_INET` or `AF_INET6` `struct sockaddr` for the current target OS.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let (sa, len) = std.os.sockaddr_encode(std.sys.SocketAddr.parse("192.168.1.9:5353")?)
+std.sys.Stdio.write_out("${std.os.sockaddr_decode(sa, len)?}\n")?
+let short = try { "${std.os.sockaddr_decode(sa, 4)?}" } catch { e => e.name() }
+std.sys.Stdio.write_out("4 bytes: $short\n")?
+```
 
 <div class="ref-item" id="std-os-sockaddr_decode_for"><a class="ref-name" href="#std-os-sockaddr_decode_for">std.os.sockaddr_decode_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L114" target="_blank" rel="noopener" title="std.os.sockaddr_decode_for on GitHub">std/os/net.blood ↗</a></div>
 
@@ -3087,6 +3616,15 @@ pub fn std.os.sockaddr_encode(addr: std.sys.SocketAddr) -> (std.os.SockAddrIn, u
 Encodes `addr` into a `struct sockaddr_in` (`16` bytes) or `struct sockaddr_in6` (`28` bytes)
 packed into [`std.os.SockAddrIn`](std-os.html#std-os-SockAddrIn) for the current target OS, returning `(storage, len)`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let (v4, n4) = std.os.sockaddr_encode(std.sys.SocketAddr.parse("127.0.0.1:80")?)
+let (v6, n6) = std.os.sockaddr_encode(std.sys.SocketAddr.parse("[::1]:443")?)
+std.sys.Stdio.write_out("$n4 bytes: ${std.os.sockaddr_decode(v4, n4)?}\n")?
+std.sys.Stdio.write_out("$n6 bytes: ${std.os.sockaddr_decode(v6, n6)?}\n")?
+```
+
 <div class="ref-item" id="std-os-sockaddr_in"><a class="ref-name" href="#std-os-sockaddr_in">std.os.sockaddr_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L37" target="_blank" rel="noopener" title="std.os.sockaddr_in on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
@@ -3094,6 +3632,13 @@ pub fn std.os.sockaddr_in(port: u16, addr: u32) -> std.os.SockAddrIn
 ```
 
 `struct sockaddr_in` for IPv4 `addr` and `port`, both already in network byte order.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let sa = std.os.sockaddr_in(std.os.htons(443), std.os.htonl(0x0a00_0001))
+std.sys.Stdio.write_out("${std.os.sockaddr_decode(sa, 16)?}\n")?
+```
 
 <div class="ref-item" id="std-os-sockaddr_in_for"><a class="ref-name" href="#std-os-sockaddr_in_for">std.os.sockaddr_in_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L26" target="_blank" rel="noopener" title="std.os.sockaddr_in_for on GitHub">std/os/net.blood ↗</a></div>
 
@@ -3134,6 +3679,16 @@ pub fn std.os.sockaddr_in6_for(os: u8, port: u16, addr: [u8; 16], scope_id: u32)
 order; `scope_id` is in host byte order (little-endian on all supported targets); `sin6_flowinfo`
 is `0`. Darwin stores `sin6_len = 28` and 1-byte `sin6_family = 30`; Linux and Windows store a
 2-byte little-endian `sin6_family` (`10` and `23`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let lo: [u8; 16] = [0u8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+let linux = std.os.sockaddr_in6_for(0, std.os.htons(443), lo, 0)
+let mac = std.os.sockaddr_in6_for(1, std.os.htons(443), lo, 0)
+std.sys.Stdio.write_out("Linux: len byte ${linux.len}, family byte ${linux.family}\n")?
+std.sys.Stdio.write_out("macOS: len byte ${mac.len}, family byte ${mac.family}\n")?
+```
 
 <div class="ref-item" id="std-os-socket_of"><a class="ref-name" href="#std-os-socket_of">std.os.socket_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L679" target="_blank" rel="noopener" title="std.os.socket_of on GitHub">std/os/net.blood ↗</a></div>
 
@@ -3207,6 +3762,13 @@ Which OS this build targets as a typed `std.os.Os`. Lowered directly to `BirOp.T
 so `Emit`'s `prune_target_blocks` folds `match std.os.target()`, `std.os.target() is .Windows`,
 and `std.os.target() == .Windows` before `@target(os = ...)` reachability checks.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let sep: str = match std.os.target() { .Windows => "\\", _ => "/" }
+std.sys.Stdio.write_out("Windows build: ${std.os.target() is .Windows}, path separator: $sep\n")?
+```
+
 <div class="ref-item" id="std-os-target_os"><a class="ref-name" href="#std-os-target_os">std.os.target_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L32" target="_blank" rel="noopener" title="std.os.target_os on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -3217,6 +3779,15 @@ Which OS this build targets as a raw tag: `0` Linux, `1` macOS, `2` Windows, `3`
 Prefer `std.os.target()` for typed checks; lowered directly to `BirOp.TargetOs` so `Emit`'s
 `prune_target_blocks` also folds `std.os.target_os() == 1u8` (and `!= 1u8`) before
 `@target(os: ...)` reachability checks.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 0 Linux, 1 macOS, 2 Windows, 3 Wasm.
+let tag = std.os.target_os()
+let same = match std.os.target() { .Linux => tag == 0u8, .MacOs => tag == 1u8, .Windows => tag == 2u8, .Wasm => tag == 3u8 }
+std.sys.Stdio.write_out("agrees with target(): $same\n")?
+```
 
 <div class="ref-item" id="std-os-tcp_connect"><a class="ref-name" href="#std-os-tcp_connect">std.os.tcp_connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L1788" target="_blank" rel="noopener" title="std.os.tcp_connect on GitHub">std/os/net.blood ↗</a></div>
 
@@ -3312,6 +3883,15 @@ pub fn std.os.timeout_ms(timeout: Option<std.os.Timespec>) -> i32
 `0` for `sec < 0` or `sec == 0` with `nsec <= 0`, and `1` for positive sub-millisecond values
 (`sec == 0`, `0 < nsec < 1_000_000`). For `sec >= 0`, `sec` is clamped to `2_000_000` and `nsec`
 to `0..=999_999_999`; negative `sec` returns `0` instead of clamping so its `nsec` never waits.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("none: ${std.os.timeout_ms(Option.None)}\n")?
+std.sys.Stdio.write_out("1 ns: ${std.os.timeout_ms(Option.Some(std.os.Timespec { sec: 0, nsec: 1 }))}\n")?
+std.sys.Stdio.write_out("2.5 s: ${std.os.timeout_ms(Option.Some(std.os.Timespec { sec: 2, nsec: 500_000_000 }))}\n")?
+std.sys.Stdio.write_out("-1 s: ${std.os.timeout_ms(Option.Some(std.os.Timespec { sec: -1, nsec: 0 }))}\n")?
+```
 
 <div class="ref-item" id="std-os-uname_arch"><a class="ref-name" href="#std-os-uname_arch">std.os.uname_arch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L291" target="_blank" rel="noopener" title="std.os.uname_arch on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -3489,6 +4069,16 @@ The rule arrives as `is_windows: bool` instead of being read here because `std.o
 `std.path`: `validate_single_leaf_bytes` states this build's flavour once, and a caller above
 both layers (a `*at` helper over a foreign filesystem) states its own.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for leaf in ["notes.txt", "..", "a/b", "C:x"] {
+    let posix = try { std.os.validate_single_leaf_bytes_in(false, leaf)?; "ok" } catch { e => e.name() }
+    let win = try { std.os.validate_single_leaf_bytes_in(true, leaf)?; "ok" } catch { e => e.name() }
+    std.sys.Stdio.write_out("$leaf: POSIX $posix, Windows $win\n")?
+}
+```
+
 <div class="ref-item" id="std-os-windows"><a class="ref-name" href="#std-os-windows">std.os.windows</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L56" target="_blank" rel="noopener" title="std.os.windows on GitHub">std/os.blood ↗</a></div>
 
 ```blood sig
@@ -3499,6 +4089,12 @@ Whether this build targets Windows (`std.os.target() is .Windows`). Callers guar
 `@target(os: "windows")` foreign ops should branch directly on `std.os.target() is .Windows`
 (or `== .Windows`, `!= .Windows`, or `match std.os.target()`) so `prune_target_blocks` cuts
 the dead branch before LLVM inlining.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("Windows build: ${std.os.windows()}\n")?
+```
 
 <div class="ref-item" id="std-os-with_win32_handle"><a class="ref-name" href="#std-os-with_win32_handle">std.os.with_win32_handle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/win_fd_table.blood#L1009" target="_blank" rel="noopener" title="std.os.with_win32_handle on GitHub">std/os/win_fd_table.blood ↗</a></div>
 
@@ -3535,6 +4131,13 @@ pub fn std.os.zero_statx() -> std.os.StatxBuf
 ```
 
 Zero-initialized `StatxBuf` for reuse across `DirFd.statx_in` / `DirFd.statx_self` calls.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let stx = std.os.zero_statx()
+std.sys.Stdio.write_out("size ${stx.size}, mode ${stx.mode}, mask ${stx.mask}\n")?
+```
 
 <div class="ref-item" id="std-rt-wfd_alloc_raw"><a class="ref-name" href="#std-rt-wfd_alloc_raw">std.rt.wfd_alloc_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/win_fd_table.blood#L364" target="_blank" rel="noopener" title="std.rt.wfd_alloc_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
 
@@ -3679,6 +4282,12 @@ entry points initialized once by `std.rt.win_nt_resolve`.
 pub const std.os.AF_INET: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("AF_INET = ${std.os.AF_INET} (IPv4)\n")?
+```
+
 <div class="ref-item" id="std-os-AF_INET6"><a class="ref-name" href="#std-os-AF_INET6">std.os.AF_INET6</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L210" target="_blank" rel="noopener" title="std.os.AF_INET6 on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
@@ -3692,6 +4301,12 @@ pub const std.os.AF_UNIX: i32
 ```
 
 `AF_UNIX` on macOS and Linux (`1`), matching `std.os.AF_INET`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("AF_UNIX = ${std.os.AF_UNIX}, AF_INET = ${std.os.AF_INET}\n")?
+```
 
 <div class="ref-item" id="std-os-AF_UNSPEC"><a class="ref-name" href="#std-os-AF_UNSPEC">std.os.AF_UNSPEC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L208" target="_blank" rel="noopener" title="std.os.AF_UNSPEC on GitHub">std/os/net.blood ↗</a></div>
 
@@ -3726,6 +4341,13 @@ pub const std.os.AT_FDCWD: i32
 ```
 
 `AT_FDCWD` for `*at(2)`: `-100` (Linux) or `-2` (Darwin).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// -100 on Linux, -2 on macOS: never a real descriptor, so always negative.
+std.sys.Stdio.write_out("AT_FDCWD is negative: ${std.os.AT_FDCWD < 0}\n")?
+```
 
 <div class="ref-item" id="std-os-AT_REALDEV"><a class="ref-name" href="#std-os-AT_REALDEV">std.os.AT_REALDEV</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd.blood#L78" target="_blank" rel="noopener" title="std.os.AT_REALDEV on GitHub">std/os/fd.blood ↗</a></div>
 
@@ -3799,10 +4421,25 @@ Dynamic library filename suffix for the target OS (`".dll"` on Windows, `".dylib
 pub const std.os.EACCES: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EACCES }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EACCES}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-EADDRINUSE"><a class="ref-name" href="#std-os-EADDRINUSE">std.os.EADDRINUSE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L109" target="_blank" rel="noopener" title="std.os.EADDRINUSE on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EADDRINUSE: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 98 on Linux, 48 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.EADDRINUSE }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-EADDRNOTAVAIL"><a class="ref-name" href="#std-os-EADDRNOTAVAIL">std.os.EADDRNOTAVAIL</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L127" target="_blank" rel="noopener" title="std.os.EADDRNOTAVAIL on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3811,10 +4448,32 @@ pub const std.os.EADDRINUSE: i32
 pub const std.os.EADDRNOTAVAIL: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 99 on Linux, 49 on macOS and wasm. The message reads
+// "Cannot assign requested address" on Linux and "Can't assign requested address" elsewhere.
+let failed = std.os.Attempt<u64>.Err { code: std.os.EADDRNOTAVAIL }
+let got = try { let _ = std.os.settle(failed)?; "ok" } catch {
+    e => if e.code == std.os.EADDRNOTAVAIL { "caught ${e.name()}" } else { "other error" }
+}
+std.sys.Stdio.write_out("$got\n")?
+```
+
 <div class="ref-item" id="std-os-EAFNOSUPPORT"><a class="ref-name" href="#std-os-EAFNOSUPPORT">std.os.EAFNOSUPPORT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L126" target="_blank" rel="noopener" title="std.os.EAFNOSUPPORT on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EAFNOSUPPORT: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 97 on Linux, 47 on macOS and wasm. The message also differs slightly.
+let sa = std.os.sockaddr_in(std.os.htons(80), 0)
+// 8 bytes is too short for any address family.
+let got = try { "${std.os.sockaddr_decode(sa, 8)?}" } catch { e => e.name() }
+std.sys.Stdio.write_out("$got\n")?
 ```
 
 <div class="ref-item" id="std-os-EAGAIN"><a class="ref-name" href="#std-os-EAGAIN">std.os.EAGAIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L94" target="_blank" rel="noopener" title="std.os.EAGAIN on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3823,10 +4482,28 @@ pub const std.os.EAFNOSUPPORT: i32
 pub const std.os.EAGAIN: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 11 on Linux, 35 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.EAGAIN }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+let again = e.code == std.os.EAGAIN
+std.sys.Stdio.write_out("try again later: $again\n")?
+```
+
 <div class="ref-item" id="std-os-EALREADY"><a class="ref-name" href="#std-os-EALREADY">std.os.EALREADY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L132" target="_blank" rel="noopener" title="std.os.EALREADY on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EALREADY: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 114 on Linux, 37 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.EALREADY }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-EBADF"><a class="ref-name" href="#std-os-EBADF">std.os.EBADF</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L92" target="_blank" rel="noopener" title="std.os.EBADF on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3835,10 +4512,25 @@ pub const std.os.EALREADY: i32
 pub const std.os.EBADF: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EBADF }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EBADF}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-EBUSY"><a class="ref-name" href="#std-os-EBUSY">std.os.EBUSY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L97" target="_blank" rel="noopener" title="std.os.EBUSY on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EBUSY: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EBUSY }
+// The message is "Device or resource busy" on Linux and "Resource busy" elsewhere.
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EBUSY}\n")?
 ```
 
 <div class="ref-item" id="std-os-ECANCELED"><a class="ref-name" href="#std-os-ECANCELED">std.os.ECANCELED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L137" target="_blank" rel="noopener" title="std.os.ECANCELED on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3853,10 +4545,25 @@ pub const std.os.ECANCELED: i32
 pub const std.os.ECHILD: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ECHILD }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.ECHILD}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ECONNABORTED"><a class="ref-name" href="#std-os-ECONNABORTED">std.os.ECONNABORTED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L110" target="_blank" rel="noopener" title="std.os.ECONNABORTED on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ECONNABORTED: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 103 on Linux, 53 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ECONNABORTED }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-ECONNREFUSED"><a class="ref-name" href="#std-os-ECONNREFUSED">std.os.ECONNREFUSED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L115" target="_blank" rel="noopener" title="std.os.ECONNREFUSED on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3865,10 +4572,26 @@ pub const std.os.ECONNABORTED: i32
 pub const std.os.ECONNREFUSED: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 111 on Linux, 61 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ECONNREFUSED }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ECONNRESET"><a class="ref-name" href="#std-os-ECONNRESET">std.os.ECONNRESET</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L111" target="_blank" rel="noopener" title="std.os.ECONNRESET on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ECONNRESET: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 104 on Linux, 54 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ECONNRESET }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-EEXIST"><a class="ref-name" href="#std-os-EEXIST">std.os.EEXIST</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L98" target="_blank" rel="noopener" title="std.os.EEXIST on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3877,10 +4600,24 @@ pub const std.os.ECONNRESET: i32
 pub const std.os.EEXIST: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EEXIST }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EEXIST}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-EFBIG"><a class="ref-name" href="#std-os-EFBIG">std.os.EFBIG</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L133" target="_blank" rel="noopener" title="std.os.EFBIG on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EFBIG: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EFBIG }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EFBIG}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-EFD_CLOEXEC"><a class="ref-name" href="#std-os-EFD_CLOEXEC">std.os.EFD_CLOEXEC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L427" target="_blank" rel="noopener" title="std.os.EFD_CLOEXEC on GitHub">std/os/poll.blood ↗</a></div>
@@ -3909,10 +4646,26 @@ pub const std.os.EFD_NONBLOCK_CLOEXEC: i32
 pub const std.os.EHOSTUNREACH: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 113 on Linux, 65 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.EHOSTUNREACH }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-EINPROGRESS"><a class="ref-name" href="#std-os-EINPROGRESS">std.os.EINPROGRESS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L116" target="_blank" rel="noopener" title="std.os.EINPROGRESS on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EINPROGRESS: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 115 on Linux, 36 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.EINPROGRESS }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-EINTR"><a class="ref-name" href="#std-os-EINTR">std.os.EINTR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L90" target="_blank" rel="noopener" title="std.os.EINTR on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3921,10 +4674,30 @@ pub const std.os.EINPROGRESS: i32
 pub const std.os.EINTR: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EINTR }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EINTR}: ${e.message()}\n")?
+// std retries a call that EINTR interrupted instead of failing it.
+std.sys.Stdio.write_out("retry: ${std.os.interrupted<i64>(std.os.EINTR) is .Again}\n")?
+```
+
 <div class="ref-item" id="std-os-EINVAL"><a class="ref-name" href="#std-os-EINVAL">std.os.EINVAL</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L102" target="_blank" rel="noopener" title="std.os.EINVAL on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EINVAL: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EINVAL }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EINVAL}: ${e.message()}\n")?
+let got = try { std.os.validate_single_leaf_bytes_in(false, "a/b")?; "ok" } catch {
+    e => if e.code == std.os.EINVAL { "EINVAL" } else { e.name() }
+}
+std.sys.Stdio.write_out("\"a/b\" as one name: $got\n")?
 ```
 
 <div class="ref-item" id="std-os-EIO"><a class="ref-name" href="#std-os-EIO">std.os.EIO</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L91" target="_blank" rel="noopener" title="std.os.EIO on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3933,10 +4706,29 @@ pub const std.os.EINVAL: i32
 pub const std.os.EIO: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EIO }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EIO}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-EISCONN"><a class="ref-name" href="#std-os-EISCONN">std.os.EISCONN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L129" target="_blank" rel="noopener" title="std.os.EISCONN on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EISCONN: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 106 on Linux, 56 on macOS and wasm. The message reads
+// "Transport endpoint is already connected" on Linux and "Socket is already connected" elsewhere.
+let failed = std.os.Attempt<u64>.Err { code: std.os.EISCONN }
+let got = try { let _ = std.os.settle(failed)?; "ok" } catch {
+    e => if e.code == std.os.EISCONN { "caught ${e.name()}" } else { "other error" }
+}
+std.sys.Stdio.write_out("$got\n")?
 ```
 
 <div class="ref-item" id="std-os-EISDIR"><a class="ref-name" href="#std-os-EISDIR">std.os.EISDIR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L101" target="_blank" rel="noopener" title="std.os.EISDIR on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3945,10 +4737,25 @@ pub const std.os.EISCONN: i32
 pub const std.os.EISDIR: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EISDIR }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EISDIR}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ELOOP"><a class="ref-name" href="#std-os-ELOOP">std.os.ELOOP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L117" target="_blank" rel="noopener" title="std.os.ELOOP on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ELOOP: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 40 on Linux, 62 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ELOOP }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-EMFILE"><a class="ref-name" href="#std-os-EMFILE">std.os.EMFILE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L104" target="_blank" rel="noopener" title="std.os.EMFILE on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3957,10 +4764,25 @@ pub const std.os.ELOOP: i32
 pub const std.os.EMFILE: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EMFILE }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EMFILE}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-EMSGSIZE"><a class="ref-name" href="#std-os-EMSGSIZE">std.os.EMSGSIZE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L122" target="_blank" rel="noopener" title="std.os.EMSGSIZE on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EMSGSIZE: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 90 on Linux, 40 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.EMSGSIZE }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-ENAMETOOLONG"><a class="ref-name" href="#std-os-ENAMETOOLONG">std.os.ENAMETOOLONG</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L118" target="_blank" rel="noopener" title="std.os.ENAMETOOLONG on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3969,10 +4791,26 @@ pub const std.os.EMSGSIZE: i32
 pub const std.os.ENAMETOOLONG: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 36 on Linux, 63 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ENAMETOOLONG }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ENETUNREACH"><a class="ref-name" href="#std-os-ENETUNREACH">std.os.ENETUNREACH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L128" target="_blank" rel="noopener" title="std.os.ENETUNREACH on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ENETUNREACH: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 101 on Linux, 51 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ENETUNREACH }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-ENFILE"><a class="ref-name" href="#std-os-ENFILE">std.os.ENFILE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L103" target="_blank" rel="noopener" title="std.os.ENFILE on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3981,10 +4819,25 @@ pub const std.os.ENETUNREACH: i32
 pub const std.os.ENFILE: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ENFILE }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.ENFILE}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ENOBUFS"><a class="ref-name" href="#std-os-ENOBUFS">std.os.ENOBUFS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L112" target="_blank" rel="noopener" title="std.os.ENOBUFS on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ENOBUFS: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 105 on Linux, 55 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ENOBUFS }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-ENOENT"><a class="ref-name" href="#std-os-ENOENT">std.os.ENOENT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L88" target="_blank" rel="noopener" title="std.os.ENOENT on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -3993,10 +4846,24 @@ pub const std.os.ENOBUFS: i32
 pub const std.os.ENOENT: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ENOENT }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOENT}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ENOMEM"><a class="ref-name" href="#std-os-ENOMEM">std.os.ENOMEM</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L95" target="_blank" rel="noopener" title="std.os.ENOMEM on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ENOMEM: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ENOMEM }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOMEM}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-ENOPROTOOPT"><a class="ref-name" href="#std-os-ENOPROTOOPT">std.os.ENOPROTOOPT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L124" target="_blank" rel="noopener" title="std.os.ENOPROTOOPT on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -4005,10 +4872,25 @@ pub const std.os.ENOMEM: i32
 pub const std.os.ENOPROTOOPT: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 92 on Linux, 42 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ENOPROTOOPT }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ENOSPC"><a class="ref-name" href="#std-os-ENOSPC">std.os.ENOSPC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L105" target="_blank" rel="noopener" title="std.os.ENOSPC on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ENOSPC: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ENOSPC }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOSPC}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-ENOSYS"><a class="ref-name" href="#std-os-ENOSYS">std.os.ENOSYS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L120" target="_blank" rel="noopener" title="std.os.ENOSYS on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -4017,10 +4899,30 @@ pub const std.os.ENOSPC: i32
 pub const std.os.ENOSYS: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 38 on Linux, 78 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ENOSYS }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ENOTCONN"><a class="ref-name" href="#std-os-ENOTCONN">std.os.ENOTCONN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L130" target="_blank" rel="noopener" title="std.os.ENOTCONN on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ENOTCONN: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 107 on Linux, 57 on macOS and wasm. The message reads
+// "Transport endpoint is not connected" on Linux and "Socket is not connected" elsewhere.
+let failed = std.os.Attempt<u64>.Err { code: std.os.ENOTCONN }
+let got = try { let _ = std.os.settle(failed)?; "ok" } catch {
+    e => if e.code == std.os.ENOTCONN { "caught ${e.name()}" } else { "other error" }
+}
+std.sys.Stdio.write_out("$got\n")?
 ```
 
 <div class="ref-item" id="std-os-ENOTDIR"><a class="ref-name" href="#std-os-ENOTDIR">std.os.ENOTDIR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L100" target="_blank" rel="noopener" title="std.os.ENOTDIR on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -4029,10 +4931,25 @@ pub const std.os.ENOTCONN: i32
 pub const std.os.ENOTDIR: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ENOTDIR }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOTDIR}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ENOTEMPTY"><a class="ref-name" href="#std-os-ENOTEMPTY">std.os.ENOTEMPTY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L119" target="_blank" rel="noopener" title="std.os.ENOTEMPTY on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ENOTEMPTY: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 39 on Linux, 66 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ENOTEMPTY }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-ENOTSOCK"><a class="ref-name" href="#std-os-ENOTSOCK">std.os.ENOTSOCK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L121" target="_blank" rel="noopener" title="std.os.ENOTSOCK on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -4041,16 +4958,39 @@ pub const std.os.ENOTEMPTY: i32
 pub const std.os.ENOTSOCK: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 88 on Linux, 38 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ENOTSOCK }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ENOTSUP"><a class="ref-name" href="#std-os-ENOTSUP">std.os.ENOTSUP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L108" target="_blank" rel="noopener" title="std.os.ENOTSUP on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ENOTSUP: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 95 on Linux, 45 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.ENOTSUP }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ENOTTY"><a class="ref-name" href="#std-os-ENOTTY">std.os.ENOTTY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L136" target="_blank" rel="noopener" title="std.os.ENOTTY on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ENOTTY: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ENOTTY }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOTTY}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-EP_FD_LIMIT"><a class="ref-name" href="#std-os-EP_FD_LIMIT">std.os.EP_FD_LIMIT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L444" target="_blank" rel="noopener" title="std.os.EP_FD_LIMIT on GitHub">std/os/poll.blood ↗</a></div>
@@ -4092,10 +5032,24 @@ descriptor 0).
 pub const std.os.EPERM: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EPERM }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EPERM}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-EPIPE"><a class="ref-name" href="#std-os-EPIPE">std.os.EPIPE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L107" target="_blank" rel="noopener" title="std.os.EPIPE on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EPIPE: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EPIPE }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EPIPE}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-EPOLL_CLOEXEC"><a class="ref-name" href="#std-os-EPOLL_CLOEXEC">std.os.EPOLL_CLOEXEC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L410" target="_blank" rel="noopener" title="std.os.EPOLL_CLOEXEC on GitHub">std/os/poll.blood ↗</a></div>
@@ -4112,10 +5066,22 @@ pub const std.os.EPOLL_CLOEXEC: i32
 pub const std.os.EPOLL_CTL_ADD: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EPOLL_CTL_ADD = ${std.os.EPOLL_CTL_ADD}\n")?
+```
+
 <div class="ref-item" id="std-os-EPOLL_CTL_DEL"><a class="ref-name" href="#std-os-EPOLL_CTL_DEL">std.os.EPOLL_CTL_DEL</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L412" target="_blank" rel="noopener" title="std.os.EPOLL_CTL_DEL on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EPOLL_CTL_DEL: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EPOLL_CTL_DEL = ${std.os.EPOLL_CTL_DEL}\n")?
 ```
 
 <div class="ref-item" id="std-os-EPOLL_CTL_MOD"><a class="ref-name" href="#std-os-EPOLL_CTL_MOD">std.os.EPOLL_CTL_MOD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L413" target="_blank" rel="noopener" title="std.os.EPOLL_CTL_MOD on GitHub">std/os/poll.blood ↗</a></div>
@@ -4124,10 +5090,22 @@ pub const std.os.EPOLL_CTL_DEL: i32
 pub const std.os.EPOLL_CTL_MOD: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EPOLL_CTL_MOD = ${std.os.EPOLL_CTL_MOD}\n")?
+```
+
 <div class="ref-item" id="std-os-EPOLLERR"><a class="ref-name" href="#std-os-EPOLLERR">std.os.EPOLLERR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L416" target="_blank" rel="noopener" title="std.os.EPOLLERR on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EPOLLERR: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EPOLLERR = ${std.os.EPOLLERR}\n")?
 ```
 
 <div class="ref-item" id="std-os-EPOLLET"><a class="ref-name" href="#std-os-EPOLLET">std.os.EPOLLET</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L420" target="_blank" rel="noopener" title="std.os.EPOLLET on GitHub">std/os/poll.blood ↗</a></div>
@@ -4142,10 +5120,22 @@ pub const std.os.EPOLLET: u32
 pub const std.os.EPOLLHUP: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EPOLLHUP = ${std.os.EPOLLHUP}\n")?
+```
+
 <div class="ref-item" id="std-os-EPOLLIN"><a class="ref-name" href="#std-os-EPOLLIN">std.os.EPOLLIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L414" target="_blank" rel="noopener" title="std.os.EPOLLIN on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EPOLLIN: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EPOLLIN = ${std.os.EPOLLIN}, EPOLLIN | EPOLLOUT = ${std.os.EPOLLIN | std.os.EPOLLOUT}\n")?
 ```
 
 <div class="ref-item" id="std-os-EPOLLONESHOT"><a class="ref-name" href="#std-os-EPOLLONESHOT">std.os.EPOLLONESHOT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L419" target="_blank" rel="noopener" title="std.os.EPOLLONESHOT on GitHub">std/os/poll.blood ↗</a></div>
@@ -4160,6 +5150,12 @@ pub const std.os.EPOLLONESHOT: u32
 pub const std.os.EPOLLOUT: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EPOLLOUT = ${std.os.EPOLLOUT}\n")?
+```
+
 <div class="ref-item" id="std-os-EPOLLRDHUP"><a class="ref-name" href="#std-os-EPOLLRDHUP">std.os.EPOLLRDHUP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L418" target="_blank" rel="noopener" title="std.os.EPOLLRDHUP on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -4172,16 +5168,40 @@ pub const std.os.EPOLLRDHUP: u32
 pub const std.os.EPROTO: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 71 on Linux, 100 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.EPROTO }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-EPROTONOSUPPORT"><a class="ref-name" href="#std-os-EPROTONOSUPPORT">std.os.EPROTONOSUPPORT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L125" target="_blank" rel="noopener" title="std.os.EPROTONOSUPPORT on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EPROTONOSUPPORT: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 93 on Linux, 43 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.EPROTONOSUPPORT }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-EPROTOTYPE"><a class="ref-name" href="#std-os-EPROTOTYPE">std.os.EPROTOTYPE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L123" target="_blank" rel="noopener" title="std.os.EPROTOTYPE on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EPROTOTYPE: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 91 on Linux, 41 on macOS and wasm: compare with the constant, never a literal.
+let e = std.os.Errno { code: std.os.EPROTOTYPE }
+std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-ERANGE"><a class="ref-name" href="#std-os-ERANGE">std.os.ERANGE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L135" target="_blank" rel="noopener" title="std.os.ERANGE on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -4196,10 +5216,24 @@ pub const std.os.ERANGE: i32
 pub const std.os.EROFS: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EROFS }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EROFS}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ESPIPE"><a class="ref-name" href="#std-os-ESPIPE">std.os.ESPIPE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L106" target="_blank" rel="noopener" title="std.os.ESPIPE on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ESPIPE: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ESPIPE }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.ESPIPE}: ${e.message()}\n")?
 ```
 
 <div class="ref-item" id="std-os-ESRCH"><a class="ref-name" href="#std-os-ESRCH">std.os.ESRCH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L89" target="_blank" rel="noopener" title="std.os.ESRCH on GitHub">std/os/errno_gen.blood ↗</a></div>
@@ -4208,10 +5242,29 @@ pub const std.os.ESPIPE: i32
 pub const std.os.ESRCH: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.ESRCH }
+std.sys.Stdio.write_out("${e.name()} = ${std.os.ESRCH}: ${e.message()}\n")?
+```
+
 <div class="ref-item" id="std-os-ETIMEDOUT"><a class="ref-name" href="#std-os-ETIMEDOUT">std.os.ETIMEDOUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L114" target="_blank" rel="noopener" title="std.os.ETIMEDOUT on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.ETIMEDOUT: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 110 on Linux, 60 on macOS and wasm. The message reads
+// "Connection timed out" on Linux and "Operation timed out" elsewhere.
+let failed = std.os.Attempt<u64>.Err { code: std.os.ETIMEDOUT }
+let got = try { let _ = std.os.settle(failed)?; "ok" } catch {
+    e => if e.code == std.os.ETIMEDOUT { "caught ${e.name()}" } else { "other error" }
+}
+std.sys.Stdio.write_out("$got\n")?
 ```
 
 <div class="ref-item" id="std-os-EV_ADD"><a class="ref-name" href="#std-os-EV_ADD">std.os.EV_ADD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L52" target="_blank" rel="noopener" title="std.os.EV_ADD on GitHub">std/os/poll.blood ↗</a></div>
@@ -4223,16 +5276,34 @@ pub const std.os.EV_ADD: u16
 `Kevent64.flags` bits: what a change does (`EV_ADD` .. `EV_CLEAR`) and what an event reports
 (`EV_EOF`: the peer closed its side; `EV_ERROR`: the change failed, `data` holds its errno).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EV_ADD = ${std.os.EV_ADD}, EV_ADD | EV_CLEAR = ${std.os.EV_ADD | std.os.EV_CLEAR}\n")?
+```
+
 <div class="ref-item" id="std-os-EV_CLEAR"><a class="ref-name" href="#std-os-EV_CLEAR">std.os.EV_CLEAR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L57" target="_blank" rel="noopener" title="std.os.EV_CLEAR on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EV_CLEAR: u16
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EV_CLEAR = ${std.os.EV_CLEAR}\n")?
+```
+
 <div class="ref-item" id="std-os-EV_DELETE"><a class="ref-name" href="#std-os-EV_DELETE">std.os.EV_DELETE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L53" target="_blank" rel="noopener" title="std.os.EV_DELETE on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EV_DELETE: u16
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EV_DELETE = ${std.os.EV_DELETE}\n")?
 ```
 
 <div class="ref-item" id="std-os-EV_DISABLE"><a class="ref-name" href="#std-os-EV_DISABLE">std.os.EV_DISABLE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L55" target="_blank" rel="noopener" title="std.os.EV_DISABLE on GitHub">std/os/poll.blood ↗</a></div>
@@ -4245,6 +5316,12 @@ pub const std.os.EV_DISABLE: u16
 
 ```blood sig
 pub const std.os.EV_ENABLE: u16
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EV_ENABLE = ${std.os.EV_ENABLE}\n")?
 ```
 
 <div class="ref-item" id="std-os-EV_EOF"><a class="ref-name" href="#std-os-EV_EOF">std.os.EV_EOF</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L59" target="_blank" rel="noopener" title="std.os.EV_EOF on GitHub">std/os/poll.blood ↗</a></div>
@@ -4274,10 +5351,22 @@ pub const std.os.EVFILT_READ: i16
 `Kevent64.filter` values (`<sys/event.h>`): negative constants, never a bitmask, so arming
 read and write on one descriptor takes two changes.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EVFILT_READ = ${std.os.EVFILT_READ}, EVFILT_WRITE = ${std.os.EVFILT_WRITE}\n")?
+```
+
 <div class="ref-item" id="std-os-EVFILT_SIGNAL"><a class="ref-name" href="#std-os-EVFILT_SIGNAL">std.os.EVFILT_SIGNAL</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L43" target="_blank" rel="noopener" title="std.os.EVFILT_SIGNAL on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EVFILT_SIGNAL: i16
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EVFILT_SIGNAL = ${std.os.EVFILT_SIGNAL}\n")?
 ```
 
 <div class="ref-item" id="std-os-EVFILT_TIMER"><a class="ref-name" href="#std-os-EVFILT_TIMER">std.os.EVFILT_TIMER</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L46" target="_blank" rel="noopener" title="std.os.EVFILT_TIMER on GitHub">std/os/poll.blood ↗</a></div>
@@ -4289,6 +5378,12 @@ pub const std.os.EVFILT_TIMER: i16
 Darwin's kernel timer filter, kept for ABI checks only: std arms no kernel timers, and the
 Linux `epoll` layer refuses it with `EINVAL` (see [`std.sys.TimerHeap`](std-sys.html#std-sys-TimerHeap)).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EVFILT_TIMER = ${std.os.EVFILT_TIMER}\n")?
+```
+
 <div class="ref-item" id="std-os-EVFILT_USER"><a class="ref-name" href="#std-os-EVFILT_USER">std.os.EVFILT_USER</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L48" target="_blank" rel="noopener" title="std.os.EVFILT_USER on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -4297,16 +5392,36 @@ pub const std.os.EVFILT_USER: i16
 
 User-triggered wakeup filter (`<sys/event.h>`): triggered cross-thread with [`std.os.NOTE_TRIGGER`](std-os.html#std-os-NOTE_TRIGGER).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EVFILT_USER = ${std.os.EVFILT_USER}\n")?
+```
+
 <div class="ref-item" id="std-os-EVFILT_WRITE"><a class="ref-name" href="#std-os-EVFILT_WRITE">std.os.EVFILT_WRITE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L42" target="_blank" rel="noopener" title="std.os.EVFILT_WRITE on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EVFILT_WRITE: i16
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("EVFILT_WRITE = ${std.os.EVFILT_WRITE}\n")?
+```
+
 <div class="ref-item" id="std-os-EXDEV"><a class="ref-name" href="#std-os-EXDEV">std.os.EXDEV</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/errno_gen.blood#L99" target="_blank" rel="noopener" title="std.os.EXDEV on GitHub">std/os/errno_gen.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.EXDEV: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let e = std.os.Errno { code: std.os.EXDEV }
+// The message is "Invalid cross-device link" on Linux and "Cross-device link" elsewhere.
+std.sys.Stdio.write_out("${e.name()} = ${std.os.EXDEV}\n")?
 ```
 
 <div class="ref-item" id="std-os-EXE_SUFFIX"><a class="ref-name" href="#std-os-EXE_SUFFIX">std.os.EXE_SUFFIX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L87" target="_blank" rel="noopener" title="std.os.EXE_SUFFIX on GitHub">std/os.blood ↗</a></div>
@@ -4317,6 +5432,13 @@ pub const std.os.EXE_SUFFIX: str
 
 Executable file suffix for the target OS (`".exe"` on Windows, `""` elsewhere).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let name = "tool${std.os.EXE_SUFFIX}"
+std.sys.Stdio.write_out("executable: $name\n")?
+```
+
 <div class="ref-item" id="std-os-FIONBIO"><a class="ref-name" href="#std-os-FIONBIO">std.os.FIONBIO</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L642" target="_blank" rel="noopener" title="std.os.FIONBIO on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
@@ -4324,6 +5446,12 @@ pub const std.os.FIONBIO: u64
 ```
 
 Non-blocking socket `ioctlsocket` command on Windows (and BSD `FIONBIO`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("FIONBIO = 0x${std.text.fmt_hex_u64(std.os.FIONBIO, 8)}\n")?
+```
 
 <div class="ref-item" id="std-os-FIONREAD"><a class="ref-name" href="#std-os-FIONREAD">std.os.FIONREAD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L640" target="_blank" rel="noopener" title="std.os.FIONREAD on GitHub">std/os/net.blood ↗</a></div>
 
@@ -4345,6 +5473,12 @@ IPv6 socket-option level (`41` on Linux, macOS, and Windows).
 pub const std.os.IPPROTO_TCP: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("IPPROTO_TCP = ${std.os.IPPROTO_TCP}, TCP_NODELAY = ${std.os.TCP_NODELAY}\n")?
+```
+
 <div class="ref-item" id="std-os-IPPROTO_UDP"><a class="ref-name" href="#std-os-IPPROTO_UDP">std.os.IPPROTO_UDP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L613" target="_blank" rel="noopener" title="std.os.IPPROTO_UDP on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
@@ -4352,6 +5486,12 @@ pub const std.os.IPPROTO_UDP: i32
 ```
 
 UDP protocol number for `setsockopt`/`getsockopt` (identical on Linux, Darwin, and Windows).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("IPPROTO_UDP = ${std.os.IPPROTO_UDP}\n")?
+```
 
 <div class="ref-item" id="std-os-IPV6_V6ONLY"><a class="ref-name" href="#std-os-IPV6_V6ONLY">std.os.IPV6_V6ONLY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L611" target="_blank" rel="noopener" title="std.os.IPV6_V6ONLY on GitHub">std/os/net.blood ↗</a></div>
 
@@ -4454,16 +5594,34 @@ Linux `send(2)` flag that suppresses `SIGPIPE` per call (`0x4000`); `0` on Darwi
 pub const std.os.NOTE_ABSOLUTE: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("NOTE_ABSOLUTE = 0x${std.text.fmt_hex_u64(std.os.NOTE_ABSOLUTE.to_u64(), 0)}\n")?
+```
+
 <div class="ref-item" id="std-os-NOTE_BACKGROUND"><a class="ref-name" href="#std-os-NOTE_BACKGROUND">std.os.NOTE_BACKGROUND</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L68" target="_blank" rel="noopener" title="std.os.NOTE_BACKGROUND on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.NOTE_BACKGROUND: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("NOTE_BACKGROUND = 0x${std.text.fmt_hex_u64(std.os.NOTE_BACKGROUND.to_u64(), 0)}\n")?
+```
+
 <div class="ref-item" id="std-os-NOTE_CRITICAL"><a class="ref-name" href="#std-os-NOTE_CRITICAL">std.os.NOTE_CRITICAL</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L67" target="_blank" rel="noopener" title="std.os.NOTE_CRITICAL on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.NOTE_CRITICAL: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("NOTE_CRITICAL = 0x${std.text.fmt_hex_u64(std.os.NOTE_CRITICAL.to_u64(), 0)}\n")?
 ```
 
 <div class="ref-item" id="std-os-NOTE_FFNOP"><a class="ref-name" href="#std-os-NOTE_FFNOP">std.os.NOTE_FFNOP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L73" target="_blank" rel="noopener" title="std.os.NOTE_FFNOP on GitHub">std/os/poll.blood ↗</a></div>
@@ -4480,10 +5638,22 @@ pub const std.os.NOTE_FFNOP: u32
 pub const std.os.NOTE_LEEWAY: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("NOTE_LEEWAY = 0x${std.text.fmt_hex_u64(std.os.NOTE_LEEWAY.to_u64(), 0)}\n")?
+```
+
 <div class="ref-item" id="std-os-NOTE_MACH_CONTINUOUS_TIME"><a class="ref-name" href="#std-os-NOTE_MACH_CONTINUOUS_TIME">std.os.NOTE_MACH_CONTINUOUS_TIME</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L69" target="_blank" rel="noopener" title="std.os.NOTE_MACH_CONTINUOUS_TIME on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.NOTE_MACH_CONTINUOUS_TIME: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("NOTE_MACH_CONTINUOUS_TIME = 0x${std.text.fmt_hex_u64(std.os.NOTE_MACH_CONTINUOUS_TIME.to_u64(), 0)}\n")?
 ```
 
 <div class="ref-item" id="std-os-NOTE_MACHTIME"><a class="ref-name" href="#std-os-NOTE_MACHTIME">std.os.NOTE_MACHTIME</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L70" target="_blank" rel="noopener" title="std.os.NOTE_MACHTIME on GitHub">std/os/poll.blood ↗</a></div>
@@ -4492,10 +5662,22 @@ pub const std.os.NOTE_MACH_CONTINUOUS_TIME: u32
 pub const std.os.NOTE_MACHTIME: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("NOTE_MACHTIME = 0x${std.text.fmt_hex_u64(std.os.NOTE_MACHTIME.to_u64(), 0)}\n")?
+```
+
 <div class="ref-item" id="std-os-NOTE_NSECONDS"><a class="ref-name" href="#std-os-NOTE_NSECONDS">std.os.NOTE_NSECONDS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L64" target="_blank" rel="noopener" title="std.os.NOTE_NSECONDS on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.NOTE_NSECONDS: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("NOTE_NSECONDS = 0x${std.text.fmt_hex_u64(std.os.NOTE_NSECONDS.to_u64(), 0)}\n")?
 ```
 
 <div class="ref-item" id="std-os-NOTE_SECONDS"><a class="ref-name" href="#std-os-NOTE_SECONDS">std.os.NOTE_SECONDS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L62" target="_blank" rel="noopener" title="std.os.NOTE_SECONDS on GitHub">std/os/poll.blood ↗</a></div>
@@ -4506,16 +5688,35 @@ pub const std.os.NOTE_SECONDS: u32
 
 `Kevent64.fflags` timer unit and coalescing flags (`<sys/event.h>`); `0` is milliseconds.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// The timer unit is milliseconds when no unit flag is set.
+std.sys.Stdio.write_out("NOTE_SECONDS = ${std.os.NOTE_SECONDS}, NOTE_USECONDS = ${std.os.NOTE_USECONDS}, NOTE_NSECONDS = ${std.os.NOTE_NSECONDS}\n")?
+```
+
 <div class="ref-item" id="std-os-NOTE_TRIGGER"><a class="ref-name" href="#std-os-NOTE_TRIGGER">std.os.NOTE_TRIGGER</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L74" target="_blank" rel="noopener" title="std.os.NOTE_TRIGGER on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.NOTE_TRIGGER: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("NOTE_TRIGGER = 0x${std.text.fmt_hex_u64(std.os.NOTE_TRIGGER.to_u64(), 0)}\n")?
+```
+
 <div class="ref-item" id="std-os-NOTE_USECONDS"><a class="ref-name" href="#std-os-NOTE_USECONDS">std.os.NOTE_USECONDS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L63" target="_blank" rel="noopener" title="std.os.NOTE_USECONDS on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.NOTE_USECONDS: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("NOTE_USECONDS = 0x${std.text.fmt_hex_u64(std.os.NOTE_USECONDS.to_u64(), 0)}\n")?
 ```
 
 <div class="ref-item" id="std-os-NULL_DEVICE"><a class="ref-name" href="#std-os-NULL_DEVICE">std.os.NULL_DEVICE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os.blood#L100" target="_blank" rel="noopener" title="std.os.NULL_DEVICE on GitHub">std/os.blood ↗</a></div>
@@ -4532,10 +5733,24 @@ Null device path for the target OS (`"NUL"` on Windows, `"/dev/null"` elsewhere)
 pub const std.os.POLLERR: i16
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let revents: i16 = std.os.POLLOUT
+std.sys.Stdio.write_out("POLLERR = ${std.os.POLLERR}, error reported: ${(revents & std.os.POLLERR) != 0}\n")?
+```
+
 <div class="ref-item" id="std-os-POLLHUP"><a class="ref-name" href="#std-os-POLLHUP">std.os.POLLHUP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L648" target="_blank" rel="noopener" title="std.os.POLLHUP on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.POLLHUP: i16
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let revents: i16 = std.os.POLLIN | std.os.POLLHUP
+std.sys.Stdio.write_out("POLLHUP = ${std.os.POLLHUP}, peer hung up: ${(revents & std.os.POLLHUP) != 0}\n")?
 ```
 
 <div class="ref-item" id="std-os-POLLIN"><a class="ref-name" href="#std-os-POLLIN">std.os.POLLIN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L645" target="_blank" rel="noopener" title="std.os.POLLIN on GitHub">std/os/net.blood ↗</a></div>
@@ -4547,10 +5762,22 @@ pub const std.os.POLLIN: i16
 POSIX `poll` event bits (`<poll.h>`), the same numbers on Linux and Darwin.
 Windows `WSAPoll` uses distinct bit flags (`std.sys.WSA_POLL*`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("POLLIN = ${std.os.POLLIN}, POLLIN | POLLOUT = ${std.os.POLLIN | std.os.POLLOUT}\n")?
+```
+
 <div class="ref-item" id="std-os-POLLOUT"><a class="ref-name" href="#std-os-POLLOUT">std.os.POLLOUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L646" target="_blank" rel="noopener" title="std.os.POLLOUT on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.POLLOUT: i16
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("POLLOUT = ${std.os.POLLOUT}\n")?
 ```
 
 <div class="ref-item" id="std-os-SEEK_CUR"><a class="ref-name" href="#std-os-SEEK_CUR">std.os.SEEK_CUR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd.blood#L86" target="_blank" rel="noopener" title="std.os.SEEK_CUR on GitHub">std/os/fd.blood ↗</a></div>
@@ -4559,10 +5786,22 @@ pub const std.os.POLLOUT: i16
 pub const std.os.SEEK_CUR: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SEEK_CUR = ${std.os.SEEK_CUR} (offset from the current position)\n")?
+```
+
 <div class="ref-item" id="std-os-SEEK_END"><a class="ref-name" href="#std-os-SEEK_END">std.os.SEEK_END</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd.blood#L87" target="_blank" rel="noopener" title="std.os.SEEK_END on GitHub">std/os/fd.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.SEEK_END: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SEEK_END = ${std.os.SEEK_END} (offset from the end of the file)\n")?
 ```
 
 <div class="ref-item" id="std-os-SEEK_SET"><a class="ref-name" href="#std-os-SEEK_SET">std.os.SEEK_SET</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd.blood#L85" target="_blank" rel="noopener" title="std.os.SEEK_SET on GitHub">std/os/fd.blood ↗</a></div>
@@ -4572,6 +5811,12 @@ pub const std.os.SEEK_SET: i32
 ```
 
 `lseek(2)` `whence` constants (`<unistd.h>`), identical on Linux and Darwin.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SEEK_SET = ${std.os.SEEK_SET}, SEEK_CUR = ${std.os.SEEK_CUR}, SEEK_END = ${std.os.SEEK_END}\n")?
+```
 
 <div class="ref-item" id="std-os-SFD_CLOEXEC"><a class="ref-name" href="#std-os-SFD_CLOEXEC">std.os.SFD_CLOEXEC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L431" target="_blank" rel="noopener" title="std.os.SFD_CLOEXEC on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -4609,6 +5854,12 @@ pub const std.os.SIG_DFL: u64
 
 `signal(2)` handler for the default action.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SIG_DFL = ${std.os.SIG_DFL} (default action)\n")?
+```
+
 <div class="ref-item" id="std-os-SIG_IGN"><a class="ref-name" href="#std-os-SIG_IGN">std.os.SIG_IGN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L96" target="_blank" rel="noopener" title="std.os.SIG_IGN on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
@@ -4616,6 +5867,12 @@ pub const std.os.SIG_IGN: u64
 ```
 
 `signal(2)` handler that ignores a signal, the same number on Darwin and Linux.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SIG_IGN = ${std.os.SIG_IGN}, SIG_DFL = ${std.os.SIG_DFL}\n")?
+```
 
 <div class="ref-item" id="std-os-SIG_UNBLOCK"><a class="ref-name" href="#std-os-SIG_UNBLOCK">std.os.SIG_UNBLOCK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L123" target="_blank" rel="noopener" title="std.os.SIG_UNBLOCK on GitHub">std/os/poll.blood ↗</a></div>
 
@@ -4650,16 +5907,36 @@ Signal numbers (`<sys/signal.h>`) monitored via `EVFILT_SIGNAL`. `EVFILT_SIGNAL`
 signal but does not suppress its default action, so a watcher ignores it with `signal(sig,
 SIG_IGN)` first; `SIGSTOP` can be neither caught nor ignored.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let name: str = match std.sys.Signal.from_number(std.os.SIGHUP) { .Some(s) => "$s", .None => "not watched" }
+std.sys.Stdio.write_out("SIGHUP = ${std.os.SIGHUP} ($name)\n")?
+```
+
 <div class="ref-item" id="std-os-SIGINT"><a class="ref-name" href="#std-os-SIGINT">std.os.SIGINT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L80" target="_blank" rel="noopener" title="std.os.SIGINT on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.SIGINT: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let name: str = match std.sys.Signal.from_number(std.os.SIGINT) { .Some(s) => "$s", .None => "not watched" }
+std.sys.Stdio.write_out("SIGINT = ${std.os.SIGINT} ($name)\n")?
+```
+
 <div class="ref-item" id="std-os-SIGPIPE"><a class="ref-name" href="#std-os-SIGPIPE">std.os.SIGPIPE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L606" target="_blank" rel="noopener" title="std.os.SIGPIPE on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.SIGPIPE: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SIGPIPE = ${std.os.SIGPIPE}\n")?
 ```
 
 <div class="ref-item" id="std-os-SIGQUIT"><a class="ref-name" href="#std-os-SIGQUIT">std.os.SIGQUIT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L89" target="_blank" rel="noopener" title="std.os.SIGQUIT on GitHub">std/os/poll.blood ↗</a></div>
@@ -4670,16 +5947,38 @@ pub const std.os.SIGQUIT: i32
 
 A terminal's quit key, the sibling of `SIGINT` a shell keeps for a core dump.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let name: str = match std.sys.Signal.from_number(std.os.SIGQUIT) { .Some(s) => "$s", .None => "not watched" }
+std.sys.Stdio.write_out("SIGQUIT = ${std.os.SIGQUIT} ($name)\n")?
+```
+
 <div class="ref-item" id="std-os-SIGSTOP"><a class="ref-name" href="#std-os-SIGSTOP">std.os.SIGSTOP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L84" target="_blank" rel="noopener" title="std.os.SIGSTOP on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.SIGSTOP: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// SIGSTOP can be neither caught nor ignored, so no watcher names it.
+let watched = std.sys.Signal.from_number(std.os.SIGSTOP) is .Some(_)
+std.sys.Stdio.write_out("SIGSTOP watched: $watched\n")?
+```
+
 <div class="ref-item" id="std-os-SIGTERM"><a class="ref-name" href="#std-os-SIGTERM">std.os.SIGTERM</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L81" target="_blank" rel="noopener" title="std.os.SIGTERM on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.SIGTERM: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let name: str = match std.sys.Signal.from_number(std.os.SIGTERM) { .Some(s) => "$s", .None => "not watched" }
+std.sys.Stdio.write_out("SIGTERM = ${std.os.SIGTERM} ($name)\n")?
 ```
 
 <div class="ref-item" id="std-os-SIGTSTP"><a class="ref-name" href="#std-os-SIGTSTP">std.os.SIGTSTP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L82" target="_blank" rel="noopener" title="std.os.SIGTSTP on GitHub">std/os/poll.blood ↗</a></div>
@@ -4694,16 +5993,38 @@ pub const std.os.SIGTSTP: i32
 pub const std.os.SIGUSR1: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 10 on Linux, 30 on macOS, so look it up instead of printing the number.
+let name: str = match std.sys.Signal.from_number(std.os.SIGUSR1) { .Some(s) => "$s", .None => "not watched" }
+std.sys.Stdio.write_out("SIGUSR1 is $name\n")?
+```
+
 <div class="ref-item" id="std-os-SIGUSR2"><a class="ref-name" href="#std-os-SIGUSR2">std.os.SIGUSR2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L91" target="_blank" rel="noopener" title="std.os.SIGUSR2 on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.SIGUSR2: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// 12 on Linux, 31 on macOS, so look it up instead of printing the number.
+let name: str = match std.sys.Signal.from_number(std.os.SIGUSR2) { .Some(s) => "$s", .None => "not watched" }
+std.sys.Stdio.write_out("SIGUSR2 is $name\n")?
+```
+
 <div class="ref-item" id="std-os-SIGWINCH"><a class="ref-name" href="#std-os-SIGWINCH">std.os.SIGWINCH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/poll.blood#L85" target="_blank" rel="noopener" title="std.os.SIGWINCH on GitHub">std/os/poll.blood ↗</a></div>
 
 ```blood sig
 pub const std.os.SIGWINCH: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SIGWINCH = ${std.os.SIGWINCH} (terminal resized)\n")?
 ```
 
 <div class="ref-item" id="std-os-SO_BROADCAST"><a class="ref-name" href="#std-os-SO_BROADCAST">std.os.SO_BROADCAST</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L222" target="_blank" rel="noopener" title="std.os.SO_BROADCAST on GitHub">std/os/net.blood ↗</a></div>
@@ -4730,6 +6051,12 @@ pub const std.os.SO_EXCLUSIVEADDRUSE: i32
 
 Windows only (`((int)(~SO_REUSEADDR))` = `-5`): prevents active port hijacking on listeners.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SO_EXCLUSIVEADDRUSE = ${std.os.SO_EXCLUSIVEADDRUSE}\n")?
+```
+
 <div class="ref-item" id="std-os-SO_MARK"><a class="ref-name" href="#std-os-SO_MARK">std.os.SO_MARK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L231" target="_blank" rel="noopener" title="std.os.SO_MARK on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
@@ -4745,6 +6072,12 @@ pub const std.os.SO_NOSIGPIPE: i32
 ```
 
 Darwin only: suppresses `SIGPIPE` per socket; Linux passes `std.os.MSG_NOSIGNAL` on `send`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SO_NOSIGPIPE = ${std.os.SO_NOSIGPIPE} (0x${std.text.fmt_hex_u64(std.os.SO_NOSIGPIPE.to_u64(), 4)})\n")?
+```
 
 <div class="ref-item" id="std-os-SO_NWRITE"><a class="ref-name" href="#std-os-SO_NWRITE">std.os.SO_NWRITE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L605" target="_blank" rel="noopener" title="std.os.SO_NWRITE on GitHub">std/os/net.blood ↗</a></div>
 
@@ -4794,6 +6127,12 @@ set (`EPROTOTYPE`), so Darwin passes `0` here and `std.os.socket_of` marks the d
 pub const std.os.SOCK_DGRAM: i32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SOCK_DGRAM = ${std.os.SOCK_DGRAM} (UDP)\n")?
+```
+
 <div class="ref-item" id="std-os-SOCK_NONBLOCK"><a class="ref-name" href="#std-os-SOCK_NONBLOCK">std.os.SOCK_NONBLOCK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L218" target="_blank" rel="noopener" title="std.os.SOCK_NONBLOCK on GitHub">std/os/net.blood ↗</a></div>
 
 ```blood sig
@@ -4806,6 +6145,12 @@ Asked of Linux `accept4` when a server wants a non-blocking peer socket atomical
 
 ```blood sig
 pub const std.os.SOCK_STREAM: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SOCK_STREAM = ${std.os.SOCK_STREAM} (TCP or a Unix stream)\n")?
 ```
 
 <div class="ref-item" id="std-os-SOL_SOCKET"><a class="ref-name" href="#std-os-SOL_SOCKET">std.os.SOL_SOCKET</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L219" target="_blank" rel="noopener" title="std.os.SOL_SOCKET on GitHub">std/os/net.blood ↗</a></div>
@@ -4842,6 +6187,14 @@ pub const std.os.STATX_LITE: u32
 
 ```blood sig
 pub const std.os.STATX_LITE_MTIME: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let m = std.os.STATX_LITE_MTIME
+std.sys.Stdio.write_out("STATX_LITE_MTIME = $m\n")?
+std.sys.Stdio.write_out("asks for size: ${(m & std.os.STATX_SIZE) != 0}, mtime: ${(m & std.os.STATX_MTIME) != 0}\n")?
 ```
 
 <div class="ref-item" id="std-os-STATX_MTIME"><a class="ref-name" href="#std-os-STATX_MTIME">std.os.STATX_MTIME</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/fd/statx.blood#L74" target="_blank" rel="noopener" title="std.os.STATX_MTIME on GitHub">std/os/fd/statx.blood ↗</a></div>
@@ -4922,6 +6275,12 @@ Darwin's `struct tcp_connection_info`.
 
 ```blood sig
 pub const std.os.TCP_NODELAY: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("TCP_NODELAY = ${std.os.TCP_NODELAY} (set at level IPPROTO_TCP = ${std.os.IPPROTO_TCP})\n")?
 ```
 
 <div class="ref-item" id="std-os-TCP_NOPUSH"><a class="ref-name" href="#std-os-TCP_NOPUSH">std.os.TCP_NOPUSH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/os/net.blood#L618" target="_blank" rel="noopener" title="std.os.TCP_NOPUSH on GitHub">std/os/net.blood ↗</a></div>
@@ -5094,6 +6453,12 @@ pub const std.os.X_OK: i32
 ```
 
 `X_OK` for `faccessat(2)`: every execute bit that applies to the effective IDs.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("X_OK = ${std.os.X_OK}\n")?
+```
 
 
 ## Trait implementations

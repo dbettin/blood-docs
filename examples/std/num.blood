@@ -1,0 +1,2439 @@
+namespace examples.std_num
+
+// One example per item of the reference. Each `/// NAME` function is shown on NAME's entry,
+// with the code above it back to the last example or `namespace` line.
+
+/// Runs every example in order: `blood run examples.std_num.main`.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("== std.u8.to_u64\n")?
+    ex_u8_to_u64()?
+    std.sys.Stdio.write_out("== std.u32.to_u64\n")?
+    ex_u32_to_u64()?
+    std.sys.Stdio.write_out("== std.u16.to_u64\n")?
+    ex_u16_to_u64()?
+    std.sys.Stdio.write_out("== std.i8.to_u64\n")?
+    ex_i8_to_u64()?
+    std.sys.Stdio.write_out("== std.i64.to_u64\n")?
+    ex_i64_to_u64()?
+    std.sys.Stdio.write_out("== std.i32.to_u64\n")?
+    ex_i32_to_u64()?
+    std.sys.Stdio.write_out("== std.i16.to_u64\n")?
+    ex_i16_to_u64()?
+    std.sys.Stdio.write_out("== std.f64.to_u64\n")?
+    ex_f64_to_u64()?
+    std.sys.Stdio.write_out("== std.f32.to_u64\n")?
+    ex_f32_to_u64()?
+    std.sys.Stdio.write_out("== std.NonZeroU8.new\n")?
+    ex_NonZeroU8_new()?
+    std.sys.Stdio.write_out("== std.NonZeroU64.new\n")?
+    ex_NonZeroU64_new()?
+    std.sys.Stdio.write_out("== std.NonZeroU32.new\n")?
+    ex_NonZeroU32_new()?
+    std.sys.Stdio.write_out("== std.NonZeroU16.new\n")?
+    ex_NonZeroU16_new()?
+    std.sys.Stdio.write_out("== std.NonMaxU8.new\n")?
+    ex_NonMaxU8_new()?
+    std.sys.Stdio.write_out("== std.NonMaxU64.new\n")?
+    ex_NonMaxU64_new()?
+    std.sys.Stdio.write_out("== std.NonMaxU32.new\n")?
+    ex_NonMaxU32_new()?
+    std.sys.Stdio.write_out("== std.NonMaxU16.new\n")?
+    ex_NonMaxU16_new()?
+    std.sys.Stdio.write_out("== std.Eq\n")?
+    ex_Eq()?
+    std.sys.Stdio.write_out("== std.u8.to_u32\n")?
+    ex_u8_to_u32()?
+    std.sys.Stdio.write_out("== std.u64.to_u32\n")?
+    ex_u64_to_u32()?
+    std.sys.Stdio.write_out("== std.u16.to_u32\n")?
+    ex_u16_to_u32()?
+    std.sys.Stdio.write_out("== std.i8.to_u32\n")?
+    ex_i8_to_u32()?
+    std.sys.Stdio.write_out("== std.i64.to_u32\n")?
+    ex_i64_to_u32()?
+    std.sys.Stdio.write_out("== std.i32.to_u32\n")?
+    ex_i32_to_u32()?
+    std.sys.Stdio.write_out("== std.i16.to_u32\n")?
+    ex_i16_to_u32()?
+    std.sys.Stdio.write_out("== std.f64.to_u32\n")?
+    ex_f64_to_u32()?
+    std.sys.Stdio.write_out("== std.f32.to_u32\n")?
+    ex_f32_to_u32()?
+    std.sys.Stdio.write_out("== std.Malformed\n")?
+    ex_Malformed()?
+    std.sys.Stdio.write_out("== std.u8.to_i64\n")?
+    ex_u8_to_i64()?
+    std.sys.Stdio.write_out("== std.u64.to_i64\n")?
+    ex_u64_to_i64()?
+    std.sys.Stdio.write_out("== std.u32.to_i64\n")?
+    ex_u32_to_i64()?
+    std.sys.Stdio.write_out("== std.u16.to_i64\n")?
+    ex_u16_to_i64()?
+    std.sys.Stdio.write_out("== std.i8.to_i64\n")?
+    ex_i8_to_i64()?
+    std.sys.Stdio.write_out("== std.i32.to_i64\n")?
+    ex_i32_to_i64()?
+    std.sys.Stdio.write_out("== std.i16.to_i64\n")?
+    ex_i16_to_i64()?
+    std.sys.Stdio.write_out("== std.f64.to_i64\n")?
+    ex_f64_to_i64()?
+    std.sys.Stdio.write_out("== std.f32.to_i64\n")?
+    ex_f32_to_i64()?
+    std.sys.Stdio.write_out("== std.u64.to_u8\n")?
+    ex_u64_to_u8()?
+    std.sys.Stdio.write_out("== std.u32.to_u8\n")?
+    ex_u32_to_u8()?
+    std.sys.Stdio.write_out("== std.u16.to_u8\n")?
+    ex_u16_to_u8()?
+    std.sys.Stdio.write_out("== std.i8.to_u8\n")?
+    ex_i8_to_u8()?
+    std.sys.Stdio.write_out("== std.i64.to_u8\n")?
+    ex_i64_to_u8()?
+    std.sys.Stdio.write_out("== std.i32.to_u8\n")?
+    ex_i32_to_u8()?
+    std.sys.Stdio.write_out("== std.i16.to_u8\n")?
+    ex_i16_to_u8()?
+    std.sys.Stdio.write_out("== std.f64.to_u8\n")?
+    ex_f64_to_u8()?
+    std.sys.Stdio.write_out("== std.f32.to_u8\n")?
+    ex_f32_to_u8()?
+    std.sys.Stdio.write_out("== std.NotFound\n")?
+    ex_NotFound()?
+    std.sys.Stdio.write_out("== std.u8.to_f64\n")?
+    ex_u8_to_f64()?
+    std.sys.Stdio.write_out("== std.u64.to_f64\n")?
+    ex_u64_to_f64()?
+    std.sys.Stdio.write_out("== std.u32.to_f64\n")?
+    ex_u32_to_f64()?
+    std.sys.Stdio.write_out("== std.u16.to_f64\n")?
+    ex_u16_to_f64()?
+    std.sys.Stdio.write_out("== std.i8.to_f64\n")?
+    ex_i8_to_f64()?
+    std.sys.Stdio.write_out("== std.i64.to_f64\n")?
+    ex_i64_to_f64()?
+    std.sys.Stdio.write_out("== std.i32.to_f64\n")?
+    ex_i32_to_f64()?
+    std.sys.Stdio.write_out("== std.i16.to_f64\n")?
+    ex_i16_to_f64()?
+    std.sys.Stdio.write_out("== std.f32.to_f64\n")?
+    ex_f32_to_f64()?
+    std.sys.Stdio.write_out("== std.f16.to_f64\n")?
+    ex_f16_to_f64()?
+    std.sys.Stdio.write_out("== std.u8.to_u16\n")?
+    ex_u8_to_u16()?
+    std.sys.Stdio.write_out("== std.u64.to_u16\n")?
+    ex_u64_to_u16()?
+    std.sys.Stdio.write_out("== std.u32.to_u16\n")?
+    ex_u32_to_u16()?
+    std.sys.Stdio.write_out("== std.i8.to_u16\n")?
+    ex_i8_to_u16()?
+    std.sys.Stdio.write_out("== std.i64.to_u16\n")?
+    ex_i64_to_u16()?
+    std.sys.Stdio.write_out("== std.i32.to_u16\n")?
+    ex_i32_to_u16()?
+    std.sys.Stdio.write_out("== std.i16.to_u16\n")?
+    ex_i16_to_u16()?
+    std.sys.Stdio.write_out("== std.f64.to_u16\n")?
+    ex_f64_to_u16()?
+    std.sys.Stdio.write_out("== std.f32.to_u16\n")?
+    ex_f32_to_u16()?
+    std.sys.Stdio.write_out("== std.u64.MAX\n")?
+    ex_u64_MAX()?
+    std.sys.Stdio.write_out("== std.u8.to_i32\n")?
+    ex_u8_to_i32()?
+    std.sys.Stdio.write_out("== std.u64.to_i32\n")?
+    ex_u64_to_i32()?
+    std.sys.Stdio.write_out("== std.u32.to_i32\n")?
+    ex_u32_to_i32()?
+    std.sys.Stdio.write_out("== std.u16.to_i32\n")?
+    ex_u16_to_i32()?
+    std.sys.Stdio.write_out("== std.i8.to_i32\n")?
+    ex_i8_to_i32()?
+    std.sys.Stdio.write_out("== std.i64.to_i32\n")?
+    ex_i64_to_i32()?
+    std.sys.Stdio.write_out("== std.i16.to_i32\n")?
+    ex_i16_to_i32()?
+    std.sys.Stdio.write_out("== std.f64.to_i32\n")?
+    ex_f64_to_i32()?
+    std.sys.Stdio.write_out("== std.f32.to_i32\n")?
+    ex_f32_to_i32()?
+    std.sys.Stdio.write_out("== std.Ord.cmp\n")?
+    ex_Ord_cmp()?
+    std.sys.Stdio.write_out("== std.Default\n")?
+    ex_Default()?
+    std.sys.Stdio.write_out("== std.f64.abs\n")?
+    ex_f64_abs()?
+    std.sys.Stdio.write_out("== std.f32.abs\n")?
+    ex_f32_abs()?
+    std.sys.Stdio.write_out("== std.i8.abs\n")?
+    ex_i8_abs()?
+    std.sys.Stdio.write_out("== std.i64.abs\n")?
+    ex_i64_abs()?
+    std.sys.Stdio.write_out("== std.i32.abs\n")?
+    ex_i32_abs()?
+    std.sys.Stdio.write_out("== std.i16.abs\n")?
+    ex_i16_abs()?
+    std.sys.Stdio.write_out("== std.u8.to_f32\n")?
+    ex_u8_to_f32()?
+    std.sys.Stdio.write_out("== std.u64.to_f32\n")?
+    ex_u64_to_f32()?
+    std.sys.Stdio.write_out("== std.u32.to_f32\n")?
+    ex_u32_to_f32()?
+    std.sys.Stdio.write_out("== std.u16.to_f32\n")?
+    ex_u16_to_f32()?
+    std.sys.Stdio.write_out("== std.i8.to_f32\n")?
+    ex_i8_to_f32()?
+    std.sys.Stdio.write_out("== std.i64.to_f32\n")?
+    ex_i64_to_f32()?
+    std.sys.Stdio.write_out("== std.i32.to_f32\n")?
+    ex_i32_to_f32()?
+    std.sys.Stdio.write_out("== std.i16.to_f32\n")?
+    ex_i16_to_f32()?
+    std.sys.Stdio.write_out("== std.f64.to_f32\n")?
+    ex_f64_to_f32()?
+    std.sys.Stdio.write_out("== std.f16.to_f32\n")?
+    ex_f16_to_f32()?
+    std.sys.Stdio.write_out("== std.Hash\n")?
+    ex_Hash()?
+    std.sys.Stdio.write_out("== std.Overflow\n")?
+    ex_Overflow()?
+    std.sys.Stdio.write_out("== std.Ordering\n")?
+    ex_Ordering()?
+    std.sys.Stdio.write_out("== std.f64.sqrt\n")?
+    ex_f64_sqrt()?
+    std.sys.Stdio.write_out("== std.f32.sqrt\n")?
+    ex_f32_sqrt()?
+    std.sys.Stdio.write_out("== std.f64.from_bits\n")?
+    ex_f64_from_bits()?
+    std.sys.Stdio.write_out("== std.f32.from_bits\n")?
+    ex_f32_from_bits()?
+    std.sys.Stdio.write_out("== std.f16.from_bits\n")?
+    ex_f16_from_bits()?
+    std.sys.Stdio.write_out("== std.Default.default\n")?
+    ex_Default_default()?
+    std.sys.Stdio.write_out("== std.Eq.eq\n")?
+    ex_Eq_eq()?
+    std.sys.Stdio.write_out("== std.u8.wrapping_add\n")?
+    ex_u8_wrapping_add()?
+    std.sys.Stdio.write_out("== std.u64.wrapping_add\n")?
+    ex_u64_wrapping_add()?
+    std.sys.Stdio.write_out("== std.u32.wrapping_add\n")?
+    ex_u32_wrapping_add()?
+    std.sys.Stdio.write_out("== std.u16.wrapping_add\n")?
+    ex_u16_wrapping_add()?
+    std.sys.Stdio.write_out("== std.i8.wrapping_add\n")?
+    ex_i8_wrapping_add()?
+    std.sys.Stdio.write_out("== std.i64.wrapping_add\n")?
+    ex_i64_wrapping_add()?
+    std.sys.Stdio.write_out("== std.i32.wrapping_add\n")?
+    ex_i32_wrapping_add()?
+    std.sys.Stdio.write_out("== std.i16.wrapping_add\n")?
+    ex_i16_wrapping_add()?
+    std.sys.Stdio.write_out("== std.f64.to_bits\n")?
+    ex_f64_to_bits()?
+    std.sys.Stdio.write_out("== std.f32.to_bits\n")?
+    ex_f32_to_bits()?
+    std.sys.Stdio.write_out("== std.f16.to_bits\n")?
+    ex_f16_to_bits()?
+    std.sys.Stdio.write_out("== std.Ord\n")?
+    ex_Ord()?
+    std.sys.Stdio.write_out("== std.u8.wrapping_mul\n")?
+    ex_u8_wrapping_mul()?
+    std.sys.Stdio.write_out("== std.u64.wrapping_mul\n")?
+    ex_u64_wrapping_mul()?
+    std.sys.Stdio.write_out("== std.u32.wrapping_mul\n")?
+    ex_u32_wrapping_mul()?
+    std.sys.Stdio.write_out("== std.u16.wrapping_mul\n")?
+    ex_u16_wrapping_mul()?
+    std.sys.Stdio.write_out("== std.i8.wrapping_mul\n")?
+    ex_i8_wrapping_mul()?
+    std.sys.Stdio.write_out("== std.i64.wrapping_mul\n")?
+    ex_i64_wrapping_mul()?
+    std.sys.Stdio.write_out("== std.i32.wrapping_mul\n")?
+    ex_i32_wrapping_mul()?
+    std.sys.Stdio.write_out("== std.i16.wrapping_mul\n")?
+    ex_i16_wrapping_mul()?
+    std.sys.Stdio.write_out("== std.i64.MAX\n")?
+    ex_i64_MAX()?
+    std.sys.Stdio.write_out("== std.u32.MAX\n")?
+    ex_u32_MAX()?
+    std.sys.Stdio.write_out("== std.u8.saturating_add\n")?
+    ex_u8_saturating_add()?
+    std.sys.Stdio.write_out("== std.u64.saturating_add\n")?
+    ex_u64_saturating_add()?
+    std.sys.Stdio.write_out("== std.u32.saturating_add\n")?
+    ex_u32_saturating_add()?
+    std.sys.Stdio.write_out("== std.u16.saturating_add\n")?
+    ex_u16_saturating_add()?
+    std.sys.Stdio.write_out("== std.i8.saturating_add\n")?
+    ex_i8_saturating_add()?
+    std.sys.Stdio.write_out("== std.i64.saturating_add\n")?
+    ex_i64_saturating_add()?
+    std.sys.Stdio.write_out("== std.i32.saturating_add\n")?
+    ex_i32_saturating_add()?
+    std.sys.Stdio.write_out("== std.i16.saturating_add\n")?
+    ex_i16_saturating_add()?
+    std.sys.Stdio.write_out("== std.i64.MIN\n")?
+    ex_i64_MIN()?
+    std.sys.Stdio.write_out("== std.u64.saturating_sub\n")?
+    ex_u64_saturating_sub()?
+    std.sys.Stdio.write_out("== std.u32.saturating_sub\n")?
+    ex_u32_saturating_sub()?
+    std.sys.Stdio.write_out("== std.i64.saturating_sub\n")?
+    ex_i64_saturating_sub()?
+    std.sys.Stdio.write_out("== std.i32.saturating_sub\n")?
+    ex_i32_saturating_sub()?
+    std.sys.Stdio.write_out("== std.u8.wrapping_sub\n")?
+    ex_u8_wrapping_sub()?
+    std.sys.Stdio.write_out("== std.u64.wrapping_sub\n")?
+    ex_u64_wrapping_sub()?
+    std.sys.Stdio.write_out("== std.u32.wrapping_sub\n")?
+    ex_u32_wrapping_sub()?
+    std.sys.Stdio.write_out("== std.u16.wrapping_sub\n")?
+    ex_u16_wrapping_sub()?
+    std.sys.Stdio.write_out("== std.i8.wrapping_sub\n")?
+    ex_i8_wrapping_sub()?
+    std.sys.Stdio.write_out("== std.i64.wrapping_sub\n")?
+    ex_i64_wrapping_sub()?
+    std.sys.Stdio.write_out("== std.i32.wrapping_sub\n")?
+    ex_i32_wrapping_sub()?
+    std.sys.Stdio.write_out("== std.i16.wrapping_sub\n")?
+    ex_i16_wrapping_sub()?
+    std.sys.Stdio.write_out("== std.u8.to_i16\n")?
+    ex_u8_to_i16()?
+    std.sys.Stdio.write_out("== std.u64.to_i16\n")?
+    ex_u64_to_i16()?
+    std.sys.Stdio.write_out("== std.u32.to_i16\n")?
+    ex_u32_to_i16()?
+    std.sys.Stdio.write_out("== std.u16.to_i16\n")?
+    ex_u16_to_i16()?
+    std.sys.Stdio.write_out("== std.i8.to_i16\n")?
+    ex_i8_to_i16()?
+    std.sys.Stdio.write_out("== std.i64.to_i16\n")?
+    ex_i64_to_i16()?
+    std.sys.Stdio.write_out("== std.i32.to_i16\n")?
+    ex_i32_to_i16()?
+    std.sys.Stdio.write_out("== std.f64.to_i16\n")?
+    ex_f64_to_i16()?
+    std.sys.Stdio.write_out("== std.f32.to_i16\n")?
+    ex_f32_to_i16()?
+    std.sys.Stdio.write_out("== std.u8.saturating_mul\n")?
+    ex_u8_saturating_mul()?
+    std.sys.Stdio.write_out("== std.u64.saturating_mul\n")?
+    ex_u64_saturating_mul()?
+    std.sys.Stdio.write_out("== std.u32.saturating_mul\n")?
+    ex_u32_saturating_mul()?
+    std.sys.Stdio.write_out("== std.u16.saturating_mul\n")?
+    ex_u16_saturating_mul()?
+    std.sys.Stdio.write_out("== std.i8.saturating_mul\n")?
+    ex_i8_saturating_mul()?
+    std.sys.Stdio.write_out("== std.i64.saturating_mul\n")?
+    ex_i64_saturating_mul()?
+    std.sys.Stdio.write_out("== std.i32.saturating_mul\n")?
+    ex_i32_saturating_mul()?
+    std.sys.Stdio.write_out("== std.i16.saturating_mul\n")?
+    ex_i16_saturating_mul()?
+    std.sys.Stdio.write_out("== std.u8.to_i8\n")?
+    ex_u8_to_i8()?
+    std.sys.Stdio.write_out("== std.u64.to_i8\n")?
+    ex_u64_to_i8()?
+    std.sys.Stdio.write_out("== std.u32.to_i8\n")?
+    ex_u32_to_i8()?
+    std.sys.Stdio.write_out("== std.u16.to_i8\n")?
+    ex_u16_to_i8()?
+    std.sys.Stdio.write_out("== std.i64.to_i8\n")?
+    ex_i64_to_i8()?
+    std.sys.Stdio.write_out("== std.i32.to_i8\n")?
+    ex_i32_to_i8()?
+    std.sys.Stdio.write_out("== std.i16.to_i8\n")?
+    ex_i16_to_i8()?
+    std.sys.Stdio.write_out("== std.f64.to_i8\n")?
+    ex_f64_to_i8()?
+    std.sys.Stdio.write_out("== std.f32.to_i8\n")?
+    ex_f32_to_i8()?
+    std.sys.Stdio.write_out("== std.i32.MAX\n")?
+    ex_i32_MAX()?
+    std.sys.Stdio.write_out("== std.Hash.hash\n")?
+    ex_Hash_hash()?
+    std.sys.Stdio.write_out("== std.u8.checked_add\n")?
+    ex_u8_checked_add()?
+    std.sys.Stdio.write_out("== std.u64.checked_add\n")?
+    ex_u64_checked_add()?
+    std.sys.Stdio.write_out("== std.u32.checked_add\n")?
+    ex_u32_checked_add()?
+    std.sys.Stdio.write_out("== std.u16.checked_add\n")?
+    ex_u16_checked_add()?
+    std.sys.Stdio.write_out("== std.i8.checked_add\n")?
+    ex_i8_checked_add()?
+    std.sys.Stdio.write_out("== std.i64.checked_add\n")?
+    ex_i64_checked_add()?
+    std.sys.Stdio.write_out("== std.i32.checked_add\n")?
+    ex_i32_checked_add()?
+    std.sys.Stdio.write_out("== std.i16.checked_add\n")?
+    ex_i16_checked_add()?
+    std.sys.Stdio.write_out("== std.u8.checked_mul\n")?
+    ex_u8_checked_mul()?
+    std.sys.Stdio.write_out("== std.u64.checked_mul\n")?
+    ex_u64_checked_mul()?
+    std.sys.Stdio.write_out("== std.u32.checked_mul\n")?
+    ex_u32_checked_mul()?
+    std.sys.Stdio.write_out("== std.u16.checked_mul\n")?
+    ex_u16_checked_mul()?
+    std.sys.Stdio.write_out("== std.i8.checked_mul\n")?
+    ex_i8_checked_mul()?
+    std.sys.Stdio.write_out("== std.i64.checked_mul\n")?
+    ex_i64_checked_mul()?
+    std.sys.Stdio.write_out("== std.i32.checked_mul\n")?
+    ex_i32_checked_mul()?
+    std.sys.Stdio.write_out("== std.i16.checked_mul\n")?
+    ex_i16_checked_mul()?
+    std.sys.Stdio.write_out("== std.i32.MIN\n")?
+    ex_i32_MIN()?
+    std.sys.Stdio.write_out("== std.u16.MAX\n")?
+    ex_u16_MAX()?
+    std.sys.Stdio.write_out("== std.u8.black_box\n")?
+    ex_u8_black_box()?
+    std.sys.Stdio.write_out("== std.u64.black_box\n")?
+    ex_u64_black_box()?
+    std.sys.Stdio.write_out("== std.u32.black_box\n")?
+    ex_u32_black_box()?
+    std.sys.Stdio.write_out("== std.u16.black_box\n")?
+    ex_u16_black_box()?
+    std.sys.Stdio.write_out("== std.i8.black_box\n")?
+    ex_i8_black_box()?
+    std.sys.Stdio.write_out("== std.i64.black_box\n")?
+    ex_i64_black_box()?
+    std.sys.Stdio.write_out("== std.i32.black_box\n")?
+    ex_i32_black_box()?
+    std.sys.Stdio.write_out("== std.i16.black_box\n")?
+    ex_i16_black_box()?
+    std.sys.Stdio.write_out("== std.f64.black_box\n")?
+    ex_f64_black_box()?
+    std.sys.Stdio.write_out("== std.f32.black_box\n")?
+    ex_f32_black_box()?
+    std.sys.Stdio.write_out("== std.f16.black_box\n")?
+    ex_f16_black_box()?
+    std.sys.Stdio.write_out("== std.bool.black_box\n")?
+    ex_bool_black_box()?
+    std.sys.Stdio.write_out("== std.i64.div_floor\n")?
+    ex_i64_div_floor()?
+    std.sys.Stdio.write_out("== std.u8.checked_sub\n")?
+    ex_u8_checked_sub()?
+    std.sys.Stdio.write_out("== std.u64.checked_sub\n")?
+    ex_u64_checked_sub()?
+    std.sys.Stdio.write_out("== std.u32.checked_sub\n")?
+    ex_u32_checked_sub()?
+    std.sys.Stdio.write_out("== std.u32.MAX_U64\n")?
+    ex_u32_MAX_U64()?
+    std.sys.Stdio.write_out("== std.u16.checked_sub\n")?
+    ex_u16_checked_sub()?
+    std.sys.Stdio.write_out("== std.i8.checked_sub\n")?
+    ex_i8_checked_sub()?
+    std.sys.Stdio.write_out("== std.i64.unsigned_abs\n")?
+    ex_i64_unsigned_abs()?
+    std.sys.Stdio.write_out("== std.i64.checked_sub\n")?
+    ex_i64_checked_sub()?
+    std.sys.Stdio.write_out("== std.i32.unsigned_abs\n")?
+    ex_i32_unsigned_abs()?
+    std.sys.Stdio.write_out("== std.i32.checked_sub\n")?
+    ex_i32_checked_sub()?
+    std.sys.Stdio.write_out("== std.i16.checked_sub\n")?
+    ex_i16_checked_sub()?
+    std.sys.Stdio.write_out("== std.hash.FNV_BASIS\n")?
+    ex_hash_FNV_BASIS()?
+    std.sys.Stdio.write_out("== std.hash.FNV_PRIME\n")?
+    ex_hash_FNV_PRIME()?
+    std.sys.Stdio.write_out("== std.i64.rem_floor\n")?
+    ex_i64_rem_floor()?
+    std.sys.Stdio.write_out("== std.f64.to_f16\n")?
+    ex_f64_to_f16()?
+    std.sys.Stdio.write_out("== std.f32.to_f16\n")?
+    ex_f32_to_f16()?
+    std.sys.Stdio.write_out("== std.u64.cast_signed\n")?
+    ex_u64_cast_signed()?
+    std.sys.Stdio.write_out("== std.u32.cast_signed\n")?
+    ex_u32_cast_signed()?
+    std.sys.Stdio.write_out("== std.DivByZero\n")?
+    ex_DivByZero()?
+    std.sys.Stdio.write_out("== std.i64.cast_unsigned\n")?
+    ex_i64_cast_unsigned()?
+    std.sys.Stdio.write_out("== std.i32.cast_unsigned\n")?
+    ex_i32_cast_unsigned()?
+    std.sys.Stdio.write_out("== std.f64.to_i32_sat\n")?
+    ex_f64_to_i32_sat()?
+    std.sys.Stdio.write_out("== std.f32.to_i32_sat\n")?
+    ex_f32_to_i32_sat()?
+    std.sys.Stdio.write_out("== std.u8.borrowing_sub\n")?
+    ex_u8_borrowing_sub()?
+    std.sys.Stdio.write_out("== std.u64.borrowing_sub\n")?
+    ex_u64_borrowing_sub()?
+    std.sys.Stdio.write_out("== std.u32.borrowing_sub\n")?
+    ex_u32_borrowing_sub()?
+    std.sys.Stdio.write_out("== std.u16.borrowing_sub\n")?
+    ex_u16_borrowing_sub()?
+    std.sys.Stdio.write_out("== std.u8.carrying_add\n")?
+    ex_u8_carrying_add()?
+    std.sys.Stdio.write_out("== std.u64.carrying_add\n")?
+    ex_u64_carrying_add()?
+    std.sys.Stdio.write_out("== std.u32.carrying_add\n")?
+    ex_u32_carrying_add()?
+    std.sys.Stdio.write_out("== std.u16.carrying_add\n")?
+    ex_u16_carrying_add()?
+    std.sys.Stdio.write_out("== std.u8.MAX\n")?
+    ex_u8_MAX()?
+    std.sys.Stdio.write_out("== std.i16.MIN\n")?
+    ex_i16_MIN()?
+    std.sys.Stdio.write_out("== std.i16.MAX\n")?
+    ex_i16_MAX()?
+    std.sys.Stdio.write_out("== std.u8.checked_neg\n")?
+    ex_u8_checked_neg()?
+    std.sys.Stdio.write_out("== std.u64.checked_neg\n")?
+    ex_u64_checked_neg()?
+    std.sys.Stdio.write_out("== std.u32.checked_neg\n")?
+    ex_u32_checked_neg()?
+    std.sys.Stdio.write_out("== std.u16.checked_neg\n")?
+    ex_u16_checked_neg()?
+    std.sys.Stdio.write_out("== std.i8.checked_neg\n")?
+    ex_i8_checked_neg()?
+    std.sys.Stdio.write_out("== std.i64.checked_neg\n")?
+    ex_i64_checked_neg()?
+    std.sys.Stdio.write_out("== std.i32.checked_neg\n")?
+    ex_i32_checked_neg()?
+    std.sys.Stdio.write_out("== std.i16.checked_neg\n")?
+    ex_i16_checked_neg()?
+    std.sys.Stdio.write_out("== std.u8.checked_div\n")?
+    ex_u8_checked_div()?
+    std.sys.Stdio.write_out("== std.u64.checked_div\n")?
+    ex_u64_checked_div()?
+    std.sys.Stdio.write_out("== std.u32.checked_div\n")?
+    ex_u32_checked_div()?
+    std.sys.Stdio.write_out("== std.u16.checked_div\n")?
+    ex_u16_checked_div()?
+    std.sys.Stdio.write_out("== std.i8.checked_div\n")?
+    ex_i8_checked_div()?
+    std.sys.Stdio.write_out("== std.i64.checked_div\n")?
+    ex_i64_checked_div()?
+    std.sys.Stdio.write_out("== std.i32.checked_div\n")?
+    ex_i32_checked_div()?
+    std.sys.Stdio.write_out("== std.i16.checked_div\n")?
+    ex_i16_checked_div()?
+    std.sys.Stdio.write_out("== std.u8.checked_rem\n")?
+    ex_u8_checked_rem()?
+    std.sys.Stdio.write_out("== std.u64.checked_rem\n")?
+    ex_u64_checked_rem()?
+    std.sys.Stdio.write_out("== std.u32.checked_rem\n")?
+    ex_u32_checked_rem()?
+    std.sys.Stdio.write_out("== std.u16.checked_rem\n")?
+    ex_u16_checked_rem()?
+    std.sys.Stdio.write_out("== std.i8.checked_rem\n")?
+    ex_i8_checked_rem()?
+    std.sys.Stdio.write_out("== std.i64.checked_rem\n")?
+    ex_i64_checked_rem()?
+    std.sys.Stdio.write_out("== std.i32.checked_rem\n")?
+    ex_i32_checked_rem()?
+    std.sys.Stdio.write_out("== std.i16.checked_rem\n")?
+    ex_i16_checked_rem()?
+    std.sys.Stdio.write_out("== std.u8.isqrt\n")?
+    ex_u8_isqrt()?
+    std.sys.Stdio.write_out("== std.u64.isqrt\n")?
+    ex_u64_isqrt()?
+    std.sys.Stdio.write_out("== std.u32.isqrt\n")?
+    ex_u32_isqrt()?
+    std.sys.Stdio.write_out("== std.u16.isqrt\n")?
+    ex_u16_isqrt()?
+    std.sys.Stdio.write_out("== std.i8.MAX\n")?
+    ex_i8_MAX()?
+    std.sys.Stdio.write_out("== std.f64.to_u32_sat\n")?
+    ex_f64_to_u32_sat()?
+    std.sys.Stdio.write_out("== std.f32.to_u32_sat\n")?
+    ex_f32_to_u32_sat()?
+    std.sys.Stdio.write_out("== std.i8.MIN\n")?
+    ex_i8_MIN()?
+    std.sys.Stdio.write_out("== std.Ord.unordered\n")?
+    ex_Ord_unordered()?
+    std.sys.Stdio.write_out("== std.f64.INF\n")?
+    ex_f64_INF()?
+    std.sys.Stdio.write_out("== std.u8.wrapping_neg\n")?
+    ex_u8_wrapping_neg()?
+    std.sys.Stdio.write_out("== std.u64.wrapping_neg\n")?
+    ex_u64_wrapping_neg()?
+    std.sys.Stdio.write_out("== std.u32.wrapping_neg\n")?
+    ex_u32_wrapping_neg()?
+    std.sys.Stdio.write_out("== std.u16.wrapping_neg\n")?
+    ex_u16_wrapping_neg()?
+    std.sys.Stdio.write_out("== std.i8.wrapping_neg\n")?
+    ex_i8_wrapping_neg()?
+    std.sys.Stdio.write_out("== std.i64.wrapping_neg\n")?
+    ex_i64_wrapping_neg()?
+    std.sys.Stdio.write_out("== std.i32.wrapping_neg\n")?
+    ex_i32_wrapping_neg()?
+    std.sys.Stdio.write_out("== std.i16.wrapping_neg\n")?
+    ex_i16_wrapping_neg()?
+    std.sys.Stdio.write_out("== std.f64.SIGN\n")?
+    ex_f64_SIGN()?
+    std.sys.Stdio.write_out("== std.f32.SIGN\n")?
+    ex_f32_SIGN()?
+    std.sys.Stdio.write_out("== std.f32.INF\n")?
+    ex_f32_INF()?
+    std.sys.Stdio.write_out("== std.NonZeroU64\n")?
+    ex_NonZeroU64()?
+    std.sys.Stdio.write_out("== std.NonZeroU32\n")?
+    ex_NonZeroU32()?
+    std.sys.Stdio.write_out("== std.u8.MIN\n")?
+    ex_u8_MIN()?
+    std.sys.Stdio.write_out("== std.u64.MIN\n")?
+    ex_u64_MIN()?
+    std.sys.Stdio.write_out("== std.NonZeroU8\n")?
+    ex_NonZeroU8()?
+    std.sys.Stdio.write_out("== std.NonZeroU16\n")?
+    ex_NonZeroU16()?
+    std.sys.Stdio.write_out("== std.NonMaxU32\n")?
+    ex_NonMaxU32()?
+}
+
+/// std.u8.to_u64
+fn ex_u8_to_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let b: u8 = 255
+    let n = b.to_u64()
+    // Widening keeps the value, so the sum no longer overflows.
+    std.sys.Stdio.write_out("$n + 1 = ${n + 1}\n")?
+}
+
+/// std.u32.to_u64
+fn ex_u32_to_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u32 = 4_000_000_000
+    // a * 2 in u32 would trap; widen first.
+    std.sys.Stdio.write_out("${a.to_u64() * 2}\n")?
+}
+
+/// std.u16.to_u64
+fn ex_u16_to_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let port: u16 = 65535
+    std.sys.Stdio.write_out("${std.u16.to_u64(port)}\n")?
+}
+
+/// std.i8.to_u64
+fn ex_i8_to_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // A negative value is sign-extended, then read as unsigned.
+    std.sys.Stdio.write_out("${100i8.to_u64()}\n")?
+    std.sys.Stdio.write_out("${(-1i8).to_u64()}\n")?
+}
+
+/// std.i64.to_u64
+fn ex_i64_to_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let small: i64 = 42
+    let neg: i64 = -2
+    std.sys.Stdio.write_out("${small.to_u64()}\n")?
+    std.sys.Stdio.write_out("${neg.to_u64()}\n")?
+}
+
+/// std.i32.to_u64
+fn ex_i32_to_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i32.MAX.to_u64()}\n")?
+    std.sys.Stdio.write_out("${std.i32.MIN.to_u64()}\n")?
+}
+
+/// std.i16.to_u64
+fn ex_i16_to_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = 1000
+    let y: i16 = -1000
+    std.sys.Stdio.write_out("${x.to_u64()} ${y.to_u64()}\n")?
+}
+
+/// std.f64.to_u64
+fn ex_f64_to_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Truncates toward zero and saturates; NaN gives 0.
+    for x in [3.99f64, -2.5, 1e20, std.f64.NAN] {
+        std.sys.Stdio.write_out("$x -> ${x.to_u64()}\n")?
+    }
+}
+
+/// std.f32.to_u64
+fn ex_f32_to_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // 16777217 has no exact f32, so the literal is already 16777216.
+    let big: f32 = 16_777_217.0
+    let half: f32 = 0.5
+    std.sys.Stdio.write_out("${big.to_u64()} ${half.to_u64()}\n")?
+}
+
+/// std.NonZeroU8.new
+fn ex_NonZeroU8_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for v in [0u8, 7] {
+        match std.NonZeroU8.new(v) {
+            .Some(n) => std.sys.Stdio.write_out("$v -> Some(${n.to_u64()})\n")?,
+            .None => std.sys.Stdio.write_out("$v -> None\n")?,
+        }
+    }
+}
+
+/// std.NonZeroU64.new
+fn ex_NonZeroU64_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // A checked divisor: the division below can't trap.
+    for d in [4u64, 0] {
+        match std.NonZeroU64.new(d) {
+            .Some(n) => std.sys.Stdio.write_out("100 / $d = ${100u64 / n}\n")?,
+            .None => std.sys.Stdio.write_out("100 / $d: no divisor\n")?,
+        }
+    }
+}
+
+/// std.NonZeroU32.new
+fn ex_NonZeroU32_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.NonZeroU32.new(1) is .Some(_)}\n")?
+    std.sys.Stdio.write_out("${std.NonZeroU32.new(0) is .Some(_)}\n")?
+}
+
+/// std.NonZeroU16.new
+fn ex_NonZeroU16_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let id = std.NonZeroU16.new(512) ?? 1
+    std.sys.Stdio.write_out("id ${id.to_u64()}\n")?
+    std.sys.Stdio.write_out("0 is None: ${std.NonZeroU16.new(0) is .None}\n")?
+}
+
+/// std.NonMaxU8.new
+fn ex_NonMaxU8_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for v in [254u8, 255] {
+        match std.NonMaxU8.new(v) {
+            .Some(n) => std.sys.Stdio.write_out("$v -> Some(${n.to_u64()})\n")?,
+            .None => std.sys.Stdio.write_out("$v -> None\n")?,
+        }
+    }
+}
+
+/// std.NonMaxU64.new
+fn ex_NonMaxU64_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("0: ${std.NonMaxU64.new(0) is .Some(_)}\n")?
+    std.sys.Stdio.write_out("MAX: ${std.NonMaxU64.new(std.u64.MAX) is .Some(_)}\n")?
+}
+
+/// std.NonMaxU32.new
+fn ex_NonMaxU32_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let slot = std.NonMaxU32.new(std.u32.MAX - 1) ?? 0
+    std.sys.Stdio.write_out("${slot.to_u64()}\n")?
+    std.sys.Stdio.write_out("MAX is None: ${std.NonMaxU32.new(std.u32.MAX) is .None}\n")?
+}
+
+/// std.NonMaxU16.new
+fn ex_NonMaxU16_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.NonMaxU16.new(0) is .Some(_)} ${std.NonMaxU16.new(65535) is .Some(_)}\n")?
+}
+
+@derive(std.Eq)
+struct EqColor { r: u8, g: u8, b: u8 }
+
+/// std.Eq
+fn ex_Eq() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let red = EqColor { r: 255, g: 0, b: 0 }
+    std.sys.Stdio.write_out("${red == EqColor { r: 255, g: 0, b: 0 }}\n")?
+    std.sys.Stdio.write_out("${red == EqColor { r: 255, g: 0, b: 1 }}\n")?
+    // Floats use IEEE ==: NaN equals nothing, itself included.
+    std.sys.Stdio.write_out("${std.f64.NAN == std.f64.NAN}\n")?
+}
+
+/// std.u8.to_u32
+fn ex_u8_to_u32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let bytes: [u8; 3] = [200, 100, 50]
+    let sum: u32 = 0
+    for b in bytes {
+        sum = sum + b.to_u32()
+    }
+    std.sys.Stdio.write_out("$sum\n")?
+}
+
+/// std.u64.to_u32
+fn ex_u64_to_u32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Narrowing keeps the low 32 bits.
+    let n: u64 = 4_294_967_296 + 5
+    std.sys.Stdio.write_out("${n.to_u32()}\n")?
+}
+
+/// std.u16.to_u32
+fn ex_u16_to_u32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: u16 = 65535
+    std.sys.Stdio.write_out("${x.to_u32() * 2}\n")?
+}
+
+/// std.i8.to_u32
+fn ex_i8_to_u32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-1i8).to_u32()}\n")?
+}
+
+/// std.i64.to_u32
+fn ex_i64_to_u32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: i64 = -1
+    let b: i64 = 0x1_0000_0001
+    std.sys.Stdio.write_out("${a.to_u32()} ${b.to_u32()}\n")?
+}
+
+/// std.i32.to_u32
+fn ex_i32_to_u32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-2i32).to_u32()} ${7i32.to_u32()}\n")?
+}
+
+/// std.i16.to_u32
+fn ex_i16_to_u32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i16.MIN.to_u32()}\n")?
+}
+
+/// std.f64.to_u32
+fn ex_f64_to_u32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [7.9f64, -1.5, 1e10] {
+        std.sys.Stdio.write_out("$x -> ${x.to_u32()}\n")?
+    }
+}
+
+/// std.f32.to_u32
+fn ex_f32_to_u32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let price: f32 = 255.5
+    std.sys.Stdio.write_out("${price.to_u32()}\n")?
+    std.sys.Stdio.write_out("NaN -> ${(0.0f32 / 0.0).to_u32()}\n")?
+}
+
+/// std.Malformed
+fn ex_Malformed() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try {
+        let _ = std.text.parse_u64("12x")?
+    } catch {
+        std.Malformed { at } => std.sys.Stdio.write_out("Malformed: bad byte at $at\n")?,
+        _ => ?,
+    }
+}
+
+/// std.u8.to_i64
+fn ex_u8_to_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let level: u8 = 255
+    std.sys.Stdio.write_out("${-level.to_i64()}\n")?
+}
+
+/// std.u64.to_i64
+fn ex_u64_to_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Same bits, read as signed.
+    std.sys.Stdio.write_out("${std.u64.MAX.to_i64()}\n")?
+    std.sys.Stdio.write_out("${(1u64 << 63).to_i64()}\n")?
+}
+
+/// std.u32.to_i64
+fn ex_u32_to_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Zero-extended, so it stays positive.
+    std.sys.Stdio.write_out("${std.u32.MAX.to_i64()}\n")?
+}
+
+/// std.u16.to_i64
+fn ex_u16_to_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 10
+    let b: u16 = 30
+    std.sys.Stdio.write_out("${a.to_i64() - b.to_i64()}\n")?
+}
+
+/// std.i8.to_i64
+fn ex_i8_to_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i8.MIN.to_i64()}\n")?
+}
+
+/// std.i32.to_i64
+fn ex_i32_to_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // In i32, MIN - 1 would trap.
+    std.sys.Stdio.write_out("${std.i32.MIN.to_i64() - 1}\n")?
+}
+
+/// std.i16.to_i64
+fn ex_i16_to_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let t: i16 = -300
+    std.sys.Stdio.write_out("${t.to_i64()}\n")?
+}
+
+/// std.f64.to_i64
+fn ex_f64_to_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [-2.9f64, 1e300, std.f64.NAN] {
+        std.sys.Stdio.write_out("$x -> ${x.to_i64()}\n")?
+    }
+}
+
+/// std.f32.to_i64
+fn ex_f32_to_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: f32 = -0.5
+    let b: f32 = -1.0 / 0.0
+    std.sys.Stdio.write_out("${a.to_i64()} ${b.to_i64()}\n")?
+}
+
+/// std.u64.to_u8
+fn ex_u64_to_u8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u64 = 300
+    std.sys.Stdio.write_out("${a.to_u8()} ${255u64.to_u8()}\n")?
+}
+
+/// std.u32.to_u8
+fn ex_u32_to_u8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // 0x1234 keeps its low byte, 0x34.
+    let w: u32 = 0x1234
+    std.sys.Stdio.write_out("${w.to_u8()}\n")?
+}
+
+/// std.u16.to_u8
+fn ex_u16_to_u8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${256u16.to_u8()} ${65u16.to_u8()}\n")?
+}
+
+/// std.i8.to_u8
+fn ex_i8_to_u8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-1i8).to_u8()} ${std.i8.MIN.to_u8()}\n")?
+}
+
+/// std.i64.to_u8
+fn ex_i64_to_u8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: i64 = -1
+    let b: i64 = 1000
+    std.sys.Stdio.write_out("${a.to_u8()} ${b.to_u8()}\n")?
+}
+
+/// std.i32.to_u8
+fn ex_i32_to_u8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let shift: i32 = 2
+    let c = (97 + shift).to_u8()
+    std.sys.Stdio.write_out("$c is '${std.text.from_scalar(c.to_u32())}'\n")?
+}
+
+/// std.i16.to_u8
+fn ex_i16_to_u8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-56i16).to_u8()}\n")?
+}
+
+/// std.f64.to_u8
+fn ex_f64_to_u8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [127.9f64, 300.0, -5.0] {
+        std.sys.Stdio.write_out("$x -> ${x.to_u8()}\n")?
+    }
+}
+
+/// std.f32.to_u8
+fn ex_f32_to_u8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // A 0..1 brightness scaled to a byte.
+    let level: f32 = 0.5
+    std.sys.Stdio.write_out("${(level * 255.0).to_u8()}\n")?
+}
+
+/// std.NotFound
+fn ex_NotFound() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try {
+        let _ = std.text.find("hello", "z")?
+    } catch {
+        e => std.sys.Stdio.write_out("z: $e\n")?,
+    }
+    std.sys.Stdio.write_out("l at ${std.text.find("hello", "l")?}\n")?
+}
+
+/// std.u8.to_f64
+fn ex_u8_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let alpha: u8 = 128
+    std.sys.Stdio.write_out("${alpha.to_f64() / 255.0}\n")?
+}
+
+/// std.u64.to_f64
+fn ex_u64_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Above 2^53 not every integer fits; this rounds to the nearest.
+    let n: u64 = 9_007_199_254_740_993
+    std.sys.Stdio.write_out("${n.to_f64()}\n")?
+}
+
+/// std.u32.to_f64
+fn ex_u32_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u32.MAX.to_f64()}\n")?
+}
+
+/// std.u16.to_f64
+fn ex_u16_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 3
+    let b: u16 = 2
+    std.sys.Stdio.write_out("${a / b} vs ${a.to_f64() / b.to_f64()}\n")?
+}
+
+/// std.i8.to_f64
+fn ex_i8_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i8.MIN.to_f64()}\n")?
+}
+
+/// std.i64.to_f64
+fn ex_i64_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i64.MAX.to_f64()}\n")?
+}
+
+/// std.i32.to_f64
+fn ex_i32_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let scores: [i32; 4] = [3, 4, 4, 5]
+    let total: i32 = 0
+    for s in scores {
+        total = total + s
+    }
+    std.sys.Stdio.write_out("mean ${total.to_f64() / 4.0}\n")?
+}
+
+/// std.i16.to_f64
+fn ex_i16_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let sample: i16 = -16384
+    std.sys.Stdio.write_out("${sample.to_f64() / 32768.0}\n")?
+}
+
+/// std.f32.to_f64
+fn ex_f32_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // The f32 nearest 0.1, shown at f64 precision.
+    let x: f32 = 0.1
+    std.sys.Stdio.write_out("$x -> ${x.to_f64()}\n")?
+}
+
+/// std.f16.to_f64
+fn ex_f16_to_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let h: f16 = 0.1
+    std.sys.Stdio.write_out("${h.to_f64()}\n")?
+    std.sys.Stdio.write_out("${std.f16.from_bits(0x7bff).to_f64()}\n")?
+}
+
+/// std.u8.to_u16
+fn ex_u8_to_u16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let b: u8 = 255
+    std.sys.Stdio.write_out("${b.to_u16() * 2}\n")?
+}
+
+/// std.u64.to_u16
+fn ex_u64_to_u16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let n: u64 = 70_000
+    std.sys.Stdio.write_out("${n.to_u16()}\n")?
+}
+
+/// std.u32.to_u16
+fn ex_u32_to_u16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${65536u32.to_u16()} ${65535u32.to_u16()}\n")?
+}
+
+/// std.i8.to_u16
+fn ex_i8_to_u16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-1i8).to_u16()}\n")?
+}
+
+/// std.i64.to_u16
+fn ex_i64_to_u16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let port: i64 = 8080
+    let bad: i64 = -1
+    std.sys.Stdio.write_out("${port.to_u16()} ${bad.to_u16()}\n")?
+}
+
+/// std.i32.to_u16
+fn ex_i32_to_u16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${443i32.to_u16()} ${(-443i32).to_u16()}\n")?
+}
+
+/// std.i16.to_u16
+fn ex_i16_to_u16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i16.MIN.to_u16()}\n")?
+}
+
+/// std.f64.to_u16
+fn ex_f64_to_u16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [65535.9f64, 1e6, -3.0] {
+        std.sys.Stdio.write_out("$x -> ${x.to_u16()}\n")?
+    }
+}
+
+/// std.f32.to_u16
+fn ex_f32_to_u16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let hz: f32 = 440.7
+    std.sys.Stdio.write_out("${hz.to_u16()}\n")?
+}
+
+/// std.u64.MAX
+fn ex_u64_MAX() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u64.MAX}\n")?
+    std.sys.Stdio.write_out("wraps to ${std.u64.MAX.wrapping_add(1)}\n")?
+}
+
+/// std.u8.to_i32
+fn ex_u8_to_i32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u8 = 200
+    let b: u8 = 250
+    std.sys.Stdio.write_out("${a.to_i32() - b.to_i32()}\n")?
+}
+
+/// std.u64.to_i32
+fn ex_u64_to_i32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(1u64 << 31).to_i32()}\n")?
+    std.sys.Stdio.write_out("${((1u64 << 32) + 7).to_i32()}\n")?
+}
+
+/// std.u32.to_i32
+fn ex_u32_to_i32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u32.MAX.to_i32()}\n")?
+}
+
+/// std.u16.to_i32
+fn ex_u16_to_i32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u16.MAX.to_i32()}\n")?
+}
+
+/// std.i8.to_i32
+fn ex_i8_to_i32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-100i8).to_i32() * 100}\n")?
+}
+
+/// std.i64.to_i32
+fn ex_i64_to_i32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: i64 = 5_000_000_000
+    let b: i64 = -7
+    std.sys.Stdio.write_out("${a.to_i32()} ${b.to_i32()}\n")?
+}
+
+/// std.i16.to_i32
+fn ex_i16_to_i32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i16.MIN.to_i32() * 2}\n")?
+}
+
+/// std.f64.to_i32
+fn ex_f64_to_i32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [-3.7f64, 3e9, -3e9, std.f64.NAN] {
+        std.sys.Stdio.write_out("$x -> ${x.to_i32()}\n")?
+    }
+}
+
+/// std.f32.to_i32
+fn ex_f32_to_i32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: f32 = 2.5
+    let b: f32 = -2.5
+    // Truncates toward zero, not to the nearest.
+    std.sys.Stdio.write_out("${a.to_i32()} ${b.to_i32()}\n")?
+}
+
+/// std.Ord.cmp
+fn ex_Ord_cmp() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.Ord.cmp(3i32, 7i32)}\n")?
+    std.sys.Stdio.write_out("${"pear".cmp("apple")}\n")?
+    // NaN sorts after every number.
+    std.sys.Stdio.write_out("${std.f64.NAN.cmp(1.0)}\n")?
+}
+
+@derive(std.Default, std.Show)
+enum DefaultLevel { Quiet, @std.Default(default) Normal, Loud }
+
+@derive(std.Default, std.Show)
+struct DefaultConfig { retries: u32, verbose: bool, name: str, level: DefaultLevel }
+
+/// std.Default
+fn ex_Default() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let c: DefaultConfig = std.Default.default()
+    std.sys.Stdio.write_out("$c\n")?
+}
+
+/// std.f64.abs
+fn ex_f64_abs() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [-2.5f64, -0.0, std.f64.NAN] {
+        std.sys.Stdio.write_out("$x -> ${x.abs()}\n")?
+    }
+}
+
+/// std.f32.abs
+fn ex_f32_abs() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: f32 = -1.0 / 0.0
+    std.sys.Stdio.write_out("${x.abs()} ${(-0.25f32).abs()}\n")?
+}
+
+/// std.i8.abs
+fn ex_i8_abs() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-127i8).abs()}\n")?
+    // std.i8.MIN.abs() traps: 128 doesn't fit in i8.
+}
+
+/// std.i64.abs
+fn ex_i64_abs() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let from: i64 = 120
+    let to: i64 = 45
+    std.sys.Stdio.write_out("distance ${(to - from).abs()}\n")?
+}
+
+/// std.i32.abs
+fn ex_i32_abs() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let delta: i32 = -2_000_000_000
+    std.sys.Stdio.write_out("${delta.abs()}\n")?
+}
+
+/// std.i16.abs
+fn ex_i16_abs() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i16.abs(-32767)}\n")?
+}
+
+/// std.u8.to_f32
+fn ex_u8_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let b: u8 = 200
+    std.sys.Stdio.write_out("${b.to_f32() / 255.0}\n")?
+}
+
+/// std.u64.to_f32
+fn ex_u64_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // f32 holds 24 bits of mantissa, so larger values round.
+    let n: u64 = 16_777_217
+    std.sys.Stdio.write_out("${n.to_f32()}\n")?
+}
+
+/// std.u32.to_f32
+fn ex_u32_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Rounds up to 2^32 = 4294967296; the shortest f32 text for that is 4294967300.0.
+    let x = std.u32.MAX.to_f32()
+    std.sys.Stdio.write_out("$x ${x.to_f64()}\n")?
+}
+
+/// std.u16.to_f32
+fn ex_u16_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u16.MAX.to_f32() / 2.0}\n")?
+}
+
+/// std.i8.to_f32
+fn ex_i8_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i8.MIN.to_f32() / 128.0}\n")?
+}
+
+/// std.i64.to_f32
+fn ex_i64_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let n: i64 = 1_000_000_007
+    std.sys.Stdio.write_out("${n.to_f32()}\n")?
+}
+
+/// std.i32.to_f32
+fn ex_i32_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-16_777_217i32).to_f32()}\n")?
+}
+
+/// std.i16.to_f32
+fn ex_i16_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let sample: i16 = 8192
+    std.sys.Stdio.write_out("${sample.to_f32() / 32768.0}\n")?
+}
+
+/// std.f64.to_f32
+fn ex_f64_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [std.f64.PI, 0.1, 1e40] {
+        std.sys.Stdio.write_out("$x -> ${x.to_f32()}\n")?
+    }
+}
+
+/// std.f16.to_f32
+fn ex_f16_to_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let h: f16 = 1.5
+    std.sys.Stdio.write_out("${h.to_f32()} ${std.f16.from_bits(0x7bff).to_f32()}\n")?
+}
+
+@derive(std.Hash)
+struct HashKey { id: u32, tag: str }
+
+/// std.Hash
+fn ex_Hash() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a = HashKey { id: 7, tag: "x" }
+    let b = HashKey { id: 7, tag: "x" }
+    let c = HashKey { id: 8, tag: "x" }
+    std.sys.Stdio.write_out("a == b: ${a.hash() == b.hash()}\n")?
+    std.sys.Stdio.write_out("a == c: ${a.hash() == c.hash()}\n")?
+}
+
+/// std.Overflow
+fn ex_Overflow() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try {
+        let _ = std.u8.checked_add(200, 100)?
+    } catch {
+        e => std.sys.Stdio.write_out("200 + 100 in u8: $e\n")?,
+    }
+}
+
+/// std.Ordering
+fn ex_Ordering() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let o: std.Ordering = std.Ord.cmp(2u64, 9u64)
+    std.sys.Stdio.write_out("$o, reversed ${o.reverse()}\n")?
+    // then breaks a tie with a second comparison.
+    std.sys.Stdio.write_out("${std.Ord.cmp(1u64, 1u64).then("b".cmp("a"))}\n")?
+}
+
+/// std.f64.sqrt
+fn ex_f64_sqrt() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let two: f64 = 2.0
+    let neg: f64 = -1.0
+    std.sys.Stdio.write_out("${two.sqrt()} ${neg.sqrt()}\n")?
+}
+
+/// std.f32.sqrt
+fn ex_f32_sqrt() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let two: f32 = 2.0
+    std.sys.Stdio.write_out("${two.sqrt()}\n")?
+}
+
+/// std.f64.from_bits
+fn ex_f64_from_bits() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.f64.from_bits(0x4000_0000_0000_0000)}\n")?
+    std.sys.Stdio.write_out("${std.f64.from_bits(std.f64.INF)}\n")?
+}
+
+/// std.f32.from_bits
+fn ex_f32_from_bits() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.f32.from_bits(0x3f80_0000)}\n")?
+    std.sys.Stdio.write_out("${std.f32.from_bits(0x7fc0_0000)}\n")?
+}
+
+/// std.f16.from_bits
+fn ex_f16_from_bits() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.f16.from_bits(0x3c00).to_f64()}\n")?
+    std.sys.Stdio.write_out("${std.f16.from_bits(0xc000).to_f64()}\n")?
+}
+
+/// std.Default.default
+fn ex_Default_default() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let n: u64 = std.Default.default()
+    let s: str = std.Default.default()
+    let o: std.Option<i32> = std.Default.default()
+    std.sys.Stdio.write_out("$n, \"$s\", ${o is .None}\n")?
+}
+
+/// std.Eq.eq
+fn ex_Eq_eq() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.Eq.eq("abc", "abc")}\n")?
+    // IEEE equality: -0.0 equals 0.0.
+    std.sys.Stdio.write_out("${std.Eq.eq(-0.0f64, 0.0)}\n")?
+}
+
+/// std.u8.wrapping_add
+fn ex_u8_wrapping_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u8 = 250
+    std.sys.Stdio.write_out("${a.wrapping_add(10)}\n")?
+}
+
+/// std.u64.wrapping_add
+fn ex_u64_wrapping_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u64.MAX.wrapping_add(1)}\n")?
+}
+
+/// std.u32.wrapping_add
+fn ex_u32_wrapping_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u32.wrapping_add(std.u32.MAX, 2)}\n")?
+}
+
+/// std.u16.wrapping_add
+fn ex_u16_wrapping_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // A 16-bit sequence number rolls over to 0.
+    let seq: u16 = 65535
+    std.sys.Stdio.write_out("${seq.wrapping_add(1)}\n")?
+}
+
+/// std.i8.wrapping_add
+fn ex_i8_wrapping_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i8.MAX.wrapping_add(1)}\n")?
+}
+
+/// std.i64.wrapping_add
+fn ex_i64_wrapping_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i64.MAX.wrapping_add(1) == std.i64.MIN}\n")?
+}
+
+/// std.i32.wrapping_add
+fn ex_i32_wrapping_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i32.MIN.wrapping_add(-1)}\n")?
+}
+
+/// std.i16.wrapping_add
+fn ex_i16_wrapping_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = 32767
+    std.sys.Stdio.write_out("${x.wrapping_add(10)}\n")?
+}
+
+/// std.f64.to_bits
+fn ex_f64_to_bits() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(1.0f64).to_bits()}\n")?
+    // -0.0 == 0.0, but the sign bit differs.
+    std.sys.Stdio.write_out("${(-0.0f64).to_bits() == std.f64.SIGN}\n")?
+}
+
+/// std.f32.to_bits
+fn ex_f32_to_bits() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: f32 = 1.0
+    std.sys.Stdio.write_out("${x.to_bits()} ${x.to_bits() == 0x3f80_0000}\n")?
+}
+
+/// std.f16.to_bits
+fn ex_f16_to_bits() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let h: f16 = 1.0
+    std.sys.Stdio.write_out("${h.to_bits()} ${h.to_bits() == 0x3c00}\n")?
+}
+
+@derive(std.Eq, std.Ord, std.Show)
+struct OrdVersion { major: u32, minor: u32 }
+
+/// std.Ord
+fn ex_Ord() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a = OrdVersion { major: 1, minor: 10 }
+    let b = OrdVersion { major: 2, minor: 0 }
+    // The first field that differs decides.
+    std.sys.Stdio.write_out("${a.cmp(b)}\n")?
+    std.sys.Stdio.write_out("${std.num.max(a, b)}\n")?
+}
+
+/// std.u8.wrapping_mul
+fn ex_u8_wrapping_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${16u8.wrapping_mul(16)} ${15u8.wrapping_mul(17)}\n")?
+}
+
+/// std.u64.wrapping_mul
+fn ex_u64_wrapping_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u64.MAX.wrapping_mul(2)}\n")?
+}
+
+/// std.u32.wrapping_mul
+fn ex_u32_wrapping_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u32 = 100_000
+    std.sys.Stdio.write_out("${a.wrapping_mul(100_000)}\n")?
+}
+
+/// std.u16.wrapping_mul
+fn ex_u16_wrapping_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 300
+    std.sys.Stdio.write_out("${a.wrapping_mul(300)}\n")?
+}
+
+/// std.i8.wrapping_mul
+fn ex_i8_wrapping_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${64i8.wrapping_mul(2)} ${(-64i8).wrapping_mul(2)}\n")?
+}
+
+/// std.i64.wrapping_mul
+fn ex_i64_wrapping_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i64.MAX.wrapping_mul(2)}\n")?
+}
+
+/// std.i32.wrapping_mul
+fn ex_i32_wrapping_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: i32 = 46_341
+    std.sys.Stdio.write_out("${a.wrapping_mul(a)}\n")?
+}
+
+/// std.i16.wrapping_mul
+fn ex_i16_wrapping_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: i16 = -200
+    std.sys.Stdio.write_out("${a.wrapping_mul(200)}\n")?
+}
+
+/// std.i64.MAX
+fn ex_i64_MAX() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i64.MAX}\n")?
+    std.sys.Stdio.write_out("${std.i64.MAX.to_u64() + 1 == 1u64 << 63}\n")?
+}
+
+/// std.u32.MAX
+fn ex_u32_MAX() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u32.MAX}\n")?
+}
+
+/// std.u8.saturating_add
+fn ex_u8_saturating_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let hp: u8 = 200
+    std.sys.Stdio.write_out("${hp.saturating_add(30)} ${hp.saturating_add(100)}\n")?
+}
+
+/// std.u64.saturating_add
+fn ex_u64_saturating_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u64.MAX.saturating_add(1) == std.u64.MAX}\n")?
+}
+
+/// std.u32.saturating_add
+fn ex_u32_saturating_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u32.saturating_add(4_000_000_000, 500_000_000)}\n")?
+}
+
+/// std.u16.saturating_add
+fn ex_u16_saturating_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: u16 = 65000
+    std.sys.Stdio.write_out("${x.saturating_add(1000)}\n")?
+}
+
+/// std.i8.saturating_add
+fn ex_i8_saturating_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-100i8).saturating_add(-100)} ${100i8.saturating_add(100)}\n")?
+}
+
+/// std.i64.saturating_add
+fn ex_i64_saturating_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i64.MIN.saturating_add(-1) == std.i64.MIN}\n")?
+}
+
+/// std.i32.saturating_add
+fn ex_i32_saturating_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i32 = 2_000_000_000
+    std.sys.Stdio.write_out("${x.saturating_add(x)}\n")?
+}
+
+/// std.i16.saturating_add
+fn ex_i16_saturating_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = -30000
+    std.sys.Stdio.write_out("${x.saturating_add(-10000)}\n")?
+}
+
+/// std.i64.MIN
+fn ex_i64_MIN() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i64.MIN}\n")?
+    // It has no positive counterpart, so negating it wraps to itself.
+    std.sys.Stdio.write_out("${std.i64.MIN.wrapping_neg() == std.i64.MIN}\n")?
+}
+
+/// std.u64.saturating_sub
+fn ex_u64_saturating_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let stock: u64 = 3
+    std.sys.Stdio.write_out("${stock.saturating_sub(5)} ${stock.saturating_sub(1)}\n")?
+}
+
+/// std.u32.saturating_sub
+fn ex_u32_saturating_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u32 = 10
+    std.sys.Stdio.write_out("${a.saturating_sub(11)}\n")?
+}
+
+/// std.i64.saturating_sub
+fn ex_i64_saturating_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i64.MIN.saturating_sub(1) == std.i64.MIN}\n")?
+    std.sys.Stdio.write_out("${std.i64.saturating_sub(0, std.i64.MIN) == std.i64.MAX}\n")?
+}
+
+/// std.i32.saturating_sub
+fn ex_i32_saturating_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i32 = -2_000_000_000
+    std.sys.Stdio.write_out("${x.saturating_sub(2_000_000_000)}\n")?
+}
+
+/// std.u8.wrapping_sub
+fn ex_u8_wrapping_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${0u8.wrapping_sub(1)}\n")?
+}
+
+/// std.u64.wrapping_sub
+fn ex_u64_wrapping_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // A counter that wrapped past MAX: the difference is still right.
+    let before: u64 = std.u64.MAX - 2
+    let after: u64 = 5
+    std.sys.Stdio.write_out("${after.wrapping_sub(before)} ticks\n")?
+}
+
+/// std.u32.wrapping_sub
+fn ex_u32_wrapping_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u32.wrapping_sub(3, 5)}\n")?
+}
+
+/// std.u16.wrapping_sub
+fn ex_u16_wrapping_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 2
+    std.sys.Stdio.write_out("${a.wrapping_sub(65535)}\n")?
+}
+
+/// std.i8.wrapping_sub
+fn ex_i8_wrapping_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i8.MIN.wrapping_sub(1)}\n")?
+}
+
+/// std.i64.wrapping_sub
+fn ex_i64_wrapping_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i64.MIN.wrapping_sub(1) == std.i64.MAX}\n")?
+}
+
+/// std.i32.wrapping_sub
+fn ex_i32_wrapping_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i32 = 0
+    std.sys.Stdio.write_out("${x.wrapping_sub(std.i32.MIN)}\n")?
+}
+
+/// std.i16.wrapping_sub
+fn ex_i16_wrapping_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = -32000
+    std.sys.Stdio.write_out("${x.wrapping_sub(1000)}\n")?
+}
+
+/// std.u8.to_i16
+fn ex_u8_to_i16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let b: u8 = 200
+    std.sys.Stdio.write_out("${b.to_i16() - 255}\n")?
+}
+
+/// std.u64.to_i16
+fn ex_u64_to_i16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${40000u64.to_i16()}\n")?
+}
+
+/// std.u32.to_i16
+fn ex_u32_to_i16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${65535u32.to_i16()}\n")?
+}
+
+/// std.u16.to_i16
+fn ex_u16_to_i16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // 0x8000 is the sign bit of an i16.
+    std.sys.Stdio.write_out("${32767u16.to_i16()} ${32768u16.to_i16()}\n")?
+}
+
+/// std.i8.to_i16
+fn ex_i8_to_i16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-5i8).to_i16() * 1000}\n")?
+}
+
+/// std.i64.to_i16
+fn ex_i64_to_i16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: i64 = -40000
+    std.sys.Stdio.write_out("${a.to_i16()}\n")?
+}
+
+/// std.i32.to_i16
+fn ex_i32_to_i16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${100_000i32.to_i16()}\n")?
+}
+
+/// std.f64.to_i16
+fn ex_f64_to_i16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [40000.0f64, -12.9] {
+        std.sys.Stdio.write_out("$x -> ${x.to_i16()}\n")?
+    }
+}
+
+/// std.f32.to_i16
+fn ex_f32_to_i16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // An audio sample in -1..1 scaled to 16 bits; values past the range clamp.
+    for s in [0.5f32, -1.5] {
+        std.sys.Stdio.write_out("$s -> ${(s * 32767.0).to_i16()}\n")?
+    }
+}
+
+/// std.u8.saturating_mul
+fn ex_u8_saturating_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${10u8.saturating_mul(20)} ${20u8.saturating_mul(20)}\n")?
+}
+
+/// std.u64.saturating_mul
+fn ex_u64_saturating_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let ns: u64 = 10_000_000_000
+    std.sys.Stdio.write_out("${ns.saturating_mul(ns) == std.u64.MAX}\n")?
+}
+
+/// std.u32.saturating_mul
+fn ex_u32_saturating_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u32 = 70_000
+    std.sys.Stdio.write_out("${a.saturating_mul(70_000)}\n")?
+}
+
+/// std.u16.saturating_mul
+fn ex_u16_saturating_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 300
+    std.sys.Stdio.write_out("${a.saturating_mul(300)} ${a.saturating_mul(2)}\n")?
+}
+
+/// std.i8.saturating_mul
+fn ex_i8_saturating_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-50i8).saturating_mul(3)} ${(-50i8).saturating_mul(-3)}\n")?
+}
+
+/// std.i64.saturating_mul
+fn ex_i64_saturating_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i64.MAX.saturating_mul(-2) == std.i64.MIN}\n")?
+}
+
+/// std.i32.saturating_mul
+fn ex_i32_saturating_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i32 = 100_000
+    std.sys.Stdio.write_out("${x.saturating_mul(100_000)}\n")?
+}
+
+/// std.i16.saturating_mul
+fn ex_i16_saturating_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = -300
+    std.sys.Stdio.write_out("${x.saturating_mul(300)}\n")?
+}
+
+/// std.u8.to_i8
+fn ex_u8_to_i8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${200u8.to_i8()} ${127u8.to_i8()}\n")?
+}
+
+/// std.u64.to_i8
+fn ex_u64_to_i8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${259u64.to_i8()}\n")?
+}
+
+/// std.u32.to_i8
+fn ex_u32_to_i8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${128u32.to_i8()}\n")?
+}
+
+/// std.u16.to_i8
+fn ex_u16_to_i8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${255u16.to_i8()}\n")?
+}
+
+/// std.i64.to_i8
+fn ex_i64_to_i8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: i64 = -129
+    std.sys.Stdio.write_out("${a.to_i8()}\n")?
+}
+
+/// std.i32.to_i8
+fn ex_i32_to_i8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${300i32.to_i8()}\n")?
+}
+
+/// std.i16.to_i8
+fn ex_i16_to_i8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-200i16).to_i8()}\n")?
+}
+
+/// std.f64.to_i8
+fn ex_f64_to_i8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [-200.0f64, 99.99] {
+        std.sys.Stdio.write_out("$x -> ${x.to_i8()}\n")?
+    }
+}
+
+/// std.f32.to_i8
+fn ex_f32_to_i8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: f32 = -3.99
+    std.sys.Stdio.write_out("${x.to_i8()}\n")?
+}
+
+/// std.i32.MAX
+fn ex_i32_MAX() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i32.MAX}\n")?
+}
+
+/// std.Hash.hash
+fn ex_Hash_hash() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.Hash.hash(42u64)} ${true.hash()}\n")?
+    std.sys.Stdio.write_out("${"abc".hash() == "abc".hash()}\n")?
+    // -0.0 == 0.0, so they hash alike.
+    std.sys.Stdio.write_out("${(-0.0f64).hash() == (0.0f64).hash()}\n")?
+}
+
+/// std.u8.checked_add
+fn ex_u8_checked_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${200u8.checked_add(55)?}\n")?
+    try { let _ = 200u8.checked_add(56)? } catch { e => std.sys.Stdio.write_out("200 + 56: $e\n")? }
+}
+
+/// std.u64.checked_add
+fn ex_u64_checked_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = std.u64.MAX.checked_add(1)? } catch { e => std.sys.Stdio.write_out("MAX + 1: $e\n")? }
+}
+
+/// std.u32.checked_add
+fn ex_u32_checked_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let total: u32 = 4_000_000_000
+    std.sys.Stdio.write_out("${total.checked_add(294_967_295)?}\n")?
+    try { let _ = total.checked_add(294_967_296)? } catch { e => std.sys.Stdio.write_out("one more: $e\n")? }
+}
+
+/// std.u16.checked_add
+fn ex_u16_checked_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 60000
+    try { let _ = a.checked_add(6000)? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.i8.checked_add
+fn ex_i8_checked_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-100i8).checked_add(-28)?}\n")?
+    try { let _ = (-100i8).checked_add(-29)? } catch { e => std.sys.Stdio.write_out("-100 + -29: $e\n")? }
+}
+
+/// std.i64.checked_add
+fn ex_i64_checked_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = std.i64.MAX.checked_add(1)? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.i32.checked_add
+fn ex_i32_checked_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i32 = 7
+    std.sys.Stdio.write_out("${x.checked_add(-10)?}\n")?
+}
+
+/// std.i16.checked_add
+fn ex_i16_checked_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = 32000
+    try { let _ = x.checked_add(800)? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.u8.checked_mul
+fn ex_u8_checked_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${15u8.checked_mul(17)?}\n")?
+    try { let _ = 16u8.checked_mul(16)? } catch { e => std.sys.Stdio.write_out("16 * 16: $e\n")? }
+}
+
+/// std.u64.checked_mul
+fn ex_u64_checked_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let n: u64 = 1u64 << 32
+    try { let _ = n.checked_mul(n)? } catch { e => std.sys.Stdio.write_out("2^32 * 2^32: $e\n")? }
+}
+
+/// std.u32.checked_mul
+fn ex_u32_checked_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let w: u32 = 65536
+    std.sys.Stdio.write_out("${w.checked_mul(65535)?}\n")?
+}
+
+/// std.u16.checked_mul
+fn ex_u16_checked_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 256
+    try { let _ = a.checked_mul(256)? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.i8.checked_mul
+fn ex_i8_checked_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // -128 fits in i8, +128 does not.
+    std.sys.Stdio.write_out("${(-64i8).checked_mul(2)?}\n")?
+    try { let _ = 64i8.checked_mul(2)? } catch { e => std.sys.Stdio.write_out("64 * 2: $e\n")? }
+}
+
+/// std.i64.checked_mul
+fn ex_i64_checked_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = std.i64.MIN.checked_mul(-1)? } catch { e => std.sys.Stdio.write_out("MIN * -1: $e\n")? }
+}
+
+/// std.i32.checked_mul
+fn ex_i32_checked_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i32 = -46_340
+    std.sys.Stdio.write_out("${x.checked_mul(46_340)?}\n")?
+}
+
+/// std.i16.checked_mul
+fn ex_i16_checked_mul() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = 200
+    try { let _ = x.checked_mul(200)? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.i32.MIN
+fn ex_i32_MIN() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i32.MIN}\n")?
+}
+
+/// std.u16.MAX
+fn ex_u16_MAX() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u16.MAX}\n")?
+}
+
+/// std.u8.black_box
+fn ex_u8_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Returns its argument; the optimizer can't see through it, so a benchmark loop isn't folded away.
+    let sum: u64 = 0
+    for i in 0..4u64 {
+        sum = sum + std.u8.black_box(10).to_u64() + i
+    }
+    std.sys.Stdio.write_out("$sum\n")?
+}
+
+/// std.u64.black_box
+fn ex_u64_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let n = std.u64.black_box(1_000)
+    std.sys.Stdio.write_out("${n * 2}\n")?
+}
+
+/// std.u32.black_box
+fn ex_u32_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u32.black_box(std.u32.MAX)}\n")?
+}
+
+/// std.u16.black_box
+fn ex_u16_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u16.black_box(8080)}\n")?
+}
+
+/// std.i8.black_box
+fn ex_i8_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i8.black_box(-7)}\n")?
+}
+
+/// std.i64.black_box
+fn ex_i64_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x = std.i64.black_box(-42)
+    std.sys.Stdio.write_out("${x.abs()}\n")?
+}
+
+/// std.i32.black_box
+fn ex_i32_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i32.black_box(std.i32.MIN)}\n")?
+}
+
+/// std.i16.black_box
+fn ex_i16_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i16.black_box(300) * 2}\n")?
+}
+
+/// std.f64.black_box
+fn ex_f64_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x = std.f64.black_box(2.0)
+    std.sys.Stdio.write_out("${x.sqrt()}\n")?
+}
+
+/// std.f32.black_box
+fn ex_f32_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.f32.black_box(0.25)}\n")?
+}
+
+/// std.f16.black_box
+fn ex_f16_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let h = std.f16.black_box(std.f16.from_bits(0x3e00))
+    std.sys.Stdio.write_out("${h.to_f64()}\n")?
+}
+
+/// std.bool.black_box
+fn ex_bool_black_box() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    if std.bool.black_box(true) {
+        std.sys.Stdio.write_out("taken\n")?
+    }
+}
+
+/// std.i64.div_floor
+fn ex_i64_div_floor() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Plain / truncates toward zero; div_floor rounds down.
+    std.sys.Stdio.write_out("${-7i64 / 2} vs ${std.i64.div_floor(-7, 2)}\n")?
+    std.sys.Stdio.write_out("${std.i64.div_floor(7, -2)} ${std.i64.div_floor(7, 2)}\n")?
+}
+
+/// std.u8.checked_sub
+fn ex_u8_checked_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${5u8.checked_sub(5)?}\n")?
+    try { let _ = 5u8.checked_sub(6)? } catch { e => std.sys.Stdio.write_out("5 - 6: $e\n")? }
+}
+
+/// std.u64.checked_sub
+fn ex_u64_checked_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let balance: u64 = 100
+    try { let _ = balance.checked_sub(250)? } catch { e => std.sys.Stdio.write_out("100 - 250: $e\n")? }
+}
+
+/// std.u32.checked_sub
+fn ex_u32_checked_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u32 = 10
+    std.sys.Stdio.write_out("${a.checked_sub(3)?}\n")?
+}
+
+/// std.u32.MAX_U64
+fn ex_u32_MAX_U64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // u32's max as a u64, for comparing with u64 values.
+    std.sys.Stdio.write_out("${std.u32.MAX_U64}\n")?
+    let n: u64 = 5_000_000_000
+    std.sys.Stdio.write_out("fits in u32: ${n <= std.u32.MAX_U64}\n")?
+}
+
+/// std.u16.checked_sub
+fn ex_u16_checked_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 0
+    try { let _ = a.checked_sub(1)? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.i8.checked_sub
+fn ex_i8_checked_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-1i8).checked_sub(127)?}\n")?
+    try { let _ = (-2i8).checked_sub(127)? } catch { e => std.sys.Stdio.write_out("-2 - 127: $e\n")? }
+}
+
+/// std.i64.unsigned_abs
+fn ex_i64_unsigned_abs() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // abs() on MIN would trap; unsigned_abs fits it in a u64.
+    std.sys.Stdio.write_out("${std.i64.MIN.unsigned_abs()}\n")?
+    std.sys.Stdio.write_out("${(-5i64).unsigned_abs()}\n")?
+}
+
+/// std.i64.checked_sub
+fn ex_i64_checked_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = std.i64.MIN.checked_sub(1)? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.i32.unsigned_abs
+fn ex_i32_unsigned_abs() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i32.MIN.unsigned_abs()} ${(-9i32).unsigned_abs()}\n")?
+}
+
+/// std.i32.checked_sub
+fn ex_i32_checked_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i32 = 0
+    std.sys.Stdio.write_out("${x.checked_sub(std.i32.MAX)?}\n")?
+    try { let _ = (-2i32).checked_sub(std.i32.MAX)? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.i16.checked_sub
+fn ex_i16_checked_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = -32768
+    try { let _ = x.checked_sub(1)? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.hash.FNV_BASIS
+fn ex_hash_FNV_BASIS() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // FNV-1a of "a": start at the basis, xor each byte, multiply by the prime.
+    let h = std.hash.FNV_BASIS
+    h = (h ^ 97).wrapping_mul(std.hash.FNV_PRIME)
+    std.sys.Stdio.write_out("${std.hash.FNV_BASIS}\n$h\n")?
+}
+
+/// std.hash.FNV_PRIME
+fn ex_hash_FNV_PRIME() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.hash.FNV_PRIME}\n")?
+    // 2^40 + 2^8 + 0xb3
+    std.sys.Stdio.write_out("${std.hash.FNV_PRIME == (1u64 << 40) + 256 + 0xb3}\n")?
+}
+
+/// std.i64.rem_floor
+fn ex_i64_rem_floor() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // The remainder takes the divisor's sign, so it suits wrapping an index.
+    std.sys.Stdio.write_out("${-7i64 % 3} vs ${std.i64.rem_floor(-7, 3)}\n")?
+    std.sys.Stdio.write_out("${std.i64.rem_floor(7, -3)}\n")?
+}
+
+/// std.f64.to_f16
+fn ex_f64_to_f16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [0.1f64, 65504.0, 70000.0] {
+        std.sys.Stdio.write_out("$x -> ${x.to_f16().to_f64()}\n")?
+    }
+}
+
+/// std.f32.to_f16
+fn ex_f32_to_f16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let tiny: f32 = 1e-8
+    let one: f32 = 1.0
+    std.sys.Stdio.write_out("${tiny.to_f16().to_f32()} ${one.to_f16().to_bits()}\n")?
+}
+
+/// std.u64.cast_signed
+fn ex_u64_cast_signed() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u64.MAX.cast_signed()} ${42u64.cast_signed()}\n")?
+}
+
+/// std.u32.cast_signed
+fn ex_u32_cast_signed() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${0x8000_0000u32.cast_signed()}\n")?
+}
+
+/// std.DivByZero
+fn ex_DivByZero() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try {
+        let _ = 10u32.checked_div(0)?
+    } catch {
+        std.DivByZero {} => std.sys.Stdio.write_out("10 / 0: DivByZero\n")?,
+    }
+}
+
+/// std.i64.cast_unsigned
+fn ex_i64_cast_unsigned() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-1i64).cast_unsigned()}\n")?
+}
+
+/// std.i32.cast_unsigned
+fn ex_i32_cast_unsigned() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-1i32).cast_unsigned()} ${std.i32.MIN.cast_unsigned()}\n")?
+}
+
+/// std.f64.to_i32_sat
+fn ex_f64_to_i32_sat() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [1e12f64, -1e12, -0.9, std.f64.NAN] {
+        std.sys.Stdio.write_out("$x -> ${x.to_i32_sat()}\n")?
+    }
+}
+
+/// std.f32.to_i32_sat
+fn ex_f32_to_i32_sat() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: f32 = 3e9
+    std.sys.Stdio.write_out("${x.to_i32_sat()} ${(-x).to_i32_sat()}\n")?
+}
+
+/// std.u8.borrowing_sub
+fn ex_u8_borrowing_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Returns the low result and whether it borrowed.
+    let (d, b) = 3u8.borrowing_sub(5, false)
+    std.sys.Stdio.write_out("$d $b\n")?
+    let (d2, b2) = 5u8.borrowing_sub(3, true)
+    std.sys.Stdio.write_out("$d2 $b2\n")?
+}
+
+/// std.u64.borrowing_sub
+fn ex_u64_borrowing_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // 128-bit 2^64 - 1, split into (low, high) u64 limbs.
+    let (lo, borrow) = 0u64.borrowing_sub(1, false)
+    let (hi, _) = 1u64.borrowing_sub(0, borrow)
+    std.sys.Stdio.write_out("low $lo, high $hi\n")?
+}
+
+/// std.u32.borrowing_sub
+fn ex_u32_borrowing_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u32 = 0
+    let (d, b) = a.borrowing_sub(0, true)
+    std.sys.Stdio.write_out("$d $b\n")?
+}
+
+/// std.u16.borrowing_sub
+fn ex_u16_borrowing_sub() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 1000
+    let (d, b) = a.borrowing_sub(1, false)
+    std.sys.Stdio.write_out("$d $b\n")?
+}
+
+/// std.u8.carrying_add
+fn ex_u8_carrying_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Returns the low result and the carry out.
+    let (s, c) = 200u8.carrying_add(100, false)
+    std.sys.Stdio.write_out("$s $c\n")?
+    let (s2, c2) = 1u8.carrying_add(1, true)
+    std.sys.Stdio.write_out("$s2 $c2\n")?
+}
+
+/// std.u64.carrying_add
+fn ex_u64_carrying_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // 128-bit add with (low, high) limbs: (MAX, 0) + (1, 0).
+    let (lo, carry) = std.u64.MAX.carrying_add(1, false)
+    let (hi, _) = 0u64.carrying_add(0, carry)
+    std.sys.Stdio.write_out("low $lo, high $hi\n")?
+}
+
+/// std.u32.carrying_add
+fn ex_u32_carrying_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let (s, c) = std.u32.MAX.carrying_add(std.u32.MAX, true)
+    std.sys.Stdio.write_out("$s $c\n")?
+}
+
+/// std.u16.carrying_add
+fn ex_u16_carrying_add() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 40000
+    let (s, c) = a.carrying_add(30000, false)
+    std.sys.Stdio.write_out("$s $c\n")?
+}
+
+/// std.u8.MAX
+fn ex_u8_MAX() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u8.MAX}\n")?
+}
+
+/// std.i16.MIN
+fn ex_i16_MIN() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i16.MIN}\n")?
+}
+
+/// std.i16.MAX
+fn ex_i16_MAX() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i16.MAX}\n")?
+}
+
+/// std.u8.checked_neg
+fn ex_u8_checked_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Only 0 can be negated in an unsigned type.
+    std.sys.Stdio.write_out("${0u8.checked_neg()?}\n")?
+    try { let _ = 1u8.checked_neg()? } catch { e => std.sys.Stdio.write_out("-1: $e\n")? }
+}
+
+/// std.u64.checked_neg
+fn ex_u64_checked_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = 5u64.checked_neg()? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.u32.checked_neg
+fn ex_u32_checked_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: u32 = 0
+    std.sys.Stdio.write_out("${x.checked_neg()?}\n")?
+}
+
+/// std.u16.checked_neg
+fn ex_u16_checked_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: u16 = 65535
+    try { let _ = x.checked_neg()? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.i8.checked_neg
+fn ex_i8_checked_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i8.MAX.checked_neg()?}\n")?
+    try { let _ = std.i8.MIN.checked_neg()? } catch { e => std.sys.Stdio.write_out("-MIN: $e\n")? }
+}
+
+/// std.i64.checked_neg
+fn ex_i64_checked_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = std.i64.MIN.checked_neg()? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.i32.checked_neg
+fn ex_i32_checked_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i32 = -5
+    std.sys.Stdio.write_out("${x.checked_neg()?}\n")?
+}
+
+/// std.i16.checked_neg
+fn ex_i16_checked_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = std.i16.MIN.checked_neg()? } catch { e => std.sys.Stdio.write_out("$e\n")? }
+}
+
+/// std.u8.checked_div
+fn ex_u8_checked_div() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${200u8.checked_div(7)?}\n")?
+    try { let _ = 200u8.checked_div(0)? } catch { std.DivByZero {} => std.sys.Stdio.write_out("200 / 0: DivByZero\n")? }
+}
+
+/// std.u64.checked_div
+fn ex_u64_checked_div() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let total: u64 = 1_000
+    let count: u64 = 0
+    let avg = try { total.checked_div(count)? } catch { std.DivByZero {} => 0 }
+    std.sys.Stdio.write_out("average $avg\n")?
+}
+
+/// std.u32.checked_div
+fn ex_u32_checked_div() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u32 = 9
+    std.sys.Stdio.write_out("${a.checked_div(2)?}\n")?
+}
+
+/// std.u16.checked_div
+fn ex_u16_checked_div() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 1
+    try { let _ = a.checked_div(0)? } catch { std.DivByZero {} => std.sys.Stdio.write_out("DivByZero\n")? }
+}
+
+/// std.i8.checked_div
+fn ex_i8_checked_div() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // MIN / -1 is 128, which i8 can't hold.
+    std.sys.Stdio.write_out("${(-7i8).checked_div(2)?}\n")?
+    try { let _ = std.i8.MIN.checked_div(-1)? } catch {
+        std.DivByZero {} => std.sys.Stdio.write_out("DivByZero\n")?,
+        std.Overflow {} => std.sys.Stdio.write_out("MIN / -1: Overflow\n")?,
+    }
+}
+
+/// std.i64.checked_div
+fn ex_i64_checked_div() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = (-9i64).checked_div(0)? } catch {
+        std.DivByZero {} => std.sys.Stdio.write_out("-9 / 0: DivByZero\n")?,
+        std.Overflow {} => std.sys.Stdio.write_out("Overflow\n")?,
+    }
+}
+
+/// std.i32.checked_div
+fn ex_i32_checked_div() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i32 = -100
+    std.sys.Stdio.write_out("${x.checked_div(-3)?}\n")?
+}
+
+/// std.i16.checked_div
+fn ex_i16_checked_div() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = std.i16.MIN.checked_div(-1)? } catch {
+        std.DivByZero {} => std.sys.Stdio.write_out("DivByZero\n")?,
+        std.Overflow {} => std.sys.Stdio.write_out("MIN / -1: Overflow\n")?,
+    }
+}
+
+/// std.u8.checked_rem
+fn ex_u8_checked_rem() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${200u8.checked_rem(7)?}\n")?
+    try { let _ = 200u8.checked_rem(0)? } catch { std.DivByZero {} => std.sys.Stdio.write_out("200 % 0: DivByZero\n")? }
+}
+
+/// std.u64.checked_rem
+fn ex_u64_checked_rem() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let n: u64 = 1_000_003
+    std.sys.Stdio.write_out("${n.checked_rem(1_000)?}\n")?
+}
+
+/// std.u32.checked_rem
+fn ex_u32_checked_rem() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u32 = 5
+    try { let _ = a.checked_rem(0)? } catch { std.DivByZero {} => std.sys.Stdio.write_out("DivByZero\n")? }
+}
+
+/// std.u16.checked_rem
+fn ex_u16_checked_rem() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let a: u16 = 65535
+    std.sys.Stdio.write_out("${a.checked_rem(256)?}\n")?
+}
+
+/// std.i8.checked_rem
+fn ex_i8_checked_rem() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // The result takes the sign of the dividend.
+    std.sys.Stdio.write_out("${(-7i8).checked_rem(3)?}\n")?
+    try { let _ = std.i8.MIN.checked_rem(-1)? } catch {
+        std.DivByZero {} => std.sys.Stdio.write_out("DivByZero\n")?,
+        std.Overflow {} => std.sys.Stdio.write_out("MIN % -1: Overflow\n")?,
+    }
+}
+
+/// std.i64.checked_rem
+fn ex_i64_checked_rem() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i64 = 17
+    std.sys.Stdio.write_out("${x.checked_rem(-5)?}\n")?
+}
+
+/// std.i32.checked_rem
+fn ex_i32_checked_rem() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    try { let _ = (-1i32).checked_rem(0)? } catch {
+        std.DivByZero {} => std.sys.Stdio.write_out("-1 % 0: DivByZero\n")?,
+        std.Overflow {} => std.sys.Stdio.write_out("Overflow\n")?,
+    }
+}
+
+/// std.i16.checked_rem
+fn ex_i16_checked_rem() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = -32768
+    try { let _ = x.checked_rem(-1)? } catch {
+        std.DivByZero {} => std.sys.Stdio.write_out("DivByZero\n")?,
+        std.Overflow {} => std.sys.Stdio.write_out("MIN % -1: Overflow\n")?,
+    }
+}
+
+/// std.u8.isqrt
+fn ex_u8_isqrt() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${255u8.isqrt()} ${16u8.isqrt()} ${15u8.isqrt()}\n")?
+}
+
+/// std.u64.isqrt
+fn ex_u64_isqrt() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u64.MAX.isqrt()}\n")?
+    std.sys.Stdio.write_out("${std.u64.isqrt(1_000_000_000_000)}\n")?
+}
+
+/// std.u32.isqrt
+fn ex_u32_isqrt() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let n: u32 = 99
+    std.sys.Stdio.write_out("${n.isqrt()} ${std.u32.MAX.isqrt()}\n")?
+}
+
+/// std.u16.isqrt
+fn ex_u16_isqrt() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u16.MAX.isqrt()} ${std.u16.isqrt(65025)}\n")?
+}
+
+/// std.i8.MAX
+fn ex_i8_MAX() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i8.MAX}\n")?
+}
+
+/// std.f64.to_u32_sat
+fn ex_f64_to_u32_sat() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    for x in [-1.0f64, 4.5e9, 12.7] {
+        std.sys.Stdio.write_out("$x -> ${x.to_u32_sat()}\n")?
+    }
+}
+
+/// std.f32.to_u32_sat
+fn ex_f32_to_u32_sat() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: f32 = -0.5
+    std.sys.Stdio.write_out("${x.to_u32_sat()} ${(0.0f32 / 0.0).to_u32_sat()}\n")?
+}
+
+/// std.i8.MIN
+fn ex_i8_MIN() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i8.MIN}\n")?
+}
+
+/// std.Ord.unordered
+fn ex_Ord_unordered() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.f64.NAN.unordered()} ${(1.5f64).unordered()}\n")?
+    // min skips the NaN and returns the other value.
+    std.sys.Stdio.write_out("${std.num.min(std.f64.NAN, 2.0)}\n")?
+}
+
+/// std.f64.INF
+fn ex_f64_INF() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // The bits of +infinity, not the float itself.
+    std.sys.Stdio.write_out("${std.f64.INF}\n")?
+    std.sys.Stdio.write_out("${std.f64.from_bits(std.f64.INF)}\n")?
+}
+
+/// std.u8.wrapping_neg
+fn ex_u8_wrapping_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${1u8.wrapping_neg()} ${0u8.wrapping_neg()} ${200u8.wrapping_neg()}\n")?
+}
+
+/// std.u64.wrapping_neg
+fn ex_u64_wrapping_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // x.wrapping_neg() & x keeps only the lowest set bit.
+    let x: u64 = 0b1011000
+    std.sys.Stdio.write_out("${x.wrapping_neg() & x}\n")?
+}
+
+/// std.u32.wrapping_neg
+fn ex_u32_wrapping_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${1u32.wrapping_neg() == std.u32.MAX}\n")?
+}
+
+/// std.u16.wrapping_neg
+fn ex_u16_wrapping_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u16.wrapping_neg(3)}\n")?
+}
+
+/// std.i8.wrapping_neg
+fn ex_i8_wrapping_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${5i8.wrapping_neg()} ${std.i8.MIN.wrapping_neg()}\n")?
+}
+
+/// std.i64.wrapping_neg
+fn ex_i64_wrapping_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${(-42i64).wrapping_neg()}\n")?
+}
+
+/// std.i32.wrapping_neg
+fn ex_i32_wrapping_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.i32.MIN.wrapping_neg()}\n")?
+}
+
+/// std.i16.wrapping_neg
+fn ex_i16_wrapping_neg() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: i16 = 32767
+    std.sys.Stdio.write_out("${x.wrapping_neg()}\n")?
+}
+
+/// std.f64.SIGN
+fn ex_f64_SIGN() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // The sign bit; testing it tells -0.0 from 0.0, which == can't.
+    for x in [-0.0f64, 0.0, -3.5] {
+        std.sys.Stdio.write_out("$x negative: ${x.to_bits() & std.f64.SIGN != 0}\n")?
+    }
+}
+
+/// std.f32.SIGN
+fn ex_f32_SIGN() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let x: f32 = 2.0
+    // Flipping the sign bit negates.
+    std.sys.Stdio.write_out("${std.f32.from_bits(x.to_bits() ^ std.f32.SIGN)}\n")?
+}
+
+/// std.f32.INF
+fn ex_f32_INF() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.f32.INF} ${std.f32.from_bits(std.f32.INF)}\n")?
+    let big: f32 = 1e30
+    std.sys.Stdio.write_out("${(big * big).to_bits() == std.f32.INF}\n")?
+}
+
+/// std.NonZeroU64
+fn ex_NonZeroU64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // A NonZeroU64 is a u64 that can't be 0, so dividing by it can't trap.
+    let d: std.NonZeroU64 = 8
+    std.sys.Stdio.write_out("${1000u64 / d}\n")?
+    std.sys.Stdio.write_out("0 fits: ${std.NonZeroU64.check(0) is .Some(_)}\n")?
+}
+
+/// std.NonZeroU32
+fn ex_NonZeroU32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let n: std.NonZeroU32 = 3
+    std.sys.Stdio.write_out("${n.to_u64() * 2}\n")?
+    // let z: std.NonZeroU32 = 0 is rejected at compile time.
+    std.sys.Stdio.write_out("${std.NonZeroU32.check(0) is .None}\n")?
+}
+
+/// std.u8.MIN
+fn ex_u8_MIN() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u8.MIN}\n")?
+}
+
+/// std.u64.MIN
+fn ex_u64_MIN() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    std.sys.Stdio.write_out("${std.u64.MIN}\n")?
+}
+
+/// std.NonZeroU8
+fn ex_NonZeroU8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let b: std.NonZeroU8 = 255
+    std.sys.Stdio.write_out("${b.to_u64()} ${std.NonZeroU8.check(1) is .Some(_)}\n")?
+}
+
+/// std.NonZeroU16
+fn ex_NonZeroU16() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    let n: std.NonZeroU16 = 1
+    std.sys.Stdio.write_out("${n.to_u64()} ${std.NonZeroU16.check(0) is .Some(_)}\n")?
+}
+
+/// std.NonMaxU32
+fn ex_NonMaxU32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Overflow, std.DivByZero, std.Malformed, std.NotFound } {
+    // Every u32 except MAX.
+    let i: std.NonMaxU32 = 0
+    std.sys.Stdio.write_out("${i.to_u64()} ${std.NonMaxU32.check(std.u32.MAX) is .None}\n")?
+}

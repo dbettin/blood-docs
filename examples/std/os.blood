@@ -1,0 +1,1544 @@
+namespace examples.std_os
+
+// One example per item of the reference. Each `/// NAME` function is shown on NAME's entry,
+// with the code above it back to the last example or `namespace` line.
+
+/// Runs every example in order: `blood run examples.std_os.main`.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("== std.os.args\n")?
+    ex_args()?
+    std.sys.Stdio.write_out("== std.os.Fd\n")?
+    ex_Fd()?
+    std.sys.Stdio.write_out("== std.os.Errno\n")?
+    ex_Errno()?
+    std.sys.Stdio.write_out("== std.os.target\n")?
+    ex_target()?
+    std.sys.Stdio.write_out("== std.os.from_raw\n")?
+    ex_from_raw()?
+    std.sys.Stdio.write_out("== std.os.into_raw\n")?
+    ex_into_raw()?
+    std.sys.Stdio.write_out("== std.os.EINTR\n")?
+    ex_EINTR()?
+    std.sys.Stdio.write_out("== std.os.EAGAIN\n")?
+    ex_EAGAIN()?
+    std.sys.Stdio.write_out("== std.os.EIO\n")?
+    ex_EIO()?
+    std.sys.Stdio.write_out("== std.os.target_os\n")?
+    ex_target_os()?
+    std.sys.Stdio.write_out("== std.os.linux\n")?
+    ex_linux()?
+    std.sys.Stdio.write_out("== std.os.EINVAL\n")?
+    ex_EINVAL()?
+    std.sys.Stdio.write_out("== std.os.macos\n")?
+    ex_macos()?
+    std.sys.Stdio.write_out("== std.os.BorrowedFd\n")?
+    ex_BorrowedFd()?
+    std.sys.Stdio.write_out("== std.os.ENOENT\n")?
+    ex_ENOENT()?
+    std.sys.Stdio.write_out("== std.os.ENOSYS\n")?
+    ex_ENOSYS()?
+    std.sys.Stdio.write_out("== std.os.EPIPE\n")?
+    ex_EPIPE()?
+    std.sys.Stdio.write_out("== std.os.EPERM\n")?
+    ex_EPERM()?
+    std.sys.Stdio.write_out("== std.os.ENOSPC\n")?
+    ex_ENOSPC()?
+    std.sys.Stdio.write_out("== std.os.ECONNREFUSED\n")?
+    ex_ECONNREFUSED()?
+    std.sys.Stdio.write_out("== std.os.TcpConnectStart\n")?
+    ex_TcpConnectStart()?
+    std.sys.Stdio.write_out("== std.os.ENOMEM\n")?
+    ex_ENOMEM()?
+    std.sys.Stdio.write_out("== std.os.EACCES\n")?
+    ex_EACCES()?
+    std.sys.Stdio.write_out("== std.os.current_euid\n")?
+    ex_current_euid()?
+    std.sys.Stdio.write_out("== std.os.POLLIN\n")?
+    ex_POLLIN()?
+    std.sys.Stdio.write_out("== std.os.ECONNRESET\n")?
+    ex_ECONNRESET()?
+    std.sys.Stdio.write_out("== std.os.args_bytes\n")?
+    ex_args_bytes()?
+    std.sys.Stdio.write_out("== std.os.ENOTSUP\n")?
+    ex_ENOTSUP()?
+    std.sys.Stdio.write_out("== std.os.ESRCH\n")?
+    ex_ESRCH()?
+    std.sys.Stdio.write_out("== std.os.windows\n")?
+    ex_windows()?
+    std.sys.Stdio.write_out("== std.os.argv0_bytes\n")?
+    ex_argv0_bytes()?
+    std.sys.Stdio.write_out("== std.os.EBADF\n")?
+    ex_EBADF()?
+    std.sys.Stdio.write_out("== std.os.ETIMEDOUT\n")?
+    ex_ETIMEDOUT()?
+    std.sys.Stdio.write_out("== std.os.ELOOP\n")?
+    ex_ELOOP()?
+    std.sys.Stdio.write_out("== std.os.EEXIST\n")?
+    ex_EEXIST()?
+    std.sys.Stdio.write_out("== std.os.CpuArch\n")?
+    ex_CpuArch()?
+    std.sys.Stdio.write_out("== std.os.EBUSY\n")?
+    ex_EBUSY()?
+    std.sys.Stdio.write_out("== std.os.ENOTDIR\n")?
+    ex_ENOTDIR()?
+    std.sys.Stdio.write_out("== std.os.env\n")?
+    ex_env()?
+    std.sys.Stdio.write_out("== std.os.Os\n")?
+    ex_Os()?
+    std.sys.Stdio.write_out("== std.os.ENOBUFS\n")?
+    ex_ENOBUFS()?
+    std.sys.Stdio.write_out("== std.os.EISDIR\n")?
+    ex_EISDIR()?
+    std.sys.Stdio.write_out("== std.os.ECONNABORTED\n")?
+    ex_ECONNABORTED()?
+    std.sys.Stdio.write_out("== std.os.EADDRNOTAVAIL\n")?
+    ex_EADDRNOTAVAIL()?
+    std.sys.Stdio.write_out("== std.os.EADDRINUSE\n")?
+    ex_EADDRINUSE()?
+    std.sys.Stdio.write_out("== std.os.ENETUNREACH\n")?
+    ex_ENETUNREACH()?
+    std.sys.Stdio.write_out("== std.os.EMFILE\n")?
+    ex_EMFILE()?
+    std.sys.Stdio.write_out("== std.os.EHOSTUNREACH\n")?
+    ex_EHOSTUNREACH()?
+    std.sys.Stdio.write_out("== std.os.poll_batch\n")?
+    ex_poll_batch()?
+    std.sys.Stdio.write_out("== std.os.o_nofollow\n")?
+    ex_o_nofollow()?
+    std.sys.Stdio.write_out("== std.os.SockAddrIn\n")?
+    ex_SockAddrIn()?
+    std.sys.Stdio.write_out("== std.os.ENOTEMPTY\n")?
+    ex_ENOTEMPTY()?
+    std.sys.Stdio.write_out("== std.os.DirCursor.new\n")?
+    ex_DirCursor_new()?
+    std.sys.Stdio.write_out("== std.os.DirCursor\n")?
+    ex_DirCursor()?
+    std.sys.Stdio.write_out("== std.os.EXDEV\n")?
+    ex_EXDEV()?
+    std.sys.Stdio.write_out("== std.os.ENFILE\n")?
+    ex_ENFILE()?
+    std.sys.Stdio.write_out("== std.os.ENAMETOOLONG\n")?
+    ex_ENAMETOOLONG()?
+    std.sys.Stdio.write_out("== std.os.shell_quote\n")?
+    ex_shell_quote()?
+    std.sys.Stdio.write_out("== std.os.env_bytes\n")?
+    ex_env_bytes()?
+    std.sys.Stdio.write_out("== std.os.POLLOUT\n")?
+    ex_POLLOUT()?
+    std.sys.Stdio.write_out("== std.os.ENOTSOCK\n")?
+    ex_ENOTSOCK()?
+    std.sys.Stdio.write_out("== std.os.EFBIG\n")?
+    ex_EFBIG()?
+    std.sys.Stdio.write_out("== std.os.SIGTERM\n")?
+    ex_SIGTERM()?
+    std.sys.Stdio.write_out("== std.os.EROFS\n")?
+    ex_EROFS()?
+    std.sys.Stdio.write_out("== std.os.ENOTTY\n")?
+    ex_ENOTTY()?
+    std.sys.Stdio.write_out("== std.os.environ_bytes\n")?
+    ex_environ_bytes()?
+    std.sys.Stdio.write_out("== std.os.SockValue\n")?
+    ex_SockValue()?
+    std.sys.Stdio.write_out("== std.os.SockLen\n")?
+    ex_SockLen()?
+    std.sys.Stdio.write_out("== std.os.EINPROGRESS\n")?
+    ex_EINPROGRESS()?
+    std.sys.Stdio.write_out("== std.os.EAFNOSUPPORT\n")?
+    ex_EAFNOSUPPORT()?
+    std.sys.Stdio.write_out("== std.os.AT_FDCWD\n")?
+    ex_AT_FDCWD()?
+    std.sys.Stdio.write_out("== std.os.timeout_ms\n")?
+    ex_timeout_ms()?
+    std.sys.Stdio.write_out("== std.os.sockaddr_in6_for\n")?
+    ex_sockaddr_in6_for()?
+    std.sys.Stdio.write_out("== std.os.sockaddr_in\n")?
+    ex_sockaddr_in()?
+    std.sys.Stdio.write_out("== std.os.htons\n")?
+    ex_htons()?
+    std.sys.Stdio.write_out("== std.os.SIGINT\n")?
+    ex_SIGINT()?
+    std.sys.Stdio.write_out("== std.os.Errno.message\n")?
+    ex_Errno_message()?
+    std.sys.Stdio.write_out("== std.os.EPROTO\n")?
+    ex_EPROTO()?
+    std.sys.Stdio.write_out("== std.os.zero_statx\n")?
+    ex_zero_statx()?
+    std.sys.Stdio.write_out("== std.os.sockaddr_decode\n")?
+    ex_sockaddr_decode()?
+    std.sys.Stdio.write_out("== std.os.SockValue.load_u32_le\n")?
+    ex_SockValue_load_u32_le()?
+    std.sys.Stdio.write_out("== std.os.SOCK_STREAM\n")?
+    ex_SOCK_STREAM()?
+    std.sys.Stdio.write_out("== std.os.SIG_IGN\n")?
+    ex_SIG_IGN()?
+    std.sys.Stdio.write_out("== std.os.SEEK_CUR\n")?
+    ex_SEEK_CUR()?
+    std.sys.Stdio.write_out("== std.os.PollBatch\n")?
+    ex_PollBatch()?
+    std.sys.Stdio.write_out("== std.os.Fd.borrow\n")?
+    ex_Fd_borrow()?
+    std.sys.Stdio.write_out("== std.os.ENOTCONN\n")?
+    ex_ENOTCONN()?
+    std.sys.Stdio.write_out("== std.os.ENOPROTOOPT\n")?
+    ex_ENOPROTOOPT()?
+    std.sys.Stdio.write_out("== std.os.EMSGSIZE\n")?
+    ex_EMSGSIZE()?
+    std.sys.Stdio.write_out("== std.os.o_directory\n")?
+    ex_o_directory()?
+    std.sys.Stdio.write_out("== std.os.htonl\n")?
+    ex_htonl()?
+    std.sys.Stdio.write_out("== std.os.arg_bytes\n")?
+    ex_arg_bytes()?
+    std.sys.Stdio.write_out("== std.os.SockOpt\n")?
+    ex_SockOpt()?
+    std.sys.Stdio.write_out("== std.os.SOCK_DGRAM\n")?
+    ex_SOCK_DGRAM()?
+    std.sys.Stdio.write_out("== std.os.SIG_DFL\n")?
+    ex_SIG_DFL()?
+    std.sys.Stdio.write_out("== std.os.SIGUSR1\n")?
+    ex_SIGUSR1()?
+    std.sys.Stdio.write_out("== std.os.SIGSTOP\n")?
+    ex_SIGSTOP()?
+    std.sys.Stdio.write_out("== std.os.RawDirent\n")?
+    ex_RawDirent()?
+    std.sys.Stdio.write_out("== std.os.PollFd\n")?
+    ex_PollFd()?
+    std.sys.Stdio.write_out("== std.os.LinuxSigaction\n")?
+    ex_LinuxSigaction()?
+    std.sys.Stdio.write_out("== std.os.IPPROTO_TCP\n")?
+    ex_IPPROTO_TCP()?
+    std.sys.Stdio.write_out("== std.os.AF_INET\n")?
+    ex_AF_INET()?
+    std.sys.Stdio.write_out("== std.os.sockaddr_encode\n")?
+    ex_sockaddr_encode()?
+    std.sys.Stdio.write_out("== std.os.interrupted\n")?
+    ex_interrupted()?
+    std.sys.Stdio.write_out("== std.os.epoll_layout\n")?
+    ex_epoll_layout()?
+    std.sys.Stdio.write_out("== std.os.TCP_NODELAY\n")?
+    ex_TCP_NODELAY()?
+    std.sys.Stdio.write_out("== std.os.StatxBuf\n")?
+    ex_StatxBuf()?
+    std.sys.Stdio.write_out("== std.os.SockValue.put_u32_le\n")?
+    ex_SockValue_put_u32_le()?
+    std.sys.Stdio.write_out("== std.os.STATX_LITE_MTIME\n")?
+    ex_STATX_LITE_MTIME()?
+    std.sys.Stdio.write_out("== std.os.SIGHUP\n")?
+    ex_SIGHUP()?
+    std.sys.Stdio.write_out("== std.os.POLLHUP\n")?
+    ex_POLLHUP()?
+    std.sys.Stdio.write_out("== std.os.FileTimes\n")?
+    ex_FileTimes()?
+    std.sys.Stdio.write_out("== std.os.EV_ADD\n")?
+    ex_EV_ADD()?
+    std.sys.Stdio.write_out("== std.os.EVFILT_WRITE\n")?
+    ex_EVFILT_WRITE()?
+    std.sys.Stdio.write_out("== std.os.EVFILT_READ\n")?
+    ex_EVFILT_READ()?
+    std.sys.Stdio.write_out("== std.os.ESPIPE\n")?
+    ex_ESPIPE()?
+    std.sys.Stdio.write_out("== std.os.DarwinSigaction\n")?
+    ex_DarwinSigaction()?
+    std.sys.Stdio.write_out("== std.os.Attempt\n")?
+    ex_Attempt()?
+    std.sys.Stdio.write_out("== std.os.AF_UNIX\n")?
+    ex_AF_UNIX()?
+    std.sys.Stdio.write_out("== std.os.validate_single_leaf_bytes_in\n")?
+    ex_validate_single_leaf_bytes_in()?
+    std.sys.Stdio.write_out("== std.os.settle\n")?
+    ex_settle()?
+    std.sys.Stdio.write_out("== std.os.remaining_ms\n")?
+    ex_remaining_ms()?
+    std.sys.Stdio.write_out("== std.os.poll_batch_fd\n")?
+    ex_poll_batch_fd()?
+    std.sys.Stdio.write_out("== std.os.ep_event_flags\n")?
+    ex_ep_event_flags()?
+    std.sys.Stdio.write_out("== std.os.ep_event_data\n")?
+    ex_ep_event_data()?
+    std.sys.Stdio.write_out("== std.os.ep_entry_for\n")?
+    ex_ep_entry_for()?
+    std.sys.Stdio.write_out("== std.os.current_egid\n")?
+    ex_current_egid()?
+    std.sys.Stdio.write_out("== std.os.borrow_fd_opt\n")?
+    ex_borrow_fd_opt()?
+    std.sys.Stdio.write_out("== std.os.X_OK\n")?
+    ex_X_OK()?
+    std.sys.Stdio.write_out("== std.os.SO_NOSIGPIPE\n")?
+    ex_SO_NOSIGPIPE()?
+    std.sys.Stdio.write_out("== std.os.SO_EXCLUSIVEADDRUSE\n")?
+    ex_SO_EXCLUSIVEADDRUSE()?
+    std.sys.Stdio.write_out("== std.os.SIGWINCH\n")?
+    ex_SIGWINCH()?
+    std.sys.Stdio.write_out("== std.os.SIGUSR2\n")?
+    ex_SIGUSR2()?
+    std.sys.Stdio.write_out("== std.os.SIGQUIT\n")?
+    ex_SIGQUIT()?
+    std.sys.Stdio.write_out("== std.os.SIGPIPE\n")?
+    ex_SIGPIPE()?
+    std.sys.Stdio.write_out("== std.os.SEEK_SET\n")?
+    ex_SEEK_SET()?
+    std.sys.Stdio.write_out("== std.os.SEEK_END\n")?
+    ex_SEEK_END()?
+    std.sys.Stdio.write_out("== std.os.POLLERR\n")?
+    ex_POLLERR()?
+    std.sys.Stdio.write_out("== std.os.NOTE_USECONDS\n")?
+    ex_NOTE_USECONDS()?
+    std.sys.Stdio.write_out("== std.os.NOTE_TRIGGER\n")?
+    ex_NOTE_TRIGGER()?
+    std.sys.Stdio.write_out("== std.os.NOTE_SECONDS\n")?
+    ex_NOTE_SECONDS()?
+    std.sys.Stdio.write_out("== std.os.NOTE_NSECONDS\n")?
+    ex_NOTE_NSECONDS()?
+    std.sys.Stdio.write_out("== std.os.NOTE_MACH_CONTINUOUS_TIME\n")?
+    ex_NOTE_MACH_CONTINUOUS_TIME()?
+    std.sys.Stdio.write_out("== std.os.NOTE_MACHTIME\n")?
+    ex_NOTE_MACHTIME()?
+    std.sys.Stdio.write_out("== std.os.NOTE_LEEWAY\n")?
+    ex_NOTE_LEEWAY()?
+    std.sys.Stdio.write_out("== std.os.NOTE_CRITICAL\n")?
+    ex_NOTE_CRITICAL()?
+    std.sys.Stdio.write_out("== std.os.NOTE_BACKGROUND\n")?
+    ex_NOTE_BACKGROUND()?
+    std.sys.Stdio.write_out("== std.os.NOTE_ABSOLUTE\n")?
+    ex_NOTE_ABSOLUTE()?
+    std.sys.Stdio.write_out("== std.os.Kevent64.zero\n")?
+    ex_Kevent64_zero()?
+    std.sys.Stdio.write_out("== std.os.Kevent64\n")?
+    ex_Kevent64()?
+    std.sys.Stdio.write_out("== std.os.IPPROTO_UDP\n")?
+    ex_IPPROTO_UDP()?
+    std.sys.Stdio.write_out("== std.os.FIONBIO\n")?
+    ex_FIONBIO()?
+    std.sys.Stdio.write_out("== std.os.EpollEvents\n")?
+    ex_EpollEvents()?
+    std.sys.Stdio.write_out("== std.os.EXE_SUFFIX\n")?
+    ex_EXE_SUFFIX()?
+    std.sys.Stdio.write_out("== std.os.EV_ENABLE\n")?
+    ex_EV_ENABLE()?
+    std.sys.Stdio.write_out("== std.os.EV_DELETE\n")?
+    ex_EV_DELETE()?
+    std.sys.Stdio.write_out("== std.os.EV_CLEAR\n")?
+    ex_EV_CLEAR()?
+    std.sys.Stdio.write_out("== std.os.EVFILT_USER\n")?
+    ex_EVFILT_USER()?
+    std.sys.Stdio.write_out("== std.os.EVFILT_TIMER\n")?
+    ex_EVFILT_TIMER()?
+    std.sys.Stdio.write_out("== std.os.EVFILT_SIGNAL\n")?
+    ex_EVFILT_SIGNAL()?
+    std.sys.Stdio.write_out("== std.os.EPROTOTYPE\n")?
+    ex_EPROTOTYPE()?
+    std.sys.Stdio.write_out("== std.os.EPROTONOSUPPORT\n")?
+    ex_EPROTONOSUPPORT()?
+    std.sys.Stdio.write_out("== std.os.EPOLL_CTL_MOD\n")?
+    ex_EPOLL_CTL_MOD()?
+    std.sys.Stdio.write_out("== std.os.EPOLL_CTL_DEL\n")?
+    ex_EPOLL_CTL_DEL()?
+    std.sys.Stdio.write_out("== std.os.EPOLL_CTL_ADD\n")?
+    ex_EPOLL_CTL_ADD()?
+    std.sys.Stdio.write_out("== std.os.EPOLLOUT\n")?
+    ex_EPOLLOUT()?
+    std.sys.Stdio.write_out("== std.os.EPOLLIN\n")?
+    ex_EPOLLIN()?
+    std.sys.Stdio.write_out("== std.os.EPOLLHUP\n")?
+    ex_EPOLLHUP()?
+    std.sys.Stdio.write_out("== std.os.EPOLLERR\n")?
+    ex_EPOLLERR()?
+    std.sys.Stdio.write_out("== std.os.EISCONN\n")?
+    ex_EISCONN()?
+    std.sys.Stdio.write_out("== std.os.ECHILD\n")?
+    ex_ECHILD()?
+    std.sys.Stdio.write_out("== std.os.EALREADY\n")?
+    ex_EALREADY()?
+    std.sys.Stdio.write_out("== std.os.BorrowedFd.raw_fd\n")?
+    ex_BorrowedFd_raw_fd()?
+}
+
+/// std.os.args
+fn ex_args() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.push_arg("-l")
+        std.sys.Env.Test.push_arg("a b")
+        let args = std.os.args()
+        std.sys.Stdio.write_out("${args.len()} args: ${args}\n")?
+    }
+}
+
+/// std.os.Fd
+fn ex_Fd() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // Fd is linear: it must be closed or handed back with into_raw.
+    let fd = std.os.from_raw(0)
+    let line = "descriptor ${fd.borrow().raw_fd()}"
+    let raw = std.os.into_raw(move fd)
+    std.sys.Stdio.write_out("$line, released as $raw\n")?
+}
+
+/// std.os.Errno
+fn ex_Errno() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ENOENT }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+    let got = try { std.os.validate_single_leaf_bytes_in(false, "..")?; "ok" } catch { e => "failed with ${e.name()}" }
+    std.sys.Stdio.write_out("\"..\": $got\n")?
+}
+
+/// std.os.target
+fn ex_target() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let sep: str = match std.os.target() { .Windows => "\\", _ => "/" }
+    std.sys.Stdio.write_out("Windows build: ${std.os.target() is .Windows}, path separator: $sep\n")?
+}
+
+/// std.os.from_raw
+fn ex_from_raw() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let fd = std.os.from_raw(3)
+    let n = fd.borrow().raw_fd()
+    let _ = std.os.into_raw(move fd)
+    std.sys.Stdio.write_out("owns descriptor $n\n")?
+}
+
+/// std.os.into_raw
+fn ex_into_raw() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let fd = std.os.from_raw(5)
+    let raw: i32 = std.os.into_raw(move fd)
+    // raw is still open; whoever holds it must close it or call from_raw again.
+    std.sys.Stdio.write_out("raw descriptor $raw\n")?
+}
+
+/// std.os.EINTR
+fn ex_EINTR() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EINTR }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EINTR}: ${e.message()}\n")?
+    // std retries a call that EINTR interrupted instead of failing it.
+    std.sys.Stdio.write_out("retry: ${std.os.interrupted<i64>(std.os.EINTR) is .Again}\n")?
+}
+
+/// std.os.EAGAIN
+fn ex_EAGAIN() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 11 on Linux, 35 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.EAGAIN }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+    let again = e.code == std.os.EAGAIN
+    std.sys.Stdio.write_out("try again later: $again\n")?
+}
+
+/// std.os.EIO
+fn ex_EIO() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EIO }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EIO}: ${e.message()}\n")?
+}
+
+/// std.os.target_os
+fn ex_target_os() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 0 Linux, 1 macOS, 2 Windows, 3 Wasm.
+    let tag = std.os.target_os()
+    let same = match std.os.target() { .Linux => tag == 0u8, .MacOs => tag == 1u8, .Windows => tag == 2u8, .Wasm => tag == 3u8 }
+    std.sys.Stdio.write_out("agrees with target(): $same\n")?
+}
+
+/// std.os.linux
+fn ex_linux() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("same as target() is .Linux: ${std.os.linux() == (std.os.target() is .Linux)}\n")?
+}
+
+/// std.os.EINVAL
+fn ex_EINVAL() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EINVAL }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EINVAL}: ${e.message()}\n")?
+    let got = try { std.os.validate_single_leaf_bytes_in(false, "a/b")?; "ok" } catch {
+        e => if e.code == std.os.EINVAL { "EINVAL" } else { e.name() }
+    }
+    std.sys.Stdio.write_out("\"a/b\" as one name: $got\n")?
+}
+
+/// std.os.macos
+fn ex_macos() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("macOS build: ${std.os.macos()}\n")?
+}
+
+/// std.os.BorrowedFd
+fn ex_BorrowedFd() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let fd = std.os.from_raw(7)
+    let a = fd.borrow()
+    let line = "$a, same as a second borrow: ${a == fd.borrow()}"
+    let _ = std.os.into_raw(move fd)
+    std.sys.Stdio.write_out("$line\n")?
+}
+
+/// std.os.ENOENT
+fn ex_ENOENT() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ENOENT }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOENT}: ${e.message()}\n")?
+}
+
+/// std.os.ENOSYS
+fn ex_ENOSYS() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 38 on Linux, 78 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ENOSYS }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EPIPE
+fn ex_EPIPE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EPIPE }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EPIPE}: ${e.message()}\n")?
+}
+
+/// std.os.EPERM
+fn ex_EPERM() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EPERM }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EPERM}: ${e.message()}\n")?
+}
+
+/// std.os.ENOSPC
+fn ex_ENOSPC() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ENOSPC }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOSPC}: ${e.message()}\n")?
+}
+
+/// std.os.ECONNREFUSED
+fn ex_ECONNREFUSED() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 111 on Linux, 61 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ECONNREFUSED }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.TcpConnectStart
+fn ex_TcpConnectStart() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // A real dial returns this from std.os.tcp_connect_start; here the socket is a stand-in number.
+    let start = std.os.TcpConnectStart.InProgress { fd: std.os.from_raw(8) }
+    let (state, raw): (str, i32) = match start {
+        std.os.TcpConnectStart.Connected { fd } => ("connected", std.os.into_raw(move fd)),
+        std.os.TcpConnectStart.InProgress { fd } => ("in progress", std.os.into_raw(move fd)),
+    }
+    std.sys.Stdio.write_out("$state on descriptor $raw\n")?
+}
+
+/// std.os.ENOMEM
+fn ex_ENOMEM() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ENOMEM }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOMEM}: ${e.message()}\n")?
+}
+
+/// std.os.EACCES
+fn ex_EACCES() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EACCES }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EACCES}: ${e.message()}\n")?
+}
+
+/// std.os.current_euid
+fn ex_current_euid() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // Some(uid) on Linux and macOS, None on Windows and wasm.
+    let known = std.os.current_euid() is .Some(_)
+    std.sys.Stdio.write_out("follows the target rule: ${known == (std.os.linux() || std.os.macos())}\n")?
+}
+
+/// std.os.POLLIN
+fn ex_POLLIN() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("POLLIN = ${std.os.POLLIN}, POLLIN | POLLOUT = ${std.os.POLLIN | std.os.POLLOUT}\n")?
+}
+
+/// std.os.ECONNRESET
+fn ex_ECONNRESET() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 104 on Linux, 54 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ECONNRESET }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.args_bytes
+fn ex_args_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.push_arg("x")
+        std.sys.Env.Test.push_arg("")
+        std.sys.Env.Test.push_arg_bytes(b"\xff")
+        let words = std.os.args_bytes()
+        // The empty argument still counts, and 0xff stays one raw byte.
+        std.sys.Stdio.write_out("${words.len()} words, lengths ${words[0].len()} ${words[1].len()} ${words[2].len()}\n")?
+    }
+}
+
+/// std.os.ENOTSUP
+fn ex_ENOTSUP() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 95 on Linux, 45 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ENOTSUP }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.ESRCH
+fn ex_ESRCH() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ESRCH }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.ESRCH}: ${e.message()}\n")?
+}
+
+/// std.os.windows
+fn ex_windows() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("Windows build: ${std.os.windows()}\n")?
+}
+
+// An environment whose only answer is argv[0], for the argv0_bytes example.
+priv layer Argv0ExampleEnv: std.sys.Env {
+    fn var(_name: str) -> Option<str> { Option.None }
+    fn var_bytes(_name: str) -> Option<std.bytes.Bytes> { Option.None }
+    fn vars_bytes() -> Vec<std.sys.EnvEntryBytes> { Vec.new() }
+    fn arg(_i: u64) -> Option<str> { Option.None }
+    fn arg0_bytes() -> Option<std.bytes.Bytes> {
+        let b = std.bytes.Bytes.with_capacity(6)
+        b.push_str("./tool")
+        Option.Some(move b)
+    }
+    fn arg_bytes(_i: u64) -> Option<std.bytes.Bytes> { Option.None }
+    fn hostname() -> str fails { std.sys.IoError } { "" }
+}
+
+/// std.os.argv0_bytes
+fn ex_argv0_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    provide { Argv0ExampleEnv } {
+        let name: str = match std.os.argv0_bytes() { .Some(b) => std.bytes.to_str(b.view_of())?, .None => "none" }
+        std.sys.Stdio.write_out("argv[0]: $name\n")?
+    }
+    // Env.Test and Env.Fixed have no argv[0].
+    provide { std.sys.Env.Test } {
+        std.sys.Stdio.write_out("under Env.Test: ${std.os.argv0_bytes() is .None}\n")?
+    }
+}
+
+/// std.os.EBADF
+fn ex_EBADF() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EBADF }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EBADF}: ${e.message()}\n")?
+}
+
+/// std.os.ETIMEDOUT
+fn ex_ETIMEDOUT() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 110 on Linux, 60 on macOS and wasm. The message reads
+    // "Connection timed out" on Linux and "Operation timed out" elsewhere.
+    let failed = std.os.Attempt<u64>.Err { code: std.os.ETIMEDOUT }
+    let got = try { let _ = std.os.settle(failed)?; "ok" } catch {
+        e => if e.code == std.os.ETIMEDOUT { "caught ${e.name()}" } else { "other error" }
+    }
+    std.sys.Stdio.write_out("$got\n")?
+}
+
+/// std.os.ELOOP
+fn ex_ELOOP() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 40 on Linux, 62 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ELOOP }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EEXIST
+fn ex_EEXIST() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EEXIST }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EEXIST}: ${e.message()}\n")?
+}
+
+/// std.os.CpuArch
+fn ex_CpuArch() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let arch = std.os.CpuArch.Aarch64
+    let name: str = match arch { .X86_64 => "x86_64", .Aarch64 => "aarch64" }
+    std.sys.Stdio.write_out("$name epoll_event stride: ${std.os.epoll_layout(arch).stride} words\n")?
+}
+
+/// std.os.EBUSY
+fn ex_EBUSY() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EBUSY }
+    // The message is "Device or resource busy" on Linux and "Resource busy" elsewhere.
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EBUSY}\n")?
+}
+
+/// std.os.ENOTDIR
+fn ex_ENOTDIR() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ENOTDIR }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOTDIR}: ${e.message()}\n")?
+}
+
+/// std.os.env
+fn ex_env() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.set("HOME", "/home/ada")
+        std.sys.Stdio.write_out("HOME = ${std.os.env("HOME")?}\n")?
+        let missing = try { std.os.env("EDITOR")? } catch { std.NotFound {} => "NotFound" }
+        std.sys.Stdio.write_out("EDITOR: $missing\n")?
+    }
+}
+
+/// std.os.Os
+fn ex_Os() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.os.Os.Linux} ${std.os.Os.MacOs} ${std.os.Os.Windows} ${std.os.Os.Wasm}\n")?
+    std.sys.Stdio.write_out("Linux < Wasm: ${std.os.Os.Linux < std.os.Os.Wasm}\n")?
+}
+
+/// std.os.ENOBUFS
+fn ex_ENOBUFS() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 105 on Linux, 55 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ENOBUFS }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EISDIR
+fn ex_EISDIR() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EISDIR }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EISDIR}: ${e.message()}\n")?
+}
+
+/// std.os.ECONNABORTED
+fn ex_ECONNABORTED() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 103 on Linux, 53 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ECONNABORTED }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EADDRNOTAVAIL
+fn ex_EADDRNOTAVAIL() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 99 on Linux, 49 on macOS and wasm. The message reads
+    // "Cannot assign requested address" on Linux and "Can't assign requested address" elsewhere.
+    let failed = std.os.Attempt<u64>.Err { code: std.os.EADDRNOTAVAIL }
+    let got = try { let _ = std.os.settle(failed)?; "ok" } catch {
+        e => if e.code == std.os.EADDRNOTAVAIL { "caught ${e.name()}" } else { "other error" }
+    }
+    std.sys.Stdio.write_out("$got\n")?
+}
+
+/// std.os.EADDRINUSE
+fn ex_EADDRINUSE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 98 on Linux, 48 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.EADDRINUSE }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.ENETUNREACH
+fn ex_ENETUNREACH() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 101 on Linux, 51 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ENETUNREACH }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EMFILE
+fn ex_EMFILE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EMFILE }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EMFILE}: ${e.message()}\n")?
+}
+
+/// std.os.EHOSTUNREACH
+fn ex_EHOSTUNREACH() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 113 on Linux, 65 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.EHOSTUNREACH }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.poll_batch
+fn ex_poll_batch() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let b = std.os.poll_batch(0, std.os.POLLIN)
+    let first = b.items[0]
+    std.sys.Stdio.write_out("fd ${first.fd}, events ${first.events}, revents ${first.revents}; unused slots hold fd ${b.items[1].fd}\n")?
+}
+
+/// std.os.o_nofollow
+fn ex_o_nofollow() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // The number depends on OS and CPU; it never overlaps O_DIRECTORY.
+    let f = std.os.o_nofollow()
+    std.sys.Stdio.write_out("set: ${f != 0}, separate from o_directory: ${(f & std.os.o_directory()) == 0}\n")?
+}
+
+/// std.os.SockAddrIn
+fn ex_SockAddrIn() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let sa = std.os.sockaddr_in(std.os.htons(8080), std.os.htonl(0x7f00_0001))
+    // port and addr are in network byte order; len and family depend on the OS.
+    std.sys.Stdio.write_out("port field ${sa.port}, decoded ${std.os.sockaddr_decode(sa, 16)?}\n")?
+}
+
+/// std.os.ENOTEMPTY
+fn ex_ENOTEMPTY() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 39 on Linux, 66 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ENOTEMPTY }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.DirCursor.new
+fn ex_DirCursor_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let cur = std.os.DirCursor.new()
+    std.sys.Stdio.write_out("at ${cur.at()}, chunk ${cur.chunk_bytes()} bytes\n")?
+}
+
+/// std.os.DirCursor
+fn ex_DirCursor() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // A cursor over a chunk some reader already filled, starting at record offset 48.
+    let cur = std.os.DirCursor.over(4096, 48)
+    std.sys.Stdio.write_out("at ${cur.at()} of ${cur.chunk_bytes()} bytes\n")?
+}
+
+/// std.os.EXDEV
+fn ex_EXDEV() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EXDEV }
+    // The message is "Invalid cross-device link" on Linux and "Cross-device link" elsewhere.
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EXDEV}\n")?
+}
+
+/// std.os.ENFILE
+fn ex_ENFILE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ENFILE }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.ENFILE}: ${e.message()}\n")?
+}
+
+/// std.os.ENAMETOOLONG
+fn ex_ENAMETOOLONG() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 36 on Linux, 63 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ENAMETOOLONG }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.shell_quote
+fn ex_shell_quote() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.os.shell_quote("plain")}\n")?
+    std.sys.Stdio.write_out("${std.os.shell_quote("don't; ls *")}\n")?
+    std.sys.Stdio.write_out("${std.os.shell_quote("")}\n")?
+}
+
+/// std.os.env_bytes
+fn ex_env_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.set_bytes("NAME", b"caf\xe9")?
+        // Latin-1 bytes are not UTF-8, so env fails but env_bytes keeps them.
+        let text = try { std.os.env("NAME")? } catch { std.NotFound {} => "NotFound" }
+        let raw: u64 = match std.os.env_bytes("NAME") { .Some(b) => b.len(), .None => 0 }
+        std.sys.Stdio.write_out("env: $text, env_bytes: $raw bytes\n")?
+    }
+}
+
+/// std.os.POLLOUT
+fn ex_POLLOUT() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("POLLOUT = ${std.os.POLLOUT}\n")?
+}
+
+/// std.os.ENOTSOCK
+fn ex_ENOTSOCK() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 88 on Linux, 38 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ENOTSOCK }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EFBIG
+fn ex_EFBIG() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EFBIG }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EFBIG}: ${e.message()}\n")?
+}
+
+/// std.os.SIGTERM
+fn ex_SIGTERM() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let name: str = match std.sys.Signal.from_number(std.os.SIGTERM) { .Some(s) => "$s", .None => "not watched" }
+    std.sys.Stdio.write_out("SIGTERM = ${std.os.SIGTERM} ($name)\n")?
+}
+
+/// std.os.EROFS
+fn ex_EROFS() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.EROFS }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.EROFS}: ${e.message()}\n")?
+}
+
+/// std.os.ENOTTY
+fn ex_ENOTTY() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ENOTTY }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.ENOTTY}: ${e.message()}\n")?
+}
+
+/// std.os.environ_bytes
+fn ex_environ_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.set("LANG", "C")
+        std.sys.Env.Test.set("TERM", "dumb")
+        for entry in std.os.environ_bytes() {
+            std.sys.Stdio.write_out("${std.bytes.to_str(entry.view_of())?}\n")?
+        }
+    }
+}
+
+/// std.os.SockValue
+fn ex_SockValue() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let v = std.os.SockValue { bytes: [0u8; 128] }
+    v.put_u32_le(0, 212_992)
+    std.sys.Stdio.write_out("first four bytes: ${v.bytes[0]} ${v.bytes[1]} ${v.bytes[2]} ${v.bytes[3]}\n")?
+    std.sys.Stdio.write_out("as an integer option: ${v.load_u32_le(0)}\n")?
+}
+
+/// std.os.SockLen
+fn ex_SockLen() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // The room getpeername may fill; the kernel writes the real length back.
+    let len = std.os.SockLen { len: 128 }
+    std.sys.Stdio.write_out("room: ${len.len} bytes\n")?
+}
+
+/// std.os.EINPROGRESS
+fn ex_EINPROGRESS() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 115 on Linux, 36 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.EINPROGRESS }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EAFNOSUPPORT
+fn ex_EAFNOSUPPORT() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 97 on Linux, 47 on macOS and wasm. The message also differs slightly.
+    let sa = std.os.sockaddr_in(std.os.htons(80), 0)
+    // 8 bytes is too short for any address family.
+    let got = try { "${std.os.sockaddr_decode(sa, 8)?}" } catch { e => e.name() }
+    std.sys.Stdio.write_out("$got\n")?
+}
+
+/// std.os.AT_FDCWD
+fn ex_AT_FDCWD() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // -100 on Linux, -2 on macOS: never a real descriptor, so always negative.
+    std.sys.Stdio.write_out("AT_FDCWD is negative: ${std.os.AT_FDCWD < 0}\n")?
+}
+
+/// std.os.timeout_ms
+fn ex_timeout_ms() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("none: ${std.os.timeout_ms(Option.None)}\n")?
+    std.sys.Stdio.write_out("1 ns: ${std.os.timeout_ms(Option.Some(std.os.Timespec { sec: 0, nsec: 1 }))}\n")?
+    std.sys.Stdio.write_out("2.5 s: ${std.os.timeout_ms(Option.Some(std.os.Timespec { sec: 2, nsec: 500_000_000 }))}\n")?
+    std.sys.Stdio.write_out("-1 s: ${std.os.timeout_ms(Option.Some(std.os.Timespec { sec: -1, nsec: 0 }))}\n")?
+}
+
+/// std.os.sockaddr_in6_for
+fn ex_sockaddr_in6_for() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let lo: [u8; 16] = [0u8, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 1]
+    let linux = std.os.sockaddr_in6_for(0, std.os.htons(443), lo, 0)
+    let mac = std.os.sockaddr_in6_for(1, std.os.htons(443), lo, 0)
+    std.sys.Stdio.write_out("Linux: len byte ${linux.len}, family byte ${linux.family}\n")?
+    std.sys.Stdio.write_out("macOS: len byte ${mac.len}, family byte ${mac.family}\n")?
+}
+
+/// std.os.sockaddr_in
+fn ex_sockaddr_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let sa = std.os.sockaddr_in(std.os.htons(443), std.os.htonl(0x0a00_0001))
+    std.sys.Stdio.write_out("${std.os.sockaddr_decode(sa, 16)?}\n")?
+}
+
+/// std.os.htons
+fn ex_htons() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // Swaps the two bytes on little-endian hosts: 0x1f90 becomes 0x901f.
+    std.sys.Stdio.write_out("8080 -> ${std.os.htons(8080)} -> ${std.os.htons(std.os.htons(8080))}\n")?
+}
+
+/// std.os.SIGINT
+fn ex_SIGINT() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let name: str = match std.sys.Signal.from_number(std.os.SIGINT) { .Some(s) => "$s", .None => "not watched" }
+    std.sys.Stdio.write_out("SIGINT = ${std.os.SIGINT} ($name)\n")?
+}
+
+/// std.os.Errno.message
+fn ex_Errno_message() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.os.Errno { code: std.os.ENOENT }.message()}\n")?
+    std.sys.Stdio.write_out("${std.os.Errno { code: std.os.EACCES }.message()}\n")?
+}
+
+/// std.os.EPROTO
+fn ex_EPROTO() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 71 on Linux, 100 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.EPROTO }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.zero_statx
+fn ex_zero_statx() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let stx = std.os.zero_statx()
+    std.sys.Stdio.write_out("size ${stx.size}, mode ${stx.mode}, mask ${stx.mask}\n")?
+}
+
+/// std.os.sockaddr_decode
+fn ex_sockaddr_decode() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let (sa, len) = std.os.sockaddr_encode(std.sys.SocketAddr.parse("192.168.1.9:5353")?)
+    std.sys.Stdio.write_out("${std.os.sockaddr_decode(sa, len)?}\n")?
+    let short = try { "${std.os.sockaddr_decode(sa, 4)?}" } catch { e => e.name() }
+    std.sys.Stdio.write_out("4 bytes: $short\n")?
+}
+
+/// std.os.SockValue.load_u32_le
+fn ex_SockValue_load_u32_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let v = std.os.SockValue { bytes: [0u8; 128] }
+    v.bytes[4] = 0x10
+    v.bytes[5] = 0x27
+    std.sys.Stdio.write_out("u32 at byte 4: ${v.load_u32_le(4)}\n")?
+}
+
+/// std.os.SOCK_STREAM
+fn ex_SOCK_STREAM() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SOCK_STREAM = ${std.os.SOCK_STREAM} (TCP or a Unix stream)\n")?
+}
+
+/// std.os.SIG_IGN
+fn ex_SIG_IGN() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SIG_IGN = ${std.os.SIG_IGN}, SIG_DFL = ${std.os.SIG_DFL}\n")?
+}
+
+/// std.os.SEEK_CUR
+fn ex_SEEK_CUR() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SEEK_CUR = ${std.os.SEEK_CUR} (offset from the current position)\n")?
+}
+
+/// std.os.PollBatch
+fn ex_PollBatch() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let b = std.os.poll_batch(3, std.os.POLLIN)
+    b.items[1] = std.os.PollFd { fd: 4, events: std.os.POLLOUT, revents: 0 }
+    // Pass nfds = 2 to poll so it reads the first two entries.
+    std.sys.Stdio.write_out("${b.items[0].fd}:${b.items[0].events} ${b.items[1].fd}:${b.items[1].events}\n")?
+}
+
+/// std.os.Fd.borrow
+fn ex_Fd_borrow() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let fd = std.os.from_raw(4)
+    let b: std.os.BorrowedFd = fd.borrow()
+    // Borrowing leaves fd owned, so it still has to be released.
+    let n = b.raw_fd()
+    let _ = std.os.into_raw(move fd)
+    std.sys.Stdio.write_out("borrowed descriptor $n\n")?
+}
+
+/// std.os.ENOTCONN
+fn ex_ENOTCONN() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 107 on Linux, 57 on macOS and wasm. The message reads
+    // "Transport endpoint is not connected" on Linux and "Socket is not connected" elsewhere.
+    let failed = std.os.Attempt<u64>.Err { code: std.os.ENOTCONN }
+    let got = try { let _ = std.os.settle(failed)?; "ok" } catch {
+        e => if e.code == std.os.ENOTCONN { "caught ${e.name()}" } else { "other error" }
+    }
+    std.sys.Stdio.write_out("$got\n")?
+}
+
+/// std.os.ENOPROTOOPT
+fn ex_ENOPROTOOPT() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 92 on Linux, 42 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.ENOPROTOOPT }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EMSGSIZE
+fn ex_EMSGSIZE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 90 on Linux, 40 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.EMSGSIZE }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.o_directory
+fn ex_o_directory() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // The number depends on OS and CPU, so test bits rather than printing it.
+    let flags = std.os.o_directory() | std.os.o_nofollow()
+    std.sys.Stdio.write_out("has O_DIRECTORY: ${(flags & std.os.o_directory()) != 0}\n")?
+}
+
+/// std.os.htonl
+fn ex_htonl() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let n = std.os.htonl(0x7f00_0001)
+    std.sys.Stdio.write_out("0x7f000001 -> 0x${std.text.fmt_hex_u64(n.to_u64(), 8)}\n")?
+}
+
+/// std.os.arg_bytes
+fn ex_arg_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    provide { std.sys.Env.Test } {
+        std.sys.Env.Test.push_arg("in.txt")
+        let first: str = match std.os.arg_bytes(0) { .Some(b) => std.bytes.to_str(b.view_of())?, .None => "none" }
+        let past = std.os.arg_bytes(1) is .None
+        std.sys.Stdio.write_out("arg 0: $first, past the end is None: $past\n")?
+    }
+}
+
+/// std.os.SockOpt
+fn ex_SockOpt() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let on = std.os.SockOpt { value: 1 }
+    std.sys.Stdio.write_out("setsockopt reads ${on.value}\n")?
+}
+
+/// std.os.SOCK_DGRAM
+fn ex_SOCK_DGRAM() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SOCK_DGRAM = ${std.os.SOCK_DGRAM} (UDP)\n")?
+}
+
+/// std.os.SIG_DFL
+fn ex_SIG_DFL() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SIG_DFL = ${std.os.SIG_DFL} (default action)\n")?
+}
+
+/// std.os.SIGUSR1
+fn ex_SIGUSR1() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 10 on Linux, 30 on macOS, so look it up instead of printing the number.
+    let name: str = match std.sys.Signal.from_number(std.os.SIGUSR1) { .Some(s) => "$s", .None => "not watched" }
+    std.sys.Stdio.write_out("SIGUSR1 is $name\n")?
+}
+
+/// std.os.SIGSTOP
+fn ex_SIGSTOP() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // SIGSTOP can be neither caught nor ignored, so no watcher names it.
+    let watched = std.sys.Signal.from_number(std.os.SIGSTOP) is .Some(_)
+    std.sys.Stdio.write_out("SIGSTOP watched: $watched\n")?
+}
+
+/// std.os.RawDirent
+fn ex_RawDirent() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let d = std.os.RawDirent { name_off: 19, name_len: 5, dtype: 4 }
+    std.sys.Stdio.write_out("$d\n")?
+    std.sys.Stdio.write_out("is a directory: ${d.dtype == 4u8}\n")?
+}
+
+/// std.os.PollFd
+fn ex_PollFd() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let p = std.os.PollFd { fd: 5, events: std.os.POLLIN, revents: std.os.POLLIN | std.os.POLLHUP }
+    std.sys.Stdio.write_out("fd ${p.fd} readable: ${(p.revents & std.os.POLLIN) != 0}, hung up: ${(p.revents & std.os.POLLHUP) != 0}\n")?
+}
+
+/// std.os.LinuxSigaction
+fn ex_LinuxSigaction() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let act = std.os.LinuxSigaction { handler: std.os.SIG_IGN, mask: [0u64; 16], flags: 0, pad: 0, restorer: 0 }
+    std.sys.Stdio.write_out("ignores the signal: ${act.handler == std.os.SIG_IGN}\n")?
+}
+
+/// std.os.IPPROTO_TCP
+fn ex_IPPROTO_TCP() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("IPPROTO_TCP = ${std.os.IPPROTO_TCP}, TCP_NODELAY = ${std.os.TCP_NODELAY}\n")?
+}
+
+/// std.os.AF_INET
+fn ex_AF_INET() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("AF_INET = ${std.os.AF_INET} (IPv4)\n")?
+}
+
+/// std.os.sockaddr_encode
+fn ex_sockaddr_encode() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let (v4, n4) = std.os.sockaddr_encode(std.sys.SocketAddr.parse("127.0.0.1:80")?)
+    let (v6, n6) = std.os.sockaddr_encode(std.sys.SocketAddr.parse("[::1]:443")?)
+    std.sys.Stdio.write_out("$n4 bytes: ${std.os.sockaddr_decode(v4, n4)?}\n")?
+    std.sys.Stdio.write_out("$n6 bytes: ${std.os.sockaddr_decode(v6, n6)?}\n")?
+}
+
+/// std.os.interrupted
+fn ex_interrupted() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let a: std.os.Attempt<i64> = std.os.interrupted(std.os.EINTR)
+    let b: std.os.Attempt<i64> = std.os.interrupted(std.os.EIO)
+    std.sys.Stdio.write_out("EINTR runs again: ${a is .Again}\n")?
+    let code: i32 = match b { .Err { code } => code, _ => 0 }
+    std.sys.Stdio.write_out("EIO fails with ${std.os.Errno { code }.name()}\n")?
+}
+
+/// std.os.epoll_layout
+fn ex_epoll_layout() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let x = std.os.epoll_layout(std.os.CpuArch.X86_64)
+    let a = std.os.epoll_layout(std.os.CpuArch.Aarch64)
+    std.sys.Stdio.write_out("x86_64: stride ${x.stride}, data at ${x.data_at}\n")?
+    std.sys.Stdio.write_out("aarch64: stride ${a.stride}, data at ${a.data_at}\n")?
+}
+
+/// std.os.TCP_NODELAY
+fn ex_TCP_NODELAY() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("TCP_NODELAY = ${std.os.TCP_NODELAY} (set at level IPPROTO_TCP = ${std.os.IPPROTO_TCP})\n")?
+}
+
+/// std.os.StatxBuf
+fn ex_StatxBuf() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let stx = std.os.zero_statx()
+    stx.mask = std.os.STATX_SIZE
+    stx.size = 4096
+    std.sys.Stdio.write_out("size known: ${(stx.mask & std.os.STATX_SIZE) != 0}, size ${stx.size}\n")?
+}
+
+/// std.os.SockValue.put_u32_le
+fn ex_SockValue_put_u32_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let v = std.os.SockValue { bytes: [0u8; 128] }
+    v.put_u32_le(8, 0x0102_0304)
+    std.sys.Stdio.write_out("bytes 8..12: ${v.bytes[8]} ${v.bytes[9]} ${v.bytes[10]} ${v.bytes[11]}\n")?
+}
+
+/// std.os.STATX_LITE_MTIME
+fn ex_STATX_LITE_MTIME() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let m = std.os.STATX_LITE_MTIME
+    std.sys.Stdio.write_out("STATX_LITE_MTIME = $m\n")?
+    std.sys.Stdio.write_out("asks for size: ${(m & std.os.STATX_SIZE) != 0}, mtime: ${(m & std.os.STATX_MTIME) != 0}\n")?
+}
+
+/// std.os.SIGHUP
+fn ex_SIGHUP() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let name: str = match std.sys.Signal.from_number(std.os.SIGHUP) { .Some(s) => "$s", .None => "not watched" }
+    std.sys.Stdio.write_out("SIGHUP = ${std.os.SIGHUP} ($name)\n")?
+}
+
+/// std.os.POLLHUP
+fn ex_POLLHUP() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let revents: i16 = std.os.POLLIN | std.os.POLLHUP
+    std.sys.Stdio.write_out("POLLHUP = ${std.os.POLLHUP}, peer hung up: ${(revents & std.os.POLLHUP) != 0}\n")?
+}
+
+/// std.os.FileTimes
+fn ex_FileTimes() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let t = std.os.FileTimes {
+        access: std.os.Timespec { sec: 1_700_000_000, nsec: 0 },
+        modified: std.os.Timespec { sec: 1_700_000_060, nsec: 500 },
+    }
+    std.sys.Stdio.write_out("modified ${t.modified.sec - t.access.sec} s after access\n")?
+}
+
+/// std.os.EV_ADD
+fn ex_EV_ADD() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EV_ADD = ${std.os.EV_ADD}, EV_ADD | EV_CLEAR = ${std.os.EV_ADD | std.os.EV_CLEAR}\n")?
+}
+
+/// std.os.EVFILT_WRITE
+fn ex_EVFILT_WRITE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EVFILT_WRITE = ${std.os.EVFILT_WRITE}\n")?
+}
+
+/// std.os.EVFILT_READ
+fn ex_EVFILT_READ() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EVFILT_READ = ${std.os.EVFILT_READ}, EVFILT_WRITE = ${std.os.EVFILT_WRITE}\n")?
+}
+
+/// std.os.ESPIPE
+fn ex_ESPIPE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ESPIPE }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.ESPIPE}: ${e.message()}\n")?
+}
+
+/// std.os.DarwinSigaction
+fn ex_DarwinSigaction() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let act = std.os.DarwinSigaction { handler: std.os.SIG_DFL, mask: 0, flags: 0 }
+    std.sys.Stdio.write_out("default action: ${act.handler == std.os.SIG_DFL}, mask ${act.mask}\n")?
+}
+
+/// std.os.Attempt
+fn ex_Attempt() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let tries: [std.os.Attempt<i64>; 3] = [.Done { value: 12 }, .Again, .Err { code: std.os.EBADF }]
+    for t in tries {
+        let s: str = match t {
+            .Done { value } => "done: $value",
+            .Again => "interrupted, try again",
+            .Err { code } => "failed: ${std.os.Errno { code }.name()}",
+        }
+        std.sys.Stdio.write_out("$s\n")?
+    }
+}
+
+/// std.os.AF_UNIX
+fn ex_AF_UNIX() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("AF_UNIX = ${std.os.AF_UNIX}, AF_INET = ${std.os.AF_INET}\n")?
+}
+
+/// std.os.validate_single_leaf_bytes_in
+fn ex_validate_single_leaf_bytes_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    for leaf in ["notes.txt", "..", "a/b", "C:x"] {
+        let posix = try { std.os.validate_single_leaf_bytes_in(false, leaf)?; "ok" } catch { e => e.name() }
+        let win = try { std.os.validate_single_leaf_bytes_in(true, leaf)?; "ok" } catch { e => e.name() }
+        std.sys.Stdio.write_out("$leaf: POSIX $posix, Windows $win\n")?
+    }
+}
+
+/// std.os.settle
+fn ex_settle() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let done = std.os.settle(std.os.Attempt<i64>.Done { value: 4 })?
+    let again = std.os.settle(std.os.Attempt<i64>.Again)?
+    let d: str = match done { .Some(v) => "Some($v)", .None => "None" }
+    let a: str = match again { .Some(v) => "Some($v)", .None => "None" }
+    std.sys.Stdio.write_out("done: $d, again: $a\n")?
+    let err = try { let _ = std.os.settle(std.os.Attempt<i64>.Err { code: std.os.EIO })?; "ok" } catch { e => e.name() }
+    std.sys.Stdio.write_out("error: $err\n")?
+}
+
+/// std.os.remaining_ms
+fn ex_remaining_ms() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // Deadline and now are monotonic nanoseconds.
+    std.sys.Stdio.write_out("${std.os.remaining_ms(5_000_000, 1_500_000)} ms left\n")?
+    std.sys.Stdio.write_out("${std.os.remaining_ms(5_000_000, 9_000_000)} ms left after the deadline\n")?
+}
+
+/// std.os.poll_batch_fd
+fn ex_poll_batch_fd() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let fd = std.os.from_raw(4)
+    let b = std.os.poll_batch_fd(fd.borrow(), std.os.POLLOUT)
+    let _ = std.os.into_raw(move fd)
+    std.sys.Stdio.write_out("watching fd ${b.items[0].fd} for events ${b.items[0].events}\n")?
+}
+
+/// std.os.ep_event_flags
+fn ex_ep_event_flags() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // Fill event 1 by hand, as epoll_wait would on x86_64.
+    let layout = std.os.epoll_layout(std.os.CpuArch.X86_64)
+    let buf = std.os.EpollEvents { words: [0u32; 256] }
+    buf.words[layout.stride] = std.os.EPOLLIN | std.os.EPOLLHUP
+    std.sys.Stdio.write_out("event 1 flags: ${std.os.ep_event_flags(buf, layout, 1)}\n")?
+}
+
+/// std.os.ep_event_data
+fn ex_ep_event_data() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // Fill event 1 by hand, as epoll_wait would on x86_64.
+    let layout = std.os.epoll_layout(std.os.CpuArch.X86_64)
+    let buf = std.os.EpollEvents { words: [0u32; 256] }
+    let entry = std.os.ep_entry_for(std.os.CpuArch.X86_64, std.os.EPOLLIN, 0x1_0000_0002)
+    for i in 0..3u64 { buf.words[layout.stride + i] = entry.words[i] }
+    std.sys.Stdio.write_out("event 1 data: ${std.os.ep_event_data(buf, layout, 1)}\n")?
+}
+
+/// std.os.ep_entry_for
+fn ex_ep_entry_for() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let x = std.os.ep_entry_for(std.os.CpuArch.X86_64, std.os.EPOLLIN, 7)
+    let a = std.os.ep_entry_for(std.os.CpuArch.Aarch64, std.os.EPOLLIN, 7)
+    std.sys.Stdio.write_out("x86_64:  ${x.words[0]} ${x.words[1]} ${x.words[2]} ${x.words[3]}\n")?
+    std.sys.Stdio.write_out("aarch64: ${a.words[0]} ${a.words[1]} ${a.words[2]} ${a.words[3]}\n")?
+}
+
+/// std.os.current_egid
+fn ex_current_egid() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // Some(gid) on Linux and macOS, None on Windows and wasm.
+    let known = std.os.current_egid() is .Some(_)
+    std.sys.Stdio.write_out("follows the target rule: ${known == (std.os.linux() || std.os.macos())}\n")?
+}
+
+/// std.os.borrow_fd_opt
+fn ex_borrow_fd_opt() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let some: Option<std.os.Fd> = Option.Some(std.os.from_raw(6))
+    let line: str = match std.os.borrow_fd_opt(some) { .Some(b) => "borrowed ${b.raw_fd()}", .None => "nothing" }
+    let _ = match some { .Some(fd) => std.os.into_raw(move fd), .None => -1 }
+    std.sys.Stdio.write_out("$line\n")?
+}
+
+/// std.os.X_OK
+fn ex_X_OK() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("X_OK = ${std.os.X_OK}\n")?
+}
+
+/// std.os.SO_NOSIGPIPE
+fn ex_SO_NOSIGPIPE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SO_NOSIGPIPE = ${std.os.SO_NOSIGPIPE} (0x${std.text.fmt_hex_u64(std.os.SO_NOSIGPIPE.to_u64(), 4)})\n")?
+}
+
+/// std.os.SO_EXCLUSIVEADDRUSE
+fn ex_SO_EXCLUSIVEADDRUSE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SO_EXCLUSIVEADDRUSE = ${std.os.SO_EXCLUSIVEADDRUSE}\n")?
+}
+
+/// std.os.SIGWINCH
+fn ex_SIGWINCH() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SIGWINCH = ${std.os.SIGWINCH} (terminal resized)\n")?
+}
+
+/// std.os.SIGUSR2
+fn ex_SIGUSR2() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 12 on Linux, 31 on macOS, so look it up instead of printing the number.
+    let name: str = match std.sys.Signal.from_number(std.os.SIGUSR2) { .Some(s) => "$s", .None => "not watched" }
+    std.sys.Stdio.write_out("SIGUSR2 is $name\n")?
+}
+
+/// std.os.SIGQUIT
+fn ex_SIGQUIT() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let name: str = match std.sys.Signal.from_number(std.os.SIGQUIT) { .Some(s) => "$s", .None => "not watched" }
+    std.sys.Stdio.write_out("SIGQUIT = ${std.os.SIGQUIT} ($name)\n")?
+}
+
+/// std.os.SIGPIPE
+fn ex_SIGPIPE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SIGPIPE = ${std.os.SIGPIPE}\n")?
+}
+
+/// std.os.SEEK_SET
+fn ex_SEEK_SET() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SEEK_SET = ${std.os.SEEK_SET}, SEEK_CUR = ${std.os.SEEK_CUR}, SEEK_END = ${std.os.SEEK_END}\n")?
+}
+
+/// std.os.SEEK_END
+fn ex_SEEK_END() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("SEEK_END = ${std.os.SEEK_END} (offset from the end of the file)\n")?
+}
+
+/// std.os.POLLERR
+fn ex_POLLERR() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let revents: i16 = std.os.POLLOUT
+    std.sys.Stdio.write_out("POLLERR = ${std.os.POLLERR}, error reported: ${(revents & std.os.POLLERR) != 0}\n")?
+}
+
+/// std.os.NOTE_USECONDS
+fn ex_NOTE_USECONDS() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("NOTE_USECONDS = 0x${std.text.fmt_hex_u64(std.os.NOTE_USECONDS.to_u64(), 0)}\n")?
+}
+
+/// std.os.NOTE_TRIGGER
+fn ex_NOTE_TRIGGER() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("NOTE_TRIGGER = 0x${std.text.fmt_hex_u64(std.os.NOTE_TRIGGER.to_u64(), 0)}\n")?
+}
+
+/// std.os.NOTE_SECONDS
+fn ex_NOTE_SECONDS() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // The timer unit is milliseconds when no unit flag is set.
+    std.sys.Stdio.write_out("NOTE_SECONDS = ${std.os.NOTE_SECONDS}, NOTE_USECONDS = ${std.os.NOTE_USECONDS}, NOTE_NSECONDS = ${std.os.NOTE_NSECONDS}\n")?
+}
+
+/// std.os.NOTE_NSECONDS
+fn ex_NOTE_NSECONDS() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("NOTE_NSECONDS = 0x${std.text.fmt_hex_u64(std.os.NOTE_NSECONDS.to_u64(), 0)}\n")?
+}
+
+/// std.os.NOTE_MACH_CONTINUOUS_TIME
+fn ex_NOTE_MACH_CONTINUOUS_TIME() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("NOTE_MACH_CONTINUOUS_TIME = 0x${std.text.fmt_hex_u64(std.os.NOTE_MACH_CONTINUOUS_TIME.to_u64(), 0)}\n")?
+}
+
+/// std.os.NOTE_MACHTIME
+fn ex_NOTE_MACHTIME() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("NOTE_MACHTIME = 0x${std.text.fmt_hex_u64(std.os.NOTE_MACHTIME.to_u64(), 0)}\n")?
+}
+
+/// std.os.NOTE_LEEWAY
+fn ex_NOTE_LEEWAY() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("NOTE_LEEWAY = 0x${std.text.fmt_hex_u64(std.os.NOTE_LEEWAY.to_u64(), 0)}\n")?
+}
+
+/// std.os.NOTE_CRITICAL
+fn ex_NOTE_CRITICAL() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("NOTE_CRITICAL = 0x${std.text.fmt_hex_u64(std.os.NOTE_CRITICAL.to_u64(), 0)}\n")?
+}
+
+/// std.os.NOTE_BACKGROUND
+fn ex_NOTE_BACKGROUND() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("NOTE_BACKGROUND = 0x${std.text.fmt_hex_u64(std.os.NOTE_BACKGROUND.to_u64(), 0)}\n")?
+}
+
+/// std.os.NOTE_ABSOLUTE
+fn ex_NOTE_ABSOLUTE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("NOTE_ABSOLUTE = 0x${std.text.fmt_hex_u64(std.os.NOTE_ABSOLUTE.to_u64(), 0)}\n")?
+}
+
+/// std.os.Kevent64.zero
+fn ex_Kevent64_zero() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let ev = std.os.Kevent64.zero()
+    std.sys.Stdio.write_out("ident ${ev.ident} filter ${ev.filter} flags ${ev.flags}\n")?
+}
+
+/// std.os.Kevent64
+fn ex_Kevent64() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let ev = std.os.Kevent64 { ident: 3, filter: std.os.EVFILT_READ, flags: std.os.EV_ADD | std.os.EV_CLEAR, udata: 42 }
+    std.sys.Stdio.write_out("ident ${ev.ident} filter ${ev.filter} flags ${ev.flags} udata ${ev.udata} data ${ev.data}\n")?
+}
+
+/// std.os.IPPROTO_UDP
+fn ex_IPPROTO_UDP() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("IPPROTO_UDP = ${std.os.IPPROTO_UDP}\n")?
+}
+
+/// std.os.FIONBIO
+fn ex_FIONBIO() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("FIONBIO = 0x${std.text.fmt_hex_u64(std.os.FIONBIO, 8)}\n")?
+}
+
+/// std.os.EpollEvents
+fn ex_EpollEvents() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // Room for 64 events at the larger aarch64 stride (4 words each).
+    let buf = std.os.EpollEvents { words: [0u32; 256] }
+    let layout = std.os.epoll_layout(std.os.CpuArch.Aarch64)
+    std.sys.Stdio.write_out("${buf.words.len} words hold ${buf.words.len / layout.stride} events\n")?
+}
+
+/// std.os.EXE_SUFFIX
+fn ex_EXE_SUFFIX() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let name = "tool${std.os.EXE_SUFFIX}"
+    std.sys.Stdio.write_out("executable: $name\n")?
+}
+
+/// std.os.EV_ENABLE
+fn ex_EV_ENABLE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EV_ENABLE = ${std.os.EV_ENABLE}\n")?
+}
+
+/// std.os.EV_DELETE
+fn ex_EV_DELETE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EV_DELETE = ${std.os.EV_DELETE}\n")?
+}
+
+/// std.os.EV_CLEAR
+fn ex_EV_CLEAR() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EV_CLEAR = ${std.os.EV_CLEAR}\n")?
+}
+
+/// std.os.EVFILT_USER
+fn ex_EVFILT_USER() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EVFILT_USER = ${std.os.EVFILT_USER}\n")?
+}
+
+/// std.os.EVFILT_TIMER
+fn ex_EVFILT_TIMER() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EVFILT_TIMER = ${std.os.EVFILT_TIMER}\n")?
+}
+
+/// std.os.EVFILT_SIGNAL
+fn ex_EVFILT_SIGNAL() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EVFILT_SIGNAL = ${std.os.EVFILT_SIGNAL}\n")?
+}
+
+/// std.os.EPROTOTYPE
+fn ex_EPROTOTYPE() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 91 on Linux, 41 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.EPROTOTYPE }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EPROTONOSUPPORT
+fn ex_EPROTONOSUPPORT() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 93 on Linux, 43 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.EPROTONOSUPPORT }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.EPOLL_CTL_MOD
+fn ex_EPOLL_CTL_MOD() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EPOLL_CTL_MOD = ${std.os.EPOLL_CTL_MOD}\n")?
+}
+
+/// std.os.EPOLL_CTL_DEL
+fn ex_EPOLL_CTL_DEL() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EPOLL_CTL_DEL = ${std.os.EPOLL_CTL_DEL}\n")?
+}
+
+/// std.os.EPOLL_CTL_ADD
+fn ex_EPOLL_CTL_ADD() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EPOLL_CTL_ADD = ${std.os.EPOLL_CTL_ADD}\n")?
+}
+
+/// std.os.EPOLLOUT
+fn ex_EPOLLOUT() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EPOLLOUT = ${std.os.EPOLLOUT}\n")?
+}
+
+/// std.os.EPOLLIN
+fn ex_EPOLLIN() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EPOLLIN = ${std.os.EPOLLIN}, EPOLLIN | EPOLLOUT = ${std.os.EPOLLIN | std.os.EPOLLOUT}\n")?
+}
+
+/// std.os.EPOLLHUP
+fn ex_EPOLLHUP() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EPOLLHUP = ${std.os.EPOLLHUP}\n")?
+}
+
+/// std.os.EPOLLERR
+fn ex_EPOLLERR() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("EPOLLERR = ${std.os.EPOLLERR}\n")?
+}
+
+/// std.os.EISCONN
+fn ex_EISCONN() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 106 on Linux, 56 on macOS and wasm. The message reads
+    // "Transport endpoint is already connected" on Linux and "Socket is already connected" elsewhere.
+    let failed = std.os.Attempt<u64>.Err { code: std.os.EISCONN }
+    let got = try { let _ = std.os.settle(failed)?; "ok" } catch {
+        e => if e.code == std.os.EISCONN { "caught ${e.name()}" } else { "other error" }
+    }
+    std.sys.Stdio.write_out("$got\n")?
+}
+
+/// std.os.ECHILD
+fn ex_ECHILD() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let e = std.os.Errno { code: std.os.ECHILD }
+    std.sys.Stdio.write_out("${e.name()} = ${std.os.ECHILD}: ${e.message()}\n")?
+}
+
+/// std.os.EALREADY
+fn ex_EALREADY() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    // 114 on Linux, 37 on macOS and wasm: compare with the constant, never a literal.
+    let e = std.os.Errno { code: std.os.EALREADY }
+    std.sys.Stdio.write_out("${e.name()}: ${e.message()}\n")?
+}
+
+/// std.os.BorrowedFd.raw_fd
+fn ex_BorrowedFd_raw_fd() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno, std.NotFound, std.Malformed } {
+    let fd = std.os.from_raw(9)
+    let n: i32 = fd.borrow().raw_fd()
+    let _ = std.os.into_raw(move fd)
+    std.sys.Stdio.write_out("raw_fd = $n\n")?
+}

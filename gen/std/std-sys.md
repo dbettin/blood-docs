@@ -795,6 +795,20 @@ separator), and [`std.sys.Fs.sync_dir_os`](std-sys.html#std-sys-Fs-sync_dir_os) 
 `remove`, or `stat`. A wrapping `Fs` layer must override those `*_os` operations to intercept
 them.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/db.json", std.bytes.of_str("old"))?
+    let f = std.sys.AtomicFile.create("/db.json", 420)?
+    try { f.write_all("new ")?; f.write_all("contents")? } catch { e => { f.abort(); fail e } }
+    let before = std.sys.Fs.read_text("/db.json") ?? "?"
+    f.commit()?
+    std.sys.Stdio.write_out("before commit: $before\n")?
+    std.sys.Stdio.write_out("after commit: ${std.sys.Fs.read_text("/db.json")?}\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-AtomicFile">
 
 <p class="ref-sub">Methods</p>
@@ -806,6 +820,19 @@ pub fn std.sys.AtomicFile.abort(move f: std.sys.AtomicFile) needs { std.sys.Fs }
 ```
 
 Closes `f`'s descriptor and removes its sibling temp file, ignoring secondary errors.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/conf", std.bytes.of_str("good"))?
+    let f = std.sys.AtomicFile.create("/conf", 420)?
+    f.write_all("half-writ") ?? ()
+    // Something went wrong: drop the staged bytes.
+    f.abort()
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/conf")?}, entries: ${std.sys.Fs.list("/")?.len()}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-AtomicFile-borrow_fd" data-of="std.sys.AtomicFile"><a class="ref-name" href="#std-sys-AtomicFile-borrow_fd">std.sys.AtomicFile.borrow_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1214" target="_blank" rel="noopener" title="std.sys.AtomicFile.borrow_fd on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -823,6 +850,17 @@ pub fn std.sys.AtomicFile.commit(move f: std.sys.AtomicFile) needs { std.sys.Fs 
 
 Closes and atomically renames `f` over its target without calling `fsync`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let f = std.sys.AtomicFile.create("/index.html", 420)?
+    try { f.write_all("<h1>v2</h1>")? } catch { e => { f.abort(); fail e } }
+    f.commit()?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/index.html")?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-AtomicFile-commit_durable" data-of="std.sys.AtomicFile"><a class="ref-name" href="#std-sys-AtomicFile-commit_durable">std.sys.AtomicFile.commit_durable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1372" target="_blank" rel="noopener" title="std.sys.AtomicFile.commit_durable on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -835,6 +873,18 @@ parent directory.
 Collapses pre-rename (`sync`, `close`, `rename`) and post-rename (`sync_dir`) failures into
 their underlying [`std.sys.IoError`](std-sys.html#std-sys-IoError). Call [`std.sys.AtomicFile.commit_durable_staged`](std-sys.html#std-sys-AtomicFile-commit_durable_staged) when
 you need to distinguish whether `rename` already replaced the target.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let f = std.sys.AtomicFile.create("/ledger", 384)?
+    try { f.write_all("tx 1\n")? } catch { e => { f.abort(); fail e } }
+    // Flushes the file and the directory, so the rename survives power loss.
+    f.commit_durable(.Stable)?
+    std.sys.Stdio.write_out(std.sys.Fs.read_text("/ledger")?)?
+}
+```
 
 <div class="ref-item" id="std-sys-AtomicFile-commit_durable_staged" data-of="std.sys.AtomicFile"><a class="ref-name" href="#std-sys-AtomicFile-commit_durable_staged">std.sys.AtomicFile.commit_durable_staged</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1361" target="_blank" rel="noopener" title="std.sys.AtomicFile.commit_durable_staged on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -850,6 +900,21 @@ Prefer this over [`std.sys.AtomicFile.commit_durable`](std-sys.html#std-sys-Atom
 already replaced the target (`SyncDir` means the target is updated and left in place; `Sync`,
 `Close`, and `Rename` mean the staging temp was removed and the target was left untouched).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let f: std.sys.AtomicFile = std.sys.AtomicFile.create("/ledger.txt", 0o644u32)?
+    let wrote: Result<(), std.sys.IoError> = try f.write_all(b"balance=10\n")
+    let r: str = try { f.commit_durable_staged(std.os.SyncMode.Stable)?; "committed" } catch {
+        std.sys.AtomicCommitError.SyncDir { error } => "renamed, but directory flush failed: $error",
+        e => "not published: ${e.into_io_error()}",
+    }
+    wrote?
+    std.sys.Stdio.write_out("$r: ${std.sys.Fs.read_text("/ledger.txt")?}")?
+}
+```
+
 <div class="ref-item" id="std-sys-AtomicFile-commit_with" data-of="std.sys.AtomicFile"><a class="ref-name" href="#std-sys-AtomicFile-commit_with">std.sys.AtomicFile.commit_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1338" target="_blank" rel="noopener" title="std.sys.AtomicFile.commit_with on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -863,6 +928,20 @@ Collapses every failure stage (including a post-rename parent-directory flush fa
 its underlying [`std.sys.IoError`](std-sys.html#std-sys-IoError); call [`std.sys.AtomicFile.commit_durable_staged`](std-sys.html#std-sys-AtomicFile-commit_durable_staged) when you
 need to distinguish pre-rename failures from a post-rename `sync_dir` failure.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/config.toml", "old")?
+    let f: std.sys.AtomicFile = std.sys.AtomicFile.create("/config.toml", 0o644u32)?
+    let wrote: Result<(), std.sys.IoError> = try f.write_all(b"new")
+    // None skips the fsync calls; Some(mode) flushes the file and its directory.
+    f.commit_with(Option.Some(std.os.SyncMode.Stable))?
+    wrote?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/config.toml")?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-AtomicFile-create" data-of="std.sys.AtomicFile"><a class="ref-name" href="#std-sys-AtomicFile-create">std.sys.AtomicFile.create</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1208" target="_blank" rel="noopener" title="std.sys.AtomicFile.create on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -870,6 +949,20 @@ pub fn std.sys.AtomicFile.create(path: str, mode: u32) -> std.sys.AtomicFile nee
 ```
 
 UTF-8 `str` form of [`std.sys.AtomicFile.create_os`](std-sys.html#std-sys-AtomicFile-create_os).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    // 420 is 0o644. The staging file sits next to the target until commit.
+    let f = std.sys.AtomicFile.create("/state.txt", 420)?
+    let staged = (std.sys.Fs.list("/") ?? []).len()
+    let target = std.sys.Fs.exists("/state.txt") ?? false
+    f.abort()
+    std.sys.Stdio.write_out("$staged staging file, target exists: $target\n")?
+    std.sys.Stdio.write_out("after abort: ${std.sys.Fs.list("/")?.len()} entries\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-AtomicFile-create_os" data-of="std.sys.AtomicFile"><a class="ref-name" href="#std-sys-AtomicFile-create_os">std.sys.AtomicFile.create_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1154" target="_blank" rel="noopener" title="std.sys.AtomicFile.create_os on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -881,6 +974,19 @@ Creates an exclusive sibling staging file beside lossless `OsPath` `path` with `
 (`OpenHow.CreateNew`, up to 64 seeded attempts via [`std.sys.Fs.temp_seed`](std-sys.html#std-sys-Fs-temp_seed)). With
 [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs) on POSIX, the umask applies to `mode`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let target: std.path.OsPath = std.path.OsPath.from_bytes(b"/r\xe9sum\xe9.txt")
+    let f: std.sys.AtomicFile = std.sys.AtomicFile.create_os(target.clone(), 0o600u32)?
+    let wrote: Result<(), std.sys.IoError> = try f.write_all(b"v1")
+    f.commit()?
+    wrote?
+    std.sys.Stdio.write_out("${target.display_safe()}: ${std.text.from_utf8_lossy(std.sys.Fs.read_os(target)?.view_of())}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-AtomicFile-into_parts" data-of="std.sys.AtomicFile"><a class="ref-name" href="#std-sys-AtomicFile-into_parts">std.sys.AtomicFile.into_parts</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1246" target="_blank" rel="noopener" title="std.sys.AtomicFile.into_parts on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -890,6 +996,22 @@ pub fn std.sys.AtomicFile.into_parts(move f: std.sys.AtomicFile) -> (std.path.Os
 Transfers ownership of the staging `(temp_path, fd)` to callers that manage a custom publish
 step (such as exclusive hard-link publication).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/out")?
+    let f: std.sys.AtomicFile = std.sys.AtomicFile.create("/out/report.txt", 0o644u32)?
+    let (tmp, fd) = f.into_parts()
+    // From here the caller owns the temp file and must publish or remove it.
+    let wrote: Result<(), std.sys.IoError> = try std.sys.Fs.write_all(fd, b"done\n")
+    std.sys.Fs.close(move fd)?
+    wrote?
+    std.sys.Fs.rename_os(tmp, std.path.OsPath.from_str("/out/report.txt"))?
+    std.sys.Stdio.write_out("published: ${std.sys.Fs.read_text("/out/report.txt")?}")?
+}
+```
+
 <div class="ref-item" id="std-sys-AtomicFile-temp_path" data-of="std.sys.AtomicFile"><a class="ref-name" href="#std-sys-AtomicFile-temp_path">std.sys.AtomicFile.temp_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1219" target="_blank" rel="noopener" title="std.sys.AtomicFile.temp_path on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -897,6 +1019,21 @@ pub fn std.sys.AtomicFile.temp_path(f: std.sys.AtomicFile) -> std.path.OsPath
 ```
 
 Returns a clone of the sibling temp file path.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/out")?
+    let f: std.sys.AtomicFile = std.sys.AtomicFile.create("/out/data.bin", 0o644u32)?
+    let tmp: std.path.OsPath = f.temp_path()
+    let exists: bool = try { std.sys.Fs.exists_os(tmp.clone())? } catch { _ => false }
+    f.abort()
+    // The temp file sits beside the target, in the same directory.
+    std.sys.Stdio.write_out("temp in /out: ${std.bytes.starts_with(tmp.view_of(), b"/out/")}, existed: $exists\n")?
+    std.sys.Stdio.write_out("after abort: ${std.sys.Fs.exists_os(tmp)?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-AtomicFile-write_all" data-of="std.sys.AtomicFile"><a class="ref-name" href="#std-sys-AtomicFile-write_all">std.sys.AtomicFile.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1225" target="_blank" rel="noopener" title="std.sys.AtomicFile.write_all on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -906,6 +1043,18 @@ pub fn std.sys.AtomicFile.write_all(f: std.sys.AtomicFile, bytes: [u8]) needs { 
 
 Writes all of `bytes` to `f`'s staging descriptor, tagging failures with the target path.
 The caller still owns `f` and must call `abort` on failure.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let f = std.sys.AtomicFile.create("/report.txt", 420)?
+    // Write in chunks; on a failure the caller still owns f and aborts it.
+    let ok = try { for line in ["a\n", "b\n", "c\n"] { f.write_all(line)? }; true } catch { _ => false }
+    if ok { f.commit()? } else { f.abort() }
+    std.sys.Stdio.write_out(std.sys.Fs.read_text("/report.txt")?)?
+}
+```
 
 </div>
 
@@ -918,6 +1067,19 @@ pub struct std.sys.BatchProgress { total: u64, completed: u64, failed: u64, last
 Live completion progress updated as each child in `std.sys.run_batch_each` finishes.
 `stopped_early` becomes `true` if the completion callback returns `false` to stop launching
 further queued commands (already-running children still finish and are reaped cleanly).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// run_batch_each updates this as children finish; here we fill it by hand.
+let p: std.sys.BatchProgress = std.sys.batch_progress()
+p.total = 3
+p.completed = 2
+p.failed = 1
+p.order.push(1)
+p.order.push(0)
+std.sys.Stdio.write_out("${p.completed}/${p.total} done, ${p.failed} failed, finished first: #${p.order[0]}\n")?
+```
 
 <div class="ref-item" id="std-sys-BatchSlot"><a class="ref-name" href="#std-sys-BatchSlot">std.sys.BatchSlot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L468" target="_blank" rel="noopener" title="std.sys.BatchSlot on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -940,6 +1102,14 @@ stands between a tool's binary output and its caller, which `Output`'s `str` fie
 - `stderr: std.Vec<u8>`: The child's stderr, byte for byte: a caller that forwards output (a finder's `-x`) hands the child's own bytes on, never a UTF-8 decode of them.
 - `truncated: bool`: The child wrote more than the capture limit, so this run stopped reading, killed it, and kept only the bytes inside the limit.
 - `spawn: std.Option<IoError>`: The command could not start at all, so this slot never ran: another child in the same wave still finishes and answers its own bytes, and a caller forwarding output reports this one.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// What run_bytes answers: stdout as raw bytes, not decoded text.
+let out = std.sys.BytesOutput { status: .Code { code: 0 }, stdout: [0x89u8, 0x50u8, 0x4eu8, 0x47u8], stderr: [], truncated: false, timed_out: false, elapsed_ms: 12, spawn: .None }
+std.sys.Stdio.write_out("${out.status}: ${out.stdout.len()} bytes, first 0x89 = ${out.stdout[0] == 0x89u8}, truncated ${out.truncated}\n")?
+```
 
 <div class="ref-item" id="std-sys-CAddrInfo"><a class="ref-name" href="#std-sys-CAddrInfo">std.sys.CAddrInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/dns.blood#L124" target="_blank" rel="noopener" title="std.sys.CAddrInfo on GitHub">std/sys/dns.blood ↗</a></div>
 
@@ -1055,6 +1225,21 @@ the default, means no budget.
 - `env: std.Option<std.Vec<str>>`: `.None` inherits this process's environment. POSIX copies it as text and leaves out the variables that carry Blood's profiling channel. `.Some(entries)` replaces all of it with `KEY=VALUE` strings, and fails `IoKind.Invalid` on a missing `=`, an empty key or a NUL.
 - `raw_win_args: std.Option<str>`: Optional raw Windows `CreateProcessW` argument tail appended verbatim after the quoted `program` name without MSVCRT `\"` escaping (used for `cmd.exe /d /s /c "<raw>"`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let cmd = std.sys.Command {
+    program: "cargo",
+    args: ["build", "--release"],
+    cwd: "/src/app",
+    stdout: .Capture,
+    stderr: .Null,
+    timeout_ns: 60_000_000_000,
+}
+std.sys.Stdio.write_out("${cmd.program} ${cmd.args[0]} ${cmd.args[1]} in ${cmd.cwd}\n")?
+std.sys.Stdio.write_out("budget ${cmd.timeout_ns / 1_000_000_000} s, env inherited: ${cmd.env is .None}\n")?
+```
+
 <div class="ref-members" id="of-std-sys-Command">
 
 <p class="ref-sub">Methods</p>
@@ -1069,6 +1254,15 @@ Builds a Windows `cmd.exe` shell command (`"<comspec>" /d /s /c "<raw>"`) whose 
 string is passed verbatim inside `/s`'s outer quotes without MSVCRT `\"` escaping, while
 keeping `args` populated as `["/d", "/s", "/c", raw]` for inspection and test fakes.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let cmd: std.sys.Command = std.sys.Command.win_shell("C:\\Windows\\System32\\cmd.exe", "echo \"hi\" && dir")
+std.sys.Stdio.write_out("program: ${cmd.program}\n")?
+std.sys.Stdio.write_out("args: ${cmd.args.len()}, last: ${cmd.args[3]}\n")?
+std.sys.Stdio.write_out("line: ${std.sys.win_command_line_for(cmd)}\n")?
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-CopyOptions"><a class="ref-name" href="#std-sys-CopyOptions">std.sys.CopyOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L358" target="_blank" rel="noopener" title="std.sys.CopyOptions on GitHub">std/sys/fs.blood ↗</a></div>
@@ -1081,6 +1275,15 @@ The knobs [`std.sys.Fs.copy_file_with`](std-sys.html#std-sys-Fs-copy_file_with) 
 which permission bits the copy lands with. `CopyOptions {}` is a replacing copy that keeps the
 source's permission bits.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let d = std.sys.CopyOptions {}
+std.sys.Stdio.write_out("default: replace ${d.overwrite == .Replace}, keep mode ${d.mode == .Preserve}\n")?
+let strict = std.sys.CopyOptions { overwrite: .FailIfExists, mode: .Default }
+std.sys.Stdio.write_out("strict: fail if exists ${strict.overwrite == .FailIfExists}\n")?
+```
+
 <div class="ref-item" id="std-sys-CStat"><a class="ref-name" href="#std-sys-CStat">std.sys.CStat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L12" target="_blank" rel="noopener" title="std.sys.CStat on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
@@ -1090,6 +1293,15 @@ pub struct std.sys.CStat { words: [i64; 18] }
 `struct stat` as `std.sys.FsSys.lstat` fills it, kept as words because the field layout
 differs by OS (144 bytes on arm64 macOS, x86_64 Linux, and wasm32-wasi); `std.sys.stat_*` read
 it at the build target's offsets.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// A raw `struct stat` kept as 18 words; std.sys.stat_* read it at this target's offsets.
+let st: std.sys.CStat = std.sys.stat_of(0o100600, 99)
+let meta = std.sys.stat_meta(st)
+std.sys.Stdio.write_out("${st.words.len()} words -> ${meta.kind}, ${meta.len} bytes\n")?
+```
 
 <div class="ref-item" id="std-sys-CTm"><a class="ref-name" href="#std-sys-CTm">std.sys.CTm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L26" target="_blank" rel="noopener" title="std.sys.CTm on GitHub">std/sys.blood ↗</a></div>
 
@@ -1132,6 +1344,17 @@ pub struct std.sys.DarwinWatchRecord { flags: u32, event_id: u64 }
 One record the FSEvents callback carried: the raw `kFSEventStreamEventFlag` bits and the
 service's event id. The path went to the caller's buffer.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// What pal_watch_darwin_next hands back for one FSEvents callback record.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_CREATED | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1042 }
+let created: bool = (rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_CREATED) != 0u32
+let is_dir: bool = (rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR) != 0u32
+let rescan: bool = (rec.flags & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32
+std.sys.Stdio.write_out("event ${rec.event_id}: created $created, dir $is_dir, rescan $rescan\n")?
+```
+
 <div class="ref-item" id="std-sys-DatagramInfo"><a class="ref-name" href="#std-sys-DatagramInfo">std.sys.DatagramInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L24" target="_blank" rel="noopener" title="std.sys.DatagramInfo on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -1140,6 +1363,22 @@ pub struct std.sys.DatagramInfo { addr: SocketAddr, len: u64 }
 
 Source endpoint and payload length of one received IPv4 or IPv6 datagram
 (`std.sys.Net.recv_from`). `len == 0` is a valid empty datagram, not EOF.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let rx = std.sys.bind_udp(std.sys.SocketAddr.localhost(7000))?
+    defer std.sys.Net.close_quiet(move rx)
+    let tx = std.sys.bind_udp(std.sys.SocketAddr.localhost(7001))?
+    defer std.sys.Net.close_quiet(move tx)
+    // An empty datagram is valid: len 0 is not end of stream.
+    std.sys.Net.send_to(tx, std.sys.SocketAddr.localhost(7000), "")?
+    let buf = std.bytes.Bytes.new()
+    let info: std.sys.DatagramInfo = std.sys.Net.recv_from(rx, mut buf, 100)?
+    std.sys.Stdio.write_out("len ${info.len} from ${info.addr}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-DirentLayout"><a class="ref-name" href="#std-sys-DirentLayout">std.sys.DirentLayout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L112" target="_blank" rel="noopener" title="std.sys.DirentLayout on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -1160,6 +1399,18 @@ pub struct std.sys.DirEntry { name: str, kind: FileKind, hidden: bool }
 
 One entry in a directory listing (`std.sys.Fs.list`): its leaf `name`, kind, and OS hidden
 flag (`FILE_ATTRIBUTE_HIDDEN` on Windows; `false` on POSIX/virtual layers).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/home/.cache")?
+    std.sys.Fs.write("/home/notes.md", std.bytes.of_str(""))?
+    for e in std.sys.Fs.list("/home")? {
+        std.sys.Stdio.write_out("$e\n")?
+    }
+}
+```
 
 <div class="ref-item" id="std-sys-DirSeek"><a class="ref-name" href="#std-sys-DirSeek">std.sys.DirSeek</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L432" target="_blank" rel="noopener" title="std.sys.DirSeek on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -1185,6 +1436,16 @@ pub struct std.sys.EnvEntryBytes { key: std.bytes.Bytes, value: std.bytes.Bytes 
 
 One raw `(key, value)` environment entry split once at `=`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let m = std.sys.EnvMap.from([("TERM", "xterm")])?
+for e in m.entries_bytes() {
+    let e2: std.sys.EnvEntryBytes = e
+    std.sys.Stdio.write_out("key ${e2.key.to_str()?} (${e2.key.len()} bytes), value ${e2.value.to_str()?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-EnvMap"><a class="ref-name" href="#std-sys-EnvMap">std.sys.EnvMap</a><a class="ref-of" href="#of-std-sys-EnvMap">15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L49" target="_blank" rel="noopener" title="std.sys.EnvMap on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -1195,6 +1456,17 @@ An immutable, ordered collection of validated environment entries paired with it
 
 Read lookups borrow the map; key matching never allocates, and a hit returns an owned copy of
 the value. `set`, `unset`, and `apply` consume the map and return the updated one.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let m = std.sys.EnvMap.from([("PATH", "/usr/bin"), ("LANG", "C")])?
+let m2 = m.set("LANG", "en_US.UTF-8")?.unset("PATH")
+std.sys.Stdio.write_out("${m2.len()} entry, LANG=${m2.get("LANG") ?? "-"}, PATH=${m2.get("PATH") ?? "(unset)"}\n")?
+// Keys with '=' are rejected.
+let r = try { std.sys.EnvMap.from([("A=B", "x")])?.len(); "ok" } catch { std.Malformed { .. } => "Malformed" }
+std.sys.Stdio.write_out("bad key: $r\n")?
+```
 
 <div class="ref-members" id="of-std-sys-EnvMap">
 
@@ -1207,6 +1479,15 @@ pub fn std.sys.EnvMap.apply(move m: std.sys.EnvMap, patch: std.sys.EnvPatch) -> 
 ```
 
 Applies `patch`'s validated operations in order, reusing `m`'s `case_mode`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let base: std.sys.EnvMap = std.sys.EnvMap.from_in(std.sys.EnvCase.Exact, [("HOME", "/home/ada"), ("DEBUG", "1")])?
+let patch: std.sys.EnvPatch = std.sys.EnvPatch.new().unset("DEBUG").set("PORT", "8080")?
+let m: std.sys.EnvMap = base.apply(patch)
+std.sys.Stdio.write_out("HOME=${m.get("HOME") ?? "-"} DEBUG=${m.get("DEBUG") ?? "-"} PORT=${m.get("PORT") ?? "-"}\n")?
+```
 
 <div class="ref-item" id="std-sys-EnvMap-case_mode" data-of="std.sys.EnvMap"><a class="ref-name" href="#std-sys-EnvMap-case_mode">std.sys.EnvMap.case_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L236" target="_blank" rel="noopener" title="std.sys.EnvMap.case_mode on GitHub">std/sys/env.blood ↗</a></div>
 
@@ -1224,6 +1505,14 @@ pub fn std.sys.EnvMap.empty() -> std.sys.EnvMap
 
 An empty map using `EnvCase.host()`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Give a child an environment with nothing inherited.
+let m = std.sys.EnvMap.empty().set("PATH", "/bin")?
+std.sys.Stdio.write_out("empty: ${std.sys.EnvMap.empty().is_empty()}, then ${m.len()} entry\n")?
+```
+
 <div class="ref-item" id="std-sys-EnvMap-empty_in" data-of="std.sys.EnvMap"><a class="ref-name" href="#std-sys-EnvMap-empty_in">std.sys.EnvMap.empty_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L195" target="_blank" rel="noopener" title="std.sys.EnvMap.empty_in on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -1231,6 +1520,16 @@ pub fn std.sys.EnvMap.empty_in(case_mode: std.sys.EnvCase) -> std.sys.EnvMap
 ```
 
 An empty map using an explicit `case_mode`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// AsciiFold matches names the way Windows does.
+let m: std.sys.EnvMap = std.sys.EnvMap.empty_in(std.sys.EnvCase.AsciiFold).set("Path", "C:\\bin")?
+std.sys.Stdio.write_out("PATH -> ${m.get("PATH") ?? "(none)"}\n")?
+let exact: std.sys.EnvMap = std.sys.EnvMap.empty_in(std.sys.EnvCase.Exact).set("Path", "/bin")?
+std.sys.Stdio.write_out("exact PATH -> ${exact.get("PATH") ?? "(none)"}\n")?
+```
 
 <div class="ref-item" id="std-sys-EnvMap-entries_bytes" data-of="std.sys.EnvMap"><a class="ref-name" href="#std-sys-EnvMap-entries_bytes">std.sys.EnvMap.entries_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L287" target="_blank" rel="noopener" title="std.sys.EnvMap.entries_bytes on GitHub">std/sys/env.blood ↗</a></div>
 
@@ -1248,6 +1547,14 @@ pub fn std.sys.EnvMap.from(pairs: [(str, str)]) -> std.sys.EnvMap fails { std.Ma
 
 Builds a map using `EnvCase.host()` from `pairs`, preserving order (first-wins on lookup).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// The first entry wins when a key repeats.
+let m = std.sys.EnvMap.from([("MODE", "dev"), ("MODE", "prod"), ("PORT", "80")])?
+std.sys.Stdio.write_out("MODE=${m.get("MODE") ?? "-"}, ${m.len()} entries\n")?
+```
+
 <div class="ref-item" id="std-sys-EnvMap-from_entries_in" data-of="std.sys.EnvMap"><a class="ref-name" href="#std-sys-EnvMap-from_entries_in">std.sys.EnvMap.from_entries_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L223" target="_blank" rel="noopener" title="std.sys.EnvMap.from_entries_in on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -1257,6 +1564,17 @@ pub fn std.sys.EnvMap.from_entries_in(case_mode: std.sys.EnvCase, move entries: 
 Wraps already-split raw entries after validating every key and value, preserving order
 (first-wins on lookup).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let entries: Vec<std.sys.EnvEntryBytes> = Vec.new()
+entries.push(std.sys.EnvEntryBytes { key: std.bytes.Bytes.from_vec(std.bytes.of_str("HOME")), value: std.bytes.Bytes.from_vec(std.bytes.of_str("/home/ada")) })
+entries.push(std.sys.EnvEntryBytes { key: std.bytes.Bytes.from_vec(std.bytes.of_str("home")), value: std.bytes.Bytes.from_vec(std.bytes.of_str("/other")) })
+let m: std.sys.EnvMap = std.sys.EnvMap.from_entries_in(std.sys.EnvCase.AsciiFold, move entries)?
+// Both names fold to HOME; the first entry wins.
+std.sys.Stdio.write_out("HOME=${m.get("HOME") ?? "?"}, ${m.len()} entries\n")?
+```
+
 <div class="ref-item" id="std-sys-EnvMap-from_in" data-of="std.sys.EnvMap"><a class="ref-name" href="#std-sys-EnvMap-from_in">std.sys.EnvMap.from_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L205" target="_blank" rel="noopener" title="std.sys.EnvMap.from_in on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -1264,6 +1582,16 @@ pub fn std.sys.EnvMap.from_in(case_mode: std.sys.EnvCase, pairs: [(str, str)]) -
 ```
 
 Builds a map using `case_mode` from `pairs`, preserving order (first-wins on lookup).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// AsciiFold matches keys the way Windows does.
+let win = std.sys.EnvMap.from_in(.AsciiFold, [("Path", "C:\\bin")])?
+let posix = std.sys.EnvMap.from_in(.Exact, [("Path", "/bin")])?
+std.sys.Stdio.write_out("AsciiFold PATH: ${win.get("PATH") ?? "(none)"}\n")?
+std.sys.Stdio.write_out("Exact PATH: ${posix.get("PATH") ?? "(none)"}\n")?
+```
 
 <div class="ref-item" id="std-sys-EnvMap-get" data-of="std.sys.EnvMap"><a class="ref-name" href="#std-sys-EnvMap-get">std.sys.EnvMap.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L267" target="_blank" rel="noopener" title="std.sys.EnvMap.get on GitHub">std/sys/env.blood ↗</a></div>
 
@@ -1307,6 +1635,16 @@ pub fn std.sys.EnvMap.set(move m: std.sys.EnvMap, key: str, value: str) -> std.s
 Sets `key` to `value`, replacing the first matching entry in place and removing any later
 case-matching duplicates.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let m: std.sys.EnvMap = std.sys.EnvMap.from_in(std.sys.EnvCase.Exact, [("A", "1"), ("B", "2")])?
+let m2: std.sys.EnvMap = m.set("A", "10")?.set("C", "3")?
+std.sys.Stdio.write_out("A=${m2.get("A") ?? "?"} B=${m2.get("B") ?? "?"} C=${m2.get("C") ?? "?"}, ${m2.len()} entries\n")?
+let r: str = try { let _ = std.sys.EnvMap.empty().set("BAD=NAME", "x")?; "ok" } catch { std.Malformed { at } => "Malformed at $at" }
+std.sys.Stdio.write_out("key with '=': $r\n")?
+```
+
 <div class="ref-item" id="std-sys-EnvMap-set_bytes" data-of="std.sys.EnvMap"><a class="ref-name" href="#std-sys-EnvMap-set_bytes">std.sys.EnvMap.set_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L302" target="_blank" rel="noopener" title="std.sys.EnvMap.set_bytes on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -1333,6 +1671,15 @@ pub struct std.sys.EnvPatch
 
 An ordered list of validated `Set` and `Unset` updates applied to an `EnvMap` or layered over
 an enclosing environment via [`std.sys.Env.Overlay`](std-sys.html#std-sys-Env-Overlay).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let patch = std.sys.EnvPatch.new().set("DEBUG", "1")?.unset("TOKEN")
+let base = std.sys.EnvMap.from([("TOKEN", "s3cret"), ("PATH", "/bin")])?
+let m = base.apply(patch)
+std.sys.Stdio.write_out("DEBUG=${m.get("DEBUG") ?? "-"}, TOKEN=${m.get("TOKEN") ?? "(unset)"}, PATH=${m.get("PATH") ?? "-"}\n")?
+```
 
 <div class="ref-members" id="of-std-sys-EnvPatch">
 
@@ -1362,6 +1709,15 @@ pub fn std.sys.EnvPatch.new() -> std.sys.EnvPatch
 
 An empty patch.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let patch: std.sys.EnvPatch = std.sys.EnvPatch.new()
+std.sys.Stdio.write_out("empty: ${patch.is_empty()}, ops: ${patch.len()}\n")?
+let patch2: std.sys.EnvPatch = std.sys.EnvPatch.new().set("MODE", "fast")?.unset("DEBUG")
+std.sys.Stdio.write_out("after set and unset: ${patch2.len()} ops\n")?
+```
+
 <div class="ref-item" id="std-sys-EnvPatch-set" data-of="std.sys.EnvPatch"><a class="ref-name" href="#std-sys-EnvPatch-set">std.sys.EnvPatch.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L365" target="_blank" rel="noopener" title="std.sys.EnvPatch.set on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -1370,6 +1726,16 @@ pub fn std.sys.EnvPatch.set(move p: std.sys.EnvPatch, key: str, value: str) -> s
 
 Appends a validated `Set(key, value)` operation.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let patch: std.sys.EnvPatch = std.sys.EnvPatch.new().set("RUST_LOG", "debug")?.set("LANG", "C")?
+let m: std.sys.EnvMap = std.sys.EnvMap.from_in(std.sys.EnvCase.Exact, [("LANG", "en_US.UTF-8")])?.apply(patch)
+std.sys.Stdio.write_out("LANG=${m.get("LANG") ?? "?"} RUST_LOG=${m.get("RUST_LOG") ?? "?"}\n")?
+let r: str = try { let _ = std.sys.EnvPatch.new().set("", "x")?; "ok" } catch { std.Malformed { at } => "empty name: Malformed at $at" }
+std.sys.Stdio.write_out("$r\n")?
+```
+
 <div class="ref-item" id="std-sys-EnvPatch-set_bytes" data-of="std.sys.EnvPatch"><a class="ref-name" href="#std-sys-EnvPatch-set_bytes">std.sys.EnvPatch.set_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L374" target="_blank" rel="noopener" title="std.sys.EnvPatch.set_bytes on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -1377,6 +1743,20 @@ pub fn std.sys.EnvPatch.set_bytes(move p: std.sys.EnvPatch, key: [u8], value: [u
 ```
 
 Raw-byte counterpart to [`std.sys.EnvPatch.set`](std-sys.html#std-sys-EnvPatch-set).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Raw bytes, so a value need not be UTF-8.
+let patch: std.sys.EnvPatch = std.sys.EnvPatch.new().set_bytes(b"NAME", b"caf\xe9")?
+let m: std.sys.EnvMap = std.sys.EnvMap.empty().apply(patch)
+match m.get_bytes("NAME") {
+    Option.Some(v) => std.sys.Stdio.write_out("NAME has ${v.len()} bytes: ${std.enc.hex_str(v.view_of())}\n")?,
+    Option.None => std.sys.Stdio.write_out("NAME unset\n")?,
+}
+let r: str = try { let _ = std.sys.EnvPatch.new().set_bytes(b"A", b"x\x00y")?; "ok" } catch { std.Malformed { at } => "NUL in value: Malformed at $at" }
+std.sys.Stdio.write_out("$r\n")?
+```
 
 <div class="ref-item" id="std-sys-EnvPatch-unset" data-of="std.sys.EnvPatch"><a class="ref-name" href="#std-sys-EnvPatch-unset">std.sys.EnvPatch.unset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L391" target="_blank" rel="noopener" title="std.sys.EnvPatch.unset on GitHub">std/sys/env.blood ↗</a></div>
 
@@ -1417,6 +1797,20 @@ pub struct std.sys.FileId { dev: u64, low: u64, high: u64 }
 
 Identity while the file is open. POSIX uses (st_dev, st_ino); Windows uses the
 complete volume serial and all 16 opaque bytes of FILE_ID_128.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/a.txt", std.bytes.of_str("x"))?
+    std.sys.Fs.link_os(std.path.OsPath.from_str("/a.txt"), std.path.OsPath.from_str("/b.txt"))?
+    std.sys.Fs.write("/c.txt", std.bytes.of_str("x"))?
+    let a = std.sys.Fs.stat("/a.txt")?.file_id()
+    // Two names of one file share a FileId; a copy does not.
+    std.sys.Stdio.write_out("a == b: ${a == std.sys.Fs.stat("/b.txt")?.file_id()}\n")?
+    std.sys.Stdio.write_out("a == c: ${a == std.sys.Fs.stat("/c.txt")?.file_id()}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-Lock"><a class="ref-name" href="#std-sys-Fs-Lock">std.sys.Fs.Lock</a><a class="ref-of" href="#of-std-sys-Fs-Lock">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/lock.blood#L45" target="_blank" rel="noopener" title="std.sys.Fs.Lock on GitHub">std/sys/fs/lock.blood ↗</a></div>
 
@@ -1484,6 +1878,17 @@ Stored as a 1-byte [`std.Flags8`](std-bit.html#std-Flags8) over [`std.sys.Intere
 for `EPOLL_CTL_DEL` and unwatched-slot sentinels, though backends reject empty or `Edge`-only
 registrations with `EINVAL`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let edge_read = std.sys.Interest.of(.Readable).with(.Edge)
+std.sys.Stdio.write_out("edge ${edge_read.contains(.Edge)}, empty ${edge_read.is_empty()}\n")?
+let w = std.sys.Interest.of(.Writable)
+let all = edge_read.union(w)
+std.sys.Stdio.write_out("union has writable ${all.contains(.Writable)}\n")?
+std.sys.Stdio.write_out("empty() is empty ${std.sys.Interest.empty().is_empty()}\n")?
+```
+
 <div class="ref-members" id="of-std-sys-Interest">
 
 <p class="ref-sub">Methods</p>
@@ -1503,6 +1908,14 @@ pub fn std.sys.Interest.empty() -> std.sys.Interest
 ```
 
 An empty `Interest` asking for nothing (rejected by `register` / `modify` with `EINVAL`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let i = std.sys.Interest.empty()
+std.sys.Stdio.write_out("empty ${i.is_empty()}, readable ${i.contains(.Readable)}\n")?
+std.sys.Stdio.write_out("plus Readable: ${i.with(.Readable).is_empty()}\n")?
+```
 
 <div class="ref-item" id="std-sys-Interest-intersection" data-of="std.sys.Interest"><a class="ref-name" href="#std-sys-Interest-intersection">std.sys.Interest.intersection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L101" target="_blank" rel="noopener" title="std.sys.Interest.intersection on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -1527,6 +1940,15 @@ pub fn std.sys.Interest.of(flag: std.sys.InterestFlag) -> std.sys.Interest
 ```
 
 An `Interest` containing only `flag`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let i = std.sys.Interest.of(.Readable)
+std.sys.Stdio.write_out("readable ${i.contains(.Readable)}, writable ${i.contains(.Writable)}\n")?
+let both = i.with(.Writable)
+std.sys.Stdio.write_out("after with(.Writable): ${both.contains(.Writable)}\n")?
+```
 
 <div class="ref-item" id="std-sys-Interest-union" data-of="std.sys.Interest"><a class="ref-name" href="#std-sys-Interest-union">std.sys.Interest.union</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L96" target="_blank" rel="noopener" title="std.sys.Interest.union on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -1766,6 +2188,20 @@ pub struct std.sys.IoError { kind: IoKind, path: str }
 A failed file, process or network operation: why it failed, and the path, program or address
 it named.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let msg = try { std.sys.Fs.read("/missing.txt")?; "read it" } catch {
+        std.sys.IoError { kind, path } => "failed on $path: $kind",
+    }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+// Build one by name; it prints as "path: message".
+let e = std.sys.io(.NotFound, "config.toml")
+std.sys.Stdio.write_out("$e\n")?
+```
+
 <div class="ref-members" id="of-std-sys-IoError">
 
 <p class="ref-sub">Methods</p>
@@ -1799,6 +2235,16 @@ pub struct std.sys.Ipv4Addr { addr: u32 }
 An IPv4 address stored with its first octet in the most significant byte
 (`0x7f00_0001` is `127.0.0.1`, matching [`std.sys.Net`](std-sys.html#std-sys-Net)).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let ip = std.sys.Ipv4Addr.parse("10.0.0.1")?
+std.sys.Stdio.write_out("$ip is stored as ${ip.addr}\n")?
+let o = ip.octets()
+std.sys.Stdio.write_out("octets ${o[0]} ${o[1]} ${o[2]} ${o[3]}\n")?
+std.sys.Stdio.write_out("${std.sys.Ipv4Addr.LOCALHOST}\n")?
+```
+
 <div class="ref-members" id="of-std-sys-Ipv4Addr">
 
 <p class="ref-sub">Methods</p>
@@ -1811,6 +2257,15 @@ pub fn std.sys.Ipv4Addr.bits(ip: std.sys.Ipv4Addr) -> u32
 
 Returns the host-order integer with the first octet in the top byte (`0x7f00_0001` is `127.0.0.1`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let ip: std.sys.Ipv4Addr = std.sys.Ipv4Addr.from_octets([192u8, 168u8, 1u8, 10u8])
+std.sys.Stdio.write_out("${ip.bits()}\n")?
+// Masking the bits gives the /24 network.
+std.sys.Stdio.write_out("network ${(ip.bits() & 0xFFFFFF00u32) == 0xC0A80100u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-Ipv4Addr-from_bits" data-of="std.sys.Ipv4Addr"><a class="ref-name" href="#std-sys-Ipv4Addr-from_bits">std.sys.Ipv4Addr.from_bits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L156" target="_blank" rel="noopener" title="std.sys.Ipv4Addr.from_bits on GitHub">std/sys/ip.blood ↗</a></div>
 
 ```blood sig
@@ -1818,6 +2273,13 @@ pub fn std.sys.Ipv4Addr.from_bits(bits: u32) -> std.sys.Ipv4Addr
 ```
 
 Builds an IPv4 address from a host-order integer with the first octet in the top byte (`0x7f00_0001` is `127.0.0.1`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.Ipv4Addr.from_bits(0x7f00_0001)}\n")?
+std.sys.Stdio.write_out("${std.sys.Ipv4Addr.from_bits(0xc0a8_0101)}\n")?
+```
 
 <div class="ref-item" id="std-sys-Ipv4Addr-from_octets" data-of="std.sys.Ipv4Addr"><a class="ref-name" href="#std-sys-Ipv4Addr-from_octets">std.sys.Ipv4Addr.from_octets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L166" target="_blank" rel="noopener" title="std.sys.Ipv4Addr.from_octets on GitHub">std/sys/ip.blood ↗</a></div>
 
@@ -1827,6 +2289,14 @@ pub fn std.sys.Ipv4Addr.from_octets(octets: [u8; 4]) -> std.sys.Ipv4Addr
 
 Builds an IPv4 address from four network-order octets (`[127, 0, 0, 1]`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let ip = std.sys.Ipv4Addr.from_octets([8u8, 8u8, 4u8, 4u8])
+std.sys.Stdio.write_out("$ip\n")?
+std.sys.Stdio.write_out("round trip: ${ip.octets()[0]}.${ip.octets()[3]}\n")?
+```
+
 <div class="ref-item" id="std-sys-Ipv4Addr-octets" data-of="std.sys.Ipv4Addr"><a class="ref-name" href="#std-sys-Ipv4Addr-octets">std.sys.Ipv4Addr.octets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L171" target="_blank" rel="noopener" title="std.sys.Ipv4Addr.octets on GitHub">std/sys/ip.blood ↗</a></div>
 
 ```blood sig
@@ -1834,6 +2304,13 @@ pub fn std.sys.Ipv4Addr.octets(ip: std.sys.Ipv4Addr) -> [u8; 4]
 ```
 
 Returns the four network-order octets of `ip`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let o: [u8; 4] = std.sys.Ipv4Addr.LOCALHOST.octets()
+std.sys.Stdio.write_out("${o[0]} ${o[1]} ${o[2]} ${o[3]}\n")?
+```
 
 <div class="ref-item" id="std-sys-Ipv4Addr-parse" data-of="std.sys.Ipv4Addr"><a class="ref-name" href="#std-sys-Ipv4Addr-parse">std.sys.Ipv4Addr.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L500" target="_blank" rel="noopener" title="std.sys.Ipv4Addr.parse on GitHub">std/sys/ip.blood ↗</a></div>
 
@@ -1844,6 +2321,16 @@ pub fn std.sys.Ipv4Addr.parse(s: str) -> std.sys.Ipv4Addr fails { std.Malformed 
 Parses a strict bare dotted-quad IPv4 literal (`0..=255`, four octets, no leading
 zeros, signs, whitespace, brackets, port, or CIDR suffix).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.Ipv4Addr.parse("172.16.0.1")?}\n")?
+for bad in ["010.0.0.1", "256.1.1.1", "1.2.3"] {
+    let r = try { "${std.sys.Ipv4Addr.parse(bad)?}" } catch { std.Malformed { .. } => "Malformed" }
+    std.sys.Stdio.write_out("$bad: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Ipv4Addr-parse_bytes" data-of="std.sys.Ipv4Addr"><a class="ref-name" href="#std-sys-Ipv4Addr-parse_bytes">std.sys.Ipv4Addr.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L494" target="_blank" rel="noopener" title="std.sys.Ipv4Addr.parse_bytes on GitHub">std/sys/ip.blood ↗</a></div>
 
 ```blood sig
@@ -1853,6 +2340,13 @@ pub fn std.sys.Ipv4Addr.parse_bytes(bs: [u8]) -> std.sys.Ipv4Addr fails { std.Ma
 Parses a strict bare dotted-quad IPv4 literal from raw bytes (`0..=255`, four octets,
 no leading zeros, signs, whitespace, brackets, port, or CIDR suffix).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let raw: Vec<u8> = std.bytes.of_str("192.0.2.33")
+std.sys.Stdio.write_out("${std.sys.Ipv4Addr.parse_bytes(raw.view_of())?}\n")?
+```
+
 <div class="ref-item" id="std-sys-Ipv4Addr-text" data-of="std.sys.Ipv4Addr"><a class="ref-name" href="#std-sys-Ipv4Addr-text">std.sys.Ipv4Addr.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L177" target="_blank" rel="noopener" title="std.sys.Ipv4Addr.text on GitHub">std/sys/ip.blood ↗</a></div>
 
 ```blood sig
@@ -1860,6 +2354,14 @@ pub fn std.sys.Ipv4Addr.text(ip: std.sys.Ipv4Addr) -> str
 ```
 
 Formats `ip` in canonical dotted-quad text (matching [`std.sys.format_ipv4`](std-sys.html#std-sys-format_ipv4)).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let ip: std.sys.Ipv4Addr = std.sys.Ipv4Addr.from_octets([10u8, 0u8, 0u8, 42u8])
+std.sys.Stdio.write_out("${ip.text()}\n")?
+std.sys.Stdio.write_out("${std.sys.Ipv4Addr.LOCALHOST.text()}\n")?
+```
 
 </div>
 
@@ -1871,6 +2373,15 @@ pub struct std.sys.Ipv6Addr { hi: u64, lo: u64 }
 
 An IPv6 address stored as two 64-bit words, high word first, so derived `Ord` matches
 the lexicographic order of its 16 network-order bytes.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let ip = std.sys.Ipv6Addr.parse("2001:DB8:0:0:0:0:0:1")?
+// Printing uses the short RFC 5952 form.
+std.sys.Stdio.write_out("$ip\n")?
+std.sys.Stdio.write_out("${std.sys.Ipv6Addr.LOCALHOST} < $ip: ${std.sys.Ipv6Addr.LOCALHOST < ip}\n")?
+```
 
 <div class="ref-members" id="of-std-sys-Ipv6Addr">
 
@@ -1884,6 +2395,13 @@ pub fn std.sys.Ipv6Addr.from_octets(bytes: [u8; 16]) -> std.sys.Ipv6Addr
 
 Builds an IPv6 address from sixteen network-order bytes.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let ip = std.sys.Ipv6Addr.from_octets([0x20u8, 0x01u8, 0x0du8, 0xb8u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0x2au8])
+std.sys.Stdio.write_out("$ip\n")?
+```
+
 <div class="ref-item" id="std-sys-Ipv6Addr-octets" data-of="std.sys.Ipv6Addr"><a class="ref-name" href="#std-sys-Ipv6Addr-octets">std.sys.Ipv6Addr.octets</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L199" target="_blank" rel="noopener" title="std.sys.Ipv6Addr.octets on GitHub">std/sys/ip.blood ↗</a></div>
 
 ```blood sig
@@ -1891,6 +2409,13 @@ pub fn std.sys.Ipv6Addr.octets(ip: std.sys.Ipv6Addr) -> [u8; 16]
 ```
 
 Returns the sixteen network-order bytes of `ip`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let o: [u8; 16] = std.sys.Ipv6Addr.parse_bytes(b"2001:db8::ff")?.octets()
+std.sys.Stdio.write_out("${std.enc.hex_str(o)}\n")?
+```
 
 <div class="ref-item" id="std-sys-Ipv6Addr-parse" data-of="std.sys.Ipv6Addr"><a class="ref-name" href="#std-sys-Ipv6Addr-parse">std.sys.Ipv6Addr.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L518" target="_blank" rel="noopener" title="std.sys.Ipv6Addr.parse on GitHub">std/sys/ip.blood ↗</a></div>
 
@@ -1901,6 +2426,17 @@ pub fn std.sys.Ipv6Addr.parse(s: str) -> std.sys.Ipv6Addr fails { std.Malformed 
 Parses a strict bare RFC 4291 IPv6 literal (1–8 hex groups of 1–4 digits in either
 case, at most one `::` eliding at least one group, optional embedded dotted-quad IPv4
 suffix). Rejects brackets, zone IDs, ports, CIDR suffixes, whitespace, and non-ASCII.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.Ipv6Addr.parse("fe80:0000:0000:0000:0000:0000:0000:0001")?}\n")?
+std.sys.Stdio.write_out("${std.sys.Ipv6Addr.parse("::ffff:10.0.0.1")?}\n")?
+for bad in ["[::1]", "1::2::3", "fe80::1%eth0"] {
+    let r = try { "${std.sys.Ipv6Addr.parse(bad)?}" } catch { std.Malformed { .. } => "Malformed" }
+    std.sys.Stdio.write_out("$bad: $r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Ipv6Addr-parse_bytes" data-of="std.sys.Ipv6Addr"><a class="ref-name" href="#std-sys-Ipv6Addr-parse_bytes">std.sys.Ipv6Addr.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L509" target="_blank" rel="noopener" title="std.sys.Ipv6Addr.parse_bytes on GitHub">std/sys/ip.blood ↗</a></div>
 
@@ -1913,6 +2449,14 @@ digits in either case, at most one `::` eliding at least one group, optional emb
 dotted-quad IPv4 suffix). Rejects brackets, zone IDs, ports, CIDR suffixes, whitespace,
 and non-ASCII bytes.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Parse straight from bytes read off the wire.
+let raw: Vec<u8> = std.bytes.of_str("2001:db8::ff")
+std.sys.Stdio.write_out("${std.sys.Ipv6Addr.parse_bytes(raw.view_of())?}\n")?
+```
+
 <div class="ref-item" id="std-sys-Ipv6Addr-text" data-of="std.sys.Ipv6Addr"><a class="ref-name" href="#std-sys-Ipv6Addr-text">std.sys.Ipv6Addr.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L206" target="_blank" rel="noopener" title="std.sys.Ipv6Addr.text on GitHub">std/sys/ip.blood ↗</a></div>
 
 ```blood sig
@@ -1920,6 +2464,14 @@ pub fn std.sys.Ipv6Addr.text(ip: std.sys.Ipv6Addr) -> str
 ```
 
 Formats `ip` in canonical RFC 5952 text (matching [`std.sys.format_ipv6`](std-sys.html#std-sys-format_ipv6)).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// RFC 5952: lowercase, the longest zero run shortened to ::.
+std.sys.Stdio.write_out("${std.sys.Ipv6Addr.parse_bytes(b"2001:0DB8:0000:0000:0000:0000:0000:0001")?.text()}\n")?
+std.sys.Stdio.write_out("${std.sys.Ipv6Addr.parse_bytes(b"::ffff:192.0.2.1")?.text()}\n")?
+```
 
 </div>
 
@@ -1932,6 +2484,14 @@ pub struct std.sys.LinuxWatchAdd { wd: i32, kind: LinuxWatchAddKind }
 Result of one checked Linux `inotify_add_watch` call. `wd` is non-negative only when `kind` is
 `Created`, `Existing`, or `ExistingUnpinned`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let a: std.sys.LinuxWatchAdd = std.sys.LinuxWatchAdd { wd: -1, kind: std.sys.LinuxWatchAddKind.Displaced }
+// Displaced: the directory is gone or was replaced, so there is no watch.
+std.sys.Stdio.write_out("$a\n")?
+```
+
 <div class="ref-item" id="std-sys-LinuxWatchGuard"><a class="ref-name" href="#std-sys-LinuxWatchGuard">std.sys.LinuxWatchGuard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L142" target="_blank" rel="noopener" title="std.sys.LinuxWatchGuard on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
@@ -1942,6 +2502,14 @@ Private `epoll` sentinel watching one Linux watcher's `ifd` (tagged `token`) and
 (tagged `token ^ 1`), verifying exact open file description ownership instead of shared
 `anon_inodefs` `(st_ino, st_mode)` metadata.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let g: std.sys.LinuxWatchGuard = std.sys.LinuxWatchGuard { fd: 7, token: 40 }
+// The inotify fd is registered under token, the epoll fd under token ^ 1.
+std.sys.Stdio.write_out("ifd tag ${g.token}, ep tag ${g.token ^ 1u64}\n")?
+```
+
 <div class="ref-item" id="std-sys-LinuxWatchHandles"><a class="ref-name" href="#std-sys-LinuxWatchHandles">std.sys.LinuxWatchHandles</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L133" target="_blank" rel="noopener" title="std.sys.LinuxWatchHandles on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
@@ -1949,6 +2517,14 @@ pub struct std.sys.LinuxWatchHandles { ifd: i32, ep: i32 }
 ```
 
 Opened Linux watcher descriptors (`inotify` fd and `epoll` fd).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// What pal_watch_linux_open returns: the inotify fd and the epoll fd that waits on it.
+let h: std.sys.LinuxWatchHandles = std.sys.LinuxWatchHandles { ifd: 5, ep: 6 }
+std.sys.Stdio.write_out("$h\n")?
+```
 
 <div class="ref-item" id="std-sys-LinuxWatchHandoff"><a class="ref-name" href="#std-sys-LinuxWatchHandoff">std.sys.LinuxWatchHandoff</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L212" target="_blank" rel="noopener" title="std.sys.LinuxWatchHandoff on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
@@ -1958,6 +2534,14 @@ pub struct std.sys.LinuxWatchHandoff { wd: i32, pin_fd: i32, kind: LinuxWatchHan
 
 Result of [`std.sys.pal_watch_linux_handoff_watch`](std-sys.html#std-sys-pal_watch_linux_handoff_watch). `wd` is non-negative only for
 `Transferred`; `pin_fd` is non-negative only for `Pinned` and must be closed by the caller.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let h: std.sys.LinuxWatchHandoff = std.sys.LinuxWatchHandoff { wd: 12, pin_fd: -1, kind: std.sys.LinuxWatchHandoffKind.Transferred }
+// wd is valid only for Transferred; pin_fd only for Pinned.
+std.sys.Stdio.write_out("${h.kind}: new wd ${h.wd}, pin to close: ${h.pin_fd >= 0}\n")?
+```
 
 <div class="ref-item" id="std-sys-ListenOptions"><a class="ref-name" href="#std-sys-ListenOptions">std.sys.ListenOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L1097" target="_blank" rel="noopener" title="std.sys.ListenOptions on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -1969,6 +2553,18 @@ Listener bind options for [`std.sys.Net.listen`](std-sys.html#std-sys-Net-listen
 
 - `v6_only: std.Option<bool>`: `IPV6_V6ONLY` for an IPv6 listener: `None` leaves the host kernel's default unchanged, `Some(true)` restricts it to IPv6, and `Some(false)` asks for dual-stack. A layer that cannot honour a requested value fails `std.os.ENOTSUP`; requesting any value for an IPv4 address fails `std.os.ENOTSUP`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let opts = std.sys.ListenOptions { reuse_addr: true, backlog: 128 }
+    std.sys.Stdio.write_out("reuse_addr ${opts.reuse_addr}, reuse_port ${opts.reuse_port}, backlog ${opts.backlog}\n")?
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), opts)?
+    defer std.sys.Net.close_quiet(move l)
+    std.sys.Stdio.write_out("listening on ${std.sys.Net.local_port(l)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-NativeFileFd"><a class="ref-name" href="#std-sys-NativeFileFd">std.sys.NativeFileFd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L101" target="_blank" rel="noopener" title="std.sys.NativeFileFd on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -1979,6 +2575,18 @@ Opaque witness that an open file is a real host descriptor handled by [`std.sys.
 Its `priv` field stays sealed to `std.sys`, so callers outside cannot forge a witness for a
 virtual [`std.sys.MemFs`](std-test.html#std-sys-MemFs) or [`std.sys.SimFs`](std-sim.html#std-sys-SimFs) descriptor and bypass [`std.sys.Fs.native_fd`](std-sys.html#std-sys-Fs-native_fd);
 the witness keeps the same borrow lifetime as the open `Fd` it was issued from.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Only SystemFs vouches that a descriptor is a real host file.
+provide { std.sys.MemFs } {
+    let fd = std.sys.Fs.open("/f", .ReadWriteCreate)?
+    let native = std.sys.Fs.native_fd(fd) is .Some
+    std.sys.Fs.close(move fd)?
+    std.sys.Stdio.write_out("MemFs descriptor is native: $native\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-NativeSocketFd"><a class="ref-name" href="#std-sys-NativeSocketFd">std.sys.NativeSocketFd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L36" target="_blank" rel="noopener" title="std.sys.NativeSocketFd on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -1992,6 +2600,19 @@ mirroring [`std.sys.NativeFileFd`](std-sys.html#std-sys-NativeFileFd) (`std.sys.
 descriptor; as with `SystemFs.native_fd` and `Net.Live` I/O ops, callers must not mix
 raw `std.os.Fd` handles across distinct `Net` layers. The witness keeps the borrow lifetime of
 the open `Fd` it was issued from.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// A witness that a socket is a real host one; only Net.Live gives it out.
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions { backlog: 1 })?
+    let w: Option<std.sys.NativeSocketFd> = std.sys.Net.native_fd(l)
+    let has = w is .Some
+    std.sys.Net.close_quiet(move l)
+    std.sys.Stdio.write_out("simulated listener has a native fd: $has\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-NativeSpawnToken"><a class="ref-name" href="#std-sys-NativeSpawnToken">std.sys.NativeSpawnToken</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L471" target="_blank" rel="noopener" title="std.sys.NativeSpawnToken on GitHub">std/sys.blood ↗</a></div>
 
@@ -2021,6 +2642,32 @@ pub struct std.sys.Nonzero { output: Output }
 A child that ran and did not exit zero (`std.sys.Process.run`): how it ended and everything
 it said, so the failure keeps the child's whole answer.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }" data-top>Example</p>
+
+```blood show
+// Answers every command with exit code 1 and a message on stderr.
+layer FailingProcA: std.sys.Process {
+    fn run_status(cmd: std.sys.Command) -> std.sys.Output fails { std.sys.IoError } {
+        std.sys.Output { status: .Code { code: 1 }, stdout: "", stderr: "${cmd.program}: tests failed\n" }
+    }
+    fn self_path() -> str fails { std.sys.IoError } { "/bin/example" }
+    fn pid() -> u32 { 1 }
+    fn kill(_pid: u64, _sig: i32) fails { std.os.Errno } { fail std.os.Errno { code: std.os.ESRCH } }
+    fn ignore_sigpipe() {}
+    fn exit(_code: u8) {}
+}
+```
+
+```blood show
+provide { FailingProcA } {
+    let r = try { std.sys.Process.run(std.sys.command("pytest"))?; "passed" } catch {
+        std.sys.Nonzero { output } => "${output.status}, stderr: ${output.stderr}",
+        std.sys.IoError { kind, path } => "$path $kind",
+    }
+    std.sys.Stdio.write_out(r)?
+}
+```
+
 <div class="ref-item" id="std-sys-Output"><a class="ref-name" href="#std-sys-Output">std.sys.Output</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L407" target="_blank" rel="noopener" title="std.sys.Output on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -2032,6 +2679,14 @@ What a finished child process produced (`std.sys.Process.run`); a stream not sen
 
 - `timed_out: bool`: The child outlived its `RunBudget`, so this run sent it `SIGKILL`: `status` is that signal, not the program's own exit, and a caller that reports timeouts reads this instead of guessing from the signal.
 - `elapsed_ms: u64`: The wall milliseconds the child ran, from spawn to reap (`0` for an answer that is no run: a blank or unstarted slot).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let out = std.sys.Output { status: .Code { code: 0 }, stdout: "main.blood\n", stderr: "" }
+std.sys.Stdio.write_out("status ${out.status}, timed out ${out.timed_out}, ${out.elapsed_ms} ms\n")?
+std.sys.Stdio.write_out("stdout: ${out.stdout}")?
+```
 
 <div class="ref-item" id="std-sys-PathEscape"><a class="ref-name" href="#std-sys-PathEscape">std.sys.PathEscape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/paths.blood#L58" target="_blank" rel="noopener" title="std.sys.PathEscape on GitHub">std/sys/pal/win/paths.blood ↗</a></div>
 
@@ -2184,6 +2839,18 @@ close fails. `wake_cell` is allocated lazily on the first [`std.sys.Poller.waker
 first blocking wait in a live task scope (`0` otherwise, so a queue that needs neither pays
 nothing for it).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 1, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    std.sys.Poll.register(mut p, 2, std.sys.Token { raw: 2 }, std.sys.Interest.of(.Writable))?
+    std.sys.Stdio.write_out("${std.sys.test_poll_count(p)} registrations, interrupted ${p.was_interrupted()}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-members" id="of-std-sys-Poller">
 
 <p class="ref-sub">Methods</p>
@@ -2199,6 +2866,17 @@ live Windows `WSAPoll` queue) opened by [`std.sys.Poll.Live`](std-sys.html#std-s
 [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) / [`std.sys.test_poller`](std-sys.html#std-sys-test_poller) handles and for any queue after
 [`std.sys.Poll.close`](std-sys.html#std-sys-Poll-close).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Poll.Test hands out a mock queue, not an epoll or kqueue descriptor.
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    std.sys.Stdio.write_out("mock queue is_system: ${p.is_system()}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-item" id="std-sys-Poller-waker" data-of="std.sys.Poller"><a class="ref-name" href="#std-sys-Poller-waker">std.sys.Poller.waker</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L587" target="_blank" rel="noopener" title="std.sys.Poller.waker on GitHub">std/sys/poll.blood ↗</a></div>
 
 ```blood sig
@@ -2212,6 +2890,22 @@ delivering `token` from `Poll.wait`, and returns an owned [`std.sys.Waker`](std-
 Calling again with the same `token` shares the existing wake channel without allocating another
 descriptor; calling with a different `token` fails `Exists`; calling on a closed queue fails
 `Invalid`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    let w: std.sys.Waker = p.waker(std.sys.Token { raw: 7 })?
+    defer w.release()
+    std.sys.Stdio.write_out("waker token ${w.token().raw}\n")?
+    // One wake channel per queue: a different token is refused.
+    let r: str = try { let other: std.sys.Waker = p.waker(std.sys.Token { raw: 8 })?; other.release(); "ok" } catch { e => "token 8: ${e.kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+    std.sys.Poll.close(mut p)?
+    std.sys.Stdio.write_out("closed with the queue: ${w.is_closed()}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Poller-was_interrupted" data-of="std.sys.Poller"><a class="ref-name" href="#std-sys-Poller-was_interrupted">std.sys.Poller.was_interrupted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L604" target="_blank" rel="noopener" title="std.sys.Poller.was_interrupted on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -2237,6 +2931,21 @@ returns `0` at once rather than blocking. With [`std.sys.Poll.Live`](std-sys.htm
 `writable` too, and on macOS one `wait` can return two events for a token, one for reading and
 one for writing.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 9, std.sys.Token { raw: 42 }, std.sys.Interest.of(.Readable))?
+    std.sys.test_poll_ready(mut p, 9, std.sys.ReadySet.of(.Readable).with(.Hangup))?
+    let evs: Vec<std.sys.PollEvent> = []
+    std.sys.Poll.wait(mut p, mut evs, .Some(0))?
+    let e = evs[0]
+    std.sys.Stdio.write_out("token ${e.token.raw}: readable ${e.readable}, writable ${e.writable}, hangup ${e.hangup}, error ${e.error}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-item" id="std-sys-PollReg"><a class="ref-name" href="#std-sys-PollReg">std.sys.PollReg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L197" target="_blank" rel="noopener" title="std.sys.PollReg on GitHub">std/sys/poll.blood ↗</a></div>
 
 ```blood sig
@@ -2259,6 +2968,18 @@ a `str` hold a name a decoder cannot carry. Runs via [`std.sys.run_bytes_batch`]
 - `env: std.Option<EnvMap>`: Optional explicit child environment (`None` inherits the host environment; `Some(env)` replaces it without mutating the parent process, preserving raw bytes and duplicate order on POSIX, and requiring valid WTF-8 with first-wins ASCII case-insensitive deduplication on Windows).
 - `raw_win_args: std.Option<str>`: Optional raw Windows `CreateProcessW` argument tail appended verbatim after the quoted `program` name without MSVCRT `\\"` escaping (matching `std.sys.Command.raw_win_args`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Each word is raw bytes, so a file name that is not UTF-8 can be passed through.
+let name = std.bytes.Bytes.new()
+name.push_bytes([0x66u8, 0x6fu8, 0xffu8])
+let argv: Vec<std.bytes.Bytes> = [std.bytes.Bytes.from_vec(std.bytes.of_str("ls")), name]
+let cmd = std.sys.RawCommand.new(argv)
+cmd.in_dir("/data")
+std.sys.Stdio.write_out("${cmd.argv.len()} words, second is ${cmd.argv[1].len()} bytes, cwd ${cmd.cwd}\n")?
+```
+
 <div class="ref-members" id="of-std-sys-RawCommand">
 
 <p class="ref-sub">Methods</p>
@@ -2278,6 +2999,14 @@ pub fn std.sys.RawCommand.new(move argv: std.Vec<std.bytes.Bytes>) -> std.sys.Ra
 ```
 
 A `RawCommand` for `argv` with the current working directory.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let argv: Vec<std.bytes.Bytes> = [std.bytes.Bytes.from_vec(std.bytes.of_str("echo")), std.bytes.Bytes.from_vec(std.bytes.of_str("hi"))]
+let cmd = std.sys.RawCommand.new(argv)
+std.sys.Stdio.write_out("program ${cmd.argv[0].to_str()?}, cwd \"${cmd.cwd}\", own env: ${cmd.env is .Some}\n")?
+```
 
 </div>
 
@@ -2351,6 +3080,14 @@ pub struct std.sys.ReadySet
 Which readiness conditions a [`std.sys.PollReg`](std-sys.html#std-sys-PollReg) reports:
 `std.sys.ReadySet.of(.Readable).with(.Hangup)`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let r: std.sys.ReadySet = std.sys.ReadySet.of(.Readable).with(.Hangup)
+std.sys.Stdio.write_out("readable ${r.contains(.Readable)}, hangup ${r.contains(.Hangup)}, failed ${r.contains(.Failed)}\n")?
+std.sys.Stdio.write_out("empty: ${r.is_empty()}\n")?
+```
+
 <div class="ref-members" id="of-std-sys-ReadySet">
 
 <p class="ref-sub">Methods</p>
@@ -2370,6 +3107,14 @@ pub fn std.sys.ReadySet.empty() -> std.sys.ReadySet
 ```
 
 An empty `ReadySet` reporting nothing.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let r: std.sys.ReadySet = std.sys.ReadySet.empty()
+std.sys.Stdio.write_out("empty ${r.is_empty()}, readable ${r.contains(.Readable)}\n")?
+std.sys.Stdio.write_out("after with: empty ${r.with(.Writable).is_empty()}\n")?
+```
 
 <div class="ref-item" id="std-sys-ReadySet-intersection" data-of="std.sys.ReadySet"><a class="ref-name" href="#std-sys-ReadySet-intersection">std.sys.ReadySet.intersection</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L156" target="_blank" rel="noopener" title="std.sys.ReadySet.intersection on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -2394,6 +3139,13 @@ pub fn std.sys.ReadySet.of(flag: std.sys.Ready) -> std.sys.ReadySet
 ```
 
 A `ReadySet` containing only `flag`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let r: std.sys.ReadySet = std.sys.ReadySet.of(.Writable)
+std.sys.Stdio.write_out("writable ${r.contains(.Writable)}, readable ${r.contains(.Readable)}\n")?
+```
 
 <div class="ref-item" id="std-sys-ReadySet-union" data-of="std.sys.ReadySet"><a class="ref-name" href="#std-sys-ReadySet-union">std.sys.ReadySet.union</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L151" target="_blank" rel="noopener" title="std.sys.ReadySet.union on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -2504,6 +3256,21 @@ only thread whose `sigprocmask` state its close may put back. Every op borrows i
 spends it, so one watcher has one owner and a handle used after its close is refused by the
 checker.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let w: std.sys.SignalWatcher = std.sys.Signals.open([.Usr1])?
+    std.sys.Signals.Test.inject(.Usr1)
+    let pending = std.sys.Signals.try_recv(w) ?? .None
+    // A watcher is linear: it must be closed, never dropped.
+    w.close()?
+    let name = if pending is .Some(sig) { "$sig" } else { "none" }
+    std.sys.Stdio.write_out("pending: $name\n")?
+    std.sys.Stdio.write_out("open watchers: ${std.sys.Signals.Test.open_count()}\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-SignalWatcher">
 
 <p class="ref-sub">Methods</p>
@@ -2515,6 +3282,18 @@ pub fn std.sys.SignalWatcher.close(move w: std.sys.SignalWatcher) needs { std.sy
 ```
 
 `w`'s service close, so a caller holding the handle writes `w.close()`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let w: std.sys.SignalWatcher = std.sys.Signals.open([std.sys.Signal.Int])?
+    let before: u64 = std.sys.Signals.Test.open_count()
+    w.close()?
+    std.sys.Stdio.write_out("open watchers: $before\n")?
+    std.sys.Stdio.write_out("after close: ${std.sys.Signals.Test.open_count()}\n")?
+}
+```
 
 </div>
 
@@ -2530,6 +3309,18 @@ Only when the `0 -> 1` guard replaced a non-`SIG_IGN` disposition (`owned == tru
 final `1 -> 0` [`std.sys.SigpipeGuard.restore`](std-sys.html#std-sys-SigpipeGuard-restore) (or [`std.sys.SigpipeGuard.reraise`](std-sys.html#std-sys-SigpipeGuard-reraise), which also
 sends `SIGPIPE` to this process) put the full saved `sigaction` back (preserving an inherited
 `SIG_IGN` such as `trap '' PIPE`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Process.Test } {
+    // Linear: the guard must end in restore or reraise.
+    let g: std.sys.SigpipeGuard = std.sys.ignore_sigpipe_scoped()?
+    let owned: bool = g.owned()
+    g.restore()
+    std.sys.Stdio.write_out("owned: $owned\n")?
+}
+```
 
 <div class="ref-members" id="of-std-sys-SigpipeGuard">
 
@@ -2565,6 +3356,18 @@ pub fn std.sys.SigpipeGuard.restore(move g: std.sys.SigpipeGuard) needs { std.sy
 
 Consumes `g`, decrementing the `SIGPIPE` refcount and restoring the full saved `sigaction` on
 the `1 -> 0` transition when `owned` is true and our `SIG_IGN` is still installed.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Under Process.Test the guard is an inactive no-op, so restore changes nothing.
+provide { std.sys.Process.Test } {
+    let g: std.sys.SigpipeGuard = std.sys.ignore_sigpipe_scoped()?
+    let owned: bool = g.owned()
+    g.restore()
+    std.sys.Stdio.write_out("owned $owned, restored\n")?
+}
+```
 
 </div>
 
@@ -2612,6 +3415,15 @@ launches (failing `IoKind.Invalid`), and `spawn_stdout_raw` requires `stdout` to
 
 - `detached: bool`: Starts the child in a new session (`POSIX_SPAWN_SETSID` on POSIX; `DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP` without creating a kill-on-close Job Object for this handle on Windows) so it has no controlling console and can outlive the caller once released via [`std.sys.IoChild.detach`](std-sys.html#std-sys-IoChild-detach). Implies process-group leadership on POSIX. On Windows, skipping this handle's own Job Object means `abort()` or timeout terminates only the direct child process (not grandchildren, unlike POSIX `kill(-pid)`), and the child still inherits any enclosing Job Object the launcher itself belongs to. Only supported by [`std.sys.spawn_io`](std-sys.html#std-sys-spawn_io).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let opts = std.sys.SpawnOptions.piped()
+std.sys.Stdio.write_out("stdin piped: ${opts.stdin is .Pipe}, own group: ${opts.own_group}, detached: ${opts.detached}\n")?
+let quiet = std.sys.SpawnOptions { stdin: .Null, stdout: .Inherit, stderr: .MergeStdout, own_group: false, reset_sigpipe: true }
+std.sys.Stdio.write_out("stderr merged into stdout: ${quiet.stderr is .MergeStdout}\n")?
+```
+
 <div class="ref-members" id="of-std-sys-SpawnOptions">
 
 <p class="ref-sub">Methods</p>
@@ -2625,6 +3437,14 @@ pub fn std.sys.SpawnOptions.piped() -> std.sys.SpawnOptions
 Default full-duplex options for [`std.sys.spawn_io`](std-sys.html#std-sys-spawn_io): piped `stdin`, separately captured
 `stdout` and `stderr`, the child placed in its own process group (`own_group = true`), and
 `SIGPIPE` reset to default in the child (`reset_sigpipe = true`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let o = std.sys.SpawnOptions.piped()
+std.sys.Stdio.write_out("stdin pipe ${o.stdin is .Pipe}, stdout capture ${o.stdout is .Capture}, stderr capture ${o.stderr is .Capture}\n")?
+std.sys.Stdio.write_out("own_group ${o.own_group}, reset_sigpipe ${o.reset_sigpipe}\n")?
+```
 
 </div>
 
@@ -2658,6 +3478,19 @@ the low inode word alone can collide, or even be zero, on ReFS.
 - `changed: std.time.Timestamp`: Status-change timestamp (`ctime`: `st_ctim` on Linux, `st_ctimespec` on Darwin, `FILE_BASIC_INFO.ChangeTime` on Win32 falling back to `ftCreationTime` when unavailable or on handle-denied fallbacks), saturated to `i64` nanoseconds like `modified`; Unix epoch (`ns: 0`) on virtual/in-memory layers and devices without a change timestamp.
 - `nlink: u64`: Number of hard links to this inode. `0` means unlinked or unavailable; providers that cannot determine the count must leave it at `0`, never assume a single link. For directories the count is filesystem-specific (virtual filesystems count live names).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/d")?
+    std.sys.Fs.write("/d/a.txt", std.bytes.of_str("12345"))?
+    for path in ["/d", "/d/a.txt"] {
+        let st = std.sys.Fs.stat(path)?
+        std.sys.Stdio.write_out("$path: ${st.kind}, len ${st.len}\n")?
+    }
+}
+```
+
 <div class="ref-members" id="of-std-sys-Stat">
 
 <p class="ref-sub">Methods</p>
@@ -2670,6 +3503,19 @@ pub fn std.sys.Stat.file_id(st: std.sys.Stat) -> Option<std.sys.FileId>
 
 An all-zero file number is unavailable, even on a known device. Device zero is
 legitimate (including in-memory filesystems). Two absent identities never prove aliasing.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/a.txt", "x")?
+    std.sys.Fs.link_os(std.path.OsPath.from_str("/a.txt"), std.path.OsPath.from_str("/b.txt"))?
+    std.sys.write_text("/c.txt", "x")?
+    let a: Option<std.sys.FileId> = std.sys.Fs.stat("/a.txt")?.file_id()
+    std.sys.Stdio.write_out("a and its hard link b: same ${a == std.sys.Fs.stat("/b.txt")?.file_id()}\n")?
+    std.sys.Stdio.write_out("a and c: same ${a == std.sys.Fs.stat("/c.txt")?.file_id()}\n")?
+}
+```
 
 </div>
 
@@ -2687,6 +3533,15 @@ Darwin's `st_birthtim` are whole words (nanoseconds in the following word), and 
 `None` where the kernel states no birth time.
 
 - `birth_at: std.Option<u64>`: The word index where `st_birthtim` starts, or `None` on a kernel whose `struct stat` states no birth time (Linux, Windows, WASM), where [`std.sys.stat_birth`](std-sys.html#std-sys-stat_birth) answers `None`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let l: std.sys.StatLayout = std.sys.stat_layout()
+// st_mode and st_size sit at different offsets on each target, but always exist.
+std.sys.Stdio.write_out("st_size comes after st_mode: ${l.size_at > l.mode_at}\n")?
+std.sys.Stdio.write_out("birth time: ${l.birth_at is Option.Some}\n")?
+```
 
 <div class="ref-item" id="std-sys-TelemetrySnapshot"><a class="ref-name" href="#std-sys-TelemetrySnapshot">std.sys.TelemetrySnapshot</a><a class="ref-of" href="#of-std-sys-TelemetrySnapshot">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/telemetry.blood#L33" target="_blank" rel="noopener" title="std.sys.TelemetrySnapshot on GitHub">std/sys/telemetry.blood ↗</a></div>
 
@@ -2714,6 +3569,14 @@ sets. Not `Copy` (it is wider than a cache line): callers borrow it.
 - `cpu_steal_pm: u32`: Hypervisor steal over the last sampling interval, per mille (`0..=1000`).
 - `mem_pressure_high: bool`: `memory.pressure` `some avg10` is at or above 10%.
 - `jobserver_ceiling: u32`: Job-server lease ceiling on runnable width; `0` is unset.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Fields left out keep their "unlimited" or "no signal" defaults.
+let snap: std.sys.TelemetrySnapshot = std.sys.TelemetrySnapshot { logical_cpus: 8u32, quota_us: 200000, period_us: 100000 }
+std.sys.Stdio.write_out("cpus ${snap.logical_cpus}, quota ${snap.quota_us / snap.period_us} CPUs, pids_max ${snap.pids_max} (0 = unlimited)\n")?
+```
 
 <div class="ref-members" id="of-std-sys-TelemetrySnapshot">
 
@@ -2853,6 +3716,20 @@ cancelled by setting `None`; cancelling a slot with no deadline, or one never ar
 nothing and only clears an untaken [`std.sys.TimerHeap.take_fired`](std-sys.html#std-sys-TimerHeap-take_fired) mark. Free a slot for reuse
 by setting `None` even when it has no deadline, so a firing reported for its old owner is dropped.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let h = std.sys.TimerHeap.new()
+// Slot numbers are the caller's own; deadlines are nanoseconds.
+h.set(1, .Some(3_000))
+h.set(2, .Some(1_000))
+h.set(3, .Some(2_000))
+h.set(3, .None)
+std.sys.Stdio.write_out("earliest ${h.next() ?? 0}\n")?
+std.sys.Stdio.write_out("due at 1500: slot ${h.pop_due(1_500) ?? 99}\n")?
+std.sys.Stdio.write_out("due at 1500 again: ${h.pop_due(1_500) is .None}\n")?
+```
+
 <div class="ref-members" id="of-std-sys-TimerHeap">
 
 <p class="ref-sub">Methods</p>
@@ -2880,6 +3757,15 @@ pub fn std.sys.TimerHeap.new() -> std.sys.TimerHeap
 ```
 
 An empty heap. Nothing is allocated until a slot is armed.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let h = std.sys.TimerHeap.new()
+std.sys.Stdio.write_out("armed: ${h.len()}, has a next deadline: ${h.next() is .Some}\n")?
+h.set(0, .Some(500))
+std.sys.Stdio.write_out("armed: ${h.len()}, next: ${h.next() ?? 0}\n")?
+```
 
 <div class="ref-item" id="std-sys-TimerHeap-next" data-of="std.sys.TimerHeap"><a class="ref-name" href="#std-sys-TimerHeap-next">std.sys.TimerHeap.next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/timer_heap.blood#L118" target="_blank" rel="noopener" title="std.sys.TimerHeap.next on GitHub">std/sys/timer_heap.blood ↗</a></div>
 
@@ -2929,6 +3815,22 @@ What a ready event names back: the tag the caller registered its descriptor unde
 through the kernel, so a program tells a listener, a timer and a client apart without a map
 beside the queue.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// A token is the caller's own tag; wait hands it back unchanged.
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 3, std.sys.Token { raw: 100 }, std.sys.Interest.of(.Readable))?
+    std.sys.Poll.register(mut p, 4, std.sys.Token { raw: 200 }, std.sys.Interest.of(.Readable))?
+    std.sys.test_poll_ready(mut p, 4, std.sys.ReadySet.of(.Readable))?
+    let evs: Vec<std.sys.PollEvent> = []
+    std.sys.Poll.wait(mut p, mut evs, .Some(0))?
+    std.sys.Stdio.write_out("ready token: ${evs[0].token.raw}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-members" id="of-std-sys-Token">
 
 <p class="ref-sub">Methods</p>
@@ -2942,6 +3844,15 @@ pub fn std.sys.Token.timer_slot(t: std.sys.Token) -> Option<u64>
 Decodes `t`'s bit pattern: the slot when its high word is [`std.sys.TIMER_TOKEN_TAG`](std-sys.html#std-sys-TIMER_TOKEN_TAG)'s,
 `None` otherwise. It reads only the token, so it names a timer only when the loop keeps every
 other token out of that high word (see [`std.sys.TIMER_TOKEN_TAG`](std-sys.html#std-sys-TIMER_TOKEN_TAG)).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let t: std.sys.Token = std.sys.timer_token(7)
+std.sys.Stdio.write_out("timer token -> slot ${t.timer_slot()}\n")?
+let plain: std.sys.Token = std.sys.Token { raw: 7 }
+std.sys.Stdio.write_out("plain token -> ${plain.timer_slot()}\n")?
+```
 
 </div>
 
@@ -3234,6 +4145,23 @@ When `has_send_buf` is true, call [`std.sys.Uring.take_send_buf`](std-sys.html#s
 to reclaim the owned `Bytes` buffer moved into [`std.sys.Uring.push_send`](std-sys.html#std-sys-Uring-push_send) (otherwise the next
 `pop_cqe` or [`std.sys.Uring.close`](std-sys.html#std-sys-Uring-close) safely drops it).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// One io_uring completion, built by hand. A negative res is an errno, not a length.
+let cqes = [
+    std.sys.UringCqe { ok: true, user_data: 7, res: 512, flags: std.sys.URING_CQE_F_BUFFER, has_send_buf: false },
+    std.sys.UringCqe { ok: true, user_data: 8, res: -104, flags: 0, has_send_buf: false },
+]
+for c in cqes {
+    if c.res < 0 {
+        std.sys.Stdio.write_out("request ${c.user_data} failed: errno ${-c.res}\n")?
+    } else {
+        std.sys.Stdio.write_out("request ${c.user_data}: ${c.res} bytes, used a provided buffer: ${(c.flags & std.sys.URING_CQE_F_BUFFER) != 0}\n")?
+    }
+}
+```
+
 <div class="ref-item" id="std-sys-UringWake"><a class="ref-name" href="#std-sys-UringWake">std.sys.UringWake</a><a class="ref-of" href="#of-std-sys-UringWake">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/uring.blood#L382" target="_blank" rel="noopener" title="std.sys.UringWake on GitHub">std/sys/uring.blood ↗</a></div>
 
 ```blood sig
@@ -3300,6 +4228,16 @@ pub struct std.sys.Utf16Invalid { at: u64 }
 
 Why `utf16_to_utf8` failed: the surrogate code unit at `at` is not half of a valid pair.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let units: Vec<u16> = Vec.new()
+for u in [0x41u16, 0x42u16, 0xD800u16, 0x43u16] { units.push(u) }
+// A high surrogate followed by a non-surrogate is refused at its index.
+let r: str = try { std.sys.utf16_to_utf8(units)? } catch { std.sys.Utf16Invalid { at } => "Utf16Invalid { at: $at }" }
+std.sys.Stdio.write_out("$r\n")?
+```
+
 <div class="ref-item" id="std-sys-WaitIdInfo"><a class="ref-name" href="#std-sys-WaitIdInfo">std.sys.WaitIdInfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L91" target="_blank" rel="noopener" title="std.sys.WaitIdInfo on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -3321,6 +4259,20 @@ LP64 Linux inserts a 4-byte pad at offset `12`, so `si_pid` and `si_status` sit 
 (`16`) and `word6` (`24`) on Linux, versus `word3` (`12`) and `word5` (`20`) on Darwin.
 Always zero-initialize with [`std.sys.WaitSigInfo.zero`](std-sys.html#std-sys-WaitSigInfo-zero) before calling `waitid`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Darwin layout: si_pid in word3, si_status in word5. A child killed by signal 9:
+let info: std.sys.WaitSigInfo = std.sys.WaitSigInfo.zero()
+info.code = std.sys.CLD_KILLED
+info.word3 = 700
+info.word5 = 9
+match std.sys.decode_waitid_siginfo(false, info) {
+    Option.Some(w) => std.sys.Stdio.write_out("pid ${w.pid} -> ${w.exit}\n")?,
+    Option.None => std.sys.Stdio.write_out("no child\n")?,
+}
+```
+
 <div class="ref-members" id="of-std-sys-WaitSigInfo">
 
 <p class="ref-sub">Methods</p>
@@ -3334,6 +4286,13 @@ pub fn std.sys.WaitSigInfo.zero() -> std.sys.WaitSigInfo
 Returns a zero-initialized [`std.sys.WaitSigInfo`](std-sys.html#std-sys-WaitSigInfo) ready for [`std.sys.ProcSys.waitid`](std-sys.html#std-sys-ProcSys-waitid).
 POSIX requires zeroing `si_pid` before a `WNOHANG` call because kernels may return `0`
 without clearing the buffer when no waitable child changed state.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let info: std.sys.WaitSigInfo = std.sys.WaitSigInfo.zero()
+std.sys.Stdio.write_out("signo ${info.signo}, code ${info.code}, tail ${info.tail.len()} words\n")?
+```
 
 </div>
 
@@ -3351,6 +4310,24 @@ Multiple concurrent [`std.sys.Waker.wake`](std-sys.html#std-sys-Waker-wake) call
 into at most one kernel signal (`eventfd` write on Linux, `EVFILT_USER` `NOTE_TRIGGER` on
 Darwin, atomic bit on [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test)). After `Poll.close`, `wake`
 is a lock-free no-op and never touches a reused descriptor.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    let w = p.waker(std.sys.WAKE_TOKEN)?
+    // Two wakes before a wait count as one event.
+    w.wake()
+    w.wake()
+    let evs: Vec<std.sys.PollEvent> = []
+    let n = std.sys.Poll.wait(mut p, mut evs, .Some(0)) ?? 0
+    let is_wake = n == 1 && evs[0].token == std.sys.WAKE_TOKEN
+    w.release()
+    std.sys.Poll.close(mut p)?
+    std.sys.Stdio.write_out("$n event, from the waker: $is_wake\n")?
+}
+```
 
 <div class="ref-members" id="of-std-sys-Waker">
 
@@ -3374,6 +4351,21 @@ Drops this [`std.sys.Waker`](std-sys.html#std-sys-Waker) handle; frees the share
 owning [`std.sys.Poller`](std-sys.html#std-sys-Poller)) have been released. Under `BLOOD_RT_LOCKDEP=1` or `strict`, traps
 with `TRAP_DEADLOCK` if called while holding any tracked mutex.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    let w = p.waker(std.sys.Token { raw: 9 })?
+    let w2 = w.share()
+    // Every handle must be released; the cell is freed with the last one.
+    w2.release()
+    w.release()
+    std.sys.Poll.close(mut p)?
+    std.sys.Stdio.write_out("both handles released\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Waker-share" data-of="std.sys.Waker"><a class="ref-name" href="#std-sys-Waker-share">std.sys.Waker.share</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L807" target="_blank" rel="noopener" title="std.sys.Waker.share on GitHub">std/sys/poll.blood ↗</a></div>
 
 ```blood sig
@@ -3382,6 +4374,22 @@ pub fn std.sys.Waker.share(w: std.sys.Waker) -> std.sys.Waker
 
 Clones `w` by bumping its atomic reference count (release each clone with
 [`std.sys.Waker.release`](std-sys.html#std-sys-Waker-release)).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    let w: std.sys.Waker = p.waker(std.sys.WAKE_TOKEN)?
+    defer w.release()
+    let w2: std.sys.Waker = w.share()
+    defer w2.release()
+    // Both handles reach the same wake channel.
+    w2.wake()
+    std.sys.Stdio.write_out("signals seen through the first handle: ${w.signal_count()}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-Waker-signal_count" data-of="std.sys.Waker"><a class="ref-name" href="#std-sys-Waker-signal_count">std.sys.Waker.signal_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L832" target="_blank" rel="noopener" title="std.sys.Waker.signal_count on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -3411,6 +4419,24 @@ Wakes a thread blocked in `Poll.wait` on `w`'s queue. Thread-safe (`Shareable`),
 lock-free no-op after `Poll.close`. Under `BLOOD_RT_LOCKDEP=1` or `strict`, traps with
 `TRAP_DEADLOCK` if called while holding any tracked mutex.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    let w: std.sys.Waker = p.waker(std.sys.Token { raw: 99 })?
+    defer w.release()
+    // Wakes before a wait coalesce into one event.
+    w.wake()
+    w.wake()
+    w.wake()
+    let out: Vec<std.sys.PollEvent> = Vec.new()
+    let n: u64 = std.sys.Poll.wait(mut p, mut out, Option.None)?
+    std.sys.Stdio.write_out("events $n, token ${out[0].token.raw}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-WatchedSpawn"><a class="ref-name" href="#std-sys-WatchedSpawn">std.sys.WatchedSpawn</a><a class="ref-of" href="#of-std-sys-WatchedSpawn">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals.blood#L540" target="_blank" rel="noopener" title="std.sys.WatchedSpawn on GitHub">std/sys/signals.blood ↗</a></div>
@@ -3434,6 +4460,15 @@ A signal the process already ignored (`nohup`, inherited `SIG_IGN`, or permanent
 for it opened, stays so in the child. Linear, so the lock is always given back; open or close
 no watcher or `SigpipeGuard` while holding one.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let held: std.sys.WatchedSpawn = std.sys.WatchedSpawn.hold()
+let sigpipe_reset: bool = (held.sigdef & (1u64 << (std.sys.SIGPIPE - 1).to_u64())) != 0u64
+held.release()
+std.sys.Stdio.write_out("child must reset SIGPIPE: $sigpipe_reset\n")?
+```
+
 <div class="ref-members" id="of-std-sys-WatchedSpawn">
 
 <p class="ref-sub">Methods</p>
@@ -3452,6 +4487,16 @@ Darwin walk reads the per-signal counts and saved handlers, while the Linux one 
 live-watcher and deferred-slot counts, flushing any eligible deferred unblocks for the calling
 thread and reporting both still-deferred and flushed bits in `unblock`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let held: std.sys.WatchedSpawn = std.sys.WatchedSpawn.hold()
+let (sigdef, unblock) = (held.sigdef, held.unblock)
+held.release()
+// No watcher or SigpipeGuard is open, so the child has nothing to reset.
+std.sys.Stdio.write_out("sigdef $sigdef, unblock $unblock\n")?
+```
+
 <div class="ref-item" id="std-sys-WatchedSpawn-release" data-of="std.sys.WatchedSpawn"><a class="ref-name" href="#std-sys-WatchedSpawn-release">std.sys.WatchedSpawn.release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals.blood#L587" target="_blank" rel="noopener" title="std.sys.WatchedSpawn.release on GitHub">std/sys/signals.blood ↗</a></div>
 
 ```blood sig
@@ -3459,6 +4504,18 @@ pub fn std.sys.WatchedSpawn.release(move held: std.sys.WatchedSpawn)
 ```
 
 Spends `held` and unlocks the signal table [`std.sys.WatchedSpawn.hold`](std-sys.html#std-sys-WatchedSpawn-hold) locked.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let held: std.sys.WatchedSpawn = std.sys.WatchedSpawn.hold()
+// A real caller spawns its child here, while the signal table is locked.
+held.release()
+// The lock is free again, so a second hold does not block.
+let again: std.sys.WatchedSpawn = std.sys.WatchedSpawn.hold()
+again.release()
+std.sys.Stdio.write_out("held, released, held again\n")?
+```
 
 </div>
 
@@ -3479,6 +4536,19 @@ pub struct std.sys.WinConsoleScreenBufferInfo { size_x: i16, size_y: i16, cur_x:
 Win32 `CONSOLE_SCREEN_BUFFER_INFO` (`<wincon.h>`, 22 bytes, 2-aligned), shared with `pkg/terminal`.
 Visible viewport dimensions live in `srWindow` (`win_left..=win_right`, `win_top..=win_bottom`);
 `size_x`/`size_y` (`dwSize`) is the scrollback buffer size and must NEVER be used as viewport rows.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let info: std.sys.WinConsoleScreenBufferInfo = std.sys.WinConsoleScreenBufferInfo {
+    size_x: 120, size_y: 9001, cur_x: 0, cur_y: 40, attrs: 7u16,
+    win_left: 0, win_top: 20, win_right: 119, win_bottom: 49, max_x: 120, max_y: 60,
+}
+// The visible rows come from the window rectangle, not size_y (the scrollback).
+let rows: i16 = info.win_bottom - info.win_top + 1
+let cols: i16 = info.win_right - info.win_left + 1
+std.sys.Stdio.write_out("viewport ${cols}x$rows, scrollback ${info.size_y} lines\n")?
+```
 
 <div class="ref-item" id="std-sys-WinDirPackStep"><a class="ref-name" href="#std-sys-WinDirPackStep">std.sys.WinDirPackStep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/fs/convert.blood#L296" target="_blank" rel="noopener" title="std.sys.WinDirPackStep on GitHub">std/sys/pal/win/fs/convert.blood ↗</a></div>
 
@@ -3530,6 +4600,24 @@ pub struct std.sys.WinFindDataW { attrs: u32, creation_lo: u32, creation_hi: u32
 Win32 `WIN32_FIND_DATAW` (592 bytes, align 4; `FILETIME` split into `{u32, u32}` so
 `reserved0` sits at exact offset `36` and `file_name` at offset `44`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let names: [u16; 260] = [0u16; 260]
+let i: u64 = 0
+for c in [0x61u16, 0x2Eu16, 0x74u16, 0x78u16, 0x74u16] { names[i] = c; i = i + 1 }
+let d: std.sys.WinFindDataW = std.sys.WinFindDataW {
+    attrs: 0x20u32, creation_lo: 0u32, creation_hi: 0u32, access_lo: 0u32, access_hi: 0u32,
+    write_lo: 0u32, write_hi: 0u32, size_hi: 1u32, size_lo: 16u32, reserved0: 0u32, reserved1: 0u32,
+    file_name: names, alt_file_name: [0u16; 14],
+}
+let units: Vec<u16> = Vec.new()
+for u in d.file_name { units.push(u) }
+// The size is split in two 32-bit halves.
+let size: u64 = (d.size_hi.to_u64() << 32) | d.size_lo.to_u64()
+std.sys.Stdio.write_out("${std.sys.utf16_to_utf8(units)?}: $size bytes\n")?
+```
+
 <div class="ref-item" id="std-sys-WinInputRecord"><a class="ref-name" href="#std-sys-WinInputRecord">std.sys.WinInputRecord</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L108" target="_blank" rel="noopener" title="std.sys.WinInputRecord on GitHub">std/sys/pal/win/host.blood ↗</a></div>
 
 ```blood sig
@@ -3541,6 +4629,19 @@ Win32 `INPUT_RECORD` (`<wincontypes.h>`, 20 bytes, 4-aligned), shared with `pkg/
 - `KEY_EVENT (0x0001)`: `d0` = `bKeyDown`, `d1` low 16 = `wRepeatCount`, `d1` high 16 = `wVirtualKeyCode`,
   `d2` low 16 = `wVirtualScanCode`, `d2` high 16 = `uChar.UnicodeChar`, `d3` = `dwControlKeyState`.
 - `WINDOW_BUFFER_SIZE_EVENT (0x0004)`: `d0` low 16 = `dwSize.X`, `d0` high 16 = `dwSize.Y`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A key-down for 'A': virtual key 0x41 in d1's high half, the character in d2's high half.
+let r: std.sys.WinInputRecord = std.sys.WinInputRecord { event_type: std.sys.WIN_KEY_EVENT, pad: 0u16, d0: 1u32, d1: (0x41u32 << 16) | 1u32, d2: 0x41u32 << 16, d3: 0u32 }
+if r.event_type == std.sys.WIN_KEY_EVENT {
+    let down: bool = r.d0 != 0u32
+    let repeat: u32 = r.d1 & 0xFFFFu32
+    let ch: u32 = r.d2 >> 16
+    std.sys.Stdio.write_out("key down $down, repeat $repeat, char code $ch\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-WinOverlapped"><a class="ref-name" href="#std-sys-WinOverlapped">std.sys.WinOverlapped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/fs.blood#L233" target="_blank" rel="noopener" title="std.sys.WinOverlapped on GitHub">std/sys/pal/win/fs.blood ↗</a></div>
 
@@ -3569,6 +4670,15 @@ pub struct std.sys.Winsize { rows: u16, cols: u16, x_pixels: u16, y_pixels: u16 
 
 A terminal's size in character cells and pixels, as `TIOCGWINSZ` answers it.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// What Tty.winsize answers for a terminal; built by hand here.
+let ws = std.sys.Winsize { rows: 24, cols: 80, x_pixels: 0, y_pixels: 0 }
+let bar = if ws.cols >= 100 { "wide" } else { "narrow" }
+std.sys.Stdio.write_out("${ws.cols}x${ws.rows}: $bar layout\n")?
+```
+
 <div class="ref-item" id="std-sys-WinWatchArmResult"><a class="ref-name" href="#std-sys-WinWatchArmResult">std.sys.WinWatchArmResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L119" target="_blank" rel="noopener" title="std.sys.WinWatchArmResult on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
@@ -3576,6 +4686,14 @@ pub struct std.sys.WinWatchArmResult { armed: bool, gle: u32 }
 ```
 
 Outcome of arming `ReadDirectoryChangesExW` or `ReadDirectoryChangesW`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let r: std.sys.WinWatchArmResult = std.sys.WinWatchArmResult { armed: false, gle: 87u32 }
+// 87 is ERROR_INVALID_PARAMETER, which a caller answers by retrying with the Basic class.
+std.sys.Stdio.write_out("armed ${r.armed}, retry with Basic: ${!r.armed && r.gle == 87u32}\n")?
+```
 
 <div class="ref-item" id="std-sys-WinWatchCancelResult"><a class="ref-name" href="#std-sys-WinWatchCancelResult">std.sys.WinWatchCancelResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L126" target="_blank" rel="noopener" title="std.sys.WinWatchCancelResult on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
@@ -3618,6 +4736,14 @@ pub struct std.sys.WinWatchCompletion { key: u64, ov_ptr: u64, internal: u64, tr
 
 One unpacked Win64 `OVERLAPPED_ENTRY` returned by `GetQueuedCompletionStatusEx`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// One OVERLAPPED_ENTRY as pal_watch_win_poll unpacks it.
+let c: std.sys.WinWatchCompletion = std.sys.WinWatchCompletion { key: 7, ov_ptr: 0, internal: 0, transferred: 128u32 }
+std.sys.Stdio.write_out("root key ${c.key}, ${c.transferred} bytes of notifications\n")?
+```
+
 <div class="ref-item" id="std-sys-WinWatchDir"><a class="ref-name" href="#std-sys-WinWatchDir">std.sys.WinWatchDir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L259" target="_blank" rel="noopener" title="std.sys.WinWatchDir on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
@@ -3635,6 +4761,14 @@ pub struct std.sys.WinWatchOverlapped { ok: bool, transferred: u32, gle: u32 }
 
 Outcome of `GetOverlappedResult(h_dir, cell, &transferred, FALSE)`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let o: std.sys.WinWatchOverlapped = std.sys.WinWatchOverlapped { ok: false, transferred: 0u32, gle: 995u32 }
+// 995 is ERROR_OPERATION_ABORTED: the request was cancelled.
+std.sys.Stdio.write_out("ok ${o.ok}, cancelled ${o.gle == 995u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-WinWatchPollResult"><a class="ref-name" href="#std-sys-WinWatchPollResult">std.sys.WinWatchPollResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L110" target="_blank" rel="noopener" title="std.sys.WinWatchPollResult on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
@@ -3642,6 +4776,15 @@ pub struct std.sys.WinWatchPollResult { ok: bool, timed_out: bool, count: u32, g
 ```
 
 Outcome of one `GetQueuedCompletionStatusEx` poll.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// GetQueuedCompletionStatusEx timing out is not a failure, just an empty poll.
+let r: std.sys.WinWatchPollResult = std.sys.WinWatchPollResult { ok: false, timed_out: true, count: 0u32, gle: 258u32 }
+let what: str = if r.ok { "${r.count} completions" } else if r.timed_out { "timed out" } else { "error ${r.gle}" }
+std.sys.Stdio.write_out("$what\n")?
+```
 
 <div class="ref-item" id="std-sys-WinWatchPort"><a class="ref-name" href="#std-sys-WinWatchPort">std.sys.WinWatchPort</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L252" target="_blank" rel="noopener" title="std.sys.WinWatchPort on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
@@ -3682,6 +4825,15 @@ Win64 (`_WIN64`) `WSADATA` (408 bytes, 8-byte aligned) for `WSAStartup(0x0202, .
 Uses `u64` for `vendor_info` (`char *lpVendorInfo`) because `mut @repr(C)` out-structs forbid
 `Ptr<T>` fields.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// WSAStartup(0x0202, ...) fills this; version packs major in the low byte.
+let d: std.sys.WsaData = std.sys.WsaData.zero()
+d.version = 0x0202u16
+std.sys.Stdio.write_out("Winsock ${d.version & 0xFFu16}.${d.version >> 8}\n")?
+```
+
 <div class="ref-members" id="of-std-sys-WsaData">
 
 <p class="ref-sub">Methods</p>
@@ -3694,6 +4846,13 @@ pub fn std.sys.WsaData.zero() -> std.sys.WsaData
 
 Zero-initialized `WsaData` on the stack for `WSAStartup`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let d: std.sys.WsaData = std.sys.WsaData.zero()
+std.sys.Stdio.write_out("version ${d.version}, description ${d.description.len()} bytes, all zero: ${d.description[0] == 0u8}\n")?
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-WsaPollFd"><a class="ref-name" href="#std-sys-WsaPollFd">std.sys.WsaPollFd</a><a class="ref-of" href="#of-std-sys-WsaPollFd">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/net.blood#L102" target="_blank" rel="noopener" title="std.sys.WsaPollFd on GitHub">std/sys/pal/win/net.blood ↗</a></div>
@@ -3704,6 +4863,15 @@ pub struct std.sys.WsaPollFd { sock: u64, events: i16, revents: i16, pad: u32 }
 
 Win64 `WSAPOLLFD` (16 bytes, 8-byte aligned): 64-bit `SOCKET`, `SHORT events`, `SHORT revents`,
 and explicit 4-byte trailing padding.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let fd: std.sys.WsaPollFd = std.sys.WsaPollFd { sock: 512, events: std.sys.WSA_POLLWRNORM, revents: 0i16, pad: 0u32 }
+// After WSAPoll, revents says what happened.
+fd.revents = std.sys.WSA_POLLWRNORM
+std.sys.Stdio.write_out("socket ${fd.sock} writable: ${(fd.revents & std.sys.WSA_POLLWRNORM) != 0i16}\n")?
+```
 
 <div class="ref-members" id="of-std-sys-WsaPollFd">
 
@@ -3822,6 +4990,24 @@ was already replaced:
 - `Rename { error: IoError }`: Renaming the staging file over the target (`Fs.rename_os`) failed.
 - `SyncDir { error: IoError }`: Flushing the parent directory (`Fs.sync_dir_os`) failed after `rename` succeeded.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    // The target is a non-empty directory, so the final rename fails.
+    std.sys.Fs.make_dir_all("/out/report")?
+    std.sys.write_text("/out/report/keep", "x")?
+    let f: std.sys.AtomicFile = std.sys.AtomicFile.create("/out/report", 0o644u32)?
+    let r: str = try { f.commit_durable_staged(std.os.SyncMode.Ordered)?; "committed" } catch {
+        std.sys.AtomicCommitError.Rename { error } => "Rename stage: ${error.kind}",
+        std.sys.AtomicCommitError.SyncDir { .. } => "SyncDir stage",
+        _ => "Sync or Close stage",
+    }
+    std.sys.Stdio.write_out("$r\n")?
+    std.sys.Stdio.write_out("entries left in /out: ${std.sys.Fs.list("/out")?.len()}\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-AtomicCommitError">
 
 <p class="ref-sub">Methods</p>
@@ -3833,6 +5019,14 @@ pub fn std.sys.AtomicCommitError.into_io_error(move e: std.sys.AtomicCommitError
 ```
 
 Unwraps the underlying [`std.sys.IoError`](std-sys.html#std-sys-IoError), discarding which commit stage failed.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let e: std.sys.AtomicCommitError = std.sys.AtomicCommitError.Rename { error: std.sys.io(std.sys.IoKind.Denied, "/etc/app.conf") }
+// Drops the stage and keeps the IoError.
+std.sys.Stdio.write_out("${e.into_io_error()}\n")?
+```
 
 <div class="ref-item" id="std-sys-AtomicCommitError-is_published" data-of="std.sys.AtomicCommitError"><a class="ref-name" href="#std-sys-AtomicCommitError-is_published">std.sys.AtomicCommitError.is_published</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1275" target="_blank" rel="noopener" title="std.sys.AtomicCommitError.is_published on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -3851,6 +5045,14 @@ pub enum std.sys.Cap { IoUring, IoUringDeferTaskrun, IoUringNoSqarray, Membarrie
 ```
 
 Optional platform capabilities with a live runtime probe (or OS-floor presence).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+for c in [std.sys.Cap.IoUring, std.sys.Cap.Epoll, std.sys.Cap.Kqueue, std.sys.Cap.Iocp] {
+    std.sys.Stdio.write_out("$c -> key ${c.name()}\n")?
+}
+```
 
 <div class="ref-members" id="of-std-sys-Cap">
 
@@ -3883,6 +5085,20 @@ pub enum std.sys.CapState { Yes, No, Denied }
 Result of probing one optional OS/kernel capability.
 `No` covers both absent features and transient probe resource exhaustion (`ENOMEM`, `EMFILE`,
 `ENFILE`). `Denied` covers explicit policy refusal (`EPERM`, `EACCES`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Caps.Denied } {
+    let st: std.sys.CapState = std.sys.Caps.query(std.sys.Cap.Epoll)
+    let why: str = match st {
+        std.sys.CapState.Yes => "available",
+        std.sys.CapState.No => "absent",
+        std.sys.CapState.Denied => "refused by policy (EPERM or EACCES)",
+    }
+    std.sys.Stdio.write_out("Epoll: $st, $why\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-ChildEnv"><a class="ref-name" href="#std-sys-ChildEnv">std.sys.ChildEnv</a><a class="ref-of" href="#of-std-sys-ChildEnv">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L85" target="_blank" rel="noopener" title="std.sys.ChildEnv on GitHub">std/sys/env.blood ↗</a></div>
 
@@ -3931,6 +5147,20 @@ pub enum std.sys.ColorMode { Never, Always, Auto }
 When output is painted with ANSI color: never, always, or auto (a terminal, honoring
 `NO_COLOR`, `FORCE_COLOR`, and `CLICOLOR_FORCE`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+for text in ["never", "always", "auto"] {
+    let mode: std.sys.ColorMode = std.sys.ColorMode.parse(text)?
+    let name: str = match mode {
+        std.sys.ColorMode.Never => "Never",
+        std.sys.ColorMode.Always => "Always",
+        std.sys.ColorMode.Auto => "Auto",
+    }
+    std.sys.Stdio.write_out("$text -> $name\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-ColorMode">
 
 <p class="ref-sub">Methods</p>
@@ -3963,6 +5193,17 @@ pub fn std.sys.ColorMode.parse(text: str) -> std.sys.ColorMode fails { std.Malfo
 Parses exactly `"never"`, `"always"` or `"auto"`, failing `std.Malformed { at: 0 }`
 otherwise.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("always is Always: ${std.sys.ColorMode.parse("always")? is std.sys.ColorMode.Always}\n")?
+// Only the exact lowercase words parse.
+for bad in ["Always", "yes"] {
+    let r: str = try { let _ = std.sys.ColorMode.parse(bad)?; "ok" } catch { std.Malformed { at } => "Malformed at $at" }
+    std.sys.Stdio.write_out("$bad: $r\n")?
+}
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-CopyMode"><a class="ref-name" href="#std-sys-CopyMode">std.sys.CopyMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L349" target="_blank" rel="noopener" title="std.sys.CopyMode on GitHub">std/sys/fs.blood ↗</a></div>
@@ -3974,6 +5215,17 @@ pub enum std.sys.CopyMode { Preserve, Default }
 Which permission bits a copy gives the file it lands: the source's own `0o777` bits without
 setuid, setgid or sticky (`Preserve`), or the `0o644` a newly created file gets (`Default`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/a.sh", "echo hi")?
+    // MemFs tracks no permission bits, so this shows only how the option is passed.
+    let n: u64 = std.sys.Fs.copy_file_with("/a.sh", "/b.sh", std.sys.CopyOptions { mode: std.sys.CopyMode.Default })?
+    std.sys.Stdio.write_out("copied $n bytes with CopyMode.Default\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-CopyOverwrite"><a class="ref-name" href="#std-sys-CopyOverwrite">std.sys.CopyOverwrite</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L341" target="_blank" rel="noopener" title="std.sys.CopyOverwrite on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -3982,6 +5234,20 @@ pub enum std.sys.CopyOverwrite { Replace, FailIfExists }
 
 What a copy does when something already stands at the target path: replace it in one atomic
 step, or fail `Exists` and leave it exactly as it was.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/src.txt", "new")?
+    std.sys.write_text("/dst.txt", "old")?
+    let keep: std.sys.CopyOptions = std.sys.CopyOptions { overwrite: std.sys.CopyOverwrite.FailIfExists }
+    let r: str = try { std.sys.Fs.copy_file_with("/src.txt", "/dst.txt", keep)?; "copied" } catch { e => "FailIfExists: ${e.kind}" }
+    std.sys.Stdio.write_out("$r, dst still ${std.sys.Fs.read_text("/dst.txt")?}\n")?
+    let _ = std.sys.Fs.copy_file_with("/src.txt", "/dst.txt", std.sys.CopyOptions { overwrite: std.sys.CopyOverwrite.Replace })?
+    std.sys.Stdio.write_out("Replace: dst now ${std.sys.Fs.read_text("/dst.txt")?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-DnsError"><a class="ref-name" href="#std-sys-DnsError">std.sys.DnsError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/dns.blood#L98" target="_blank" rel="noopener" title="std.sys.DnsError on GitHub">std/sys/dns.blood ↗</a></div>
 
@@ -3998,6 +5264,21 @@ Why resolving a host name through `std.sys.Dns` failed.
 - `OutOfMemory { host: str }`: Resolver failed to allocate memory (`EAI_MEMORY`).
 - `Platform { host: str, code: i32 }`: Any other `getaddrinfo` failure, carrying the host's raw `EAI_*` / Winsock code.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Dns.Memory } {
+    for host in ["", "missing.test"] {
+        let why = try { std.sys.Dns.resolve(host)?; "ok" } catch {
+            std.sys.DnsError.InvalidHost { .. } => "invalid host name",
+            std.sys.DnsError.NotFound { .. } => "no such host",
+            _ => "other",
+        }
+        std.sys.Stdio.write_out("\"$host\": $why\n")?
+    }
+}
+```
+
 <div class="ref-item" id="std-sys-EnvCase"><a class="ref-name" href="#std-sys-EnvCase">std.sys.EnvCase</a><a class="ref-of" href="#of-std-sys-EnvCase">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L14" target="_blank" rel="noopener" title="std.sys.EnvCase on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -4008,6 +5289,15 @@ How environment variable names compare for equality.
 
 - `Exact`: Exact byte-for-byte comparison (POSIX).
 - `AsciiFold`: ASCII `A..Z` case-insensitive comparison, matching Windows snapshot lookups.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let exact: std.sys.EnvMap = std.sys.EnvMap.from_in(std.sys.EnvCase.Exact, [("Path", "/bin")])?
+let fold: std.sys.EnvMap = std.sys.EnvMap.from_in(std.sys.EnvCase.AsciiFold, [("Path", "C:\\bin")])?
+std.sys.Stdio.write_out("Exact: PATH found ${exact.get("PATH") is Option.Some}\n")?
+std.sys.Stdio.write_out("AsciiFold: PATH found ${fold.get("PATH") is Option.Some}\n")?
+```
 
 <div class="ref-members" id="of-std-sys-EnvCase">
 
@@ -4021,6 +5311,17 @@ pub fn std.sys.EnvCase.host() -> std.sys.EnvCase
 
 The name-matching rule for the current host (`AsciiFold` on Windows, `Exact` elsewhere).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Exact everywhere except Windows, so the same on Linux, macOS and WASM.
+let name: str = match std.sys.EnvCase.host() {
+    std.sys.EnvCase.Exact => "Exact",
+    std.sys.EnvCase.AsciiFold => "AsciiFold",
+}
+std.sys.Stdio.write_out("$name\n")?
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-Exit"><a class="ref-name" href="#std-sys-Exit">std.sys.Exit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L380" target="_blank" rel="noopener" title="std.sys.Exit on GitHub">std/sys.blood ↗</a></div>
@@ -4031,6 +5332,16 @@ pub enum std.sys.Exit { Code { code: u8 }, Signal { number: u8 }, Unknown }
 
 How a child process ended: the code it exited with, the signal that killed it, or `Unknown`
 for the states `waitpid` reports and neither names.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let ends = [std.sys.Exit.Code { code: 0 }, std.sys.Exit.Code { code: 1 }, std.sys.Exit.Signal { number: 9 }, std.sys.Exit.Unknown]
+for e in ends {
+    let ok = e == std.sys.Exit.Code { code: 0 }
+    std.sys.Stdio.write_out("$e success=$ok\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-FileAdvice"><a class="ref-name" href="#std-sys-FileAdvice">std.sys.FileAdvice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/advise.blood#L23" target="_blank" rel="noopener" title="std.sys.FileAdvice on GitHub">std/sys/advise.blood ↗</a></div>
 
@@ -4046,6 +5357,20 @@ Cache-usage hint for a file range.
 pub enum std.sys.FileKind { File, Dir, Symlink, Other }
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/x/dir")?
+    std.sys.Fs.write("/x/file", std.bytes.of_str(""))?
+    std.sys.Fs.symlink("/x/file", "/x/link")?
+    for e in std.sys.Fs.list("/x")? {
+        let what = match e.kind { .File => "regular file", .Dir => "directory", .Symlink => "symbolic link", .Other => "other" }
+        std.sys.Stdio.write_out("${e.name}: $what\n")?
+    }
+}
+```
+
 <div class="ref-item" id="std-sys-FileTime"><a class="ref-name" href="#std-sys-FileTime">std.sys.FileTime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L85" target="_blank" rel="noopener" title="std.sys.FileTime on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -4058,6 +5383,19 @@ update an access or modification timestamp.
 - `Omit`: Leave the timestamp unchanged (`UTIME_OMIT` on POSIX).
 - `Now`: Set the timestamp to the filesystem's current time (`UTIME_NOW` on POSIX; a deterministic per-instance monotonic nanosecond tick starting at `1` on [`std.sys.MemFs`](std-test.html#std-sys-MemFs) and [`std.sys.SimFs`](std-sim.html#std-sys-SimFs)).
 - `At { value: std.time.Timestamp }`: Set the timestamp to `value` (nanoseconds since 1970-01-01T00:00:00Z).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/f", std.bytes.of_str(""))?
+    std.sys.Fs.set_times("/f", .Omit, .At { value: std.time.Timestamp { ns: 1_000_000_000 } })?
+    std.sys.Stdio.write_out("At: ${std.sys.Fs.stat("/f")?.modified.ns}\n")?
+    // On MemFs, Now is a counter that starts at 1, not the wall clock.
+    std.sys.Fs.set_times("/f", .Omit, .Now)?
+    std.sys.Stdio.write_out("Now: ${std.sys.Fs.stat("/f")?.modified.ns}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-Lock-Kind"><a class="ref-name" href="#std-sys-Fs-Lock-Kind">std.sys.Fs.Lock.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/lock.blood#L52" target="_blank" rel="noopener" title="std.sys.Fs.Lock.Kind on GitHub">std/sys/fs/lock.blood ↗</a></div>
 
@@ -4083,6 +5421,16 @@ One flag a [`std.sys.Poll`](std-sys.html#std-sys-Poll) registration can request.
 - `Writable`: Wake when the descriptor can be written without blocking.
 - `Edge`: Request edge-triggered readiness (`EPOLLET`, `EV_CLEAR`): one event when the descriptor changes state, rather than one every turn while it stays ready.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let i = std.sys.Interest.of(.Readable).with(.Edge)
+for f in [std.sys.InterestFlag.Readable, std.sys.InterestFlag.Writable, std.sys.InterestFlag.Edge] {
+    let name = match f { .Readable => "Readable", .Writable => "Writable", .Edge => "Edge" }
+    std.sys.Stdio.write_out("$name: ${i.contains(f)}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-IoKind"><a class="ref-name" href="#std-sys-IoKind">std.sys.IoKind</a><a class="ref-of" href="#of-std-sys-IoKind">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L172" target="_blank" rel="noopener" title="std.sys.IoKind on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -4099,6 +5447,21 @@ ready, or a non-blocking lock another holder has (`EAGAIN`/`EWOULDBLOCK`, Winsoc
 - `UnexpectedEof`: A positional read asked for more bytes than the file still holds.
 - `WouldBlock`: Nothing was ready and the descriptor or lock asked not to wait; retry once it is.
 - `NotPermitted`: Operation not permitted (`EPERM`), distinct from `Denied` (`EACCES`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/dir/sub")?
+    let kind = try { std.sys.Fs.remove("/dir")?; std.sys.IoKind.Invalid } catch { e => e.kind }
+    match kind {
+        .NotEmpty => std.sys.Stdio.write_out("not empty: $kind\n")?,
+        _ => std.sys.Stdio.write_out("other: $kind\n")?,
+    }
+}
+// Other carries an errno code.
+std.sys.Stdio.write_out("${std.sys.IoKind.Other { code: std.os.ENOSPC }}\n")?
+```
 
 <div class="ref-members" id="of-std-sys-IoKind">
 
@@ -4122,6 +5485,14 @@ The OS text for `kind` (`No such file or directory`), the one human message ever
 formatter reads. `Other` asks the canonical errno table, so a code std names reads here
 exactly as it does in `strerror` on Linux, macOS, and Windows.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+for k in [std.sys.IoKind.NotFound, std.sys.IoKind.Denied, std.sys.IoKind.NotPermitted, std.sys.IoKind.BrokenPipe] {
+    std.sys.Stdio.write_out("${k.message()}\n")?
+}
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-IpAddr"><a class="ref-name" href="#std-sys-IpAddr">std.sys.IpAddr</a><a class="ref-of" href="#of-std-sys-IpAddr">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L47" target="_blank" rel="noopener" title="std.sys.IpAddr on GitHub">std/sys/ip.blood ↗</a></div>
@@ -4131,6 +5502,16 @@ pub enum std.sys.IpAddr { V4 (Ipv4Addr), V6 (Ipv6Addr) }
 ```
 
 A bare IPv4 or IPv6 address literal.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+for text in ["10.1.2.3", "fe80::1"] {
+    let ip = std.sys.IpAddr.parse(text)?
+    let family = match ip { .V4(_) => "IPv4", .V6(_) => "IPv6" }
+    std.sys.Stdio.write_out("$ip is $family\n")?
+}
+```
 
 <div class="ref-members" id="of-std-sys-IpAddr">
 
@@ -4152,6 +5533,16 @@ pub fn std.sys.IpAddr.parse(s: str) -> std.sys.IpAddr fails { std.Malformed }
 
 Parses a strict bare IPv4 or IPv6 literal without host capabilities.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.IpAddr.parse("::ffff:192.0.2.1")?}\n")?
+for bad in ["1.2.3.4:80", "[::1]", " 10.0.0.1"] {
+    let r = try { "${std.sys.IpAddr.parse(bad)?}" } catch { std.Malformed { .. } => "Malformed" }
+    std.sys.Stdio.write_out("\"$bad\": $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-IpAddr-parse_bytes" data-of="std.sys.IpAddr"><a class="ref-name" href="#std-sys-IpAddr-parse_bytes">std.sys.IpAddr.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L531" target="_blank" rel="noopener" title="std.sys.IpAddr.parse_bytes on GitHub">std/sys/ip.blood ↗</a></div>
 
 ```blood sig
@@ -4159,6 +5550,15 @@ pub fn std.sys.IpAddr.parse_bytes(bs: [u8]) -> std.sys.IpAddr fails { std.Malfor
 ```
 
 Parses a strict bare IPv4 or IPv6 literal from raw bytes without host capabilities.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.IpAddr.parse_bytes(b"192.168.0.1")?}\n")?
+std.sys.Stdio.write_out("${std.sys.IpAddr.parse_bytes(b"2001:DB8::1")?}\n")?
+let r: str = try { "${std.sys.IpAddr.parse_bytes(b"192.168.0.256")?}" } catch { std.Malformed { at } => "Malformed at $at" }
+std.sys.Stdio.write_out("192.168.0.256: $r\n")?
+```
 
 <div class="ref-item" id="std-sys-IpAddr-text" data-of="std.sys.IpAddr"><a class="ref-name" href="#std-sys-IpAddr-text">std.sys.IpAddr.text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L232" target="_blank" rel="noopener" title="std.sys.IpAddr.text on GitHub">std/sys/ip.blood ↗</a></div>
 
@@ -4178,6 +5578,18 @@ pub enum std.sys.IpFamily { V4, V6 }
 
 An IP address family (IPv4 or IPv6).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    for fam in [std.sys.IpFamily.V4, std.sys.IpFamily.V6] {
+        let s = std.sys.Net.socket(fam, .Stream)?
+        std.sys.Net.close_quiet(move s)
+        std.sys.Stdio.write_out("${if fam is .V4 { "IPv4" } else { "IPv6" }} socket opened\n")?
+    }
+}
+```
+
 <div class="ref-item" id="std-sys-LinuxPinResult"><a class="ref-name" href="#std-sys-LinuxPinResult">std.sys.LinuxPinResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L221" target="_blank" rel="noopener" title="std.sys.LinuxPinResult on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
@@ -4190,6 +5602,19 @@ to keep a watched root's inode alive (preventing `(st_dev, st_ino)` recycling) w
 - `Pinned { fd: i32 }`: `fd` is an open `O_PATH | O_DIRECTORY | O_CLOEXEC` descriptor verified via `fstat` to be a live (`st_nlink > 0`) directory matching `expected`. The caller owns `fd` and must close it.
 - `Displaced`: Proved `path` is absent or a non-directory/symlink (`ENOENT`/`ENOTDIR`/`ELOOP`), names a different `(st_dev, st_ino)`, is not a directory, or is already unlinked (`st_nlink == 0`).
 - `Unavailable`: Could not pin `path` (e.g. `EACCES` on an ancestor, `EMFILE`, `ENFILE`, embedded NUL, invalid `expected`, `fstat` failure, or non-Linux host).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+for r in [std.sys.LinuxPinResult.Pinned { fd: 9 }, std.sys.LinuxPinResult.Displaced, std.sys.LinuxPinResult.Unavailable] {
+    let what: str = match r {
+        std.sys.LinuxPinResult.Pinned { fd } => "pinned as fd $fd (caller closes it)",
+        std.sys.LinuxPinResult.Displaced => "directory gone or replaced",
+        std.sys.LinuxPinResult.Unavailable => "could not pin",
+    }
+    std.sys.Stdio.write_out("$what\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-LinuxWaitMode"><a class="ref-name" href="#std-sys-LinuxWaitMode">std.sys.LinuxWaitMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L190" target="_blank" rel="noopener" title="std.sys.LinuxWaitMode on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -4219,6 +5644,15 @@ Outcome of [`std.sys.pal_watch_linux_add_watch_checked`](std-sys.html#std-sys-pa
 - `Displaced`: Adding or opening the target directory proved displacement (`ENOENT`, `ENOTDIR`, or `ELOOP`).
 - `Failed`: Initial `IN_MASK_CREATE` failed with a non-displacement errno (e.g. `EACCES`, `EPERM`, `EIO`, `EAGAIN`, `ENOSPC`, `ENOMEM`, `EBADF`, `EINTR`, `ENAMETOOLONG`), embedded NUL, invalid descriptor, or non-Linux host.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+for k in [std.sys.LinuxWatchAddKind.Created, std.sys.LinuxWatchAddKind.Existing, std.sys.LinuxWatchAddKind.Displaced] {
+    let has_wd: bool = k is std.sys.LinuxWatchAddKind.Created || k is std.sys.LinuxWatchAddKind.Existing || k is std.sys.LinuxWatchAddKind.ExistingUnpinned
+    std.sys.Stdio.write_out("$k: wd valid $has_wd\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-LinuxWatchHandoffKind"><a class="ref-name" href="#std-sys-LinuxWatchHandoffKind">std.sys.LinuxWatchHandoffKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L192" target="_blank" rel="noopener" title="std.sys.LinuxWatchHandoffKind on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
@@ -4233,6 +5667,14 @@ overflowing `inotify` instance to its replacement while pinning the directory in
 - `Displaced`: Proved that `path` no longer names `expected_wd`'s inode on `old_ifd` (fresh `IN_MASK_CREATE`, `wd` mismatch, or `ENOENT`/`ENOTDIR`/`ELOOP`).
 - `Ambiguous`: Could not verify `expected_wd` (any errno other than `ENOENT`/`ENOTDIR`/`ELOOP`, or no `/proc`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let k: std.sys.LinuxWatchHandoffKind = std.sys.LinuxWatchHandoffKind.Pinned
+// Pinned: the old watch was verified, but the new instance could not take it yet.
+std.sys.Stdio.write_out("$k, must close pin_fd later: ${k is std.sys.LinuxWatchHandoffKind.Pinned}\n")?
+```
+
 <div class="ref-item" id="std-sys-LinuxWatchLive"><a class="ref-name" href="#std-sys-LinuxWatchLive">std.sys.LinuxWatchLive</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L236" target="_blank" rel="noopener" title="std.sys.LinuxWatchLive on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
@@ -4245,6 +5687,19 @@ Outcome of [`std.sys.pal_watch_linux_ifd_has_watch`](std-sys.html#std-sys-pal_wa
 - `Live`: `/proc/self/fdinfo/<ifd>` lists `inotify wd:<wd>` with matching `ino` and `sdev`.
 - `Missing`: `/proc/self/fdinfo/<ifd>` was scanned completely and has no matching `inotify wd:<wd>` entry for `pin_fd`'s `(s_dev, st_ino)`.
 - `Unavailable`: Verification could not be completed (invalid descriptor, `allow_proc` is `false`, `fstat(pin_fd)` failure, non-directory `pin_fd`, `/proc/self/fdinfo/<ifd>` open/read error, line longer than 4 KiB, or non-Linux host).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+for v in [std.sys.LinuxWatchLive.Live, std.sys.LinuxWatchLive.Missing, std.sys.LinuxWatchLive.Unavailable] {
+    let action: str = match v {
+        std.sys.LinuxWatchLive.Live => "keep the watch",
+        std.sys.LinuxWatchLive.Missing => "re-add the watch",
+        std.sys.LinuxWatchLive.Unavailable => "cannot tell; rescan",
+    }
+    std.sys.Stdio.write_out("$v: $action\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-OpenHow"><a class="ref-name" href="#std-sys-OpenHow">std.sys.OpenHow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L387" target="_blank" rel="noopener" title="std.sys.OpenHow on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -4275,6 +5730,19 @@ without following a final-component symlink.
 failing `Exists` when the path already exists (including a dangling symbolic link).
 `ReadWriteCreateTrunc` opens a file for reading and writing, creating it when missing and
 truncating an existing file to zero length (`O_RDWR | O_CREAT | O_TRUNC`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let r = try { let fd = std.sys.Fs.open("/new.txt", .Read)?; std.sys.Fs.close(move fd)?; "opened" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("Read on a missing file: $r\n")?
+    // ReadWriteCreate makes the file when missing and keeps it when present.
+    let fd = std.sys.Fs.open("/new.txt", .ReadWriteCreate)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Stdio.write_out("ReadWriteCreate: size ${std.sys.Fs.size(fd)?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-PipeEnd"><a class="ref-name" href="#std-sys-PipeEnd">std.sys.PipeEnd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L107" target="_blank" rel="noopener" title="std.sys.PipeEnd on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -4313,6 +5781,18 @@ self-signed CA certificates, since a Keychain or Windows `"ROOT"` entry can sit 
 `"Disallowed"` stores, or a macOS trust-settings `Deny`), canonically ordered: `pkg/tls`
 refuses each one wherever it appears on a path, leaf and intermediates included, not only as a root.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.TlsRoots.Test } {
+    std.sys.TlsRoots.Test.set_der([[0x30u8, 0x82u8], [0x30u8, 0x82u8, 0x01u8]])
+    match std.sys.TlsRoots.system_roots()? {
+        .Pem { bytes } => std.sys.Stdio.write_out("PEM, ${bytes.len()} bytes\n")?,
+        .Der { certs, ca_only, denied } => std.sys.Stdio.write_out("${certs.len()} DER certs, ca_only $ca_only, ${denied.len()} denied\n")?,
+    }
+}
+```
+
 <div class="ref-item" id="std-sys-ShError"><a class="ref-name" href="#std-sys-ShError">std.sys.ShError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/sh.blood#L23" target="_blank" rel="noopener" title="std.sys.ShError on GitHub">std/sys/sh.blood ↗</a></div>
 
 ```blood sig
@@ -4337,6 +5817,15 @@ A process signal a program may watch: the interactive three (`SIGINT`, `SIGTERM`
 `SIGHUP`), the quit key a shell keeps for a core dump (`SIGQUIT`), and the two application
 signals (`SIGUSR1`, `SIGUSR2`). `SIGKILL` and `SIGSTOP` can be neither caught nor
 ignored, so no watcher names them.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+for s in [std.sys.Signal.Int, std.sys.Signal.Term, std.sys.Signal.Hup, std.sys.Signal.Quit] {
+    std.sys.Stdio.write_out("$s is signal ${s.number()}\n")?
+}
+std.sys.Stdio.write_out("signal 9: ${std.sys.Signal.from_number(9) is .None}\n")?
+```
 
 <div class="ref-members" id="of-std-sys-Signal">
 
@@ -4368,6 +5857,16 @@ pub fn std.sys.Signal.number(s: std.sys.Signal) -> i32
 The number the host gives `s`: `SIGINT` 2, `SIGTERM` 15, `SIGHUP` 1, `SIGQUIT` 3, and
 `SIGUSR1`/`SIGUSR2`, whose numbers differ between Linux and Darwin.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Usr1 and Usr2 have different numbers on Linux and Darwin, so they are left out.
+std.sys.Stdio.write_out("Int ${std.sys.Signal.Int.number()}\n")?
+std.sys.Stdio.write_out("Term ${std.sys.Signal.Term.number()}\n")?
+std.sys.Stdio.write_out("Hup ${std.sys.Signal.Hup.number()}\n")?
+std.sys.Stdio.write_out("Quit ${std.sys.Signal.Quit.number()}\n")?
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr">std.sys.SocketAddr</a><a class="ref-of" href="#of-std-sys-SocketAddr">20 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L14" target="_blank" rel="noopener" title="std.sys.SocketAddr on GitHub">std/sys/socket_addr.blood ↗</a></div>
@@ -4380,6 +5879,18 @@ An IPv4 or IPv6 socket address pairing an IP address with a host-byte-order port
 
 IPv6 variants carry a numeric `scope_id` defaulting to `0` (unscoped); IPv4 variants
 cannot hold a scope identifier.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let a = std.sys.SocketAddr.parse("192.168.1.10:443")?
+let b = std.sys.SocketAddr.parse("[::1]:8080")?
+std.sys.Stdio.write_out("$a\n$b\n")?
+match a {
+    .V4 { ip, port } => std.sys.Stdio.write_out("v4 ${ip} port $port\n")?,
+    .V6 { .. } => std.sys.Stdio.write_out("v6\n")?,
+}
+```
 
 <div class="ref-members" id="of-std-sys-SocketAddr">
 
@@ -4403,6 +5914,17 @@ Converts a borrowed list of bare IP literals (as returned by [`std.sys.Dns.resol
 into socket addresses sharing `port`, failing with [`std.Malformed`](std-num.html#std-Malformed) on the first
 invalid entry.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Dns.Memory } {
+    std.sys.DnsTable.set("web.test", ["192.0.2.80", "2001:db8::80"])
+    for a in std.sys.SocketAddr.from_dns(std.sys.Dns.resolve("web.test")?, 443)? {
+        std.sys.Stdio.write_out("$a\n")?
+    }
+}
+```
+
 <div class="ref-item" id="std-sys-SocketAddr-from_ip" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-from_ip">std.sys.SocketAddr.from_ip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L35" target="_blank" rel="noopener" title="std.sys.SocketAddr.from_ip on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
 ```blood sig
@@ -4411,6 +5933,14 @@ pub fn std.sys.SocketAddr.from_ip(ip: std.sys.IpAddr, port: u16) -> std.sys.Sock
 
 Builds a socket address from `ip` and `port` (with `scope_id == 0` for IPv6).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let ip = std.sys.IpAddr.parse("::1")?
+std.sys.Stdio.write_out("${std.sys.SocketAddr.from_ip(ip, 443)}\n")?
+std.sys.Stdio.write_out("${std.sys.SocketAddr.from_ip(.V4(std.sys.Ipv4Addr.LOCALHOST), 80)}\n")?
+```
+
 <div class="ref-item" id="std-sys-SocketAddr-ip" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-ip">std.sys.SocketAddr.ip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L71" target="_blank" rel="noopener" title="std.sys.SocketAddr.ip on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
 ```blood sig
@@ -4418,6 +5948,16 @@ pub fn std.sys.SocketAddr.ip(a: std.sys.SocketAddr) -> std.sys.IpAddr
 ```
 
 Returns the IP address of `a` (dropping any IPv6 `scope_id`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let a: std.sys.SocketAddr = std.sys.SocketAddr.parse_bytes(b"10.0.0.5:443")?
+std.sys.Stdio.write_out("${a.ip()}\n")?
+let b: std.sys.SocketAddr = std.sys.SocketAddr.parse_bytes(b"[fe80::1%4]:22")?
+// The scope id is dropped.
+std.sys.Stdio.write_out("${b.ip()}\n")?
+```
 
 <div class="ref-item" id="std-sys-SocketAddr-is_v4" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-is_v4">std.sys.SocketAddr.is_v4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L95" target="_blank" rel="noopener" title="std.sys.SocketAddr.is_v4 on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
@@ -4443,6 +5983,14 @@ pub fn std.sys.SocketAddr.localhost(port: u16) -> std.sys.SocketAddr
 
 Builds the IPv4 loopback socket address `127.0.0.1:<port>`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let a = std.sys.SocketAddr.localhost(8080)
+std.sys.Stdio.write_out("$a\n")?
+std.sys.Stdio.write_out("same as parsed: ${a == std.sys.SocketAddr.parse("127.0.0.1:8080")?}\n")?
+```
+
 <div class="ref-item" id="std-sys-SocketAddr-localhost_v6" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-localhost_v6">std.sys.SocketAddr.localhost_v6</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L48" target="_blank" rel="noopener" title="std.sys.SocketAddr.localhost_v6 on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
 ```blood sig
@@ -4450,6 +5998,12 @@ pub fn std.sys.SocketAddr.localhost_v6(port: u16) -> std.sys.SocketAddr
 ```
 
 Builds the IPv6 loopback socket address `[::1]:<port>`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.SocketAddr.localhost_v6(8443)}\n")?
+```
 
 <div class="ref-item" id="std-sys-SocketAddr-parse" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-parse">std.sys.SocketAddr.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L211" target="_blank" rel="noopener" title="std.sys.SocketAddr.parse on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
@@ -4460,6 +6014,17 @@ pub fn std.sys.SocketAddr.parse(s: str) -> std.sys.SocketAddr fails { std.Malfor
 Parses a strict raw socket address literal (`1.2.3.4:80`, `[::1]:80`, or
 `[fe80::1%1]:80`). This accepts the raw socket text form, not the RFC 6874 URL host
 form, so `%25` is not decoded (`"[fe80::1%251]:80"` parses as `scope_id` `251`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+for s in ["127.0.0.1:80", "[2001:db8::1]:443", "[fe80::1%3]:22"] {
+    std.sys.Stdio.write_out("${std.sys.SocketAddr.parse(s)?}\n")?
+}
+// A bare IPv6 address needs brackets before the port.
+let r = try { "${std.sys.SocketAddr.parse("::1:80")?}" } catch { std.Malformed { .. } => "Malformed" }
+std.sys.Stdio.write_out("::1:80 -> $r\n")?
+```
 
 <div class="ref-item" id="std-sys-SocketAddr-parse_bytes" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-parse_bytes">std.sys.SocketAddr.parse_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L197" target="_blank" rel="noopener" title="std.sys.SocketAddr.parse_bytes on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
@@ -4486,6 +6051,13 @@ pub fn std.sys.SocketAddr.parse_ip(ip: str, port: u16) -> std.sys.SocketAddr fai
 Parses one bare IPv4 or IPv6 literal (such as an entry from [`std.sys.Dns.resolve`](std-sys.html#std-sys-Dns-resolve))
 and pairs it with `port` without performing host I/O.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.SocketAddr.parse_ip("10.0.0.7", 5432)?}\n")?
+std.sys.Stdio.write_out("${std.sys.SocketAddr.parse_ip("2001:db8::7", 5432)?}\n")?
+```
+
 <div class="ref-item" id="std-sys-SocketAddr-port" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-port">std.sys.SocketAddr.port</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L79" target="_blank" rel="noopener" title="std.sys.SocketAddr.port on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
 ```blood sig
@@ -4510,6 +6082,14 @@ pub fn std.sys.SocketAddr.text(a: std.sys.SocketAddr) -> str
 
 Formats `a` in canonical text (`1.2.3.4:80`, `[::1]:80`, or `[fe80::1%1]:80`, omitting `%0`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.SocketAddr.v4(std.sys.Ipv4Addr.LOCALHOST, 80).text()}\n")?
+std.sys.Stdio.write_out("${std.sys.SocketAddr.v6(std.sys.Ipv6Addr.LOCALHOST, 443).text()}\n")?
+std.sys.Stdio.write_out("${std.sys.SocketAddr.v6_scoped(std.sys.Ipv6Addr.parse_bytes(b"fe80::1")?, 80, 1).text()}\n")?
+```
+
 <div class="ref-item" id="std-sys-SocketAddr-unspecified" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-unspecified">std.sys.SocketAddr.unspecified</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L53" target="_blank" rel="noopener" title="std.sys.SocketAddr.unspecified on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
 ```blood sig
@@ -4517,6 +6097,13 @@ pub fn std.sys.SocketAddr.unspecified(port: u16) -> std.sys.SocketAddr
 ```
 
 Builds the IPv4 unspecified socket address `0.0.0.0:<port>`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Listen on every IPv4 interface.
+std.sys.Stdio.write_out("${std.sys.SocketAddr.unspecified(8080)}\n")?
+```
 
 <div class="ref-item" id="std-sys-SocketAddr-unspecified_v6" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-unspecified_v6">std.sys.SocketAddr.unspecified_v6</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L58" target="_blank" rel="noopener" title="std.sys.SocketAddr.unspecified_v6 on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
@@ -4526,6 +6113,14 @@ pub fn std.sys.SocketAddr.unspecified_v6(port: u16) -> std.sys.SocketAddr
 
 Builds the IPv6 unspecified socket address `[::]:<port>`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let any: std.sys.SocketAddr = std.sys.SocketAddr.unspecified_v6(8080)
+std.sys.Stdio.write_out("${any.text()}\n")?
+std.sys.Stdio.write_out("port ${any.port()}, ip ${any.ip()}\n")?
+```
+
 <div class="ref-item" id="std-sys-SocketAddr-v4" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-v4">std.sys.SocketAddr.v4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L20" target="_blank" rel="noopener" title="std.sys.SocketAddr.v4 on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
 ```blood sig
@@ -4533,6 +6128,14 @@ pub fn std.sys.SocketAddr.v4(ip: std.sys.Ipv4Addr, port: u16) -> std.sys.SocketA
 ```
 
 Builds an IPv4 socket address.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let a = std.sys.SocketAddr.v4(std.sys.Ipv4Addr.from_octets([192u8, 168u8, 0u8, 1u8]), 53)
+std.sys.Stdio.write_out("$a\n")?
+std.sys.Stdio.write_out("${std.sys.SocketAddr.v4(std.sys.Ipv4Addr.UNSPECIFIED, 0)}\n")?
+```
 
 <div class="ref-item" id="std-sys-SocketAddr-v6" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-v6">std.sys.SocketAddr.v6</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L25" target="_blank" rel="noopener" title="std.sys.SocketAddr.v6 on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
@@ -4542,6 +6145,14 @@ pub fn std.sys.SocketAddr.v6(ip: std.sys.Ipv6Addr, port: u16) -> std.sys.SocketA
 
 Builds an unscoped (`scope_id == 0`) IPv6 socket address.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let a = std.sys.SocketAddr.v6(std.sys.Ipv6Addr.parse("2001:db8::5")?, 853)
+std.sys.Stdio.write_out("$a\n")?
+match a { .V6 { scope_id, .. } => std.sys.Stdio.write_out("scope_id $scope_id\n")?, _ => () }
+```
+
 <div class="ref-item" id="std-sys-SocketAddr-v6_scoped" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-v6_scoped">std.sys.SocketAddr.v6_scoped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L30" target="_blank" rel="noopener" title="std.sys.SocketAddr.v6_scoped on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
 ```blood sig
@@ -4549,6 +6160,15 @@ pub fn std.sys.SocketAddr.v6_scoped(ip: std.sys.Ipv6Addr, port: u16, scope_id: u
 ```
 
 Builds an IPv6 socket address with an explicit numeric `scope_id`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let link: std.sys.Ipv6Addr = std.sys.Ipv6Addr.parse_bytes(b"fe80::1")?
+std.sys.Stdio.write_out("${std.sys.SocketAddr.v6_scoped(link, 22, 3)}\n")?
+// Scope 0 is left out of the text.
+std.sys.Stdio.write_out("${std.sys.SocketAddr.v6_scoped(link, 22, 0)}\n")?
+```
 
 <div class="ref-item" id="std-sys-SocketAddr-with_port" data-of="std.sys.SocketAddr"><a class="ref-name" href="#std-sys-SocketAddr-with_port">std.sys.SocketAddr.with_port</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/socket_addr.blood#L105" target="_blank" rel="noopener" title="std.sys.SocketAddr.with_port on GitHub">std/sys/socket_addr.blood ↗</a></div>
 
@@ -4568,6 +6188,19 @@ pub enum std.sys.SockKind { Stream, Datagram }
 
 What a socket carries: a byte stream (TCP) or datagrams (UDP).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    // Stream is TCP, Datagram is UDP.
+    for kind in [std.sys.SockKind.Stream, std.sys.SockKind.Datagram] {
+        let s = std.sys.Net.socket(.V4, kind)?
+        std.sys.Net.close_quiet(move s)
+        std.sys.Stdio.write_out("opened a ${if kind is .Stream { "TCP" } else { "UDP" }} socket\n")?
+    }
+}
+```
+
 <div class="ref-item" id="std-sys-StdinMode"><a class="ref-name" href="#std-sys-StdinMode">std.sys.StdinMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L240" target="_blank" rel="noopener" title="std.sys.StdinMode on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -4576,6 +6209,15 @@ pub enum std.sys.StdinMode { Inherit, Null, Pipe }
 
 Where a child's stdin comes from: inherited from the caller (`Inherit`), connected to the
 host null device (`Null`), or fed through a pipe the caller owns (`Pipe`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let opts = std.sys.SpawnOptions.piped()
+opts.stdin = .Null
+let label = match opts.stdin { .Inherit => "inherit", .Null => "null device", .Pipe => "pipe" }
+std.sys.Stdio.write_out("child stdin: $label\n")?
+```
 
 <div class="ref-item" id="std-sys-Stream"><a class="ref-name" href="#std-sys-Stream">std.sys.Stream</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L254" target="_blank" rel="noopener" title="std.sys.Stream on GitHub">std/sys.blood ↗</a></div>
 
@@ -4594,6 +6236,16 @@ it once, like `>log 2>&1` (or `>>log 2>&1`).
 - `File { path: str, append: bool }`: Without `append`, an existing file can be emptied even if the program then fails to start.
 - `MergeStdout`: Redirects `stderr` to `stdout` (like `2>&1`). Only valid on `stderr`; using it on `stdout` fails `IoKind.Invalid`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let cmd = std.sys.command("cc")
+cmd.stdout = .File { path: "build.log" }
+cmd.stderr = .MergeStdout
+std.sys.Stdio.write_out("stdout to a file: ${cmd.stdout is .File}, append: ${cmd.stdout == std.sys.Stream.File { path: "build.log", append: true }}\n")?
+std.sys.Stdio.write_out("stderr merged: ${cmd.stderr == std.sys.Stream.MergeStdout}\n")?
+```
+
 <div class="ref-item" id="std-sys-UringSendPush"><a class="ref-name" href="#std-sys-UringSendPush">std.sys.UringSendPush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/uring.blood#L161" target="_blank" rel="noopener" title="std.sys.UringSendPush on GitHub">std/sys/uring.blood ↗</a></div>
 
 ```blood sig
@@ -4603,6 +6255,19 @@ pub enum std.sys.UringSendPush { Queued, Empty { buf: std.bytes.Bytes }, Full { 
 Outcome of [`std.sys.Uring.push_send`](std-sys.html#std-sys-Uring-push_send). On `Queued`, the ring owns the moved buffer and keeps
 its backing allocation alive and unmutated until the matching `SEND` CQE completes (or
 [`std.sys.Uring.close`](std-sys.html#std-sys-Uring-close) drains it). On `Empty` or `Full`, the caller immediately regains `buf`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// On Empty or Full the caller gets its buffer back to retry later.
+let outcome: std.sys.UringSendPush = std.sys.UringSendPush.Full { buf: std.bytes.Bytes.from_vec(std.bytes.of_str("hello")) }
+let r: str = match outcome {
+    std.sys.UringSendPush.Queued => "queued",
+    std.sys.UringSendPush.Empty { buf } => "nothing to send (${buf.len()} bytes)",
+    std.sys.UringSendPush.Full { buf } => "ring full, kept ${buf.len()} bytes",
+}
+std.sys.Stdio.write_out("$r\n")?
+```
 
 <div class="ref-item" id="std-sys-WhichMode"><a class="ref-name" href="#std-sys-WhichMode">std.sys.WhichMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L1249" target="_blank" rel="noopener" title="std.sys.WhichMode on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -4615,6 +6280,20 @@ Windows scripts.
 
 - `BinaryOnly`: Native executables only: strict Windows allowlist permitting ONLY `.exe` and `.com` (case-insensitive, after stripping trailing dots/spaces), rejecting `.bat`, `.cmd`, `.vbs`, `.js`, `.wsf`, `.msc`, `.txt`, and NTFS Alternate Data Streams (`:` after prefix).
 - `AllowScripts`: Also permits script extensions on Windows (while still rejecting NTFS Alternate Data Streams and CWD/relative `PATH` entries).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// The mode matters on Windows (.bat, .cmd); on POSIX both find the same file.
+provide { std.sys.MemFs, std.sys.Env.Test } {
+    std.sys.Fs.make_dir_all("/bin")?
+    std.sys.Fs.write("/bin/deploy", std.bytes.of_str("#!/bin/sh"))?
+    std.sys.Env.Test.set("PATH", "/bin")
+    for m in [std.sys.WhichMode.BinaryOnly, std.sys.WhichMode.AllowScripts] {
+        std.sys.Stdio.write_out("${std.sys.which("deploy", m) ?? "(none)"}\n")?
+    }
+}
+```
 
 <div class="ref-item" id="std-sys-WinConsoleRead"><a class="ref-name" href="#std-sys-WinConsoleRead">std.sys.WinConsoleRead</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host/console_read.blood#L6" target="_blank" rel="noopener" title="std.sys.WinConsoleRead on GitHub">std/sys/pal/win/host/console_read.blood ↗</a></div>
 
@@ -4670,6 +6349,18 @@ pub enum std.sys.WinWatchInfoClass { Extended, Basic }
 ```
 
 Which Win32 directory-change information class to arm on a root handle.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+for c in [std.sys.WinWatchInfoClass.Extended, std.sys.WinWatchInfoClass.Basic] {
+    let api: str = match c {
+        std.sys.WinWatchInfoClass.Extended => "ReadDirectoryChangesExW",
+        std.sys.WinWatchInfoClass.Basic => "ReadDirectoryChangesW",
+    }
+    std.sys.Stdio.write_out("$api\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-WinWideStorage"><a class="ref-name" href="#std-sys-WinWideStorage">std.sys.WinWideStorage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/paths.blood#L29" target="_blank" rel="noopener" title="std.sys.WinWideStorage on GitHub">std/sys/pal/win/paths.blood ↗</a></div>
 
@@ -5023,6 +6714,16 @@ pub service std.sys.Caps default std.sys.Caps.Live
 
 Capability service for probing optional OS/kernel features.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Caps.Empty answers No for everything, so code takes its fallback path.
+provide { std.sys.Caps.Empty } {
+    let st: std.sys.CapState = std.sys.Caps.query(std.sys.Cap.IoUring)
+    std.sys.Stdio.write_out("${std.sys.Cap.IoUring.name()}: $st, fallback ${std.sys.Cap.IoUring.fallback()}\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-Caps">
 
 <p class="ref-sub">Operations</p>
@@ -5049,6 +6750,19 @@ layer of your own.
 link. Import the host's time as a `shareable extern service` and provide a layer over it:
 `layer HostClock: std.sys.Clock needs { Host } { fn now() -> u64 { Host.now_ns() } .. }`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Clock.Test starts at 0 and only moves when driven, so the output never changes.
+provide { std.sys.Clock.Test } {
+    let start = std.sys.Clock.now()
+    std.sys.Clock.sleep(std.time.millis(250))
+    let end = std.sys.Clock.now()
+    std.sys.Stdio.write_out("slept ${(end - start) / 1_000_000} ms\n")?
+    std.sys.Stdio.write_out("wall: ${std.time.utc(std.sys.Clock.wall())}\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-Clock">
 
 <p class="ref-sub">Operations</p>
@@ -5061,6 +6775,18 @@ fn std.sys.Clock.now() -> u64
 
 Nanoseconds from an arbitrary fixed point, for measuring elapsed time.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// now() is for measuring time between two readings.
+provide { std.sys.Clock.Test } {
+    let t0 = std.sys.Clock.now()
+    std.sys.Clock.Test.advance(std.time.millis(42))
+    let t1 = std.sys.Clock.now()
+    std.sys.Stdio.write_out("t0 = $t0, t1 = $t1, elapsed = ${(t1 - t0) / 1_000_000} ms\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Clock-sleep" data-of="std.sys.Clock"><a class="ref-name" href="#std-sys-Clock-sleep">std.sys.Clock.sleep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L19" target="_blank" rel="noopener" title="std.sys.Clock.sleep on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -5070,6 +6796,17 @@ fn std.sys.Clock.sleep(d: std.time.Duration)
 Blocks for at least about `d` (microsecond resolution natively); a `d` of zero or less
 returns at once.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Under Clock.Test a sleep returns at once and moves the clock forward.
+provide { std.sys.Clock.Test } {
+    std.sys.Clock.sleep(std.time.seconds(2))
+    std.sys.Clock.sleep(std.time.millis(-5))
+    std.sys.Stdio.write_out("clock now reads ${std.sys.Clock.now() / 1_000_000} ms\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Clock-wall" data-of="std.sys.Clock"><a class="ref-name" href="#std-sys-Clock-wall">std.sys.Clock.wall</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L12" target="_blank" rel="noopener" title="std.sys.Clock.wall on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -5077,6 +6814,17 @@ fn std.sys.Clock.wall() -> std.time.Timestamp
 ```
 
 Wall-clock UTC time as a `std.time.Timestamp`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Clock.Test's wall clock starts at the Unix epoch.
+provide { std.sys.Clock.Test } {
+    std.sys.Clock.Test.advance(std.time.seconds(86_400 + 3_600))
+    let t = std.sys.Clock.wall()
+    std.sys.Stdio.write_out("${t.ns} ns = ${std.time.utc(t)}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Clock-zone_offset" data-of="std.sys.Clock"><a class="ref-name" href="#std-sys-Clock-zone_offset">std.sys.Clock.zone_offset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L16" target="_blank" rel="noopener" title="std.sys.Clock.zone_offset on GitHub">std/sys.blood ↗</a></div>
 
@@ -5088,6 +6836,28 @@ Seconds east of UTC at `t` in the local time zone, daylight saving included (`36
 UTC+1, `-25200` for PDT). Fails `IoError` when the zone can't answer, rather than reading
 as UTC.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }" data-top>Example</p>
+
+```blood show
+// Reports UTC+1 for every instant, like Central European winter time.
+layer CetClockA: std.sys.Clock {
+    fn now() -> u64 { 0 }
+    fn wall() -> std.time.Timestamp { std.time.Timestamp { ns: 0 } }
+    fn zone_offset(_t: std.time.Timestamp) -> i64 fails { std.sys.IoError } { 3600 }
+    fn sleep(_d: std.time.Duration) {}
+}
+```
+
+```blood show
+provide { std.sys.Clock.Fixed } {
+    std.sys.Stdio.write_out("Clock.Fixed: ${std.sys.Clock.zone_offset(std.time.Timestamp { ns: 0 })?} s\n")?
+}
+provide { CetClockA } {
+    let off = std.sys.Clock.zone_offset(std.sys.Clock.wall())?
+    std.sys.Stdio.write_out("CetClockA: $off s = UTC+${off / 3600}\n")?
+}
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-Dns"><a class="ref-name" href="#std-sys-Dns">std.sys.Dns</a><a class="ref-of" href="#of-std-sys-Dns">1 operation</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/dns.blood#L250" target="_blank" rel="noopener" title="std.sys.Dns on GitHub">std/sys/dns.blood ↗</a></div>
@@ -5097,6 +6867,23 @@ pub shareable service std.sys.Dns default std.sys.Dns.Live
 ```
 
 Hostname and IP-literal resolution to canonical IPv4 / IPv6 text addresses.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Dns.Memory answers from a table, with no network.
+provide { std.sys.Dns.Memory } {
+    std.sys.DnsTable.set("db.internal", ["10.0.0.5", "10.0.0.6"])
+    for a in std.sys.Dns.resolve("db.internal")? {
+        std.sys.Stdio.write_out("$a\n")?
+    }
+    let r = try { "${std.sys.Dns.resolve("nope.internal")?.len()} addresses" } catch {
+        std.sys.DnsError.NotFound { host } => "not found: $host",
+        _ => "other error",
+    }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
 
 <div class="ref-members" id="of-std-sys-Dns">
 
@@ -5111,6 +6898,19 @@ fn std.sys.Dns.resolve(host: str) -> std.Vec<str> fails { DnsError }
 Resolves `host` to one or more canonical address strings (dotted-quad IPv4 and RFC 5952
 IPv6), preserving resolver order without duplicates.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Dns.Memory } {
+    std.sys.DnsTable.set("api.example.com", ["2001:db8::10", "192.0.2.10"])
+    // Lookups ignore ASCII case.
+    let addrs = std.sys.Dns.resolve("API.Example.COM")?
+    std.sys.Stdio.write_out("${addrs.len()} addresses: ${addrs[0]}, ${addrs[1]}\n")?
+    let r = try { std.sys.Dns.resolve("bad host")?.len(); "ok" } catch { std.sys.DnsError.InvalidHost { host } => "invalid: \"$host\"", _ => "other" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-DnsTable"><a class="ref-name" href="#std-sys-DnsTable">std.sys.DnsTable</a><a class="ref-of" href="#of-std-sys-DnsTable">5 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/dns.blood#L408" target="_blank" rel="noopener" title="std.sys.DnsTable on GitHub">std/sys/dns.blood ↗</a></div>
@@ -5123,6 +6923,21 @@ Control surface paired with `std.sys.Dns.Memory`: seeds addresses or simulated f
 `provide { std.sys.Dns.Memory } { .. }` block without any network or OS call. Custom resolver
 tests can shadow `std.sys.Dns` inside `provide { std.sys.Dns.Memory }` and read the outer seeded
 table via `std.sys.DnsTable.lookup`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Dns.Memory } {
+    std.sys.DnsTable.set("a.test", ["192.0.2.1"])
+    std.sys.DnsTable.set("b.test", ["192.0.2.2"])
+    std.sys.DnsTable.remove("a.test")
+    let a = try { std.sys.Dns.resolve("a.test")?.len() } catch { _ => 0 }
+    std.sys.Stdio.write_out("a.test: $a, b.test: ${std.sys.DnsTable.lookup("b.test")?[0]}\n")?
+    std.sys.DnsTable.clear()
+    let b = try { std.sys.Dns.resolve("b.test")?.len() } catch { _ => 0 }
+    std.sys.Stdio.write_out("after clear, b.test: $b\n")?
+}
+```
 
 <div class="ref-members" id="of-std-sys-DnsTable">
 
@@ -5152,10 +6967,36 @@ fn std.sys.DnsTable.remove(host: str)
 fn std.sys.DnsTable.set(host: str, addrs: std.Vec<str>)
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Dns.Memory } {
+    std.sys.DnsTable.set("svc.local", ["10.0.0.1"])
+    // Setting again replaces the list.
+    std.sys.DnsTable.set("svc.local", ["10.0.0.2", "10.0.0.3"])
+    std.sys.Stdio.write_out("${std.sys.Dns.resolve("svc.local")?.len()} addresses, first ${std.sys.Dns.resolve("svc.local")?[0]}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-DnsTable-set_error" data-of="std.sys.DnsTable"><a class="ref-name" href="#std-sys-DnsTable-set_error">std.sys.DnsTable.set_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/dns.blood#L411" target="_blank" rel="noopener" title="std.sys.DnsTable.set_error on GitHub">std/sys/dns.blood ↗</a></div>
 
 ```blood sig
 fn std.sys.DnsTable.set_error(host: str, err: DnsError)
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Dns.Memory } {
+    std.sys.DnsTable.set("example.test", ["192.0.2.10"])
+    std.sys.DnsTable.set_error("flaky.test", std.sys.DnsError.TemporaryFailure { host: "flaky.test" })
+    std.sys.Stdio.write_out("example.test -> ${std.sys.Dns.resolve("example.test")?[0]}\n")?
+    let r: str = try { std.sys.Dns.resolve("flaky.test")?[0] } catch {
+        std.sys.DnsError.TemporaryFailure { host } => "temporary failure for $host",
+        _ => "other error",
+    }
+    std.sys.Stdio.write_out("flaky.test -> $r\n")?
+}
 ```
 
 </div>
@@ -5168,6 +7009,18 @@ pub service std.sys.Env default std.sys.SystemEnv
 
 The process's environment variables and command-line arguments.
 `Env.Snapshot` serves it from one immutable `environ` snapshot, ready for `shareable service`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("LANG", "en_US.UTF-8")
+    std.sys.Env.Test.push_arg("--verbose")
+    std.sys.Stdio.write_out("LANG = ${std.sys.Env.var("LANG") ?? "(unset)"}\n")?
+    std.sys.Stdio.write_out("HOME = ${std.sys.Env.var("HOME") ?? "(unset)"}\n")?
+    std.sys.Stdio.write_out("first arg = ${std.sys.Env.arg(0) ?? "(none)"}\n")?
+}
+```
 
 <div class="ref-members" id="of-std-sys-Env">
 
@@ -5184,6 +7037,19 @@ The `i`th argument after the program's name (`argv[i + 1]`; under `blood run`, t
 `std.sys.Process.self_path`. Bytes that aren't UTF-8 become `U+FFFD`; `arg_bytes` returns
 them unchanged.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.push_arg("build")
+    std.sys.Env.Test.push_arg("--release")
+    // Index 0 is the first argument after the program name.
+    for i: u64 in 0..3 {
+        std.sys.Stdio.write_out("arg $i: ${std.sys.Env.arg(i) ?? "(none)"}\n")?
+    }
+}
+```
+
 <div class="ref-item" id="std-sys-Env-arg_bytes" data-of="std.sys.Env"><a class="ref-name" href="#std-sys-Env-arg_bytes">std.sys.Env.arg_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L30" target="_blank" rel="noopener" title="std.sys.Env.arg_bytes on GitHub">std/sys/host.blood ↗</a></div>
 
 ```blood sig
@@ -5192,6 +7058,18 @@ fn std.sys.Env.arg_bytes(i: u64) -> std.Option<std.bytes.Bytes>
 
 Raw OS bytes of the `i`th argument after the program's name (`argv[i + 1]`), or `None`
 past the last, without lossy `U+FFFD` decoding.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.push_arg_bytes([0x66u8, 0xffu8])
+    // arg turns the bad byte into U+FFFD; arg_bytes keeps it.
+    std.sys.Stdio.write_out("arg: ${std.sys.Env.arg(0) ?? "-"}\n")?
+    let raw = std.sys.Env.arg_bytes(0) ?? std.bytes.Bytes.new()
+    std.sys.Stdio.write_out("arg_bytes: ${raw.len()} bytes, second is 0x${std.text.to_hex([raw.view_of()[1]])}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Env-arg0_bytes" data-of="std.sys.Env"><a class="ref-name" href="#std-sys-Env-arg0_bytes">std.sys.Env.arg0_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L27" target="_blank" rel="noopener" title="std.sys.Env.arg0_bytes on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -5202,6 +7080,15 @@ fn std.sys.Env.arg0_bytes() -> std.Option<std.bytes.Bytes>
 Raw OS bytes of the program's own name (`argv[0]`), or `None` when the active layer
 provides no argument table. Layers that omit this method default to `None`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Layers with no argument table, such as Env.Fixed, answer None.
+provide { std.sys.Env.Fixed(std.sys.EnvMap.empty()) } {
+    std.sys.Stdio.write_out("argv[0]: ${std.sys.Env.arg0_bytes() is .Some}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Env-hostname" data-of="std.sys.Env"><a class="ref-name" href="#std-sys-Env-hostname">std.sys.Env.hostname</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L32" target="_blank" rel="noopener" title="std.sys.Env.hostname on GitHub">std/sys/host.blood ↗</a></div>
 
 ```blood sig
@@ -5209,6 +7096,15 @@ fn std.sys.Env.hostname() -> str fails { IoError }
 ```
 
 The machine's network name, `uname`'s `nodename`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set_hostname("build-01")
+    std.sys.Stdio.write_out("${std.sys.Env.hostname()?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Env-var" data-of="std.sys.Env"><a class="ref-name" href="#std-sys-Env-var">std.sys.Env.var</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L12" target="_blank" rel="noopener" title="std.sys.Env.var on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -5219,6 +7115,19 @@ fn std.sys.Env.var(name: str) -> std.Option<str>
 The strict UTF-8 value of environment variable `name`, or `None` when it is unset, `name`
 is invalid (empty, `=`, or NUL), or the value is not valid UTF-8. Never produces `U+FFFD`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("PORT", "8080")
+    let port = std.sys.Env.var("PORT") ?? "3000"
+    let host = std.sys.Env.var("HOST") ?? "localhost"
+    std.sys.Stdio.write_out("$host:$port\n")?
+    // An invalid name is just None.
+    std.sys.Stdio.write_out("empty name: ${std.sys.Env.var("") is .None}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Env-var_bytes" data-of="std.sys.Env"><a class="ref-name" href="#std-sys-Env-var_bytes">std.sys.Env.var_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L15" target="_blank" rel="noopener" title="std.sys.Env.var_bytes on GitHub">std/sys/host.blood ↗</a></div>
 
 ```blood sig
@@ -5227,6 +7136,18 @@ fn std.sys.Env.var_bytes(name: str) -> std.Option<std.bytes.Bytes>
 
 Lossless raw OS bytes of environment variable `name`, or `None` only when it is unset or
 `name` is invalid. On Windows unpaired UTF-16 surrogates use WTF-8 (matching `arg_bytes`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set_bytes("NAME", [0x63u8, 0x61u8, 0x66u8, 0xe9u8])?
+    // var refuses bytes that are not UTF-8; var_bytes keeps them.
+    std.sys.Stdio.write_out("var: ${std.sys.Env.var("NAME") ?? "(None)"}\n")?
+    let raw = std.sys.Env.var_bytes("NAME") ?? std.bytes.Bytes.new()
+    std.sys.Stdio.write_out("var_bytes: ${raw.len()} bytes, last 0x${std.text.to_hex([raw.view_of()[3]])}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Env-vars_bytes" data-of="std.sys.Env"><a class="ref-name" href="#std-sys-Env-vars_bytes">std.sys.Env.vars_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L19" target="_blank" rel="noopener" title="std.sys.Env.vars_bytes on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -5237,6 +7158,18 @@ fn std.sys.Env.vars_bytes() -> std.Vec<EnvEntryBytes>
 All environment entries as raw `(key, value)` byte pairs split once at the first `=`, in
 layer order. Entries without `=` or with an empty key (such as Windows hidden per-drive
 entries `=C:=...`) are omitted.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("A", "1")
+    std.sys.Env.Test.set_bytes("RAW", [0xffu8, 0x41u8])?
+    for e in std.sys.Env.vars_bytes() {
+        std.sys.Stdio.write_out("${e.key.to_str()?}: ${e.value.len()} bytes\n")?
+    }
+}
+```
 
 <p class="ref-sub">Methods</p>
 
@@ -5250,6 +7183,18 @@ Captures the active environment into an [`std.sys.EnvMap`](std-sys.html#std-sys-
 keeping every valid entry in order (first-wins on lookup) and skipping any entry that violates
 OS key/value invariants (empty key, `=` in key, or embedded NUL).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("STAGE", "beta")
+    let snap = std.sys.Env.snapshot()
+    std.sys.Env.Test.set("STAGE", "prod")
+    // The snapshot keeps the value it saw.
+    std.sys.Stdio.write_out("snapshot ${snap.get("STAGE") ?? "-"}, live ${std.sys.Env.var("STAGE") ?? "-"}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Env-var_non_empty" data-of="std.sys.Env"><a class="ref-name" href="#std-sys-Env-var_non_empty">std.sys.Env.var_non_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L455" target="_blank" rel="noopener" title="std.sys.Env.var_non_empty on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -5257,6 +7202,17 @@ pub fn std.sys.Env.var_non_empty(name: str) -> std.Option<str> needs { std.sys.E
 ```
 
 The value of `name`, mapping both unset and empty (`""`) values to `None`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("EDITOR", "")
+    std.sys.Stdio.write_out("var: ${std.sys.Env.var("EDITOR") is .Some}\n")?
+    let editor = std.sys.Env.var_non_empty("EDITOR") ?? "vi"
+    std.sys.Stdio.write_out("editor: $editor\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Env-var_strict" data-of="std.sys.Env"><a class="ref-name" href="#std-sys-Env-var_strict">std.sys.Env.var_strict</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L464" target="_blank" rel="noopener" title="std.sys.Env.var_strict on GitHub">std/sys/env.blood ↗</a></div>
 
@@ -5267,6 +7223,20 @@ pub fn std.sys.Env.var_strict(name: str) -> std.Option<str> needs { std.sys.Env 
 Like [`std.sys.Env.var`](std-sys.html#std-sys-Env-var), except a present value whose raw bytes are not valid UTF-8 fails
 with `std.Malformed { at }` instead of collapsing to `None`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("LANG", "en_US.UTF-8")
+    std.sys.Env.Test.set_bytes("RAW", b"caf\xff!")?
+    std.sys.Stdio.write_out("LANG: ${std.sys.Env.var_strict("LANG")? ?? "(unset)"}\n")?
+    let r: str = try { std.sys.Env.var_strict("RAW")? ?? "(unset)" } catch { std.Malformed { at } => "Malformed at byte $at" }
+    std.sys.Stdio.write_out("RAW: $r\n")?
+    // Plain var collapses the same bad value to None.
+    std.sys.Stdio.write_out("var(RAW): ${std.sys.Env.var("RAW") ?? "(none)"}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Env-vars" data-of="std.sys.Env"><a class="ref-name" href="#std-sys-Env-vars">std.sys.Env.vars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L473" target="_blank" rel="noopener" title="std.sys.Env.vars on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -5275,6 +7245,16 @@ pub fn std.sys.Env.vars() -> Vec<(str, str)> needs { std.sys.Env }
 
 All environment entries whose key and value are both valid UTF-8, preserving order and
 skipping non-UTF-8 entries (never producing `U+FFFD`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Fixed(std.sys.EnvMap.from([("HOME", "/home/ada"), ("SHELL", "/bin/zsh")])?) } {
+    for (k, v) in std.sys.Env.vars() {
+        std.sys.Stdio.write_out("$k=$v\n")?
+    }
+}
+```
 
 </div>
 
@@ -5317,6 +7297,20 @@ pub shareable service std.sys.Fs default std.sys.SystemFs
 Host filesystem access: whole-file reads, atomic writes, directory listings, metadata and
 path mutations.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Code names std.sys.Fs; the caller picks the layer. MemFs keeps files in memory.
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/app/data")?
+    std.sys.Fs.write("/app/data/notes.txt", std.bytes.of_str("hello"))?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/app/data/notes.txt")?}\n")?
+    for e in std.sys.Fs.list("/app")? {
+        std.sys.Stdio.write_out("${e.name} (${e.kind})\n")?
+    }
+}
+```
+
 <div class="ref-members" id="of-std-sys-Fs">
 
 <p class="ref-sub">Operations</p>
@@ -5332,10 +7326,34 @@ this directory and its pinned subdirectories using native descriptor-relative ca
 A reopened directory must match the still-open `dir` by file identity. Forwarding
 [`std.sys.Fs.native_fd`](std-sys.html#std-sys-Fs-native_fd) alone leaves these mutations under layer control.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Only SystemFs answers true; MemFs keeps every change under the layer.
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/work")?
+    let dir: std.os.Fd = std.sys.Fs.open("/work", std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move dir)
+    std.sys.Stdio.write_out("MemFs: ${std.sys.Fs.allow_native_child_mutations(dir)}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-close" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-close">std.sys.Fs.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L236" target="_blank" rel="noopener" title="std.sys.Fs.close on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
 fn std.sys.Fs.close(move fd: std.os.Fd) fails { IoError }
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let fd = std.sys.Fs.open("/f.txt", .Truncate)?
+    std.sys.Fs.write_all(fd, "done") ?? ()
+    // close takes the descriptor by move, so it cannot be used again.
+    std.sys.Fs.close(move fd)?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/f.txt")?}\n")?
+}
 ```
 
 <div class="ref-item" id="std-sys-Fs-copy_file_with" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-copy_file_with">std.sys.Fs.copy_file_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L221" target="_blank" rel="noopener" title="std.sys.Fs.copy_file_with on GitHub">std/sys/fs.blood ↗</a></div>
@@ -5347,6 +7365,19 @@ fn std.sys.Fs.copy_file_with(from: str, to: str, opts: CopyOptions) -> u64 fails
 Copies the regular file at `from` to `to` under `opts`, answering the bytes copied.
 Never follows symlinks at either end, rejects self-copy/hardlinks, and publishes atomically.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/a.txt", std.bytes.of_str("new"))?
+    std.sys.Fs.write("/b.txt", std.bytes.of_str("keep me"))?
+    let opts = std.sys.CopyOptions { overwrite: .FailIfExists }
+    let r = try { "${std.sys.Fs.copy_file_with("/a.txt", "/b.txt", opts)?} bytes" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("onto b.txt: $r, b.txt = ${std.sys.Fs.read_text("/b.txt")?}\n")?
+    std.sys.Stdio.write_out("onto c.txt: ${std.sys.Fs.copy_file_with("/a.txt", "/c.txt", opts)?} bytes\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-create_dir_mode" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-create_dir_mode">std.sys.Fs.create_dir_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L162" target="_blank" rel="noopener" title="std.sys.Fs.create_dir_mode on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5356,6 +7387,18 @@ fn std.sys.Fs.create_dir_mode(path: str, mode: u32) fails { IoError }
 Creates `path` atomically with permission bits `mode` (masked by umask; e.g. `0o700` = `448`
 for private scratch directories). In-memory/simulated layers ignore POSIX mode bits.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    // 0o700 is 448. MemFs ignores the mode bits.
+    std.sys.Fs.create_dir_mode("/private", 448)?
+    std.sys.Stdio.write_out("/private is a ${std.sys.Fs.stat("/private")?.kind}\n")?
+    let r = try { std.sys.Fs.create_dir_mode("/private", 448)?; "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("again: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-create_dir_mode_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-create_dir_mode_os">std.sys.Fs.create_dir_mode_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L261" target="_blank" rel="noopener" title="std.sys.Fs.create_dir_mode_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5363,6 +7406,16 @@ fn std.sys.Fs.create_dir_mode_os(path: std.path.OsPath, mode: u32) fails { IoErr
 ```
 
 Creates directory at lossless `OsPath` `path` with permission bits `mode`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    // 0o750 is 488. MemFs ignores mode bits.
+    std.sys.Fs.create_dir_mode_os(std.path.OsPath.from_str("/cache"), 488)?
+    std.sys.Stdio.write_out("${std.sys.Fs.stat("/cache")?.kind}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-exchange" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-exchange">std.sys.Fs.exchange</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L299" target="_blank" rel="noopener" title="std.sys.Fs.exchange on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5380,6 +7433,19 @@ multi-step rename: [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs) fails `st
 on WASM, and propagates unsupported-filesystem errors unchanged. Layers that do not
 override this op fail `std.os.ENOTSUP`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/a.txt", "alpha")?
+    std.sys.write_text("/b.txt", "beta")?
+    std.sys.Fs.exchange("/a.txt", "/b.txt")?
+    std.sys.Stdio.write_out("a.txt: ${std.sys.Fs.read_text("/a.txt")?}, b.txt: ${std.sys.Fs.read_text("/b.txt")?}\n")?
+    let r: str = try { std.sys.Fs.exchange("/a.txt", "/missing")?; "ok" } catch { e => "error: $e" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-exists" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-exists">std.sys.Fs.exists</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L173" target="_blank" rel="noopener" title="std.sys.Fs.exists on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5389,6 +7455,18 @@ fn std.sys.Fs.exists(path: str) -> bool fails { IoError }
 Whether anything stands at `path` (`lstat`, so a dangling symlink counts). A missing
 entry, or a parent that is no directory, answers `false`; any other failure fails.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/a.txt", std.bytes.of_str("x"))?
+    std.sys.Stdio.write_out("/a.txt: ${std.sys.Fs.exists("/a.txt")?}\n")?
+    std.sys.Stdio.write_out("/b.txt: ${std.sys.Fs.exists("/b.txt")?}\n")?
+    // A parent that is a file answers false, not an error.
+    std.sys.Stdio.write_out("/a.txt/c: ${std.sys.Fs.exists("/a.txt/c")?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-exists_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-exists_os">std.sys.Fs.exists_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L249" target="_blank" rel="noopener" title="std.sys.Fs.exists_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5397,6 +7475,17 @@ fn std.sys.Fs.exists_os(path: std.path.OsPath) -> bool fails { IoError }
 
 Whether anything stands at lossless `OsPath` `path` (`lstat`, so a dangling symlink counts).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.symlink("/nowhere", "/dangling")?
+    // A dangling symlink still counts: something stands there.
+    std.sys.Stdio.write_out("dangling: ${std.sys.Fs.exists_os(std.path.OsPath.from_str("/dangling"))?}\n")?
+    std.sys.Stdio.write_out("nowhere: ${std.sys.Fs.exists_os(std.path.OsPath.from_str("/nowhere"))?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-link_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-link_os">std.sys.Fs.link_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L255" target="_blank" rel="noopener" title="std.sys.Fs.link_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5404,6 +7493,18 @@ fn std.sys.Fs.link_os(from: std.path.OsPath, to: std.path.OsPath) fails { IoErro
 ```
 
 Hard-links lossless `OsPath` `from` to `to`, failing `Exists` if `to` already exists.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/a.txt", std.bytes.of_str("shared"))?
+    std.sys.Fs.link_os(std.path.OsPath.from_str("/a.txt"), std.path.OsPath.from_str("/b.txt"))?
+    // Both names lead to the same file.
+    std.sys.Fs.remove("/a.txt")?
+    std.sys.Stdio.write_out("b.txt: ${std.sys.Fs.read_text("/b.txt")?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-list" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-list">std.sys.Fs.list</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L147" target="_blank" rel="noopener" title="std.sys.Fs.list on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5414,6 +7515,20 @@ fn std.sys.Fs.list(dir: str) -> std.Vec<DirEntry> fails { IoError }
 What `dir` holds, without `.`, `..` or names that aren't UTF-8. [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs) sorts it
 by name.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/proj/src")?
+    std.sys.Fs.write("/proj/b.txt", std.bytes.of_str(""))?
+    std.sys.Fs.write("/proj/a.txt", std.bytes.of_str(""))?
+    // MemFs lists in creation order; SystemFs sorts by name.
+    for e in std.sys.Fs.list("/proj")? {
+        std.sys.Stdio.write_out("${e.name}: ${e.kind}\n")?
+    }
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-list_lossless" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-list_lossless">std.sys.Fs.list_lossless</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L150" target="_blank" rel="noopener" title="std.sys.Fs.list_lossless on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5422,6 +7537,18 @@ fn std.sys.Fs.list_lossless(dir: str) -> std.os.DirListing fails { IoError }
 
 Lists `dir` as [`std.sys.Fs.list`](std-sys.html#std-sys-Fs-list) does, plus the raw bytes of any entry name that is not
 valid UTF-8 (`invalid`). UTF-8-only virtual layers inherit empty `invalid` via `list`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/d")?
+    std.sys.Fs.write("/d/ok.txt", std.bytes.of_str(""))?
+    let l = std.sys.Fs.list_lossless("/d")?
+    // invalid holds names that are not UTF-8; MemFs has none.
+    std.sys.Stdio.write_out("${l.entries.len()} entries, ${l.invalid.len()} non-UTF-8 names\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-lock" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-lock">std.sys.Fs.lock</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L200" target="_blank" rel="noopener" title="std.sys.Fs.lock on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5439,6 +7566,24 @@ reserved sentinel byte `0x7FFF_FFFF_0000_0000` fail with `IoKind.Invalid` (`EINV
 test a whole-file lock without waiting, open the file again and lock that descriptor with
 `.ExclusiveNonBlocking`: `IoKind.WouldBlock` means someone holds it.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let a = std.sys.Fs.open("/app.lock", .ReadWriteCreate)?
+    defer std.sys.Fs.close_quiet(move a)
+    std.sys.Fs.lock(a, .Exclusive)?
+    // A second open of the same file cannot take the lock without waiting.
+    let b = std.sys.Fs.open("/app.lock", .ReadWrite)?
+    defer std.sys.Fs.close_quiet(move b)
+    let r = try { std.sys.Fs.lock(b, .ExclusiveNonBlocking)?; "locked" } catch { e => "${e.kind == std.sys.IoKind.WouldBlock}" }
+    std.sys.Stdio.write_out("second lock would block: $r\n")?
+    std.sys.Fs.lock(a, .Unlock)?
+    std.sys.Fs.lock(b, .ExclusiveNonBlocking)?
+    std.sys.Stdio.write_out("after unlock: locked\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-make_dir_all" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-make_dir_all">std.sys.Fs.make_dir_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L176" target="_blank" rel="noopener" title="std.sys.Fs.make_dir_all on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5447,6 +7592,20 @@ fn std.sys.Fs.make_dir_all(path: str) fails { IoError }
 
 Makes the directory `path` and every missing one above it, like `mkdir -p`. A directory
 or symlink already standing at a step is fine; anything else in the way fails `Exists`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/srv/app/logs")?
+    // Running it again is fine.
+    std.sys.Fs.make_dir_all("/srv/app/logs")?
+    std.sys.Stdio.write_out("${std.sys.Fs.stat("/srv/app")?.kind}\n")?
+    std.sys.Fs.write("/srv/file", std.bytes.of_str("x"))?
+    let r = try { std.sys.Fs.make_dir_all("/srv/file/sub")?; "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("through a file: $r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-mmap_ro_fd" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-mmap_ro_fd">std.sys.Fs.mmap_ro_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L269" target="_blank" rel="noopener" title="std.sys.Fs.mmap_ro_fd on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5458,6 +7617,21 @@ Maps the regular file already open as `fd` read-only over that descriptor, witho
 re-resolving any path (no TOCTOU): `SystemFs` maps it directly with one `fstat`, while
 `MemFs`/`SimFs` answer an owned point-in-time snapshot of the open descriptor's bytes.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/blob", std.bytes.of_str("ABCDEF"))?
+    let fd = std.sys.Fs.open("/blob", .Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let m = std.sys.Fs.mmap_ro_fd(fd)?
+    let first = m.byte(0) ?? 0
+    let n = m.len()
+    m.close() ?? ()
+    std.sys.Stdio.write_out("$n bytes, first byte $first ('A')\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-mmap_ro_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-mmap_ro_os">std.sys.Fs.mmap_ro_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L265" target="_blank" rel="noopener" title="std.sys.Fs.mmap_ro_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5465,6 +7639,19 @@ fn std.sys.Fs.mmap_ro_os(path: std.path.OsPath) -> std.ReadMap from {} fails { I
 ```
 
 Maps regular file at lossless `OsPath` `path` read-only as a linear `std.ReadMap`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/table.bin", [1u8, 2u8, 3u8, 4u8])?
+    // MemFs answers a copy; SystemFs maps the file's pages.
+    let m = std.sys.Fs.mmap_ro_os(std.path.OsPath.from_str("/table.bin"))?
+    let line = "${m.len()} bytes, byte 2 = ${m.byte(2) ?? 0}\n"
+    m.close() ?? ()
+    std.sys.Stdio.write_out(line)?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-mmap_shm_ro_fd" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-mmap_shm_ro_fd">std.sys.Fs.mmap_shm_ro_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L273" target="_blank" rel="noopener" title="std.sys.Fs.mmap_shm_ro_fd on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5476,6 +7663,21 @@ Maps the shared-memory regular file already open as `fd` read-only as an aliasin
 `std.SharedReadMap`: another process may write the pages concurrently, so reads go only
 through bounds-checked atomic loads (`load_u32_le`, `load_u64_le`, `copy_out`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/shm")?
+    std.sys.Fs.write("/shm/counters", [7u8, 0u8, 0u8, 0u8, 9u8, 0u8, 0u8, 0u8])?
+    let fd: std.os.Fd = std.sys.Fs.open("/shm/counters", std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let m: std.SharedReadMap = std.sys.Fs.mmap_shm_ro_fd(fd)?
+    let (n, a, b) = (m.len(), m.load_u32_le(0), m.load_u32_le(4))
+    std.SharedReadMap.close(move m)?
+    std.sys.Stdio.write_out("len $n, first u32 $a, second u32 $b\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-native_fd" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-native_fd">std.sys.Fs.native_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L225" target="_blank" rel="noopener" title="std.sys.Fs.native_fd on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5486,6 +7688,18 @@ Opaque [`std.sys.NativeFileFd`](std-sys.html#std-sys-NativeFileFd) witness carry
 a real OS descriptor handled by [`std.sys.SystemFs`](std-sys.html#std-sys-SystemFs) (`Some`), or `None` for virtual,
 in-memory or simulated layers whose descriptors are not kernel file descriptors.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// MemFs descriptors are not kernel descriptors, so there is no native witness.
+provide { std.sys.MemFs } {
+    std.sys.write_text("/f", "x")?
+    let fd: std.os.Fd = std.sys.Fs.open("/f", std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Stdio.write_out("native under MemFs: ${std.sys.Fs.native_fd(fd) is Option.Some}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-open" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-open">std.sys.Fs.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L183" target="_blank" rel="noopener" title="std.sys.Fs.open on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5494,6 +7708,22 @@ fn std.sys.Fs.open(path: str, how: OpenHow) -> std.os.Fd from {} fails { IoError
 
 Opens `path` as `how` asks (permission bits `0644` when it creates the file). The
 descriptor is close-on-exec, and `close` is the only way to give it back.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    {
+        let fd = std.sys.Fs.open("/log.txt", .Append)?
+        defer std.sys.Fs.close_quiet(move fd)
+        std.sys.Fs.write_all(fd, "line 1\n")?
+        std.sys.Fs.write_all(fd, "line 2\n")?
+    }
+    std.sys.Stdio.write_out(std.sys.Fs.read_text("/log.txt")?)?
+    let r = try { let f = std.sys.Fs.open("/log.txt", .CreateNew)?; std.sys.Fs.close(move f)?; "opened" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("CreateNew on an existing file: $r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-open_mode_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-open_mode_os">std.sys.Fs.open_mode_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L239" target="_blank" rel="noopener" title="std.sys.Fs.open_mode_os on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5504,10 +7734,32 @@ fn std.sys.Fs.open_mode_os(path: std.path.OsPath, how: OpenHow, mode: u32) -> st
 Opens lossless `OsPath` `path` as `how` asks with explicit POSIX permission bits `mode`
 when creating a new file (ignored on virtual/in-memory layers).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    // 0o600 is 384: owner read and write. MemFs ignores the mode.
+    let fd = std.sys.Fs.open_mode_os(std.path.OsPath.from_str("/secret.key"), .CreateNew, 384)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, "k3y")?
+    std.sys.Stdio.write_out("${std.sys.Fs.size(fd)?} bytes written\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-read" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read">std.sys.Fs.read</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L127" target="_blank" rel="noopener" title="std.sys.Fs.read on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
 fn std.sys.Fs.read(path: str) -> std.Vec<u8> fails { IoError }
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/data.bin", [1u8, 2u8, 255u8])?
+    let bytes = std.sys.Fs.read("/data.bin")?
+    std.sys.Stdio.write_out("${bytes.len()} bytes, last = ${bytes[2]}\n")?
+}
 ```
 
 <div class="ref-item" id="std-sys-Fs-read_at" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_at">std.sys.Fs.read_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L206" target="_blank" rel="noopener" title="std.sys.Fs.read_at on GitHub">std/sys/fs.blood ↗</a></div>
@@ -5520,6 +7772,22 @@ Appends up to `len` bytes of the file open as `fd`, from file offset `at`, to `i
 (`pread`, so the descriptor's own offset is neither read nor moved): how many landed,
 fewer than `len` only at end of file. A failure leaves `into` as it was.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/abc.txt", std.bytes.of_str("abcdefghij"))?
+    let fd = std.sys.Fs.open("/abc.txt", .Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let buf = std.bytes.Bytes.new()
+    let n = std.sys.Fs.read_at(fd, 3, 4, mut buf)?
+    std.sys.Stdio.write_out("$n bytes at 3: ${buf.to_str()?}\n")?
+    // Near the end it reads fewer.
+    let tail = std.bytes.Bytes.new()
+    std.sys.Stdio.write_out("asked 5 at 8, got ${std.sys.Fs.read_at(fd, 8, 5, mut tail)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-read_into" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_into">std.sys.Fs.read_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L131" target="_blank" rel="noopener" title="std.sys.Fs.read_into on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5530,6 +7798,20 @@ Appends the whole file at `path` to `into`, so a caller reading many files reuse
 buffer. A failure leaves the bytes and length of `into` as they were; its capacity may
 have grown.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/a", std.bytes.of_str("one,"))?
+    std.sys.Fs.write("/b", std.bytes.of_str("two"))?
+    // One buffer for many files: each read appends.
+    let buf = std.bytes.Bytes.new()
+    std.sys.Fs.read_into("/a", mut buf)?
+    std.sys.Fs.read_into("/b", mut buf)?
+    std.sys.Stdio.write_out("${buf.to_str()?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-read_into_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_into_os">std.sys.Fs.read_into_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L241" target="_blank" rel="noopener" title="std.sys.Fs.read_into_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5538,10 +7820,36 @@ fn std.sys.Fs.read_into_os(path: std.path.OsPath, mut into: std.bytes.Bytes) fai
 
 Appends the whole file at lossless `OsPath` `path` to `into`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/part1", std.bytes.of_str("ab"))?
+    std.sys.Fs.write("/part2", std.bytes.of_str("cd"))?
+    let buf = std.bytes.Bytes.new()
+    std.sys.Fs.read_into_os(std.path.OsPath.from_str("/part1"), mut buf)?
+    std.sys.Fs.read_into_os(std.path.OsPath.from_str("/part2"), mut buf)?
+    std.sys.Stdio.write_out("${buf.to_str()?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-read_link" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_link">std.sys.Fs.read_link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L163" target="_blank" rel="noopener" title="std.sys.Fs.read_link on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
 fn std.sys.Fs.read_link(path: str) -> str fails { IoError }
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.symlink("../shared/lib.so", "/lib.so")?
+    // The target is returned as stored, not resolved.
+    std.sys.Stdio.write_out("${std.sys.Fs.read_link("/lib.so")?}\n")?
+    std.sys.Fs.write("/plain", std.bytes.of_str(""))?
+    let r = try { std.sys.Fs.read_link("/plain")? } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("plain file: $r\n")?
+}
 ```
 
 <div class="ref-item" id="std-sys-Fs-read_some" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_some">std.sys.Fs.read_some</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L186" target="_blank" rel="noopener" title="std.sys.Fs.read_some on GitHub">std/sys/fs.blood ↗</a></div>
@@ -5552,6 +7860,24 @@ fn std.sys.Fs.read_some(fd: std.os.Fd, mut into: std.bytes.Bytes) -> u64 fails {
 
 Reads once from `fd` onto the end of `into` (`std.bytes.Bytes.read_from_fd`): how many
 bytes landed, `0` at end of file.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/in.txt", std.bytes.of_str("chunked input"))?
+    let fd = std.sys.Fs.open("/in.txt", .Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let buf = std.bytes.Bytes.new()
+    // Read until it answers 0, the end of the file.
+    loop {
+        let n = std.sys.Fs.read_some(fd, mut buf)?
+        std.sys.Stdio.write_out("read $n\n")?
+        if n == 0 { break }
+    }
+    std.sys.Stdio.write_out("${buf.to_str()?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-read_some_max" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_some_max">std.sys.Fs.read_some_max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L287" target="_blank" rel="noopener" title="std.sys.Fs.read_some_max on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5573,16 +7899,59 @@ count returned. Layers that do not override this op fail `std.os.ENOTSUP` (even 
 `max_bytes == 0`) rather than calling [`std.sys.Fs.read_some`](std-sys.html#std-sys-Fs-read_some) and truncating, which would
 discard unread bytes from a non-seekable stream.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/stream", std.bytes.of_str("0123456789"))?
+    let fd = std.sys.Fs.open("/stream", .Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let buf = std.bytes.Bytes.new()
+    let a = std.sys.Fs.read_some_max(fd, mut buf, 4)?
+    let b = std.sys.Fs.read_some_max(fd, mut buf, 4)?
+    std.sys.Stdio.write_out("$a then $b: ${buf.to_str()?}\n")?
+    std.sys.Stdio.write_out("max 0: ${std.sys.Fs.read_some_max(fd, mut buf, 0)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-read_text" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_text">std.sys.Fs.read_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L132" target="_blank" rel="noopener" title="std.sys.Fs.read_text on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
 fn std.sys.Fs.read_text(path: str) -> str fails { IoError, std.Malformed }
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("greeting.txt", std.bytes.of_str("héllo\n"))?
+    std.sys.Stdio.write_out(std.sys.Fs.read_text("greeting.txt")?)?
+    // Bytes that are not UTF-8 fail Malformed instead of being replaced.
+    std.sys.Fs.write("bin.dat", [0xffu8, 0xfeu8])?
+    let r = try { std.sys.Fs.read_text("bin.dat")? } catch { std.Malformed { .. } => "(not UTF-8)", _ => ? }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-remove" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-remove">std.sys.Fs.remove</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L158" target="_blank" rel="noopener" title="std.sys.Fs.remove on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
 fn std.sys.Fs.remove(path: str) fails { IoError }
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/d")?
+    std.sys.Fs.write("/d/f.txt", std.bytes.of_str("x"))?
+    // A directory with children is refused.
+    let r = try { std.sys.Fs.remove("/d")?; "removed" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("remove /d: $r\n")?
+    std.sys.Fs.remove("/d/f.txt")?
+    std.sys.Fs.remove("/d")?
+    std.sys.Stdio.write_out("/d exists: ${std.sys.Fs.exists("/d")?}\n")?
+}
 ```
 
 <div class="ref-item" id="std-sys-Fs-remove_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-remove_os">std.sys.Fs.remove_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L251" target="_blank" rel="noopener" title="std.sys.Fs.remove_os on GitHub">std/sys/fs.blood ↗</a></div>
@@ -5592,6 +7961,17 @@ fn std.sys.Fs.remove_os(path: std.path.OsPath) fails { IoError }
 ```
 
 Removes the file, symlink, or empty directory at lossless `OsPath` `path`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/old.log", std.bytes.of_str(""))?
+    std.sys.Fs.remove_os(std.path.OsPath.from_str("/old.log"))?
+    let r = try { std.sys.Fs.remove_os(std.path.OsPath.from_str("/old.log"))?; "removed" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("second remove: $r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-remove_tree" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-remove_tree">std.sys.Fs.remove_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L180" target="_blank" rel="noopener" title="std.sys.Fs.remove_tree on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5603,10 +7983,36 @@ Removes the file, link or whole directory tree at `path`, like `rm -r`, unlinkin
 symlink and never following it. A `path` that is already gone is done, not a failure.
 When removing an entry inside a directory fails, `IoError.path` names that entry.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/build/obj/x86")?
+    std.sys.Fs.write("/build/obj/x86/main.o", std.bytes.of_str("..."))?
+    std.sys.Fs.remove_tree("/build")?
+    std.sys.Stdio.write_out("/build exists: ${std.sys.Fs.exists("/build")?}\n")?
+    // A path that is already gone is not an error.
+    std.sys.Fs.remove_tree("/build")?
+    std.sys.Stdio.write_out("second remove_tree: ok\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-rename" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-rename">std.sys.Fs.rename</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L159" target="_blank" rel="noopener" title="std.sys.Fs.rename on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
 fn std.sys.Fs.rename(from: str, to: str) fails { IoError }
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/draft.txt", std.bytes.of_str("v2"))?
+    std.sys.Fs.write("/final.txt", std.bytes.of_str("v1"))?
+    // Replaces the target when it exists.
+    std.sys.Fs.rename("/draft.txt", "/final.txt")?
+    std.sys.Stdio.write_out("final: ${std.sys.Fs.read_text("/final.txt")?}, draft exists: ${std.sys.Fs.exists("/draft.txt")?}\n")?
+}
 ```
 
 <div class="ref-item" id="std-sys-Fs-rename_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-rename_os">std.sys.Fs.rename_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L253" target="_blank" rel="noopener" title="std.sys.Fs.rename_os on GitHub">std/sys/fs.blood ↗</a></div>
@@ -5616,6 +8022,16 @@ fn std.sys.Fs.rename_os(from: std.path.OsPath, to: std.path.OsPath) fails { IoEr
 ```
 
 Atomically renames lossless `OsPath` `from` over `to`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/tmp.part", std.bytes.of_str("done"))?
+    std.sys.Fs.rename_os(std.path.OsPath.from_str("/tmp.part"), std.path.OsPath.from_str("/file.zip"))?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/file.zip")?}, old name gone: ${!std.sys.Fs.exists("/tmp.part")?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-resolve" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-resolve">std.sys.Fs.resolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L170" target="_blank" rel="noopener" title="std.sys.Fs.resolve on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5630,6 +8046,18 @@ path or a missing component before `..` fails `NotFound`, a non-directory parent
 or a link in its final component ends in a separator or a `.` component, resolving
 an existing non-directory fails `NotDir`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/opt/app-1.2/bin")?
+    std.sys.Fs.symlink("/opt/app-1.2", "/opt/app")?
+    std.sys.Stdio.write_out("${std.sys.Fs.resolve("/opt/app/bin/../bin/./")?}\n")?
+    let r = try { std.sys.Fs.resolve("/opt/missing/..")? } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-set_times" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-set_times">std.sys.Fs.set_times</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L308" target="_blank" rel="noopener" title="std.sys.Fs.set_times on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5643,6 +8071,17 @@ on Windows). Because [`std.sys.Stat`](std-sys.html#std-sys-Stat) exposes only `m
 deterministic counter updated only by `set_times*`, not wall-clock writes or truncates.
 Fails `ENOSYS` on WASM and on layers that do not override this op.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/f.txt", std.bytes.of_str(""))?
+    let t = std.time.parse_rfc3339("2024-01-15T10:00:00Z")?
+    std.sys.Fs.set_times("/f.txt", .Omit, .At { value: t })?
+    std.sys.Stdio.write_out("modified: ${std.time.utc(std.sys.Fs.stat("/f.txt")?.modified)}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-set_times_fd" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-set_times_fd">std.sys.Fs.set_times_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L322" target="_blank" rel="noopener" title="std.sys.Fs.set_times_fd on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5653,6 +8092,18 @@ Sets access and modification timestamps on open descriptor `fd` (`futimens(2)` o
 `SetFileInformationByHandle(FileBasicInfo)` with a `ReOpenFile` fallback on Windows). Works
 on read-only and directory descriptors on POSIX, Windows, [`std.sys.MemFs`](std-test.html#std-sys-MemFs), and
 [`std.sys.SimFs`](std-sim.html#std-sys-SimFs). Fails `ENOSYS` on WASM and on layers that do not override this op.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/log.txt", "x")?
+    let fd: std.os.Fd = std.sys.Fs.open("/log.txt", std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.set_times_fd(fd, std.sys.FileTime.Omit, std.sys.FileTime.At { value: std.time.Timestamp { ns: 1700000000000000000i64 } })?
+    std.sys.Stdio.write_out("modified: ${std.sys.Fs.stat_fd(fd)?.modified.ns}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-set_times_nofollow" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-set_times_nofollow">std.sys.Fs.set_times_nofollow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L315" target="_blank" rel="noopener" title="std.sys.Fs.set_times_nofollow on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5665,6 +8116,17 @@ Sets access and modification timestamps on `path` without following a trailing s
 on Windows), so dangling symbolic links succeed. Fails `ENOSYS` on WASM and on layers that
 do not override this op.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    // A dangling link works, because the target is never looked up.
+    std.sys.Fs.symlink("/missing", "/link")?
+    std.sys.Fs.set_times_nofollow("/link", std.sys.FileTime.Omit, std.sys.FileTime.At { value: std.time.Timestamp { ns: 5000000000i64 } })?
+    std.sys.Stdio.write_out("link mtime: ${std.sys.Fs.stat("/link")?.modified.ns}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-size" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-size">std.sys.Fs.size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L202" target="_blank" rel="noopener" title="std.sys.Fs.size on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5672,6 +8134,18 @@ fn std.sys.Fs.size(fd: std.os.Fd) -> u64 fails { IoError }
 ```
 
 The size in bytes of the file open as `fd` (`fstat`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let fd = std.sys.Fs.open("/grow.txt", .ReadWriteCreate)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Stdio.write_out("empty: ${std.sys.Fs.size(fd)?}\n")?
+    std.sys.Fs.write_all(fd, "12345")?
+    std.sys.Stdio.write_out("after write: ${std.sys.Fs.size(fd)?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-stat" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-stat">std.sys.Fs.stat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L154" target="_blank" rel="noopener" title="std.sys.Fs.stat on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5683,6 +8157,19 @@ Metadata for `path` itself, the entry a symbolic link is rather than its target 
 a link answers `kind = FileKind.Symlink`, so a caller tells the two apart. [`std.sys.Fs.lstat`](std-sys.html#std-sys-Fs-lstat)
 spells the same guarantee for code where the `lstat` answer is the point.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/report.csv", std.bytes.of_str("a,b\n1,2\n"))?
+    std.sys.Fs.symlink("/report.csv", "/latest")?
+    let st = std.sys.Fs.stat("/report.csv")?
+    std.sys.Stdio.write_out("${st.kind}, ${st.len} bytes\n")?
+    // stat does not follow a symlink: it describes the link itself.
+    std.sys.Stdio.write_out("/latest is a ${std.sys.Fs.stat("/latest")?.kind}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-stat_fd" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-stat_fd">std.sys.Fs.stat_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L157" target="_blank" rel="noopener" title="std.sys.Fs.stat_fd on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5692,6 +8179,19 @@ fn std.sys.Fs.stat_fd(fd: std.os.Fd) -> Stat fails { IoError }
 The metadata of the file open as `fd` (`fstat`), in the shape `stat` answers for a path.
 A caller can compare its file_id with the path's without closing the descriptor.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/data.txt", std.bytes.of_str("abc"))?
+    let fd = std.sys.Fs.open("/data.txt", .Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let st = std.sys.Fs.stat_fd(fd)?
+    std.sys.Stdio.write_out("${st.kind}, ${st.len} bytes\n")?
+    std.sys.Stdio.write_out("same file as the path: ${st.file_id() == std.sys.Fs.stat("/data.txt")?.file_id()}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-stat_follow_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-stat_follow_os">std.sys.Fs.stat_follow_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L247" target="_blank" rel="noopener" title="std.sys.Fs.stat_follow_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5700,6 +8200,17 @@ fn std.sys.Fs.stat_follow_os(path: std.path.OsPath) -> Stat fails { IoError }
 
 Metadata for lossless `OsPath` `path` following symbolic links (`stat`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/real")?
+    std.sys.Fs.symlink("/real", "/alias")?
+    let p = std.path.OsPath.from_str("/alias")
+    std.sys.Stdio.write_out("stat_os: ${std.sys.Fs.stat_os(p)?.kind}, stat_follow_os: ${std.sys.Fs.stat_follow_os(p)?.kind}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-stat_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-stat_os">std.sys.Fs.stat_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L245" target="_blank" rel="noopener" title="std.sys.Fs.stat_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5707,6 +8218,16 @@ fn std.sys.Fs.stat_os(path: std.path.OsPath) -> Stat fails { IoError }
 ```
 
 Metadata for lossless `OsPath` `path` itself without following a final symbolic link (`lstat`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/data.csv", std.bytes.of_str("1,2,3"))?
+    let st = std.sys.Fs.stat_os(std.path.OsPath.from_str("/data.csv"))?
+    std.sys.Stdio.write_out("${st.kind}, ${st.len} bytes\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-symlink" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-symlink">std.sys.Fs.symlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L259" target="_blank" rel="noopener" title="std.sys.Fs.symlink on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5718,6 +8239,18 @@ Creates a symbolic link at `link` pointing to `target` (`symlinkat(2)` on POSIX)
 `ENOSYS` on Windows, WASM, and virtual layers unless overridden (implemented by
 [`std.sys.MemFs`](std-test.html#std-sys-MemFs) and [`std.sys.SimFs`](std-sim.html#std-sys-SimFs)).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/v2.conf", std.bytes.of_str("version=2"))?
+    std.sys.Fs.symlink("/v2.conf", "/current.conf")?
+    std.sys.Stdio.write_out("link -> ${std.sys.Fs.read_link("/current.conf")?}\n")?
+    // Reading through the link reads the target.
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/current.conf")?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-sync" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-sync">std.sys.Fs.sync</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L190" target="_blank" rel="noopener" title="std.sys.Fs.sync on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5726,6 +8259,19 @@ fn std.sys.Fs.sync(fd: std.os.Fd, how: std.os.SyncMode) fails { IoError }
 
 Flushes `fd`'s written bytes as `how` asks (`std.os.sync_as`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let fd = std.sys.Fs.open("/journal", .Append)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, "entry 1\n")?
+    // Stable waits until the bytes are on stable storage.
+    std.sys.Fs.sync(fd, .Stable)?
+    std.sys.Stdio.write_out("synced ${std.sys.Fs.size(fd)?} bytes\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-sync_dir_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-sync_dir_os">std.sys.Fs.sync_dir_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L263" target="_blank" rel="noopener" title="std.sys.Fs.sync_dir_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5733,6 +8279,18 @@ fn std.sys.Fs.sync_dir_os(dir: std.path.OsPath) fails { IoError }
 ```
 
 Flushes directory metadata at lossless `OsPath` `dir` (`""` means working directory `"."`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/data")?
+    std.sys.Fs.write("/data/new.txt", std.bytes.of_str("x"))?
+    // Flushes the directory entry for new.txt, so the name survives a crash.
+    std.sys.Fs.sync_dir_os(std.path.OsPath.from_str("/data"))?
+    std.sys.Stdio.write_out("directory synced\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-temp_seed" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-temp_seed">std.sys.Fs.temp_seed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L218" target="_blank" rel="noopener" title="std.sys.Fs.temp_seed on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5744,6 +8302,16 @@ Returns `(pid, nonce)` to seed exclusive sibling temp filenames beside `leaf` in
 [`std.sys.Fs.write_atomic`](std-sys.html#std-sys-Fs-write_atomic): real `(getpid, temp_nonce)` on host filesystems and
 deterministic `(0, 0)` on virtual or simulated filesystems.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Real file systems answer (pid, nonce); virtual ones answer (0, 0) so names repeat exactly.
+provide { std.sys.MemFs } {
+    let (pid, nonce) = std.sys.Fs.temp_seed("data.json")
+    std.sys.Stdio.write_out("pid $pid, nonce $nonce\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-truncate" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-truncate">std.sys.Fs.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L214" target="_blank" rel="noopener" title="std.sys.Fs.truncate on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5752,6 +8320,21 @@ fn std.sys.Fs.truncate(fd: std.os.Fd, len: u64) fails { IoError }
 
 Cuts or extends the file open as `fd` to exactly `len` bytes (`ftruncate`); an
 extension reads back as zeros.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/f.bin", std.bytes.of_str("abcdef"))?
+    let fd = std.sys.Fs.open("/f.bin", .ReadWrite)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.truncate(fd, 2)?
+    std.sys.Stdio.write_out("cut: ${std.sys.Fs.read_text("/f.bin")?}\n")?
+    // Growing pads with zero bytes.
+    std.sys.Fs.truncate(fd, 4)?
+    std.sys.Stdio.write_out("grown: ${std.sys.Fs.read("/f.bin")?.len()} bytes, last ${std.sys.Fs.read("/f.bin")?[3]}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-write" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-write">std.sys.Fs.write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L144" target="_blank" rel="noopener" title="std.sys.Fs.write on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5771,6 +8354,19 @@ mode bits; creating a new file uses mode `0600` masked by `umask`.
 directly without temporary files or `fsync`. Use [`std.sys.Fs.write_durable`](std-sys.html#std-sys-Fs-write_durable) for explicit
 [`std.os.SyncMode`](std-sys.html#std-os-SyncMode) control.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/out.txt", std.bytes.of_str("first"))?
+    std.sys.Fs.write("/out.txt", std.bytes.of_str("second"))?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/out.txt")?}\n")?
+    // The parent directory must exist.
+    let r = try { std.sys.Fs.write("/no/such/dir/x", std.bytes.of_str("x"))?; "ok" } catch { e => "$e" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-write_all" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-write_all">std.sys.Fs.write_all</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L188" target="_blank" rel="noopener" title="std.sys.Fs.write_all on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5778,6 +8374,20 @@ fn std.sys.Fs.write_all(fd: std.os.Fd, bytes: [u8]) fails { IoError }
 ```
 
 Writes all of `bytes` to `fd`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    {
+        let fd = std.sys.Fs.open("/out.txt", .Truncate)?
+        defer std.sys.Fs.close_quiet(move fd)
+        std.sys.Fs.write_all(fd, "abc")?
+        std.sys.Fs.write_all(fd, [100u8, 10u8])?
+    }
+    std.sys.Stdio.write_out(std.sys.Fs.read_text("/out.txt")?)?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-write_at" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-write_at">std.sys.Fs.write_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L211" target="_blank" rel="noopener" title="std.sys.Fs.write_at on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5790,6 +8400,21 @@ the descriptor's own offset is neither read nor moved), returning `bytes.len` on
 have landed. Rejects `at > MAX_FILE_LEN`, `at + bytes.len > MAX_FILE_LEN`, `OpenHow.Append`
 (`Invalid` / `EINVAL`), and read-only descriptors (`io_of(EBADF)`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/rec.txt", std.bytes.of_str("aaaaaaaa"))?
+    let fd = std.sys.Fs.open("/rec.txt", .ReadWrite)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let n = std.sys.Fs.write_at(fd, 2, "XY")?
+    std.sys.Stdio.write_out("wrote $n: ${std.sys.Fs.read_text("/rec.txt")?}\n")?
+    // Writing past the end fills the gap with zero bytes.
+    std.sys.Fs.write_at(fd, 10, "Z")?
+    std.sys.Stdio.write_out("length now ${std.sys.Fs.size(fd)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-write_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-write_os">std.sys.Fs.write_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L243" target="_blank" rel="noopener" title="std.sys.Fs.write_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5797,6 +8422,16 @@ fn std.sys.Fs.write_os(path: std.path.OsPath, bytes: std.Vec<u8>) fails { IoErro
 ```
 
 Durably writes `bytes` to lossless `OsPath` `path` (`save_atomic`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let p = std.path.OsPath.from_str("/out.bin")
+    std.sys.Fs.write_os(p, [0u8, 1u8, 2u8])?
+    std.sys.Stdio.write_out("${std.sys.Fs.read("/out.bin")?.len()} bytes\n")?
+}
+```
 
 <p class="ref-sub">Methods</p>
 
@@ -5808,6 +8443,18 @@ pub fn std.sys.Fs.close_quiet(move fd: std.os.Fd) needs { std.sys.Fs }
 
 Consume a descriptor in cleanup without masking the original error if close fails.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let fd = std.sys.Fs.open("/tmp.txt", .Truncate)?
+    // In cleanup, a failing close must not hide the real error.
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, "data")?
+    std.sys.Stdio.write_out("wrote ${std.sys.Fs.size(fd)?} bytes\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-copy_file" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-copy_file">std.sys.Fs.copy_file</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1878" target="_blank" rel="noopener" title="std.sys.Fs.copy_file on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5817,6 +8464,18 @@ pub fn std.sys.Fs.copy_file(from: str, to: str) -> u64 needs { std.sys.Fs } fail
 Copies the file at `from` to `to` through [`std.sys.Fs`](std-sys.html#std-sys-Fs) with default [`std.sys.CopyOptions`](std-sys.html#std-sys-CopyOptions)
 (`Replace` + `Preserve`), returning the byte count copied.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/src.txt", std.bytes.of_str("copy me"))?
+    let n = std.sys.Fs.copy_file("/src.txt", "/dst.txt")?
+    std.sys.Stdio.write_out("copied $n bytes: ${std.sys.Fs.read_text("/dst.txt")?}\n")?
+    let r = try { std.sys.Fs.copy_file("/src.txt", "/src.txt")?; "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("onto itself: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-create_dir" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-create_dir">std.sys.Fs.create_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1109" target="_blank" rel="noopener" title="std.sys.Fs.create_dir on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5825,6 +8484,17 @@ pub fn std.sys.Fs.create_dir(path: str) needs { std.sys.Fs } fails { std.sys.IoE
 
 Creates one directory through [`std.sys.Fs.create_dir_mode`](std-sys.html#std-sys-Fs-create_dir_mode) with mode `0777` before umask.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.create_dir("/out")?
+    // Unlike make_dir_all, the parent must exist.
+    let r = try { std.sys.Fs.create_dir("/a/b")?; "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("/out: ${std.sys.Fs.stat("/out")?.kind}, /a/b: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-create_dir_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-create_dir_os">std.sys.Fs.create_dir_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1114" target="_blank" rel="noopener" title="std.sys.Fs.create_dir_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5832,6 +8502,18 @@ pub fn std.sys.Fs.create_dir_os(path: std.path.OsPath) needs { std.sys.Fs } fail
 ```
 
 Creates directory at lossless `OsPath` `path` with default mode `0777` masked by umask.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let d: std.path.OsPath = std.path.OsPath.from_str("/reports")
+    std.sys.Fs.create_dir_os(d.clone())?
+    std.sys.Stdio.write_out("is dir: ${std.sys.Fs.stat_os(d.clone())?.kind is std.sys.FileKind.Dir}\n")?
+    let r: str = try { std.sys.Fs.create_dir_os(d)?; "created" } catch { e => "again: ${e.kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-lock_path" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-lock_path">std.sys.Fs.lock_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/lock.blood#L127" target="_blank" rel="noopener" title="std.sys.Fs.lock_path on GitHub">std/sys/fs/lock.blood ↗</a></div>
 
@@ -5876,6 +8558,18 @@ answers `kind = FileKind.Symlink`, which is how `needs { std.sys.Fs }` code tell
 its target. Every layer's [`std.sys.Fs.stat`](std-sys.html#std-sys-Fs-stat) already answers the `lstat` shape, so this is
 the same call under the name that promises it, reachable without `std.os.Libc` or any FFI.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/target.txt", std.bytes.of_str("0123456789"))?
+    std.sys.Fs.symlink("/target.txt", "/link")?
+    let l = std.sys.Fs.lstat("/link")?
+    let t = std.sys.Fs.stat_follow_os(std.path.OsPath.from_str("/link"))?
+    std.sys.Stdio.write_out("lstat: ${l.kind}; following the link: ${t.kind}, ${t.len} bytes\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-open_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-open_os">std.sys.Fs.open_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1089" target="_blank" rel="noopener" title="std.sys.Fs.open_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5884,6 +8578,17 @@ pub fn std.sys.Fs.open_os(path: std.path.OsPath, how: std.sys.OpenHow) -> std.os
 
 Opens lossless `OsPath` `path` as `how` asks (permission bits `0644` when creating a file),
 routing strictly through the active [`std.sys.Fs`](std-sys.html#std-sys-Fs) layer with zero direct `Libc` bypass.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/in.txt", std.bytes.of_str("hello"))?
+    let fd = std.sys.Fs.open_os(std.path.OsPath.from_str("/in.txt"), .Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    std.sys.Stdio.write_out("${std.sys.Fs.size(fd)?} bytes\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-read_exact_at" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_exact_at">std.sys.Fs.read_exact_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1463" target="_blank" rel="noopener" title="std.sys.Fs.read_exact_at on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5898,6 +8603,21 @@ overflowing `(at, len)` fails `IoKind.Invalid` like [`std.sys.Fs.read_at`](std-s
 [`std.sys.Fs.write_at`](std-sys.html#std-sys-Fs-write_at), so an untrusted offset is an error, not a `requires` trap; the
 descriptor's own offset is not read or moved.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/hdr.bin", std.bytes.of_str("MAGIC123"))?
+    let fd = std.sys.Fs.open("/hdr.bin", .Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let magic = std.sys.Fs.read_exact_at(fd, 0, 5)?
+    std.sys.Stdio.write_out("${std.bytes.to_str(magic)?}\n")?
+    // A short read is an error, not a short buffer.
+    let r = try { std.sys.Fs.read_exact_at(fd, 6, 4)?.len(); "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("4 bytes at 6: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-read_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_os">std.sys.Fs.read_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1094" target="_blank" rel="noopener" title="std.sys.Fs.read_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5905,6 +8625,18 @@ pub fn std.sys.Fs.read_os(path: std.path.OsPath) -> std.Vec<u8> needs { std.sys.
 ```
 
 Reads the whole file at lossless `OsPath` `path` through [`std.sys.Fs.read_into_os`](std-sys.html#std-sys-Fs-read_into_os).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    // An OsPath can hold bytes that are not UTF-8, like this 0xff.
+    let p: std.path.OsPath = std.path.OsPath.from_bytes(b"/data-\xff.bin")
+    std.sys.Fs.write_os(p.clone(), [1u8, 2u8, 3u8])?
+    let got: Vec<u8> = std.sys.Fs.read_os(p.clone())?
+    std.sys.Stdio.write_out("read ${got.len()} bytes from ${p.display_safe()}: ${got[0]} ${got[1]} ${got[2]}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-read_regular_bounded" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_regular_bounded">std.sys.Fs.read_regular_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L2032" target="_blank" rel="noopener" title="std.sys.Fs.read_regular_bounded on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5922,6 +8654,21 @@ small files never pay `READ_SPARE` over-allocation while concurrent growth past 
 still caught. Use [`std.sys.Fs.read_regular_bounded_nofollow`](std-sys.html#std-sys-Fs-read_regular_bounded_nofollow) to refuse a symbolic link at the
 final path component.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/small.txt", std.bytes.of_str("tiny"))?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_regular_bounded("/small.txt", 1024)?.to_str()?}\n")?
+    // Larger than the limit fails Invalid before reading.
+    let r = try { std.sys.Fs.read_regular_bounded("/small.txt", 2)?.len() ; "read" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("limit 2: $r\n")?
+    std.sys.Fs.make_dir_all("/dir")?
+    let r2 = try { std.sys.Fs.read_regular_bounded("/dir", 1024)?.len(); "read" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("a directory: $r2\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-read_regular_bounded_fd" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_regular_bounded_fd">std.sys.Fs.read_regular_bounded_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1951" target="_blank" rel="noopener" title="std.sys.Fs.read_regular_bounded_fd on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5931,6 +8678,20 @@ pub fn std.sys.Fs.read_regular_bounded_fd(fd: std.os.Fd, max_bytes: u64) -> std.
 Reads the regular file already open as `fd`, from offset zero, with the same file-kind,
 allocation and growth bounds as [`std.sys.Fs.read_regular_bounded`](std-sys.html#std-sys-Fs-read_regular_bounded). The descriptor's own
 offset is unchanged; callers can use the same descriptor for identity and contents.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/cfg.ini", "name=demo\n")?
+    let fd: std.os.Fd = std.sys.Fs.open("/cfg.ini", std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let b: std.bytes.Bytes = std.sys.Fs.read_regular_bounded_fd(fd, 1024)?
+    std.sys.Stdio.write_out("${b.len()} bytes: ${std.text.from_utf8_lossy(b.view_of())}")?
+    let r: str = try { let _ = std.sys.Fs.read_regular_bounded_fd(fd, 4)?; "ok" } catch { e => "max 4: ${e.kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-read_regular_bounded_nofollow" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_regular_bounded_nofollow">std.sys.Fs.read_regular_bounded_nofollow</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L2044" target="_blank" rel="noopener" title="std.sys.Fs.read_regular_bounded_nofollow on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -5946,6 +8707,19 @@ POSIX and Windows file symlinks, or `IoKind.Invalid` on `SimFs` and `MemFs`) wit
 the link, and rejects any non-regular descriptor returned by `Fs.stat_fd` (`IsDir` for a
 directory, `Invalid` otherwise, including `FileKind.Symlink`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/real.txt", std.bytes.of_str("secret"))?
+    std.sys.Fs.symlink("/real.txt", "/link.txt")?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_regular_bounded_nofollow("/real.txt", 100)?.to_str()?}\n")?
+    // A symlink at the last step is refused, not followed.
+    let r = try { std.sys.Fs.read_regular_bounded_nofollow("/link.txt", 100)?.len(); "read" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("through the link: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-read_text_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-read_text_os">std.sys.Fs.read_text_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1102" target="_blank" rel="noopener" title="std.sys.Fs.read_text_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -5954,6 +8728,20 @@ pub fn std.sys.Fs.read_text_os(path: std.path.OsPath) -> str needs { std.sys.Fs 
 
 Reads and UTF-8 validates the whole file at lossless `OsPath` `path` through
 [`std.sys.Fs.read_into_os`](std-sys.html#std-sys-Fs-read_into_os), transferring the read buffer without copying.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let p: std.path.OsPath = std.path.OsPath.from_str("/notes.txt")
+    std.sys.Fs.write_os(p.clone(), std.bytes.of_str("héllo"))?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text_os(p)?}\n")?
+    let bad: std.path.OsPath = std.path.OsPath.from_str("/bad.bin")
+    std.sys.Fs.write_os(bad.clone(), [0x61u8, 0xffu8])?
+    let r: str = try { std.sys.Fs.read_text_os(bad)? } catch { std.Malformed { at } => "Malformed at byte $at", std.sys.IoError { kind, .. } => "${kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-try_lock_path" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-try_lock_path">std.sys.Fs.try_lock_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/lock.blood#L142" target="_blank" rel="noopener" title="std.sys.Fs.try_lock_path on GitHub">std/sys/fs/lock.blood ↗</a></div>
 
@@ -5977,6 +8765,16 @@ new without following a trailing symlink, and verified via [`std.sys.Fs.stat_fd`
 regular file before locking) for exactly the call to `f`: the lock is taken before `f` runs
 and released by `defer` on every exit, including a failing `f`, before the descriptor is
 closed. Answers what `f` answers. The lock file stays where it is.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    // Only one process at a time runs the closure.
+    let n = std.sys.Fs.with_lock("/counter.lock", .Exclusive, || -> u64 { 41 + 1 })?
+    std.sys.Stdio.write_out("closure answered $n; lock file kept: ${std.sys.Fs.exists("/counter.lock")?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-write_atomic" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-write_atomic">std.sys.Fs.write_atomic</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1429" target="_blank" rel="noopener" title="std.sys.Fs.write_atomic on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -6004,6 +8802,19 @@ Provides rename atomicity without calling `fsync`; use [`std.sys.Fs.write`](std-
 with existing permission preservation is required, or [`std.sys.Fs.write_durable`](std-sys.html#std-sys-Fs-write_durable) for explicit
 [`std.os.SyncMode`](std-sys.html#std-os-SyncMode) control.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Fs.write("/config.json", std.bytes.of_str("{\"v\":1}"))?
+    // Readers see the old file or the new one, never half of each.
+    std.sys.Fs.write_atomic("/config.json", "{\"v\":2}")?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/config.json")?}\n")?
+    // The temp file is gone after the rename.
+    std.sys.Stdio.write_out("${std.sys.Fs.list("/")?.len()} entry in /\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Fs-write_atomic_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-write_atomic_os">std.sys.Fs.write_atomic_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1406" target="_blank" rel="noopener" title="std.sys.Fs.write_atomic_os on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -6014,6 +8825,19 @@ Atomically replaces lossless `OsPath` `path` with `bytes` purely through [`std.s
 creates an exclusive sibling temp file (`OpenHow.CreateNew`, mode `0644`) seeded via
 [`std.sys.Fs.temp_seed`](std-sys.html#std-sys-Fs-temp_seed), writes `bytes`, closes it, and renames it over `path`.
 Provides rename atomicity without calling `fsync`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let p: std.path.OsPath = std.path.OsPath.from_str("/state.json")
+    std.sys.Fs.write_atomic_os(p.clone(), b"{\"v\":1}")?
+    std.sys.Fs.write_atomic_os(p.clone(), b"{\"v\":2}")?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text_os(p)?}\n")?
+    // No temp file is left behind.
+    std.sys.Stdio.write_out("entries in /: ${std.sys.Fs.list("/")?.len()}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-write_durable" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-write_durable">std.sys.Fs.write_durable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1445" target="_blank" rel="noopener" title="std.sys.Fs.write_durable on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -6033,6 +8857,16 @@ Like [`std.sys.Fs.write_atomic`](std-sys.html#std-sys-Fs-write_atomic), it deleg
 layer intercepts its path-based calls through [`std.sys.Fs.open_mode_os`](std-sys.html#std-sys-Fs-open_mode_os),
 [`std.sys.Fs.rename_os`](std-sys.html#std-sys-Fs-rename_os), [`std.sys.Fs.remove_os`](std-sys.html#std-sys-Fs-remove_os), [`std.sys.Fs.stat_os`](std-sys.html#std-sys-Fs-stat_os) (on a trailing
 separator), and [`std.sys.Fs.sync_dir_os`](std-sys.html#std-sys-Fs-sync_dir_os) rather than `open`, `rename`, `remove`, or `stat`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    // Flushes the file and its directory, so the new contents survive power loss.
+    std.sys.Fs.write_durable("/wallet.dat", "balance=10", .Stable)?
+    std.sys.Stdio.write_out("${std.sys.Fs.read_text("/wallet.dat")?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Fs-write_durable_os" data-of="std.sys.Fs"><a class="ref-name" href="#std-sys-Fs-write_durable_os">std.sys.Fs.write_durable_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1452" target="_blank" rel="noopener" title="std.sys.Fs.write_durable_os on GitHub">std/sys/fs.blood ↗</a></div>
 
@@ -6167,6 +9001,25 @@ pub service std.sys.HostTelemetry default std.sys.HostTelemetry.Live
 
 Samples the host. [`std.sys.HostTelemetry.Live`](std-sys.html#std-sys-HostTelemetry-Live) reads the machine; tests provide scripted layers.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }" data-top>Example</p>
+
+```blood show
+/// A scripted telemetry layer: every sample reports a throttled 2-CPU container.
+pub layer ScriptedTelemetryB: std.sys.HostTelemetry {
+    fn sample() -> std.sys.TelemetrySnapshot {
+        std.sys.TelemetrySnapshot { logical_cpus: 16u32, quota_us: 200000, period_us: 100000, nr_periods: 50, nr_throttled: 20 }
+    }
+}
+```
+
+```blood show
+provide { ScriptedTelemetryB } {
+    let snap: std.sys.TelemetrySnapshot = std.sys.HostTelemetry.sample()
+    std.sys.Stdio.write_out("${snap.logical_cpus} CPUs visible, quota allows ${snap.quota_us / snap.period_us}\n")?
+    std.sys.Stdio.write_out("throttled in ${snap.nr_throttled} of ${snap.nr_periods} periods\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-HostTelemetry">
 
 <p class="ref-sub">Operations</p>
@@ -6193,6 +9046,24 @@ write to a closed peer fails `EPIPE` without altering process-wide `SIGPIPE`. Wh
 `connect`, `connect_start` or `bind` fails, `IoError.path` names the address, unless a lower
 layer already gave another path.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// The simulated network runs in memory, so no real socket is opened.
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let listener = std.sys.Net.listen(std.sys.SocketAddr.localhost(8080), std.sys.ListenOptions { backlog: 4 })?
+    defer std.sys.Net.close_quiet(move listener)
+    let client = std.sys.Net.connect(std.sys.SocketAddr.localhost(8080), .None)?
+    defer std.sys.Net.close_quiet(move client)
+    let server = std.sys.Net.accept(listener)?
+    defer std.sys.Net.close_quiet(move server)
+    std.sys.Net.send(client, "ping")?
+    let got = std.bytes.Bytes.new()
+    let n = std.sys.Net.recv(server, mut got)?
+    std.sys.Stdio.write_out("server got $n bytes: ${got.to_str()?}\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-Net">
 
 <p class="ref-sub">Operations</p>
@@ -6206,6 +9077,20 @@ fn std.sys.Net.accept(listener: std.os.Fd) -> std.os.Fd from {} fails { IoError 
 The next connection on `listener`, waiting unless it is non-blocking. On Linux and macOS,
 `Net.Live` accepts both TCP and Unix-domain listeners.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 4 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let s = std.sys.Net.accept(l)?
+    defer std.sys.Net.close_quiet(move s)
+    std.sys.Stdio.write_out("accepted; server side port ${std.sys.Net.local_port(s)?}, client port ${std.sys.Net.local_port(c)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-accept_nonblocking" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-accept_nonblocking">std.sys.Net.accept_nonblocking</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L73" target="_blank" rel="noopener" title="std.sys.Net.accept_nonblocking on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6216,6 +9101,22 @@ The next connection on `listener`, switched to non-blocking (`O_NONBLOCK` / `FIO
 so a read or write with nothing ready fails `WouldBlock` (`EAGAIN`) instead of waiting.
 Supports the same listeners as `accept`. `listener` itself keeps its mode.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let s = std.sys.Net.accept_nonblocking(l)?
+    defer std.sys.Net.close_quiet(move s)
+    let buf = std.bytes.Bytes.new()
+    let r = try { "${std.sys.Net.recv(s, mut buf)?}" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("recv on the accepted socket: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-bind" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-bind">std.sys.Net.bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L127" target="_blank" rel="noopener" title="std.sys.Net.bind on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6225,10 +9126,34 @@ fn std.sys.Net.bind(fd: std.os.Fd, addr: SocketAddr) fails { IoError }
 Binds `fd` to `addr` (port `0` lets the kernel pick an ephemeral port, read via
 `local_port`). Does not enable `SO_REUSEADDR` (sets `SO_EXCLUSIVEADDRUSE` on Windows).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let a = std.sys.Net.socket(.V4, .Datagram)?
+    defer std.sys.Net.close_quiet(move a)
+    std.sys.Net.bind(a, std.sys.SocketAddr.localhost(0))?
+    std.sys.Stdio.write_out("port 0 picked ${std.sys.Net.local_port(a)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-close" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-close">std.sys.Net.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L176" target="_blank" rel="noopener" title="std.sys.Net.close on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
 fn std.sys.Net.close(move fd: std.os.Fd) fails { IoError }
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    std.sys.Net.close(move l)?
+    // The port is free again.
+    let l2 = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    std.sys.Net.close(move l2)?
+    std.sys.Stdio.write_out("closed twice, listened twice\n")?
+}
 ```
 
 <div class="ref-item" id="std-sys-Net-connect" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-connect">std.sys.Net.connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L77" target="_blank" rel="noopener" title="std.sys.Net.connect on GitHub">std/sys/net.blood ↗</a></div>
@@ -6240,6 +9165,21 @@ fn std.sys.Net.connect(addr: SocketAddr, timeout: std.Option<std.os.Timespec>) -
 Dials IPv4 or IPv6 `addr`, waiting at most `timeout` when one is given, and returns a
 blocking stream socket with `TCP_NODELAY` (and `SO_NOSIGPIPE` on Darwin) set. WASM fails
 `std.os.ENOSYS`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    // Nothing listens on 7000 yet.
+    let r = try { let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(7000), .None)?; std.sys.Net.close_quiet(move c); "connected" } catch { e => "$e" }
+    std.sys.Stdio.write_out("$r\n")?
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(7000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(7000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    std.sys.Stdio.write_out("connected from port ${std.sys.Net.local_port(c)?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-connect_fd" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-connect_fd">std.sys.Net.connect_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L173" target="_blank" rel="noopener" title="std.sys.Net.connect_fd on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6263,6 +9203,20 @@ Completes an `InProgress` socket returned by `connect_start` once writable: chec
 `SO_ERROR` and applies `TCP_NODELAY` (and `SO_NOSIGPIPE` on Darwin), preserving
 non-blocking mode. Leaves `fd` open on failure for the caller to deregister and close.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let fd = match std.sys.Net.connect_start(std.sys.SocketAddr.localhost(9000))? { .Connected { fd } => fd, .InProgress { fd } => fd }
+    // Once the socket is writable, finish the dial; it fails if the dial failed.
+    let r = try { std.sys.Net.connect_finish(fd)?; "connected" } catch { e => "$e" }
+    std.sys.Net.close_quiet(move fd)
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-connect_start" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-connect_start">std.sys.Net.connect_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L82" target="_blank" rel="noopener" title="std.sys.Net.connect_start on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6273,6 +9227,24 @@ Starts a non-blocking TCP dial to IPv4 or IPv6 `addr`, returning an owned non-bl
 socket (`O_NONBLOCK` / `FIONBIO`). `Connected` already has `TCP_NODELAY` (and `SO_NOSIGPIPE`
 on Darwin) applied; `InProgress` completes once writable via `connect_finish`. Closes the
 socket before returning on any error. WASM fails `std.os.ENOSYS`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    // Starts a dial without waiting for it to finish.
+    match std.sys.Net.connect_start(std.sys.SocketAddr.localhost(9000))? {
+        .Connected { fd } => { std.sys.Net.close_quiet(move fd); std.sys.Stdio.write_out("connected at once\n")? },
+        .InProgress { fd } => {
+            let r = try { std.sys.Net.connect_finish(fd)?; "finished" } catch { e => "$e" }
+            std.sys.Net.close_quiet(move fd)
+            std.sys.Stdio.write_out("in progress, then $r\n")?
+        },
+    }
+}
+```
 
 <div class="ref-item" id="std-sys-Net-join_multicast_v4" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-join_multicast_v4">std.sys.Net.join_multicast_v4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L147" target="_blank" rel="noopener" title="std.sys.Net.join_multicast_v4 on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6301,6 +9273,19 @@ is `true` without opening a socket (and binds with `SO_EXCLUSIVEADDRUSE` rather 
 `SO_REUSEADDR`), fails `std.os.ENOTSUP` when `v6_only` is `Some` for an IPv4 address without
 opening a socket, and `std.os.ENOSYS` on WASM.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(8080), std.sys.ListenOptions { backlog: 16 })?
+    defer std.sys.Net.close_quiet(move l)
+    std.sys.Stdio.write_out("port ${std.sys.Net.local_port(l)?}\n")?
+    // A second listener on the same port is refused.
+    let r = try { let l2 = std.sys.Net.listen(std.sys.SocketAddr.localhost(8080), std.sys.ListenOptions { backlog: 16 })?; std.sys.Net.close_quiet(move l2); "ok" } catch { e => "$e" }
+    std.sys.Stdio.write_out("again: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-local_addrs" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-local_addrs">std.sys.Net.local_addrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L139" target="_blank" rel="noopener" title="std.sys.Net.local_addrs on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6312,6 +9297,16 @@ OS-reported order (including loopback such as `127.0.0.1`, excluding unspecified
 `0.0.0.0`). Layers that do not override this op fail `std.os.ENOTSUP`; WASM fails
 `std.os.ENOSYS`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// The simulated network has no interfaces to list, so it fails ENOTSUP like any layer without them.
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let r = try { "${std.sys.Net.local_addrs()?.len()} addresses" } catch { e => "$e" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-local_port" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-local_port">std.sys.Net.local_port</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L91" target="_blank" rel="noopener" title="std.sys.Net.local_port on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6319,6 +9314,18 @@ fn std.sys.Net.local_port(fd: std.os.Fd) -> u16 fails { IoError }
 ```
 
 The port `fd` is bound to.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    // Port 0 lets the layer pick one.
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let port = std.sys.Net.local_port(l)?
+    std.sys.Stdio.write_out("picked port $port\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-native_fd" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-native_fd">std.sys.Net.native_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L114" target="_blank" rel="noopener" title="std.sys.Net.native_fd on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6330,6 +9337,18 @@ Opaque [`std.sys.NativeSocketFd`](std-sys.html#std-sys-NativeSocketFd) witness c
 names a real host socket owned by [`std.sys.Net.Live`](std-sys.html#std-sys-Net-Live), or `None` for virtual, simulated,
 or intercepting layers so kernel-bypass paths (such as `io_uring`) never touch foreign FDs.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Only Net.Live sockets are real host descriptors; simulated ones answer None.
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let s = std.sys.Net.socket(.V4, .Stream)?
+    let native = std.sys.Net.native_fd(s) is .Some
+    std.sys.Net.close_quiet(move s)
+    std.sys.Stdio.write_out("native: $native\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-readable" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-readable">std.sys.Net.readable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L122" target="_blank" rel="noopener" title="std.sys.Net.readable on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6337,6 +9356,22 @@ fn std.sys.Net.readable(fd: std.os.Fd) -> u64 fails { IoError }
 ```
 
 How many bytes `fd` holds that a `recv` would return without waiting.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let s = std.sys.Net.accept(l)?
+    defer std.sys.Net.close_quiet(move s)
+    std.sys.Stdio.write_out("before: ${std.sys.Net.readable(s)?}\n")?
+    std.sys.Net.send(c, "12345")?
+    std.sys.Stdio.write_out("after send: ${std.sys.Net.readable(s)?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-recv_from" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-recv_from">std.sys.Net.recv_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L134" target="_blank" rel="noopener" title="std.sys.Net.recv_from on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6347,6 +9382,22 @@ fn std.sys.Net.recv_from(fd: std.os.Fd, mut into: std.bytes.Bytes, max: u64) -> 
 Receives one IPv4 or IPv6 datagram from `fd` onto the end of `into`, accepting at most
 `max` bytes. Oversized datagrams fail `EMSGSIZE` without modifying `into`; `len == 0` is a
 valid empty datagram, not EOF.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let server = std.sys.bind_udp(std.sys.SocketAddr.localhost(6000))?
+    defer std.sys.Net.close_quiet(move server)
+    let client = std.sys.bind_udp(std.sys.SocketAddr.localhost(6001))?
+    defer std.sys.Net.close_quiet(move client)
+    std.sys.Net.send_to(client, std.sys.SocketAddr.localhost(6000), "ping")?
+    let buf = std.bytes.Bytes.new()
+    let info = std.sys.Net.recv_from(server, mut buf, 1500)?
+    // The sender's address, so the server can answer.
+    std.sys.Stdio.write_out("${info.len} bytes from ${info.addr}: ${buf.to_str()?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-recv_upto" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-recv_upto">std.sys.Net.recv_upto</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L120" target="_blank" rel="noopener" title="std.sys.Net.recv_upto on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6360,6 +9411,24 @@ Windows) even when `into` holds more spare capacity. When `max_bytes == 0`, retu
 immediately without reserving or reading (pass `max_bytes > 0` to distinguish a zero cap
 from EOF). Otherwise returns how many bytes landed, or `0` once the peer closed.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let s = std.sys.Net.accept(l)?
+    defer std.sys.Net.close_quiet(move s)
+    std.sys.Net.send(c, "HEADERbody")?
+    let buf = std.bytes.Bytes.new()
+    let n = std.sys.Net.recv_upto(s, mut buf, 6)?
+    std.sys.Stdio.write_out("first $n bytes: ${buf.to_str()?}\n")?
+    std.sys.Stdio.write_out("cap 0 reads ${std.sys.Net.recv_upto(s, mut buf, 0)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-send" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-send">std.sys.Net.send</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L95" target="_blank" rel="noopener" title="std.sys.Net.send on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6369,6 +9438,21 @@ fn std.sys.Net.send(fd: std.os.Fd, bytes: [u8]) fails { IoError }
 Writes all of `bytes` to `fd`. On a non-blocking socket it can send part of `bytes` and then
 fail `WouldBlock` without saying how much went out, so use `send_from` there. Empty `bytes`
 returns successfully without a syscall or validating `fd`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let s = std.sys.Net.accept(l)?
+    defer std.sys.Net.close_quiet(move s)
+    std.sys.Net.send(c, "GET / HTTP/1.0\r\n\r\n")?
+    std.sys.Stdio.write_out("server can read ${std.sys.Net.readable(s)?} bytes\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-send_from" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-send_from">std.sys.Net.send_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L99" target="_blank" rel="noopener" title="std.sys.Net.send_from on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6380,6 +9464,22 @@ One write of `tx[from..]`: how many bytes the socket took, fewer when its send b
 filled (`send` writes all of `bytes`). Both `from > tx.len()` and `from == tx.len()`
 skip the syscall and `fd` validation: the former fails `.Invalid`, and the latter returns `0`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let tx = std.bytes.Bytes.new()
+    tx.push_str("hello, world")
+    // Send from offset 7; the answer is how many bytes went out.
+    std.sys.Stdio.write_out("sent ${std.sys.Net.send_from(c, tx, 7)?}\n")?
+    std.sys.Stdio.write_out("from the end: ${std.sys.Net.send_from(c, tx, tx.len())?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-send_to" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-send_to">std.sys.Net.send_to</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L130" target="_blank" rel="noopener" title="std.sys.Net.send_to on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6388,6 +9488,23 @@ fn std.sys.Net.send_to(fd: std.os.Fd, addr: SocketAddr, bytes: [u8]) -> u64 fail
 
 Sends `bytes` as one whole datagram to `addr`, returning the packet byte count. Zero-byte
 datagrams are valid; payloads are never split across packets.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let rx = std.sys.bind_udp(std.sys.SocketAddr.localhost(5353))?
+    defer std.sys.Net.close_quiet(move rx)
+    let tx = std.sys.bind_udp(std.sys.SocketAddr.localhost(0))?
+    defer std.sys.Net.close_quiet(move tx)
+    // Each call is one datagram.
+    let n = std.sys.Net.send_to(tx, std.sys.SocketAddr.localhost(5353), "query")?
+    std.sys.Stdio.write_out("sent one $n-byte datagram\n")?
+    let buf = std.bytes.Bytes.new()
+    let info = std.sys.Net.recv_from(rx, mut buf, 512)?
+    std.sys.Stdio.write_out("received ${info.len} bytes: ${buf.to_str()?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-send_vectored2" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-send_vectored2">std.sys.Net.send_vectored2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L103" target="_blank" rel="noopener" title="std.sys.Net.send_vectored2 on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6398,6 +9515,24 @@ fn std.sys.Net.send_vectored2(fd: std.os.Fd, a: [u8], b: [u8]) -> u64 fails { Io
 One scatter-gather write of `a` then `b` in a single syscall (`writev`/`sendmsg`), returning
 how many bytes the socket took, fewer when its send buffer filled. Empty slices are skipped;
 both empty returns `0` without a syscall or validating `fd`. Suppresses `SIGPIPE` like `send`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let s = std.sys.Net.accept(l)?
+    defer std.sys.Net.close_quiet(move s)
+    // A header and a body in one write, without joining them first.
+    let n = std.sys.Net.send_vectored2(c, "Length: 5\n", "hello")?
+    let buf = std.bytes.Bytes.new()
+    std.sys.Net.recv(s, mut buf)?
+    std.sys.Stdio.write_out("sent $n: ${buf.to_str()?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-set_broadcast" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-set_broadcast">std.sys.Net.set_broadcast</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L165" target="_blank" rel="noopener" title="std.sys.Net.set_broadcast on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6434,6 +9569,22 @@ fn std.sys.Net.set_nonblocking(fd: std.os.Fd, on: bool) fails { IoError }
 Switches `fd` between non-blocking (`on` is `true`, so reads and writes with nothing ready
 fail `EAGAIN` instead of waiting) and blocking (`on` is `false`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    std.sys.Net.set_nonblocking(c, true)?
+    // Nothing has been sent, so a read fails WouldBlock instead of waiting.
+    let buf = std.bytes.Bytes.new()
+    let r = try { "${std.sys.Net.recv(c, mut buf)?} bytes" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("recv: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-shutdown_write" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-shutdown_write">std.sys.Net.shutdown_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L124" target="_blank" rel="noopener" title="std.sys.Net.shutdown_write on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6441,6 +9592,25 @@ fn std.sys.Net.shutdown_write(fd: std.os.Fd) fails { IoError }
 ```
 
 Ends our side of `fd`: the peer reads every queued byte, then a clean EOF.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let s = std.sys.Net.accept(l)?
+    defer std.sys.Net.close_quiet(move s)
+    std.sys.Net.send(c, "last words")?
+    std.sys.Net.shutdown_write(c)?
+    let buf = std.bytes.Bytes.new()
+    let n1 = std.sys.Net.recv(s, mut buf)?
+    let n2 = std.sys.Net.recv(s, mut buf)?
+    std.sys.Stdio.write_out("read $n1 (${buf.to_str()?}), then $n2 = end of stream\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-socket" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-socket">std.sys.Net.socket</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L57" target="_blank" rel="noopener" title="std.sys.Net.socket on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6451,6 +9621,19 @@ fn std.sys.Net.socket(family: IpFamily, kind: SockKind) -> std.os.Fd from {} fai
 A fresh socket of `family` and `kind`, unbound and unconnected. Leaves the host kernel's
 default `IPV6_V6ONLY` policy unchanged on `IpFamily.V6` (set it via
 `std.sys.ListenOptions.v6_only` for listeners). WASM fails `std.os.ENOSYS`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let s = std.sys.Net.socket(.V4, .Datagram)?
+    defer std.sys.Net.close_quiet(move s)
+    // Unbound, so it has no port yet.
+    std.sys.Stdio.write_out("port before bind: ${std.sys.Net.local_port(s)?}\n")?
+    std.sys.Net.bind(s, std.sys.SocketAddr.localhost(4000))?
+    std.sys.Stdio.write_out("port after bind: ${std.sys.Net.local_port(s)?}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-try_sendfile_os" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-try_sendfile_os">std.sys.Net.try_sendfile_os</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L110" target="_blank" rel="noopener" title="std.sys.Net.try_sendfile_os on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6477,6 +9660,17 @@ Closes `fd` through `std.sys.Net.close`, ignoring any `IoError`. Intended for `d
 error-cleanup paths (`defer std.sys.Net.close_quiet(move fd)`) so pure-`.Net` packages close
 sockets without pulling `.Fs` via `std.sys.close_quiet`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(0), std.sys.ListenOptions { backlog: 1 })?
+    // Closes on every exit path and drops any close error.
+    defer std.sys.Net.close_quiet(move l)
+    std.sys.Stdio.write_out("listening on port ${std.sys.Net.local_port(l)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Net-recv" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-recv">std.sys.Net.recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L181" target="_blank" rel="noopener" title="std.sys.Net.recv on GitHub">std/sys/net.blood ↗</a></div>
 
 ```blood sig
@@ -6485,6 +9679,23 @@ pub fn std.sys.Net.recv(fd: std.os.Fd, mut into: std.bytes.Bytes) -> u64 needs {
 
 Reads once from `fd` through [`std.sys.Net.recv_upto`](std-sys.html#std-sys-Net-recv_upto) with a cap of `std.sys.READ_SPARE` bytes.
 Appends to `into` and returns the number of bytes read, or zero at EOF.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let s = std.sys.Net.accept(l)?
+    defer std.sys.Net.close_quiet(move s)
+    std.sys.Net.send(s, "220 ready\r\n")?
+    let buf = std.bytes.Bytes.new()
+    let n = std.sys.Net.recv(c, mut buf)?
+    std.sys.Stdio.write_out("$n bytes: ${std.text.trim(buf.to_str()?)}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Net-sendfile" data-of="std.sys.Net"><a class="ref-name" href="#std-sys-Net-sendfile">std.sys.Net.sendfile</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L194" target="_blank" rel="noopener" title="std.sys.Net.sendfile on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -6515,6 +9726,21 @@ into the caller's own list, which `wait` clears and refills in place, so a loop 
 its list once never allocates again. Every layer is stateless: the queue is the caller's
 [`std.sys.Poller`](std-sys.html#std-sys-Poller).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Poll.Test is a queue the program drives itself: it says which descriptor is ready.
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 7, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    std.sys.test_poll_ready(mut p, 7, std.sys.ReadySet.of(.Readable))?
+    let events: Vec<std.sys.PollEvent> = []
+    let n = std.sys.Poll.wait(mut p, mut events, .Some(0))?
+    std.sys.Stdio.write_out("$n ready: token ${events[0].token.raw}, readable ${events[0].readable}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-members" id="of-std-sys-Poll">
 
 <p class="ref-sub">Operations</p>
@@ -6532,6 +9758,14 @@ left more ready descriptors behind. Defaults to [`std.sys.POLL_BATCH`](std-sys.h
 default. Wrapper layers that forward `..` to an inner `Poll` and cap `wait` below the inner
 provider's batch size must also override `batch_capacity`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    std.sys.Stdio.write_out("Poll.Test: ${std.sys.Poll.batch_capacity()}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Poll-close" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-close">std.sys.Poll.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L547" target="_blank" rel="noopener" title="std.sys.Poll.close on GitHub">std/sys/poll.blood ↗</a></div>
 
 ```blood sig
@@ -6543,6 +9777,19 @@ on it fails `Invalid` rather than reaching a descriptor the process has since re
 second close is a no-op, so a caller that unwinds twice does not fail on the way out.
 Registered descriptors are not closed.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.close(mut p)?
+    // A second close is a no-op; any other use fails Invalid.
+    std.sys.Poll.close(mut p)?
+    let r = try { std.sys.Poll.register(mut p, 1, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?; "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("register after close: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Poll-deregister" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-deregister">std.sys.Poll.deregister</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L536" target="_blank" rel="noopener" title="std.sys.Poll.deregister on GitHub">std/sys/poll.blood ↗</a></div>
 
 ```blood sig
@@ -6552,6 +9799,20 @@ fn std.sys.Poll.deregister(mut p: Poller, fd: i32) fails { IoError }
 Stops watching `fd`. A descriptor that is not registered is not an error: the answer is the
 same either way, and a caller closing an fd it may or may not have registered says it once.
 Events a `wait` has already returned stay in its buffer, so skip a closed descriptor's.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 6, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    std.sys.Poll.deregister(mut p, 6)?
+    // Removing one that is not registered is fine too.
+    std.sys.Poll.deregister(mut p, 6)?
+    std.sys.Stdio.write_out("registered: ${std.sys.test_poll_count(p)}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-Poll-modify" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-modify">std.sys.Poll.modify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L532" target="_blank" rel="noopener" title="std.sys.Poll.modify on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -6563,6 +9824,23 @@ Replaces what `fd`'s events report and ask for. Fails `NotFound` when `fd` is no
 When `std.sys.InterestFlag.Edge` is set, modifying an existing registration rearms kept filters on Linux
 and macOS even if the token is unchanged (matching `epoll_ctl(EPOLL_CTL_MOD)`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 3, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    std.sys.Poll.modify(mut p, 3, std.sys.Token { raw: 99 }, std.sys.Interest.of(.Writable))?
+    std.sys.test_poll_ready(mut p, 3, std.sys.ReadySet.of(.Writable))?
+    let evs: Vec<std.sys.PollEvent> = []
+    std.sys.Poll.wait(mut p, mut evs, .Some(0))?
+    std.sys.Stdio.write_out("event token ${evs[0].token.raw}\n")?
+    let r = try { std.sys.Poll.modify(mut p, 4, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?; "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("modify an unregistered fd: $r\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-item" id="std-sys-Poll-open" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-open">std.sys.Poll.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L524" target="_blank" rel="noopener" title="std.sys.Poll.open on GitHub">std/sys/poll.blood ↗</a></div>
 
 ```blood sig
@@ -6570,6 +9848,16 @@ fn std.sys.Poll.open() -> Poller fails { IoError }
 ```
 
 A new, empty queue.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Stdio.write_out("registered: ${std.sys.test_poll_count(p)}, system queue: ${p.is_system()}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-Poll-register" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-register">std.sys.Poll.register</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L528" target="_blank" rel="noopener" title="std.sys.Poll.register on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -6580,6 +9868,21 @@ fn std.sys.Poll.register(mut p: Poller, fd: i32, token: Token, interest: Interes
 Asks for `interest` on descriptor `fd` (`some_fd.raw`), its events tagged `token`.
 Registering a descriptor the queue already holds fails `Exists`. Callers holding a linear
 `std.os.Fd`, `std.os.DirFd`, or `std.os.BorrowedFd` should prefer [`std.sys.Poll.register_fd`](std-sys.html#std-sys-Poll-register_fd).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 4, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    // The same descriptor twice fails Exists; use modify instead.
+    let r = try { std.sys.Poll.register(mut p, 4, std.sys.Token { raw: 2 }, std.sys.Interest.of(.Readable))?; "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("again: $r\n")?
+    let r2 = try { std.sys.Poll.register(mut p, 5, std.sys.Token { raw: 3 }, std.sys.Interest.empty())?; "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("empty interest: $r2\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-Poll-wait" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-wait">std.sys.Poll.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L542" target="_blank" rel="noopener" title="std.sys.Poll.wait on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -6593,6 +9896,22 @@ or timeout. Waits until at least one registered descriptor is ready or `timeout_
 ends the wait early reports none (under [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live), setting
 [`std.sys.Poller.was_interrupted`](std-sys.html#std-sys-Poller-was_interrupted) until the next `wait` or `close`); call again.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 5, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable).with(.Writable))?
+    let evs: Vec<std.sys.PollEvent> = []
+    // Nothing ready: a zero timeout returns 0 at once.
+    std.sys.Stdio.write_out("first wait: ${std.sys.Poll.wait(mut p, mut evs, .Some(0))?}\n")?
+    std.sys.test_poll_ready(mut p, 5, std.sys.ReadySet.of(.Writable))?
+    let n = std.sys.Poll.wait(mut p, mut evs, .None)?
+    std.sys.Stdio.write_out("second wait: $n, writable ${evs[0].writable}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <p class="ref-sub">Methods</p>
 
 <div class="ref-item" id="std-sys-Poll-deregister_fd" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-deregister_fd">std.sys.Poll.deregister_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L576" target="_blank" rel="noopener" title="std.sys.Poll.deregister_fd on GitHub">std/sys/poll.blood ↗</a></div>
@@ -6605,6 +9924,21 @@ Stops watching borrowed descriptor `fd` on `p` (no-op if not registered). Delega
 [`std.sys.Poll.deregister`](std-sys.html#std-sys-Poll-deregister) with the same validation (`EBADF` on negative descriptors under
 `Poll.Live`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs, std.sys.Poll.Test } {
+    let fd = std.sys.Fs.open("/pipe", .ReadWriteCreate)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register_fd(mut p, std.os.Fd.borrow(fd), std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    // Deregister before closing the descriptor.
+    std.sys.Poll.deregister_fd(mut p, std.os.Fd.borrow(fd))?
+    std.sys.Stdio.write_out("still registered: ${std.sys.test_poll_count(p) > 0}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-item" id="std-sys-Poll-modify_fd" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-modify_fd">std.sys.Poll.modify_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L569" target="_blank" rel="noopener" title="std.sys.Poll.modify_fd on GitHub">std/sys/poll.blood ↗</a></div>
 
 ```blood sig
@@ -6614,6 +9948,22 @@ pub fn std.sys.Poll.modify_fd(mut p: std.sys.Poller, fd: std.os.BorrowedFd, toke
 Replaces `token` and `interest` for borrowed descriptor `fd` on `p`. Delegates to
 [`std.sys.Poll.modify`](std-sys.html#std-sys-Poll-modify) with the same validation (`EBADF` on negative descriptors under
 `Poll.Live` and `Poll.Test`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs, std.sys.Poll.Test } {
+    let fd = std.sys.Fs.open("/sock", .ReadWriteCreate)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register_fd(mut p, std.os.Fd.borrow(fd), std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    // Now also wake when it can be written.
+    std.sys.Poll.modify_fd(mut p, std.os.Fd.borrow(fd), std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable).with(.Writable))?
+    let i = std.sys.test_poll_interest(p, std.os.Fd.borrow(fd).raw_fd()) ?? std.sys.Interest.empty()
+    std.sys.Stdio.write_out("writable now: ${i.contains(.Writable)}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-Poll-register_fd" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-register_fd">std.sys.Poll.register_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L562" target="_blank" rel="noopener" title="std.sys.Poll.register_fd on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -6626,6 +9976,20 @@ dismantling the caller's linear [`std.os.Fd`](std-os.html#std-os-Fd) via `into_r
 [`std.sys.Poll.register`](std-sys.html#std-sys-Poll-register) (so [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live), [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test),
 and custom `Poll` layers inherit it unchanged, and `Poll.Live` and `Poll.Test` reject
 negative descriptors with `EBADF`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs, std.sys.Poll.Test } {
+    let fd = std.sys.Fs.open("/fifo", .ReadWriteCreate)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let p = std.sys.Poll.open()?
+    // Registers through a borrow, so fd stays owned here.
+    std.sys.Poll.register_fd(mut p, std.os.Fd.borrow(fd), std.sys.Token { raw: 7 }, std.sys.Interest.of(.Readable))?
+    std.sys.Stdio.write_out("registered: ${std.sys.test_poll_registered(p, std.os.Fd.borrow(fd).raw_fd())}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-Poll-wait_timers" data-of="std.sys.Poll"><a class="ref-name" href="#std-sys-Poll-wait_timers">std.sys.Poll.wait_timers</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/timer_heap.blood#L259" target="_blank" rel="noopener" title="std.sys.Poll.wait_timers on GitHub">std/sys/timer_heap.blood ↗</a></div>
 
@@ -6653,12 +10017,41 @@ what it saw; call again. Under [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-T
 (whose `SimPoll` advances the virtual clock through the wait), a run fires the same timers in
 the same order every time.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test, std.sys.Clock.Test } {
+    let p = std.sys.Poll.open()?
+    let timers = std.sys.TimerHeap.new()
+    timers.set(4, .Some(std.sys.Clock.now() + 1_000_000))
+    std.sys.Clock.Test.advance(std.time.millis(2))
+    let evs: Vec<std.sys.PollEvent> = []
+    let n = std.sys.Poll.wait_timers(mut p, mut timers, mut evs, .Some(0))?
+    let fired = n == 1 && evs[0].token == std.sys.timer_token(4) && timers.take_fired(4)
+    std.sys.Stdio.write_out("$n event, slot 4 fired: $fired\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 </div>
 
 <div class="ref-item" id="std-sys-Process"><a class="ref-name" href="#std-sys-Process">std.sys.Process</a><a class="ref-of" href="#of-std-sys-Process">6 operations, 1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L476" target="_blank" rel="noopener" title="std.sys.Process on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
 pub shareable service std.sys.Process default std.sys.SystemProcess
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Process.Test runs nothing: every command answers exit code 0.
+provide { std.sys.Process.Test } {
+    let cmd = std.sys.command("git")
+    std.sys.arg(mut cmd, "status")
+    let out = std.sys.Process.run_status(cmd)?
+    std.sys.Stdio.write_out("status ${out.status}, stdout \"${out.stdout}\"\n")?
+    std.sys.Stdio.write_out("pid ${std.sys.Process.pid()}\n")?
+}
 ```
 
 <div class="ref-members" id="of-std-sys-Process">
@@ -6674,6 +10067,17 @@ fn std.sys.Process.exit(code: u8)
 Ends the process with exit status `code`. The machine layer never returns; a test's
 layer may.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// The real layer ends the program; Process.Test returns so code after it can be checked.
+provide { std.sys.Process.Test } {
+    std.sys.Stdio.write_out("exiting with 1\n")?
+    std.sys.Process.exit(1)
+    std.sys.Stdio.write_out("returned (test layer)\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Process-ignore_sigpipe" data-of="std.sys.Process"><a class="ref-name" href="#std-sys-Process-ignore_sigpipe">std.sys.Process.ignore_sigpipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L494" target="_blank" rel="noopener" title="std.sys.Process.ignore_sigpipe on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -6683,6 +10087,17 @@ fn std.sys.Process.ignore_sigpipe()
 Makes `SIGPIPE` ignored by this process, so writing to a pipe no one reads fails `EPIPE`
 at the write instead of ending the process. A failure leaves the disposition as it was and
 is dropped, which is what every caller can do about it.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// On the real layer a write to a closed pipe then fails EPIPE instead of killing the process.
+// Process.Test has no pipes, so here it does nothing.
+provide { std.sys.Process.Test } {
+    std.sys.Process.ignore_sigpipe()
+    std.sys.Stdio.write_out("SIGPIPE ignored\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Process-kill" data-of="std.sys.Process"><a class="ref-name" href="#std-sys-Process-kill">std.sys.Process.kill</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L490" target="_blank" rel="noopener" title="std.sys.Process.kill on GitHub">std/sys.blood ↗</a></div>
 
@@ -6698,6 +10113,16 @@ Windows, non-zero signals in `1..=255` terminate `pid` via `TerminateProcess` wi
 not `128 + sig`) decoded back to `Exit.Signal` on wait; values outside `0..=255` fail
 `EINVAL`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Process.Test has no other processes: every pid answers ESRCH, "no such process".
+provide { std.sys.Process.Test } {
+    let alive = try { std.sys.Process.kill(4242, 0)?; true } catch { std.os.Errno { code } => code != std.os.ESRCH }
+    std.sys.Stdio.write_out("pid 4242 alive: $alive\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Process-pid" data-of="std.sys.Process"><a class="ref-name" href="#std-sys-Process-pid">std.sys.Process.pid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L482" target="_blank" rel="noopener" title="std.sys.Process.pid on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -6705,6 +10130,15 @@ fn std.sys.Process.pid() -> u32
 ```
 
 This process's id (`getpid`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// The real pid changes every run; Process.Test always answers 1.
+provide { std.sys.Process.Test } {
+    std.sys.Stdio.write_out("pid ${std.sys.Process.pid()}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Process-run_status" data-of="std.sys.Process"><a class="ref-name" href="#std-sys-Process-run_status">std.sys.Process.run_status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L478" target="_blank" rel="noopener" title="std.sys.Process.run_status on GitHub">std/sys.blood ↗</a></div>
 
@@ -6714,6 +10148,18 @@ fn std.sys.Process.run_status(cmd: Command) -> Output from {} fails { IoError }
 
 Runs `cmd` and returns its status as data. Use [`std.sys.Process.run`](std-sys.html#std-sys-Process-run) to require exit code zero.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Process.Test } {
+    let out = std.sys.Process.run_status(std.sys.command("make"))?
+    std.sys.Stdio.write_out("make: ${out.status}\n")?
+    // An empty program name fails before anything runs.
+    let r = try { std.sys.Process.run_status(std.sys.command(""))?; "ran" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("empty program: $r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Process-self_path" data-of="std.sys.Process"><a class="ref-name" href="#std-sys-Process-self_path">std.sys.Process.self_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L480" target="_blank" rel="noopener" title="std.sys.Process.self_path on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -6721,6 +10167,16 @@ fn std.sys.Process.self_path() -> str fails { IoError }
 ```
 
 The running program's own path as the platform states it (`std.os.self_path`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Process.Test has no program file, so self_path fails NotFound.
+provide { std.sys.Process.Test } {
+    let r = try { std.sys.Process.self_path()? } catch { e => "(${e.kind})" }
+    std.sys.Stdio.write_out("self path: $r\n")?
+}
+```
 
 <p class="ref-sub">Methods</p>
 
@@ -6732,6 +10188,35 @@ pub fn std.sys.Process.run(cmd: std.sys.Command) -> std.sys.Output from {} needs
 
 Runs `cmd` once through the selected [`std.sys.Process.run_status`](std-sys.html#std-sys-Process-run_status) layer. Only exit code zero
 succeeds. Any other status fails `Nonzero` with the complete output; I/O failures pass through.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }" data-top>Example</p>
+
+```blood show
+// Answers every `make` with exit code 2, like a failed build.
+layer FailingMakeA: std.sys.Process {
+    fn run_status(cmd: std.sys.Command) -> std.sys.Output fails { std.sys.IoError } {
+        std.sys.Output { status: .Code { code: 2 }, stdout: "", stderr: "make: *** No rule to make target '${cmd.args[0]}'.\n" }
+    }
+    fn self_path() -> str fails { std.sys.IoError } { "/bin/example" }
+    fn pid() -> u32 { 1 }
+    fn kill(_pid: u64, _sig: i32) fails { std.os.Errno } { fail std.os.Errno { code: std.os.ESRCH } }
+    fn ignore_sigpipe() {}
+    fn exit(_code: u8) {}
+}
+```
+
+```blood show
+provide { FailingMakeA } {
+    let cmd = std.sys.command("make")
+    std.sys.arg(mut cmd, "deploy")
+    // run fails Nonzero when the exit code is not 0, keeping the output.
+    let r = try { std.sys.Process.run(cmd)?.stdout } catch {
+        std.sys.Nonzero { output } => "exit ${output.status}: ${output.stderr}",
+        std.sys.IoError { kind, path } => "io: $path $kind",
+    }
+    std.sys.Stdio.write_out(r)?
+}
+```
 
 </div>
 
@@ -6973,6 +10458,19 @@ Platform notes:
   holds a deferred Linux unblock) inherits neither the Darwin `SIG_IGN` nor the Linux block
   ([`std.sys.WatchedSpawn`](std-sys.html#std-sys-WatchedSpawn)).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Signals.Test raises signals in memory.
+provide { std.sys.Signals.Test } {
+    let w = std.sys.Signals.open([.Int, .Term])?
+    std.sys.Signals.Test.inject(.Term)
+    let got = std.sys.Signals.try_recv(w) ?? .None
+    std.sys.Signals.close(move w)?
+    std.sys.Stdio.write_out("got ${got ?? std.sys.Signal.Hup}\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-Signals">
 
 <p class="ref-sub">Operations</p>
@@ -6989,6 +10487,19 @@ per-thread unblock until the next `Signals.open`, `Signals.close`, or
 [`std.sys.WatchedSpawn.hold`](std-sys.html#std-sys-WatchedSpawn-hold) on that thread once the count reaches zero). A watcher from
 another layer fails `Invalid`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let w = std.sys.Signals.open([.Term])?
+    let before = std.sys.Signals.Test.open_count()
+    // close spends the watcher and stops watching its signals.
+    std.sys.Signals.close(move w)?
+    std.sys.Stdio.write_out("open watchers: $before, then ${std.sys.Signals.Test.open_count()}\n")?
+    std.sys.Stdio.write_out("still watching Term: ${std.sys.Signals.Test.is_watching(.Term)}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Signals-open" data-of="std.sys.Signals"><a class="ref-name" href="#std-sys-Signals-open">std.sys.Signals.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals.blood#L504" target="_blank" rel="noopener" title="std.sys.Signals.open on GitHub">std/sys/signals.blood ↗</a></div>
 
 ```blood sig
@@ -7000,6 +10511,17 @@ their default action (the process no longer dies on a watched `SIGINT`), and `cl
 restores dispositions and the closing thread's mask once the last watcher for each signal
 closes (deferring earlier closing Linux threads until they next enter `Signals` or spawn).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let w = std.sys.Signals.open([.Hup])?
+    let line = "watching Hup: ${std.sys.Signals.Test.is_watching(.Hup)}, Int: ${std.sys.Signals.Test.is_watching(.Int)}\n"
+    std.sys.Signals.close(move w)?
+    std.sys.Stdio.write_out(line)?
+}
+```
+
 <div class="ref-item" id="std-sys-Signals-poll_fd" data-of="std.sys.Signals"><a class="ref-name" href="#std-sys-Signals-poll_fd">std.sys.Signals.poll_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals.blood#L507" target="_blank" rel="noopener" title="std.sys.Signals.poll_fd on GitHub">std/sys/signals.blood ↗</a></div>
 
 ```blood sig
@@ -7009,6 +10531,18 @@ fn std.sys.Signals.poll_fd(w: view SignalWatcher) -> std.Option<std.os.BorrowedF
 Non-owning tracked borrow of the watcher's pollable descriptor (tied to `w` via
 `from { w }`), or `None` when the watcher owns no kernel descriptor (a tape's watcher).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// A real watcher has a descriptor to register with Poll; a test watcher has none.
+provide { std.sys.Signals.Test } {
+    let w = std.sys.Signals.open([.Int])?
+    let has_fd = std.sys.Signals.poll_fd(w) is .Some
+    std.sys.Signals.close(move w)?
+    std.sys.Stdio.write_out("descriptor: $has_fd\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Signals-try_recv" data-of="std.sys.Signals"><a class="ref-name" href="#std-sys-Signals-try_recv">std.sys.Signals.try_recv</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals.blood#L509" target="_blank" rel="noopener" title="std.sys.Signals.try_recv on GitHub">std/sys/signals.blood ↗</a></div>
 
 ```blood sig
@@ -7016,6 +10550,21 @@ fn std.sys.Signals.try_recv(w: SignalWatcher) -> std.Option<Signal> fails { IoEr
 ```
 
 One signal that already arrived, or `None` when none is pending. Never blocks.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let w = std.sys.Signals.open([.Int, .Hup])?
+    let first = std.sys.Signals.try_recv(w) ?? .None
+    std.sys.Signals.Test.inject(.Hup)
+    std.sys.Signals.Test.inject(.Int)
+    let a = std.sys.Signals.try_recv(w) ?? .None
+    let b = std.sys.Signals.try_recv(w) ?? .None
+    std.sys.Signals.close(move w)?
+    std.sys.Stdio.write_out("before: ${first is .None}, then ${a ?? .Quit}, ${b ?? .Quit}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Signals-wait" data-of="std.sys.Signals"><a class="ref-name" href="#std-sys-Signals-wait">std.sys.Signals.wait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals.blood#L512" target="_blank" rel="noopener" title="std.sys.Signals.wait on GitHub">std/sys/signals.blood ↗</a></div>
 
@@ -7025,6 +10574,20 @@ fn std.sys.Signals.wait(w: SignalWatcher, timeout_ns: std.Option<u64>) -> std.Op
 
 Suspends until one watched signal arrives or `timeout_ns` passes (`None` waits until one
 does), and answers it, or `None` when the timeout passed or a signal ended the wait early.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let w = std.sys.Signals.open([.Term])?
+    // Signals.Test never blocks: with nothing pending, wait answers None at once.
+    let none = std.sys.Signals.wait(w, .Some(1_000_000)) ?? .None
+    std.sys.Signals.Test.inject(.Term)
+    let got = std.sys.Signals.wait(w, .None) ?? .None
+    std.sys.Signals.close(move w)?
+    std.sys.Stdio.write_out("first: ${none is .None}, then term: ${got == .Some(std.sys.Signal.Term)}\n")?
+}
+```
 
 </div>
 
@@ -7037,6 +10600,20 @@ pub service std.sys.Signals.TestControl
 Internal control service for `std.sys.Signals.Test` (no duplicate `std.sys.Signals` ops).
 Call `std.sys.Signals.Test.{inject, open_count, is_watching}` rather than its ops directly;
 list `std.sys.Signals.TestControl` in `needs { ... }` on helpers that drive test signals.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let w: std.sys.SignalWatcher = std.sys.Signals.open([std.sys.Signal.Term, std.sys.Signal.Hup])?
+    // Signals.Test.inject goes through Signals.TestControl.
+    std.sys.Signals.Test.inject(std.sys.Signal.Hup)
+    let got: Option<std.sys.Signal> = try { std.sys.Signals.try_recv(w)? } catch { _ => Option.None }
+    let watching: bool = std.sys.Signals.Test.is_watching(std.sys.Signal.Term)
+    w.close()?
+    std.sys.Stdio.write_out("received Hup: ${got == Option.Some(std.sys.Signal.Hup)}, watching Term: $watching\n")?
+}
+```
 
 <div class="ref-members" id="of-std-sys-Signals-TestControl">
 
@@ -7101,6 +10678,18 @@ pub shareable service std.sys.Stdio default std.sys.SystemStdio
 The process's standard streams: input read in chunks, output written whole, and an error line
 that cannot fail. A test provides its own layer to feed input or keep what was written.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("to stdout\n")?
+// Stdio.Capture keeps what is written, so a test can read it back.
+let err = provide { std.sys.Stdio.Capture } {
+    std.sys.Stdio.eprintln("warning: disk almost full")
+    std.sys.Stdio.Capture.stderr_text()?
+}
+std.sys.Stdio.write_out("captured stderr: $err")?
+```
+
 <div class="ref-members" id="of-std-sys-Stdio">
 
 <p class="ref-sub">Operations</p>
@@ -7113,6 +10702,18 @@ fn std.sys.Stdio.eprintln(s: str)
 
 Writes `s` and a newline to standard error in one write; a failed write is dropped.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// eprintln goes to stderr; Capture keeps it so it can be shown here.
+let err = provide { std.sys.Stdio.Capture } {
+    std.sys.Stdio.eprintln("error: missing --input")
+    std.sys.Stdio.eprintln("try --help")
+    std.sys.Stdio.Capture.stderr_text()?
+}
+std.sys.Stdio.write_out(err)?
+```
+
 <div class="ref-item" id="std-sys-Stdio-is_tty" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-is_tty">std.sys.Stdio.is_tty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L186" target="_blank" rel="noopener" title="std.sys.Stdio.is_tty on GitHub">std/sys/host.blood ↗</a></div>
 
 ```blood sig
@@ -7120,6 +10721,18 @@ fn std.sys.Stdio.is_tty(fd: i32) -> bool
 ```
 
 Whether descriptor `fd` (`0` stdin, `1` stdout, `2` stderr) refers to a terminal (`isatty(3)`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let r = provide { std.sys.Stdio.Capture } {
+    let before = std.sys.Stdio.is_tty(1)
+    std.sys.Stdio.Capture.set_tty(true)
+    "before $before, after set_tty: ${std.sys.Stdio.is_tty(1)}\n"
+}
+// Use it to decide on colors: plain text when output is piped.
+std.sys.Stdio.write_out(r)?
+```
 
 <div class="ref-item" id="std-sys-Stdio-read_in" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-read_in">std.sys.Stdio.read_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L172" target="_blank" rel="noopener" title="std.sys.Stdio.read_in on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -7129,6 +10742,19 @@ fn std.sys.Stdio.read_in(mut into: std.bytes.Bytes) -> u64 fails { IoError }
 
 Reads once from standard input onto the end of `into`: how many bytes landed, `0` at end
 of input. A failure names `"<stdin>"`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let got = provide { std.sys.Stdio.Capture } {
+    std.sys.Stdio.Capture.feed_text("hello\n")
+    let buf = std.bytes.Bytes.new()
+    let n1 = std.sys.Stdio.read_in(mut buf)?
+    let n2 = std.sys.Stdio.read_in(mut buf)?
+    "read $n1 then $n2 (end of input): ${buf.to_str()?}"
+}
+std.sys.Stdio.write_out(got)?
+```
 
 <div class="ref-item" id="std-sys-Stdio-read_in_max" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-read_in_max">std.sys.Stdio.read_in_max</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L206" target="_blank" rel="noopener" title="std.sys.Stdio.read_in_max on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -7156,6 +10782,18 @@ granularity of one Unicode scalar for `1 <= max_bytes <= 3` while buffering the 
 (even when `max_bytes == 0`) rather than calling [`std.sys.Stdio.read_in`](std-sys.html#std-sys-Stdio-read_in) and truncating,
 which would discard unread bytes from a non-seekable stream.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let r = provide { std.sys.Stdio.Capture } {
+    std.sys.Stdio.Capture.feed_text("abcdefgh")
+    let buf = std.bytes.Bytes.new()
+    let n = std.sys.Stdio.read_in_max(mut buf, 3)?
+    "read $n: ${buf.to_str()?}, ${std.sys.Stdio.Capture.stdin_left()} left\n"
+}
+std.sys.Stdio.write_out(r)?
+```
+
 <div class="ref-item" id="std-sys-Stdio-write_err_bytes" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-write_err_bytes">std.sys.Stdio.write_err_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L182" target="_blank" rel="noopener" title="std.sys.Stdio.write_err_bytes on GitHub">std/sys/host.blood ↗</a></div>
 
 ```blood sig
@@ -7163,6 +10801,17 @@ fn std.sys.Stdio.write_err_bytes(bytes: [u8]) fails { IoError }
 ```
 
 Writes all of `bytes` to standard error. A failure names `"<stderr>"`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let err = provide { std.sys.Stdio.Capture } {
+    std.sys.Stdio.write_err_bytes("progress: 50%\r")?
+    std.sys.Stdio.write_err_bytes("progress: 100%\n")?
+    std.sys.Stdio.Capture.stderr_bytes()
+}
+std.sys.Stdio.write_out("${err.len()} bytes went to stderr\n")?
+```
 
 <div class="ref-item" id="std-sys-Stdio-write_err_bytes_no_sigpipe" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-write_err_bytes_no_sigpipe">std.sys.Stdio.write_err_bytes_no_sigpipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L255" target="_blank" rel="noopener" title="std.sys.Stdio.write_err_bytes_no_sigpipe on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -7191,6 +10840,17 @@ is still in flight.
 Layers that do not override this op delegate to [`std.sys.Stdio.write_err_bytes`](std-sys.html#std-sys-Stdio-write_err_bytes) without
 touching descriptor `2` or the thread's signal mask. A failure names `"<stderr>"`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Stdio.Capture does not override this op, so it falls back to write_err_bytes.
+let got: str = provide { std.sys.Stdio.Capture } {
+    std.sys.Stdio.write_err_bytes_no_sigpipe(b"warning: disk almost full\n")?
+    std.sys.Stdio.Capture.stderr_text()?
+}
+std.sys.Stdio.write_out("captured stderr: $got")?
+```
+
 <div class="ref-item" id="std-sys-Stdio-write_out" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-write_out">std.sys.Stdio.write_out</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L174" target="_blank" rel="noopener" title="std.sys.Stdio.write_out on GitHub">std/sys/host.blood ↗</a></div>
 
 ```blood sig
@@ -7198,6 +10858,15 @@ fn std.sys.Stdio.write_out(bytes: [u8]) fails { IoError }
 ```
 
 Writes all of `bytes` to standard output. A failure names `"<stdout>"`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("no newline is added, ")?
+std.sys.Stdio.write_out("so add your own\n")?
+let n: u64 = 3
+std.sys.Stdio.write_out("interpolated: n = $n\n")?
+```
 
 <div class="ref-item" id="std-sys-Stdio-write_out_no_sigpipe" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-write_out_no_sigpipe">std.sys.Stdio.write_out_no_sigpipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L232" target="_blank" rel="noopener" title="std.sys.Stdio.write_out_no_sigpipe on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -7229,6 +10898,13 @@ delegate directly to [`std.sys.Stdio.write_out`](std-sys.html#std-sys-Stdio-writ
 unchanged. Forwarding wrappers using `..` without overriding this op forward it to the
 captured `Stdio` provider, bypassing any `write_out` override on the wrapper.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Same as write_out, except a closed stdout pipe fails with an IoError instead of SIGPIPE.
+std.sys.Stdio.write_out_no_sigpipe(b"hello from write_out_no_sigpipe\n")?
+```
+
 <p class="ref-sub">Methods</p>
 
 <div class="ref-item" id="std-sys-Stdio-read_all_bytes" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-read_all_bytes">std.sys.Stdio.read_all_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L456" target="_blank" rel="noopener" title="std.sys.Stdio.read_all_bytes on GitHub">std/sys/host.blood ↗</a></div>
@@ -7253,6 +10929,19 @@ returns an empty zero-capacity `Bytes` on EOF; `std.u64.MAX` reads to EOF withou
 huge upfront allocation. Layers that do not override `read_in_max` fail `std.os.ENOTSUP`
 naming `"<stdin>"`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let r = provide { std.sys.Stdio.Capture } {
+    std.sys.Stdio.Capture.feed_text("{\"a\": 1}")
+    let all = std.sys.Stdio.read_all_bytes(1024)?
+    std.sys.Stdio.Capture.feed_text("way too long")
+    let big = try { std.sys.Stdio.read_all_bytes(4)?.len(); "ok" } catch { e => "${e.kind}" }
+    "read ${all.len()} bytes: ${all.to_str()?}\nover the cap: $big\n"
+}
+std.sys.Stdio.write_out(r)?
+```
+
 <div class="ref-item" id="std-sys-Stdio-stdin_stat" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-stdin_stat">std.sys.Stdio.stdin_stat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L536" target="_blank" rel="noopener" title="std.sys.Stdio.stdin_stat on GitHub">std/sys/host.blood ↗</a></div>
 
 ```blood sig
@@ -7260,6 +10949,15 @@ pub fn std.sys.Stdio.stdin_stat() -> Option<std.sys.Stat> needs { std.sys.Fs }
 ```
 
 Inspect descriptor 0 through the active Fs layer, leaving stdin open.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Under MemFs descriptor 0 is not open, so there is nothing to stat.
+provide { std.sys.MemFs } {
+    std.sys.Stdio.write_out("stdin_stat: ${std.sys.Stdio.stdin_stat() is Option.Some}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Stdio-write_out_or_broken_pipe" data-of="std.sys.Stdio"><a class="ref-name" href="#std-sys-Stdio-write_out_or_broken_pipe">std.sys.Stdio.write_out_or_broken_pipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L514" target="_blank" rel="noopener" title="std.sys.Stdio.write_out_or_broken_pipe on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -7278,6 +10976,16 @@ POSIX, when `SIGPIPE` has its default disposition, call `std.sys.Process.ignore_
 writing to a pipe so a closed reader yields `EPIPE` (`false`) instead of terminating the
 process, or call [`std.sys.Stdio.write_out_no_sigpipe`](std-sys.html#std-sys-Stdio-write_out_no_sigpipe) directly and handle
 `std.sys.IoKind.BrokenPipe`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Stdio.BrokenPipe acts like `prog | head` after head exited.
+let kept = provide { std.sys.Stdio.BrokenPipe } { std.sys.Stdio.write_out_or_broken_pipe("line\n")? }
+std.sys.Stdio.write_out("reader still there: $kept\n")?
+let ok = std.sys.Stdio.write_out_or_broken_pipe("this one is read\n")?
+std.sys.Stdio.write_out("reader still there: $ok\n")?
+```
 
 </div>
 
@@ -7303,6 +11011,18 @@ pub shareable service std.sys.TlsRoots default std.sys.TlsRoots.Live
 Host TLS trust anchor lookup. Production code wires `std.sys.TlsRoots.Live` (included in
 `std.sys.Host`); tests wire `std.sys.TlsRoots.Empty` or `std.sys.TlsRoots.Test`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.TlsRoots.Test } {
+    std.sys.TlsRoots.Test.set_pem("-----BEGIN CERTIFICATE-----\n...\n")
+    match std.sys.TlsRoots.system_roots()? {
+        .Pem { bytes } => std.sys.Stdio.write_out("PEM bundle, ${bytes.len()} bytes\n")?,
+        .Der { certs, .. } => std.sys.Stdio.write_out("${certs.len()} DER certs\n")?,
+    }
+}
+```
+
 <div class="ref-members" id="of-std-sys-TlsRoots">
 
 <p class="ref-sub">Operations</p>
@@ -7314,6 +11034,20 @@ fn std.sys.TlsRoots.system_roots() -> RootSource fails { IoError }
 ```
 
 Loads the machine's trusted root certificates as PEM bytes or DER blobs.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.TlsRoots.Test } {
+    std.sys.TlsRoots.Test.set_error(.NotFound, "/etc/ssl/certs/ca-certificates.crt")
+    let r = try { std.sys.TlsRoots.system_roots()?; "loaded" } catch { e => "$e" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+provide { std.sys.TlsRoots.Empty } {
+    let n = match std.sys.TlsRoots.system_roots()? { .Der { certs, .. } => certs.len(), .Pem { bytes } => bytes.len() }
+    std.sys.Stdio.write_out("TlsRoots.Empty: $n roots\n")?
+}
+```
 
 </div>
 
@@ -7574,6 +11308,18 @@ with `dns_validate_host` and matched ASCII case-insensitively. For custom resolv
 separately seeded table, provide `std.sys.Dns.Memory` on the outside and a narrower
 `std.sys.Dns` wrapper inside it (forwarding `std.sys.DnsTable` or outer `std.sys.Dns`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Dns.Memory } {
+    std.sys.DnsTable.set("cache.local", ["10.9.8.7"])
+    std.sys.DnsTable.set_error("flaky.local", .TemporaryFailure { host: "flaky.local" })
+    std.sys.Stdio.write_out("${std.sys.Dns.resolve("cache.local")?[0]}\n")?
+    let r = try { std.sys.Dns.resolve("flaky.local")?.len(); "ok" } catch { std.sys.DnsError.TemporaryFailure { .. } => "temporary failure, retry later", _ => "other" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Env-Empty"><a class="ref-name" href="#std-sys-Env-Empty">std.sys.Env.Empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L511" target="_blank" rel="noopener" title="std.sys.Env.Empty on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -7583,6 +11329,14 @@ pub layer std.sys.Env.Empty: std.sys.Env
 An empty, zero-allocation immutable [`std.sys.Env`](std-sys.html#std-sys-Env) with no variables, no arguments, and an
 empty host name.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Empty } {
+    std.sys.Stdio.write_out("PATH: ${std.sys.Env.var("PATH") ?? "(unset)"}, vars: ${std.sys.Env.vars().len()}, arg 0: ${std.sys.Env.arg(0) ?? "(none)"}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Env-Fixed"><a class="ref-name" href="#std-sys-Env-Fixed">std.sys.Env.Fixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L500" target="_blank" rel="noopener" title="std.sys.Env.Fixed on GitHub">std/sys/env.blood ↗</a></div>
 
 ```blood sig
@@ -7590,6 +11344,16 @@ pub layer std.sys.Env.Fixed(move map: std.sys.EnvMap): std.sys.Env
 ```
 
 An immutable [`std.sys.Env`](std-sys.html#std-sys-Env) served from `map`, with no arguments and an empty host name.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let env = std.sys.EnvMap.from([("RUST_LOG", "debug"), ("CI", "1")])?
+provide { std.sys.Env.Fixed(env) } {
+    std.sys.Stdio.write_out("CI=${std.sys.Env.var("CI") ?? "-"}, args: ${std.sys.Env.arg(0) ?? "(none)"}\n")?
+    std.sys.Stdio.write_out("hostname: \"${std.sys.Env.hostname()?}\"\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Env-Overlay"><a class="ref-name" href="#std-sys-Env-Overlay">std.sys.Env.Overlay</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/env.blood#L524" target="_blank" rel="noopener" title="std.sys.Env.Overlay on GitHub">std/sys/env.blood ↗</a></div>
 
@@ -7671,6 +11435,22 @@ A queue a test drives: the handle holds the registrations, the test says what is
 [`std.sys.Waker.wake`](std-sys.html#std-sys-Waker-wake) sets an atomic coalesced pending bit, and no system call runs, so a wait
 is deterministic on every machine and in every run.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 10, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    // The test says what is ready; each readiness is reported once.
+    std.sys.test_poll_ready(mut p, 10, std.sys.ReadySet.of(.Readable))?
+    let evs: Vec<std.sys.PollEvent> = []
+    let a = std.sys.Poll.wait(mut p, mut evs, .Some(0))?
+    let b = std.sys.Poll.wait(mut p, mut evs, .Some(5_000))?
+    std.sys.Stdio.write_out("waits: $a then $b, ${std.sys.test_poll_waits(p)} waits, last timeout ${std.sys.test_poll_last_timeout(p) ?? 0} ns\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-item" id="std-sys-Process-Test"><a class="ref-name" href="#std-sys-Process-Test">std.sys.Process.Test</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L540" target="_blank" rel="noopener" title="std.sys.Process.Test on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -7679,6 +11459,18 @@ pub layer std.sys.Process.Test: std.sys.Process
 
 A deterministic `Process` for tests: an empty `program` fails `NotFound`; every other command
 returns exit code `0` with empty `stdout` and `stderr`, so `run` never fails `Nonzero`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Process.Test } {
+    let out = std.sys.Process.run_status(std.sys.command("rm"))?
+    std.sys.Stdio.write_out("run: ${out.status}, pid: ${std.sys.Process.pid()}\n")?
+    // exit returns here instead of ending the program.
+    std.sys.Process.exit(3)
+    std.sys.Stdio.write_out("still running after exit(3)\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-Signals-Live"><a class="ref-name" href="#std-sys-Signals-Live">std.sys.Signals.Live</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals.blood#L620" target="_blank" rel="noopener" title="std.sys.Signals.Live on GitHub">std/sys/signals.blood ↗</a></div>
 
@@ -7707,6 +11499,23 @@ creates fresh state shared by `std.sys.Signals` and `std.sys.Signals.TestControl
 watchers with `std.sys.Signals.Live` (`Signals.Test` holds no `Process` capability and fails `Invalid`
 on a mislayered OS watcher).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let w = std.sys.Signals.open([.Int])?
+    // A second raise before reading is coalesced into one.
+    std.sys.Signals.Test.inject(.Int)
+    std.sys.Signals.Test.inject(.Int)
+    // A signal nobody watches is dropped.
+    std.sys.Signals.Test.inject(.Hup)
+    let a = std.sys.Signals.try_recv(w) ?? .None
+    let b = std.sys.Signals.try_recv(w) ?? .None
+    std.sys.Signals.close(move w)?
+    std.sys.Stdio.write_out("first ${a is .Some}, second ${b is .Some}\n")?
+}
+```
+
 <div class="ref-members" id="of-std-sys-Signals-Test">
 
 <p class="ref-sub">Methods</p>
@@ -7719,6 +11528,22 @@ pub fn std.sys.Signals.Test.inject(sig: std.sys.Signal) needs { std.sys.Signals.
 
 Raises `sig` for every open watcher watching it on the active `std.sys.Signals.Test`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let a = std.sys.Signals.open([.Usr1])?
+    let b = try { std.sys.Signals.open([.Usr1, .Usr2])? } catch { e => { std.sys.Signals.close(move a) ?? (); fail e } }
+    // Every watcher of Usr1 gets it.
+    std.sys.Signals.Test.inject(.Usr1)
+    let ga = std.sys.Signals.try_recv(a) ?? .None
+    let gb = std.sys.Signals.try_recv(b) ?? .None
+    std.sys.Signals.close(move a) ?? ()
+    std.sys.Signals.close(move b)?
+    std.sys.Stdio.write_out("a: ${ga is .Some}, b: ${gb is .Some}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Signals-Test-is_watching" data-of="std.sys.Signals.Test"><a class="ref-name" href="#std-sys-Signals-Test-is_watching">std.sys.Signals.Test.is_watching</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals/test_layer.blood#L207" target="_blank" rel="noopener" title="std.sys.Signals.Test.is_watching on GitHub">std/sys/signals/test_layer.blood ↗</a></div>
 
 ```blood sig
@@ -7727,6 +11552,20 @@ pub fn std.sys.Signals.Test.is_watching(sig: std.sys.Signal) -> bool needs { std
 
 Returns whether any open watcher on the active `std.sys.Signals.Test` watches `sig`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    std.sys.Stdio.write_out("Int before open: ${std.sys.Signals.Test.is_watching(std.sys.Signal.Int)}\n")?
+    let w: std.sys.SignalWatcher = std.sys.Signals.open([std.sys.Signal.Int])?
+    let during: bool = std.sys.Signals.Test.is_watching(std.sys.Signal.Int)
+    let term: bool = std.sys.Signals.Test.is_watching(std.sys.Signal.Term)
+    w.close()?
+    std.sys.Stdio.write_out("Int while open: $during, Term: $term\n")?
+    std.sys.Stdio.write_out("Int after close: ${std.sys.Signals.Test.is_watching(std.sys.Signal.Int)}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-Signals-Test-open_count" data-of="std.sys.Signals.Test"><a class="ref-name" href="#std-sys-Signals-Test-open_count">std.sys.Signals.Test.open_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals/test_layer.blood#L201" target="_blank" rel="noopener" title="std.sys.Signals.Test.open_count on GitHub">std/sys/signals/test_layer.blood ↗</a></div>
 
 ```blood sig
@@ -7734,6 +11573,18 @@ pub fn std.sys.Signals.Test.open_count() -> u64 needs { std.sys.Signals.TestCont
 ```
 
 Returns how many watchers are still open on the active `std.sys.Signals.Test`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Signals.Test } {
+    let w = std.sys.Signals.open([.Int])?
+    let open = std.sys.Signals.Test.open_count()
+    std.sys.Signals.close(move w)?
+    // A test can check that nothing leaked.
+    std.sys.Stdio.write_out("open: $open, after close: ${std.sys.Signals.Test.open_count()}\n")?
+}
+```
 
 </div>
 
@@ -7778,6 +11629,13 @@ The machine's standard streams: Win32 `ReadFile`/`WriteFile`/`GetConsoleMode` on
 and descriptors `0`, `1` and `2` retrying `EINTR` on POSIX. Blocking reads and writes
 bracket their host call with `std.rt.enter_blocking(.Syscall)` on non-WASM targets, skipping
 `is_tty` and zero-length calls.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// SystemStdio is the default Stdio: this write goes to the real standard output.
+std.sys.Stdio.write_out("hello from SystemStdio\n")?
+```
 
 <div class="ref-item" id="std-sys-Threads-Denied"><a class="ref-name" href="#std-sys-Threads-Denied">std.sys.Threads.Denied</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/thread.blood#L70" target="_blank" rel="noopener" title="std.sys.Threads.Denied on GitHub">std/sys/thread.blood ↗</a></div>
 
@@ -9691,6 +13549,19 @@ docs for per-OS behavior. A descriptor the active `std.sys.Fs` layer does not vo
 Fails `Invalid` when `offset` or `len` exceeds `i64::MAX`, `EBADF` for a negative host
 descriptor, or the error the OS reports.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/big.log", "...")?
+    let fd: std.os.Fd = std.sys.Fs.open("/big.log", std.sys.OpenHow.Read)?
+    defer std.sys.Fs.close_quiet(move fd)
+    // Purely a hint; on MemFs it does nothing and succeeds.
+    std.sys.advise_file(fd.borrow(), 0, 0, std.sys.FileAdvice.Sequential)?
+    std.sys.Stdio.write_out("advised\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-allows_native_spawn"><a class="ref-name" href="#std-sys-allows_native_spawn">std.sys.allows_native_spawn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L509" target="_blank" rel="noopener" title="std.sys.allows_native_spawn on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -9701,6 +13572,14 @@ Reports whether the active [`std.sys.Process`](std-sys.html#std-sys-Process) lay
 Backed by the sealed `priv` operation `Process.native_spawn_token()`, so custom or
 `..`-forwarding layers cannot spoof `true`; only [`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess) returns `true`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Process.Test } {
+    std.sys.Stdio.write_out("Process.Test: ${std.sys.allows_native_spawn()}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-allows_native_watch"><a class="ref-name" href="#std-sys-allows_native_watch">std.sys.allows_native_watch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L120" target="_blank" rel="noopener" title="std.sys.allows_native_watch on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -9710,10 +13589,30 @@ pub fn std.sys.allows_native_watch() -> bool needs { std.sys.Fs }
 Reports whether the active [`std.sys.Fs`](std-sys.html#std-sys-Fs) layer is the machine's own, so the native file-watcher
 helpers may run. Custom and `..`-forwarding layers cannot forge `true`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.Stdio.write_out("MemFs: ${std.sys.allows_native_watch()}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-arg"><a class="ref-name" href="#std-sys-arg">std.sys.arg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L323" target="_blank" rel="noopener" title="std.sys.arg on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sys.arg(mut cmd: std.sys.Command, a: str)
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let cmd = std.sys.command("grep")
+std.sys.arg(mut cmd, "-n")
+// Each arg is one word; spaces are not split.
+std.sys.arg(mut cmd, "hello world")
+for a in cmd.args {
+    std.sys.Stdio.write_out("[$a]\n")?
+}
 ```
 
 <div class="ref-item" id="std-sys-argv_command"><a class="ref-name" href="#std-sys-argv_command">std.sys.argv_command</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L1219" target="_blank" rel="noopener" title="std.sys.argv_command on GitHub">std/sys/process.blood ↗</a></div>
@@ -9726,6 +13625,14 @@ pub fn std.sys.argv_command(argv: Vec<str>) -> std.sys.Command
 and its stderr captured, the shape a compiler, linker or remote shell is read in. An empty
 `argv` names no program and fails to start.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let cmd = std.sys.argv_command(["cc", "-c", "main.c"])
+std.sys.Stdio.write_out("program ${cmd.program}, args ${cmd.args.len()}\n")?
+std.sys.Stdio.write_out("stdout dropped: ${cmd.stdout is .Null}, stderr captured: ${cmd.stderr is .Capture}\n")?
+```
+
 <div class="ref-item" id="std-sys-batch_progress"><a class="ref-name" href="#std-sys-batch_progress">std.sys.batch_progress</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L591" target="_blank" rel="noopener" title="std.sys.batch_progress on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -9733,6 +13640,13 @@ pub fn std.sys.batch_progress() -> std.sys.BatchProgress
 ```
 
 Fresh `BatchProgress` ready for `std.sys.run_batch_each`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let p: std.sys.BatchProgress = std.sys.batch_progress()
+std.sys.Stdio.write_out("total ${p.total}, completed ${p.completed}, failed ${p.failed}, stopped_early ${p.stopped_early}\n")?
+```
 
 <div class="ref-item" id="std-sys-bind_udp"><a class="ref-name" href="#std-sys-bind_udp">std.sys.bind_udp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/net.blood#L1118" target="_blank" rel="noopener" title="std.sys.bind_udp on GitHub">std/sys/net.blood ↗</a></div>
 
@@ -9744,6 +13658,16 @@ Opens a UDP (`SockKind.Datagram`) socket matching `addr.family()` and binds it t
 (port `0` lets the layer pick an ephemeral port, read via `Net.local_port`). Closes the socket
 through `std.sys.Net.close_quiet` if `bind` fails.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let s = std.sys.bind_udp(std.sys.SocketAddr.localhost(0))?
+    defer std.sys.Net.close_quiet(move s)
+    std.sys.Stdio.write_out("UDP socket bound to port ${std.sys.Net.local_port(s)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-cache_dir"><a class="ref-name" href="#std-sys-cache_dir">std.sys.cache_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host/dirs.blood#L60" target="_blank" rel="noopener" title="std.sys.cache_dir on GitHub">std/sys/host/dirs.blood ↗</a></div>
 
 ```blood sig
@@ -9752,6 +13676,17 @@ pub fn std.sys.cache_dir() -> std.Option<str> needs { std.sys.Env }
 
 Current user's cache directory (`XDG_CACHE_HOME` -> `$HOME/.cache` on POSIX;
 `LOCALAPPDATA` -> `$USERPROFILE\.cache` on Windows).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("HOME", "/home/ada")
+    std.sys.Stdio.write_out("${std.sys.cache_dir() ?? "(none)"}\n")?
+    std.sys.Env.Test.set("XDG_CACHE_HOME", "/var/cache/ada")
+    std.sys.Stdio.write_out("${std.sys.cache_dir() ?? "(none)"}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-cache_dir_for"><a class="ref-name" href="#std-sys-cache_dir_for">std.sys.cache_dir_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host/dirs.blood#L50" target="_blank" rel="noopener" title="std.sys.cache_dir_for on GitHub">std/sys/host/dirs.blood ↗</a></div>
 
@@ -9810,6 +13745,18 @@ not mask the caller's original failure. It names no `std.os.Libc`, so a package 
 `caps: [.Fs]` and no `ffi` (or a `.Net`/`.Fs` library above one) closes quietly without a
 hand-rolled wrapper.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let fd = std.sys.Fs.open("/out.txt", .Truncate)?
+    // Closes on every path, and a failing close cannot hide the error that got us here.
+    defer std.sys.close_quiet(move fd)
+    std.sys.Fs.write_all(fd, "ok")?
+    std.sys.Stdio.write_out("written\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-close_raw"><a class="ref-name" href="#std-sys-close_raw">std.sys.close_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process/capture/drain.blood#L382" target="_blank" rel="noopener" title="std.sys.close_raw on GitHub">std/sys/process/capture/drain.blood ↗</a></div>
 
 ```blood sig
@@ -9826,6 +13773,15 @@ pub fn std.sys.command(program: str) -> std.sys.Command
 
 A `Command` for `program` with no arguments and the current working directory.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let cmd = std.sys.command("ls")
+std.sys.arg(mut cmd, "-l")
+std.sys.Stdio.write_out("program ${cmd.program}, ${cmd.args.len()} arg, cwd \"${cmd.cwd}\"\n")?
+std.sys.Stdio.write_out("stdout captured: ${cmd.stdout is .Capture}, timeout ${cmd.timeout_ns}\n")?
+```
+
 <div class="ref-item" id="std-sys-config_dir"><a class="ref-name" href="#std-sys-config_dir">std.sys.config_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host/dirs.blood#L76" target="_blank" rel="noopener" title="std.sys.config_dir on GitHub">std/sys/host/dirs.blood ↗</a></div>
 
 ```blood sig
@@ -9834,6 +13790,17 @@ pub fn std.sys.config_dir() -> std.Option<str> needs { std.sys.Env }
 
 Current user's configuration directory (`XDG_CONFIG_HOME` -> `$HOME/.config` on POSIX;
 `APPDATA` -> `LOCALAPPDATA` -> `$USERPROFILE\.config` on Windows).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("HOME", "/home/ada")
+    std.sys.Stdio.write_out("${std.sys.config_dir() ?? "(none)"}\n")?
+    std.sys.Env.Test.set("XDG_CONFIG_HOME", "/cfg")
+    std.sys.Stdio.write_out("${std.sys.config_dir() ?? "(none)"}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-config_dir_for"><a class="ref-name" href="#std-sys-config_dir_for">std.sys.config_dir_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host/dirs.blood#L66" target="_blank" rel="noopener" title="std.sys.config_dir_for on GitHub">std/sys/host/dirs.blood ↗</a></div>
 
@@ -9921,6 +13888,13 @@ pub fn std.sys.decode_utf8_lossy(bytes: std.Vec<u8>) -> str
 
 Decodes `bytes` as UTF-8, replacing each maximal ill-formed subsequence with U+FFFD.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let s = std.sys.decode_utf8_lossy([0x6fu8, 0x6bu8, 0xffu8, 0x21u8])
+std.sys.Stdio.write_out("$s (${s.len} bytes: the bad byte became U+FFFD)\n")?
+```
+
 <div class="ref-item" id="std-sys-decode_waitid_siginfo"><a class="ref-name" href="#std-sys-decode_waitid_siginfo">std.sys.decode_waitid_siginfo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L345" target="_blank" rel="noopener" title="std.sys.decode_waitid_siginfo on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -9934,6 +13908,22 @@ Unlike `waitpid`, `waitid` places the raw exit status or signal number directly 
 `CLD_EXITED` maps to `Exit.Code` (low 8 bits), `CLD_KILLED` and `CLD_DUMPED` map to
 `Exit.Signal` when `1..=255`, and any other `si_code` or out-of-range signal maps to
 `Exit.Unknown` (matching [`std.sys.wait_exit`](std-sys.html#std-sys-wait_exit)).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Linux layout: si_pid in word4, si_status in word6.
+let info: std.sys.WaitSigInfo = std.sys.WaitSigInfo.zero()
+info.code = std.sys.CLD_EXITED
+info.word4 = 4242
+info.word6 = 3
+match std.sys.decode_waitid_siginfo(true, info) {
+    Option.Some(w) => std.sys.Stdio.write_out("pid ${w.pid} -> ${w.exit}\n")?,
+    Option.None => std.sys.Stdio.write_out("no child\n")?,
+}
+// A zeroed buffer means no child changed state.
+std.sys.Stdio.write_out("zeroed: ${std.sys.decode_waitid_siginfo(true, std.sys.WaitSigInfo.zero()) is Option.None}\n")?
+```
 
 <div class="ref-item" id="std-sys-default_width"><a class="ref-name" href="#std-sys-default_width">std.sys.default_width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L1228" target="_blank" rel="noopener" title="std.sys.default_width on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -9953,6 +13943,22 @@ pub fn std.sys.dial_udp(addr: std.sys.SocketAddr) -> std.os.Fd from {} needs { s
 Opens a UDP (`SockKind.Datagram`) socket matching `addr.family()` and connects it to `addr` so
 `Net.send`, `Net.send_from`, `Net.recv`, and `Net.recv_upto` communicate with that peer.
 Closes the socket through `std.sys.Net.close_quiet` if `connect_fd` fails.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let server = std.sys.bind_udp(std.sys.SocketAddr.localhost(8125))?
+    defer std.sys.Net.close_quiet(move server)
+    // A connected UDP socket can use plain send.
+    let client = std.sys.dial_udp(std.sys.SocketAddr.localhost(8125))?
+    defer std.sys.Net.close_quiet(move client)
+    std.sys.Net.send(client, "hits:1|c")?
+    let buf = std.bytes.Bytes.new()
+    let info = std.sys.Net.recv_from(server, mut buf, 512)?
+    std.sys.Stdio.write_out("got ${buf.to_str()?} from port ${info.addr.port()}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-dirent_layout"><a class="ref-name" href="#std-sys-dirent_layout">std.sys.dirent_layout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L120" target="_blank" rel="noopener" title="std.sys.dirent_layout on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -10047,6 +14053,18 @@ pub fn std.sys.env_knob(suffix: str) -> std.Option<str> needs { std.sys.Env }
 The value of a tuning knob named `BLOOD_<suffix>` (for example `BLOOD_VERIFY` or
 `BLOOD_DB`), or `None` when it is unset or empty.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("BLOOD_VERIFY", "strict")
+    std.sys.Env.Test.set("BLOOD_DB", "")
+    std.sys.Stdio.write_out("VERIFY: ${std.sys.env_knob("VERIFY") ?? "(none)"}\n")?
+    std.sys.Stdio.write_out("DB (empty): ${std.sys.env_knob("DB") ?? "(none)"}\n")?
+    std.sys.Stdio.write_out("TRACE (unset): ${std.sys.env_knob("TRACE") ?? "(none)"}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-epoll_event_of"><a class="ref-name" href="#std-sys-epoll_event_of">std.sys.epoll_event_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/backend.blood#L366" target="_blank" rel="noopener" title="std.sys.epoll_event_of on GitHub">std/sys/poll/backend.blood ↗</a></div>
 
 ```blood sig
@@ -10123,6 +14141,16 @@ pub fn std.sys.home_dir() -> std.Option<str> needs { std.sys.Env }
 
 Current user's home directory (`HOME` on POSIX; `USERPROFILE` -> `HOME` on Windows).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Stdio.write_out("unset: ${std.sys.home_dir() ?? "(none)"}\n")?
+    std.sys.Env.Test.set("HOME", "/home/ada")
+    std.sys.Stdio.write_out("HOME set: ${std.sys.home_dir() ?? "(none)"}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-home_dir_for"><a class="ref-name" href="#std-sys-home_dir_for">std.sys.home_dir_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host/dirs.blood#L36" target="_blank" rel="noopener" title="std.sys.home_dir_for on GitHub">std/sys/host/dirs.blood ↗</a></div>
 
 ```blood sig
@@ -10141,6 +14169,17 @@ Whether this build targets or runs on Windows: native Windows builds fold direct
 via `std.os.target() is .Windows`, while POSIX/interpreter hosts also honor `OS=Windows_NT` so
 fake-`Env` tests can simulate a Windows host without a Windows target.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Stdio.write_out("plain env: ${std.sys.host_is_windows()}\n")?
+    // A fake environment can pose as Windows.
+    std.sys.Env.Test.set("OS", "Windows_NT")
+    std.sys.Stdio.write_out("OS=Windows_NT: ${std.sys.host_is_windows()}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-ignore_sigpipe_scoped"><a class="ref-name" href="#std-sys-ignore_sigpipe_scoped">std.sys.ignore_sigpipe_scoped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals/sigpipe.blood#L79" target="_blank" rel="noopener" title="std.sys.ignore_sigpipe_scoped on GitHub">std/sys/signals/sigpipe.blood ↗</a></div>
 
 ```blood sig
@@ -10154,10 +14193,31 @@ drops and only if our `SIG_IGN` is still installed ([`std.sys.SigpipeGuard.rerai
 same and then re-raises `SIGPIPE`). Returns an inactive no-op (`owned == false`) when the
 active `Process` layer disallows native spawning or on Windows/WASM.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Only SystemProcess changes the signal; other layers get a guard that does nothing.
+provide { std.sys.Process.Test } {
+    let g = std.sys.ignore_sigpipe_scoped()?
+    let owned = g.owned()
+    g.restore()
+    std.sys.Stdio.write_out("guard owns a SIG_IGN: $owned\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-in_dir"><a class="ref-name" href="#std-sys-in_dir">std.sys.in_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L340" target="_blank" rel="noopener" title="std.sys.in_dir on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sys.in_dir(mut cmd: std.sys.Command, cwd: str)
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let cmd = std.sys.command("npm")
+std.sys.arg(mut cmd, "test")
+std.sys.in_dir(mut cmd, "/src/web")
+std.sys.Stdio.write_out("${cmd.program} runs in ${cmd.cwd}\n")?
 ```
 
 <div class="ref-item" id="std-sys-inherited_env"><a class="ref-name" href="#std-sys-inherited_env">std.sys.inherited_env</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process/spawn.blood#L999" target="_blank" rel="noopener" title="std.sys.inherited_env on GitHub">std/sys/process/spawn.blood ↗</a></div>
@@ -10178,6 +14238,16 @@ pub fn std.sys.io(kind: std.sys.IoKind, path: str) -> std.sys.IoError
 
 The `IoError` for `kind` at `path`: the one way a caller builds an io failure by name.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let e = std.sys.io(.Denied, "/etc/shadow")
+std.sys.Stdio.write_out("$e\n")?
+std.sys.Stdio.write_out("kind is Denied: ${e.kind == std.sys.IoKind.Denied}\n")?
+// An empty path prints the message alone.
+std.sys.Stdio.write_out("${std.sys.io(.TimedOut, "")}\n")?
+```
+
 <div class="ref-item" id="std-sys-io_of"><a class="ref-name" href="#std-sys-io_of">std.sys.io_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L463" target="_blank" rel="noopener" title="std.sys.io_of on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -10187,6 +14257,17 @@ pub fn std.sys.io_of(code: i32, path: str) -> std.sys.IoError
 The `IoError` for `code`, the `errno` a host call failed with, at `path`: the same builder
 from the number the host reported. (`std.sys.Process`'s file reads it; a priv fn in this
 file cannot cross to it.)
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Turns an errno into the matching IoKind.
+std.sys.Stdio.write_out("${std.sys.io_of(std.os.ENOENT, "a.txt").kind == std.sys.IoKind.NotFound}\n")?
+std.sys.Stdio.write_out("${std.sys.io_of(std.os.EEXIST, "dir")}\n")?
+// A code with no kind of its own becomes Other.
+let e = std.sys.io_of(std.os.ENOSPC, "/var/log")
+std.sys.Stdio.write_out("$e (Other: ${e.kind is .Other})\n")?
+```
 
 <div class="ref-item" id="std-sys-is_pwait2_unsupported"><a class="ref-name" href="#std-sys-is_pwait2_unsupported">std.sys.is_pwait2_unsupported</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/backend.blood#L13" target="_blank" rel="noopener" title="std.sys.is_pwait2_unsupported on GitHub">std/sys/poll/backend.blood ↗</a></div>
 
@@ -10235,6 +14316,23 @@ empty file included); `Invalid` for a non-regular file; the `ENOMEM` kind when t
 process-wide view table is full (the pages are unmapped first); or the host error. An empty
 writable file maps as the empty map.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Only host descriptors map; MemFs fails with ENOSYS and keeps read_at/write_at.
+provide { std.sys.MemFs } {
+    std.sys.write_text("/shm.bin", "abcd")?
+    let fd: std.os.Fd = std.sys.Fs.open("/shm.bin", std.sys.OpenHow.ReadWrite)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let r: str = try { let m: std.SharedReadWriteMap = std.sys.mmap_shm_rw_fd(fd)?; std.SharedReadWriteMap.close(move m)?; "mapped" } catch {
+        std.sys.IoError { kind: std.sys.IoKind.Other { code }, .. } => "ENOSYS: ${code == std.os.ENOSYS}",
+        std.sys.IoError { kind, .. } => "${kind}",
+        _ => "other error",
+    }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-open_flags"><a class="ref-name" href="#std-sys-open_flags">std.sys.open_flags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L406" target="_blank" rel="noopener" title="std.sys.open_flags on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -10256,6 +14354,19 @@ Bijective virtual path key for in-memory/simulated `std.sys.Fs` layers:
   the exact same virtual tree entry.
 - Escapes `0x01` as `"\x0101"` and each ill-formed UTF-8 byte as `"\x01<hh>"`, keeping POSIX
   separators (`'/'`, `'.'`) intact while never colliding with literal `U+FFFD` or `"\xhh"`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.os_path_vkey(std.path.OsPath.from_str("/a/b.txt"))?}\n")?
+// A non-UTF-8 byte becomes \x01 followed by two hex digits.
+let k: str = std.sys.os_path_vkey(std.path.OsPath.from_bytes(b"/raw-\xff"))?
+let shown: str = ""
+for i in 0..k.len { if k.byte(i) == 1u8 { shown.push("\\x01") } else { std.text.push_byte(mut shown, k.byte(i)) } }
+std.sys.Stdio.write_out("$shown\n")?
+let r: str = try { std.sys.os_path_vkey(std.path.OsPath.from_bytes(b"/a\x00b"))? } catch { e => "${e.kind}" }
+std.sys.Stdio.write_out("embedded NUL: $r\n")?
+```
 
 <div class="ref-item" id="std-sys-pal_watch_darwin_canonical"><a class="ref-name" href="#std-sys-pal_watch_darwin_canonical">std.sys.pal_watch_darwin_canonical</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L474" target="_blank" rel="noopener" title="std.sys.pal_watch_darwin_canonical on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
@@ -10705,6 +14816,15 @@ Linux cgroup v2 `cpu.max` (`"<quota|max> [period]"`) as `(quota_us, period_us)`,
 `0` for unlimited. A missing period reads as 100 ms; malformed, zero-period or overflowing
 input reads as unlimited.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+for s in ["150000 100000", "max 100000", "50000", "abc 100000"] {
+    let (quota, period) = std.sys.parse_cgroup_cpu_max(s)
+    std.sys.Stdio.write_out("\"$s\" -> quota $quota, period $period\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-parse_cgroup_cpu_stat"><a class="ref-name" href="#std-sys-parse_cgroup_cpu_stat">std.sys.parse_cgroup_cpu_stat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/telemetry.blood#L235" target="_blank" rel="noopener" title="std.sys.parse_cgroup_cpu_stat on GitHub">std/sys/telemetry.blood ↗</a></div>
 
 ```blood sig
@@ -10806,6 +14926,21 @@ pub fn std.sys.poll_timespec(timeout_ns: std.Option<u64>) -> std.Option<std.os.T
 nanoseconds after, capped at `2^31 - 1` seconds (about 68 years) because Darwin's `kevent64`
 fails `EINVAL` on a longer one, as `poll_timeout_ms` caps its milliseconds.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+match std.sys.poll_timespec(Option.Some(2500000000u64)) {
+    Option.Some(ts) => std.sys.Stdio.write_out("2.5s -> ${ts.sec}s + ${ts.nsec}ns\n")?,
+    Option.None => std.sys.Stdio.write_out("no timeout\n")?,
+}
+std.sys.Stdio.write_out("None -> ${std.sys.poll_timespec(Option.None) is Option.None}\n")?
+// Very long waits are capped at 2^31 - 1 seconds.
+match std.sys.poll_timespec(Option.Some(std.u64.MAX)) {
+    Option.Some(ts) => std.sys.Stdio.write_out("u64 max -> ${ts.sec}s\n")?,
+    Option.None => (),
+}
+```
+
 <div class="ref-item" id="std-sys-pool_carrier_limit"><a class="ref-name" href="#std-sys-pool_carrier_limit">std.sys.pool_carrier_limit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/telemetry.blood#L402" target="_blank" rel="noopener" title="std.sys.pool_carrier_limit on GitHub">std/sys/telemetry.blood ↗</a></div>
 
 ```blood sig
@@ -10867,6 +15002,15 @@ Whether resolving `path` under `flavor` requires the current working directory a
 On POSIX, only relative paths need `cwd`; on Windows, bare rooted paths (`\foo`, `/foo`) also
 need `cwd` to supply their drive/volume prefix, so only paths carrying a Windows prefix skip it.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("posix /etc: ${std.sys.resolve_needs_cwd_in(.Posix, "/etc")}\n")?
+std.sys.Stdio.write_out("posix src: ${std.sys.resolve_needs_cwd_in(.Posix, "src")}\n")?
+std.sys.Stdio.write_out("windows \\foo: ${std.sys.resolve_needs_cwd_in(.Windows, "\\foo")}\n")?
+std.sys.Stdio.write_out("windows C:\\foo: ${std.sys.resolve_needs_cwd_in(.Windows, "C:\\foo")}\n")?
+```
+
 <div class="ref-item" id="std-sys-run_argvs"><a class="ref-name" href="#std-sys-run_argvs">std.sys.run_argvs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L1210" target="_blank" rel="noopener" title="std.sys.run_argvs on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -10893,6 +15037,17 @@ command that fails to start causes `run_batch` to fail with the first spawn erro
 batch finishes, discarding all outputs; use `run_bytes_batch` or `run_batch_each` to inspect
 per-slot `spawn` errors alongside sibling results.
 Kept as a free function so custom `std.sys.Process` layers do not have to implement a `run_batch` op.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Runs on the host only: a test layer such as Process.Test is refused.
+provide { std.sys.Process.Test } {
+    let cmds: Vec<std.sys.Command> = [std.sys.command("gzip"), std.sys.command("xz")]
+    let r = try { "${std.sys.run_batch(cmds, 2)?.len()} outputs" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-run_batch_each"><a class="ref-name" href="#std-sys-run_batch_each">std.sys.run_batch_each</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L1170" target="_blank" rel="noopener" title="std.sys.run_batch_each on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -10928,6 +15083,16 @@ Runs `cmd` and captures its stdout as raw bytes, keeping at most `limit` bytes (
 `std.sys.MAX_CAPTURE_BYTES`). A program that writes past the limit is killed and answered with
 `truncated = true` instead of buffering the rest. `stderr` is captured the same way and
 returned in `BytesOutput.stderr` on POSIX and Windows.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// run_bytes starts a real child, so a test layer such as Process.Test is refused.
+provide { std.sys.Process.Test } {
+    let r = try { "${std.sys.run_bytes(std.sys.command("tar"), 1024)?.stdout.len()} bytes" } catch { e => "$e" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-run_bytes_batch"><a class="ref-name" href="#std-sys-run_bytes_batch">std.sys.run_bytes_batch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L973" target="_blank" rel="noopener" title="std.sys.run_bytes_batch on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -10974,6 +15139,18 @@ Forbids `opts.stdin is StdinMode.Pipe`, `Stream.Capture` on `stdout`/`stderr`, a
 `opts.detached` (failing `IoKind.Invalid`). Fails `IoKind.Denied` when the active `Process` layer disallows native
 spawning.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let argv: Vec<std.bytes.Bytes> = [std.bytes.Bytes.from_vec(std.bytes.of_str("true"))]
+let opts = std.sys.SpawnOptions { stdin: .Inherit, stdout: .Inherit, stderr: .Inherit, own_group: false, reset_sigpipe: true }
+// Needs a real child process: Process.Test refuses it with Denied.
+provide { std.sys.Process.Test } {
+    let r = try { "${std.sys.run_raw_inherit(std.sys.RawCommand.new(argv), opts)?}" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-set_file_mode"><a class="ref-name" href="#std-sys-set_file_mode">std.sys.set_file_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1900" target="_blank" rel="noopener" title="std.sys.set_file_mode on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -10989,6 +15166,18 @@ bits on Windows regular files, no-op on Windows directories). Bits above `0o7777
 `S_IFMT` file-type bits) are masked off portably. Virtual descriptors (`MemFs`, `SimFs`, and
 other non-native layers) never touch a host descriptor and fail with the `ENOTSUP` kind; a
 negative host descriptor fails with the `EBADF` kind.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    let fd = std.sys.Fs.open("/run.sh", .ReadWriteCreate)?
+    defer std.sys.Fs.close_quiet(move fd)
+    // 493 is 0o755. Only real host files can take a mode; MemFs refuses.
+    let r = try { std.sys.set_file_mode(fd, 493)?; "set" } catch { e => "$e" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-set_file_nocache"><a class="ref-name" href="#std-sys-set_file_nocache">std.sys.set_file_nocache</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/advise.blood#L113" target="_blank" rel="noopener" title="std.sys.set_file_nocache on GitHub">std/sys/advise.blood ↗</a></div>
 
@@ -11010,6 +15199,17 @@ pub fn std.sys.shell_command(script: str) -> std.sys.Command needs { std.sys.Env
 
 Builds a host shell command for `script` using [`std.path.host_flavor`](std-path.html#std-path-host_flavor).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Empty } {
+    let cmd = std.sys.shell_command("ls | wc -l")
+    std.sys.Stdio.write_out("${cmd.program}")?
+    for a in cmd.args { std.sys.Stdio.write_out(" [$a]")? }
+    std.sys.Stdio.write_out("\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-shell_command_for"><a class="ref-name" href="#std-sys-shell_command_for">std.sys.shell_command_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L1371" target="_blank" rel="noopener" title="std.sys.shell_command_for on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -11022,6 +15222,18 @@ Builds a shell command for `script` under `flavor`:
   `%SystemRoot%\System32\cmd.exe`, else `C:\Windows\System32\cmd.exe`) invoked via
   [`std.sys.Command.win_shell`](std-sys.html#std-sys-Command-win_shell) (`/d /s /c "<script>"`). Relative `ComSpec`/`SystemRoot`
   values are ignored so shell dispatch never resolves from CWD.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    let posix: std.sys.Command = std.sys.shell_command_for(.Posix, "ls | wc -l")
+    std.sys.Stdio.write_out("${posix.program} ${posix.args[0]} ${posix.args[1]} ${posix.args[2]}\n")?
+    std.sys.Env.Test.set("ComSpec", "C:\\Windows\\System32\\cmd.exe")
+    let win: std.sys.Command = std.sys.shell_command_for(.Windows, "dir /b")
+    std.sys.Stdio.write_out("${std.sys.win_command_line_for(win)}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-sleep_step_us"><a class="ref-name" href="#std-sys-sleep_step_us">std.sys.sleep_step_us</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L69" target="_blank" rel="noopener" title="std.sys.sleep_step_us on GitHub">std/sys.blood ↗</a></div>
 
@@ -11074,6 +15286,21 @@ never inherit the temporary `SIG_IGN` (preserving an already-ignored parent `SIG
 `options.reset_sigpipe` is `true`). Fails `IoKind.Denied` when the active
 [`std.sys.Process`](std-sys.html#std-sys-Process) layer does not authorize native spawning.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// spawn_io starts a real child, so only SystemProcess allows it.
+// Under a test layer such as Process.Test it fails Denied.
+provide { std.sys.Process.Test } {
+    let r = try {
+        let child = std.sys.spawn_io(std.sys.command("cat"), std.sys.SpawnOptions.piped())?
+        let out = child.close()?
+        out.stdout
+    } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-spawn_stdin"><a class="ref-name" href="#std-sys-spawn_stdin">std.sys.spawn_stdin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process/capture.blood#L35" target="_blank" rel="noopener" title="std.sys.spawn_stdin on GitHub">std/sys/process/capture.blood ↗</a></div>
 
 ```blood sig
@@ -11086,6 +15313,19 @@ the handle via `PipeChild.close(move c)` or `PipeChild.abort(move c)`. On POSIX,
 holds a scoped [`std.sys.SigpipeGuard`](std-sys.html#std-sys-SigpipeGuard) acquired after spawn so broken writes fail with
 `IoKind.BrokenPipe` instead of ending the caller with `SIGPIPE`, without leaking `SIG_IGN`
 into the spawned child.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Needs a real child process, so Process.Test refuses it.
+provide { std.sys.Process.Test } {
+    let r = try {
+        let c = std.sys.spawn_stdin(std.sys.command("sort"))?
+        c.close()?.stdout
+    } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-spawn_stdin_raw"><a class="ref-name" href="#std-sys-spawn_stdin_raw">std.sys.spawn_stdin_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process/capture.blood#L271" target="_blank" rel="noopener" title="std.sys.spawn_stdin_raw on GitHub">std/sys/process/capture.blood ↗</a></div>
 
@@ -11112,6 +15352,18 @@ Requires `opts.stdout is Stream.Inherit` (the placeholder for the owned pipe), f
 `opts.detached` (failing `IoKind.Invalid`). Fails `IoKind.Denied` when the active `Process` layer disallows native
 spawning.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let argv: Vec<std.bytes.Bytes> = [std.bytes.Bytes.from_vec(std.bytes.of_str("cat"))]
+let opts = std.sys.SpawnOptions { stdin: .Null, stdout: .Inherit, stderr: .Inherit, own_group: false, reset_sigpipe: true }
+// Needs a real child, so Process.Test refuses it.
+provide { std.sys.Process.Test } {
+    let r = try { let c = std.sys.spawn_stdout_raw(std.sys.RawCommand.new(argv), opts)?; c.abort(); "spawned" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("$r\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-stat_atime"><a class="ref-name" href="#std-sys-stat_atime">std.sys.stat_atime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L209" target="_blank" rel="noopener" title="std.sys.stat_atime on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
@@ -11119,6 +15371,13 @@ pub fn std.sys.stat_atime(st: std.sys.CStat) -> std.os.Timespec
 ```
 
 The `st_atim` of `st`: byte 32 on Darwin/Windows, byte 72 on Linux and WASM.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let ts: std.os.Timespec = std.sys.stat_atime(std.sys.stat_of(0o100644u16, 3i64))
+std.sys.Stdio.write_out("atime ${ts.sec}s ${ts.nsec}ns (stat_of leaves times at zero)\n")?
+```
 
 <div class="ref-item" id="std-sys-stat_birth"><a class="ref-name" href="#std-sys-stat_birth">std.sys.stat_birth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L266" target="_blank" rel="noopener" title="std.sys.stat_birth on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -11129,6 +15388,17 @@ pub fn std.sys.stat_birth(st: std.sys.CStat) -> Option<std.os.Timespec>
 The `st_birthtim` of `st` (Darwin's `st_birthtimespec`, byte 80): when the entry itself was
 created, which a later write or a rename leaves alone. `None` where the kernel states no birth
 time (Linux, Windows, WASM).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let st: std.sys.CStat = std.sys.stat_of(0o100644u16, 5i64)
+let r: str = match std.sys.stat_birth(st) {
+    Option.Some(ts) => "born at ${ts.sec}s",
+    Option.None => "no birth time on this target",
+}
+std.sys.Stdio.write_out("$r\n")?
+```
 
 <div class="ref-item" id="std-sys-stat_birth_of"><a class="ref-name" href="#std-sys-stat_birth_of">std.sys.stat_birth_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L254" target="_blank" rel="noopener" title="std.sys.stat_birth_of on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -11148,6 +15418,15 @@ pub fn std.sys.stat_blocks(st: std.sys.CStat) -> i64
 
 The `st_blocks` (512-byte blocks) of `st`: byte 104 on Darwin/Windows, byte 64 on Linux and WASM.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let words: [i64; 18] = [0; 18]
+words[std.sys.stat_layout().blocks_at] = 8
+let blocks = std.sys.stat_blocks(std.sys.CStat { words })
+std.sys.Stdio.write_out("$blocks blocks of 512 bytes = ${blocks * 512} bytes on disk\n")?
+```
+
 <div class="ref-item" id="std-sys-stat_ctime"><a class="ref-name" href="#std-sys-stat_ctime">std.sys.stat_ctime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L247" target="_blank" rel="noopener" title="std.sys.stat_ctime on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
@@ -11156,6 +15435,14 @@ pub fn std.sys.stat_ctime(st: std.sys.CStat) -> std.os.Timespec
 
 The `st_ctim` of `st`: byte 64 on Darwin/Windows, byte 104 on both Linux CPUs, and
 `wasi-libc`'s bytes 104/112 (`i64` sec, low `i32` nsec) on WASM.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// stat_of leaves every time field zero.
+let ts: std.os.Timespec = std.sys.stat_ctime(std.sys.stat_of(0o100644u16, 0i64))
+std.sys.Stdio.write_out("ctime ${ts.sec}s ${ts.nsec}ns\n")?
+```
 
 <div class="ref-item" id="std-sys-stat_ctime_wasi"><a class="ref-name" href="#std-sys-stat_ctime_wasi">std.sys.stat_ctime_wasi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L241" target="_blank" rel="noopener" title="std.sys.stat_ctime_wasi on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -11175,6 +15462,15 @@ pub fn std.sys.stat_dev(st: std.sys.CStat) -> u64
 
 POSIX st_dev or the full 64-bit Windows volume serial.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// st_dev is the first field on every target.
+let words: [i64; 18] = [0; 18]
+words[0] = 2049
+std.sys.Stdio.write_out("st_dev = ${std.sys.stat_dev(std.sys.CStat { words })}\n")?
+```
+
 <div class="ref-item" id="std-sys-stat_flags"><a class="ref-name" href="#std-sys-stat_flags">std.sys.stat_flags</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L302" target="_blank" rel="noopener" title="std.sys.stat_flags on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
@@ -11182,6 +15478,14 @@ pub fn std.sys.stat_flags(st: std.sys.CStat) -> u32
 ```
 
 The `st_flags` of `st`: `u32` at byte 116 on Darwin, `0` on Linux and WASM.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// st_flags exists only on Darwin; Linux and WASM always read 0.
+let st: std.sys.CStat = std.sys.stat_of(0o100644u16, 10i64)
+std.sys.Stdio.write_out("flags: ${std.sys.stat_flags(st)}\n")?
+```
 
 <div class="ref-item" id="std-sys-stat_gid"><a class="ref-name" href="#std-sys-stat_gid">std.sys.stat_gid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L233" target="_blank" rel="noopener" title="std.sys.stat_gid on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -11192,6 +15496,14 @@ pub fn std.sys.stat_gid(st: std.sys.CStat) -> u32
 The `st_gid` of `st`: byte 20 on Darwin/Windows (the high word beside `st_uid`), byte 32
 (x86_64, WASM) or 28 (aarch64).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// stat_of fills only mode and size, so the group id reads 0.
+let st: std.sys.CStat = std.sys.stat_of(0o100600u16, 1i64)
+std.sys.Stdio.write_out("gid ${std.sys.stat_gid(st)}, uid ${std.sys.stat_uid(st)}\n")?
+```
+
 <div class="ref-item" id="std-sys-stat_ino"><a class="ref-name" href="#std-sys-stat_ino">std.sys.stat_ino</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L220" target="_blank" rel="noopener" title="std.sys.stat_ino on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
@@ -11200,6 +15512,14 @@ pub fn std.sys.stat_ino(st: std.sys.CStat) -> u64
 
 POSIX st_ino, or zero if a Windows file number cannot fit. For comparisons use
 [`std.sys.Stat.file_id`](std-sys.html#std-sys-Stat-file_id) on [`std.sys.stat_meta`](std-sys.html#std-sys-stat_meta).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let words: [i64; 18] = [0; 18]
+words[std.sys.stat_layout().ino_at] = 1_234_567
+std.sys.Stdio.write_out("st_ino = ${std.sys.stat_ino(std.sys.CStat { words })}\n")?
+```
 
 <div class="ref-item" id="std-sys-stat_layout"><a class="ref-name" href="#std-sys-stat_layout">std.sys.stat_layout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L52" target="_blank" rel="noopener" title="std.sys.stat_layout on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -11211,6 +15531,14 @@ Chosen per target, in the shape of std.os's per-target rules (the `O_*` flags, e
 function, because the checker admits a call in a body where a const's initializer takes
 literals only. The target test folds, so this is the same one layout every call reads.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Offsets differ per target; birth_at is None on Linux and WASM.
+let l: std.sys.StatLayout = std.sys.stat_layout()
+std.sys.Stdio.write_out("has birth time: ${l.birth_at is Option.Some}\n")?
+```
+
 <div class="ref-item" id="std-sys-stat_meta"><a class="ref-name" href="#std-sys-stat_meta">std.sys.stat_meta</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L330" target="_blank" rel="noopener" title="std.sys.stat_meta on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
@@ -11219,6 +15547,15 @@ pub fn std.sys.stat_meta(st: std.sys.CStat) -> std.sys.Stat
 
 The metadata `st` states, as `stat` and `stat_fd` answer it: one mapping of a `struct stat`
 onto `std.sys.Stat`, so a path and the descriptor open on it say the same thing.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// 0o040755 is a directory; 0o100644 a regular file.
+let dir = std.sys.stat_meta(std.sys.stat_of(0o040755, 4096))
+let file = std.sys.stat_meta(std.sys.stat_of(0o100644, 12))
+std.sys.Stdio.write_out("${dir.kind}, ${file.kind} of ${file.len} bytes, mode ${file.mode}\n")?
+```
 
 <div class="ref-item" id="std-sys-stat_mode"><a class="ref-name" href="#std-sys-stat_mode">std.sys.stat_mode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L161" target="_blank" rel="noopener" title="std.sys.stat_mode on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -11229,6 +15566,16 @@ pub fn std.sys.stat_mode(st: std.sys.CStat) -> u16
 The `st_mode` of `st`: a `u16` at byte 4 on Darwin/Windows, a `u32` at byte 24 on x86_64 Linux
 and WASM, and byte 16 on aarch64 Linux.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// stat_of fills a raw `struct stat` at this target's offsets, as fstat would.
+let st = std.sys.stat_of(0o100755, 0)
+let mode = std.sys.stat_mode(st)
+// The low 12 bits are the permissions; 0o170000 masks the file type.
+std.sys.Stdio.write_out("perms ${mode & 0o777} (decimal for 0o755), regular file: ${(mode & 0o170000) == 0o100000}\n")?
+```
+
 <div class="ref-item" id="std-sys-stat_mtime"><a class="ref-name" href="#std-sys-stat_mtime">std.sys.stat_mtime</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L214" target="_blank" rel="noopener" title="std.sys.stat_mtime on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
@@ -11236,6 +15583,15 @@ pub fn std.sys.stat_mtime(st: std.sys.CStat) -> std.os.Timespec
 ```
 
 The `st_mtim` of `st`: byte 48 on Darwin/Windows, byte 88 on Linux and WASM.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let words: [i64; 18] = [0; 18]
+words[std.sys.stat_layout().mtime_at] = 1_700_000_000
+let t = std.sys.stat_mtime(std.sys.CStat { words })
+std.sys.Stdio.write_out("mtime ${t.sec} s + ${t.nsec} ns = ${std.time.utc(std.time.Timestamp { ns: t.sec * 1_000_000_000 })}\n")?
+```
 
 <div class="ref-item" id="std-sys-stat_nlink"><a class="ref-name" href="#std-sys-stat_nlink">std.sys.stat_nlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L291" target="_blank" rel="noopener" title="std.sys.stat_nlink on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -11246,6 +15602,15 @@ pub fn std.sys.stat_nlink(st: std.sys.CStat) -> u64
 The `st_nlink` of `st`: `u16` at byte 6 on Darwin, `u64` at 16 (x86_64 Linux, WASM),
 `u32` at 20 (aarch64 Linux), or `u32` at 120 in the packed Windows record.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let n = std.sys.stat_layout()
+let words: [i64; 18] = [0; 18]
+words[n.nlink_at] = (2u64 << n.nlink_shift).to_i64()
+std.sys.Stdio.write_out("st_nlink = ${std.sys.stat_nlink(std.sys.CStat { words })}\n")?
+```
+
 <div class="ref-item" id="std-sys-stat_of"><a class="ref-name" href="#std-sys-stat_of">std.sys.stat_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L179" target="_blank" rel="noopener" title="std.sys.stat_of on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
@@ -11254,6 +15619,16 @@ pub fn std.sys.stat_of(mode: u16, size: i64) -> std.sys.CStat
 
 A `CStat` with only `st_mode` and `st_size` set, at the build target's offsets: what a fake
 `fstat` reports.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A regular file (0o100644) of 42 bytes, as a fake fstat would report it.
+let st: std.sys.CStat = std.sys.stat_of(0o100644u16, 42i64)
+let mode: u16 = std.sys.stat_mode(st)
+std.sys.Stdio.write_out("regular file: ${(mode & 0o170000u16) == 0o100000u16}, rw-r--r--: ${(mode & 0o777u16) == 0o644u16}\n")?
+std.sys.Stdio.write_out("size: ${std.sys.stat_size(st)}\n")?
+```
 
 <div class="ref-item" id="std-sys-stat_rdev"><a class="ref-name" href="#std-sys-stat_rdev">std.sys.stat_rdev</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L283" target="_blank" rel="noopener" title="std.sys.stat_rdev on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -11264,6 +15639,13 @@ pub fn std.sys.stat_rdev(st: std.sys.CStat) -> u64
 POSIX `st_rdev`: `u32` at byte 24 on Darwin, `u64` at byte 40 (x86_64 Linux, WASM) or byte 32
 (aarch64 Linux), and `0` on Windows.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Only device files carry a device number; stat_of leaves it 0.
+std.sys.Stdio.write_out("rdev ${std.sys.stat_rdev(std.sys.stat_of(0o020666u16, 0i64))}\n")?
+```
+
 <div class="ref-item" id="std-sys-stat_size"><a class="ref-name" href="#std-sys-stat_size">std.sys.stat_size</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L173" target="_blank" rel="noopener" title="std.sys.stat_size on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
@@ -11271,6 +15653,14 @@ pub fn std.sys.stat_size(st: std.sys.CStat) -> i64
 ```
 
 The `st_size` of `st`: byte 96 on Darwin/Windows, byte 48 on Linux and WASM.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// stat_of fills a raw `struct stat` at this target's offsets, as fstat would.
+let st = std.sys.stat_of(0o100644, 2048)
+std.sys.Stdio.write_out("st_size = ${std.sys.stat_size(st)}\n")?
+```
 
 <div class="ref-item" id="std-sys-stat_timespec_wasi"><a class="ref-name" href="#std-sys-stat_timespec_wasi">std.sys.stat_timespec_wasi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L195" target="_blank" rel="noopener" title="std.sys.stat_timespec_wasi on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
@@ -11290,6 +15680,15 @@ pub fn std.sys.stat_uid(st: std.sys.CStat) -> u32
 
 The `st_uid` of `st`: byte 16 on Darwin/Windows, byte 28 (x86_64, WASM) or 24 (aarch64).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let n = std.sys.stat_layout()
+let words: [i64; 18] = [0; 18]
+words[n.uid_at] = (1000u64 << n.uid_shift).to_i64()
+std.sys.Stdio.write_out("st_uid = ${std.sys.stat_uid(std.sys.CStat { words })}\n")?
+```
+
 <div class="ref-item" id="std-sys-state_dir"><a class="ref-name" href="#std-sys-state_dir">std.sys.state_dir</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host/dirs.blood#L91" target="_blank" rel="noopener" title="std.sys.state_dir on GitHub">std/sys/host/dirs.blood ↗</a></div>
 
 ```blood sig
@@ -11298,6 +15697,20 @@ pub fn std.sys.state_dir() -> std.Option<str> needs { std.sys.Env }
 
 Current user's state directory (`XDG_STATE_HOME` -> `$HOME/.local/state` on POSIX;
 `LOCALAPPDATA` on Windows). Ignores `XDG_STATE_HOME` unless it's an absolute path.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Env.Test.set("HOME", "/home/ada")
+    std.sys.Stdio.write_out("${std.sys.state_dir() ?? "(none)"}\n")?
+    // A relative XDG_STATE_HOME is ignored.
+    std.sys.Env.Test.set("XDG_STATE_HOME", "state")
+    std.sys.Stdio.write_out("${std.sys.state_dir() ?? "(none)"}\n")?
+    std.sys.Env.Test.set("XDG_STATE_HOME", "/srv/state")
+    std.sys.Stdio.write_out("${std.sys.state_dir() ?? "(none)"}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-state_dir_for"><a class="ref-name" href="#std-sys-state_dir_for">std.sys.state_dir_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host/dirs.blood#L82" target="_blank" rel="noopener" title="std.sys.state_dir_for on GitHub">std/sys/host/dirs.blood ↗</a></div>
 
@@ -11316,6 +15729,15 @@ pub fn std.sys.stdin_size() -> u64 needs { std.sys.Fs }
 
 Byte length of standard input when descriptor `0` refers to a regular file, or `0` for pipes,
 sockets, terminals, or when `std.sys.stdin_stat` returns `None`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// MemFs has no descriptor 0, so stdin_stat is None and the size reads 0.
+provide { std.sys.MemFs } {
+    std.sys.Stdio.write_out("stdin size: ${std.sys.stdin_size()}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-stdin_stat"><a class="ref-name" href="#std-sys-stdin_stat">std.sys.stdin_stat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L528" target="_blank" rel="noopener" title="std.sys.stdin_stat on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -11493,6 +15915,16 @@ pub fn std.sys.temp_dir() -> str needs { std.sys.Env }
 Host temporary directory (`TMPDIR` -> `"/tmp"` on POSIX; `TEMP` -> `TMP` -> `TMPDIR` ->
 `%SystemRoot%\Temp` on Windows).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Stdio.write_out("default: ${std.sys.temp_dir()}\n")?
+    std.sys.Env.Test.set("TMPDIR", "/var/tmp")
+    std.sys.Stdio.write_out("with TMPDIR: ${std.sys.temp_dir()}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-temp_dir_for"><a class="ref-name" href="#std-sys-temp_dir_for">std.sys.temp_dir_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host/dirs.blood#L98" target="_blank" rel="noopener" title="std.sys.temp_dir_for on GitHub">std/sys/host/dirs.blood ↗</a></div>
 
 ```blood sig
@@ -11503,6 +15935,19 @@ Temporary directory under `flavor`, with trailing non-root separators trimmed:
 `TMPDIR` -> `"/tmp"` on POSIX; `TEMP` -> `TMP` -> `TMPDIR` -> `%SystemRoot%\Temp`
 (defaulting `SystemRoot` to `"C:\Windows"`) on Windows.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test } {
+    std.sys.Stdio.write_out("posix, no TMPDIR: ${std.sys.temp_dir_for(.Posix)}\n")?
+    std.sys.Env.Test.set("TMPDIR", "/var/tmp/")
+    std.sys.Stdio.write_out("posix, TMPDIR=/var/tmp/: ${std.sys.temp_dir_for(.Posix)}\n")?
+    std.sys.Stdio.write_out("windows, nothing set but TMPDIR: ${std.sys.temp_dir_for(.Windows)}\n")?
+    std.sys.Env.Test.set("TEMP", "D:\\Temp")
+    std.sys.Stdio.write_out("windows, TEMP set: ${std.sys.temp_dir_for(.Windows)}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-test_poll_count"><a class="ref-name" href="#std-sys-test_poll_count">std.sys.test_poll_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/test_layer.blood#L177" target="_blank" rel="noopener" title="std.sys.test_poll_count on GitHub">std/sys/poll/test_layer.blood ↗</a></div>
 
 ```blood sig
@@ -11510,6 +15955,21 @@ pub fn std.sys.test_poll_count(p: std.sys.Poller) -> u64
 ```
 
 How many descriptors `p` holds.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    for fd in [10i32, 11i32, 12i32] {
+        std.sys.Poll.register(mut p, fd, std.sys.Token { raw: fd.to_u64() }, std.sys.Interest.of(.Readable))?
+    }
+    std.sys.Stdio.write_out("registered: ${std.sys.test_poll_count(p)}\n")?
+    std.sys.Poll.deregister(mut p, 11)?
+    std.sys.Stdio.write_out("after one deregister: ${std.sys.test_poll_count(p)}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-test_poll_interest"><a class="ref-name" href="#std-sys-test_poll_interest">std.sys.test_poll_interest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/test_layer.blood#L169" target="_blank" rel="noopener" title="std.sys.test_poll_interest on GitHub">std/sys/poll/test_layer.blood ↗</a></div>
 
@@ -11519,6 +15979,21 @@ pub fn std.sys.test_poll_interest(p: std.sys.Poller, fd: i32) -> std.Option<std.
 
 The [`std.sys.Interest`](std-sys.html#std-sys-Interest) `fd` is registered under in mock queue `p`, or `None`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 3, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable).with(.Writable))?
+    match std.sys.test_poll_interest(p, 3) {
+        Option.Some(i) => std.sys.Stdio.write_out("fd 3 readable ${i.contains(.Readable)}, writable ${i.contains(.Writable)}, edge ${i.contains(.Edge)}\n")?,
+        Option.None => std.sys.Stdio.write_out("fd 3 not registered\n")?,
+    }
+    std.sys.Stdio.write_out("fd 4 registered: ${std.sys.test_poll_interest(p, 4) is Option.Some}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-item" id="std-sys-test_poll_last_timeout"><a class="ref-name" href="#std-sys-test_poll_last_timeout">std.sys.test_poll_last_timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/test_layer.blood#L187" target="_blank" rel="noopener" title="std.sys.test_poll_last_timeout on GitHub">std/sys/poll/test_layer.blood ↗</a></div>
 
 ```blood sig
@@ -11526,6 +16001,20 @@ pub fn std.sys.test_poll_last_timeout(p: std.sys.Poller) -> std.Option<u64>
 ```
 
 The timeout the last wait on `p` was asked for.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    let out: Vec<std.sys.PollEvent> = Vec.new()
+    let _ = std.sys.Poll.wait(mut p, mut out, Option.Some(250000000u64))?
+    std.sys.Stdio.write_out("last timeout: ${std.sys.test_poll_last_timeout(p)}\n")?
+    let _ = std.sys.Poll.wait(mut p, mut out, Option.None)?
+    std.sys.Stdio.write_out("after an unbounded wait: ${std.sys.test_poll_last_timeout(p)}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-test_poll_ready"><a class="ref-name" href="#std-sys-test_poll_ready">std.sys.test_poll_ready</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/test_layer.blood#L152" target="_blank" rel="noopener" title="std.sys.test_poll_ready on GitHub">std/sys/poll/test_layer.blood ↗</a></div>
 
@@ -11537,6 +16026,22 @@ Says what a [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) reports for `f
 [`std.sys.ReadySet`](std-sys.html#std-sys-ReadySet); [`std.sys.ReadySet.empty`](std-sys.html#std-sys-ReadySet-empty) makes it quiet again. Each readiness is
 reported once, so the next wait must be told again.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 9, std.sys.Token { raw: 42 }, std.sys.Interest.of(.Readable))?
+    std.sys.test_poll_ready(mut p, 9, std.sys.ReadySet.of(.Readable).with(.Hangup))?
+    let out: Vec<std.sys.PollEvent> = Vec.new()
+    let n: u64 = std.sys.Poll.wait(mut p, mut out, Option.None)?
+    std.sys.Stdio.write_out("events $n: token ${out[0].token.raw}, readable ${out[0].readable}, hangup ${out[0].hangup}\n")?
+    // Readiness is reported once; the next wait is quiet.
+    std.sys.Stdio.write_out("next wait: ${std.sys.Poll.wait(mut p, mut out, Option.Some(0u64))?} events\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-item" id="std-sys-test_poll_registered"><a class="ref-name" href="#std-sys-test_poll_registered">std.sys.test_poll_registered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/test_layer.blood#L164" target="_blank" rel="noopener" title="std.sys.test_poll_registered on GitHub">std/sys/poll/test_layer.blood ↗</a></div>
 
 ```blood sig
@@ -11544,6 +16049,19 @@ pub fn std.sys.test_poll_registered(p: std.sys.Poller, fd: i32) -> bool
 ```
 
 Whether `fd` is registered in `p`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    std.sys.Poll.register(mut p, 5, std.sys.Token { raw: 1 }, std.sys.Interest.of(.Readable))?
+    std.sys.Stdio.write_out("fd 5: ${std.sys.test_poll_registered(p, 5)}, fd 6: ${std.sys.test_poll_registered(p, 6)}\n")?
+    std.sys.Poll.deregister(mut p, 5)?
+    std.sys.Stdio.write_out("fd 5 after deregister: ${std.sys.test_poll_registered(p, 5)}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-test_poll_set_interrupted"><a class="ref-name" href="#std-sys-test_poll_set_interrupted">std.sys.test_poll_set_interrupted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/test_layer.blood#L217" target="_blank" rel="noopener" title="std.sys.test_poll_set_interrupted on GitHub">std/sys/poll/test_layer.blood ↗</a></div>
 
@@ -11555,6 +16073,21 @@ Sets the interrupted flag reported by [`std.sys.Poller.was_interrupted`](std-sys
 custom test `Poll` layers wrapping [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) can exercise the `EINTR` -> `0`
 contract; fails `Invalid` on a system or closed queue. [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test) clears this flag
 to `false` on `wait` and `close`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    std.sys.test_poll_set_interrupted(mut p, true)?
+    std.sys.Stdio.write_out("was_interrupted: ${p.was_interrupted()}\n")?
+    // Poll.Test clears the flag on the next wait.
+    let out: Vec<std.sys.PollEvent> = Vec.new()
+    let _ = std.sys.Poll.wait(mut p, mut out, Option.Some(0u64))?
+    std.sys.Stdio.write_out("after wait: ${p.was_interrupted()}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-test_poll_set_tag"><a class="ref-name" href="#std-sys-test_poll_set_tag">std.sys.test_poll_set_tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/test_layer.blood#L208" target="_blank" rel="noopener" title="std.sys.test_poll_set_tag on GitHub">std/sys/poll/test_layer.blood ↗</a></div>
 
@@ -11582,6 +16115,18 @@ pub fn std.sys.test_poll_waits(p: std.sys.Poller) -> u64
 
 How many waits `p` has served.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    let out: Vec<std.sys.PollEvent> = Vec.new()
+    for _i in 0..3 { let _ = std.sys.Poll.wait(mut p, mut out, Option.Some(0u64))? }
+    std.sys.Stdio.write_out("waits served: ${std.sys.test_poll_waits(p)}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
+
 <div class="ref-item" id="std-sys-test_poll_wake_signals"><a class="ref-name" href="#std-sys-test_poll_wake_signals">std.sys.test_poll_wake_signals</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/test_layer.blood#L192" target="_blank" rel="noopener" title="std.sys.test_poll_wake_signals on GitHub">std/sys/poll/test_layer.blood ↗</a></div>
 
 ```blood sig
@@ -11589,6 +16134,25 @@ pub fn std.sys.test_poll_wake_signals(p: std.sys.Poller) -> u64
 ```
 
 How many uncoalesced `0 -> 1` wake transitions `p`'s waker has issued (`0` if none attached).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Poll.Test } {
+    let p: std.sys.Poller = std.sys.Poll.open()?
+    std.sys.Stdio.write_out("before a waker: ${std.sys.test_poll_wake_signals(p)}\n")?
+    let w: std.sys.Waker = p.waker(std.sys.WAKE_TOKEN)?
+    defer w.release()
+    w.wake()
+    w.wake()
+    std.sys.Stdio.write_out("two wakes, no wait between: ${std.sys.test_poll_wake_signals(p)}\n")?
+    let out: Vec<std.sys.PollEvent> = Vec.new()
+    let _ = std.sys.Poll.wait(mut p, mut out, Option.Some(0u64))?
+    w.wake()
+    std.sys.Stdio.write_out("one more after a wait: ${std.sys.test_poll_wake_signals(p)}\n")?
+    std.sys.Poll.close(mut p)?
+}
+```
 
 <div class="ref-item" id="std-sys-test_poller"><a class="ref-name" href="#std-sys-test_poller">std.sys.test_poller</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll/test_layer.blood#L6" target="_blank" rel="noopener" title="std.sys.test_poller on GitHub">std/sys/poll/test_layer.blood ↗</a></div>
 
@@ -11599,6 +16163,15 @@ pub fn std.sys.test_poller() -> std.sys.Poller
 A fresh mock [`std.sys.Poller`](std-sys.html#std-sys-Poller) with no kernel descriptor behind it, for [`std.sys.Poll.Test`](std-sys.html#std-sys-Poll-Test)
 and custom test `Poll` layers.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// A mock queue with no kernel descriptor, ready for Poll.Test.
+let p = std.sys.test_poller()
+std.sys.Stdio.write_out("system: ${p.is_system()}, registrations: ${std.sys.test_poll_count(p)}\n")?
+provide { std.sys.Poll.Test } { std.sys.Poll.close(mut p)? }
+```
+
 <div class="ref-item" id="std-sys-timeout"><a class="ref-name" href="#std-sys-timeout">std.sys.timeout</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys.blood#L373" target="_blank" rel="noopener" title="std.sys.timeout on GitHub">std/sys.blood ↗</a></div>
 
 ```blood sig
@@ -11607,6 +16180,15 @@ pub fn std.sys.timeout(mut cmd: std.sys.Command, ns: u64)
 
 Sets `cmd`'s run budget: a child still running past `ns` nanoseconds is killed and the run
 fails `IoError` (`TimedOut`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+let cmd = std.sys.command("curl")
+// 5 seconds, in nanoseconds.
+std.sys.timeout(mut cmd, 5_000_000_000)
+std.sys.Stdio.write_out("budget: ${cmd.timeout_ns / 1_000_000_000} s\n")?
+```
 
 <div class="ref-item" id="std-sys-timer_before"><a class="ref-name" href="#std-sys-timer_before">std.sys.timer_before</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/timer_heap.blood#L182" target="_blank" rel="noopener" title="std.sys.timer_before on GitHub">std/sys/timer_heap.blood ↗</a></div>
 
@@ -11653,6 +16235,20 @@ for UNC paths (`\\server\share\...`). Already-prefixed (`\\?\`, `\\.\`) and rela
 are never double-prefixed or corrupted. The returned list always ends in one `0u16` and is
 built in a single `Vec<u16>` allocation.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let w: Vec<u16> = std.sys.to_win32_wide_path("C:/data/a.txt")
+let shown: str = ""
+for u in w { if u == 0u16 { shown.push("\\0") } else { std.text.push_byte(mut shown, u.to_u8()) } }
+std.sys.Stdio.write_out("${w.len()} units: $shown\n")?
+// A long absolute path gets the \\?\ prefix.
+let long: str = "C:\\"
+for _i in 0..30 { long.push("abcdefghi\\") }
+let lw: Vec<u16> = std.sys.to_win32_wide_path(long)
+std.sys.Stdio.write_out("long path starts with \\\\?\\: ${lw[0] == 0x5Cu16 && lw[1] == 0x5Cu16 && lw[2] == 0x3Fu16 && lw[3] == 0x5Cu16}\n")?
+```
+
 <div class="ref-item" id="std-sys-utf16_decode_chunk_into"><a class="ref-name" href="#std-sys-utf16_decode_chunk_into">std.sys.utf16_decode_chunk_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/paths.blood#L111" target="_blank" rel="noopener" title="std.sys.utf16_decode_chunk_into on GitHub">std/sys/pal/win/paths.blood ↗</a></div>
 
 ```blood sig
@@ -11671,6 +16267,19 @@ surrogate is pending, or `0xD800..=0xDBFF` from the previous chunk's final unit)
 - Fails `Utf16Invalid { at }` on any lone low surrogate, unpaired high surrogate, or invalid
   non-zero `pending_hi`, restoring `out` and `pending_hi` to their entry values.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// U+1F600 split across two chunks: the high half waits in `pending`.
+let out: std.bytes.Bytes = std.bytes.Bytes.new()
+let pending: u16 = 0u16
+std.sys.utf16_decode_chunk_into([0x68u16, 0x69u16, 0xD83Du16], mut pending, mut out)?
+std.sys.Stdio.write_out("after chunk 1: ${out.len()} bytes, pending ${pending != 0u16}\n")?
+std.sys.utf16_decode_chunk_into([0xDE00u16, 0x21u16], mut pending, mut out)?
+std.sys.utf16_decode_finish(pending)?
+std.sys.Stdio.write_out("after chunk 2: ${std.text.from_utf8_lossy(out.view_of())}\n")?
+```
+
 <div class="ref-item" id="std-sys-utf16_decode_finish"><a class="ref-name" href="#std-sys-utf16_decode_finish">std.sys.utf16_decode_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/paths.blood#L171" target="_blank" rel="noopener" title="std.sys.utf16_decode_finish on GitHub">std/sys/pal/win/paths.blood ↗</a></div>
 
 ```blood sig
@@ -11679,6 +16288,16 @@ pub fn std.sys.utf16_decode_finish(pending_hi: u16) fails { std.sys.Utf16Invalid
 
 Finalizes a chunked UTF-16 decode at end-of-stream, failing `Utf16Invalid { at: 0 }` if a
 trailing high surrogate is still pending in `pending_hi`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.utf16_decode_finish(0u16)?
+std.sys.Stdio.write_out("nothing pending: ok\n")?
+// A high surrogate still waiting for its pair at end of stream is an error.
+let r: str = try { std.sys.utf16_decode_finish(0xD83Du16)?; "ok" } catch { std.sys.Utf16Invalid { at } => "Utf16Invalid at $at" }
+std.sys.Stdio.write_out("pending high surrogate: $r\n")?
+```
 
 <div class="ref-item" id="std-sys-utf16_slice_to_utf8"><a class="ref-name" href="#std-sys-utf16_slice_to_utf8">std.sys.utf16_slice_to_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/paths.blood#L70" target="_blank" rel="noopener" title="std.sys.utf16_slice_to_utf8 on GitHub">std/sys/pal/win/paths.blood ↗</a></div>
 
@@ -11698,6 +16317,19 @@ pub fn std.sys.utf16_to_utf8(units: Vec<u16>) -> str fails { std.sys.Utf16Invali
 The UTF-8 text of `units` up to its first NUL (or its end), or `Utf16Invalid { at }` at a
 lone surrogate. A high surrogate must be followed by a low one; a low one alone is refused.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// "hé" then U+1F600 as a surrogate pair, then a NUL that ends the text.
+let units: Vec<u16> = Vec.new()
+for u in [0x68u16, 0xE9u16, 0xD83Du16, 0xDE00u16, 0u16, 0x78u16] { units.push(u) }
+std.sys.Stdio.write_out("${std.sys.utf16_to_utf8(units)?}\n")?
+let bad: Vec<u16> = Vec.new()
+for u in [0x61u16, 0xDC00u16] { bad.push(u) }
+let r: str = try { std.sys.utf16_to_utf8(bad)? } catch { std.sys.Utf16Invalid { at } => "lone low surrogate at unit $at" }
+std.sys.Stdio.write_out("$r\n")?
+```
+
 <div class="ref-item" id="std-sys-utf8_to_utf16_nul"><a class="ref-name" href="#std-sys-utf8_to_utf16_nul">std.sys.utf8_to_utf16_nul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/paths.blood#L62" target="_blank" rel="noopener" title="std.sys.utf8_to_utf16_nul on GitHub">std/sys/pal/win/paths.blood ↗</a></div>
 
 ```blood sig
@@ -11706,6 +16338,17 @@ pub fn std.sys.utf8_to_utf16_nul(s: str) -> Vec<u16>
 
 The UTF-16 code units of `s` as Win32 `*W` APIs take them: every scalar encoded (a
 supplementary scalar as its surrogate pair) and one trailing `0u16` NUL.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// What Windows *W calls take: UTF-16 code units and a trailing 0.
+let units = std.sys.utf8_to_utf16_nul("a€😀")
+for u in units {
+    std.sys.Stdio.write_out("${u} ")?
+}
+std.sys.Stdio.write_out("\n${units.len()} units\n")?
+```
 
 <div class="ref-item" id="std-sys-uts_nodename"><a class="ref-name" href="#std-sys-uts_nodename">std.sys.uts_nodename</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/host.blood#L55" target="_blank" rel="noopener" title="std.sys.uts_nodename on GitHub">std/sys/host.blood ↗</a></div>
 
@@ -11725,6 +16368,16 @@ pub fn std.sys.wait_exit(bits: i32) -> std.sys.Exit
 
 `waitpid`'s encoding of how a child ended: its exit code, the signal that killed it, or
 `Unknown` for a stop or an encoding this host does not use.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// waitpid status words: exit code in bits 8..15, killing signal in the low 7 bits.
+std.sys.Stdio.write_out("0x0000 -> ${std.sys.wait_exit(0)}\n")?
+std.sys.Stdio.write_out("0x0300 -> ${std.sys.wait_exit(0x0300)}\n")?
+std.sys.Stdio.write_out("0x0009 -> ${std.sys.wait_exit(9)}\n")?
+std.sys.Stdio.write_out("0x137f (stopped) -> ${std.sys.wait_exit(0x137f)}\n")?
+```
 
 <div class="ref-item" id="std-sys-wait_no_reap"><a class="ref-name" href="#std-sys-wait_no_reap">std.sys.wait_no_reap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L371" target="_blank" rel="noopener" title="std.sys.wait_no_reap on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -11761,6 +16414,19 @@ pub fn std.sys.which(prog: str, mode: std.sys.WhichMode) -> Option<str> needs { 
 
 Locates executable `prog` for the host target's [`std.path.host_flavor`](std-path.html#std-path-host_flavor).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs, std.sys.Env.Test } {
+    std.sys.Fs.make_dir_all("/usr/local/bin")?
+    std.sys.Fs.make_dir_all("/usr/bin")?
+    std.sys.Fs.write("/usr/bin/git", std.bytes.of_str(""))?
+    std.sys.Env.Test.set("PATH", "/usr/local/bin:/usr/bin")
+    std.sys.Stdio.write_out("git: ${std.sys.which("git", .BinaryOnly) ?? "(not found)"}\n")?
+    std.sys.Stdio.write_out("hg: ${std.sys.which("hg", .BinaryOnly) ?? "(not found)"}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-which_for"><a class="ref-name" href="#std-sys-which_for">std.sys.which_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L1316" target="_blank" rel="noopener" title="std.sys.which_for on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -11773,6 +16439,18 @@ Locates executable `prog` under `flavor` using `std.sys.Env` and `std.sys.Fs`:
   hijacking, zero NTFS ADS bypasses).
 - On POSIX, searches absolute `PATH` directories (or checks `prog` directly when it contains
   `'/'`), follows symlinks, and enforces execute permission bits (`0o111`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.Env.Test, std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/usr/bin")?
+    std.sys.write_text("/usr/bin/git", "#!")?
+    std.sys.Env.Test.set("PATH", "relative:/opt/bin:/usr/bin")
+    std.sys.Stdio.write_out("git -> ${std.sys.which_for(.Posix, "git", std.sys.WhichMode.BinaryOnly) ?? "(not found)"}\n")?
+    std.sys.Stdio.write_out("hg -> ${std.sys.which_for(.Posix, "hg", std.sys.WhichMode.BinaryOnly) ?? "(not found)"}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-width"><a class="ref-name" href="#std-sys-width">std.sys.width</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L1234" target="_blank" rel="noopener" title="std.sys.width on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -11804,6 +16482,14 @@ pub fn std.sys.win_build_command_line(program: str, args: Vec<str>) -> str
 Quotes `program` (`argv[0]`) for `CreateProcessW` and appends every argument in `args`
 separated by a single space using [`std.sys.win_quote_arg`].
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let args: Vec<str> = Vec.new()
+for a in ["plain", "two words", "", "end\\", "q\"x"] { args.push(a.clone()) }
+std.sys.Stdio.write_out("${std.sys.win_build_command_line("C:\\tools\\app.exe", args)}\n")?
+```
+
 <div class="ref-item" id="std-sys-win_build_env_block"><a class="ref-name" href="#std-sys-win_build_env_block">std.sys.win_build_env_block</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/win_process/argv_env.blood#L589" target="_blank" rel="noopener" title="std.sys.win_build_env_block on GitHub">std/sys/win_process/argv_env.blood ↗</a></div>
 
 ```blood sig
@@ -11813,6 +16499,20 @@ pub fn std.sys.win_build_env_block(entries: Vec<str>) -> Vec<u16>
 Builds the UTF-16 `CREATE_UNICODE_ENVIRONMENT` block for `CreateProcessW`: each `"KEY=VALUE"`
 entry deduplicated and sorted ASCII case-insensitively, NUL-terminated, ending in an extra
 `0u16` sentinel (`[0u16, 0u16]` when empty).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let entries: Vec<str> = Vec.new()
+entries.push("b=2")
+entries.push("A=1")
+let block: Vec<u16> = std.sys.win_build_env_block(entries)
+// Sorted as "A=1\0b=2\0\0", one UTF-16 unit per character here.
+let shown: str = ""
+for u in block { if u == 0u16 { shown.push("\\0") } else { std.text.push_byte(mut shown, u.to_u8()) } }
+std.sys.Stdio.write_out("${block.len()} units: $shown\n")?
+std.sys.Stdio.write_out("empty block: ${std.sys.win_build_env_block(Vec.new()).len()} units\n")?
+```
 
 <div class="ref-item" id="std-sys-win_check_find_fallback_path"><a class="ref-name" href="#std-sys-win_check_find_fallback_path">std.sys.win_check_find_fallback_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/fs/paths.blood#L93" target="_blank" rel="noopener" title="std.sys.win_check_find_fallback_path on GitHub">std/sys/pal/win/fs/paths.blood ↗</a></div>
 
@@ -11834,6 +16534,16 @@ pub fn std.sys.win_command_line_for(cmd: std.sys.Command) -> str
 Builds the full Win32 `CreateProcessW` command line for `cmd`: uses `cmd.raw_win_args`
 verbatim after the quoted `program` when set (preventing MSVCRT `\"` mangling on
 `cmd.exe /d /s /c`), otherwise MSVCRT-quotes every entry in `cmd.args`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let cmd: std.sys.Command = std.sys.command("C:\\Program Files\\tool.exe")
+std.sys.arg(mut cmd, "--name")
+std.sys.arg(mut cmd, "Ada Lovelace")
+std.sys.arg(mut cmd, "say \"hi\"")
+std.sys.Stdio.write_out("${std.sys.win_command_line_for(cmd)}\n")?
+```
 
 <div class="ref-item" id="std-sys-win_ctrl_to_signal"><a class="ref-name" href="#std-sys-win_ctrl_to_signal">std.sys.win_ctrl_to_signal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/signals.blood#L78" target="_blank" rel="noopener" title="std.sys.win_ctrl_to_signal on GitHub">std/sys/pal/win/signals.blood ↗</a></div>
 
@@ -11905,6 +16615,15 @@ Maps a Win32 error code from `GetLastError()` to `std.sys.IoError`. Every
 `IoKind.Other.code` is a target errno, including for Winsock and unmapped Win32 codes.
 Invalid handles, overlong filenames, and bad executable formats keep their `Invalid` classification.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.win_error_to_io(2u32, "C:\\data\\a.txt")}\n")?
+std.sys.Stdio.write_out("${std.sys.win_error_to_io(5u32, "C:\\data")}\n")?
+let e: std.sys.IoError = std.sys.win_error_to_io(6u32, "handle")
+std.sys.Stdio.write_out("ERROR_INVALID_HANDLE is Invalid: ${e.kind == std.sys.IoKind.Invalid}\n")?
+```
+
 <div class="ref-item" id="std-sys-win_exit_code_to_exit"><a class="ref-name" href="#std-sys-win_exit_code_to_exit">std.sys.win_exit_code_to_exit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/win_process/argv_env.blood#L35" target="_blank" rel="noopener" title="std.sys.win_exit_code_to_exit on GitHub">std/sys/win_process/argv_env.blood ↗</a></div>
 
 ```blood sig
@@ -11927,6 +16646,16 @@ waiting on `hProcess`!) to `std.sys.Exit` without ever truncating a non-zero exi
   -> `Exit.Code { code: 255 }`) and `259` (`STILL_ACTIVE` as a real exit code -> `3`) — map to
   `Exit.Code`, clamping a zero low byte (e.g. `0x0100`, `0xC000_0100`) to `1` so no failure
   ever reads as a false pass.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("0 -> ${std.sys.win_exit_code_to_exit(0u32)}\n")?
+std.sys.Stdio.write_out("3 -> ${std.sys.win_exit_code_to_exit(3u32)}\n")?
+std.sys.Stdio.write_out("0xC0000005 (access violation) -> ${std.sys.win_exit_code_to_exit(0xC0000005u32)}\n")?
+std.sys.Stdio.write_out("0xFFFFFFFF (-1) -> ${std.sys.win_exit_code_to_exit(0xFFFFFFFFu32)}\n")?
+std.sys.Stdio.write_out("0x100 (low byte 0) -> ${std.sys.win_exit_code_to_exit(0x100u32)}\n")?
+```
 
 <div class="ref-item" id="std-sys-win_file_id_info"><a class="ref-name" href="#std-sys-win_file_id_info">std.sys.win_file_id_info</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/fs/meta.blood#L6" target="_blank" rel="noopener" title="std.sys.win_file_id_info on GitHub">std/sys/pal/win/fs/meta.blood ↗</a></div>
 
@@ -12008,6 +16737,14 @@ pub fn std.sys.win_is_batch_extension(path: str) -> bool
 
 True when `path` names a Windows batch script (`.bat` or `.cmd`, case-insensitive, after
 stripping trailing ASCII spaces and dots that Windows normalizes away — CVE-2024-24576).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+for p in ["build.bat", "RUN.CMD", "setup.bat. . ", "tool.exe", "notes.bat.txt"] {
+    std.sys.Stdio.write_out("\"$p\": ${std.sys.win_is_batch_extension(p)}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-win_is_native_binary_extension"><a class="ref-name" href="#std-sys-win_is_native_binary_extension">std.sys.win_is_native_binary_extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/win_process/argv_env.blood#L124" target="_blank" rel="noopener" title="std.sys.win_is_native_binary_extension on GitHub">std/sys/win_process/argv_env.blood ↗</a></div>
 
@@ -12131,6 +16868,14 @@ Splits a Windows `PATH` value on unquoted `';'`, stripping `"` quotes and keepin
 fully-qualified Windows directory entries (`C:\...`, `\\srv\share`, verbatim/device) to
 prevent CWD and bare-rooted executable hijacking.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Relative entries and bare-rooted "\tools" are dropped; quotes are stripped.
+let dirs: Vec<str> = std.sys.win_parse_path_dirs("C:\\bin;\"C:\\Program Files\\Git\";.;tools;\\tools;\\\\srv\\share\\bin")
+for d in dirs { std.sys.Stdio.write_out("$d\n")? }
+```
+
 <div class="ref-item" id="std-sys-win_parse_pathext"><a class="ref-name" href="#std-sys-win_parse_pathext">std.sys.win_parse_pathext</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/win_process/argv_env.blood#L184" target="_blank" rel="noopener" title="std.sys.win_parse_pathext on GitHub">std/sys/win_process/argv_env.blood ↗</a></div>
 
 ```blood sig
@@ -12190,6 +16935,14 @@ Quotes one command-line argument according to the exact MSVCRT `CommandLineToArg
   followed by `'"'`.
 - Every `k` trailing backslashes before the closing `'"'` become `2*k` backslashes.
 - All other backslashes are emitted verbatim.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+for a in ["plain", "two words", "", "say \"hi\"", "C:\\dir\\", "C:\\my dir\\"] {
+    std.sys.Stdio.write_out("${std.sys.win_quote_arg(a)}\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-win_read_fail_bytes"><a class="ref-name" href="#std-sys-win_read_fail_bytes">std.sys.win_read_fail_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/fs/io.blood#L10" target="_blank" rel="noopener" title="std.sys.win_read_fail_bytes on GitHub">std/sys/pal/win/fs/io.blood ↗</a></div>
 
@@ -12251,6 +17004,15 @@ pub fn std.sys.win_sort_env(entries: Vec<str>) -> Vec<str>
 
 Deduplicates `entries` by ASCII case-insensitive key name (later entry wins) and returns them
 sorted ASCII case-insensitively, matching Windows `CREATE_UNICODE_ENVIRONMENT` rules.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let entries: Vec<str> = Vec.new()
+for e in ["path=C:\\old", "TEMP=C:\\tmp", "Path=C:\\bin", "ComSpec=cmd.exe"] { entries.push(e.clone()) }
+// Later entries win, names compare without case.
+for e in std.sys.win_sort_env(entries) { std.sys.Stdio.write_out("$e\n")? }
+```
 
 <div class="ref-item" id="std-sys-win_stat"><a class="ref-name" href="#std-sys-win_stat">std.sys.win_stat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/fs.blood#L458" target="_blank" rel="noopener" title="std.sys.win_stat on GitHub">std/sys/pal/win/fs.blood ↗</a></div>
 
@@ -12370,6 +17132,15 @@ Translates a Win32 `GetLastError()` (or Winsock `WSAGetLastError()`) code to the
 target's matching `std.os.E*` constant so Win32 PAL adapters feed the same `Errno` /
 `std.sys.io_of` error pipeline as POSIX. Unmapped codes fall back to `std.os.EIO`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Errno numbers differ per target, so compare with std.os's names instead of printing them.
+std.sys.Stdio.write_out("2 (FILE_NOT_FOUND) -> ENOENT: ${std.sys.win32_error_to_errno(2u32) == std.os.ENOENT}\n")?
+std.sys.Stdio.write_out("5 (ACCESS_DENIED) -> EACCES: ${std.sys.win32_error_to_errno(5u32) == std.os.EACCES}\n")?
+std.sys.Stdio.write_out("99999 (unmapped) -> EIO: ${std.sys.win32_error_to_errno(99999u32) == std.os.EIO}\n")?
+```
+
 <div class="ref-item" id="std-sys-write_at_non_append_fd"><a class="ref-name" href="#std-sys-write_at_non_append_fd">std.sys.write_at_non_append_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/os.blood#L1163" target="_blank" rel="noopener" title="std.sys.write_at_non_append_fd on GitHub">std/sys/fs/os.blood ↗</a></div>
 
 ```blood sig
@@ -12383,6 +17154,19 @@ other than `Append` and nothing has set the flag since (`fcntl(F_SETFL)`). A des
 active `std.sys.Fs` layer does not vouch for with `Fs.native_fd` (`MemFs`, `SimFs`, test
 layers) goes through `Fs.write_at`. Fails `Invalid` past `MAX_FILE_LEN`, else the host error.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/f.txt", "hello world")?
+    let fd: std.os.Fd = std.sys.Fs.open("/f.txt", std.sys.OpenHow.ReadWrite)?
+    defer std.sys.Fs.close_quiet(move fd)
+    // MemFs is not native, so this goes through Fs.write_at.
+    let n: u64 = std.sys.write_at_non_append_fd(fd, 6, b"there")?
+    std.sys.Stdio.write_out("wrote $n: ${std.sys.Fs.read_text("/f.txt")?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-write_text"><a class="ref-name" href="#std-sys-write_text">std.sys.write_text</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L1882" target="_blank" rel="noopener" title="std.sys.write_text on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -12390,6 +17174,16 @@ pub fn std.sys.write_text(path: str, text: str) needs { std.sys.Fs } fails { std
 ```
 
 Atomically writes UTF-8 `text` to `path` through `std.sys.Fs.write`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+provide { std.sys.MemFs } {
+    std.sys.write_text("/hello.txt", "hi there\n")?
+    std.sys.write_text("/hello.txt", "replaced\n")?
+    std.sys.Stdio.write_out(std.sys.Fs.read_text("/hello.txt")?)?
+}
+```
 
 <div class="ref-item" id="std-sys-wsa_chunk_len"><a class="ref-name" href="#std-sys-wsa_chunk_len">std.sys.wsa_chunk_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/net.blood#L134" target="_blank" rel="noopener" title="std.sys.wsa_chunk_len on GitHub">std/sys/pal/win/net.blood ↗</a></div>
 
@@ -12432,10 +17226,26 @@ Canonical Winsock `WSAGetLastError()` (and `SO_ERROR` / `WSAStartup`) error tran
 `std.rt.wsa_err_to_errno` directly for `10000..=11999`). Unmapped codes fall
 back to `std.os.EIO`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// Winsock error codes mapped onto errno values (10061 is WSAECONNREFUSED).
+std.sys.Stdio.write_out("10061 is ECONNREFUSED: ${std.sys.wsa_err_to_errno(10061) == std.os.ECONNREFUSED}\n")?
+std.sys.Stdio.write_out("unknown code 1 maps to EIO: ${std.sys.wsa_err_to_errno(1) == std.os.EIO}\n")?
+```
+
 <div class="ref-item" id="std-sys-zero_stat"><a class="ref-name" href="#std-sys-zero_stat">std.sys.zero_stat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs/stat.blood#L155" target="_blank" rel="noopener" title="std.sys.zero_stat on GitHub">std/sys/fs/stat.blood ↗</a></div>
 
 ```blood sig
 pub fn std.sys.zero_stat() -> std.sys.CStat
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// An all-zero `struct stat`, the buffer a stat call fills in.
+let st = std.sys.zero_stat()
+std.sys.Stdio.write_out("size ${std.sys.stat_size(st)}, mode ${std.sys.stat_mode(st)}, ${st.words.len()} words\n")?
 ```
 
 
@@ -12987,6 +17797,13 @@ pub const std.sys.Ipv4Addr.LOCALHOST: std.sys.Ipv4Addr
 
 The IPv4 loopback address (`127.0.0.1`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.Ipv4Addr.LOCALHOST}\n")?
+std.sys.Stdio.write_out("parsed 127.0.0.1 equals it: ${std.sys.Ipv4Addr.parse("127.0.0.1")? == std.sys.Ipv4Addr.LOCALHOST}\n")?
+```
+
 <div class="ref-item" id="std-sys-Ipv4Addr-UNSPECIFIED"><a class="ref-name" href="#std-sys-Ipv4Addr-UNSPECIFIED">std.sys.Ipv4Addr.UNSPECIFIED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L22" target="_blank" rel="noopener" title="std.sys.Ipv4Addr.UNSPECIFIED on GitHub">std/sys/ip.blood ↗</a></div>
 
 ```blood sig
@@ -12994,6 +17811,13 @@ pub const std.sys.Ipv4Addr.UNSPECIFIED: std.sys.Ipv4Addr
 ```
 
 The IPv4 unspecified address (`0.0.0.0`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.Ipv4Addr.UNSPECIFIED} (addr ${std.sys.Ipv4Addr.UNSPECIFIED.addr})\n")?
+std.sys.Stdio.write_out("${std.sys.SocketAddr.v4(std.sys.Ipv4Addr.UNSPECIFIED, 80)} listens on every interface\n")?
+```
 
 <div class="ref-item" id="std-sys-Ipv6Addr-LOCALHOST"><a class="ref-name" href="#std-sys-Ipv6Addr-LOCALHOST">std.sys.Ipv6Addr.LOCALHOST</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L33" target="_blank" rel="noopener" title="std.sys.Ipv6Addr.LOCALHOST on GitHub">std/sys/ip.blood ↗</a></div>
 
@@ -13003,6 +17827,13 @@ pub const std.sys.Ipv6Addr.LOCALHOST: std.sys.Ipv6Addr
 
 The IPv6 loopback address (`::1`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.Ipv6Addr.LOCALHOST}\n")?
+std.sys.Stdio.write_out("equals ::1 parsed: ${std.sys.Ipv6Addr.parse("0:0:0:0:0:0:0:1")? == std.sys.Ipv6Addr.LOCALHOST}\n")?
+```
+
 <div class="ref-item" id="std-sys-Ipv6Addr-UNSPECIFIED"><a class="ref-name" href="#std-sys-Ipv6Addr-UNSPECIFIED">std.sys.Ipv6Addr.UNSPECIFIED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/ip.blood#L36" target="_blank" rel="noopener" title="std.sys.Ipv6Addr.UNSPECIFIED on GitHub">std/sys/ip.blood ↗</a></div>
 
 ```blood sig
@@ -13010,6 +17841,14 @@ pub const std.sys.Ipv6Addr.UNSPECIFIED: std.sys.Ipv6Addr
 ```
 
 The IPv6 unspecified address (`::`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+let any: std.sys.Ipv6Addr = std.sys.Ipv6Addr.UNSPECIFIED
+std.sys.Stdio.write_out("${any.text()}\n")?
+std.sys.Stdio.write_out("is loopback: ${any == std.sys.Ipv6Addr.LOCALHOST}\n")?
+```
 
 <div class="ref-item" id="std-sys-MAX_CAPTURE_BYTES"><a class="ref-name" href="#std-sys-MAX_CAPTURE_BYTES">std.sys.MAX_CAPTURE_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L125" target="_blank" rel="noopener" title="std.sys.MAX_CAPTURE_BYTES on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -13021,6 +17860,12 @@ Default maximum bytes captured per child stream (`stdout` and `stderr` independe
 each), large enough for legitimate compiler/benchmark outputs while stopping runaway children
 (e.g. `yes`) from exhausting host RAM. Exceeding this fails `IoError` with `EFBIG` (27).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.MAX_CAPTURE_BYTES} bytes = ${std.sys.MAX_CAPTURE_BYTES / (1024u64 * 1024u64)} MiB per stream\n")?
+```
+
 <div class="ref-item" id="std-sys-MAX_FILE_LEN"><a class="ref-name" href="#std-sys-MAX_FILE_LEN">std.sys.MAX_FILE_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/fs.blood#L332" target="_blank" rel="noopener" title="std.sys.MAX_FILE_LEN on GitHub">std/sys/fs.blood ↗</a></div>
 
 ```blood sig
@@ -13028,6 +17873,18 @@ pub const std.sys.MAX_FILE_LEN: u64
 ```
 
 The longest file `std.sys.Fs.truncate` can ask for: `off_t` is signed 64-bit.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.MAX_FILE_LEN} = i64 max: ${std.sys.MAX_FILE_LEN == std.i64.MAX.to_u64()}\n")?
+provide { std.sys.MemFs } {
+    let fd = std.sys.Fs.open("/f", .ReadWriteCreate)?
+    defer std.sys.Fs.close_quiet(move fd)
+    let r = try { std.sys.Fs.write_at(fd, std.sys.MAX_FILE_LEN, "x")?; "ok" } catch { e => "${e.kind}" }
+    std.sys.Stdio.write_out("write past it: $r\n")?
+}
+```
 
 <div class="ref-item" id="std-sys-MAX_WIDTH"><a class="ref-name" href="#std-sys-MAX_WIDTH">std.sys.MAX_WIDTH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L133" target="_blank" rel="noopener" title="std.sys.MAX_WIDTH on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -13063,6 +17920,13 @@ pub const std.sys.P_ALL: i32
 
 `waitid`'s `idtype` values (`P_ALL`, `P_PID`, `P_PGID`), identical on Linux and Darwin.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// waitid(P_ALL, 0, ...) waits for any child.
+std.sys.Stdio.write_out("P_ALL ${std.sys.P_ALL}, P_PID ${std.sys.P_PID}, P_PGID ${std.sys.P_PGID}\n")?
+```
+
 <div class="ref-item" id="std-sys-P_PGID"><a class="ref-name" href="#std-sys-P_PGID">std.sys.P_PGID</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L227" target="_blank" rel="noopener" title="std.sys.P_PGID on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -13073,6 +17937,13 @@ pub const std.sys.P_PGID: i32
 
 ```blood sig
 pub const std.sys.P_PID: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// waitid(P_PID, pid, ...) waits for that one child.
+std.sys.Stdio.write_out("P_PID ${std.sys.P_PID}\n")?
 ```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_CTX_ALIGN"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_CTX_ALIGN">std.sys.PAL_WATCH_DARWIN_CTX_ALIGN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L47" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_CTX_ALIGN on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
@@ -13090,16 +17961,39 @@ slots of 1056 bytes.
 pub const std.sys.PAL_WATCH_DARWIN_CTX_BYTES: u64
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A 128-byte header plus RING_SLOTS slots of 1056 bytes.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_CTX_BYTES} bytes\n")?
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_CTX_BYTES == 128u64 + 1056u64 * std.sys.PAL_WATCH_DARWIN_RING_SLOTS}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_EVENT_IDS_WRAPPED"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_EVENT_IDS_WRAPPED">std.sys.PAL_WATCH_DARWIN_EVENT_IDS_WRAPPED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L77" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_EVENT_IDS_WRAPPED on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_EVENT_IDS_WRAPPED: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// The 64-bit event id counter wrapped around.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_EVENT_IDS_WRAPPED}, part of LOST: ${(std.sys.PAL_WATCH_DARWIN_EVENT_IDS_WRAPPED & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ITEM_CHANGE_OWNER"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ITEM_CHANGE_OWNER">std.sys.PAL_WATCH_DARWIN_ITEM_CHANGE_OWNER</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L92" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ITEM_CHANGE_OWNER on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_ITEM_CHANGE_OWNER: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A record's flags can carry several ITEM_ bits at once.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_CHANGE_OWNER | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1 }
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ITEM_CHANGE_OWNER}, set in record: ${(rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_CHANGE_OWNER) != 0u32}\n")?
 ```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ITEM_CREATED"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ITEM_CREATED">std.sys.PAL_WATCH_DARWIN_ITEM_CREATED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L86" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ITEM_CREATED on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
@@ -13110,10 +18004,26 @@ pub const std.sys.PAL_WATCH_DARWIN_ITEM_CREATED: u32
 
 `kFSEventStreamEventFlagItem*`: what happened to one path.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A record's flags can carry several ITEM_ bits at once.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_CREATED | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1 }
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ITEM_CREATED}, set in record: ${(rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_CREATED) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ITEM_FINDER_INFO_MOD"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ITEM_FINDER_INFO_MOD">std.sys.PAL_WATCH_DARWIN_ITEM_FINDER_INFO_MOD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L91" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ITEM_FINDER_INFO_MOD on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_ITEM_FINDER_INFO_MOD: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A record's flags can carry several ITEM_ bits at once.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_FINDER_INFO_MOD | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1 }
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ITEM_FINDER_INFO_MOD}, set in record: ${(rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_FINDER_INFO_MOD) != 0u32}\n")?
 ```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ITEM_INODE_META_MOD"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ITEM_INODE_META_MOD">std.sys.PAL_WATCH_DARWIN_ITEM_INODE_META_MOD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L88" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ITEM_INODE_META_MOD on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
@@ -13122,10 +18032,26 @@ pub const std.sys.PAL_WATCH_DARWIN_ITEM_FINDER_INFO_MOD: u32
 pub const std.sys.PAL_WATCH_DARWIN_ITEM_INODE_META_MOD: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A record's flags can carry several ITEM_ bits at once.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_INODE_META_MOD | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1 }
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ITEM_INODE_META_MOD}, set in record: ${(rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_INODE_META_MOD) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ITEM_IS_DIR"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ITEM_IS_DIR">std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L94" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A record's flags can carry several ITEM_ bits at once.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_CREATED | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1 }
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR}, set in record: ${(rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR) != 0u32}\n")?
 ```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ITEM_MODIFIED"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ITEM_MODIFIED">std.sys.PAL_WATCH_DARWIN_ITEM_MODIFIED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L90" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ITEM_MODIFIED on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
@@ -13134,10 +18060,26 @@ pub const std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR: u32
 pub const std.sys.PAL_WATCH_DARWIN_ITEM_MODIFIED: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A record's flags can carry several ITEM_ bits at once.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_MODIFIED | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1 }
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ITEM_MODIFIED}, set in record: ${(rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_MODIFIED) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ITEM_REMOVED"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ITEM_REMOVED">std.sys.PAL_WATCH_DARWIN_ITEM_REMOVED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L87" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ITEM_REMOVED on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_ITEM_REMOVED: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A record's flags can carry several ITEM_ bits at once.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_REMOVED | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1 }
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ITEM_REMOVED}, set in record: ${(rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_REMOVED) != 0u32}\n")?
 ```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ITEM_RENAMED"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ITEM_RENAMED">std.sys.PAL_WATCH_DARWIN_ITEM_RENAMED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L89" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ITEM_RENAMED on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
@@ -13146,16 +18088,39 @@ pub const std.sys.PAL_WATCH_DARWIN_ITEM_REMOVED: u32
 pub const std.sys.PAL_WATCH_DARWIN_ITEM_RENAMED: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A record's flags can carry several ITEM_ bits at once.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_RENAMED | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1 }
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ITEM_RENAMED}, set in record: ${(rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_RENAMED) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ITEM_XATTR_MOD"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ITEM_XATTR_MOD">std.sys.PAL_WATCH_DARWIN_ITEM_XATTR_MOD</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L93" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ITEM_XATTR_MOD on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_ITEM_XATTR_MOD: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A record's flags can carry several ITEM_ bits at once.
+let rec: std.sys.DarwinWatchRecord = std.sys.DarwinWatchRecord { flags: std.sys.PAL_WATCH_DARWIN_ITEM_XATTR_MOD | std.sys.PAL_WATCH_DARWIN_ITEM_IS_DIR, event_id: 1 }
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ITEM_XATTR_MOD}, set in record: ${(rec.flags & std.sys.PAL_WATCH_DARWIN_ITEM_XATTR_MOD) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_KERNEL_DROPPED"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_KERNEL_DROPPED">std.sys.PAL_WATCH_DARWIN_KERNEL_DROPPED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L76" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_KERNEL_DROPPED on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_KERNEL_DROPPED: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// The kernel dropped events; rescan the root.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_KERNEL_DROPPED}, part of LOST: ${(std.sys.PAL_WATCH_DARWIN_KERNEL_DROPPED & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32}\n")?
 ```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_LOST"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_LOST">std.sys.PAL_WATCH_DARWIN_LOST</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L83" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_LOST on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
@@ -13166,10 +18131,27 @@ pub const std.sys.PAL_WATCH_DARWIN_LOST: u32
 
 Every flag above in one mask: an event carrying any of them drops the rest of its batch.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Every "rescan the root" flag in one mask.
+let flags: u32 = std.sys.PAL_WATCH_DARWIN_KERNEL_DROPPED | std.sys.PAL_WATCH_DARWIN_ITEM_MODIFIED
+std.sys.Stdio.write_out("mask ${std.sys.PAL_WATCH_DARWIN_LOST}\n")?
+std.sys.Stdio.write_out("KERNEL_DROPPED | ITEM_MODIFIED is lost: ${(flags & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32}\n")?
+std.sys.Stdio.write_out("ITEM_MODIFIED alone is lost: ${(std.sys.PAL_WATCH_DARWIN_ITEM_MODIFIED & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_MOUNT"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_MOUNT">std.sys.PAL_WATCH_DARWIN_MOUNT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L79" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_MOUNT on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_MOUNT: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A volume was mounted under the root.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_MOUNT}, part of LOST: ${(std.sys.PAL_WATCH_DARWIN_MOUNT & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32}\n")?
 ```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_MUST_SCAN_SUBDIRS"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_MUST_SCAN_SUBDIRS">std.sys.PAL_WATCH_DARWIN_MUST_SCAN_SUBDIRS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L74" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_MUST_SCAN_SUBDIRS on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
@@ -13181,6 +18163,13 @@ pub const std.sys.PAL_WATCH_DARWIN_MUST_SCAN_SUBDIRS: u32
 `kFSEventStreamEventFlag*` (`<CoreServices/FSEvents.h>`) that says events were dropped, or that
 the watched root itself moved: the consumer has to rescan the root, because no path can be
 replayed.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Events below this path were coalesced; rescan it.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_MUST_SCAN_SUBDIRS}, part of LOST: ${(std.sys.PAL_WATCH_DARWIN_MUST_SCAN_SUBDIRS & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32}\n")?
+```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_RING_SLOTS"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_RING_SLOTS">std.sys.PAL_WATCH_DARWIN_RING_SLOTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L14" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_RING_SLOTS on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
@@ -13195,10 +18184,25 @@ the path's byte length, then the service's event id) and a `PATH_MAX` path.
 build tree touching 2000 — without the ring itself dropping a record; the kernel's own
 `KernelDropped` flag stays the only place a drop is reported.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_RING_SLOTS} slots\n")?
+// The whole pinned context per watched root, header and ring together.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_CTX_BYTES / 1024u64} KiB per root\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_ROOT_CHANGED"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_ROOT_CHANGED">std.sys.PAL_WATCH_DARWIN_ROOT_CHANGED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L78" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_ROOT_CHANGED on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_ROOT_CHANGED: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// The watched root itself moved or was deleted.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_ROOT_CHANGED}, part of LOST: ${(std.sys.PAL_WATCH_DARWIN_ROOT_CHANGED & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32}\n")?
 ```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_UNMOUNT"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_UNMOUNT">std.sys.PAL_WATCH_DARWIN_UNMOUNT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L80" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_UNMOUNT on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
@@ -13207,16 +18211,36 @@ pub const std.sys.PAL_WATCH_DARWIN_ROOT_CHANGED: u32
 pub const std.sys.PAL_WATCH_DARWIN_UNMOUNT: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// The volume under the root was unmounted.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_UNMOUNT}, part of LOST: ${(std.sys.PAL_WATCH_DARWIN_UNMOUNT & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_DARWIN_USER_DROPPED"><a class="ref-name" href="#std-sys-PAL_WATCH_DARWIN_USER_DROPPED">std.sys.PAL_WATCH_DARWIN_USER_DROPPED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch/darwin.blood#L75" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_DARWIN_USER_DROPPED on GitHub">std/sys/pal/watch/darwin.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_DARWIN_USER_DROPPED: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// The FSEvents client dropped events; rescan the root.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_DARWIN_USER_DROPPED}, part of LOST: ${(std.sys.PAL_WATCH_DARWIN_USER_DROPPED & std.sys.PAL_WATCH_DARWIN_LOST) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_WIN_BUF_CAP"><a class="ref-name" href="#std-sys-PAL_WATCH_WIN_BUF_CAP">std.sys.PAL_WATCH_WIN_BUF_CAP</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L56" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_WIN_BUF_CAP on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.PAL_WATCH_WIN_BUF_CAP: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_WIN_BUF_CAP} bytes = ${std.sys.PAL_WATCH_WIN_BUF_CAP / 1024u32} KiB\n")?
 ```
 
 <div class="ref-item" id="std-sys-PAL_WATCH_WIN_BUF_OFF"><a class="ref-name" href="#std-sys-PAL_WATCH_WIN_BUF_OFF">std.sys.PAL_WATCH_WIN_BUF_OFF</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L55" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_WIN_BUF_OFF on GitHub">std/sys/pal/watch.blood ↗</a></div>
@@ -13247,6 +18271,13 @@ pub const std.sys.PAL_WATCH_WIN_CELL_BYTES: u64
 pub const std.sys.PAL_WATCH_WIN_INFINITE: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Win32 INFINITE: wait with no timeout.
+std.sys.Stdio.write_out("${std.sys.PAL_WATCH_WIN_INFINITE}, u32 max: ${std.sys.PAL_WATCH_WIN_INFINITE == std.u32.MAX}\n")?
+```
+
 <div class="ref-item" id="std-sys-PAL_WATCH_WIN_NOTIFY_FILTER"><a class="ref-name" href="#std-sys-PAL_WATCH_WIN_NOTIFY_FILTER">std.sys.PAL_WATCH_WIN_NOTIFY_FILTER</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/watch.blood#L62" target="_blank" rel="noopener" title="std.sys.PAL_WATCH_WIN_NOTIFY_FILTER on GitHub">std/sys/pal/watch.blood ↗</a></div>
 
 ```blood sig
@@ -13264,6 +18295,13 @@ pub const std.sys.PID_MAX: u64
 The largest pid `std.sys.Process.kill` accepts: `pid_t` is a signed int, and a negative one
 names a process group.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.PID_MAX}\n")?
+std.sys.Stdio.write_out("i32 max: ${std.sys.PID_MAX == 2147483647u64}\n")?
+```
+
 <div class="ref-item" id="std-sys-POLL_BATCH"><a class="ref-name" href="#std-sys-POLL_BATCH">std.sys.POLL_BATCH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L275" target="_blank" rel="noopener" title="std.sys.POLL_BATCH on GitHub">std/sys/poll.blood ↗</a></div>
 
 ```blood sig
@@ -13273,6 +18311,15 @@ pub const std.sys.POLL_BATCH: u64
 Shared default event-batch size (used by Darwin `KeventBatch64`, 64 × 48 = 3072 bytes,
 Windows `WSAPoll`, and `epoll_wait_kevents`). See [`std.sys.Poll.batch_capacity`](std-sys.html#std-sys-Poll-batch_capacity) for the
 active provider's batch threshold (512 for Linux `Poll.Live`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// How many events a wait reserves room for by default.
+std.sys.Stdio.write_out("${std.sys.POLL_BATCH}\n")?
+let events: Vec<std.sys.PollEvent> = Vec.with_capacity(std.sys.POLL_BATCH)
+std.sys.Stdio.write_out("room for ${events.cap()} events\n")?
+```
 
 <div class="ref-item" id="std-sys-READ_CHUNK"><a class="ref-name" href="#std-sys-READ_CHUNK">std.sys.READ_CHUNK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L120" target="_blank" rel="noopener" title="std.sys.READ_CHUNK on GitHub">std/sys/process.blood ↗</a></div>
 
@@ -13291,6 +18338,24 @@ pub const std.sys.READ_SPARE: u64
 The free bytes a descriptor read (`Fs.read_some`, `Net.recv`, `Stdio.read_in`) makes room for
 at the end of its `Bytes` before it reads.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("READ_SPARE = ${std.sys.READ_SPARE}\n")?
+// Net.recv reads at most this many bytes per call.
+provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.NetEnv } {
+    let l = std.sys.Net.listen(std.sys.SocketAddr.localhost(9000), std.sys.ListenOptions { backlog: 1 })?
+    defer std.sys.Net.close_quiet(move l)
+    let c = std.sys.Net.connect(std.sys.SocketAddr.localhost(9000), .None)?
+    defer std.sys.Net.close_quiet(move c)
+    let s = std.sys.Net.accept(l)?
+    defer std.sys.Net.close_quiet(move s)
+    std.sys.Net.send(c, "x".repeat(5000))?
+    let buf = std.bytes.Bytes.new()
+    std.sys.Stdio.write_out("one recv of 5000 queued bytes: ${std.sys.Net.recv(s, mut buf)?}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-REAP_SLICE_US"><a class="ref-name" href="#std-sys-REAP_SLICE_US">std.sys.REAP_SLICE_US</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L243" target="_blank" rel="noopener" title="std.sys.REAP_SLICE_US on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -13308,6 +18373,14 @@ pub const std.sys.SIG_BLOCK: i32
 
 `sigprocmask`'s "add these to the mask" and "set the mask to this" (`SIG_BLOCK`, `SIG_SETMASK`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// 0 on Linux, 1 on Darwin and WASM, so compare it instead of printing it.
+std.sys.Stdio.write_out("SIG_BLOCK differs from SIG_SETMASK: ${std.sys.SIG_BLOCK != std.sys.SIG_SETMASK}\n")?
+std.sys.Stdio.write_out("matches this target: ${std.sys.SIG_BLOCK == (if std.os.linux() { 0 } else { 1 })}\n")?
+```
+
 <div class="ref-item" id="std-sys-SIG_IGN"><a class="ref-name" href="#std-sys-SIG_IGN">std.sys.SIG_IGN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L145" target="_blank" rel="noopener" title="std.sys.SIG_IGN on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -13316,10 +18389,25 @@ pub const std.sys.SIG_IGN: u64
 
 `signal`'s "ignore this signal" handler, the same number on Darwin and Linux.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// The handler value 1 means "ignore"; 0 (SIG_DFL) means the default action.
+std.sys.Stdio.write_out("${std.sys.SIG_IGN}\n")?
+```
+
 <div class="ref-item" id="std-sys-SIG_SETMASK"><a class="ref-name" href="#std-sys-SIG_SETMASK">std.sys.SIG_SETMASK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L163" target="_blank" rel="noopener" title="std.sys.SIG_SETMASK on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.SIG_SETMASK: i32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// sigprocmask's "replace the whole mask" mode: 2 on Linux, 3 on Darwin and WASM.
+// Either way it sits 2 above SIG_BLOCK.
+std.sys.Stdio.write_out("SIG_SETMASK - SIG_BLOCK = ${std.sys.SIG_SETMASK - std.sys.SIG_BLOCK}\n")?
 ```
 
 <div class="ref-item" id="std-sys-SIGKILL"><a class="ref-name" href="#std-sys-SIGKILL">std.sys.SIGKILL</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L139" target="_blank" rel="noopener" title="std.sys.SIGKILL on GitHub">std/sys/process.blood ↗</a></div>
@@ -13330,6 +18418,15 @@ pub const std.sys.SIGKILL: i32
 
 The signal that cannot be caught or ignored, for a child that outlived its run budget.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// The signal number a child gets when its time budget runs out.
+std.sys.Stdio.write_out("SIGKILL = ${std.sys.SIGKILL}\n")?
+let ended = std.sys.Exit.Signal { number: std.sys.SIGKILL.to_u8() }
+std.sys.Stdio.write_out("a killed child reads $ended\n")?
+```
+
 <div class="ref-item" id="std-sys-SIGPIPE"><a class="ref-name" href="#std-sys-SIGPIPE">std.sys.SIGPIPE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L142" target="_blank" rel="noopener" title="std.sys.SIGPIPE on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -13337,6 +18434,14 @@ pub const std.sys.SIGPIPE: i32
 ```
 
 The signal a write to a pipe no one reads raises, which ends a process that does not ignore it.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("SIGPIPE ${std.sys.SIGPIPE}\n")?
+// Its bit in a sigset_t first word, as WatchedSpawn.sigdef uses it.
+std.sys.Stdio.write_out("mask bit ${1u64 << (std.sys.SIGPIPE - 1).to_u64()}\n")?
+```
 
 <div class="ref-item" id="std-sys-SIN_ADDR_OFF"><a class="ref-name" href="#std-sys-SIN_ADDR_OFF">std.sys.SIN_ADDR_OFF</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/dns.blood#L18" target="_blank" rel="noopener" title="std.sys.SIN_ADDR_OFF on GitHub">std/sys/dns.blood ↗</a></div>
 
@@ -13361,6 +18466,13 @@ pub const std.sys.SOCKADDR_IN_LEN: u32
 Minimum byte length of `struct sockaddr_in` and `struct sockaddr_in6` (same on Linux, Darwin,
 and Windows).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// 2 bytes family + 2 bytes port + 4 bytes address + 8 bytes padding.
+std.sys.Stdio.write_out("${std.sys.SOCKADDR_IN_LEN}\n")?
+```
+
 <div class="ref-item" id="std-sys-SOCKADDR_IN6_LEN"><a class="ref-name" href="#std-sys-SOCKADDR_IN6_LEN">std.sys.SOCKADDR_IN6_LEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/dns.blood#L16" target="_blank" rel="noopener" title="std.sys.SOCKADDR_IN6_LEN on GitHub">std/sys/dns.blood ↗</a></div>
 
 ```blood sig
@@ -13376,6 +18488,12 @@ pub const std.sys.SPAWN_SETPGROUP: i16
 `POSIX_SPAWN_SETPGROUP` (`2` on Darwin and Linux): places a child in its own process group, so
 a batch budget or `PipeChild.abort` kills its entire process tree.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.SPAWN_SETPGROUP}\n")?
+```
+
 <div class="ref-item" id="std-sys-SPAWN_SETSID"><a class="ref-name" href="#std-sys-SPAWN_SETSID">std.sys.SPAWN_SETSID</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L180" target="_blank" rel="noopener" title="std.sys.SPAWN_SETSID on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -13386,6 +18504,14 @@ pub const std.sys.SPAWN_SETSID: i16
 and process group (`sid == pgid == pid`) with no controlling terminal. Do not combine with
 `SPAWN_SETPGROUP`, as `setsid` already makes the child a process-group leader.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// 0x80 on Linux, 0x400 on Darwin and WASM; never the same bit as SETPGROUP.
+std.sys.Stdio.write_out("separate from SETPGROUP: ${(std.sys.SPAWN_SETSID & std.sys.SPAWN_SETPGROUP) == 0i16}\n")?
+std.sys.Stdio.write_out("matches this target: ${std.sys.SPAWN_SETSID == (if std.os.linux() { 128i16 } else { 1024i16 })}\n")?
+```
+
 <div class="ref-item" id="std-sys-SPAWN_SETSIGDEF"><a class="ref-name" href="#std-sys-SPAWN_SETSIGDEF">std.sys.SPAWN_SETSIGDEF</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L171" target="_blank" rel="noopener" title="std.sys.SPAWN_SETSIGDEF on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -13395,6 +18521,13 @@ pub const std.sys.SPAWN_SETSIGDEF: i16
 `POSIX_SPAWN_SETSIGDEF` (`4` on Darwin and Linux): resets the attribute's signals to `SIG_DFL`
 in the child, so a `SIG_IGN` an open `SignalWatcher` installed is not inherited across `exec`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.SPAWN_SETSIGDEF}\n")?
+std.sys.Stdio.write_out("with SETPGROUP: ${std.sys.SPAWN_SETSIGDEF | std.sys.SPAWN_SETPGROUP}\n")?
+```
+
 <div class="ref-item" id="std-sys-SPAWN_SETSIGMASK"><a class="ref-name" href="#std-sys-SPAWN_SETSIGMASK">std.sys.SPAWN_SETSIGMASK</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L175" target="_blank" rel="noopener" title="std.sys.SPAWN_SETSIGMASK on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -13403,6 +18536,14 @@ pub const std.sys.SPAWN_SETSIGMASK: i16
 
 `POSIX_SPAWN_SETSIGMASK` (`8` on Darwin and Linux): starts the child with the attribute's
 signal mask: the mask a batch hands it, less what an open `SignalWatcher` blocked.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.SPAWN_SETSIGMASK}\n")?
+// The spawn flags are separate bits, so they combine with |.
+std.sys.Stdio.write_out("SETPGROUP | SETSIGDEF | SETSIGMASK = ${std.sys.SPAWN_SETPGROUP | std.sys.SPAWN_SETSIGDEF | std.sys.SPAWN_SETSIGMASK}\n")?
+```
 
 <div class="ref-item" id="std-sys-TELEMETRY_DEFAULT_PERIOD_US"><a class="ref-name" href="#std-sys-TELEMETRY_DEFAULT_PERIOD_US">std.sys.TELEMETRY_DEFAULT_PERIOD_US</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/telemetry.blood#L18" target="_blank" rel="noopener" title="std.sys.TELEMETRY_DEFAULT_PERIOD_US on GitHub">std/sys/telemetry.blood ↗</a></div>
 
@@ -13445,6 +18586,13 @@ pub const std.sys.TIMER_SLOTS: u64
 How many slots a [`std.sys.TimerHeap`](std-sys.html#std-sys-TimerHeap) can index: slots `0` through `TIMER_SLOTS - 1`. The
 last two `u32` values mark a slot with no deadline and one whose reported firing is untaken.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.TIMER_SLOTS}\n")?
+std.sys.Stdio.write_out("last slot: ${std.sys.TIMER_SLOTS - 1}\n")?
+```
+
 <div class="ref-item" id="std-sys-TIMER_TOKEN_TAG"><a class="ref-name" href="#std-sys-TIMER_TOKEN_TAG">std.sys.TIMER_TOKEN_TAG</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/timer_heap.blood#L32" target="_blank" rel="noopener" title="std.sys.TIMER_TOKEN_TAG on GitHub">std/sys/timer_heap.blood ↗</a></div>
 
 ```blood sig
@@ -13462,16 +18610,39 @@ A loop that uses [`std.sys.Poll.wait_timers`](std-sys.html#std-sys-Poll-wait_tim
 pub const std.sys.URING_CQE_F_BUFFER: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// io_uring's flag for "this completion used a provided buffer".
+let flags: u32 = 2
+std.sys.Stdio.write_out("F_BUFFER = ${std.sys.URING_CQE_F_BUFFER}, set in flags 2: ${(flags & std.sys.URING_CQE_F_BUFFER) != 0}\n")?
+```
+
 <div class="ref-item" id="std-sys-URING_CQE_F_MORE"><a class="ref-name" href="#std-sys-URING_CQE_F_MORE">std.sys.URING_CQE_F_MORE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/uring.blood#L93" target="_blank" rel="noopener" title="std.sys.URING_CQE_F_MORE on GitHub">std/sys/uring.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.URING_CQE_F_MORE: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// io_uring's flag for "more completions follow from this request".
+let flags: u32 = 3
+std.sys.Stdio.write_out("F_MORE = ${std.sys.URING_CQE_F_MORE}, set in flags 3: ${(flags & std.sys.URING_CQE_F_MORE) != 0}\n")?
+```
+
 <div class="ref-item" id="std-sys-URING_PBUF_BYTES"><a class="ref-name" href="#std-sys-URING_PBUF_BYTES">std.sys.URING_PBUF_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/uring.blood#L94" target="_blank" rel="noopener" title="std.sys.URING_PBUF_BYTES on GitHub">std/sys/uring.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.URING_PBUF_BYTES: u64
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Size of one provided receive buffer in the io_uring ring.
+std.sys.Stdio.write_out("${std.sys.URING_PBUF_BYTES} bytes (${std.sys.URING_PBUF_BYTES / 1024} KiB)\n")?
 ```
 
 <div class="ref-item" id="std-sys-URING_USER_DATA_MAX"><a class="ref-name" href="#std-sys-URING_USER_DATA_MAX">std.sys.URING_USER_DATA_MAX</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/uring.blood#L98" target="_blank" rel="noopener" title="std.sys.URING_USER_DATA_MAX on GitHub">std/sys/uring.blood ↗</a></div>
@@ -13483,6 +18654,14 @@ pub const std.sys.URING_USER_DATA_MAX: u64
 Maximum `user_data` value accepted by all `push_*` operations; bits 61..63 are reserved
 internally for ring-owned `SEND` buffers, `ACCEPT` tracking, `RECV` tracking, the internal
 cancellation wake poll, and close cancel.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Bits 61..63 of user_data belong to the ring, so callers get the low 61 bits.
+std.sys.Stdio.write_out("${std.sys.URING_USER_DATA_MAX}\n")?
+std.sys.Stdio.write_out("2^61 - 1: ${std.sys.URING_USER_DATA_MAX == (1u64 << 61) - 1}\n")?
+```
 
 <div class="ref-item" id="std-sys-WAKE_CHANNEL_TOKEN"><a class="ref-name" href="#std-sys-WAKE_CHANNEL_TOKEN">std.sys.WAKE_CHANNEL_TOKEN</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/poll.blood#L45" target="_blank" rel="noopener" title="std.sys.WAKE_CHANNEL_TOKEN on GitHub">std/sys/poll.blood ↗</a></div>
 
@@ -13505,6 +18684,13 @@ pub const std.sys.WAKE_TOKEN: std.sys.Token
 Conventional sentinel token for a [`std.sys.Poller`](std-sys.html#std-sys-Poller)'s cross-thread [`std.sys.Waker`](std-sys.html#std-sys-Waker).
 Callers may pass any [`std.sys.Token`](std-sys.html#std-sys-Token) to [`std.sys.Poller.waker`](std-sys.html#std-sys-Poller-waker).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.sys.DnsError, std.os.Errno }">Example</p>
+
+```blood show
+// A token no descriptor uses, for the waker's event.
+std.sys.Stdio.write_out("${std.sys.WAKE_TOKEN.raw} = u64 max: ${std.sys.WAKE_TOKEN.raw == std.u64.MAX}\n")?
+```
+
 <div class="ref-item" id="std-sys-WATCHED_SIGNALS"><a class="ref-name" href="#std-sys-WATCHED_SIGNALS">std.sys.WATCHED_SIGNALS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/signals.blood#L81" target="_blank" rel="noopener" title="std.sys.WATCHED_SIGNALS on GitHub">std/sys/signals.blood ↗</a></div>
 
 ```blood sig
@@ -13522,10 +18708,24 @@ pub const std.sys.WEXITED: i32
 
 `waitid`'s flag selecting children that have terminated (`0x0000_0004` on Linux and Darwin).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.WEXITED}\n")?
+std.sys.Stdio.write_out("WEXITED | WNOHANG = ${std.sys.WEXITED | std.sys.WNOHANG}\n")?
+```
+
 <div class="ref-item" id="std-sys-WIN_CP_UTF8"><a class="ref-name" href="#std-sys-WIN_CP_UTF8">std.sys.WIN_CP_UTF8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L39" target="_blank" rel="noopener" title="std.sys.WIN_CP_UTF8 on GitHub">std/sys/pal/win/host.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.WIN_CP_UTF8: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// The code page passed to SetConsoleOutputCP for UTF-8.
+std.sys.Stdio.write_out("${std.sys.WIN_CP_UTF8}\n")?
 ```
 
 <div class="ref-item" id="std-sys-WIN_CTRL_BREAK_EVENT"><a class="ref-name" href="#std-sys-WIN_CTRL_BREAK_EVENT">std.sys.WIN_CTRL_BREAK_EVENT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/signals.blood#L34" target="_blank" rel="noopener" title="std.sys.WIN_CTRL_BREAK_EVENT on GitHub">std/sys/pal/win/signals.blood ↗</a></div>
@@ -13566,10 +18766,23 @@ pub const std.sys.WIN_CTRL_SHUTDOWN_EVENT: u32
 pub const std.sys.WIN_DISABLE_NEWLINE_AUTO_RETURN: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Same value as WIN_ENABLE_WINDOW_INPUT, but it belongs to the output mode.
+std.sys.Stdio.write_out("${std.sys.WIN_DISABLE_NEWLINE_AUTO_RETURN}\n")?
+```
+
 <div class="ref-item" id="std-sys-WIN_ENABLE_ECHO_INPUT"><a class="ref-name" href="#std-sys-WIN_ENABLE_ECHO_INPUT">std.sys.WIN_ENABLE_ECHO_INPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L30" target="_blank" rel="noopener" title="std.sys.WIN_ENABLE_ECHO_INPUT on GitHub">std/sys/pal/win/host.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.WIN_ENABLE_ECHO_INPUT: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.WIN_ENABLE_ECHO_INPUT}\n")?
 ```
 
 <div class="ref-item" id="std-sys-WIN_ENABLE_EXTENDED_FLAGS"><a class="ref-name" href="#std-sys-WIN_ENABLE_EXTENDED_FLAGS">std.sys.WIN_ENABLE_EXTENDED_FLAGS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L34" target="_blank" rel="noopener" title="std.sys.WIN_ENABLE_EXTENDED_FLAGS on GitHub">std/sys/pal/win/host.blood ↗</a></div>
@@ -13580,10 +18793,22 @@ pub const std.sys.WIN_ENABLE_EXTENDED_FLAGS: u32
 
 Mandatory flag required by Windows `SetConsoleMode` to clear `ENABLE_QUICK_EDIT_MODE`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.WIN_ENABLE_EXTENDED_FLAGS}\n")?
+```
+
 <div class="ref-item" id="std-sys-WIN_ENABLE_LINE_INPUT"><a class="ref-name" href="#std-sys-WIN_ENABLE_LINE_INPUT">std.sys.WIN_ENABLE_LINE_INPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L29" target="_blank" rel="noopener" title="std.sys.WIN_ENABLE_LINE_INPUT on GitHub">std/sys/pal/win/host.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.WIN_ENABLE_LINE_INPUT: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.WIN_ENABLE_LINE_INPUT}\n")?
 ```
 
 <div class="ref-item" id="std-sys-WIN_ENABLE_PROCESSED_INPUT"><a class="ref-name" href="#std-sys-WIN_ENABLE_PROCESSED_INPUT">std.sys.WIN_ENABLE_PROCESSED_INPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L28" target="_blank" rel="noopener" title="std.sys.WIN_ENABLE_PROCESSED_INPUT on GitHub">std/sys/pal/win/host.blood ↗</a></div>
@@ -13594,10 +18819,25 @@ pub const std.sys.WIN_ENABLE_PROCESSED_INPUT: u32
 
 Win32 console input/output mode flags (`<wincon.h>`), shared with `pkg/terminal`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Raw mode clears the three "cooked" input flags.
+let cooked: u32 = std.sys.WIN_ENABLE_PROCESSED_INPUT | std.sys.WIN_ENABLE_LINE_INPUT | std.sys.WIN_ENABLE_ECHO_INPUT
+std.sys.Stdio.write_out("PROCESSED_INPUT ${std.sys.WIN_ENABLE_PROCESSED_INPUT}, cooked bits $cooked\n")?
+std.sys.Stdio.write_out("raw mode from 0x1F7: ${0x1F7u32 & ~cooked}\n")?
+```
+
 <div class="ref-item" id="std-sys-WIN_ENABLE_PROCESSED_OUTPUT"><a class="ref-name" href="#std-sys-WIN_ENABLE_PROCESSED_OUTPUT">std.sys.WIN_ENABLE_PROCESSED_OUTPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L36" target="_blank" rel="noopener" title="std.sys.WIN_ENABLE_PROCESSED_OUTPUT on GitHub">std/sys/pal/win/host.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.WIN_ENABLE_PROCESSED_OUTPUT: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.WIN_ENABLE_PROCESSED_OUTPUT}\n")?
 ```
 
 <div class="ref-item" id="std-sys-WIN_ENABLE_QUICK_EDIT_MODE"><a class="ref-name" href="#std-sys-WIN_ENABLE_QUICK_EDIT_MODE">std.sys.WIN_ENABLE_QUICK_EDIT_MODE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L32" target="_blank" rel="noopener" title="std.sys.WIN_ENABLE_QUICK_EDIT_MODE on GitHub">std/sys/pal/win/host.blood ↗</a></div>
@@ -13606,10 +18846,27 @@ pub const std.sys.WIN_ENABLE_PROCESSED_OUTPUT: u32
 pub const std.sys.WIN_ENABLE_QUICK_EDIT_MODE: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.WIN_ENABLE_QUICK_EDIT_MODE}\n")?
+// Clearing quick edit (so mouse input reaches the program) keeps EXTENDED_FLAGS set.
+let mode: u32 = 0x01E7u32
+let new_mode: u32 = (mode & ~std.sys.WIN_ENABLE_QUICK_EDIT_MODE) | std.sys.WIN_ENABLE_EXTENDED_FLAGS
+std.sys.Stdio.write_out("quick edit after: ${(new_mode & std.sys.WIN_ENABLE_QUICK_EDIT_MODE) != 0u32}\n")?
+```
+
 <div class="ref-item" id="std-sys-WIN_ENABLE_VIRTUAL_TERMINAL_INPUT"><a class="ref-name" href="#std-sys-WIN_ENABLE_VIRTUAL_TERMINAL_INPUT">std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_INPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L35" target="_blank" rel="noopener" title="std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_INPUT on GitHub">std/sys/pal/win/host.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_INPUT: u32
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// 0x0200: the console turns keys into VT escape sequences.
+std.sys.Stdio.write_out("${std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_INPUT}\n")?
 ```
 
 <div class="ref-item" id="std-sys-WIN_ENABLE_VIRTUAL_TERMINAL_PROCESSING"><a class="ref-name" href="#std-sys-WIN_ENABLE_VIRTUAL_TERMINAL_PROCESSING">std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_PROCESSING</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L37" target="_blank" rel="noopener" title="std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_PROCESSING on GitHub">std/sys/pal/win/host.blood ↗</a></div>
@@ -13618,16 +18875,37 @@ pub const std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_INPUT: u32
 pub const std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_PROCESSING: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// The usual output mode for ANSI escapes: processed output plus VT processing.
+let mode: u32 = std.sys.WIN_ENABLE_PROCESSED_OUTPUT | std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_PROCESSING
+std.sys.Stdio.write_out("${std.sys.WIN_ENABLE_VIRTUAL_TERMINAL_PROCESSING}, output mode $mode\n")?
+```
+
 <div class="ref-item" id="std-sys-WIN_ENABLE_WINDOW_INPUT"><a class="ref-name" href="#std-sys-WIN_ENABLE_WINDOW_INPUT">std.sys.WIN_ENABLE_WINDOW_INPUT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L31" target="_blank" rel="noopener" title="std.sys.WIN_ENABLE_WINDOW_INPUT on GitHub">std/sys/pal/win/host.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.WIN_ENABLE_WINDOW_INPUT: u32
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// Asks the console to report resizes as WINDOW_BUFFER_SIZE_EVENT records.
+std.sys.Stdio.write_out("${std.sys.WIN_ENABLE_WINDOW_INPUT}\n")?
+```
+
 <div class="ref-item" id="std-sys-WIN_FOCUS_EVENT"><a class="ref-name" href="#std-sys-WIN_FOCUS_EVENT">std.sys.WIN_FOCUS_EVENT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/host.blood#L46" target="_blank" rel="noopener" title="std.sys.WIN_FOCUS_EVENT on GitHub">std/sys/pal/win/host.blood ↗</a></div>
 
 ```blood sig
 pub const std.sys.WIN_FOCUS_EVENT: u16
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("FOCUS_EVENT ${std.sys.WIN_FOCUS_EVENT}\n")?
 ```
 
 <div class="ref-item" id="std-sys-WIN_INVALID_SOCKET"><a class="ref-name" href="#std-sys-WIN_INVALID_SOCKET">std.sys.WIN_INVALID_SOCKET</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/net.blood#L49" target="_blank" rel="noopener" title="std.sys.WIN_INVALID_SOCKET on GitHub">std/sys/pal/win/net.blood ↗</a></div>
@@ -13645,6 +18923,12 @@ pub const std.sys.WIN_KEY_EVENT: u16
 ```
 
 Win32 `INPUT_RECORD.EventType` tags (`<wincontypes.h>`), shared with `pkg/terminal`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("KEY_EVENT ${std.sys.WIN_KEY_EVENT}\n")?
+```
 
 <div class="ref-item" id="std-sys-WIN_LOCK_OFFSET_HI"><a class="ref-name" href="#std-sys-WIN_LOCK_OFFSET_HI">std.sys.WIN_LOCK_OFFSET_HI</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/fs.blood#L30" target="_blank" rel="noopener" title="std.sys.WIN_LOCK_OFFSET_HI on GitHub">std/sys/pal/win/fs.blood ↗</a></div>
 
@@ -13738,6 +19022,14 @@ pub const std.sys.WIN_SIO_UDP_CONNRESET: u32
 Winsock `SIO_UDP_CONNRESET` (`_WSAIOW(IOC_VENDOR, 12)`): disables ICMP Port Unreachable
 turning subsequent `recvfrom` calls on an unconnected UDP socket into `WSAECONNRESET`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.WIN_SIO_UDP_CONNRESET}\n")?
+// _WSAIOW(IOC_VENDOR, 12): IOC_IN 0x80000000 | IOC_VENDOR 0x18000000 | 12.
+std.sys.Stdio.write_out("${std.sys.WIN_SIO_UDP_CONNRESET == (0x80000000u32 | 0x18000000u32 | 12u32)}\n")?
+```
+
 <div class="ref-item" id="std-sys-WIN_SOCKET_ERROR"><a class="ref-name" href="#std-sys-WIN_SOCKET_ERROR">std.sys.WIN_SOCKET_ERROR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/net.blood#L51" target="_blank" rel="noopener" title="std.sys.WIN_SOCKET_ERROR on GitHub">std/sys/pal/win/net.blood ↗</a></div>
 
 ```blood sig
@@ -13762,6 +19054,17 @@ units plus one trailing `0u16` NUL, including a 259-unit UNC path expanded with 
 pub const std.sys.WIN_WINDOW_BUFFER_SIZE_EVENT: u16
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// A resize to 100x30: dwSize.X in d0's low half, dwSize.Y in its high half.
+let r: std.sys.WinInputRecord = std.sys.WinInputRecord { event_type: std.sys.WIN_WINDOW_BUFFER_SIZE_EVENT, pad: 0u16, d0: (30u32 << 16) | 100u32, d1: 0u32, d2: 0u32, d3: 0u32 }
+std.sys.Stdio.write_out("tag ${std.sys.WIN_WINDOW_BUFFER_SIZE_EVENT}\n")?
+if r.event_type == std.sys.WIN_WINDOW_BUFFER_SIZE_EVENT {
+    std.sys.Stdio.write_out("resized to ${r.d0 & 0xFFFFu32}x${r.d0 >> 16}\n")?
+}
+```
+
 <div class="ref-item" id="std-sys-WIN_WSA_SOCKET_FLAGS"><a class="ref-name" href="#std-sys-WIN_WSA_SOCKET_FLAGS">std.sys.WIN_WSA_SOCKET_FLAGS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/net.blood#L53" target="_blank" rel="noopener" title="std.sys.WIN_WSA_SOCKET_FLAGS on GitHub">std/sys/pal/win/net.blood ↗</a></div>
 
 ```blood sig
@@ -13778,6 +19081,12 @@ pub const std.sys.WNOHANG: i32
 
 `waitpid`'s flag for reporting a running child at once instead of waiting for it.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.WNOHANG}\n")?
+```
+
 <div class="ref-item" id="std-sys-WNOWAIT"><a class="ref-name" href="#std-sys-WNOWAIT">std.sys.WNOWAIT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/process.blood#L234" target="_blank" rel="noopener" title="std.sys.WNOWAIT on GitHub">std/sys/process.blood ↗</a></div>
 
 ```blood sig
@@ -13786,6 +19095,15 @@ pub const std.sys.WNOWAIT: i32
 
 `waitid`'s flag keeping a reported child waitable (unreaped) so its PID/PGID stays pinned
 until a subsequent `waitpid` (`0x0100_0000` on Linux, `0x0000_0020` on Darwin).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+// 0x01000000 on Linux, 0x20 on Darwin and WASM: one bit either way, apart from WEXITED.
+let w: i32 = std.sys.WNOWAIT
+std.sys.Stdio.write_out("single bit: ${w > 0 && (w & (w - 1)) == 0}, overlaps WEXITED: ${(w & std.sys.WEXITED) != 0}\n")?
+std.sys.Stdio.write_out("matches this target: ${w == (if std.os.linux() { 0x0100_0000 } else { 0x20 })}\n")?
+```
 
 <div class="ref-item" id="std-sys-WSA_POLLERR"><a class="ref-name" href="#std-sys-WSA_POLLERR">std.sys.WSA_POLLERR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/net.blood#L62" target="_blank" rel="noopener" title="std.sys.WSA_POLLERR on GitHub">std/sys/pal/win/net.blood ↗</a></div>
 
@@ -13831,6 +19149,12 @@ pub const std.sys.WSA_POLLRDNORM: i16
 
 ```blood sig
 pub const std.sys.WSA_POLLWRNORM: i16
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.os.Errno, std.sys.Utf16Invalid, std.sys.AtomicCommitError, std.sys.DnsError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.sys.WSA_POLLWRNORM}\n")?
 ```
 
 <div class="ref-item" id="std-WIN_STAT_ID_HIGH"><a class="ref-name" href="#std-WIN_STAT_ID_HIGH">std.WIN_STAT_ID_HIGH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/sys/pal/win/fs/convert.blood#L159" target="_blank" rel="noopener" title="std.WIN_STAT_ID_HIGH on GitHub">std/sys/pal/win/fs/convert.blood ↗</a></div>
