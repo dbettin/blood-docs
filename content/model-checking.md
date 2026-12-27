@@ -194,6 +194,32 @@ A run that stopped early never reports `Proved`.
 
 `@derive(verify.Statechart)` draws an enum's states as a Mermaid diagram, and `Spec.format_proof` prints a failure as a step-by-step trace.
 
+`@verify.Statechart(...)` on each variant describes the diagram. `initial` and `terminal` mark where the machine starts and stops, `to` lists the states it can move to, separated by commas, `via` labels those arrows, and `label` replaces the variant's name in the box:
+
+```blood
+@derive(Eq, Hash, Copy, verify.Statechart)
+pub enum Door {
+    @verify.Statechart(initial: true, to: "Open, Locked", via: "push")
+    Closed,
+    @verify.Statechart(to: "Closed", via: "shut")
+    Open,
+    @verify.Statechart(label: "Locked (bolt in)", to: "Closed", via: "unlock")
+    Locked,
+    @verify.Statechart(terminal: true)
+    Broken,
+}
+
+test "states, edges and labels" {
+    let nodes = verify.Statechart.chart_nodes<Door>()
+    assert nodes[0].mark is verify.ChartMark.Initial
+    assert nodes[0].targets == ["Open", "Locked"] && nodes[0].via == "push"
+    assert nodes[2].label == "Locked (bolt in)"
+    assert nodes[3].mark is verify.ChartMark.Terminal
+}
+```
+
+A struct can derive it too, and its diagram is that of its one field whose type derives `verify.Statechart`. When it has two such fields, mark the one to draw with `@verify.Statechart(phase: true)`. `Spec.render_statechart` draws the explored model, marking states no run reached as unreachable.
+
 ## Running models with blood test
 
 A model is ordinary Blood code that `blood test` runs and caches like any other test, so CI fails if the model and the code it checks no longer agree.

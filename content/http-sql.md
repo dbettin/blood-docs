@@ -90,6 +90,103 @@ Use `listen_on(http.ANY_ADDR, ...)` as above when connections come from other ma
 
 A [trap](errors) in a handler stops the whole server process with status 101, skipping `defer` and the drain, so in-flight requests are lost. For request data that might be bad, use calls that fail instead of trapping, such as `checked_add` instead of `+` and `v.get(i)?` instead of `v[i]`.
 
+### Routes and request parameters
+
+Each operation takes one method attribute: `@http.get`, `@http.post`, `@http.put`, `@http.patch`, `@http.delete`, `@http.head`, `@http.options`, `@http.query`, `@http.connect` or `@http.trace`. They all take the same keys:
+
+| Key | Effect |
+|---|---|
+| `path: "/notes/{id}"` | The path. `{id}` fills the parameter named `id`, and `/*rest` takes the rest of the path |
+| `status: 201` | The status of a successful reply. 200 if not set |
+| `description: "..."` | The summary in the OpenAPI document. The first line of the `///` comment if not set |
+| `max_body: 4096` | The largest request body in bytes. `0` refuses any body |
+| `kind: .Sse`, `kind: .Upgrade` | Marks a Server-Sent Events or WebSocket route. A `GET` route then stops answering `HEAD` as well |
+| `encoding: .Encoded` | Lets a `{param}` contain an encoded slash, `%2F`, which is refused by default |
+
+A parameter with no attribute comes from the path when the path names it. Otherwise it comes from the query string for `GET`, `HEAD` and other methods without a body, or from the JSON body. These attributes put it somewhere else:
+
+| Attribute | Reads the parameter from |
+|---|---|
+| `@http.query_params(tags: "tag", q)` | The query string. `tags: "tag"` reads key `tag` into `tags`, and a bare name uses the parameter's own name. A `Vec` takes every repeat |
+| `@http.last_wins(q)` | The same, keeping the last value when a key repeats. Without it a repeat fails with 400 |
+| `@http.query_struct(page)` | Several query keys at once, into a struct that derives `http.Query` |
+| `@http.headers(tenant: "X-Tenant")` | A request header |
+| `@http.cookies(sid: "session")` | A cookie |
+| `@http.body(note)` | The JSON body. Fails with 422 when the JSON is wrong |
+| `@http.form(login)` | A `application/x-www-form-urlencoded` body, into a struct that derives `http.Query` |
+| `@http.raw_body(raw)` | The body bytes as sent. Can go with `body` or `form`, for example to check a webhook signature before decoding |
+| `@http.request(req)` | The whole `http.Request`, for anything the others don't cover |
+
+`@http.Api(prefix: "/api")` on the service puts every path under `/api`, and `@http.Api(description: "...")` describes the service in its OpenAPI document. An enum parameter derives `http.ParamValue` and is written in lower case, or under the name its `@http.ParamValue(name: "...")` gives. In a struct that derives `http.Query`, `@http.Query(name: "...")` renames a key and `@http.Query(last_wins: true)` keeps the last of repeated values:
+
+```blood
+@derive(Copy, Eq, Show, std.Json, http.ParamValue)
+pub enum Sort { @http.ParamValue(name: "newest") Newest, Oldest }
+
+@derive(http.Query)
+pub struct Page {
+    @http.Query(name: "per_page") limit: u64 = 20,
+    cursor: Option<str> = .None,
+}
+
+@derive(std.Json, Eq, Show)
+pub struct Hit { tags: str, q: str, sort: Sort, limit: u64, tenant: str, sid: str }
+
+@derive(http.Api)
+@http.Api(prefix: "/api")
+service Search {
+    @http.get(path: "/search", max_body: 0)
+    @http.query_params(tags: "tag", q)
+    @http.last_wins(q)
+    @http.query_struct(page)
+    @http.headers(tenant: "X-Tenant")
+    @http.cookies(sid: "session")
+    fn search(tags: Vec<str>, q: Option<str>, sort: Sort, page: Page, tenant: str, sid: Option<str>) -> Hit
+}
+
+layer SearchLive: Search {
+    fn search(tags: Vec<str>, q: Option<str>, sort: Sort, page: Page, tenant: str, sid: Option<str>) -> Hit {
+        Hit { tags: std.text.join(tags, ","), q: q.clone() ?? "", sort, limit: page.limit, tenant: tenant.clone(), sid: sid.clone() ?? "" }
+    }
+}
+
+test "parameters come from the query, headers and cookies" {
+    provide { SearchLive, Search.Http.App, http.Call.Loopback } {
+        let api = Search.Http.Client { base: "http://local" }
+        let hit = api.search(["a", "b"], .Some("milk"), .Newest, Page { limit: 5, cursor: .None }, "acme", .Some("s1"))?
+        assert hit == Hit { tags: "a,b", q: "milk", sort: .Newest, limit: 5, tenant: "acme", sid: "s1" }
+        let url = Search.Http.Url {}.of(.Search { tags: ["x", "y"], q: .None, sort: .Newest, page: Page { limit: 5, cursor: .None } })
+        assert url == "/api/search?tag=x&tag=y&sort=newest&per_page=5"
+    }
+}
+```
+
+The derive also writes `Search.Http.Url`, which builds the link for a call without sending it. The client leaves headers and cookies out of the URL and sends them separately.
+
+`@http.mount(path: "/v1/orgs/{org}/items")` on an operation hands every request under that path to another API's router, so one service can be built from several. The operation takes the path's parameters and a `mut r: http.At<Items.Http.Routes>`, and the client's method for it returns the mounted API's base URL.
+
+### Handlers from functions
+
+`@derive(http.Route)` turns one function into a request handler, `Route_for_<name>`, for an `http.App` you route by hand. The function's name gives the method and path, so `get_api_todos_by_id` answers `GET /api/todos/{id}`. `@http.Route(...)` on a parameter changes that:
+
+```blood show
+@derive(http.Route)
+fn add_note(
+    mut store: NoteStore,
+    @http.Route(method: "POST", path: "/notes", status: 201, body: true) note: NewNote,
+    @http.Route(header: "X-Tenant") tenant: str,
+) -> Note fails { std.Malformed }
+```
+
+| Key | Effect |
+|---|---|
+| `method`, `path` | The route, instead of the one from the function's name. Set both when the name isn't written as a route |
+| `status` | The status of a successful reply. Give `http.post_route("/notes").with_status(201)` the same number so the OpenAPI document agrees |
+| `query: "name"`, `header: "name"`, `cookie: "name"` | Read this parameter from a query key, header or cookie |
+| `body: true` | Read this parameter from the JSON body |
+
+A parameter with none of these reads the path segment with its name. Parameters can be `str`, `u64`, `bool`, a fieldless enum, or an `Option` of one of those for query, header and cookie values.
+
 ### Error status codes
 
 Each error in a handler's `fails` list becomes a response status, and it affects only that request:
@@ -224,6 +321,8 @@ test "find orders over 100" {
 
 `sql.sqlite.Memory` is `bsqlite`, a SQLite written in Blood, so tests don't need a database server or a C library.
 
+When a column's name differs from the field's, write `@sql.Row(column: "full_name")` on the field. On a type that derives `sql.Table`, use `@sql.Table(column: ...)` instead, because the table derive writes the `Row` impl and reads only its own attribute.
+
 Since 0.0.20, the SQLite layers (`Memory`, `MemoryWith` and `Open`) need `std.sys.Clock`, which sets the database's wall clock. In `main` it's filled in with `std.sys.Clock.Live`. In tests and other code, provide it next to the layer as above, or use `std.sys.Clock.Fixed` or `std.sys.Clock.Test` for timestamps that don't change between runs. Without one, the `provide` is refused with `missing_provider`.
 
 ### Parameters in sql strings
@@ -350,7 +449,32 @@ test "tables, filters, migrations" {
 
 `@sql.Table(name: ...)` is required, and the primary key is `id` unless a field has `@sql.Table(pk: true)`. A table also gets `update(u)` and `delete(id)`, and fields also take `column`, `unique`, `sql_type` and `default_expr`. The other filter helpers are `ne`, `lt`, `le`, `gt`, `like`, `is_null`, `is_not_null`, `in_list`, `not_in_list`, `and_all`, `or_all`, `where_any`, `order_by`, `asc` and `desc`.
 
-`sql.Update.new(table)` builds an `UPDATE` and refuses to run without a `WHERE` unless you call `allow_unbounded()`. For partial updates from a request body, derive `sql.Patch` on a struct of `std.FieldPatch` fields and call `sql.patch_one`.
+`sql.Update.new(table)` builds an `UPDATE` and refuses to run without a `WHERE` unless you call `allow_unbounded()`. For partial updates from a request body, derive `sql.Patch` on a struct of `std.FieldPatch` fields and call `sql.patch_one`. A field left out of the JSON is skipped, and `null` sets the column to `NULL`:
+
+```blood
+@derive(std.Json, sql.Patch)
+pub struct CustomerPatch {
+    @sql.Patch(column: "full_name") name: std.FieldPatch<str> = .Unchanged,
+    @sql.Patch(not_null: false) note: std.FieldPatch<str> = .Unchanged,
+    email: std.FieldPatch<str> = .Unchanged,
+}
+
+test "a patch updates only the fields it was given" {
+    let p = std.json.decode<CustomerPatch>(r#"{"name":"Grace","note":null}"#)?
+    let up = sql.Update.new("customers")?
+    sql.Patch.apply(p, mut up)?
+    up.where_eq("id", sql.int(1))?
+    let (text, params) = up.build(sql.Dialect.Sqlite)?
+    assert text == r#"UPDATE "customers" SET "full_name" = ?, "note" = NULL WHERE "id" = ?"#
+    assert params == [sql.text("Grace"), sql.int(1)]
+
+    let clear_email = std.json.decode<CustomerPatch>(r#"{"email":null}"#)?
+    let up2 = sql.Update.new("customers")?
+    assert (try sql.Patch.apply(clear_email, mut up2)) is .Err(sql.Error.Constraint { .. })
+}
+```
+
+`@sql.Patch(column: ...)` names the column. A field that isn't an `Option` refuses `null` with `Constraint`, as `email` does here, unless it sets `not_null: false`.
 
 `sql.migrate` runs each new version in its own transaction, returns how many it applied, and records each with a checksum in `schema_migrations`. Changing an applied migration fails with `MigrationMismatch`. Migrations only go forward, versions must be positive and ascending, and only one migrator may run at a time. A script with its own `BEGIN` or `COMMIT` fails with `Usage`.
 

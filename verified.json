@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.25 (store vintage #e480e909)",
-  "at": "2026-12-27T22:51:36.339Z",
+  "at": "2026-12-27T23:22:03.264Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -342,6 +342,11 @@
       "kind": "check",
       "tests": 1
     },
+    "derive-61461adab4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "derive-b8416d2b98": {
       "ok": true,
       "kind": "check",
@@ -577,6 +582,11 @@
       "kind": "check",
       "tests": 0
     },
+    "http-sql-44fd62cfb6": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "http-sql-26eac3fd45": {
       "ok": true,
       "kind": "check",
@@ -608,6 +618,11 @@
       "tests": 1
     },
     "http-sql-623aa2b2e9": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "http-sql-78273e6d05": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -713,6 +728,11 @@
       "tests": 2
     },
     "model-checking-46a9757833": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "model-checking-660e2624ed": {
       "ok": true,
       "kind": "check",
       "tests": 1
