@@ -7,6 +7,29 @@ description: Map, Set, OrderedMap and SecureMap.
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-SipHash"><a class="ref-name" href="#std-SipHash">std.SipHash</a><a class="ref-of" href="#of-std-SipHash">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/map/secure.blood#L60" target="_blank" rel="noopener" title="std.SipHash on GitHub">std/map/secure.blood ↗</a></div>
+
+```blood sig
+pub trait SipHash
+```
+
+Keyed hash feeding a value's full raw bytes directly into `std.crypto.SipKey.hash13`.
+
+<div class="ref-members" id="of-std-SipHash">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-SipHash-sip_hash" data-of="std.SipHash"><a class="ref-name" href="#std-SipHash-sip_hash">std.SipHash.sip_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/map/secure.blood#L61" target="_blank" rel="noopener" title="std.SipHash.sip_hash on GitHub">std/map/secure.blood ↗</a></div>
+
+```blood sig
+fn std.SipHash.sip_hash(x: Self, key: std.crypto.SipKey) -> u64
+```
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-Map"><a class="ref-name" href="#std-Map">std.Map</a><a class="ref-of" href="#of-std-Map">55 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/map.blood#L20" target="_blank" rel="noopener" title="std.Map on GitHub">std/map.blood ↗</a></div>
@@ -1169,29 +1192,6 @@ pub fn std.Set.with_capacity<T>(n: u64) -> Set<T>
 
 A set with room for `n` items in one allocation, by the same rule as
 [`std.Map.with_capacity`](std-map.html#std-Map-with_capacity).
-
-</div>
-
-
-## Traits
-
-<div class="ref-item" id="std-SipHash"><a class="ref-name" href="#std-SipHash">std.SipHash</a><a class="ref-of" href="#of-std-SipHash">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/map/secure.blood#L60" target="_blank" rel="noopener" title="std.SipHash on GitHub">std/map/secure.blood ↗</a></div>
-
-```blood sig
-pub trait SipHash
-```
-
-Keyed hash feeding a value's full raw bytes directly into `std.crypto.SipKey.hash13`.
-
-<div class="ref-members" id="of-std-SipHash">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-SipHash-sip_hash" data-of="std.SipHash"><a class="ref-name" href="#std-SipHash-sip_hash">std.SipHash.sip_hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/map/secure.blood#L61" target="_blank" rel="noopener" title="std.SipHash.sip_hash on GitHub">std/map/secure.blood ↗</a></div>
-
-```blood sig
-fn std.SipHash.sip_hash(x: Self, key: std.crypto.SipKey) -> u64
-```
 
 </div>
 

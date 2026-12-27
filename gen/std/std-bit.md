@@ -7,6 +7,42 @@ description: BitFlags: fieldless enums as bit masks, plus bit sets.
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-BitFlags"><a class="ref-name" href="#std-BitFlags">std.BitFlags</a><a class="ref-of" href="#of-std-BitFlags">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bit/bitflags.blood#L18" target="_blank" rel="noopener" title="std.BitFlags on GitHub">std/bit/bitflags.blood ↗</a></div>
+
+```blood sig
+pub trait std.BitFlags
+```
+
+Maps each variant of a fieldless enum (up to 64 variants) to a distinct bit in a `u64` mask.
+
+Derive with `@derive(std.BitFlags)`. A manual implementation must ensure `to_mask(flag)` is
+a subset of `all_mask()` and non-zero for every distinct flag.
+
+<div class="ref-members" id="of-std-BitFlags">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-BitFlags-all_mask" data-of="std.BitFlags"><a class="ref-name" href="#std-BitFlags-all_mask">std.BitFlags.all_mask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bit/bitflags.blood#L22" target="_blank" rel="noopener" title="std.BitFlags.all_mask on GitHub">std/bit/bitflags.blood ↗</a></div>
+
+```blood sig
+fn std.BitFlags.all_mask() -> u64
+```
+
+The bitwise OR of every valid flag's mask (`0` for a 0-variant enum, `std.u64.MAX` for 64).
+
+<div class="ref-item" id="std-BitFlags-to_mask" data-of="std.BitFlags"><a class="ref-name" href="#std-BitFlags-to_mask">std.BitFlags.to_mask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bit/bitflags.blood#L20" target="_blank" rel="noopener" title="std.BitFlags.to_mask on GitHub">std/bit/bitflags.blood ↗</a></div>
+
+```blood sig
+fn std.BitFlags.to_mask(flag: Self) -> u64
+```
+
+The `u64` bitmask representing `flag` (`1u64 << ordinal` when derived).
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-BitMatrix"><a class="ref-name" href="#std-BitMatrix">std.BitMatrix</a><a class="ref-of" href="#of-std-BitMatrix">14 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bit/bitmatrix.blood#L18" target="_blank" rel="noopener" title="std.BitMatrix on GitHub">std/bit/bitmatrix.blood ↗</a></div>
@@ -1515,42 +1551,6 @@ pub fn std.Flags8.without<E: std.BitFlags>(f: std.Flags8<E>, flag: E) -> std.Fla
 ```
 
 Returns a copy of `f` with `flag` cleared.
-
-</div>
-
-
-## Traits
-
-<div class="ref-item" id="std-BitFlags"><a class="ref-name" href="#std-BitFlags">std.BitFlags</a><a class="ref-of" href="#of-std-BitFlags">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bit/bitflags.blood#L18" target="_blank" rel="noopener" title="std.BitFlags on GitHub">std/bit/bitflags.blood ↗</a></div>
-
-```blood sig
-pub trait std.BitFlags
-```
-
-Maps each variant of a fieldless enum (up to 64 variants) to a distinct bit in a `u64` mask.
-
-Derive with `@derive(std.BitFlags)`. A manual implementation must ensure `to_mask(flag)` is
-a subset of `all_mask()` and non-zero for every distinct flag.
-
-<div class="ref-members" id="of-std-BitFlags">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-BitFlags-all_mask" data-of="std.BitFlags"><a class="ref-name" href="#std-BitFlags-all_mask">std.BitFlags.all_mask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bit/bitflags.blood#L22" target="_blank" rel="noopener" title="std.BitFlags.all_mask on GitHub">std/bit/bitflags.blood ↗</a></div>
-
-```blood sig
-fn std.BitFlags.all_mask() -> u64
-```
-
-The bitwise OR of every valid flag's mask (`0` for a 0-variant enum, `std.u64.MAX` for 64).
-
-<div class="ref-item" id="std-BitFlags-to_mask" data-of="std.BitFlags"><a class="ref-name" href="#std-BitFlags-to_mask">std.BitFlags.to_mask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/bit/bitflags.blood#L20" target="_blank" rel="noopener" title="std.BitFlags.to_mask on GitHub">std/bit/bitflags.blood ↗</a></div>
-
-```blood sig
-fn std.BitFlags.to_mask(flag: Self) -> u64
-```
-
-The `u64` bitmask representing `flag` (`1u64 << ordinal` when derived).
 
 </div>
 

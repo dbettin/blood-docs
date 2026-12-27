@@ -7,6 +7,115 @@ description: JSON encoding, decoding, cursors and pretty printing.
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-Json"><a class="ref-name" href="#std-Json">std.Json</a><a class="ref-of" href="#of-std-Json">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L257" target="_blank" rel="noopener" title="std.Json on GitHub">std/json.blood ↗</a></div>
+
+```blood sig
+pub trait std.Json
+```
+
+A type that [`std.json.decode`](std-json.html#std-json-decode) reads from JSON text and [`std.json.encode`](std-json.html#std-json-encode) writes as JSON
+text. `@derive(std.Json)` implements it for a struct or an enum:
+
+    @derive(std.Json)
+    pub struct Server { pub host: str, pub port: u16 = 8080, pub note: Option<str> }
+
+What `std.json.decode<Server>(text)` does with these texts:
+
+- `{"host":"a"}`: `port` is 8080 and `note` is `.None`.
+- `{"host":"a","extra":[1]}`: the same, `extra` is skipped.
+- `{"port":80}` fails: `host` is missing.
+- `{"host":"a","port":"80"}` fails: `port` is a `u16`, not a string.
+- `{"host":"a","port":null}` fails, although `port` has a default.
+
+The rules, for a struct and for an enum's variant:
+
+- **Missing:** a field gets its declared default. Without one, a field declared as `Option<..>`
+  is `.None`, and any other field is required.
+- **Unknown:** a key that isn't a field is skipped, also when it's there twice. Its value must
+  still be valid JSON, and its nesting counts towards [`std.json.MAX_DEPTH`](std-json.html#std-json-MAX_DEPTH).
+- **Wrong type:** fails, also when the field has a default. That includes a number that doesn't
+  fit the field's type, and `null` where the type doesn't allow it. An `Option` does.
+- **Given twice:** a field that's there twice fails.
+
+A field of type `()` isn't part of the JSON: it's never written and never required, and its name
+is an unknown key.
+
+A failure is a [`std.json.Bad`](std-json.html#std-json-Bad): `expected` is what should be there, `found` is what the text
+has, or `Missing`, and `field`, when it's set, is the field's name in JSON.
+
+A struct is written as an object with its fields' names as keys. An enum's variant is written as
+`{"Name":{..fields}}`, or just `"Name"` when it has no fields, or only `()` ones. Fields without
+a name have the keys `"0"`, `"1"` and so on: `Pair(1, 2)` is `{"Pair":{"0":1,"1":2}}`.
+
+All of this is the default. `@std.Json(..)` can rename keys, refuse unknown ones, make more
+fields optional and change the shape: see [`std.json.Attrs`](std-json.html#std-json-Attrs).
+
+A field that can hold any JSON, such as a number or a string, can be a [`std.json.Value`](std-json.html#std-json-Value). To
+read a text without a type for all of it, use [`std.json.Cursor`](std-json.html#std-json-Cursor).
+
+To implement it by hand: `to_json` writes `x` as JSON into `out` from `at` on and moves `at`
+past it; bytes that don't fit are counted but not written, so `at > out.len` afterwards means
+`out` needed `at` bytes. `from_json` delegates to `from_json_at(bytes, mut at, 0)` and enforces
+`std.json.MAX_DEPTH` in a single `O(N)` pass at any offset `at`.
+
+<div class="ref-members" id="of-std-Json">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Json-absent" data-of="std.Json"><a class="ref-name" href="#std-Json-absent">std.Json.absent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L261" target="_blank" rel="noopener" title="std.Json.absent on GitHub">std/json.blood ↗</a></div>
+
+```blood sig
+fn std.Json.absent() -> Self from {} fails { std.json.Bad }
+```
+
+<div class="ref-item" id="std-Json-from_json" data-of="std.Json"><a class="ref-name" href="#std-Json-from_json">std.Json.from_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L259" target="_blank" rel="noopener" title="std.Json.from_json on GitHub">std/json.blood ↗</a></div>
+
+```blood sig
+fn std.Json.from_json(bytes: [u8], mut at: u64) -> Self from {} fails { std.json.Bad }
+```
+
+<div class="ref-item" id="std-Json-from_json_at" data-of="std.Json"><a class="ref-name" href="#std-Json-from_json_at">std.Json.from_json_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L260" target="_blank" rel="noopener" title="std.Json.from_json_at on GitHub">std/json.blood ↗</a></div>
+
+```blood sig
+fn std.Json.from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Self from {} fails { std.json.Bad }
+```
+
+<div class="ref-item" id="std-Json-to_json" data-of="std.Json"><a class="ref-name" href="#std-Json-to_json">std.Json.to_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L258" target="_blank" rel="noopener" title="std.Json.to_json on GitHub">std/json.blood ↗</a></div>
+
+```blood sig
+fn std.Json.to_json(x: Self, mut out: [u8], mut at: u64)
+```
+
+</div>
+
+<div class="ref-item" id="std-JsonSchema"><a class="ref-name" href="#std-JsonSchema">std.JsonSchema</a><a class="ref-of" href="#of-std-JsonSchema">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json/schema.blood#L49" target="_blank" rel="noopener" title="std.JsonSchema on GitHub">std/json/schema.blood ↗</a></div>
+
+```blood sig
+pub trait std.JsonSchema
+```
+
+A type that emits its JSON Schema as an owned [`std.json.Value`](std-json.html#std-json-Value) (Draft 2020-12 subset, no
+`$schema` key).
+
+Returned schemas may be embedded as subschemas inside containers and derived types, so manual
+implementations must avoid bare root-relative `#/...` references (use a self-contained schema,
+or an independent schema resource with a unique `$id` when embedded once).
+
+<div class="ref-members" id="of-std-JsonSchema">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-JsonSchema-json_schema" data-of="std.JsonSchema"><a class="ref-name" href="#std-JsonSchema-json_schema">std.JsonSchema.json_schema</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json/schema.blood#L50" target="_blank" rel="noopener" title="std.JsonSchema.json_schema on GitHub">std/json/schema.blood ↗</a></div>
+
+```blood sig
+fn std.JsonSchema.json_schema() -> std.json.Value
+```
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-json-Attrs"><a class="ref-name" href="#std-json-Attrs">std.json.Attrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L198" target="_blank" rel="noopener" title="std.json.Attrs on GitHub">std/json.blood ↗</a></div>
@@ -2154,115 +2263,6 @@ the zero-copy `[u8]` slice.
 
 - `Chunk { r#from: u64, to: u64 }`: Value lay completely inside the chunk passed to `feed`/`feed_eof` at `chunk[from..to]`.
 - `Buffered { len: u64 }`: Value spanned multiple chunks and is held in the framer's bounded carry buffer (`0..len`) until the next `feed`/`feed_eof`/`finish`/`reset`.
-
-
-## Traits
-
-<div class="ref-item" id="std-Json"><a class="ref-name" href="#std-Json">std.Json</a><a class="ref-of" href="#of-std-Json">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L257" target="_blank" rel="noopener" title="std.Json on GitHub">std/json.blood ↗</a></div>
-
-```blood sig
-pub trait std.Json
-```
-
-A type that [`std.json.decode`](std-json.html#std-json-decode) reads from JSON text and [`std.json.encode`](std-json.html#std-json-encode) writes as JSON
-text. `@derive(std.Json)` implements it for a struct or an enum:
-
-    @derive(std.Json)
-    pub struct Server { pub host: str, pub port: u16 = 8080, pub note: Option<str> }
-
-What `std.json.decode<Server>(text)` does with these texts:
-
-- `{"host":"a"}`: `port` is 8080 and `note` is `.None`.
-- `{"host":"a","extra":[1]}`: the same, `extra` is skipped.
-- `{"port":80}` fails: `host` is missing.
-- `{"host":"a","port":"80"}` fails: `port` is a `u16`, not a string.
-- `{"host":"a","port":null}` fails, although `port` has a default.
-
-The rules, for a struct and for an enum's variant:
-
-- **Missing:** a field gets its declared default. Without one, a field declared as `Option<..>`
-  is `.None`, and any other field is required.
-- **Unknown:** a key that isn't a field is skipped, also when it's there twice. Its value must
-  still be valid JSON, and its nesting counts towards [`std.json.MAX_DEPTH`](std-json.html#std-json-MAX_DEPTH).
-- **Wrong type:** fails, also when the field has a default. That includes a number that doesn't
-  fit the field's type, and `null` where the type doesn't allow it. An `Option` does.
-- **Given twice:** a field that's there twice fails.
-
-A field of type `()` isn't part of the JSON: it's never written and never required, and its name
-is an unknown key.
-
-A failure is a [`std.json.Bad`](std-json.html#std-json-Bad): `expected` is what should be there, `found` is what the text
-has, or `Missing`, and `field`, when it's set, is the field's name in JSON.
-
-A struct is written as an object with its fields' names as keys. An enum's variant is written as
-`{"Name":{..fields}}`, or just `"Name"` when it has no fields, or only `()` ones. Fields without
-a name have the keys `"0"`, `"1"` and so on: `Pair(1, 2)` is `{"Pair":{"0":1,"1":2}}`.
-
-All of this is the default. `@std.Json(..)` can rename keys, refuse unknown ones, make more
-fields optional and change the shape: see [`std.json.Attrs`](std-json.html#std-json-Attrs).
-
-A field that can hold any JSON, such as a number or a string, can be a [`std.json.Value`](std-json.html#std-json-Value). To
-read a text without a type for all of it, use [`std.json.Cursor`](std-json.html#std-json-Cursor).
-
-To implement it by hand: `to_json` writes `x` as JSON into `out` from `at` on and moves `at`
-past it; bytes that don't fit are counted but not written, so `at > out.len` afterwards means
-`out` needed `at` bytes. `from_json` delegates to `from_json_at(bytes, mut at, 0)` and enforces
-`std.json.MAX_DEPTH` in a single `O(N)` pass at any offset `at`.
-
-<div class="ref-members" id="of-std-Json">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-Json-absent" data-of="std.Json"><a class="ref-name" href="#std-Json-absent">std.Json.absent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L261" target="_blank" rel="noopener" title="std.Json.absent on GitHub">std/json.blood ↗</a></div>
-
-```blood sig
-fn std.Json.absent() -> Self from {} fails { std.json.Bad }
-```
-
-<div class="ref-item" id="std-Json-from_json" data-of="std.Json"><a class="ref-name" href="#std-Json-from_json">std.Json.from_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L259" target="_blank" rel="noopener" title="std.Json.from_json on GitHub">std/json.blood ↗</a></div>
-
-```blood sig
-fn std.Json.from_json(bytes: [u8], mut at: u64) -> Self from {} fails { std.json.Bad }
-```
-
-<div class="ref-item" id="std-Json-from_json_at" data-of="std.Json"><a class="ref-name" href="#std-Json-from_json_at">std.Json.from_json_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L260" target="_blank" rel="noopener" title="std.Json.from_json_at on GitHub">std/json.blood ↗</a></div>
-
-```blood sig
-fn std.Json.from_json_at(bytes: [u8], mut at: u64, depth: u64) -> Self from {} fails { std.json.Bad }
-```
-
-<div class="ref-item" id="std-Json-to_json" data-of="std.Json"><a class="ref-name" href="#std-Json-to_json">std.Json.to_json</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json.blood#L258" target="_blank" rel="noopener" title="std.Json.to_json on GitHub">std/json.blood ↗</a></div>
-
-```blood sig
-fn std.Json.to_json(x: Self, mut out: [u8], mut at: u64)
-```
-
-</div>
-
-<div class="ref-item" id="std-JsonSchema"><a class="ref-name" href="#std-JsonSchema">std.JsonSchema</a><a class="ref-of" href="#of-std-JsonSchema">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json/schema.blood#L49" target="_blank" rel="noopener" title="std.JsonSchema on GitHub">std/json/schema.blood ↗</a></div>
-
-```blood sig
-pub trait std.JsonSchema
-```
-
-A type that emits its JSON Schema as an owned [`std.json.Value`](std-json.html#std-json-Value) (Draft 2020-12 subset, no
-`$schema` key).
-
-Returned schemas may be embedded as subschemas inside containers and derived types, so manual
-implementations must avoid bare root-relative `#/...` references (use a self-contained schema,
-or an independent schema resource with a unique `$id` when embedded once).
-
-<div class="ref-members" id="of-std-JsonSchema">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-JsonSchema-json_schema" data-of="std.JsonSchema"><a class="ref-name" href="#std-JsonSchema-json_schema">std.JsonSchema.json_schema</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/json/schema.blood#L50" target="_blank" rel="noopener" title="std.JsonSchema.json_schema on GitHub">std/json/schema.blood ↗</a></div>
-
-```blood sig
-fn std.JsonSchema.json_schema() -> std.json.Value
-```
-
-</div>
 
 
 ## Functions

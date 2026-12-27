@@ -7,6 +7,86 @@ description: SHA-1/2/3, BLAKE2, AES-GCM, ChaCha20-Poly1305, Ed25519, X25519, HMA
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-crypto-SecretBytes"><a class="ref-name" href="#std-crypto-SecretBytes">std.crypto.SecretBytes</a><a class="ref-of" href="#of-std-crypto-SecretBytes">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L36" target="_blank" rel="noopener" title="std.crypto.SecretBytes on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub trait SecretBytes
+```
+
+Borrows secret byte material as a read-only `[u8]` slice without copying.
+
+<div class="ref-members" id="of-std-crypto-SecretBytes">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-SecretBytes-as_secret_bytes" data-of="std.crypto.SecretBytes"><a class="ref-name" href="#std-crypto-SecretBytes-as_secret_bytes">std.crypto.SecretBytes.as_secret_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L37" target="_blank" rel="noopener" title="std.crypto.SecretBytes.as_secret_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+fn std.crypto.SecretBytes.as_secret_bytes(x: Self) -> [u8] from x
+```
+
+</div>
+
+<div class="ref-item" id="std-crypto-SecretStruct"><a class="ref-name" href="#std-crypto-SecretStruct">std.crypto.SecretStruct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L48" target="_blank" rel="noopener" title="std.crypto.SecretStruct on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub trait SecretStruct
+```
+
+Opt-in marker trait for user-defined secret structs that may be borrowed through
+`Secret.with_secret` and `Secret.with_secret_try`.
+
+Blood's orphan rule prevents downstream code from implementing `SecretStruct` for `std`
+`Copy`/`Clone` types (`[u8; N]`, `SipKey`, `Vec<u8>`, `std.bytes.Bytes`, tuples, scalars).
+A user struct that implements `SecretStruct` promises it is neither `Copy` nor `Clone` and
+keeps any inner `Copy` secret fields `priv`, so callers cannot project and copy them out of
+`view T`.
+
+<div class="ref-item" id="std-crypto-Wipe"><a class="ref-name" href="#std-crypto-Wipe">std.crypto.Wipe</a><a class="ref-of" href="#of-std-crypto-Wipe">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L23" target="_blank" rel="noopener" title="std.crypto.Wipe on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+pub trait Wipe
+```
+
+Overwrites secret storage in place using DSE-proof volatile or opaque-barrier stores that the
+optimizer cannot eliminate as dead stores. `str` isn't `Wipe`: keep secret text in a
+`Secret<Vec<u8>>`.
+
+<div class="ref-members" id="of-std-crypto-Wipe">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-crypto-Wipe-wipe_blank" data-of="std.crypto.Wipe"><a class="ref-name" href="#std-crypto-Wipe-wipe_blank">std.crypto.Wipe.wipe_blank</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L27" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_blank on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+fn std.crypto.Wipe.wipe_blank() -> Self
+```
+
+The cleared value (zeroed bytes, an empty buffer) a fresh `Secret` slot starts as
+before `Wipe.wipe_transfer` fills it.
+
+<div class="ref-item" id="std-crypto-Wipe-wipe_in_place" data-of="std.crypto.Wipe"><a class="ref-name" href="#std-crypto-Wipe-wipe_in_place">std.crypto.Wipe.wipe_in_place</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L24" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_in_place on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+fn std.crypto.Wipe.wipe_in_place(mut x: Self)
+```
+
+<div class="ref-item" id="std-crypto-Wipe-wipe_transfer" data-of="std.crypto.Wipe"><a class="ref-name" href="#std-crypto-Wipe-wipe_transfer">std.crypto.Wipe.wipe_transfer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L32" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_transfer on GitHub">std/crypto/secret.blood ↗</a></div>
+
+```blood sig
+fn std.crypto.Wipe.wipe_transfer(mut src: Self, mut dst: Self)
+```
+
+Moves the secret in `src` into `dst` without a whole-value stack copy or heap clone and
+leaves `src` wiped (fixed-size values) or empty (owned buffers). An owned buffer `dst` is
+wiped before it is replaced, so prior secret capacity never drops unwiped. Individual
+scalars may still pass through registers or backend spill slots; that is up to codegen.
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-crypto-AesGcmHoisted"><a class="ref-name" href="#std-crypto-AesGcmHoisted">std.crypto.AesGcmHoisted</a><a class="ref-of" href="#of-std-crypto-AesGcmHoisted">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/aes_gcm.blood#L1433" target="_blank" rel="noopener" title="std.crypto.AesGcmHoisted on GitHub">std/crypto/aes_gcm.blood ↗</a></div>
@@ -2196,86 +2276,6 @@ pub enum X25519Error { LowOrderPoint }
 Failure returned by `x25519_shared` and `x25519_shared_into`.
 
 - `LowOrderPoint`: The peer's u-coordinate is a low-order point yielding the all-zero shared secret (RFC 7748 §6.1).
-
-
-## Traits
-
-<div class="ref-item" id="std-crypto-SecretBytes"><a class="ref-name" href="#std-crypto-SecretBytes">std.crypto.SecretBytes</a><a class="ref-of" href="#of-std-crypto-SecretBytes">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L36" target="_blank" rel="noopener" title="std.crypto.SecretBytes on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub trait SecretBytes
-```
-
-Borrows secret byte material as a read-only `[u8]` slice without copying.
-
-<div class="ref-members" id="of-std-crypto-SecretBytes">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-crypto-SecretBytes-as_secret_bytes" data-of="std.crypto.SecretBytes"><a class="ref-name" href="#std-crypto-SecretBytes-as_secret_bytes">std.crypto.SecretBytes.as_secret_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L37" target="_blank" rel="noopener" title="std.crypto.SecretBytes.as_secret_bytes on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-fn std.crypto.SecretBytes.as_secret_bytes(x: Self) -> [u8] from x
-```
-
-</div>
-
-<div class="ref-item" id="std-crypto-SecretStruct"><a class="ref-name" href="#std-crypto-SecretStruct">std.crypto.SecretStruct</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L48" target="_blank" rel="noopener" title="std.crypto.SecretStruct on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub trait SecretStruct
-```
-
-Opt-in marker trait for user-defined secret structs that may be borrowed through
-`Secret.with_secret` and `Secret.with_secret_try`.
-
-Blood's orphan rule prevents downstream code from implementing `SecretStruct` for `std`
-`Copy`/`Clone` types (`[u8; N]`, `SipKey`, `Vec<u8>`, `std.bytes.Bytes`, tuples, scalars).
-A user struct that implements `SecretStruct` promises it is neither `Copy` nor `Clone` and
-keeps any inner `Copy` secret fields `priv`, so callers cannot project and copy them out of
-`view T`.
-
-<div class="ref-item" id="std-crypto-Wipe"><a class="ref-name" href="#std-crypto-Wipe">std.crypto.Wipe</a><a class="ref-of" href="#of-std-crypto-Wipe">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L23" target="_blank" rel="noopener" title="std.crypto.Wipe on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub trait Wipe
-```
-
-Overwrites secret storage in place using DSE-proof volatile or opaque-barrier stores that the
-optimizer cannot eliminate as dead stores. `str` isn't `Wipe`: keep secret text in a
-`Secret<Vec<u8>>`.
-
-<div class="ref-members" id="of-std-crypto-Wipe">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-crypto-Wipe-wipe_blank" data-of="std.crypto.Wipe"><a class="ref-name" href="#std-crypto-Wipe-wipe_blank">std.crypto.Wipe.wipe_blank</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L27" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_blank on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-fn std.crypto.Wipe.wipe_blank() -> Self
-```
-
-The cleared value (zeroed bytes, an empty buffer) a fresh `Secret` slot starts as
-before `Wipe.wipe_transfer` fills it.
-
-<div class="ref-item" id="std-crypto-Wipe-wipe_in_place" data-of="std.crypto.Wipe"><a class="ref-name" href="#std-crypto-Wipe-wipe_in_place">std.crypto.Wipe.wipe_in_place</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L24" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_in_place on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-fn std.crypto.Wipe.wipe_in_place(mut x: Self)
-```
-
-<div class="ref-item" id="std-crypto-Wipe-wipe_transfer" data-of="std.crypto.Wipe"><a class="ref-name" href="#std-crypto-Wipe-wipe_transfer">std.crypto.Wipe.wipe_transfer</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/crypto/secret.blood#L32" target="_blank" rel="noopener" title="std.crypto.Wipe.wipe_transfer on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-fn std.crypto.Wipe.wipe_transfer(mut src: Self, mut dst: Self)
-```
-
-Moves the secret in `src` into `dst` without a whole-value stack copy or heap clone and
-leaves `src` wiped (fixed-size values) or empty (owned buffers). An owned buffer `dst` is
-wiped before it is replaced, so prior secret capacity never drops unwiped. Individual
-scalars may still pass through registers or backend spill slots; that is up to codegen.
-
-</div>
 
 
 ## Functions

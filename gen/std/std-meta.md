@@ -7,6 +7,121 @@ description: Compile-time reflection used by @derive.
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-Enum"><a class="ref-name" href="#std-Enum">std.Enum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L118" target="_blank" rel="noopener" title="std.Enum on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+pub trait std.Enum
+```
+
+Derive bundle expanding to `std.Name`, `std.FromName`, `std.Variants`, and
+`std.arena.Ordinal` for non-empty, non-linear fieldless enums (empty enums are refused by
+`std.arena.Ordinal`).
+
+Override a variant's printed and parsed name with `@std.Name(text: "...")`.
+
+<div class="ref-item" id="std-EnumTag"><a class="ref-name" href="#std-EnumTag">std.EnumTag</a><a class="ref-of" href="#of-std-EnumTag">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L108" target="_blank" rel="noopener" title="std.EnumTag on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+pub trait std.EnumTag
+```
+
+Returns the zero-based declaration-order tag of any non-linear enum, including enums whose
+variants carry payloads (use `std.arena.Ordinal` when a fieldless enum also needs `of`).
+
+Note: Blood's derive expander currently attaches `T: std.EnumTag` to any type parameter named
+in a payload field (matching `std.Name`), even though `tag` ignores payload values.
+
+<div class="ref-members" id="of-std-EnumTag">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-EnumTag-tag" data-of="std.EnumTag"><a class="ref-name" href="#std-EnumTag-tag">std.EnumTag.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L109" target="_blank" rel="noopener" title="std.EnumTag.tag on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+fn std.EnumTag.tag(x: Self) -> u64
+```
+
+</div>
+
+<div class="ref-item" id="std-FromName"><a class="ref-name" href="#std-FromName">std.FromName</a><a class="ref-of" href="#of-std-FromName">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L88" target="_blank" rel="noopener" title="std.FromName on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+pub trait std.FromName
+```
+
+Parses a non-linear fieldless enum from its printed variant name (`snake_case` by default, or
+the `@std.Name(text: "...")` override shared with `std.Name`).
+
+Refuses structs, linear enums, enums with payload fields, and enums where two variants
+produce the same printed name.
+
+<div class="ref-members" id="of-std-FromName">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-FromName-from_name" data-of="std.FromName"><a class="ref-name" href="#std-FromName-from_name">std.FromName.from_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L89" target="_blank" rel="noopener" title="std.FromName.from_name on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+fn std.FromName.from_name(text: str) -> Option<Self> from {}
+```
+
+</div>
+
+<div class="ref-item" id="std-Name"><a class="ref-name" href="#std-Name">std.Name</a><a class="ref-of" href="#of-std-Name">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L15" target="_blank" rel="noopener" title="std.Name on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+pub trait std.Name
+```
+
+<div class="ref-members" id="of-std-Name">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Name-name" data-of="std.Name"><a class="ref-name" href="#std-Name-name">std.Name.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L16" target="_blank" rel="noopener" title="std.Name.name on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+fn std.Name.name(x: Self) -> str from {}
+```
+
+</div>
+
+<div class="ref-item" id="std-Variants"><a class="ref-name" href="#std-Variants">std.Variants</a><a class="ref-of" href="#of-std-Variants">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L96" target="_blank" rel="noopener" title="std.Variants on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+pub trait std.Variants
+```
+
+Enumerates every variant of a non-linear fieldless enum in declaration order.
+
+Unlike `std.arena.Ordinal.of` (which traps on out-of-range indices), `at` returns `None`.
+
+<div class="ref-members" id="of-std-Variants">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Variants-at" data-of="std.Variants"><a class="ref-name" href="#std-Variants-at">std.Variants.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L98" target="_blank" rel="noopener" title="std.Variants.at on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+fn std.Variants.at(index: u64) -> Option<Self>
+```
+
+<div class="ref-item" id="std-Variants-count" data-of="std.Variants"><a class="ref-name" href="#std-Variants-count">std.Variants.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L97" target="_blank" rel="noopener" title="std.Variants.count on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+fn std.Variants.count() -> u64
+```
+
+<div class="ref-item" id="std-Variants-values" data-of="std.Variants"><a class="ref-name" href="#std-Variants-values">std.Variants.values</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L99" target="_blank" rel="noopener" title="std.Variants.values on GitHub">std/meta/name.blood ↗</a></div>
+
+```blood sig
+fn std.Variants.values() -> Vec<Self>
+```
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-meta-Attr"><a class="ref-name" href="#std-meta-Attr">std.meta.Attr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta.blood#L231" target="_blank" rel="noopener" title="std.meta.Attr on GitHub">std/meta.blood ↗</a></div>
@@ -594,121 +709,6 @@ pub enum std.meta.UnOp { Neg, Not, BitNot }
 ```blood sig
 pub enum std.meta.Zip { Eq, Ord { ordering: Def } }
 ```
-
-
-## Traits
-
-<div class="ref-item" id="std-Enum"><a class="ref-name" href="#std-Enum">std.Enum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L118" target="_blank" rel="noopener" title="std.Enum on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-pub trait std.Enum
-```
-
-Derive bundle expanding to `std.Name`, `std.FromName`, `std.Variants`, and
-`std.arena.Ordinal` for non-empty, non-linear fieldless enums (empty enums are refused by
-`std.arena.Ordinal`).
-
-Override a variant's printed and parsed name with `@std.Name(text: "...")`.
-
-<div class="ref-item" id="std-EnumTag"><a class="ref-name" href="#std-EnumTag">std.EnumTag</a><a class="ref-of" href="#of-std-EnumTag">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L108" target="_blank" rel="noopener" title="std.EnumTag on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-pub trait std.EnumTag
-```
-
-Returns the zero-based declaration-order tag of any non-linear enum, including enums whose
-variants carry payloads (use `std.arena.Ordinal` when a fieldless enum also needs `of`).
-
-Note: Blood's derive expander currently attaches `T: std.EnumTag` to any type parameter named
-in a payload field (matching `std.Name`), even though `tag` ignores payload values.
-
-<div class="ref-members" id="of-std-EnumTag">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-EnumTag-tag" data-of="std.EnumTag"><a class="ref-name" href="#std-EnumTag-tag">std.EnumTag.tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L109" target="_blank" rel="noopener" title="std.EnumTag.tag on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-fn std.EnumTag.tag(x: Self) -> u64
-```
-
-</div>
-
-<div class="ref-item" id="std-FromName"><a class="ref-name" href="#std-FromName">std.FromName</a><a class="ref-of" href="#of-std-FromName">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L88" target="_blank" rel="noopener" title="std.FromName on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-pub trait std.FromName
-```
-
-Parses a non-linear fieldless enum from its printed variant name (`snake_case` by default, or
-the `@std.Name(text: "...")` override shared with `std.Name`).
-
-Refuses structs, linear enums, enums with payload fields, and enums where two variants
-produce the same printed name.
-
-<div class="ref-members" id="of-std-FromName">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-FromName-from_name" data-of="std.FromName"><a class="ref-name" href="#std-FromName-from_name">std.FromName.from_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L89" target="_blank" rel="noopener" title="std.FromName.from_name on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-fn std.FromName.from_name(text: str) -> Option<Self> from {}
-```
-
-</div>
-
-<div class="ref-item" id="std-Name"><a class="ref-name" href="#std-Name">std.Name</a><a class="ref-of" href="#of-std-Name">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L15" target="_blank" rel="noopener" title="std.Name on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-pub trait std.Name
-```
-
-<div class="ref-members" id="of-std-Name">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-Name-name" data-of="std.Name"><a class="ref-name" href="#std-Name-name">std.Name.name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L16" target="_blank" rel="noopener" title="std.Name.name on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-fn std.Name.name(x: Self) -> str from {}
-```
-
-</div>
-
-<div class="ref-item" id="std-Variants"><a class="ref-name" href="#std-Variants">std.Variants</a><a class="ref-of" href="#of-std-Variants">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L96" target="_blank" rel="noopener" title="std.Variants on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-pub trait std.Variants
-```
-
-Enumerates every variant of a non-linear fieldless enum in declaration order.
-
-Unlike `std.arena.Ordinal.of` (which traps on out-of-range indices), `at` returns `None`.
-
-<div class="ref-members" id="of-std-Variants">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-Variants-at" data-of="std.Variants"><a class="ref-name" href="#std-Variants-at">std.Variants.at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L98" target="_blank" rel="noopener" title="std.Variants.at on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-fn std.Variants.at(index: u64) -> Option<Self>
-```
-
-<div class="ref-item" id="std-Variants-count" data-of="std.Variants"><a class="ref-name" href="#std-Variants-count">std.Variants.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L97" target="_blank" rel="noopener" title="std.Variants.count on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-fn std.Variants.count() -> u64
-```
-
-<div class="ref-item" id="std-Variants-values" data-of="std.Variants"><a class="ref-name" href="#std-Variants-values">std.Variants.values</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/meta/name.blood#L99" target="_blank" rel="noopener" title="std.Variants.values on GitHub">std/meta/name.blood ↗</a></div>
-
-```blood sig
-fn std.Variants.values() -> Vec<Self>
-```
-
-</div>
 
 
 ## Functions

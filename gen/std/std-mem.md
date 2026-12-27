@@ -7,6 +7,23 @@ description: Memory: size_of, take, replace, swap, Box and arenas.
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-mem-Zeroable"><a class="ref-name" href="#std-mem-Zeroable">std.mem.Zeroable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem/zeroable.blood#L15" target="_blank" rel="noopener" title="std.mem.Zeroable on GitHub">std/mem/zeroable.blood ↗</a></div>
+
+```blood sig
+pub trait Zeroable
+```
+
+Sealed trait for plain scalar types whose all-zero bit pattern is a valid inhabitant with no
+heap ownership, linear resource, borrowed view, or padding bytes.
+
+Sealed via a `priv fn` operation and a private parameter token so only `std.mem` in `std` may
+implement it (`u8`..`u64`, `i8`..`i64`, `f16`, `f32`, `f64`, and `bool`). Always pair with
+`std.Storable` (and `std.Copy`) on generic helpers, because trait impl lookup strips outer
+`view` wrappers and `std.Copy` permits `view T`.
+
+
 ## Structs
 
 <div class="ref-item" id="std-Box"><a class="ref-name" href="#std-Box">std.Box</a><a class="ref-of" href="#of-std-Box">8 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem/box.blood#L14" target="_blank" rel="noopener" title="std.Box on GitHub">std/mem/box.blood ↗</a></div>
@@ -459,23 +476,6 @@ pub enum std.MmapTableError { Truncated { have: u64, need: u64 }, BadMagic, Unsu
 ```
 
 Why building, opening, or verifying an `MmapTable` failed.
-
-
-## Traits
-
-<div class="ref-item" id="std-mem-Zeroable"><a class="ref-name" href="#std-mem-Zeroable">std.mem.Zeroable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem/zeroable.blood#L15" target="_blank" rel="noopener" title="std.mem.Zeroable on GitHub">std/mem/zeroable.blood ↗</a></div>
-
-```blood sig
-pub trait Zeroable
-```
-
-Sealed trait for plain scalar types whose all-zero bit pattern is a valid inhabitant with no
-heap ownership, linear resource, borrowed view, or padding bytes.
-
-Sealed via a `priv fn` operation and a private parameter token so only `std.mem` in `std` may
-implement it (`u8`..`u64`, `i8`..`i64`, `f16`, `f32`, `f64`, and `bool`). Always pair with
-`std.Storable` (and `std.Copy`) on generic helpers, because trait impl lookup strips outer
-`view` wrappers and `std.Copy` permits `view T`.
 
 
 ## Services

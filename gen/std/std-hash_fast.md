@@ -7,6 +7,38 @@ description: FNV, CRC-32 hardware paths and the Hasher trait.
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-hash-Hasher"><a class="ref-name" href="#std-hash-Hasher">std.hash.Hasher</a><a class="ref-of" href="#of-std-hash-Hasher">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L318" target="_blank" rel="noopener" title="std.hash.Hasher on GitHub">std/hash_fast.blood ↗</a></div>
+
+```blood sig
+pub trait std.hash.Hasher
+```
+
+A 64-bit byte-stream hash: `update` adds bytes any number of times, `finish` reads the digest of
+everything written so far and leaves the hasher as it was. A table finishes one key at a time,
+so what it takes is a hasher it can hand a key's parts to, and the choice between a fast one
+(`WyHash`) and a plain one (`Fnv64`) belongs at the call site rather than in the table.
+
+<div class="ref-members" id="of-std-hash-Hasher">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-hash-Hasher-finish" data-of="std.hash.Hasher"><a class="ref-name" href="#std-hash-Hasher-finish">std.hash.Hasher.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L320" target="_blank" rel="noopener" title="std.hash.Hasher.finish on GitHub">std/hash_fast.blood ↗</a></div>
+
+```blood sig
+fn std.hash.Hasher.finish(h: Self) -> u64
+```
+
+<div class="ref-item" id="std-hash-Hasher-update" data-of="std.hash.Hasher"><a class="ref-name" href="#std-hash-Hasher-update">std.hash.Hasher.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L319" target="_blank" rel="noopener" title="std.hash.Hasher.update on GitHub">std/hash_fast.blood ↗</a></div>
+
+```blood sig
+fn std.hash.Hasher.update(mut h: Self, bytes: [u8])
+```
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-hash-Fnv64"><a class="ref-name" href="#std-hash-Fnv64">std.hash.Fnv64</a><a class="ref-of" href="#of-std-hash-Fnv64">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L326" target="_blank" rel="noopener" title="std.hash.Fnv64 on GitHub">std/hash_fast.blood ↗</a></div>
@@ -83,38 +115,6 @@ pub fn std.hash.WyHash.update(mut h: std.hash.WyHash, bytes: [u8])
 ```
 
 Adds `bytes` to the hash in progress.
-
-</div>
-
-
-## Traits
-
-<div class="ref-item" id="std-hash-Hasher"><a class="ref-name" href="#std-hash-Hasher">std.hash.Hasher</a><a class="ref-of" href="#of-std-hash-Hasher">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L318" target="_blank" rel="noopener" title="std.hash.Hasher on GitHub">std/hash_fast.blood ↗</a></div>
-
-```blood sig
-pub trait std.hash.Hasher
-```
-
-A 64-bit byte-stream hash: `update` adds bytes any number of times, `finish` reads the digest of
-everything written so far and leaves the hasher as it was. A table finishes one key at a time,
-so what it takes is a hasher it can hand a key's parts to, and the choice between a fast one
-(`WyHash`) and a plain one (`Fnv64`) belongs at the call site rather than in the table.
-
-<div class="ref-members" id="of-std-hash-Hasher">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-hash-Hasher-finish" data-of="std.hash.Hasher"><a class="ref-name" href="#std-hash-Hasher-finish">std.hash.Hasher.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L320" target="_blank" rel="noopener" title="std.hash.Hasher.finish on GitHub">std/hash_fast.blood ↗</a></div>
-
-```blood sig
-fn std.hash.Hasher.finish(h: Self) -> u64
-```
-
-<div class="ref-item" id="std-hash-Hasher-update" data-of="std.hash.Hasher"><a class="ref-name" href="#std-hash-Hasher-update">std.hash.Hasher.update</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/hash_fast.blood#L319" target="_blank" rel="noopener" title="std.hash.Hasher.update on GitHub">std/hash_fast.blood ↗</a></div>
-
-```blood sig
-fn std.hash.Hasher.update(mut h: Self, bytes: [u8])
-```
 
 </div>
 

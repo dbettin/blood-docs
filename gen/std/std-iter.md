@@ -7,25 +7,6 @@ description: Ranges and the Iter trait.
 
 <div class="ref-start"></div>
 
-## Structs
-
-<div class="ref-item" id="std-InclusiveRange"><a class="ref-name" href="#std-InclusiveRange">std.InclusiveRange</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/iter.blood#L52" target="_blank" rel="noopener" title="std.InclusiveRange on GitHub">std/iter.blood ↗</a></div>
-
-```blood sig
-pub struct std.InclusiveRange { cur: u64, end: u64, done: bool }
-```
-
-Inclusive `u64` range cursor `cur..=end`, stopping at `end` instead of adding one past it.
-
-<div class="ref-item" id="std-Range"><a class="ref-name" href="#std-Range">std.Range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/iter.blood#L22" target="_blank" rel="noopener" title="std.Range on GitHub">std/iter.blood ↗</a></div>
-
-```blood sig
-pub struct std.Range { cur: u64, end: u64 }
-```
-
-Half-open `u64` range cursor `cur..end`.
-
-
 ## Traits
 
 <div class="ref-item" id="std-Iter"><a class="ref-name" href="#std-Iter">std.Iter</a><a class="ref-of" href="#of-std-Iter">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/iter.blood#L16" target="_blank" rel="noopener" title="std.Iter on GitHub">std/iter.blood ↗</a></div>
@@ -45,6 +26,25 @@ fn std.Iter.next(mut s: Self) -> Option<T> from {}
 ```
 
 </div>
+
+
+## Structs
+
+<div class="ref-item" id="std-InclusiveRange"><a class="ref-name" href="#std-InclusiveRange">std.InclusiveRange</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/iter.blood#L52" target="_blank" rel="noopener" title="std.InclusiveRange on GitHub">std/iter.blood ↗</a></div>
+
+```blood sig
+pub struct std.InclusiveRange { cur: u64, end: u64, done: bool }
+```
+
+Inclusive `u64` range cursor `cur..=end`, stopping at `end` instead of adding one past it.
+
+<div class="ref-item" id="std-Range"><a class="ref-name" href="#std-Range">std.Range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/iter.blood#L22" target="_blank" rel="noopener" title="std.Range on GitHub">std/iter.blood ↗</a></div>
+
+```blood sig
+pub struct std.Range { cur: u64, end: u64 }
+```
+
+Half-open `u64` range cursor `cur..end`.
 
 
 ## Functions

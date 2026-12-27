@@ -7,6 +7,106 @@ description: Number parsing, conversions and the Eq, Ord, Hash and Default trait
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-Default"><a class="ref-name" href="#std-Default">std.Default</a><a class="ref-of" href="#of-std-Default">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L166" target="_blank" rel="noopener" title="std.Default on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub trait Default
+```
+
+The starting value: zero, `false`, `""`, an empty container, `None`, for a derived struct
+each field's own default, and for a derived enum the single variant marked with
+`@std.Default(default)`. A trait function that returns `Self` takes its impl from where its
+value goes, so `let p: Point = std.Default.default();` names no type.
+
+<div class="ref-members" id="of-std-Default">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Default-default" data-of="std.Default"><a class="ref-name" href="#std-Default-default">std.Default.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L167" target="_blank" rel="noopener" title="std.Default.default on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+fn std.Default.default() -> Self from {}
+```
+
+</div>
+
+<div class="ref-item" id="std-Eq"><a class="ref-name" href="#std-Eq">std.Eq</a><a class="ref-of" href="#of-std-Eq">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L129" target="_blank" rel="noopener" title="std.Eq on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub trait Eq
+```
+
+Field-by-field equality.
+
+<div class="ref-members" id="of-std-Eq">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Eq-eq" data-of="std.Eq"><a class="ref-name" href="#std-Eq-eq">std.Eq.eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L130" target="_blank" rel="noopener" title="std.Eq.eq on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+fn std.Eq.eq(a: Self, b: Self) -> bool
+```
+
+</div>
+
+<div class="ref-item" id="std-Hash"><a class="ref-name" href="#std-Hash">std.Hash</a><a class="ref-of" href="#of-std-Hash">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L156" target="_blank" rel="noopener" title="std.Hash on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub trait Hash
+```
+
+A 64-bit FNV-1a hash of the fields in order (and an enum's variant position first).
+
+<div class="ref-members" id="of-std-Hash">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Hash-hash" data-of="std.Hash"><a class="ref-name" href="#std-Hash-hash">std.Hash.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L157" target="_blank" rel="noopener" title="std.Hash.hash on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+fn std.Hash.hash(v: Self) -> u64
+```
+
+</div>
+
+<div class="ref-item" id="std-Ord"><a class="ref-name" href="#std-Ord">std.Ord</a><a class="ref-of" href="#of-std-Ord">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L145" target="_blank" rel="noopener" title="std.Ord on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+pub trait Ord
+```
+
+A total order: `cmp` answers `Equal` exactly when two values are the same, and reverses
+itself when the arguments swap, so a sorted `Vec<T>` searches and sorts the same everywhere.
+Lexicographic: the first field that differs decides; an enum's variants order by position
+first. A float NaN is the one value that compares with nothing, so `unordered` names it and
+`std.num.min`, `max` and `clamp` return the other operand rather than a NaN.
+
+<div class="ref-members" id="of-std-Ord">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-Ord-cmp" data-of="std.Ord"><a class="ref-name" href="#std-Ord-cmp">std.Ord.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L146" target="_blank" rel="noopener" title="std.Ord.cmp on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+fn std.Ord.cmp(a: Self, b: Self) -> Ordering
+```
+
+<div class="ref-item" id="std-Ord-unordered" data-of="std.Ord"><a class="ref-name" href="#std-Ord-unordered">std.Ord.unordered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L150" target="_blank" rel="noopener" title="std.Ord.unordered on GitHub">std/num.blood ↗</a></div>
+
+```blood sig
+fn std.Ord.unordered(v: Self) -> bool
+```
+
+Whether `v` is unordered, as a float NaN is: no other value takes its place in `cmp`, so
+`min`, `max` and `clamp` skip it. A type derived with `@derive(std.Ord)` answers whether
+any field of it does.
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-DefaultAttrs"><a class="ref-name" href="#std-DefaultAttrs">std.DefaultAttrs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L172" target="_blank" rel="noopener" title="std.DefaultAttrs on GitHub">std/num.blood ↗</a></div>
@@ -212,106 +312,6 @@ pub fn std.NonZeroU8.new(v: u8) -> std.Option<std.NonZeroU8>
 ```
 
 Returns `.Some(v)` when `v != 0`, or `.None` when `v == 0`.
-
-</div>
-
-
-## Traits
-
-<div class="ref-item" id="std-Default"><a class="ref-name" href="#std-Default">std.Default</a><a class="ref-of" href="#of-std-Default">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L166" target="_blank" rel="noopener" title="std.Default on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub trait Default
-```
-
-The starting value: zero, `false`, `""`, an empty container, `None`, for a derived struct
-each field's own default, and for a derived enum the single variant marked with
-`@std.Default(default)`. A trait function that returns `Self` takes its impl from where its
-value goes, so `let p: Point = std.Default.default();` names no type.
-
-<div class="ref-members" id="of-std-Default">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-Default-default" data-of="std.Default"><a class="ref-name" href="#std-Default-default">std.Default.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L167" target="_blank" rel="noopener" title="std.Default.default on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-fn std.Default.default() -> Self from {}
-```
-
-</div>
-
-<div class="ref-item" id="std-Eq"><a class="ref-name" href="#std-Eq">std.Eq</a><a class="ref-of" href="#of-std-Eq">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L129" target="_blank" rel="noopener" title="std.Eq on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub trait Eq
-```
-
-Field-by-field equality.
-
-<div class="ref-members" id="of-std-Eq">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-Eq-eq" data-of="std.Eq"><a class="ref-name" href="#std-Eq-eq">std.Eq.eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L130" target="_blank" rel="noopener" title="std.Eq.eq on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-fn std.Eq.eq(a: Self, b: Self) -> bool
-```
-
-</div>
-
-<div class="ref-item" id="std-Hash"><a class="ref-name" href="#std-Hash">std.Hash</a><a class="ref-of" href="#of-std-Hash">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L156" target="_blank" rel="noopener" title="std.Hash on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub trait Hash
-```
-
-A 64-bit FNV-1a hash of the fields in order (and an enum's variant position first).
-
-<div class="ref-members" id="of-std-Hash">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-Hash-hash" data-of="std.Hash"><a class="ref-name" href="#std-Hash-hash">std.Hash.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L157" target="_blank" rel="noopener" title="std.Hash.hash on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-fn std.Hash.hash(v: Self) -> u64
-```
-
-</div>
-
-<div class="ref-item" id="std-Ord"><a class="ref-name" href="#std-Ord">std.Ord</a><a class="ref-of" href="#of-std-Ord">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L145" target="_blank" rel="noopener" title="std.Ord on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-pub trait Ord
-```
-
-A total order: `cmp` answers `Equal` exactly when two values are the same, and reverses
-itself when the arguments swap, so a sorted `Vec<T>` searches and sorts the same everywhere.
-Lexicographic: the first field that differs decides; an enum's variants order by position
-first. A float NaN is the one value that compares with nothing, so `unordered` names it and
-`std.num.min`, `max` and `clamp` return the other operand rather than a NaN.
-
-<div class="ref-members" id="of-std-Ord">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-Ord-cmp" data-of="std.Ord"><a class="ref-name" href="#std-Ord-cmp">std.Ord.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L146" target="_blank" rel="noopener" title="std.Ord.cmp on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-fn std.Ord.cmp(a: Self, b: Self) -> Ordering
-```
-
-<div class="ref-item" id="std-Ord-unordered" data-of="std.Ord"><a class="ref-name" href="#std-Ord-unordered">std.Ord.unordered</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/num.blood#L150" target="_blank" rel="noopener" title="std.Ord.unordered on GitHub">std/num.blood ↗</a></div>
-
-```blood sig
-fn std.Ord.unordered(v: Self) -> bool
-```
-
-Whether `v` is unordered, as a float NaN is: no other value takes its place in `cmp`, so
-`min`, `max` and `clamp` skip it. A type derived with `@derive(std.Ord)` answers whether
-any field of it does.
 
 </div>
 

@@ -7,6 +7,40 @@ description: std.mem.Arena: scratch memory freed all at once when a provide bloc
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-arena-Ordinal"><a class="ref-name" href="#std-arena-Ordinal">std.arena.Ordinal</a><a class="ref-of" href="#of-std-arena-Ordinal">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/arena.blood#L23" target="_blank" rel="noopener" title="std.arena.Ordinal on GitHub">std/arena.blood ↗</a></div>
+
+```blood sig
+pub trait Ordinal
+```
+
+Dense table coordinate convertible to and from a zero-based `u64` index.
+
+Derive with `@derive(std.arena.Ordinal)` on any non-linear single-field struct wrapping
+`u8`, `u16`, `u32`, `u64`, or a non-generic refinement of one (such as `NonMaxU32`), or on
+any non-linear fieldless enum with at least one variant (phantom type parameters are allowed
+and receive no `Ordinal` bound).
+
+<div class="ref-members" id="of-std-arena-Ordinal">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-arena-Ordinal-index" data-of="std.arena.Ordinal"><a class="ref-name" href="#std-arena-Ordinal-index">std.arena.Ordinal.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/arena.blood#L25" target="_blank" rel="noopener" title="std.arena.Ordinal.index on GitHub">std/arena.blood ↗</a></div>
+
+```blood sig
+fn std.arena.Ordinal.index(id: Self) -> u64
+```
+
+<div class="ref-item" id="std-arena-Ordinal-of" data-of="std.arena.Ordinal"><a class="ref-name" href="#std-arena-Ordinal-of">std.arena.Ordinal.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/arena.blood#L24" target="_blank" rel="noopener" title="std.arena.Ordinal.of on GitHub">std/arena.blood ↗</a></div>
+
+```blood sig
+fn std.arena.Ordinal.of(value: u64) -> Self from {}
+```
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-arena-Arena"><a class="ref-name" href="#std-arena-Arena">std.arena.Arena</a><a class="ref-of" href="#of-std-arena-Arena">25 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/arena.blood#L225" target="_blank" rel="noopener" title="std.arena.Arena on GitHub">std/arena.blood ↗</a></div>
@@ -304,40 +338,6 @@ pub fn SlabArena.used(s: SlabArena) -> u64
 
 ```blood sig
 pub fn SlabArena.with_min_bytes(min_bytes: u64) -> SlabArena
-```
-
-</div>
-
-
-## Traits
-
-<div class="ref-item" id="std-arena-Ordinal"><a class="ref-name" href="#std-arena-Ordinal">std.arena.Ordinal</a><a class="ref-of" href="#of-std-arena-Ordinal">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/arena.blood#L23" target="_blank" rel="noopener" title="std.arena.Ordinal on GitHub">std/arena.blood ↗</a></div>
-
-```blood sig
-pub trait Ordinal
-```
-
-Dense table coordinate convertible to and from a zero-based `u64` index.
-
-Derive with `@derive(std.arena.Ordinal)` on any non-linear single-field struct wrapping
-`u8`, `u16`, `u32`, `u64`, or a non-generic refinement of one (such as `NonMaxU32`), or on
-any non-linear fieldless enum with at least one variant (phantom type parameters are allowed
-and receive no `Ordinal` bound).
-
-<div class="ref-members" id="of-std-arena-Ordinal">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-arena-Ordinal-index" data-of="std.arena.Ordinal"><a class="ref-name" href="#std-arena-Ordinal-index">std.arena.Ordinal.index</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/arena.blood#L25" target="_blank" rel="noopener" title="std.arena.Ordinal.index on GitHub">std/arena.blood ↗</a></div>
-
-```blood sig
-fn std.arena.Ordinal.index(id: Self) -> u64
-```
-
-<div class="ref-item" id="std-arena-Ordinal-of" data-of="std.arena.Ordinal"><a class="ref-name" href="#std-arena-Ordinal-of">std.arena.Ordinal.of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/arena.blood#L24" target="_blank" rel="noopener" title="std.arena.Ordinal.of on GitHub">std/arena.blood ↗</a></div>
-
-```blood sig
-fn std.arena.Ordinal.of(value: u64) -> Self from {}
 ```
 
 </div>

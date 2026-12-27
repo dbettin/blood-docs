@@ -7,6 +7,29 @@ description: The services programs use to reach the outside world: files, stdio,
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-sys-ToShArg"><a class="ref-name" href="#std-sys-ToShArg">std.sys.ToShArg</a><a class="ref-of" href="#of-std-sys-ToShArg">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/sys/sh.blood#L70" target="_blank" rel="noopener" title="std.sys.ToShArg on GitHub">std/sys/sh.blood ↗</a></div>
+
+```blood sig
+pub trait std.sys.ToShArg
+```
+
+Appends `Self` verbatim into the active argument of [`std.sys.ShBuilder`](std-sys.html#std-sys-ShBuilder).
+
+<div class="ref-members" id="of-std-sys-ToShArg">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-sys-ToShArg-write_sh_arg" data-of="std.sys.ToShArg"><a class="ref-name" href="#std-sys-ToShArg-write_sh_arg">std.sys.ToShArg.write_sh_arg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/sys/sh.blood#L71" target="_blank" rel="noopener" title="std.sys.ToShArg.write_sh_arg on GitHub">std/sys/sh.blood ↗</a></div>
+
+```blood sig
+fn std.sys.ToShArg.write_sh_arg(v: Self, mut b: ShBuilder)
+```
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-os-DirListing"><a class="ref-name" href="#std-os-DirListing">std.os.DirListing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/sys/fs/stat.blood#L515" target="_blank" rel="noopener" title="std.os.DirListing on GitHub">std/sys/fs/stat.blood ↗</a></div>
@@ -4667,29 +4690,6 @@ pub type std.sys.Width = u64 where self >= 1
 ```
 
 A batch's concurrency: how many children run at once, always at least one.
-
-
-## Traits
-
-<div class="ref-item" id="std-sys-ToShArg"><a class="ref-name" href="#std-sys-ToShArg">std.sys.ToShArg</a><a class="ref-of" href="#of-std-sys-ToShArg">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/sys/sh.blood#L70" target="_blank" rel="noopener" title="std.sys.ToShArg on GitHub">std/sys/sh.blood ↗</a></div>
-
-```blood sig
-pub trait std.sys.ToShArg
-```
-
-Appends `Self` verbatim into the active argument of [`std.sys.ShBuilder`](std-sys.html#std-sys-ShBuilder).
-
-<div class="ref-members" id="of-std-sys-ToShArg">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-sys-ToShArg-write_sh_arg" data-of="std.sys.ToShArg"><a class="ref-name" href="#std-sys-ToShArg-write_sh_arg">std.sys.ToShArg.write_sh_arg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/sys/sh.blood#L71" target="_blank" rel="noopener" title="std.sys.ToShArg.write_sh_arg on GitHub">std/sys/sh.blood ↗</a></div>
-
-```blood sig
-fn std.sys.ToShArg.write_sh_arg(v: Self, mut b: ShBuilder)
-```
-
-</div>
 
 
 ## Services

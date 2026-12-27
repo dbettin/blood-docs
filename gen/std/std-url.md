@@ -7,6 +7,34 @@ description: URL parsing and building.
 
 <div class="ref-start"></div>
 
+## Traits
+
+<div class="ref-item" id="std-url-ToPart"><a class="ref-name" href="#std-url-ToPart">std.url.ToPart</a><a class="ref-of" href="#of-std-url-ToPart">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L69" target="_blank" rel="noopener" title="std.url.ToPart on GitHub">std/url/builder.blood ↗</a></div>
+
+```blood sig
+pub trait std.url.ToPart
+```
+
+Formats `Self` into an active [`std.url.Builder`](std-url.html#std-url-Builder) using its current zone rules.
+
+Implemented for `str`, `bool`, `u8`–`u64`, `i8`–`i64`, and [`std.url.Url`](std-url.html#std-url-Url). `Option<T>` is
+intentionally omitted because a hole cannot rewrite surrounding delimiters such as `&k=`.
+[`std.url.Builder.val`](std-url.html#std-url-Builder-val) prepares the active hole once before invoking `write_url_part`,
+while direct calls through `write_url_part` or `push_*_part` prepare the hole when standalone.
+
+<div class="ref-members" id="of-std-url-ToPart">
+
+<p class="ref-sub">Methods</p>
+
+<div class="ref-item" id="std-url-ToPart-write_url_part" data-of="std.url.ToPart"><a class="ref-name" href="#std-url-ToPart-write_url_part">std.url.ToPart.write_url_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L70" target="_blank" rel="noopener" title="std.url.ToPart.write_url_part on GitHub">std/url/builder.blood ↗</a></div>
+
+```blood sig
+fn std.url.ToPart.write_url_part(v: Self, mut b: Builder)
+```
+
+</div>
+
+
 ## Structs
 
 <div class="ref-item" id="std-url-Builder"><a class="ref-name" href="#std-url-Builder">std.url.Builder</a><a class="ref-of" href="#of-std-url-Builder">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L54" target="_blank" rel="noopener" title="std.url.Builder on GitHub">std/url/builder.blood ↗</a></div>
@@ -220,34 +248,6 @@ Encoding applied to query keys and values by [`std.url.push_query`](std-url.html
 
 - `Form`: HTML form encoding (`application/x-www-form-urlencoded`, matching [`std.url.encode_form`](std-url.html#std-url-encode_form)): space becomes `+` and `*` stays literal.
 - `Percent`: RFC 3986 §2.3 component encoding (matching [`std.url.encode_component`](std-url.html#std-url-encode_component)): space becomes `%20` and every byte outside `A`-`Z`, `a`-`z`, `0`-`9`, `-`, `.`, `_`, `~` (including `*`) is `%XX`.
-
-
-## Traits
-
-<div class="ref-item" id="std-url-ToPart"><a class="ref-name" href="#std-url-ToPart">std.url.ToPart</a><a class="ref-of" href="#of-std-url-ToPart">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L69" target="_blank" rel="noopener" title="std.url.ToPart on GitHub">std/url/builder.blood ↗</a></div>
-
-```blood sig
-pub trait std.url.ToPart
-```
-
-Formats `Self` into an active [`std.url.Builder`](std-url.html#std-url-Builder) using its current zone rules.
-
-Implemented for `str`, `bool`, `u8`–`u64`, `i8`–`i64`, and [`std.url.Url`](std-url.html#std-url-Url). `Option<T>` is
-intentionally omitted because a hole cannot rewrite surrounding delimiters such as `&k=`.
-[`std.url.Builder.val`](std-url.html#std-url-Builder-val) prepares the active hole once before invoking `write_url_part`,
-while direct calls through `write_url_part` or `push_*_part` prepare the hole when standalone.
-
-<div class="ref-members" id="of-std-url-ToPart">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-url-ToPart-write_url_part" data-of="std.url.ToPart"><a class="ref-name" href="#std-url-ToPart-write_url_part">std.url.ToPart.write_url_part</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/url/builder.blood#L70" target="_blank" rel="noopener" title="std.url.ToPart.write_url_part on GitHub">std/url/builder.blood ↗</a></div>
-
-```blood sig
-fn std.url.ToPart.write_url_part(v: Self, mut b: Builder)
-```
-
-</div>
 
 
 ## Functions
