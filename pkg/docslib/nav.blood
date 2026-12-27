@@ -54,7 +54,7 @@ priv fn section(title: str, pages: [str]) -> Section {
 /// The sidebar sections. The build adds the generated module pages, in `std_groups` order, to Libraries.
 pub fn nav() -> Vec<Section> {
     [
-        section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground", "about"]),
+        section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground", "glossary", "about"]),
         Section {
             title: "Language"
             pages: ["basics", "control-flow", "functions", "common-types", "types", "patterns", "text-bytes", "generics-traits", "refinement-contracts", "derive", "comptime"]
@@ -173,6 +173,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "introduction" => "Introduction",
         "install" => "Install",
         "playground" => "Playground",
+        "glossary" => "Glossary",
         "control-flow" => "Control flow",
         "derive" => "Derive",
         "errors" => "Errors",
