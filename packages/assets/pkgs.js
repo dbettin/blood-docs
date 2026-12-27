@@ -116,7 +116,7 @@
   const list = $('#cards')
   if (list) {
     const cards = $$('.card', list)
-    const q = $('#q'), cat = $('#cat'), sort = $('#sort'), libs = $('#libs'), safe = $('#safe'), nocaps = $('#nocaps')
+    const q = $('#q'), cat = $('#cat'), sort = $('#sort'), noApps = $('#no-apps'), noC = $('#no-c'), noCrypto = $('#no-crypto'), noPerms = $('#no-perms')
     let kind = 'all'
     let rated = {}
     const state = new URLSearchParams(location.search)
@@ -176,9 +176,10 @@
         const f = c.dataset.flags
         return (kind === 'all' || c.dataset.kind === kind) &&
           (!cat.value || c.dataset.cat === cat.value) &&
-          (!libs.checked || !f.includes('app')) &&
-          (!safe.checked || !(f.includes('native') || f.includes('unaudited'))) &&
-          (!nocaps.checked || !f.includes('caps')) &&
+          (!noApps.checked || !f.includes('app')) &&
+          (!noC.checked || !f.includes('native')) &&
+          (!noCrypto.checked || !f.includes('unaudited')) &&
+          (!noPerms.checked || !(f.includes('caps') || f.includes('native'))) &&
           words.every((w) => c.dataset.text.includes(w))
       })
       matches = shown
@@ -203,8 +204,8 @@
         redraw()
       })
     })
-    for (const el of [q, cat, sort, libs, safe, nocaps]) el.addEventListener('input', apply)
-    for (const el of [cat, sort, libs, safe, nocaps]) el.addEventListener('change', redraw)
+    for (const el of [q, cat, sort, noApps, noC, noCrypto, noPerms]) el.addEventListener('input', apply)
+    for (const el of [cat, sort, noApps, noC, noCrypto, noPerms]) el.addEventListener('change', redraw)
     apply()
     ratings.then((all) => {
       rated = all

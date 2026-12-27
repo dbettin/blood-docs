@@ -33,7 +33,7 @@
 
 - **3,308 packages.** 90 ship with Blood 0.0.24, and 3,218 come from 1,082 GitHub repositories.
 - **A page per package** with the command to add it, the capabilities it asks for, its README, its dependencies and, for Blood's own packages, every public item with its signature.
-- **Search and filters** by name, category, kind, and whether a package uses native code or unaudited crypto. Press `/` to search from any page.
+- **Search and filters** by name, category, kind, and whether a package links C code, uses unaudited crypto or needs permissions. Press `/` to search from any page.
 - **A source browser** at `/src/`, with highlighted files and links to each line. It's its own package, [`srcview`](../pkg/srcview/), which other Blood sites can add.
 - **A score you can check** line by line, and star ratings from visitors.
 - **An MCP server** at `/mcp`, so agents can search packages, read their pages and read their source.

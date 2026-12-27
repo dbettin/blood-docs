@@ -16,16 +16,20 @@
     </div>
     <div class="selects">
       <label>Category <select id="cat"><option value="">Any</option>{{CATEGORIES}}</select></label>
-      <label>Sort <select id="sort">
-        <option value="score">Score</option>
-        <option value="rating">Rating</option>
-        <option value="updated">Recently changed</option>
-        <option value="stars">GitHub stars</option>
-        <option value="name">Name</option>
+      <label>Sort by <select id="sort">
+        <option value="score">Best score</option>
+        <option value="rating">Best rating</option>
+        <option value="updated">Last updated</option>
+        <option value="stars">Most GitHub stars</option>
+        <option value="name">Name, A to Z</option>
       </select></label>
-      <label class="check"><input type="checkbox" id="libs"> Libraries only</label>
-      <label class="check"><input type="checkbox" id="safe"> No native code or unaudited crypto</label>
-      <label class="check"><input type="checkbox" id="nocaps"> Asks for nothing</label>
+    </div>
+    <div class="selects" role="group" aria-labelledby="hide-label">
+      <span id="hide-label">Hide</span>
+      <label class="check" title="Packages that build a program you run"><input type="checkbox" id="no-apps"> Apps</label>
+      <label class="check" title="Packages that link C code"><input type="checkbox" id="no-c"> C code</label>
+      <label class="check" title="Packages that are, or build on, Blood's unaudited cryptography or TLS"><input type="checkbox" id="no-crypto"> Unaudited crypto</label>
+      <label class="check" title="Packages you have to give access to something, such as files, the network or C code"><input type="checkbox" id="no-perms"> Anything that needs permissions</label>
     </div>
     <p class="count" aria-live="polite"><span id="shown">{{TOTAL}}</span> shown</p>
   </section>

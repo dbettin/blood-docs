@@ -103,7 +103,7 @@ pub fn flags(l: pkglib.Listing) -> str {
     if l.kind == "blood" { out.push_str("<span class=\"tag own\" title=\"Ships in Blood's own repository\">Blood's own</span>") }
     if l.early { out.push_str("<span class=\"tag early\" title=\"Blood's package list marks it early: the least tested and used\">early</span>") }
     if l.unaudited { out.push_str("<span class=\"tag warn\" title=\"Is or builds on Blood's unaudited cryptography or TLS\">unaudited crypto</span>") }
-    if l.native { out.push_str("<span class=\"tag\" title=\"Links C code\">native</span>") }
+    if l.native { out.push_str("<span class=\"tag\" title=\"Links C code\">C code</span>") }
     if l.program { out.push_str("<span class=\"tag\" title=\"Has an entry point, so it builds a program\">app</span>") }
     pagelib.to_text(out)
 }
@@ -234,7 +234,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
     fact(mut out, "Last change", if l.updated.len() >= 10 { l.updated[0..10].clone() } else { "Unknown" })
     if l.kind == "community" { fact(mut out, "GitHub stars", "${l.stars}") }
     fact(mut out, "Can use", caps_text(l))
-    if l.native { fact(mut out, "Native code", "Links C code, so adding it needs <code>--allow-ffi</code>.") }
+    if l.native { fact(mut out, "C code", "Adding it needs <code>--allow-ffi</code>.") }
     fact(mut out, "Depends on", dep_links(l, pages))
     if !l.members.is_empty() {
         let ms: Vec<str> = []
