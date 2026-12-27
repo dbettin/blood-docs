@@ -9,7 +9,6 @@ pub const UNOFFICIAL: str = "Unofficial. This site is a community project. It is
 pub struct Shell {
     pub title: str
     pub description: str
-    pub body: str
     pub md: str = ""
     /// The sidebar entry to mark, from `docslib.nav`.
     pub current: str = docslib.PACKAGES_URL
@@ -20,9 +19,15 @@ pub struct Shell {
     pub updated: str = ""
 }
 
-/// The whole HTML document for a page, in the docs' frame. `modules` are the std module pages the
-/// sidebar lists.
-pub fn shell(s: Shell, logo: str, modules: [str]) -> str {
+/// The site's stylesheets and script, as web_build named them.
+pub struct Files {
+    pub css: Vec<str>
+    pub js: str
+}
+
+/// The whole page, in the docs' frame, around what `body` draws. `modules` are the std module
+/// pages the sidebar lists.
+pub fn shell(s: Shell, f: Files, logo: str, modules: [str], body: (mut web.View<web.NoMsg>) -> ()) -> web.Document {
     let nav: Vec<docslib.Section> = []
     let titles: Map<str, str> = Map.new()
     for sec in docslib.nav() {
@@ -32,10 +37,9 @@ pub fn shell(s: Shell, logo: str, modules: [str]) -> str {
         nav.push(one)
     }
     let scanned = if s.updated == "" { "" } else { " Community packages were last scanned from GitHub ${s.updated}." }
-    pagelib.shell(pagelib.Shell {
+    let frame = pagelib.Shell {
         title: s.title.clone()
         description: s.description.clone()
-        body: s.body.clone()
         current: s.current.clone()
         version: pkglib.BLOOD_VERSION
         body_class: "pk ${s.body_class}"
@@ -43,15 +47,15 @@ pub fn shell(s: Shell, logo: str, modules: [str]) -> str {
         // The docs are the site above `/packages`. A copy served on its own links to the public docs.
         docs: if s.base == "" { "https://blood-docs.exe.xyz/" } else { "/" }
         packages: "${s.base}/"
-        assets: "${s.base}/assets/"
         llms: "${s.base}/llms.txt"
-        head: "\n<link rel=\"stylesheet\" href=\"${s.base}/assets/pkgs.css\">\n<link rel=\"alternate\" type=\"application/json\" href=\"${s.base}/packages.json\" title=\"Every package as JSON\">"
         foot: "<p class=\"scanned\">Package code belongs to its authors and was not reviewed here.$scanned</p>"
-        body_attrs: " data-base=\"${s.base}\""
         search_label: "Search packages"
         search_hint: "Search: csv, http, sqlite, Cursor…"
-        script: "pkgs.js"
-    }, logo, nav, titles)
+    }
+    let a = pagelib.Assets { dir: "${s.base}/assets/", css: f.css.clone(), scripts: [f.js.clone()], base: s.base.clone() }
+    let d = pagelib.frame(frame, a, logo, nav, titles, body)
+    d.head.alternate("${s.base}/packages.json", "application/json", "Every package as JSON")
+    d
 }
 
 /// The seven checks of the score as one bar of 100 points, each part as wide as the points it

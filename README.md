@@ -50,13 +50,15 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 |---|---|
 | `pkg/docslib` | Sidebar order, code-block parsing, syntax highlighting and the playground's package, shared by the others |
 | `pkg/blooddoc` | The API reference's layout for std and the package pages, with examples you can run. A package of its own: [its README](pkg/blooddoc/README.md) |
-| `pkg/pagelib` | Markdown to HTML and the links on names, shared with the package site |
-| `apps/docsbuild` | Markdown to HTML, search index, per-page Markdown, `llms.txt` |
+| `pkg/pagelib` | Markdown to HTML, the links on names and the frame around every page, shared with the package site |
+| `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt` and `sitemap.xml` |
 | `apps/docsverify` | Compiles every example and runs its tests |
 | `apps/docsgen` | `std`, `packages`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
 | `examples` | The API reference's examples, one file per page, as Blood that builds and runs: `blood run examples.std_time.main` |
 | `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
 | `apps/docsmcp` | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`) |
+
+Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `pagelib.frame` draws the top bar, sidebar and footer with its views, and its `web_build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `pagelib.render` and `blooddoc`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
 
 `gen/` holds pages generated from the installed compiler. Rebuild them with:
 

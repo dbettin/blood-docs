@@ -8,6 +8,6 @@ Package {
     deps: [
         Dep { name: "pkglib" }
         Dep { name: "pkgsgen" }
-        Dep { name: "pkgsbuild" }
+        Dep { name: "pkgsbuild", caps: [.Fs, .Stdio] }
     ]
 }

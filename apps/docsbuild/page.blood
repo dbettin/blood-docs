@@ -1,64 +1,71 @@
 namespace docsbuild
 
-// A Markdown page's article. The frame around every page is `pagelib.shell`.
+// A Markdown page's article, as a blood-web view. The frame around every page is `pagelib.frame`.
+
+priv fn raw(mut v: web.View<web.NoMsg>, html: str) {
+    v.raw_html(web.SafeHtml.raw_trusted(html.clone()))
+}
+
+/// The heading row of a page: where it sits, and the menu that copies it for an agent.
+priv fn page_head(mut v: web.View<web.NoMsg>, page: Page) {
+    v.div { v =>
+        v.class("page-head")
+        if list_of(page.slug) is .Some(_) {
+            let crumbs = std.bytes.Bytes.new()
+            push_crumbs(mut crumbs, page.slug, page.section, page.title)
+            raw(mut v, pagelib.to_text(crumbs))
+        } else {
+            v.div { v => v.class("eyebrow"); v.text(page.section) }
+        }
+        v.details { v =>
+            v.class("agent-menu"); v.data("md", "${page.slug}.md"); v.data("title", page.title)
+            v.summary { v => v.class("act"); v.span { v => v.class("am-label"); v.text("Copy for agent") } }
+            v.div { v =>
+                v.class("am-items")
+                v.button { v => v.type_attr("button"); v.data("act", "copy-md"); v.text("Copy page"); v.small { v => v.text("The whole page as Markdown") } }
+                v.button { v => v.type_attr("button"); v.data("act", "copy-prompt"); v.text("Copy prompt"); v.small { v => v.text("Points an agent at this page") } }
+                v.a("${page.slug}.md") { v => v.text("View Markdown"); v.small { v => v.text("Opens ${page.slug}.md") } }
+            }
+        }
+    }
+}
+
+priv fn pager_link(mut v: web.View<web.NoMsg>, cls: str, label: str, page: Option<view Page>) {
+    if page is .Some(p) {
+        v.a("${p.slug}.html") { v => v.class(cls); v.span { v => v.text(label) }; v.text(p.title) }
+    } else {
+        v.span { _v => () }
+    }
+}
 
 /// The `<main>` of a Markdown page: heading, actions, body, pager and footer, then the toc.
-pub fn article(page: Page, version: str, r: pagelib.Rendered, prev: Option<view Page>, next: Option<view Page>) -> str {
-    let out = std.bytes.Bytes.with_capacity(r.html.len() + 4096)
-    let slug = page.slug.clone()
-    out.push_str("<main id=\"main\" class=\"content\">\n    <article>\n      <div class=\"page-head\">\n        ")
-    if list_of(slug) is .Some(_) { push_crumbs(mut out, slug, page.section, page.title) } else {
-        out.push_str("<div class=\"eyebrow\">")
-        pagelib.push_esc(mut out, page.section)
-        out.push_str("</div>")
-    }
-    out.push_str("\n        <details class=\"agent-menu\" data-md=\"$slug.md\" data-title=\"")
-    pagelib.push_esc(mut out, page.title)
-    out.push_str(r##"">
-          <summary class="act"><span class="am-label">Copy for agent</span></summary>
-          <div class="am-items">
-            <button type="button" data-act="copy-md">Copy page<small>The whole page as Markdown</small></button>
-            <button type="button" data-act="copy-prompt">Copy prompt<small>Points an agent at this page</small></button>
-            <a href=""##)
-    out.push_str("$slug.md\">View Markdown<small>Opens $slug.md</small></a>\n          </div>\n        </details>\n      </div>\n      <h1>")
-    pagelib.push_esc(mut out, page.title)
-    out.push_str("</h1>\n      ")
-    if page.description != "" {
-        out.push_str("<p class=\"lede\">")
-        pagelib.push_esc(mut out, page.description)
-        out.push_str("</p>")
-    }
-    out.push_str("\n      ")
-    out.push_str(r.html)
-    out.push_str("\n    </article>\n    <nav class=\"pager\" aria-label=\"Next and previous\">\n      ")
-    if prev is .Some(p) {
-        out.push_str("<a class=\"prev\" href=\"${p.slug}.html\"><span>Previous</span>")
-        pagelib.push_esc(mut out, p.title)
-        out.push_str("</a>")
-    } else {
-        out.push_str("<span></span>")
-    }
-    out.push_str("\n      ")
-    if next is .Some(p) {
-        out.push_str("<a class=\"next\" href=\"${p.slug}.html\"><span>Next</span>")
-        pagelib.push_esc(mut out, p.title)
-        out.push_str("</a>")
-    } else {
-        out.push_str("<span></span>")
-    }
-    out.push_str("\n    </nav>\n    <footer class=\"foot\"><p>Every <span class=\"badge ok\">tested</span> block on this page was compiled and its tests run with <b>blood $version</b>.</p><a href=\"https://github.com/anomalyco/blood/tree/HEAD/docs/guide\" target=\"_blank\" rel=\"noopener\">Upstream guides ↗</a></footer>\n  </main>\n  ")
-    if r.toc.len() > 1 {
-        out.push_str("<nav class=\"toc\" aria-label=\"On this page\"><div class=\"toc-title\">On this page</div><ul>")
-        for t in r.toc {
-            out.push_str("<li class=\"d${t.depth}\"><a href=\"#${t.id}\">")
-            out.push_str(pagelib.strip_links(t.html))
-            out.push_str("</a></li>")
+pub fn article(mut v: web.View<web.NoMsg>, page: Page, version: str, r: pagelib.Rendered, prev: Option<view Page>, next: Option<view Page>) {
+    v.main_el { v =>
+        v.id("main"); v.class("content")
+        v.article { v =>
+            page_head(mut v, page)
+            v.h1 { v => v.text(page.title) }
+            if page.description != "" { v.p { v => v.class("lede"); v.text(page.description) } }
+            raw(mut v, r.html)
         }
-        out.push_str("</ul></nav>")
-    } else {
-        out.push_str("<nav class=\"toc\"></nav>")
+        v.nav { v =>
+            v.class("pager"); v.aria_label("Next and previous")
+            pager_link(mut v, "prev", "Previous", prev)
+            pager_link(mut v, "next", "Next", next)
+        }
+        v.footer { v =>
+            v.class("foot")
+            v.p { v =>
+                v.text("Every ")
+                v.span { v => v.class("badge ok"); v.text("tested") }
+                v.text(" block on this page was compiled and its tests run with ")
+                v.el("b") { v => v.text("blood $version") }
+                v.text(".")
+            }
+            v.a("https://github.com/anomalyco/blood/tree/HEAD/docs/guide") { v => v.attr("target", "_blank"); v.rel("noopener"); v.text("Upstream guides ↗") }
+        }
     }
-    pagelib.to_text(out)
+    pagelib.toc(mut v, r.toc)
 }
 
 /// One search entry: title, section, URL and nearby text.
