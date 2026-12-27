@@ -271,7 +271,7 @@ A deriver can only see the definitions its schema reached, so it can't invent na
 
 ### Your own attributes
 
-Blood has no way to declare a free-standing `@name`. An attribute belongs to a trait: you list the keys it takes in a struct and pass that struct as `attrs:`, and then `@Columns(...)` can go on any field, variant or type header that derives `Columns`. This deriver lists a struct's column names, letting a field rename itself or drop out:
+Blood has no way to declare a free-standing `@name`. An attribute belongs to a trait: you list the keys it takes in a struct and pass that struct as `attrs:`, and then `@Columns(...)` can go on any field, variant or type header that derives `Columns`. This deriver lists a struct's column names. `name:` changes a field's name in the list, and `skip:` leaves the field out:
 
 ```blood
 pub struct ColumnAttrs {
@@ -329,11 +329,11 @@ The deriver joins the names while it runs, so `columns()` returns a string liter
 | `attr_variant(attrs, key)` | A fieldless variant written as `.Name` |
 | `attr_fn(attrs, key)` | A function the user named, to call from generated code |
 
-The compiler checks every attribute against the struct before the deriver runs. A misspelled key fails with `unknown attribute key nmae`, a wrong value type with ``attribute key `skip` expects `bool`, got `str` ``, and a refusal like the one above with `Columns expects a struct`. All three point at the `@derive`. A key that has the same name as one of the trait's functions can also take a function, which is how `@std.Show(show: f)` works. `std.meta.call_or_override` writes a call to that function, or to the trait's own when the key isn't set.
+The compiler checks every attribute against the struct before the deriver runs. A misspelled key fails with `unknown attribute key nmae`, a wrong value type with ``attribute key `skip` expects `bool`, got `str` ``, and deriving `Columns` on an enum fails with `Columns expects a struct`. All three point at the `@derive`. A key that has the same name as one of the trait's functions can also take a function, which is how `@std.Show(show: f)` works. `std.meta.call_or_override` writes a call to that function, or to the trait's own when the key isn't set.
 
 ### Sharing another trait's attributes
 
-Two traits can read the same attributes. `attr_owner: Columns` gives a deriver the `@Columns(...)` settings without a second attribute for users to write. `std.FromName` does this with `@std.Name`, so one `text:` renames a variant both ways.
+Two traits can read the same attributes. `attr_owner: Columns` gives a deriver the `@Columns(...)` settings without a second attribute for users to write. `std.FromName` does this with `@std.Name`, so one `text:` sets the name used for both printing and parsing.
 
 ### Generating extra functions and types
 
