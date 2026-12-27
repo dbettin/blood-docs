@@ -1,0 +1,125 @@
+namespace examples.std_mem
+
+// One example per item of the reference. Each `/// NAME` function is shown on NAME's entry,
+// with the code above it back to the last example or `namespace` line.
+
+/// Runs every example in order: `blood run examples.std_mem.main`.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("== std.mem.replace\n")?
+    ex_replace()?
+    std.sys.Stdio.write_out("== std.mem.take\n")?
+    ex_take()?
+    std.sys.Stdio.write_out("== std.mem.Arena\n")?
+    ex_Arena()?
+    std.sys.Stdio.write_out("== std.mem.size_of\n")?
+    ex_size_of()?
+    std.sys.Stdio.write_out("== std.mem.swap\n")?
+    ex_swap()?
+    std.sys.Stdio.write_out("== std.mem.volatile_zero\n")?
+    ex_volatile_zero()?
+    std.sys.Stdio.write_out("== std.mem.align_of\n")?
+    ex_align_of()?
+    std.sys.Stdio.write_out("== std.mem.volatile_zero_slice\n")?
+    ex_volatile_zero_slice()?
+    std.sys.Stdio.write_out("== std.mem.trim_heap\n")?
+    ex_trim_heap()?
+    std.sys.Stdio.write_out("== std.mem.same_type\n")?
+    ex_same_type()?
+}
+
+/// std.mem.replace
+fn ex_replace() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let status = "draft"
+    let old = std.mem.replace(mut status, "published")
+    std.sys.Stdio.write_out("$old -> $status\n")?
+    let log: Vec<u64> = [1, 2, 3]
+    let full = std.mem.replace(mut log, [9])
+    std.sys.Stdio.write_out("took $full, left $log\n")?
+}
+
+/// std.mem.take
+fn ex_take() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let pending: Vec<u64> = [4, 5, 6]
+    // Takes the list out and leaves an empty one behind.
+    let batch = std.mem.take(mut pending)
+    std.sys.Stdio.write_out("batch $batch, pending $pending\n")?
+    let slot: Option<u64> = .Some(7)
+    let got = std.mem.take(mut slot)
+    std.sys.Stdio.write_out("got ${got ?? 0}, slot empty: ${slot is .None}\n")?
+}
+
+/// std.mem.Arena
+fn ex_Arena() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    // The slice lives in the arena and is freed when the block ends.
+    provide { std.mem.Arena } {
+        let squares: [u64] = std.slice.new<u64>(5, 0)
+        for i in 0..squares.len() {
+            squares[i] = i * i
+        }
+        std.sys.Stdio.write_out("${squares[0]} ${squares[1]} ${squares[2]} ${squares[3]} ${squares[4]}\n")?
+    }
+}
+
+struct Pixel { r: u8, g: u8, b: u8, a: u8 }
+struct Tagged { tag: u8, value: u32 }
+
+/// std.mem.size_of
+fn ex_size_of() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("u8 ${std.mem.size_of<u8>()}, u32 ${std.mem.size_of<u32>()}, u64 ${std.mem.size_of<u64>()}\n")?
+    std.sys.Stdio.write_out("Pixel ${std.mem.size_of<Pixel>()}\n")?
+    // 3 bytes of padding after `tag` keep `value` 4-byte aligned.
+    std.sys.Stdio.write_out("Tagged ${std.mem.size_of<Tagged>()}\n")?
+}
+
+/// std.mem.swap
+fn ex_swap() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let front: Vec<u64> = [1, 2]
+    let back: Vec<u64> = [3, 4, 5]
+    std.mem.swap(mut front, mut back)
+    std.sys.Stdio.write_out("front $front, back $back\n")?
+}
+
+/// std.mem.volatile_zero
+fn ex_volatile_zero() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let key = [0x5au8; 8]
+    std.sys.Stdio.write_out("before ${std.enc.hex_str(key)}\n")?
+    // A wipe the optimizer can't remove, for secrets.
+    std.mem.volatile_zero(mut key)
+    std.sys.Stdio.write_out("after  ${std.enc.hex_str(key)}\n")?
+}
+
+/// std.mem.align_of
+fn ex_align_of() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("u8 ${std.mem.align_of<u8>()}, u16 ${std.mem.align_of<u16>()}\n")?
+    std.sys.Stdio.write_out("u32 ${std.mem.align_of<u32>()}, u64 ${std.mem.align_of<u64>()}\n")?
+}
+
+/// std.mem.volatile_zero_slice
+fn ex_volatile_zero_slice() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let words: [u32; 4] = [11, 22, 33, 44]
+    // Zero only the middle two.
+    std.mem.volatile_zero_slice(mut words[1..3])
+    std.sys.Stdio.write_out("${words[0]} ${words[1]} ${words[2]} ${words[3]}\n")?
+}
+
+/// std.mem.trim_heap
+fn ex_trim_heap() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    {
+        let big: Vec<u64> = Vec.filled(100_000, 1)
+        std.sys.Stdio.write_out("used ${big.len() * 8} bytes\n")?
+    }
+    // The result depends on the host allocator: false under WebAssembly.
+    let _released: bool = std.mem.trim_heap()
+    std.sys.Stdio.write_out("asked the allocator to return free pages\n")?
+}
+
+struct Meters { v: f64 }
+struct Feet { v: f64 }
+
+/// std.mem.same_type
+fn ex_same_type() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("u64, u64: ${std.mem.same_type<u64, u64>()}\n")?
+    std.sys.Stdio.write_out("u64, u32: ${std.mem.same_type<u64, u32>()}\n")?
+    // Same layout, different names.
+    std.sys.Stdio.write_out("Meters, Feet: ${std.mem.same_type<Meters, Feet>()}\n")?
+}

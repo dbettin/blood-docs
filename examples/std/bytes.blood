@@ -1,0 +1,1042 @@
+namespace examples.std_bytes
+
+// One example per item of the reference. Each `/// NAME` function is shown on NAME's entry,
+// with the code above it back to the last example or `namespace` line.
+
+/// Runs every example in order: `blood run examples.std_bytes.main`.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("== std.bytes.Bytes\n")?
+    ex_Bytes()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.new\n")?
+    ex_Bytes_new()?
+    std.sys.Stdio.write_out("== std.bytes.of_str\n")?
+    ex_of_str()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.with_capacity\n")?
+    ex_Bytes_with_capacity()?
+    std.sys.Stdio.write_out("== std.bytes.load_u32_le\n")?
+    ex_load_u32_le()?
+    std.sys.Stdio.write_out("== std.bytes.find_byte\n")?
+    ex_find_byte()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.into_vec\n")?
+    ex_Bytes_into_vec()?
+    std.sys.Stdio.write_out("== std.bytes.load_u64_le\n")?
+    ex_load_u64_le()?
+    std.sys.Stdio.write_out("== std.bytes.eq\n")?
+    ex_eq()?
+    std.sys.Stdio.write_out("== std.bytes.to_str\n")?
+    ex_to_str()?
+    std.sys.Stdio.write_out("== std.bytes.load_u16_le\n")?
+    ex_load_u16_le()?
+    std.sys.Stdio.write_out("== std.bytes.find\n")?
+    ex_find()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.zeroed\n")?
+    ex_Bytes_zeroed()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.from_vec\n")?
+    ex_Bytes_from_vec()?
+    std.sys.Stdio.write_out("== std.bytes.load_u32_be\n")?
+    ex_load_u32_be()?
+    std.sys.Stdio.write_out("== std.bytes.load_u64_be\n")?
+    ex_load_u64_be()?
+    std.sys.Stdio.write_out("== std.bytes.store_u64_le_slice\n")?
+    ex_store_u64_le_slice()?
+    std.sys.Stdio.write_out("== std.bytes.store_u32_le_slice\n")?
+    ex_store_u32_le_slice()?
+    std.sys.Stdio.write_out("== std.bytes.load_u16_be\n")?
+    ex_load_u16_be()?
+    std.sys.Stdio.write_out("== std.bytes.is_valid_utf8\n")?
+    ex_is_valid_utf8()?
+    std.sys.Stdio.write_out("== std.bytes.count_byte\n")?
+    ex_count_byte()?
+    std.sys.Stdio.write_out("== std.bytes.cmp\n")?
+    ex_cmp()?
+    std.sys.Stdio.write_out("== std.bytes.find_byte2\n")?
+    ex_find_byte2()?
+    std.sys.Stdio.write_out("== std.bytes.Reader.new\n")?
+    ex_Reader_new()?
+    std.sys.Stdio.write_out("== std.bytes.Reader\n")?
+    ex_Reader()?
+    std.sys.Stdio.write_out("== std.bytes.starts_with\n")?
+    ex_starts_with()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.into_str_lossy\n")?
+    ex_Bytes_into_str_lossy()?
+    std.sys.Stdio.write_out("== std.bytes.rfind_byte\n")?
+    ex_rfind_byte()?
+    std.sys.Stdio.write_out("== std.bytes.validate_utf8\n")?
+    ex_validate_utf8()?
+    std.sys.Stdio.write_out("== std.bytes.Span\n")?
+    ex_Span()?
+    std.sys.Stdio.write_out("== std.bytes.find_byte3\n")?
+    ex_find_byte3()?
+    std.sys.Stdio.write_out("== std.bytes.eq_ignore_ascii_case\n")?
+    ex_eq_ignore_ascii_case()?
+    std.sys.Stdio.write_out("== std.bytes.is_ascii\n")?
+    ex_is_ascii()?
+    std.sys.Stdio.write_out("== std.bytes.store_u16_le_slice\n")?
+    ex_store_u16_le_slice()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.into_str\n")?
+    ex_Bytes_into_str()?
+    std.sys.Stdio.write_out("== std.bytes.store_u64_be_slice\n")?
+    ex_store_u64_be_slice()?
+    std.sys.Stdio.write_out("== std.bytes.ends_with\n")?
+    ex_ends_with()?
+    std.sys.Stdio.write_out("== std.bytes.load_i32_le\n")?
+    ex_load_i32_le()?
+    std.sys.Stdio.write_out("== std.bytes.find_byte_opt\n")?
+    ex_find_byte_opt()?
+    std.sys.Stdio.write_out("== std.bytes.decode_utf8_at\n")?
+    ex_decode_utf8_at()?
+    std.sys.Stdio.write_out("== std.bytes.SpareWriter\n")?
+    ex_SpareWriter()?
+    std.sys.Stdio.write_out("== std.bytes.trim_ascii\n")?
+    ex_trim_ascii()?
+    std.sys.Stdio.write_out("== std.bytes.load_i16_le\n")?
+    ex_load_i16_le()?
+    std.sys.Stdio.write_out("== std.bytes.common_prefix_len\n")?
+    ex_common_prefix_len()?
+    std.sys.Stdio.write_out("== std.bytes.ByteSet\n")?
+    ex_ByteSet()?
+    std.sys.Stdio.write_out("== std.bytes.Writer\n")?
+    ex_Writer()?
+    std.sys.Stdio.write_out("== std.bytes.utf8_step\n")?
+    ex_utf8_step()?
+    std.sys.Stdio.write_out("== std.bytes.parse_u64\n")?
+    ex_parse_u64()?
+    std.sys.Stdio.write_out("== std.bytes.is_space\n")?
+    ex_is_space()?
+    std.sys.Stdio.write_out("== std.bytes.store_u32_be_slice\n")?
+    ex_store_u32_be_slice()?
+    std.sys.Stdio.write_out("== std.bytes.rfind\n")?
+    ex_rfind()?
+    std.sys.Stdio.write_out("== std.bytes.next_line\n")?
+    ex_next_line()?
+    std.sys.Stdio.write_out("== std.bytes.load_i64_le\n")?
+    ex_load_i64_le()?
+    std.sys.Stdio.write_out("== std.bytes.store_u32_le\n")?
+    ex_store_u32_le()?
+    std.sys.Stdio.write_out("== std.bytes.load_u24_be\n")?
+    ex_load_u24_be()?
+    std.sys.Stdio.write_out("== std.bytes.find_non_ascii\n")?
+    ex_find_non_ascii()?
+    std.sys.Stdio.write_out("== std.bytes.Writer.new\n")?
+    ex_Writer_new()?
+    std.sys.Stdio.write_out("== std.bytes.to_str_ascii\n")?
+    ex_to_str_ascii()?
+    std.sys.Stdio.write_out("== std.bytes.ByteSet.from_bitmap\n")?
+    ex_ByteSet_from_bitmap()?
+    std.sys.Stdio.write_out("== std.bytes.store_u16_be_slice\n")?
+    ex_store_u16_be_slice()?
+    std.sys.Stdio.write_out("== std.bytes.mask64\n")?
+    ex_mask64()?
+    std.sys.Stdio.write_out("== std.bytes.Writer.with_capacity\n")?
+    ex_Writer_with_capacity()?
+    std.sys.Stdio.write_out("== std.bytes.store_u64_le\n")?
+    ex_store_u64_le()?
+    std.sys.Stdio.write_out("== std.bytes.load_u24_le\n")?
+    ex_load_u24_le()?
+    std.sys.Stdio.write_out("== std.bytes.load_i16_be\n")?
+    ex_load_i16_be()?
+    std.sys.Stdio.write_out("== std.bytes.encode_utf8_at\n")?
+    ex_encode_utf8_at()?
+    std.sys.Stdio.write_out("== std.bytes.load_i32_be\n")?
+    ex_load_i32_be()?
+    std.sys.Stdio.write_out("== std.bytes.find_stop_nibble\n")?
+    ex_find_stop_nibble()?
+    std.sys.Stdio.write_out("== std.bytes.ByteSet.of\n")?
+    ex_ByteSet_of()?
+    std.sys.Stdio.write_out("== std.bytes.utf8_safe_prefix_len\n")?
+    ex_utf8_safe_prefix_len()?
+    std.sys.Stdio.write_out("== std.bytes.trim_ascii_start\n")?
+    ex_trim_ascii_start()?
+    std.sys.Stdio.write_out("== std.bytes.repeat_lut16_to_32\n")?
+    ex_repeat_lut16_to_32()?
+    std.sys.Stdio.write_out("== std.bytes.load_i64_be\n")?
+    ex_load_i64_be()?
+    std.sys.Stdio.write_out("== std.bytes.store_u16_le\n")?
+    ex_store_u16_le()?
+    std.sys.Stdio.write_out("== std.bytes.find_stop_nibble_not\n")?
+    ex_find_stop_nibble_not()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.reserve\n")?
+    ex_Bytes_reserve()?
+    std.sys.Stdio.write_out("== std.bytes.mask64_2\n")?
+    ex_mask64_2()?
+    std.sys.Stdio.write_out("== std.bytes.load_i24_le\n")?
+    ex_load_i24_le()?
+    std.sys.Stdio.write_out("== std.bytes.find_pair_offsets\n")?
+    ex_find_pair_offsets()?
+    std.sys.Stdio.write_out("== std.bytes.mask64_3\n")?
+    ex_mask64_3()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.view_of\n")?
+    ex_Bytes_view_of()?
+    std.sys.Stdio.write_out("== std.bytes.parse_i64\n")?
+    ex_parse_i64()?
+    std.sys.Stdio.write_out("== std.bytes.is_valid_utf8_range\n")?
+    ex_is_valid_utf8_range()?
+    std.sys.Stdio.write_out("== std.bytes.find_any2\n")?
+    ex_find_any2()?
+    std.sys.Stdio.write_out("== std.bytes.Writer.into_vec\n")?
+    ex_Writer_into_vec()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.to_str\n")?
+    ex_Bytes_to_str()?
+    std.sys.Stdio.write_out("== std.bytes.ByteSet.range\n")?
+    ex_ByteSet_range()?
+    std.sys.Stdio.write_out("== std.bytes.utf8_rewind_incomplete\n")?
+    ex_utf8_rewind_incomplete()?
+    std.sys.Stdio.write_out("== std.bytes.trim_ascii_end\n")?
+    ex_trim_ascii_end()?
+    std.sys.Stdio.write_out("== std.bytes.store_u32_be\n")?
+    ex_store_u32_be()?
+    std.sys.Stdio.write_out("== std.bytes.put_byte\n")?
+    ex_put_byte()?
+    std.sys.Stdio.write_out("== std.bytes.mask64_4\n")?
+    ex_mask64_4()?
+    std.sys.Stdio.write_out("== std.bytes.load_i24_be\n")?
+    ex_load_i24_be()?
+    std.sys.Stdio.write_out("== std.bytes.filter_str\n")?
+    ex_filter_str()?
+    std.sys.Stdio.write_out("== std.bytes.each_line\n")?
+    ex_each_line()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.set\n")?
+    ex_Bytes_set()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.push_u64_le\n")?
+    ex_Bytes_push_u64_le()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.push_u32_le\n")?
+    ex_Bytes_push_u32_le()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.is_empty\n")?
+    ex_Bytes_is_empty()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.into_buf\n")?
+    ex_Bytes_into_buf()?
+    std.sys.Stdio.write_out("== std.bytes.Bytes.grow\n")?
+    ex_Bytes_grow()?
+    std.sys.Stdio.write_out("== std.bytes.ByteSet.ascii_ctrl_or\n")?
+    ex_ByteSet_ascii_ctrl_or()?
+}
+
+/// std.bytes.Bytes
+fn ex_Bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.push_str("GET ")
+    b.push_bytes(b"/index")
+    b.push_byte('!')
+    std.sys.Stdio.write_out("${b.len()} bytes: ${b.to_str()?}\n")?
+    std.sys.Stdio.write_out("hex: ${std.enc.hex_str(b.view_of())}\n")?
+}
+
+/// std.bytes.Bytes.new
+fn ex_Bytes_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    std.sys.Stdio.write_out("len ${b.len()}, cap ${b.cap()}\n")?
+    b.push_str("hello")
+    std.sys.Stdio.write_out("len ${b.len()}, cap ${b.cap()}: ${b.to_str()?}\n")?
+}
+
+/// std.bytes.of_str
+fn ex_of_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.bytes.of_str("hi!")}\n")?
+    // Non-ASCII text takes more than one byte per character.
+    std.sys.Stdio.write_out("${std.bytes.of_str("é")}\n")?
+}
+
+/// std.bytes.Bytes.with_capacity
+fn ex_Bytes_with_capacity() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.with_capacity(100)
+    std.sys.Stdio.write_out("len ${b.len()}, cap ${b.cap()}\n")?
+    b.push_str("abc")
+    std.sys.Stdio.write_out("len ${b.len()}, cap ${b.cap()}\n")?
+}
+
+/// std.bytes.load_u32_le
+fn ex_load_u32_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0x78u8, 0x56, 0x34, 0x12, 0xff]
+    std.sys.Stdio.write_out("at 0: 0x${std.text.fmt_hex_u64(std.bytes.load_u32_le(d, 0).to_u64(), 8)}\n")?
+    std.sys.Stdio.write_out("at 1: 0x${std.text.fmt_hex_u64(std.bytes.load_u32_le(d, 1).to_u64(), 8)}\n")?
+}
+
+/// std.bytes.find_byte
+fn ex_find_byte() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"key=value"
+    std.sys.Stdio.write_out("'=' at ${std.bytes.find_byte(d, 0, d.len(), '=')}\n")?
+    // A miss returns the end of the range.
+    std.sys.Stdio.write_out("'#' at ${std.bytes.find_byte(d, 0, d.len(), '#')}\n")?
+}
+
+/// std.bytes.Bytes.into_vec
+fn ex_Bytes_into_vec() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.with_capacity(64)
+    b.push_str("ab")
+    b.push_byte(0)
+    let v: Vec<u8> = std.bytes.Bytes.into_vec(b)
+    std.sys.Stdio.write_out("${v.len()} bytes: $v\n")?
+}
+
+/// std.bytes.load_u64_le
+fn ex_load_u64_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0x01u8, 0x02, 0x03, 0x04, 0x05, 0x06, 0x07, 0x08]
+    let x = std.bytes.load_u64_le(d, 0)
+    std.sys.Stdio.write_out("0x${std.text.fmt_hex_u64(x, 16)} = $x\n")?
+}
+
+/// std.bytes.eq
+fn ex_eq() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.bytes.eq(b"abc", "abc")}\n")?
+    std.sys.Stdio.write_out("${std.bytes.eq(b"abc", b"abd")}\n")?
+    std.sys.Stdio.write_out("${std.bytes.eq(b"ab", b"abc")}\n")?
+}
+
+/// std.bytes.to_str
+fn ex_to_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.bytes.to_str(b"caf\xc3\xa9")?}\n")?
+    let s = try { std.bytes.to_str(b"ok\xff")? } catch { e => { std.sys.Stdio.write_out("ok\\xff: $e\n")?; "?" } }
+    std.sys.Stdio.write_out("got $s\n")?
+}
+
+/// std.bytes.load_u16_le
+fn ex_load_u16_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0x34u8, 0x12]
+    let x = std.bytes.load_u16_le(d, 0)
+    std.sys.Stdio.write_out("0x${std.text.fmt_hex_u64(x.to_u64(), 4)} = $x\n")?
+}
+
+/// std.bytes.find
+fn ex_find() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"hello, world"
+    std.sys.Stdio.write_out("\"wor\" at ${std.bytes.find(d, 0, d.len(), b"wor")}\n")?
+    // A miss returns the end of the range.
+    std.sys.Stdio.write_out("\"xyz\" at ${std.bytes.find(d, 0, d.len(), b"xyz")}\n")?
+}
+
+/// std.bytes.Bytes.zeroed
+fn ex_Bytes_zeroed() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.zeroed(4)
+    std.sys.Stdio.write_out("len ${b.len()}: ${std.enc.hex_str(b.view_of())}\n")?
+}
+
+/// std.bytes.Bytes.from_vec
+fn ex_Bytes_from_vec() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let v: Vec<u8> = [72, 105]
+    let b = std.bytes.Bytes.from_vec(v)
+    b.push_byte('!')
+    std.sys.Stdio.write_out("${b.to_str()?}\n")?
+}
+
+/// std.bytes.load_u32_be
+fn ex_load_u32_be() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0x12u8, 0x34, 0x56, 0x78]
+    std.sys.Stdio.write_out("be: 0x${std.text.fmt_hex_u64(std.bytes.load_u32_be(d, 0).to_u64(), 8)}\n")?
+    std.sys.Stdio.write_out("le: 0x${std.text.fmt_hex_u64(std.bytes.load_u32_le(d, 0).to_u64(), 8)}\n")?
+}
+
+/// std.bytes.load_u64_be
+fn ex_load_u64_be() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0x00u8, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00]
+    std.sys.Stdio.write_out("be: ${std.bytes.load_u64_be(d, 0)}\n")?
+    std.sys.Stdio.write_out("le: ${std.bytes.load_u64_le(d, 0)}\n")?
+}
+
+/// std.bytes.store_u64_le_slice
+fn ex_store_u64_le_slice() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0u8; 10]
+    std.bytes.store_u64_le_slice(mut d, 1, 0x0102030405060708)
+    std.sys.Stdio.write_out("${std.enc.hex_str(d)}\n")?
+}
+
+/// std.bytes.store_u32_le_slice
+fn ex_store_u32_le_slice() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0u8; 6]
+    std.bytes.store_u32_le_slice(mut d, 2, 0xdeadbeef)
+    std.sys.Stdio.write_out("${std.enc.hex_str(d)}\n")?
+}
+
+/// std.bytes.load_u16_be
+fn ex_load_u16_be() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // A TCP port number in network order: 0x1f90 is 8080.
+    let d = [0x1fu8, 0x90]
+    std.sys.Stdio.write_out("be: ${std.bytes.load_u16_be(d, 0)}\n")?
+    std.sys.Stdio.write_out("le: ${std.bytes.load_u16_le(d, 0)}\n")?
+}
+
+/// std.bytes.is_valid_utf8
+fn ex_is_valid_utf8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("café: ${std.bytes.is_valid_utf8("café")}\n")?
+    std.sys.Stdio.write_out("cut-off c3: ${std.bytes.is_valid_utf8(b"caf\xc3")}\n")?
+    std.sys.Stdio.write_out("surrogate ed a0 80: ${std.bytes.is_valid_utf8(b"\xed\xa0\x80")}\n")?
+}
+
+/// std.bytes.count_byte
+fn ex_count_byte() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let text = "one\ntwo\nthree\n"
+    std.sys.Stdio.write_out("${std.bytes.count_byte(text, '\n')} lines\n")?
+    std.sys.Stdio.write_out("${std.bytes.count_byte(text, 'e')} e's\n")?
+}
+
+/// std.bytes.cmp
+fn ex_cmp() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("apple vs banana: ${std.bytes.cmp(b"apple", b"banana")}\n")?
+    std.sys.Stdio.write_out("ab vs abc: ${std.bytes.cmp(b"ab", b"abc")}\n")?
+    // Bytes compare unsigned, so 0xff sorts after 'a'.
+    std.sys.Stdio.write_out("ff vs a: ${std.bytes.cmp(b"\xff", b"a")}\n")?
+}
+
+/// std.bytes.find_byte2
+fn ex_find_byte2() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"name;age,city"
+    std.sys.Stdio.write_out("first , or ; at ${std.bytes.find_byte2(d, 0, d.len(), ',', ';')}\n")?
+    std.sys.Stdio.write_out("from 5: ${std.bytes.find_byte2(d, 5, d.len(), ',', ';')}\n")?
+}
+
+/// std.bytes.Reader.new
+fn ex_Reader_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let r = std.bytes.Reader.new(b"\x07\x01\x02")
+    std.sys.Stdio.write_out("pos ${r.pos()}, ${r.remaining()} left\n")?
+    let first = r.u8() ?? 0
+    std.sys.Stdio.write_out("read $first, now pos ${r.pos()}\n")?
+}
+
+/// std.bytes.Reader
+fn ex_Reader() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // A record: u16 big-endian id, u8 name length, then the name.
+    let r = std.bytes.Reader.new(b"\x01\x02\x03abcXYZ")
+    let id = r.u16_be() ?? 0
+    let n = r.u8() ?? 0
+    let name = r.take(n.to_u64()) ?? b""
+    std.sys.Stdio.write_out("id $id, name ${std.bytes.to_str(name)?}, ${r.remaining()} bytes left\n")?
+    std.sys.Stdio.write_out("u32 past the end: ${r.u32_le() is .None}\n")?
+}
+
+/// std.bytes.starts_with
+fn ex_starts_with() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let line = b"GET /index.html"
+    std.sys.Stdio.write_out("GET: ${std.bytes.starts_with(line, b"GET ")}\n")?
+    std.sys.Stdio.write_out("POST: ${std.bytes.starts_with(line, b"POST ")}\n")?
+    std.sys.Stdio.write_out("empty: ${std.bytes.starts_with(line, b"")}\n")?
+}
+
+/// std.bytes.Bytes.into_str_lossy
+fn ex_Bytes_into_str_lossy() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.push_bytes(b"ok\xffok")
+    // The bad byte becomes U+FFFD.
+    std.sys.Stdio.write_out("${std.bytes.Bytes.into_str_lossy(b)}\n")?
+}
+
+/// std.bytes.rfind_byte
+fn ex_rfind_byte() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let path = b"docs/std/bytes.md"
+    if std.bytes.rfind_byte(path, '/') is .Some(i) {
+        std.sys.Stdio.write_out("last / at $i, file ${std.bytes.to_str(path[i + 1..])?}\n")?
+    }
+    std.sys.Stdio.write_out("no '#': ${std.bytes.rfind_byte(path, '#') is .None}\n")?
+}
+
+/// std.bytes.validate_utf8
+fn ex_validate_utf8() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.bytes.validate_utf8("héllo")?
+    std.sys.Stdio.write_out("héllo is valid\n")?
+    try { std.bytes.validate_utf8(b"abc\x80def")? } catch { e => { std.sys.Stdio.write_out("abc\\x80def: $e\n")? } }
+}
+
+/// std.bytes.Span
+fn ex_Span() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.push_str("name=blood")
+    let key = std.bytes.Span { off: 0, len: 4 }
+    let value = std.bytes.Span { off: 5, len: 5 }
+    // Spans are offsets, so they stay valid after the buffer grows.
+    b.push_str(" and much more text to make it grow")
+    std.sys.Stdio.write_out("${std.bytes.to_str(b.view_span(key))?} = ${std.bytes.to_str(b.view_span(value))?}\n")?
+}
+
+/// std.bytes.find_byte3
+fn ex_find_byte3() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"plain text <b>&amp;</b>"
+    // The first byte that needs escaping in HTML.
+    std.sys.Stdio.write_out("${std.bytes.find_byte3(d, 0, d.len(), '<', '>', '&')}\n")?
+    std.sys.Stdio.write_out("${std.bytes.find_byte3(d, 0, 10, '<', '>', '&')}\n")?
+}
+
+/// std.bytes.eq_ignore_ascii_case
+fn ex_eq_ignore_ascii_case() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let h = b"Content-Type: text/plain"
+    std.sys.Stdio.write_out("${std.bytes.eq_ignore_ascii_case(h, 0, 12, "content-type")}\n")?
+    std.sys.Stdio.write_out("${std.bytes.eq_ignore_ascii_case(h, 0, 12, "content-length")}\n")?
+}
+
+/// std.bytes.is_ascii
+fn ex_is_ascii() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("hello: ${std.bytes.is_ascii("hello")}\n")?
+    std.sys.Stdio.write_out("héllo: ${std.bytes.is_ascii("héllo")}\n")?
+}
+
+/// std.bytes.store_u16_le_slice
+fn ex_store_u16_le_slice() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0u8; 4]
+    std.bytes.store_u16_le_slice(mut d, 1, 0xabcd)
+    std.sys.Stdio.write_out("${std.enc.hex_str(d)}\n")?
+}
+
+/// std.bytes.Bytes.into_str
+fn ex_Bytes_into_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.push_str("built in a buffer")
+    let s: str = std.bytes.Bytes.into_str(b)?
+    std.sys.Stdio.write_out("$s (${s.len()} bytes)\n")?
+    let bad = std.bytes.Bytes.new()
+    bad.push_bytes(b"x\xc3")
+    try { let _ = std.bytes.Bytes.into_str(bad)? } catch { e => { std.sys.Stdio.write_out("x\\xc3: $e\n")? } }
+}
+
+/// std.bytes.store_u64_be_slice
+fn ex_store_u64_be_slice() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0u8; 8]
+    std.bytes.store_u64_be_slice(mut d, 0, 0x0102030405060708)
+    std.sys.Stdio.write_out("${std.enc.hex_str(d)}\n")?
+}
+
+/// std.bytes.ends_with
+fn ex_ends_with() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let name = b"photo.png"
+    std.sys.Stdio.write_out(".png: ${std.bytes.ends_with(name, b".png")}\n")?
+    std.sys.Stdio.write_out(".jpg: ${std.bytes.ends_with(name, b".jpg")}\n")?
+}
+
+/// std.bytes.load_i32_le
+fn ex_load_i32_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0xfeu8, 0xff, 0xff, 0xff]
+    std.sys.Stdio.write_out("i32: ${std.bytes.load_i32_le(d, 0)}\n")?
+    std.sys.Stdio.write_out("u32: ${std.bytes.load_u32_le(d, 0)}\n")?
+}
+
+/// std.bytes.find_byte_opt
+fn ex_find_byte_opt() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"user@example.com"
+    if std.bytes.find_byte_opt(d, '@') is .Some(i) {
+        std.sys.Stdio.write_out("@ at $i\n")?
+    }
+    std.sys.Stdio.write_out("no '!': ${std.bytes.find_byte_opt(d, '!') is .None}\n")?
+}
+
+/// std.bytes.decode_utf8_at
+fn ex_decode_utf8_at() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = "aé€"
+    let i: u64 = 0
+    while i < d.len() {
+        let ch = std.bytes.decode_utf8_at(d, i)?
+        std.sys.Stdio.write_out("at $i: U+${std.text.fmt_hex_u64_upper(ch.c.to_u64(), 4)}, ${ch.len} bytes\n")?
+        i = i + ch.len
+    }
+}
+
+/// std.bytes.SpareWriter
+fn ex_SpareWriter() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.push_str("id:")
+    // Room for up to 8 bytes; only what the writer pushes is kept.
+    let added = b.write_spare(8, { (mut w: std.bytes.SpareWriter) -> () =>
+        w.push_bytes(b"42")
+        w.fill('!', 2)
+    })
+    std.sys.Stdio.write_out("added $added: ${b.to_str()?}\n")?
+}
+
+/// std.bytes.trim_ascii
+fn ex_trim_ascii() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"  \thi there \r\n"
+    std.sys.Stdio.write_out("[${std.bytes.to_str(std.bytes.trim_ascii(d))?}]\n")?
+}
+
+/// std.bytes.load_i16_le
+fn ex_load_i16_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0x18u8, 0xfc]
+    std.sys.Stdio.write_out("i16: ${std.bytes.load_i16_le(d, 0)}\n")?
+    std.sys.Stdio.write_out("u16: ${std.bytes.load_u16_le(d, 0)}\n")?
+}
+
+/// std.bytes.common_prefix_len
+fn ex_common_prefix_len() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.bytes.common_prefix_len(b"foobar", b"foobaz")}\n")?
+    std.sys.Stdio.write_out("${std.bytes.common_prefix_len(b"foo", b"foobar")}\n")?
+    std.sys.Stdio.write_out("${std.bytes.common_prefix_len(b"abc", b"xyz")}\n")?
+}
+
+/// std.bytes.ByteSet
+fn ex_ByteSet() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let vowels = std.bytes.ByteSet.of(b"aeiou")
+    std.sys.Stdio.write_out("e: ${vowels.contains('e')}, x: ${vowels.contains('x')}\n")?
+    let d = b"rhythm and blues"
+    if vowels.find_first(d, 0) is .Some(i) {
+        std.sys.Stdio.write_out("first vowel at $i\n")?
+    }
+}
+
+/// std.bytes.Writer
+fn ex_Writer() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let w = std.bytes.Writer.new()
+    w.push_u8(1)
+    // Reserve a length field, write the payload, then fill the length in.
+    w.push_u16_be(0)
+    w.push_bytes(b"hello")
+    w.put_u16_be(1, 5)
+    std.sys.Stdio.write_out("${std.enc.hex_str(w.view_of())}\n")?
+}
+
+/// std.bytes.utf8_step
+fn ex_utf8_step() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = "aé€😀"
+    let i: u64 = 0
+    while i < d.len() {
+        let w = std.bytes.utf8_step(d, i)?
+        std.sys.Stdio.write_out("at $i: $w bytes\n")?
+        i = i + w
+    }
+}
+
+/// std.bytes.parse_u64
+fn ex_parse_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let src = b"80x"
+    let at: u64 = 0
+    let n = std.bytes.parse_u64(src, 10, mut at)?
+    std.sys.Stdio.write_out("$n, stopped at $at\n")?
+    let h: u64 = 0
+    std.sys.Stdio.write_out("ff in hex: ${std.bytes.parse_u64(b"ff", 16, mut h)?}\n")?
+}
+
+/// std.bytes.is_space
+fn ex_is_space() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Space, tab, newline, vertical tab, 'a'.
+    for c in b" \t\n\x0ba" {
+        std.sys.Stdio.write_out("byte $c: ${std.bytes.is_space(c)}\n")?
+    }
+}
+
+/// std.bytes.store_u32_be_slice
+fn ex_store_u32_be_slice() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0u8; 4]
+    std.bytes.store_u32_be_slice(mut d, 0, 0xc0a80001)
+    // 192.168.0.1 in network order.
+    std.sys.Stdio.write_out("${d[0]}.${d[1]}.${d[2]}.${d[3]}\n")?
+}
+
+/// std.bytes.rfind
+fn ex_rfind() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"a.tar.gz"
+    if std.bytes.rfind(d, b".") is .Some(i) {
+        std.sys.Stdio.write_out("last . at $i\n")?
+    }
+    std.sys.Stdio.write_out("\"zip\" missing: ${std.bytes.rfind(d, b"zip") is .None}\n")?
+}
+
+/// std.bytes.next_line
+fn ex_next_line() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let src = b"one\r\ntwo\n\nthree"
+    let at: u64 = 0
+    while at < src.len() {
+        let start = at
+        let end = std.bytes.next_line(src, mut at)
+        std.sys.Stdio.write_out("[${std.bytes.to_str(src[start..end])?}]\n")?
+    }
+}
+
+/// std.bytes.load_i64_le
+fn ex_load_i64_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0xffu8, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff, 0xff]
+    std.sys.Stdio.write_out("i64: ${std.bytes.load_i64_le(d, 0)}\n")?
+    std.sys.Stdio.write_out("u64: ${std.bytes.load_u64_le(d, 0)}\n")?
+}
+
+/// std.bytes.store_u32_le
+fn ex_store_u32_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b: buf<u8> = std.buf.filled(4, 0u8)
+    std.bytes.store_u32_le(mut b, 0, 0x11223344)
+    std.sys.Stdio.write_out("${std.enc.hex_str(b.view_of())}\n")?
+}
+
+/// std.bytes.load_u24_be
+fn ex_load_u24_be() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0x01u8, 0x00, 0x00, 0xff]
+    std.sys.Stdio.write_out("be: ${std.bytes.load_u24_be(d, 0)}\n")?
+    std.sys.Stdio.write_out("le: ${std.bytes.load_u24_le(d, 0)}\n")?
+}
+
+/// std.bytes.find_non_ascii
+fn ex_find_non_ascii() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = "naïve"
+    std.sys.Stdio.write_out("${std.bytes.find_non_ascii(d, 0, d.len())}\n")?
+    // All ASCII: the end of the range.
+    std.sys.Stdio.write_out("${std.bytes.find_non_ascii(b"plain", 0, 5)}\n")?
+}
+
+/// std.bytes.Writer.new
+fn ex_Writer_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let w = std.bytes.Writer.new()
+    std.sys.Stdio.write_out("empty: ${w.is_empty()}\n")?
+    w.push_u32_le(1)
+    std.sys.Stdio.write_out("${w.len()} bytes: ${std.enc.hex_str(w.view_of())}\n")?
+}
+
+/// std.bytes.to_str_ascii
+fn ex_to_str_ascii() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.bytes.to_str_ascii(b"plain")?}\n")?
+    // Valid UTF-8 is still refused if it isn't ASCII.
+    try { let _ = std.bytes.to_str_ascii("café")? } catch { e => { std.sys.Stdio.write_out("café: $e\n")? } }
+}
+
+/// std.bytes.ByteSet.from_bitmap
+fn ex_ByteSet_from_bitmap() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Bits 48 to 57 of the first word are the bytes '0' to '9'.
+    let digits = std.bytes.ByteSet.from_bitmap([0x03ff_0000_0000_0000u64, 0, 0, 0])
+    std.sys.Stdio.write_out("'5': ${digits.contains('5')}, 'a': ${digits.contains('a')}\n")?
+}
+
+/// std.bytes.store_u16_be_slice
+fn ex_store_u16_be_slice() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0u8; 2]
+    std.bytes.store_u16_be_slice(mut d, 0, 8080)
+    std.sys.Stdio.write_out("${std.enc.hex_str(d)}\n")?
+}
+
+/// std.bytes.mask64
+fn ex_mask64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d: Vec<u8> = Vec.filled(64, 'a')
+    d[3] = ','
+    d[10] = ','
+    // Bits 3 and 10 are set.
+    std.sys.Stdio.write_out("0x${std.text.fmt_hex_u64(std.bytes.mask64(d, 0, ','), 16)}\n")?
+}
+
+/// std.bytes.Writer.with_capacity
+fn ex_Writer_with_capacity() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let w = std.bytes.Writer.with_capacity(16)
+    w.push_u64_be(1)
+    w.push_u64_le(1)
+    std.sys.Stdio.write_out("${std.enc.hex_str(w.view_of())}\n")?
+}
+
+/// std.bytes.store_u64_le
+fn ex_store_u64_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b: buf<u8> = std.buf.filled(8, 0u8)
+    std.bytes.store_u64_le(mut b, 0, 1000)
+    std.sys.Stdio.write_out("${std.enc.hex_str(b.view_of())}\n")?
+}
+
+/// std.bytes.load_u24_le
+fn ex_load_u24_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0x56u8, 0x34, 0x12]
+    std.sys.Stdio.write_out("0x${std.text.fmt_hex_u64(std.bytes.load_u24_le(d, 0).to_u64(), 6)}\n")?
+}
+
+/// std.bytes.load_i16_be
+fn ex_load_i16_be() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0x80u8, 0x00]
+    std.sys.Stdio.write_out("i16: ${std.bytes.load_i16_be(d, 0)}\n")?
+    std.sys.Stdio.write_out("u16: ${std.bytes.load_u16_be(d, 0)}\n")?
+}
+
+/// std.bytes.encode_utf8_at
+fn ex_encode_utf8_at() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0u8; 4]
+    let n = std.bytes.encode_utf8_at(mut d, 0, 0x20ac)?
+    std.sys.Stdio.write_out("U+20AC: $n bytes, ${std.enc.hex_str(d[0..n])}\n")?
+    try { let _ = std.bytes.encode_utf8_at(mut d, 0, 0xd800)? } catch { e => { std.sys.Stdio.write_out("U+D800: $e\n")? } }
+}
+
+/// std.bytes.load_i32_be
+fn ex_load_i32_be() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0xffu8, 0xff, 0xff, 0x9c]
+    std.sys.Stdio.write_out("i32: ${std.bytes.load_i32_be(d, 0)}\n")?
+}
+
+/// std.bytes.find_stop_nibble
+fn ex_find_stop_nibble() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // Tables that stop on '"' or '\', taken from a ByteSet.
+    let (lo, hi) = std.bytes.ByteSet.of(b"\"\\").nibble_luts()
+    let d = b"say \"hi\""
+    std.sys.Stdio.write_out("${std.bytes.find_stop_nibble(d, 0, d.len(), lo, hi)}\n")?
+    std.sys.Stdio.write_out("${std.bytes.find_stop_nibble(b"C:\\dir", 0, 6, lo, hi)}\n")?
+    // No stop byte: the end of the range.
+    std.sys.Stdio.write_out("${std.bytes.find_stop_nibble(b"plain", 0, 5, lo, hi)}\n")?
+}
+
+/// std.bytes.ByteSet.of
+fn ex_ByteSet_of() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let seps = std.bytes.ByteSet.of(b",; ")
+    std.sys.Stdio.write_out("';': ${seps.contains(';')}, '.': ${seps.contains('.')}\n")?
+    std.sys.Stdio.write_out("any in \"a;b\": ${seps.contains_any(b"a;b")}\n")?
+}
+
+/// std.bytes.utf8_safe_prefix_len
+fn ex_utf8_safe_prefix_len() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // "a€" is 61 e2 82 ac. Cut after 3 bytes, the € is incomplete.
+    let d = b"a\xe2\x82\xac"
+    std.sys.Stdio.write_out("${std.bytes.utf8_safe_prefix_len(d, 3)}\n")?
+    std.sys.Stdio.write_out("${std.bytes.utf8_safe_prefix_len(d, 4)}\n")?
+}
+
+/// std.bytes.trim_ascii_start
+fn ex_trim_ascii_start() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b" \t indented  "
+    std.sys.Stdio.write_out("[${std.bytes.to_str(std.bytes.trim_ascii_start(d))?}]\n")?
+}
+
+/// std.bytes.repeat_lut16_to_32
+fn ex_repeat_lut16_to_32() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let t: [u8; 16] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15]
+    let t32 = std.bytes.repeat_lut16_to_32(t)
+    std.sys.Stdio.write_out("${std.enc.hex_str(t32)}\n")?
+}
+
+/// std.bytes.load_i64_be
+fn ex_load_i64_be() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = [0xffu8, 0xff, 0xff, 0xff, 0xff, 0xff, 0xfc, 0x18]
+    std.sys.Stdio.write_out("i64: ${std.bytes.load_i64_be(d, 0)}\n")?
+}
+
+/// std.bytes.store_u16_le
+fn ex_store_u16_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b: buf<u8> = std.buf.filled(2, 0u8)
+    std.bytes.store_u16_le(mut b, 0, 0x0102)
+    std.sys.Stdio.write_out("${std.enc.hex_str(b.view_of())}\n")?
+}
+
+/// std.bytes.find_stop_nibble_not
+fn ex_find_stop_nibble_not() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // An allow-list of lowercase letters: stop at the first byte outside it.
+    let (lo, hi) = std.bytes.ByteSet.range('a', 'z').nibble_luts()
+    let d = b"hello World"
+    std.sys.Stdio.write_out("${std.bytes.find_stop_nibble_not(d, 0, d.len(), lo, hi)}\n")?
+    // Every byte allowed: the end of the range.
+    std.sys.Stdio.write_out("${std.bytes.find_stop_nibble_not(b"abc", 0, 3, lo, hi)}\n")?
+}
+
+/// std.bytes.Bytes.reserve
+fn ex_Bytes_reserve() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.reserve(100)
+    std.sys.Stdio.write_out("len ${b.len()}, room for 100: ${b.cap() >= 100}\n")?
+}
+
+/// std.bytes.mask64_2
+fn ex_mask64_2() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d: Vec<u8> = Vec.filled(64, '.')
+    d[0] = '<'
+    d[5] = '>'
+    std.sys.Stdio.write_out("0x${std.text.fmt_hex_u64(std.bytes.mask64_2(d, 0, '<', '>'), 16)}\n")?
+}
+
+/// std.bytes.load_i24_le
+fn ex_load_i24_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // 24-bit audio samples.
+    std.sys.Stdio.write_out("${std.bytes.load_i24_le([0xffu8, 0xff, 0xff], 0)}\n")?
+    std.sys.Stdio.write_out("${std.bytes.load_i24_le([0x00u8, 0x00, 0x80], 0)}\n")?
+    std.sys.Stdio.write_out("${std.bytes.load_i24_le([0xffu8, 0xff, 0x7f], 0)}\n")?
+}
+
+/// std.bytes.find_pair_offsets
+fn ex_find_pair_offsets() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let (k1, k2) = std.bytes.find_pair_offsets(b"struct")
+    std.sys.Stdio.write_out("struct: $k1 and $k2\n")?
+    let (a1, a2) = std.bytes.find_pair_offsets(b"aaaa")
+    std.sys.Stdio.write_out("aaaa: $a1 and $a2\n")?
+}
+
+/// std.bytes.mask64_3
+fn ex_mask64_3() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d: Vec<u8> = Vec.filled(64, 'x')
+    d[1] = '\n'
+    d[2] = '\r'
+    d[4] = '\t'
+    std.sys.Stdio.write_out("0x${std.text.fmt_hex_u64(std.bytes.mask64_3(d, 0, '\n', '\r', '\t'), 16)}\n")?
+}
+
+/// std.bytes.Bytes.view_of
+fn ex_Bytes_view_of() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.with_capacity(64)
+    b.push_str("abc")
+    // Only the filled bytes, not the capacity.
+    let v: [u8] = b.view_of()
+    std.sys.Stdio.write_out("${v.len()} bytes: ${std.enc.hex_str(v)}\n")?
+}
+
+/// std.bytes.parse_i64
+fn ex_parse_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let src = b"-42,+7"
+    let at: u64 = 0
+    let a = std.bytes.parse_i64(src, 10, mut at)?
+    at = at + 1
+    let b = std.bytes.parse_i64(src, 10, mut at)?
+    std.sys.Stdio.write_out("$a and $b\n")?
+}
+
+/// std.bytes.is_valid_utf8_range
+fn ex_is_valid_utf8_range() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"ab\xffcd"
+    std.sys.Stdio.write_out("0..2: ${std.bytes.is_valid_utf8_range(d, 0, 2)}\n")?
+    std.sys.Stdio.write_out("0..5: ${std.bytes.is_valid_utf8_range(d, 0, 5)}\n")?
+    std.sys.Stdio.write_out("3..5: ${std.bytes.is_valid_utf8_range(d, 3, 5)}\n")?
+}
+
+/// std.bytes.find_any2
+fn ex_find_any2() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"x = a + b"
+    if std.bytes.find_any2(d, '+', '=') is .Some(i) {
+        std.sys.Stdio.write_out("first + or = at $i\n")?
+    }
+    std.sys.Stdio.write_out("no * or /: ${std.bytes.find_any2(d, '*', '/') is .None}\n")?
+}
+
+/// std.bytes.Writer.into_vec
+fn ex_Writer_into_vec() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let w = std.bytes.Writer.new()
+    w.push_u16_le(258)
+    w.push_u8(9)
+    let v: Vec<u8> = std.bytes.Writer.into_vec(w)
+    std.sys.Stdio.write_out("$v\n")?
+}
+
+/// std.bytes.Bytes.to_str
+fn ex_Bytes_to_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.push_str("copy me")
+    let s = b.to_str()?
+    // `b` is still usable after the copy.
+    b.push_str("!")
+    std.sys.Stdio.write_out("$s / ${b.to_str()?}\n")?
+}
+
+/// std.bytes.ByteSet.range
+fn ex_ByteSet_range() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let digits = std.bytes.ByteSet.range('0', '9')
+    let d = b"order 66"
+    if digits.find_first(d, 0) is .Some(i) {
+        std.sys.Stdio.write_out("first digit at $i\n")?
+    }
+    std.sys.Stdio.write_out("'a' in 0-9: ${digits.contains('a')}\n")?
+}
+
+/// std.bytes.utf8_rewind_incomplete
+fn ex_utf8_rewind_incomplete() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // A read that stopped after e2 82, the first two bytes of €.
+    let d = b"ab\xe2\x82"
+    std.sys.Stdio.write_out("${std.bytes.utf8_rewind_incomplete(d, 4)}\n")?
+    std.sys.Stdio.write_out("${std.bytes.utf8_rewind_incomplete(d, 2)}\n")?
+}
+
+/// std.bytes.trim_ascii_end
+fn ex_trim_ascii_end() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d = b"  line\r\n"
+    std.sys.Stdio.write_out("[${std.bytes.to_str(std.bytes.trim_ascii_end(d))?}]\n")?
+}
+
+/// std.bytes.store_u32_be
+fn ex_store_u32_be() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b: buf<u8> = std.buf.filled(4, 0u8)
+    std.bytes.store_u32_be(mut b, 0, 0x11223344)
+    std.sys.Stdio.write_out("${std.enc.hex_str(b.view_of())}\n")?
+}
+
+/// std.bytes.put_byte
+fn ex_put_byte() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let out = [0u8; 3]
+    let at: u64 = 0
+    for c in b"abcd" {
+        std.bytes.put_byte(mut out, mut at, c)
+    }
+    // The fourth byte did not fit, but `at` still counts it.
+    std.sys.Stdio.write_out("${std.bytes.to_str(out)?}, needed $at bytes\n")?
+}
+
+/// std.bytes.mask64_4
+fn ex_mask64_4() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let d: Vec<u8> = Vec.filled(64, ' ')
+    d[0] = '{'
+    d[1] = '['
+    d[62] = ']'
+    d[63] = '}'
+    std.sys.Stdio.write_out("0x${std.text.fmt_hex_u64(std.bytes.mask64_4(d, 0, '{', '}', '[', ']'), 16)}\n")?
+}
+
+/// std.bytes.load_i24_be
+fn ex_load_i24_be() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    std.sys.Stdio.write_out("${std.bytes.load_i24_be([0xffu8, 0xff, 0xfe], 0)}\n")?
+    std.sys.Stdio.write_out("${std.bytes.load_i24_be([0x00u8, 0x01, 0x00], 0)}\n")?
+}
+
+/// std.bytes.filter_str
+fn ex_filter_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // A filter that prints how many lines its input has.
+    let out = std.bytes.filter_str("a\nb\nc\n", { (src: [u8], mut o: std.bytes.Bytes) -> () =>
+        o.push_u64(std.bytes.count_byte(src, '\n'))
+        o.push_str(" lines")
+    })?
+    std.sys.Stdio.write_out("$out\n")?
+}
+
+/// std.bytes.each_line
+fn ex_each_line() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let out = std.bytes.Bytes.new()
+    std.bytes.each_line(b"a\r\n\nb\n", mut out, { (line: [u8], mut o: std.bytes.Bytes) -> () =>
+        o.push_str("[")
+        o.push_bytes(line)
+        o.push_str("]\n")
+    })
+    std.sys.Stdio.write_out(out.to_str()?)?
+}
+
+/// std.bytes.Bytes.set
+fn ex_Bytes_set() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.push_str("cat")
+    b.set(0, 'b')
+    std.sys.Stdio.write_out("${b.to_str()?}\n")?
+}
+
+/// std.bytes.Bytes.push_u64_le
+fn ex_Bytes_push_u64_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.push_u64_le(0x0102030405060708)
+    std.sys.Stdio.write_out("${std.enc.hex_str(b.view_of())}\n")?
+}
+
+/// std.bytes.Bytes.push_u32_le
+fn ex_Bytes_push_u32_le() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.push_u32_le(1)
+    b.push_u32_le(0xaabbccdd)
+    std.sys.Stdio.write_out("${std.enc.hex_str(b.view_of())}\n")?
+}
+
+/// std.bytes.Bytes.is_empty
+fn ex_Bytes_is_empty() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.with_capacity(16)
+    std.sys.Stdio.write_out("${b.is_empty()}\n")?
+    b.push_byte(0)
+    std.sys.Stdio.write_out("${b.is_empty()}\n")?
+}
+
+/// std.bytes.Bytes.into_buf
+fn ex_Bytes_into_buf() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.with_capacity(64)
+    b.push_str("xyz")
+    let raw: buf<u8> = std.bytes.Bytes.into_buf(b)
+    // The buffer is cut to the filled length.
+    std.sys.Stdio.write_out("${raw.len()} bytes: ${std.enc.hex_str(raw.view_of())}\n")?
+}
+
+/// std.bytes.Bytes.grow
+fn ex_Bytes_grow() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    let b = std.bytes.Bytes.new()
+    b.grow(10)
+    std.sys.Stdio.write_out("empty, grow(10): cap ${b.cap()}\n")?
+    b.resize(64, 'x')
+    b.grow(65)
+    std.sys.Stdio.write_out("full, grow(65): cap ${b.cap()}, len ${b.len()}\n")?
+}
+
+/// std.bytes.ByteSet.ascii_ctrl_or
+fn ex_ByteSet_ascii_ctrl_or() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
+    // The bytes a JSON string must escape.
+    let esc = std.bytes.ByteSet.ascii_ctrl_or(b"\"\\")
+    let d = b"say \"hi\"\n"
+    if esc.find_first(d, 0) is .Some(i) {
+        std.sys.Stdio.write_out("first to escape at $i\n")?
+    }
+    std.sys.Stdio.write_out("tab: ${esc.contains('\t')}, 'a': ${esc.contains('a')}\n")?
+}

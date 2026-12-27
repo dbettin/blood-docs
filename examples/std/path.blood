@@ -1,0 +1,553 @@
+namespace examples.std_path
+
+// One example per item of the reference. Each `/// NAME` function is shown on NAME's entry,
+// with the code above it back to the last example or `namespace` line.
+
+/// Runs every example in order: `blood run examples.std_path.main`.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("== std.path.join\n")?
+    ex_join()?
+    std.sys.Stdio.write_out("== std.path.parent\n")?
+    ex_parent()?
+    std.sys.Stdio.write_out("== std.path.OsPath\n")?
+    ex_OsPath()?
+    std.sys.Stdio.write_out("== std.path.OsPath.from_str\n")?
+    ex_OsPath_from_str()?
+    std.sys.Stdio.write_out("== std.path.normalize\n")?
+    ex_normalize()?
+    std.sys.Stdio.write_out("== std.path.file_name\n")?
+    ex_file_name()?
+    std.sys.Stdio.write_out("== std.path.host_flavor\n")?
+    ex_host_flavor()?
+    std.sys.Stdio.write_out("== std.path.join_in\n")?
+    ex_join_in()?
+    std.sys.Stdio.write_out("== std.path.relative\n")?
+    ex_relative()?
+    std.sys.Stdio.write_out("== std.path.PathFlavor\n")?
+    ex_PathFlavor()?
+    std.sys.Stdio.write_out("== std.path.resolve\n")?
+    ex_resolve()?
+    std.sys.Stdio.write_out("== std.path.parent_in\n")?
+    ex_parent_in()?
+    std.sys.Stdio.write_out("== std.path.file_name_in\n")?
+    ex_file_name_in()?
+    std.sys.Stdio.write_out("== std.path.is_abs\n")?
+    ex_is_abs()?
+    std.sys.Stdio.write_out("== std.path.normalize_in\n")?
+    ex_normalize_in()?
+    std.sys.Stdio.write_out("== std.path.is_under_in\n")?
+    ex_is_under_in()?
+    std.sys.Stdio.write_out("== std.path.is_abs_in\n")?
+    ex_is_abs_in()?
+    std.sys.Stdio.write_out("== std.path.OsPath.from_bytes\n")?
+    ex_OsPath_from_bytes()?
+    std.sys.Stdio.write_out("== std.path.extension\n")?
+    ex_extension()?
+    std.sys.Stdio.write_out("== std.path.parse_win_prefix\n")?
+    ex_parse_win_prefix()?
+    std.sys.Stdio.write_out("== std.path.parent_view_in\n")?
+    ex_parent_view_in()?
+    std.sys.Stdio.write_out("== std.path.file_name_view_in\n")?
+    ex_file_name_view_in()?
+    std.sys.Stdio.write_out("== std.path.file_name_view\n")?
+    ex_file_name_view()?
+    std.sys.Stdio.write_out("== std.path.is_sep_in\n")?
+    ex_is_sep_in()?
+    std.sys.Stdio.write_out("== std.path.parent_view\n")?
+    ex_parent_view()?
+    std.sys.Stdio.write_out("== std.path.split_paths\n")?
+    ex_split_paths()?
+    std.sys.Stdio.write_out("== std.path.is_fully_qualified_win\n")?
+    ex_is_fully_qualified_win()?
+    std.sys.Stdio.write_out("== std.path.WinPrefix\n")?
+    ex_WinPrefix()?
+    std.sys.Stdio.write_out("== std.path.is_root_in\n")?
+    ex_is_root_in()?
+    std.sys.Stdio.write_out("== std.path.extension_view\n")?
+    ex_extension_view()?
+    std.sys.Stdio.write_out("== std.path.extension_in\n")?
+    ex_extension_in()?
+    std.sys.Stdio.write_out("== std.path.OsPath.from_owned_bytes\n")?
+    ex_OsPath_from_owned_bytes()?
+    std.sys.Stdio.write_out("== std.path.win_prefix_is_complete\n")?
+    ex_win_prefix_is_complete()?
+    std.sys.Stdio.write_out("== std.path.win_kind_seps_literal\n")?
+    ex_win_kind_seps_literal()?
+    std.sys.Stdio.write_out("== std.path.relative_in\n")?
+    ex_relative_in()?
+    std.sys.Stdio.write_out("== std.path.trim_dir_in\n")?
+    ex_trim_dir_in()?
+    std.sys.Stdio.write_out("== std.path.extension_view_in\n")?
+    ex_extension_view_in()?
+    std.sys.Stdio.write_out("== std.path.WinPrefixKind\n")?
+    ex_WinPrefixKind()?
+    std.sys.Stdio.write_out("== std.path.with_extension_in\n")?
+    ex_with_extension_in()?
+    std.sys.Stdio.write_out("== std.path.with_extension\n")?
+    ex_with_extension()?
+    std.sys.Stdio.write_out("== std.path.win_trim_end\n")?
+    ex_win_trim_end()?
+    std.sys.Stdio.write_out("== std.path.win_has_parent_segment\n")?
+    ex_win_has_parent_segment()?
+    std.sys.Stdio.write_out("== std.path.split_paths_in\n")?
+    ex_split_paths_in()?
+    std.sys.Stdio.write_out("== std.path.resolve_start_in\n")?
+    ex_resolve_start_in()?
+    std.sys.Stdio.write_out("== std.path.resolve_next\n")?
+    ex_resolve_next()?
+    std.sys.Stdio.write_out("== std.path.resolve_link\n")?
+    ex_resolve_link()?
+    std.sys.Stdio.write_out("== std.path.resolve_finish\n")?
+    ex_resolve_finish()?
+    std.sys.Stdio.write_out("== std.path.has_win_prefix\n")?
+    ex_has_win_prefix()?
+    std.sys.Stdio.write_out("== std.path.ResolveWalk\n")?
+    ex_ResolveWalk()?
+    std.sys.Stdio.write_out("== std.path.MAX_SYMLINKS\n")?
+    ex_MAX_SYMLINKS()?
+    std.sys.Stdio.write_out("== std.path.trim_slashes\n")?
+    ex_trim_slashes()?
+    std.sys.Stdio.write_out("== std.path.OsPath.new\n")?
+    ex_OsPath_new()?
+}
+
+/// std.path.join
+fn ex_join() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.join("/srv/app", "logs/today.txt")}\n")?
+    // An absolute child replaces the base; an empty child keeps it.
+    std.sys.Stdio.write_out("${std.path.join("/srv/app", "/etc/hosts")}\n")?
+    std.sys.Stdio.write_out("${std.path.join("/srv/app", "")}\n")?
+}
+
+/// std.path.parent
+fn ex_parent() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.parent("/home/ada/notes.md")?}\n")?
+    std.sys.Stdio.write_out("${std.path.parent("/home")?}\n")?
+    // A root has no parent.
+    let root = try { std.path.parent("/")? } catch { std.NotFound => "(none)" }
+    std.sys.Stdio.write_out("/ -> $root\n")?
+}
+
+/// std.path.OsPath
+fn ex_OsPath() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // An OsPath holds bytes, so a file name that isn't UTF-8 survives intact.
+    let p = std.path.OsPath.from_bytes(b"/tmp/caf\xe9.txt")
+    std.sys.Stdio.write_out("${p.display_safe()}\n")?
+    std.sys.Stdio.write_out("${p.to_str_lossy()}\n")?
+}
+
+/// std.path.OsPath.from_str
+fn ex_OsPath_from_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    let p = std.path.OsPath.from_str("/var/log/app.log")
+    std.sys.Stdio.write_out("${p.to_str()?}\n")?
+    if p.file_name() is .Some(name) {
+        std.sys.Stdio.write_out("${std.text.from_utf8_lossy(name)}\n")?
+    }
+}
+
+/// std.path.normalize
+fn ex_normalize() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.normalize("/a//b/./../c/")}\n")?
+    std.sys.Stdio.write_out("${std.path.normalize("../x/../y")}\n")?
+    std.sys.Stdio.write_out("${std.path.normalize("")}\n")?
+}
+
+/// std.path.file_name
+fn ex_file_name() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.file_name("/photos/2026/beach.jpg")?}\n")?
+    std.sys.Stdio.write_out("${std.path.file_name("/photos/2026/")?}\n")?
+    let dots = try { std.path.file_name("/photos/..")? } catch { std.NotFound => "(none)" }
+    std.sys.Stdio.write_out("$dots\n")?
+}
+
+/// std.path.host_flavor
+fn ex_host_flavor() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // Posix everywhere but Windows, including the browser's wasm.
+    let f = std.path.host_flavor()
+    std.sys.Stdio.write_out("${f is .Posix}\n")?
+    std.sys.Stdio.write_out("${std.path.join_in(f, "dir", "file")}\n")?
+}
+
+/// std.path.join_in
+fn ex_join_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.join_in(.Windows, "C:\\Users", "ada")}\n")?
+    // A child with its own drive replaces the base.
+    std.sys.Stdio.write_out("${std.path.join_in(.Windows, "C:\\Users", "D:\\data")}\n")?
+    std.sys.Stdio.write_out("${std.path.join_in(.Posix, "/usr", "bin")}\n")?
+}
+
+/// std.path.relative
+fn ex_relative() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.relative("/repo", "/repo/src/main.blood")}\n")?
+    std.sys.Stdio.write_out("${std.path.relative("/repo/docs", "/repo/src/main.blood")}\n")?
+    std.sys.Stdio.write_out("${std.path.relative("/repo", "/repo")}\n")?
+}
+
+/// std.path.PathFlavor
+fn ex_PathFlavor() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for f in [std.path.PathFlavor.Posix, std.path.PathFlavor.Windows] {
+        let name = if f is .Posix { "Posix" } else { "Windows" }
+        std.sys.Stdio.write_out("$name: ${std.path.normalize_in(f, "a\\b/../c")}\n")?
+    }
+}
+
+/// std.path.resolve
+fn ex_resolve() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // MemFs is an in-memory file system, so this runs anywhere.
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("/data/v2")?
+        std.sys.Fs.symlink("/data/v2", "/data/current")?
+        std.sys.Stdio.write_out("${std.path.resolve("/data/current/../v2/./")?}\n")?
+        std.sys.Stdio.write_out("${std.path.resolve("/data/current")?}\n")?
+    }
+}
+
+/// std.path.parent_in
+fn ex_parent_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.parent_in(.Windows, "C:\\Users\\ada\\notes.txt")?}\n")?
+    std.sys.Stdio.write_out("${std.path.parent_in(.Windows, "C:\\Users")?}\n")?
+    let root = try { std.path.parent_in(.Windows, "C:\\")? } catch { std.NotFound => "(none)" }
+    std.sys.Stdio.write_out("C:\\ -> $root\n")?
+}
+
+/// std.path.file_name_in
+fn ex_file_name_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.file_name_in(.Windows, "C:\\Users\\ada\\notes.txt")?}\n")?
+    // Under Posix a backslash is an ordinary byte.
+    std.sys.Stdio.write_out("${std.path.file_name_in(.Posix, "C:\\Users\\ada\\notes.txt")?}\n")?
+}
+
+/// std.path.is_abs
+fn ex_is_abs() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["/etc/hosts", "etc/hosts", "./hosts"] {
+        std.sys.Stdio.write_out("$p: ${std.path.is_abs(p)}\n")?
+    }
+}
+
+/// std.path.normalize_in
+fn ex_normalize_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.normalize_in(.Windows, "C:/Users//ada/../bob/")}\n")?
+    // `..` can't climb above the drive's root.
+    std.sys.Stdio.write_out("${std.path.normalize_in(.Windows, "C:\\..\\..\\x")}\n")?
+}
+
+/// std.path.is_under_in
+fn ex_is_under_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.is_under_in(.Posix, "/srv/www/index.html", "/srv/www")}\n")?
+    // Only whole components count, and a directory isn't under itself.
+    std.sys.Stdio.write_out("${std.path.is_under_in(.Posix, "/srv/www2/x", "/srv/www")}\n")?
+    std.sys.Stdio.write_out("${std.path.is_under_in(.Posix, "/srv/www", "/srv/www")}\n")?
+    std.sys.Stdio.write_out("${std.path.is_under_in(.Windows, "c:\\SRV\\x", "C:\\srv")}\n")?
+}
+
+/// std.path.is_abs_in
+fn ex_is_abs_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["C:\\Windows", "C:Windows", "\\\\server\\share", "notes.txt"] {
+        std.sys.Stdio.write_out("$p: ${std.path.is_abs_in(.Windows, p)}\n")?
+    }
+}
+
+/// std.path.OsPath.from_bytes
+fn ex_OsPath_from_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    let p = std.path.OsPath.from_bytes(b"data/\xff\xfe.bin")
+    std.sys.Stdio.write_out("${p.display_safe()}\n")?
+    // to_str checks the bytes are UTF-8.
+    let s = try { p.to_str()? } catch { std.Malformed { .. } => "not UTF-8" }
+    std.sys.Stdio.write_out("$s\n")?
+}
+
+/// std.path.extension
+fn ex_extension() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.extension("site/archive.tar.gz")?}\n")?
+    // A dotfile's leading dot doesn't start an extension.
+    let none = try { std.path.extension(".bashrc")? } catch { std.NotFound => "(none)" }
+    std.sys.Stdio.write_out(".bashrc: $none\n")?
+}
+
+/// std.path.parse_win_prefix
+fn ex_parse_win_prefix() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    let b: [u8] = "\\\\server\\share\\docs\\a.txt"
+    let wp = std.path.parse_win_prefix(b)
+    std.sys.Stdio.write_out("unc: ${wp.kind is .Unc}\n")?
+    std.sys.Stdio.write_out("volume: ${std.text.from_utf8_lossy(b[0..wp.prefix_end])}\n")?
+    std.sys.Stdio.write_out("rest: ${std.text.from_utf8_lossy(b[wp.root_end..b.len()])}\n")?
+}
+
+/// std.path.parent_view_in
+fn ex_parent_view_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["D:\\games\\save.dat", "D:\\"] {
+        match std.path.parent_view_in(.Windows, p) {
+            .Some(v) => std.sys.Stdio.write_out("$p -> $v\n")?,
+            .None => std.sys.Stdio.write_out("$p -> none\n")?,
+        }
+    }
+}
+
+/// std.path.file_name_view_in
+fn ex_file_name_view_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["D:\\games\\save.dat", "D:\\"] {
+        match std.path.file_name_view_in(.Windows, p) {
+            .Some(v) => std.sys.Stdio.write_out("$p -> $v\n")?,
+            .None => std.sys.Stdio.write_out("$p -> none\n")?,
+        }
+    }
+}
+
+/// std.path.file_name_view
+fn ex_file_name_view() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // Borrows from the path instead of copying.
+    for p in ["/var/log/syslog", "/"] {
+        match std.path.file_name_view(p) {
+            .Some(v) => std.sys.Stdio.write_out("$p -> $v\n")?,
+            .None => std.sys.Stdio.write_out("$p -> none\n")?,
+        }
+    }
+}
+
+/// std.path.is_sep_in
+fn ex_is_sep_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("posix backslash: ${std.path.is_sep_in(.Posix, '\\')}\n")?
+    std.sys.Stdio.write_out("windows backslash: ${std.path.is_sep_in(.Windows, '\\')}\n")?
+    std.sys.Stdio.write_out("windows '/': ${std.path.is_sep_in(.Windows, '/')}\n")?
+}
+
+/// std.path.parent_view
+fn ex_parent_view() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["/var/log/syslog", "syslog", ""] {
+        match std.path.parent_view(p) {
+            .Some(v) => std.sys.Stdio.write_out("'$p' -> '$v'\n")?,
+            .None => std.sys.Stdio.write_out("'$p' -> none\n")?,
+        }
+    }
+}
+
+/// std.path.split_paths
+fn ex_split_paths() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // Splits a PATH value on ':' here, ';' on Windows.
+    for dir in std.path.split_paths("/usr/local/bin:/usr/bin:/bin") {
+        std.sys.Stdio.write_out("$dir\n")?
+    }
+}
+
+/// std.path.is_fully_qualified_win
+fn ex_is_fully_qualified_win() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // A rooted path still depends on the current drive.
+    for p in ["C:\\temp", "\\temp", "C:temp", "\\\\srv\\share"] {
+        std.sys.Stdio.write_out("$p: ${std.path.is_fully_qualified_win(p)}\n")?
+    }
+}
+
+/// std.path.WinPrefix
+fn ex_WinPrefix() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    let b: [u8] = "c:\\Users\\ada"
+    let wp = std.path.parse_win_prefix(b)
+    std.sys.Stdio.write_out("prefix_end ${wp.prefix_end}, root_end ${wp.root_end}\n")?
+    std.sys.Stdio.write_out("drive ${std.text.from_utf8_lossy([wp.drive])}, rooted ${wp.has_root}\n")?
+}
+
+/// std.path.is_root_in
+fn ex_is_root_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.is_root_in(.Posix, "/")}\n")?
+    std.sys.Stdio.write_out("${std.path.is_root_in(.Windows, "C:\\")}\n")?
+    std.sys.Stdio.write_out("${std.path.is_root_in(.Windows, "C:\\Users")}\n")?
+}
+
+/// std.path.extension_view
+fn ex_extension_view() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["report.final.pdf", "Makefile"] {
+        match std.path.extension_view(p) {
+            .Some(e) => std.sys.Stdio.write_out("$p -> $e\n")?,
+            .None => std.sys.Stdio.write_out("$p -> none\n")?,
+        }
+    }
+}
+
+/// std.path.extension_in
+fn ex_extension_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.extension_in(.Windows, "C:\\setup\\install.EXE")?}\n")?
+    // Under Posix the whole string is one name, dots and all.
+    std.sys.Stdio.write_out("${std.path.extension_in(.Posix, "v1.2\\tool")?}\n")?
+}
+
+/// std.path.OsPath.from_owned_bytes
+fn ex_OsPath_from_owned_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    let buf = std.bytes.Bytes.new()
+    buf.push_str("/tmp/")
+    buf.push_str("cache.db")
+    // The buffer moves into the path; nothing is copied.
+    let p = std.path.OsPath.from_owned_bytes(buf)
+    std.sys.Stdio.write_out("${p.to_str()?}\n")?
+}
+
+/// std.path.win_prefix_is_complete
+fn ex_win_prefix_is_complete() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["\\\\srv\\share", "\\\\srv", "C:\\x"] {
+        let b: [u8] = p
+        let ok = std.path.win_prefix_is_complete(b, std.path.parse_win_prefix(b))
+        std.sys.Stdio.write_out("$p: $ok\n")?
+    }
+}
+
+/// std.path.win_kind_seps_literal
+fn ex_win_kind_seps_literal() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // In a verbatim \\?\ path, '/' is part of a name.
+    for p in ["\\\\?\\C:\\a/b", "C:\\a/b"] {
+        let kind = std.path.parse_win_prefix(p).kind
+        std.sys.Stdio.write_out("$p: ${std.path.win_kind_seps_literal(kind)}\n")?
+    }
+}
+
+/// std.path.relative_in
+fn ex_relative_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.relative_in(.Windows, "C:\\repo", "c:\\repo\\src\\a.txt")}\n")?
+    // Different drives have no relative path, so the target comes back.
+    std.sys.Stdio.write_out("${std.path.relative_in(.Windows, "C:\\repo", "D:\\x")}\n")?
+}
+
+/// std.path.trim_dir_in
+fn ex_trim_dir_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.trim_dir_in(.Windows, "C:\\Temp\\\\")}\n")?
+    // Roots stay roots.
+    std.sys.Stdio.write_out("${std.path.trim_dir_in(.Windows, "C:\\\\")}\n")?
+    std.sys.Stdio.write_out("${std.path.trim_dir_in(.Posix, "///")}\n")?
+}
+
+/// std.path.extension_view_in
+fn ex_extension_view_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["C:\\music\\song.flac", "C:\\music\\.hidden"] {
+        match std.path.extension_view_in(.Windows, p) {
+            .Some(e) => std.sys.Stdio.write_out("$p -> $e\n")?,
+            .None => std.sys.Stdio.write_out("$p -> none\n")?,
+        }
+    }
+}
+
+/// std.path.WinPrefixKind
+fn ex_WinPrefixKind() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["docs\\a", "\\docs", "C:docs", "C:\\docs", "\\\\srv\\sh", "\\\\.\\COM1"] {
+        let name = match std.path.parse_win_prefix(p).kind {
+            .Relative => "Relative", .Rooted => "Rooted", .DriveRel => "DriveRel",
+            .DriveAbs => "DriveAbs", .Unc => "Unc", .Device => "Device", _ => "Verbatim",
+        }
+        std.sys.Stdio.write_out("$p: $name\n")?
+    }
+}
+
+/// std.path.with_extension_in
+fn ex_with_extension_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.with_extension_in(.Windows, "C:\\docs\\a.txt", ".md")?}\n")?
+    std.sys.Stdio.write_out("${std.path.with_extension_in(.Windows, "C:\\docs\\.env.local", "prod")?}\n")?
+    // An empty extension removes it.
+    std.sys.Stdio.write_out("${std.path.with_extension_in(.Windows, "C:\\docs\\a.txt", "")?}\n")?
+}
+
+/// std.path.with_extension
+fn ex_with_extension() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.with_extension("out/page.md", "html")?}\n")?
+    std.sys.Stdio.write_out("${std.path.with_extension(".bashrc", "bak")?}\n")?
+    let none = try { std.path.with_extension("/", "txt")? } catch { std.NotFound => "(no file name)" }
+    std.sys.Stdio.write_out("$none\n")?
+}
+
+/// std.path.win_trim_end
+fn ex_win_trim_end() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["C:\\Temp\\\\", "C:\\\\"] {
+        let b: [u8] = p
+        let end = std.path.win_trim_end(b, std.path.parse_win_prefix(b))
+        std.sys.Stdio.write_out("$p -> ${std.text.from_utf8_lossy(b[0..end])}\n")?
+    }
+}
+
+/// std.path.win_has_parent_segment
+fn ex_win_has_parent_segment() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // Verbatim paths keep `..` as a literal name.
+    for p in ["C:\\a\\..\\b", "C:\\a..b\\c", "\\\\?\\C:\\a\\..\\b"] {
+        let b: [u8] = p
+        std.sys.Stdio.write_out("$p: ${std.path.win_has_parent_segment(b, std.path.parse_win_prefix(b))}\n")?
+    }
+}
+
+/// std.path.split_paths_in
+fn ex_split_paths_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for dir in std.path.split_paths_in(.Windows, "C:\\Windows;C:\\Tools;") {
+        std.sys.Stdio.write_out("[$dir]\n")?
+    }
+}
+
+/// std.path.resolve_start_in
+fn ex_resolve_start_in() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // Each candidate is one more component; a file system would check it for a link.
+    let w = std.path.resolve_start_in(.Posix, "/home/ada", "src/../docs/a.md")
+    while std.path.resolve_next(mut w) is .Some(c) {
+        std.sys.Stdio.write_out("check $c\n")?
+    }
+    std.sys.Stdio.write_out("= ${std.path.resolve_finish(w)}\n")?
+}
+
+/// std.path.resolve_next
+fn ex_resolve_next() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    let w = std.path.resolve_start_in(.Posix, "", "/a/./b/../c")
+    // `.` and `..` are folded without a candidate of their own.
+    while std.path.resolve_next(mut w) is .Some(c) {
+        std.sys.Stdio.write_out("$c\n")?
+    }
+}
+
+/// std.path.resolve_link
+fn ex_resolve_link() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    // Pretend /srv/current is a link to releases/7.
+    let w = std.path.resolve_start_in(.Posix, "", "/srv/current/app.bin")
+    while std.path.resolve_next(mut w) is .Some(c) {
+        std.sys.Stdio.write_out("check $c\n")?
+        if c == "/srv/current" { std.path.resolve_link(mut w, "releases/7", c)? }
+    }
+    std.sys.Stdio.write_out("= ${std.path.resolve_finish(w)}\n")?
+}
+
+/// std.path.resolve_finish
+fn ex_resolve_finish() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    let w = std.path.resolve_start_in(.Posix, "/work", "../x/./y")
+    while std.path.resolve_next(mut w) is .Some(_) {}
+    std.sys.Stdio.write_out("${std.path.resolve_finish(w)}\n")?
+}
+
+/// std.path.has_win_prefix
+fn ex_has_win_prefix() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["C:\\x", "\\\\srv\\share", "\\x", "x"] {
+        std.sys.Stdio.write_out("$p: ${std.path.has_win_prefix(p)}\n")?
+    }
+}
+
+/// std.path.ResolveWalk
+fn ex_ResolveWalk() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    let w = std.path.resolve_start_in(.Posix, "", "/a/b/c")
+    let _ = std.path.resolve_next(mut w)
+    std.sys.Stdio.write_out("abs ${w.abs}, resolved ${w.resolved.len()}, queued ${w.queue.len()}\n")?
+}
+
+/// std.path.MAX_SYMLINKS
+fn ex_MAX_SYMLINKS() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.path.MAX_SYMLINKS}\n")?
+    // A link to itself hits the limit and fails with ELOOP.
+    let w = std.path.resolve_start_in(.Posix, "", "/loop")
+    let msg = try {
+        while std.path.resolve_next(mut w) is .Some(c) { std.path.resolve_link(mut w, "/loop", c)? }
+        "resolved"
+    } catch { std.sys.IoError { .. } => "gave up after ${w.hops} links" }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.path.trim_slashes
+fn ex_trim_slashes() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    for p in ["/tmp//", "/", "a/b"] {
+        std.sys.Stdio.write_out("'$p' -> ${std.path.trim_slashes(p)}\n")?
+    }
+}
+
+/// std.path.OsPath.new
+fn ex_OsPath_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed } {
+    let p = std.path.OsPath.new()
+    p.push_str("usr")
+    p.push_str("share")
+    std.sys.Stdio.write_out("${p.to_str()?}\n")?
+}

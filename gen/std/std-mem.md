@@ -486,6 +486,19 @@ Why building, opening, or verifying an `MmapTable` failed.
 pub service std.mem.Arena
 ```
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }">Example</p>
+
+```blood show
+// The slice lives in the arena and is freed when the block ends.
+provide { std.mem.Arena } {
+    let squares: [u64] = std.slice.new<u64>(5, 0)
+    for i in 0..squares.len() {
+        squares[i] = i * i
+    }
+    std.sys.Stdio.write_out("${squares[0]} ${squares[1]} ${squares[2]} ${squares[3]} ${squares[4]}\n")?
+}
+```
+
 
 ## Functions
 
@@ -493,6 +506,13 @@ pub service std.mem.Arena
 
 ```blood sig
 pub fn std.mem.align_of<T: ?Discard>() -> u64 = @intrinsic("align_of")
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("u8 ${std.mem.align_of<u8>()}, u16 ${std.mem.align_of<u16>()}\n")?
+std.sys.Stdio.write_out("u32 ${std.mem.align_of<u32>()}, u64 ${std.mem.align_of<u64>()}\n")?
 ```
 
 <div class="ref-item" id="std-mem-replace"><a class="ref-name" href="#std-mem-replace">std.mem.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem.blood#L63" target="_blank" rel="noopener" title="std.mem.replace on GitHub">std/mem.blood ↗</a></div>
@@ -505,6 +525,17 @@ Put `value` in `place` and return its previous contents, even for a linear value
 The value must own everything it contains. A field of a vector element works:
 `std.mem.replace(mut tracks[i].notes, Vec.new())`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }">Example</p>
+
+```blood show
+let status = "draft"
+let old = std.mem.replace(mut status, "published")
+std.sys.Stdio.write_out("$old -> $status\n")?
+let log: Vec<u64> = [1, 2, 3]
+let full = std.mem.replace(mut log, [9])
+std.sys.Stdio.write_out("took $full, left $log\n")?
+```
+
 <div class="ref-item" id="std-mem-same_type"><a class="ref-name" href="#std-mem-same_type">std.mem.same_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem.blood#L28" target="_blank" rel="noopener" title="std.mem.same_type on GitHub">std/mem.blood ↗</a></div>
 
 ```blood sig
@@ -514,6 +545,20 @@ pub fn std.mem.same_type<A: ?Discard, B: ?Discard>() -> bool
 Whether `A` and `B` name the same concrete type under 128-bit nominal identity
 (`blood.type_id.v1`). Distinct nominal structs with identical layout return `false`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }" data-top>Example</p>
+
+```blood show
+struct Meters { v: f64 }
+struct Feet { v: f64 }
+```
+
+```blood show
+std.sys.Stdio.write_out("u64, u64: ${std.mem.same_type<u64, u64>()}\n")?
+std.sys.Stdio.write_out("u64, u32: ${std.mem.same_type<u64, u32>()}\n")?
+// Same layout, different names.
+std.sys.Stdio.write_out("Meters, Feet: ${std.mem.same_type<Meters, Feet>()}\n")?
+```
+
 <div class="ref-item" id="std-mem-size_of"><a class="ref-name" href="#std-mem-size_of">std.mem.size_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem.blood#L17" target="_blank" rel="noopener" title="std.mem.size_of on GitHub">std/mem.blood ↗</a></div>
 
 ```blood sig
@@ -521,6 +566,20 @@ pub fn std.mem.size_of<T: ?Discard>() -> u64 = @intrinsic("size_of")
 ```
 
 The storage size and required alignment of T in bytes, in runtime and const expressions.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }" data-top>Example</p>
+
+```blood show
+struct Pixel { r: u8, g: u8, b: u8, a: u8 }
+struct Tagged { tag: u8, value: u32 }
+```
+
+```blood show
+std.sys.Stdio.write_out("u8 ${std.mem.size_of<u8>()}, u32 ${std.mem.size_of<u32>()}, u64 ${std.mem.size_of<u64>()}\n")?
+std.sys.Stdio.write_out("Pixel ${std.mem.size_of<Pixel>()}\n")?
+// 3 bytes of padding after `tag` keep `value` 4-byte aligned.
+std.sys.Stdio.write_out("Tagged ${std.mem.size_of<Tagged>()}\n")?
+```
 
 <div class="ref-item" id="std-mem-swap"><a class="ref-name" href="#std-mem-swap">std.mem.swap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem.blood#L70" target="_blank" rel="noopener" title="std.mem.swap on GitHub">std/mem.blood ↗</a></div>
 
@@ -531,6 +590,15 @@ pub fn std.mem.swap<T: std.Storable + ?Discard>(mut a: T, mut b: T)
 Exchange two disjoint owned values without copying or dropping either one.
 For two indices in one vector, use `v.swap(i, j)`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }">Example</p>
+
+```blood show
+let front: Vec<u64> = [1, 2]
+let back: Vec<u64> = [3, 4, 5]
+std.mem.swap(mut front, mut back)
+std.sys.Stdio.write_out("front $front, back $back\n")?
+```
+
 <div class="ref-item" id="std-mem-take"><a class="ref-name" href="#std-mem-take">std.mem.take</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem.blood#L79" target="_blank" rel="noopener" title="std.mem.take on GitHub">std/mem.blood ↗</a></div>
 
 ```blood sig
@@ -539,6 +607,18 @@ pub fn std.mem.take<T: std.Default + std.Storable + ?Discard>(mut place: T) -> T
 
 Move out an owned value and leave its default, such as an empty `Vec` or `None`. If what follows
 can fail, put the value back with `defer`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }">Example</p>
+
+```blood show
+let pending: Vec<u64> = [4, 5, 6]
+// Takes the list out and leaves an empty one behind.
+let batch = std.mem.take(mut pending)
+std.sys.Stdio.write_out("batch $batch, pending $pending\n")?
+let slot: Option<u64> = .Some(7)
+let got = std.mem.take(mut slot)
+std.sys.Stdio.write_out("got ${got ?? 0}, slot empty: ${slot is .None}\n")?
+```
 
 <div class="ref-item" id="std-mem-trim_heap"><a class="ref-name" href="#std-mem-trim_heap">std.mem.trim_heap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem.blood#L87" target="_blank" rel="noopener" title="std.mem.trim_heap on GitHub">std/mem.blood ↗</a></div>
 
@@ -551,6 +631,18 @@ Best-effort return of free heap pages back to the OS (`malloc_trim(0)` on Linux 
 musl, WASM, and the BIR VM). Returns `true` when the host allocator reported releasing or
 compacting memory.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }">Example</p>
+
+```blood show
+{
+    let big: Vec<u64> = Vec.filled(100_000, 1)
+    std.sys.Stdio.write_out("used ${big.len() * 8} bytes\n")?
+}
+// The result depends on the host allocator: false under WebAssembly.
+let _released: bool = std.mem.trim_heap()
+std.sys.Stdio.write_out("asked the allocator to return free pages\n")?
+```
+
 <div class="ref-item" id="std-mem-volatile_zero"><a class="ref-name" href="#std-mem-volatile_zero">std.mem.volatile_zero</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem.blood#L34" target="_blank" rel="noopener" title="std.mem.volatile_zero on GitHub">std/mem.blood ↗</a></div>
 
 ```blood sig
@@ -559,6 +651,16 @@ pub fn std.mem.volatile_zero(mut bytes: [u8]) = @intrinsic("volatile_zero_bytes"
 
 Overwrites every byte of `bytes` with zero using a volatile write (`llvm.memset(..., true)`)
 that the optimizer may not drop as a dead store.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }">Example</p>
+
+```blood show
+let key = [0x5au8; 8]
+std.sys.Stdio.write_out("before ${std.enc.hex_str(key)}\n")?
+// A wipe the optimizer can't remove, for secrets.
+std.mem.volatile_zero(mut key)
+std.sys.Stdio.write_out("after  ${std.enc.hex_str(key)}\n")?
+```
 
 <div class="ref-item" id="std-mem-volatile_zero_slice"><a class="ref-name" href="#std-mem-volatile_zero_slice">std.mem.volatile_zero_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem.blood#L49" target="_blank" rel="noopener" title="std.mem.volatile_zero_slice on GitHub">std/mem.blood ↗</a></div>
 
@@ -579,6 +681,15 @@ structs, and enums are rejected at compile time.
 Lowered deterministically via `@intrinsic("volatile_zero_slice")` with zero heap allocations
 and no host effects: a volatile byte clear natively and an in-place zero-value element clear
 under the BIR VM and `const` evaluation.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError }">Example</p>
+
+```blood show
+let words: [u32; 4] = [11, 22, 33, 44]
+// Zero only the middle two.
+std.mem.volatile_zero_slice(mut words[1..3])
+std.sys.Stdio.write_out("${words[0]} ${words[1]} ${words[2]} ${words[3]}\n")?
+```
 
 <div class="ref-item" id="std-mmap_table-lookup_slice"><a class="ref-name" href="#std-mmap_table-lookup_slice">std.mmap_table.lookup_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/mem/mmap_table.blood#L421" target="_blank" rel="noopener" title="std.mmap_table.lookup_slice on GitHub">std/mem/mmap_table.blood ↗</a></div>
 

@@ -1,0 +1,1260 @@
+namespace examples.std_json
+
+// One example per item of the reference. Each `/// NAME` function is shown on NAME's entry,
+// with the code above it back to the last example or `namespace` line.
+
+/// Runs every example in order: `blood run examples.std_json.main`.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("== std.json.Bad\n")?
+    ex_Bad()?
+    std.sys.Stdio.write_out("== std.json.encode\n")?
+    ex_encode()?
+    std.sys.Stdio.write_out("== std.json.decode\n")?
+    ex_decode()?
+    std.sys.Stdio.write_out("== std.json.Value\n")?
+    ex_Value()?
+    std.sys.Stdio.write_out("== std.json.Cursor.new\n")?
+    ex_Cursor_new()?
+    std.sys.Stdio.write_out("== std.json.Cursor\n")?
+    ex_Cursor()?
+    std.sys.Stdio.write_out("== std.json.Value.parse\n")?
+    ex_Value_parse()?
+    std.sys.Stdio.write_out("== std.json.decode_bytes\n")?
+    ex_decode_bytes()?
+    std.sys.Stdio.write_out("== std.json.object\n")?
+    ex_object()?
+    std.sys.Stdio.write_out("== std.json.Writer\n")?
+    ex_Writer()?
+    std.sys.Stdio.write_out("== std.json.format_pretty\n")?
+    ex_format_pretty()?
+    std.sys.Stdio.write_out("== std.json.Writer.new\n")?
+    ex_Writer_new()?
+    std.sys.Stdio.write_out("== std.json.push_str\n")?
+    ex_push_str()?
+    std.sys.Stdio.write_out("== std.json.Value.parse_bytes\n")?
+    ex_Value_parse_bytes()?
+    std.sys.Stdio.write_out("== std.json.Kind\n")?
+    ex_Kind()?
+    std.sys.Stdio.write_out("== std.json.Value.from_u64\n")?
+    ex_Value_from_u64()?
+    std.sys.Stdio.write_out("== std.json.Doc\n")?
+    ex_Doc()?
+    std.sys.Stdio.write_out("== std.json.Value.from_i64\n")?
+    ex_Value_from_i64()?
+    std.sys.Stdio.write_out("== std.json.skip_ws\n")?
+    ex_skip_ws()?
+    std.sys.Stdio.write_out("== std.json.decode_value_bytes\n")?
+    ex_decode_value_bytes()?
+    std.sys.Stdio.write_out("== std.json.encode_pretty\n")?
+    ex_encode_pretty()?
+    std.sys.Stdio.write_out("== std.json.Value.from_f64\n")?
+    ex_Value_from_f64()?
+    std.sys.Stdio.write_out("== std.json.DocNode\n")?
+    ex_DocNode()?
+    std.sys.Stdio.write_out("== std.json.Doc.parse\n")?
+    ex_Doc_parse()?
+    std.sys.Stdio.write_out("== std.json.push_str_with\n")?
+    ex_push_str_with()?
+    std.sys.Stdio.write_out("== std.json.PutStrOptions\n")?
+    ex_PutStrOptions()?
+    std.sys.Stdio.write_out("== std.json.ObjectBuilder\n")?
+    ex_ObjectBuilder()?
+    std.sys.Stdio.write_out("== std.json.put_str\n")?
+    ex_put_str()?
+    std.sys.Stdio.write_out("== std.json.put\n")?
+    ex_put()?
+    std.sys.Stdio.write_out("== std.json.Number\n")?
+    ex_Number()?
+    std.sys.Stdio.write_out("== std.json.Pull\n")?
+    ex_Pull()?
+    std.sys.Stdio.write_out("== std.json.get_str\n")?
+    ex_get_str()?
+    std.sys.Stdio.write_out("== std.json.Token\n")?
+    ex_Token()?
+    std.sys.Stdio.write_out("== std.json.Doc.parse_bytes\n")?
+    ex_Doc_parse_bytes()?
+    std.sys.Stdio.write_out("== std.json.key_str\n")?
+    ex_key_str()?
+    std.sys.Stdio.write_out("== std.json.MAX_DEPTH\n")?
+    ex_MAX_DEPTH()?
+    std.sys.Stdio.write_out("== std.json.put_f64\n")?
+    ex_put_f64()?
+    std.sys.Stdio.write_out("== std.json.ObjectBuilder.finish\n")?
+    ex_ObjectBuilder_finish()?
+    std.sys.Stdio.write_out("== std.json.Value.encode\n")?
+    ex_Value_encode()?
+    std.sys.Stdio.write_out("== std.json.Field\n")?
+    ex_Field()?
+    std.sys.Stdio.write_out("== std.json.skip_value\n")?
+    ex_skip_value()?
+    std.sys.Stdio.write_out("== std.json.Pull.with_surrogates\n")?
+    ex_Pull_with_surrogates()?
+    std.sys.Stdio.write_out("== std.json.skip_value_at\n")?
+    ex_skip_value_at()?
+    std.sys.Stdio.write_out("== std.json.raw_value_at\n")?
+    ex_raw_value_at()?
+    std.sys.Stdio.write_out("== std.json.Writer.with_capacity\n")?
+    ex_Writer_with_capacity()?
+    std.sys.Stdio.write_out("== std.json.Pull.new\n")?
+    ex_Pull_new()?
+    std.sys.Stdio.write_out("== std.json.push_str_bytes\n")?
+    ex_push_str_bytes()?
+    std.sys.Stdio.write_out("== std.json.lex\n")?
+    ex_lex()?
+    std.sys.Stdio.write_out("== std.json.key_eq\n")?
+    ex_key_eq()?
+    std.sys.Stdio.write_out("== std.json.Writer.from_bytes\n")?
+    ex_Writer_from_bytes()?
+    std.sys.Stdio.write_out("== std.json.ParseOptions\n")?
+    ex_ParseOptions()?
+    std.sys.Stdio.write_out("== std.json.find_escape\n")?
+    ex_find_escape()?
+    std.sys.Stdio.write_out("== std.json.Writer.finish\n")?
+    ex_Writer_finish()?
+    std.sys.Stdio.write_out("== std.json.PrettyOptions\n")?
+    ex_PrettyOptions()?
+    std.sys.Stdio.write_out("== std.json.put_raw_or_null\n")?
+    ex_put_raw_or_null()?
+    std.sys.Stdio.write_out("== std.json.format_pretty_with\n")?
+    ex_format_pretty_with()?
+    std.sys.Stdio.write_out("== std.json.Value.get_view\n")?
+    ex_Value_get_view()?
+    std.sys.Stdio.write_out("== std.json.Writer.finish_bytes\n")?
+    ex_Writer_finish_bytes()?
+    std.sys.Stdio.write_out("== std.json.Doc.parse_bytes_with\n")?
+    ex_Doc_parse_bytes_with()?
+    std.sys.Stdio.write_out("== std.json.Doc.new\n")?
+    ex_Doc_new()?
+    std.sys.Stdio.write_out("== std.json.Bad.format\n")?
+    ex_Bad_format()?
+    std.sys.Stdio.write_out("== std.json.put_f32\n")?
+    ex_put_f32()?
+    std.sys.Stdio.write_out("== std.json.Value.get\n")?
+    ex_Value_get()?
+    std.sys.Stdio.write_out("== std.json.DocField\n")?
+    ex_DocField()?
+    std.sys.Stdio.write_out("== std.json.Doc.parse_with\n")?
+    ex_Doc_parse_with()?
+    std.sys.Stdio.write_out("== std.json.Attrs\n")?
+    ex_Attrs()?
+    std.sys.Stdio.write_out("== std.json.str_encoded_len\n")?
+    ex_str_encoded_len()?
+    std.sys.Stdio.write_out("== std.json.push_escape_byte\n")?
+    ex_push_escape_byte()?
+    std.sys.Stdio.write_out("== std.json.is_ws\n")?
+    ex_is_ws()?
+    std.sys.Stdio.write_out("== std.json.check_depth_at\n")?
+    ex_check_depth_at()?
+    std.sys.Stdio.write_out("== std.json.bytes_encoded_len\n")?
+    ex_bytes_encoded_len()?
+    std.sys.Stdio.write_out("== std.json.Value.len\n")?
+    ex_Value_len()?
+    std.sys.Stdio.write_out("== std.json.Value.as_str\n")?
+    ex_Value_as_str()?
+    std.sys.Stdio.write_out("== std.json.FramerOptions\n")?
+    ex_FramerOptions()?
+    std.sys.Stdio.write_out("== std.json.Framer.with_options\n")?
+    ex_Framer_with_options()?
+    std.sys.Stdio.write_out("== std.json.Framer\n")?
+    ex_Framer()?
+    std.sys.Stdio.write_out("== std.json.DEFAULT_MAX_PRETTY_OUTPUT\n")?
+    ex_DEFAULT_MAX_PRETTY_OUTPUT()?
+    std.sys.Stdio.write_out("== std.json.Cursor.next_elem\n")?
+    ex_Cursor_next_elem()?
+    std.sys.Stdio.write_out("== std.json.try_push_str_bytes_spare\n")?
+    ex_try_push_str_bytes_spare()?
+    std.sys.Stdio.write_out("== std.json.stop_at\n")?
+    ex_stop_at()?
+    std.sys.Stdio.write_out("== std.json.skip_unit_variant\n")?
+    ex_skip_unit_variant()?
+    std.sys.Stdio.write_out("== std.json.push_escape_byte_with\n")?
+    ex_push_escape_byte_with()?
+    std.sys.Stdio.write_out("== std.json.is_simple_escape\n")?
+    ex_is_simple_escape()?
+    std.sys.Stdio.write_out("== std.json.get_str_bytes\n")?
+    ex_get_str_bytes()?
+    std.sys.Stdio.write_out("== std.json.format_pretty_into\n")?
+    ex_format_pretty_into()?
+    std.sys.Stdio.write_out("== std.json.encode_pretty_into\n")?
+    ex_encode_pretty_into()?
+    std.sys.Stdio.write_out("== std.json.decode_hex4\n")?
+    ex_decode_hex4()?
+    std.sys.Stdio.write_out("== std.json.decode_escape_at\n")?
+    ex_decode_escape_at()?
+    std.sys.Stdio.write_out("== std.json.Writer.str\n")?
+    ex_Writer_str()?
+    std.sys.Stdio.write_out("== std.json.Writer.end_object\n")?
+    ex_Writer_end_object()?
+    std.sys.Stdio.write_out("== std.json.Writer.begin_object\n")?
+    ex_Writer_begin_object()?
+    std.sys.Stdio.write_out("== std.json.Value.at_view\n")?
+    ex_Value_at_view()?
+    std.sys.Stdio.write_out("== std.json.Value.at\n")?
+    ex_Value_at()?
+    std.sys.Stdio.write_out("== std.json.Value.as_u64\n")?
+    ex_Value_as_u64()?
+    std.sys.Stdio.write_out("== std.json.Value.as_i64\n")?
+    ex_Value_as_i64()?
+    std.sys.Stdio.write_out("== std.json.Value.as_bool\n")?
+    ex_Value_as_bool()?
+    std.sys.Stdio.write_out("== std.json.Surrogates\n")?
+    ex_Surrogates()?
+    std.sys.Stdio.write_out("== std.json.MAX_VALUE_DEPTH\n")?
+    ex_MAX_VALUE_DEPTH()?
+    std.sys.Stdio.write_out("== std.json.DocElems\n")?
+    ex_DocElems()?
+    std.sys.Stdio.write_out("== std.json.Doc.parse_into_with\n")?
+    ex_Doc_parse_into_with()?
+    std.sys.Stdio.write_out("== std.json.Cursor.u64_or\n")?
+    ex_Cursor_u64_or()?
+    std.sys.Stdio.write_out("== std.json.Cursor.opt_u64\n")?
+    ex_Cursor_opt_u64()?
+    std.sys.Stdio.write_out("== std.json.Cursor.opt_str\n")?
+    ex_Cursor_opt_str()?
+    std.sys.Stdio.write_out("== std.json.Cursor.opt_field\n")?
+    ex_Cursor_opt_field()?
+    std.sys.Stdio.write_out("== std.json.Cursor.opt_f64\n")?
+    ex_Cursor_opt_f64()?
+    std.sys.Stdio.write_out("== std.json.Cursor.next_field\n")?
+    ex_Cursor_next_field()?
+    std.sys.Stdio.write_out("== std.json.Cursor.kind\n")?
+    ex_Cursor_kind()?
+    std.sys.Stdio.write_out("== std.json.Cursor.index\n")?
+    ex_Cursor_index()?
+    std.sys.Stdio.write_out("== std.json.Cursor.field\n")?
+    ex_Cursor_field()?
+    std.sys.Stdio.write_out("== std.json.Cursor.f64_or\n")?
+    ex_Cursor_f64_or()?
+    std.sys.Stdio.write_out("== std.json.Cursor.bool_or\n")?
+    ex_Cursor_bool_or()?
+    std.sys.Stdio.write_out("== std.json.Cursor.as_u64\n")?
+    ex_Cursor_as_u64()?
+    std.sys.Stdio.write_out("== std.json.Cursor.as_str\n")?
+    ex_Cursor_as_str()?
+}
+
+@derive(std.Json)
+struct BadUser { name: str, age: u32 }
+
+/// std.json.Bad
+fn ex_Bad() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src = "{\"name\":\"Ann\",\"age\":\"31\"}"
+    let r: Option<std.json.Bad> = try { let _ = std.json.decode<BadUser>(src)?; .None } catch { e => .Some(e) }
+    if r is .Some(b) {
+        std.sys.Stdio.write_out("at ${b.at}, field ${b.field ?? "none"}, expected ${b.expected}, found ${b.found}\n")?
+    }
+}
+
+@derive(std.Json)
+struct EncPoint { x: i32, y: i32, label: Option<str> }
+
+/// std.json.encode
+fn ex_encode() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.encode(EncPoint { x: 1, y: -2, label: .None })}\n")?
+    std.sys.Stdio.write_out("${std.json.encode(EncPoint { x: 0, y: 0, label: .Some("origin") })}\n")?
+    let xs: Vec<u64> = [1, 2, 3]
+    std.sys.Stdio.write_out("${std.json.encode(xs)}\n")?
+    std.sys.Stdio.write_out("${std.json.encode("tab\there")}\n")?
+}
+
+@derive(std.Json)
+struct DecServer { host: str, port: u16 = 8080, note: Option<str> }
+
+/// std.json.decode
+fn ex_decode() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let s = std.json.decode<DecServer>("{\"host\":\"example.org\",\"extra\":[1]}")?
+    std.sys.Stdio.write_out("${s.host}:${s.port}, note: ${s.note ?? "none"}\n")?
+    let msg = try { let t = std.json.decode<DecServer>("{\"port\":80}")?; t.host } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.Value
+fn ex_Value() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("{\"id\":7, \"tags\":[\"a\",\"b\"], \"price\":1.50}")?
+    std.sys.Stdio.write_out("$v\n")?
+    std.sys.Stdio.write_out("kind ${v.kind()}, ${v.len()} members\n")?
+    std.sys.Stdio.write_out("tags: ${v.get("tags")?}\n")?
+}
+
+/// std.json.Cursor.new
+fn ex_Cursor_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("  [10, 20, 30]")
+    std.sys.Stdio.write_out("offset ${c.offset()}, kind ${c.kind()?}\n")?
+    std.sys.Stdio.write_out("second element: ${c.index(1)?.as_u64()?}\n")?
+}
+
+/// std.json.Cursor
+fn ex_Cursor() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"user\":{\"name\":\"Ann\",\"age\":31},\"ok\":true}")
+    let user = c.field("user")?
+    std.sys.Stdio.write_out("${user.field("name")?.as_str()?} is ${user.field("age")?.as_u64()?}\n")?
+    std.sys.Stdio.write_out("ok: ${c.field("ok")?.as_bool()?}\n")?
+}
+
+/// std.json.Value.parse
+fn ex_Value_parse() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse(" [1, \"two\", null] ")?
+    std.sys.Stdio.write_out("$v has ${v.len()} items\n")?
+    let msg = try { "${std.json.Value.parse("[1, 2,]")?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.decode_bytes
+fn ex_decode_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let bytes: [u8] = "[3, 1, 2]\n"
+    let xs = std.json.decode_bytes<Vec<u64>>(bytes)?
+    std.sys.Stdio.write_out("${xs.len()} numbers, first ${xs[0]}\n")?
+    let msg = try { "${std.json.decode_bytes<u64>("1 2")?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.object
+fn ex_object() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let o = std.json.object()
+    o.push("name", std.json.Value.Str { value: "Ann" })
+    o.push("age", std.json.Value.from_u64(31))
+    std.sys.Stdio.write_out("${o.finish()}\n")?
+}
+
+/// std.json.Writer
+fn ex_Writer() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let w = std.json.Writer.new()
+    w.begin_object()
+    w.field_str("name", "Ann")
+    w.field_u64("age", 31)
+    w.key("tags")
+    w.begin_array()
+    w.str("admin")
+    w.str("ops")
+    w.end_array()
+    w.end_object()
+    std.sys.Stdio.write_out("${w.finish()}\n")?
+}
+
+/// std.json.format_pretty
+fn ex_format_pretty() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.format_pretty("{\"a\":1,\"b\":[true,null]}")?}\n")?
+    let msg = try { std.json.format_pretty("{\"a\":}")? } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.Writer.new
+fn ex_Writer_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let w = std.json.Writer.new()
+    std.sys.Stdio.write_out("empty: ${w.is_empty()}\n")?
+    w.begin_array()
+    w.u64(1)
+    w.null()
+    w.end_array()
+    std.sys.Stdio.write_out("${w.finish()}\n")?
+}
+
+/// std.json.push_str
+fn ex_push_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    out.push_str("msg=")
+    std.json.push_str(mut out, "say \"hi\"\n")
+    std.sys.Stdio.write_out("${out.to_str()?}\n")?
+}
+
+/// std.json.Value.parse_bytes
+fn ex_Value_parse_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let bytes: [u8] = "{\"ok\":true,\"n\":2}"
+    let v = std.json.Value.parse_bytes(bytes)?
+    std.sys.Stdio.write_out("ok = ${v.get("ok")?}, n = ${v.get("n")?}\n")?
+    let msg = try { "${std.json.Value.parse_bytes([0x22, 0xff, 0x22])?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.Kind
+fn ex_Kind() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("[null, true, 1.5, \"s\", [], {}]")?
+    for i in 0..v.len() {
+        let k = v.at(i)?.kind()
+        let scalar = !(k is .Array | .Object)
+        std.sys.Stdio.write_out("$k scalar: $scalar\n")?
+    }
+}
+
+/// std.json.Value.from_u64
+fn ex_Value_from_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.from_u64(18446744073709551615)
+    std.sys.Stdio.write_out("$v\n")?
+    std.sys.Stdio.write_out("as_u64: ${v.as_u64() ?? 0}, as_i64 fits: ${v.as_i64() is .Some(_)}\n")?
+}
+
+/// std.json.Doc
+fn ex_Doc() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let doc = std.json.Doc.parse("{\"name\":\"Ann\",\"langs\":[\"en\",\"fr\"]}")?
+    let root = doc.root()
+    if root.get("name") is .Some(n) {
+        std.sys.Stdio.write_out("name: ${n.as_str() ?? ""}\n")?
+    }
+    if root.get("langs") is .Some(l) && l.at(0) is .Some(first) {
+        std.sys.Stdio.write_out("${l.len()} langs, first ${first.as_str() ?? ""}\n")?
+    }
+}
+
+/// std.json.Value.from_i64
+fn ex_Value_from_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.from_i64(-40)
+    std.sys.Stdio.write_out("$v is a number: ${v.is_number()}\n")?
+    std.sys.Stdio.write_out("as_u64 fits: ${v.as_u64() is .Some(_)}\n")?
+}
+
+/// std.json.skip_ws
+fn ex_skip_ws() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = " \t\n  [1]"
+    let at = std.json.skip_ws(src, 0)
+    std.sys.Stdio.write_out("value starts at byte $at\n")?
+    std.sys.Stdio.write_out("already there: ${std.json.skip_ws(src, at)}\n")?
+}
+
+/// std.json.decode_value_bytes
+fn ex_decode_value_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let deep = "${std.text.repeat("[", 200)}${std.text.repeat("]", 200)}"
+    let v = std.json.decode_value_bytes(deep, 256)?
+    std.sys.Stdio.write_out("200 levels with max_depth 256: ${v.is_array()}\n")?
+    let msg = try { "${std.json.decode<std.json.Value>(deep)?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("with decode: $msg\n")?
+}
+
+@derive(std.Json)
+struct PrettyItem { id: u64, tags: Vec<str> }
+
+/// std.json.encode_pretty
+fn ex_encode_pretty() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let tags: Vec<str> = ["new", "sale"]
+    std.sys.Stdio.write_out("${std.json.encode_pretty(PrettyItem { id: 7, tags })}\n")?
+}
+
+/// std.json.Value.from_f64
+fn ex_Value_from_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.Value.from_f64(0.1 + 0.2)}\n")?
+    std.sys.Stdio.write_out("${std.json.Value.from_f64(2.0)}\n")?
+    std.sys.Stdio.write_out("${std.json.Value.from_f64(std.f64.NAN)}\n")?
+}
+
+/// std.json.DocNode
+fn ex_DocNode() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let doc = std.json.Doc.parse("{\"id\": 7, \"price\": 1.50, \"tags\": [\"a\"]}")?
+    let root = doc.root()
+    if root.get("price") is .Some(p) {
+        std.sys.Stdio.write_out("kind ${p.kind()}, f64 ${p.as_f64() ?? 0.0}, source ${std.text.from_utf8_lossy(p.raw_bytes())}\n")?
+    }
+    if root.get("id") is .Some(id) {
+        std.sys.Stdio.write_out("id as i64: ${id.as_i64() ?? 0}\n")?
+    }
+    std.sys.Stdio.write_out("missing key: ${root.get("nope") is .None}\n")?
+}
+
+/// std.json.Doc.parse
+fn ex_Doc_parse() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let doc = std.json.Doc.parse(" [1, {\"a\": null}] ")?
+    std.sys.Stdio.write_out("${doc.encode()} has ${doc.root().len()} elements\n")?
+    let msg = try { let _ = std.json.Doc.parse("[1 2]")?; "ok" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.push_str_with
+fn ex_push_str_with() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    std.json.push_str_with(mut out, "café", std.json.PutStrOptions { escape_non_ascii: true })
+    out.push_str(" ")
+    std.json.push_str_with(mut out, "del\x7f", std.json.PutStrOptions { escape_del: true })
+    std.sys.Stdio.write_out("${out.to_str()?}\n")?
+}
+
+/// std.json.PutStrOptions
+fn ex_PutStrOptions() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let plain = std.json.PutStrOptions {}
+    let ascii = std.json.PutStrOptions { escape_non_ascii: true }
+    for o in [plain, ascii] {
+        let w = std.json.Writer.new()
+        w.str_with("naïve 😀", o)
+        std.sys.Stdio.write_out("${w.finish()}\n")?
+    }
+}
+
+/// std.json.ObjectBuilder
+fn ex_ObjectBuilder() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let b: std.json.ObjectBuilder = std.json.object()
+    b.push("x", std.json.Value.from_i64(1))
+    b.push("x", std.json.Value.from_i64(2))
+    let v = b.finish()
+    // Duplicate keys are kept; `get` returns the last one.
+    std.sys.Stdio.write_out("$v, get: ${v.get("x")?}\n")?
+}
+
+/// std.json.put_str
+fn ex_put_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let buf = std.bytes.Bytes.zeroed(32)
+    let out = buf.slice_mut(0, 32)
+    let at: u64 = 0
+    std.json.put_str(mut out, mut at, "a\tb")
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])} ($at bytes)\n")?
+}
+
+/// std.json.put
+fn ex_put() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let buf = std.bytes.Bytes.zeroed(32)
+    let out = buf.slice_mut(0, 32)
+    let at: u64 = 0
+    std.json.put(mut out, mut at, "{\"n\":")
+    std.json.put(mut out, mut at, "42}")
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])}\n")?
+}
+
+@derive(std.Json)
+struct NumPrice { amount: std.json.Number }
+
+/// std.json.Number
+fn ex_Number() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let p = std.json.decode<NumPrice>("{\"amount\": 19.90}")?
+    std.sys.Stdio.write_out("text ${p.amount.text}, back out ${std.json.encode(p)}\n")?
+    std.sys.Stdio.write_out("${std.json.encode(std.json.Number { text: "01" })}\n")?
+}
+
+/// std.json.Pull
+fn ex_Pull() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let p = std.json.Pull.new("{\"id\":7,\"tags\":[\"a\",\"b\"],\"name\":\"Ann\"}")
+    p.enter_object()?
+    while p.next_field_key()? is .Some(k) {
+        if std.json.key_eq(k, "name") { std.sys.Stdio.write_out("name: ${p.read_str()?}\n")? }
+        else { p.skip_value()? }
+    }
+    std.sys.Stdio.write_out("at end: ${p.at_end()}\n")?
+}
+
+/// std.json.get_str
+fn ex_get_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "key \"a\\nb\\u00e9\" rest"
+    let at: u64 = 4
+    let s = std.json.get_str(src, mut at)?
+    std.sys.Stdio.write_out("${s.len()} bytes: ${std.json.encode(s)}, at is now $at\n")?
+}
+
+/// std.json.Token
+fn ex_Token() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "{\"a\": [1, true]}"
+    let at: u64 = 0
+    let t = std.json.lex(src, mut at)
+    while !(t is .End) {
+        std.sys.Stdio.write_out("$t ")?
+        t = std.json.lex(src, mut at)
+    }
+    std.sys.Stdio.write_out("$t\n")?
+}
+
+/// std.json.Doc.parse_bytes
+fn ex_Doc_parse_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let bytes: [u8] = "{\"ids\": [3, 5, 8]}"
+    let doc = std.json.Doc.parse_bytes(bytes)?
+    if doc.root().get("ids") is .Some(ids) && ids.at(2) is .Some(last) {
+        std.sys.Stdio.write_out("${ids.len()} ids, last ${last.as_u64() ?? 0}\n")?
+    }
+}
+
+/// std.json.key_str
+fn ex_key_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.key_str("caf\\u00e9")?}\n")?
+    let msg = try { std.json.key_str("bad\\q")? } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.MAX_DEPTH
+fn ex_MAX_DEPTH() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.MAX_DEPTH}\n")?
+    let ok = "${std.text.repeat("[", 128)}${std.text.repeat("]", 128)}"
+    let deep = "[$ok]"
+    std.sys.Stdio.write_out("128 levels: ${std.json.Value.parse(ok)?.is_array()}\n")?
+    let msg = try { "${std.json.Value.parse(deep)?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("129 levels: $msg\n")?
+}
+
+/// std.json.put_f64
+fn ex_put_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let buf = std.bytes.Bytes.zeroed(64)
+    let out = buf.slice_mut(0, 64)
+    let at: u64 = 0
+    for x in [100.0f64, 0.1 + 0.2, 0.00012, 1.5e-7, 1e16, std.f64.NAN] {
+        std.json.put_f64(mut out, mut at, x)
+        std.json.put(mut out, mut at, " ")
+    }
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])}\n")?
+}
+
+/// std.json.ObjectBuilder.finish
+fn ex_ObjectBuilder_finish() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let b = std.json.object()
+    let empty = b.finish()
+    std.sys.Stdio.write_out("$empty is_object: ${empty.is_object()}\n")?
+}
+
+/// std.json.Value.encode
+fn ex_Value_encode() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("{ \"a\" : [ 1 , 2 ] , \"b\" : \"x\\u0041\" }")?
+    std.sys.Stdio.write_out("${v.encode()}\n")?
+}
+
+/// std.json.Field
+fn ex_Field() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"a\":1,\"b\\u0021\":[2,3]}")
+    while c.next_field()? is .Some(f) {
+        let raw_key = std.text.from_utf8_lossy(f.key_raw)
+        std.sys.Stdio.write_out("raw ${raw_key}, key ${f.key_str()?}, value ${std.text.from_utf8_lossy(f.value.raw()?)}\n")?
+    }
+}
+
+/// std.json.skip_value
+fn ex_skip_value() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "{\"a\":[1,2]} tail"
+    let at: u64 = 0
+    std.json.skip_value(src, mut at)?
+    std.sys.Stdio.write_out("value ends at byte $at\n")?
+    let bad: u64 = 0
+    let msg = try { std.json.skip_value("[1, 2", mut bad)?; "ok" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.Pull.with_surrogates
+fn ex_Pull_with_surrogates() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "\"x\\ud800y\""
+    let lax = std.json.Pull.with_surrogates(src, .Replace)
+    std.sys.Stdio.write_out("Replace: ${std.json.encode(lax.read_str()?)}\n")?
+    let strict = std.json.Pull.with_surrogates(src, .Reject)
+    let msg = try { strict.read_str()? } catch { e => e.format() }
+    std.sys.Stdio.write_out("Reject: $msg\n")?
+}
+
+/// std.json.skip_value_at
+fn ex_skip_value_at() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "[[1]]"
+    let at: u64 = 0
+    std.json.skip_value_at(src, mut at, 0)?
+    std.sys.Stdio.write_out("from depth 0: skipped to $at\n")?
+    let at2: u64 = 0
+    let msg = try { std.json.skip_value_at(src, mut at2, 127)?; "ok" } catch { e => e.format() }
+    std.sys.Stdio.write_out("from depth 127: $msg\n")?
+}
+
+/// std.json.raw_value_at
+fn ex_raw_value_at() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "{\"meta\":  {\"k\": [1, 2]} , \"x\": 1}"
+    let at: u64 = 8
+    let raw = std.json.raw_value_at(src, mut at, 1)?
+    std.sys.Stdio.write_out("${raw}\n")?
+    std.sys.Stdio.write_out("at is now $at\n")?
+}
+
+/// std.json.Writer.with_capacity
+fn ex_Writer_with_capacity() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let w = std.json.Writer.with_capacity(256)
+    std.sys.Stdio.write_out("len ${w.len()}\n")?
+    w.str("reserved up front")
+    std.sys.Stdio.write_out("${w.finish()}\n")?
+}
+
+/// std.json.Pull.new
+fn ex_Pull_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let p = std.json.Pull.new("[4, 8, 15]")
+    p.enter_array()?
+    let sum: u64 = 0
+    while p.next_elem_kind()? is .Some(_) {
+        sum += p.read_u64()?
+    }
+    std.sys.Stdio.write_out("sum $sum, at end: ${p.at_end()}\n")?
+}
+
+/// std.json.push_str_bytes
+fn ex_push_str_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    let raw: [u8] = "path\\to \"file\""
+    std.json.push_str_bytes(mut out, raw)
+    std.sys.Stdio.write_out("${out.to_str()?}\n")?
+}
+
+/// std.json.lex
+fn ex_lex() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "  true, 12x"
+    let at: u64 = 0
+    std.sys.Stdio.write_out("${std.json.lex(src, mut at)} at $at\n")?
+    std.sys.Stdio.write_out("${std.json.lex(src, mut at)} at $at\n")?
+    std.sys.Stdio.write_out("${std.json.lex(src, mut at)} at $at\n")?
+}
+
+/// std.json.key_eq
+fn ex_key_eq() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.key_eq("caf\\u00e9", "café")}\n")?
+    std.sys.Stdio.write_out("${std.json.key_eq("cafe", "café")}\n")?
+}
+
+/// std.json.Writer.from_bytes
+fn ex_Writer_from_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    b.push_str("data: ")
+    let w = std.json.Writer.from_bytes(move b)
+    w.begin_object()
+    w.field_bool("ok", true)
+    w.end_object()
+    std.sys.Stdio.write_out("${w.finish()}\n")?
+}
+
+/// std.json.ParseOptions
+fn ex_ParseOptions() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let opts = std.json.ParseOptions { max_depth: 2 }
+    std.sys.Stdio.write_out("${std.json.Doc.parse_with("[[1]]", opts)?.encode()}\n")?
+    let msg = try { let _ = std.json.Doc.parse_with("[[[1]]]", opts)?; "ok" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.find_escape
+fn ex_find_escape() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let s: [u8] = "name: \"x\""
+    std.sys.Stdio.write_out("first byte to escape: ${std.json.find_escape(s, 0)}\n")?
+    std.sys.Stdio.write_out("none in \"plain\": ${std.json.find_escape("plain", 0)}\n")?
+}
+
+/// std.json.Writer.finish
+fn ex_Writer_finish() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let w = std.json.Writer.new()
+    w.begin_array()
+    w.i64(-1)
+    w.f64(2.5)
+    w.end_array()
+    let s: str = w.finish()
+    std.sys.Stdio.write_out("$s (${s.len()} bytes)\n")?
+}
+
+/// std.json.PrettyOptions
+fn ex_PrettyOptions() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let raw = "{\"name\":\"Zoë\",\"n\":[1]}"
+    std.sys.Stdio.write_out("${std.json.format_pretty_with(raw, std.json.PrettyOptions { indent: 4, escape_non_ascii: true })?}\n")?
+    std.sys.Stdio.write_out("${std.json.format_pretty_with(raw, std.json.PrettyOptions { indent: 0 })?}\n")?
+}
+
+/// std.json.put_raw_or_null
+fn ex_put_raw_or_null() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let buf = std.bytes.Bytes.zeroed(32)
+    let out = buf.slice_mut(0, 32)
+    let at: u64 = 0
+    std.json.put_raw_or_null(mut out, mut at, "[1, 2]")
+    std.json.put(mut out, mut at, " ")
+    std.json.put_raw_or_null(mut out, mut at, "1, 2")
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])}\n")?
+}
+
+/// std.json.format_pretty_with
+fn ex_format_pretty_with() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let opts = std.json.PrettyOptions { indent: 1 }
+    // Number spellings and escapes are kept as written.
+    std.sys.Stdio.write_out("${std.json.format_pretty_with("[1.50, \"\\u0041\"]", opts)?}\n")?
+    let msg = try { std.json.format_pretty_with("[1] [2]", opts)? } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.Value.get_view
+fn ex_Value_get_view() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("{\"a\":1,\"a\":2,\"b\":[true]}")?
+    if v.get_view("a") is .Some(a) { std.sys.Stdio.write_out("a: $a\n")? }
+    if v.get_view("b") is .Some(b) { std.sys.Stdio.write_out("b: $b\n")? }
+    std.sys.Stdio.write_out("c found: ${v.get_view("c") is .Some(_)}\n")?
+}
+
+/// std.json.Writer.finish_bytes
+fn ex_Writer_finish_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let w = std.json.Writer.new()
+    w.str("é")
+    let b: std.bytes.Bytes = w.finish_bytes()
+    std.sys.Stdio.write_out("${b.len()} bytes: ${b.to_str()?}\n")?
+}
+
+/// std.json.Doc.parse_bytes_with
+fn ex_Doc_parse_bytes_with() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "[\"\\udc00\"]"
+    let d = std.json.Doc.parse_bytes_with(src, std.json.ParseOptions { surrogates: .Replace })?
+    std.sys.Stdio.write_out("Replace: ${d.encode()}\n")?
+    let msg = try { let _ = std.json.Doc.parse_bytes_with(src, std.json.ParseOptions { surrogates: .Reject })?; "ok" } catch { e => e.format() }
+    std.sys.Stdio.write_out("Reject: $msg\n")?
+}
+
+/// std.json.Doc.new
+fn ex_Doc_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let doc = std.json.Doc.new()
+    std.sys.Stdio.write_out("empty: ${doc.is_empty()}\n")?
+    doc.parse_into("[1, 2]")?
+    std.sys.Stdio.write_out("${doc.encode()}\n")?
+    // The same Doc is reused, keeping its buffers.
+    doc.parse_into("{\"k\": true}")?
+    std.sys.Stdio.write_out("${doc.encode()}\n")?
+}
+
+/// std.json.Bad.format
+fn ex_Bad_format() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let b = std.json.Bad { at: 12, field: .Some("port"), expected: "u16", found: .Str }
+    std.sys.Stdio.write_out("${b.format()}\n")?
+    std.sys.Stdio.write_out("${std.json.Bad { at: 0, expected: "a JSON value", found: .End }.format()}\n")?
+}
+
+/// std.json.put_f32
+fn ex_put_f32() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let buf = std.bytes.Bytes.zeroed(48)
+    let out = buf.slice_mut(0, 48)
+    let at: u64 = 0
+    std.json.put_f32(mut out, mut at, 0.1f32)
+    std.json.put(mut out, mut at, " vs f64 ")
+    std.json.put_f64(mut out, mut at, 0.1f32.to_f64())
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(out[0..at])}\n")?
+}
+
+/// std.json.Value.get
+fn ex_Value_get() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("{\"city\":\"Oslo\",\"zip\":null}")?
+    std.sys.Stdio.write_out("city: ${v.get("city")?}, zip: ${v.get("zip")?}\n")?
+    let msg = try { "${v.get("country")?}" } catch { _ => "country: not found" }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.DocField
+fn ex_DocField() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let doc = std.json.Doc.parse("{\"id\":1,\"na\\u006de\":\"Ann\"}")?
+    let root = doc.root()
+    let it = root.fields()
+    while it.next(root) is .Some(f) {
+        std.sys.Stdio.write_out("${f.key_str()}: ${f.value.kind()}, is name: ${f.key_eq("name")}\n")?
+    }
+}
+
+/// std.json.Doc.parse_with
+fn ex_Doc_parse_with() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let opts = std.json.ParseOptions { max_depth: 1 }
+    let d = std.json.Doc.parse_with("  [1, 2, 3]  ", opts)?
+    std.sys.Stdio.write_out("${d.encode()}\n")?
+    let msg = try { let _ = std.json.Doc.parse_with("{\"a\":{}}", opts)?; "ok" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+@derive(std.Json)
+@std.Json(rename_all: "camelCase")
+struct AttrsUser {
+    user_id: u64,
+    @std.Json(rename: "mail") email_address: str,
+    @std.Json(omit_empty: true) nick_name: Option<str>,
+    @std.Json(default: true) login_count: u64,
+}
+
+/// std.json.Attrs
+fn ex_Attrs() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let u = AttrsUser { user_id: 1, email_address: "a@b.c", nick_name: .None, login_count: 3 }
+    std.sys.Stdio.write_out("${std.json.encode(u)}\n")?
+    let back = std.json.decode<AttrsUser>("{\"userId\":2,\"mail\":\"x@y.z\"}")?
+    std.sys.Stdio.write_out("${back.user_id} ${back.email_address} ${back.login_count}\n")?
+}
+
+/// std.json.str_encoded_len
+fn ex_str_encoded_len() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.str_encoded_len("abc")}\n")?
+    std.sys.Stdio.write_out("${std.json.str_encoded_len("a\"b\n")} = len of ${std.json.encode("a\"b\n")}\n")?
+}
+
+/// std.json.push_escape_byte
+fn ex_push_escape_byte() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    let bytes: [u8; 5] = ['"', '\\', '\n', 0x01, 'A']
+    for c in bytes { std.json.push_escape_byte(mut out, c) }
+    std.sys.Stdio.write_out("${out.to_str()?}\n")?
+}
+
+/// std.json.is_ws
+fn ex_is_ws() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let bytes: [u8; 5] = [' ', '\t', '\r', 0x0b, 0xa0]
+    for c in bytes { std.sys.Stdio.write_out("byte $c: ${std.json.is_ws(c)}\n")? }
+}
+
+/// std.json.check_depth_at
+fn ex_check_depth_at() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "x=[[[]]]"
+    std.json.check_depth_at(src, 2, 125)?
+    std.sys.Stdio.write_out("3 levels inside 125: ok\n")?
+    let msg = try { std.json.check_depth_at(src, 2, 126)?; "ok" } catch { e => e.format() }
+    std.sys.Stdio.write_out("3 levels inside 126: $msg\n")?
+}
+
+/// std.json.bytes_encoded_len
+fn ex_bytes_encoded_len() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let raw: [u8] = "é\t"
+    std.sys.Stdio.write_out("${raw.len} bytes in, ${std.json.bytes_encoded_len(raw)} bytes as a JSON string\n")?
+}
+
+/// std.json.Value.len
+fn ex_Value_len() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    for text in ["\"héllo\"", "[1, [2, 3]]", "{\"a\":1,\"b\":2}", "42"] {
+        std.sys.Stdio.write_out("$text: ${std.json.Value.parse(text)?.len()}\n")?
+    }
+}
+
+/// std.json.Value.as_str
+fn ex_Value_as_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("[\"tab\\tstop\", 5]")?
+    std.sys.Stdio.write_out("${v.at(0)?.as_str() ?? "not a string"}\n")?
+    std.sys.Stdio.write_out("${v.at(1)?.as_str() ?? "not a string"}\n")?
+}
+
+/// std.json.FramerOptions
+fn ex_FramerOptions() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.FramerOptions {}}\n")?
+    let f = std.json.Framer.with_options(std.json.FramerOptions { max_depth: 1 })
+    std.sys.Stdio.write_out("${f.feed("[1] [[2]]")}\n")?
+    std.sys.Stdio.write_out("${f.feed(" [[2]]")}\n")?
+}
+
+/// std.json.Framer.with_options
+fn ex_Framer_with_options() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let f = std.json.Framer.with_options(std.json.FramerOptions { max_value_bytes: .Some(5) })
+    let input: [u8] = "[1,2] [1,2,3]"
+    match f.feed(input) {
+        .Value { span, consumed } => std.sys.Stdio.write_out("${std.text.from_utf8_lossy(f.value(input, span))}, consumed $consumed\n")?,
+        other => std.sys.Stdio.write_out("$other\n")?,
+    }
+    std.sys.Stdio.write_out("${f.feed(input[5..input.len])}\n")?
+}
+
+/// std.json.Framer
+fn ex_Framer() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let f = std.json.Framer.new()
+    // The second value arrives split across two chunks.
+    for chunk in ["{\"a\":1} [2", ",3] 4"] {
+        let bytes: [u8] = chunk
+        let at: u64 = 0
+        while at < bytes.len {
+            let rest = bytes[at..bytes.len]
+            match f.feed(rest) {
+                .Value { span, consumed } => {
+                    std.sys.Stdio.write_out("value ${std.text.from_utf8_lossy(f.value(rest, span))}\n")?
+                    at += consumed
+                }
+                _ => break,
+            }
+        }
+    }
+    if f.finish() is .Value { span, .. } { std.sys.Stdio.write_out("at the end ${std.text.from_utf8_lossy(f.value("", span))}\n")? }
+    std.sys.Stdio.write_out("${f.finish()}\n")?
+}
+
+/// std.json.DEFAULT_MAX_PRETTY_OUTPUT
+fn ex_DEFAULT_MAX_PRETTY_OUTPUT() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let n = std.json.DEFAULT_MAX_PRETTY_OUTPUT
+    std.sys.Stdio.write_out("$n bytes = ${n / 1024 / 1024} MiB\n")?
+}
+
+/// std.json.Cursor.next_elem
+fn ex_Cursor_next_elem() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("[\"a\", {\"b\": 2}, null]")
+    while c.next_elem()? is .Some(e) {
+        std.sys.Stdio.write_out("${e.kind()?}: ${std.text.from_utf8_lossy(e.raw()?)}\n")?
+    }
+}
+
+/// std.json.try_push_str_bytes_spare
+fn ex_try_push_str_bytes_spare() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let b = std.bytes.Bytes.new()
+    let ok = false
+    let n = b.write_spare(16, { mut w => ok = std.json.try_push_str_bytes_spare(mut w, "hi\n") })
+    std.sys.Stdio.write_out("fit: $ok, wrote $n: ${b.to_str()?}\n")?
+    let n2 = b.write_spare(4, { mut w => ok = std.json.try_push_str_bytes_spare(mut w, "too long") })
+    std.sys.Stdio.write_out("fit: $ok, wrote $n2\n")?
+}
+
+/// std.json.stop_at
+fn ex_stop_at() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let s: [u8] = "abc\\def\"gh"
+    std.sys.Stdio.write_out("${std.json.stop_at(s, 0)}\n")?
+    std.sys.Stdio.write_out("${std.json.stop_at(s, 4)}\n")?
+    std.sys.Stdio.write_out("${std.json.stop_at("plain", 0)}\n")?
+}
+
+/// std.json.skip_unit_variant
+fn ex_skip_unit_variant() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    // Called after `{"Off":` has been read.
+    let src: [u8] = "{\"Off\":{\"x\":1}}"
+    let at: u64 = 7
+    std.json.skip_unit_variant(src, mut at, 0, "Mode")?
+    std.sys.Stdio.write_out("done at $at of ${src.len}\n")?
+    let at2: u64 = 7
+    let msg = try { std.json.skip_unit_variant("{\"Off\":5}", mut at2, 0, "Mode")?; "ok" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.push_escape_byte_with
+fn ex_push_escape_byte_with() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    std.json.push_escape_byte_with(mut out, 0x7f, true)
+    std.json.push_escape_byte_with(mut out, '\t', false)
+    std.json.push_escape_byte_with(mut out, 'z', true)
+    std.sys.Stdio.write_out("${out.to_str()?}\n")?
+}
+
+/// std.json.is_simple_escape
+fn ex_is_simple_escape() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let bytes: [u8; 5] = ['n', 't', '/', 'u', 'x']
+    for c in bytes { std.sys.Stdio.write_out("\\${std.text.from_utf8_lossy([c])}: ${std.json.is_simple_escape(c)}\n")? }
+}
+
+/// std.json.get_str_bytes
+fn ex_get_str_bytes() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = [0x22, 'a', 0xff, '\\', 'n', 0x22]
+    let at: u64 = 0
+    let b = std.json.get_str_bytes(src, mut at)?
+    std.sys.Stdio.write_out("${b.len()} bytes, valid UTF-8: ${std.bytes.is_valid_utf8(b.view_of())}\n")?
+    let at2: u64 = 0
+    let msg = try { std.json.get_str(src, mut at2)? } catch { e => e.format() }
+    std.sys.Stdio.write_out("get_str: $msg\n")?
+}
+
+/// std.json.format_pretty_into
+fn ex_format_pretty_into() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    out.push_str("body:\n")
+    std.json.format_pretty_into("{\"a\":[1]}", std.json.PrettyOptions {}, mut out)?
+    let r = try { std.json.format_pretty_into("{oops}", std.json.PrettyOptions {}, mut out)?; "ok" } catch { e => e.format() }
+    std.sys.Stdio.write_out("${out.to_str()?}\n$r\n")?
+}
+
+/// std.json.encode_pretty_into
+fn ex_encode_pretty_into() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let out = std.bytes.Bytes.new()
+    out.push_str("ids = ")
+    let ids: Vec<u64> = [1, 2]
+    std.json.encode_pretty_into(ids, std.json.PrettyOptions { indent: 3 }, mut out)
+    std.sys.Stdio.write_out("${out.to_str()?}\n")?
+}
+
+/// std.json.decode_hex4
+fn ex_decode_hex4() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let src: [u8] = "\\u00E9"
+    if std.json.decode_hex4(src, 2) is .Some(v) { std.sys.Stdio.write_out("00E9 = $v\n")? }
+    std.sys.Stdio.write_out("from byte 3: ${std.json.decode_hex4(src, 3) is .None}\n")?
+}
+
+/// std.json.decode_escape_at
+fn ex_decode_escape_at() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.decode_escape_at("\\ud83d\\ude00!", 0, .Reject)}\n")?
+    std.sys.Stdio.write_out("${std.json.decode_escape_at("\\ud800", 0, .Replace)}\n")?
+    std.sys.Stdio.write_out("${std.json.decode_escape_at("\\ud800", 0, .Reject)}\n")?
+}
+
+/// std.json.Writer.str
+fn ex_Writer_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let w = std.json.Writer.new()
+    w.str("line 1\nline \"2\"")
+    std.sys.Stdio.write_out("${w.finish()}\n")?
+}
+
+/// std.json.Writer.end_object
+fn ex_Writer_end_object() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let w = std.json.Writer.new()
+    w.begin_object()
+    w.key("inner")
+    w.begin_object()
+    w.end_object()
+    std.sys.Stdio.write_out("depth before: ${w.depth()}\n")?
+    w.end_object()
+    std.sys.Stdio.write_out("depth after: ${w.depth()}, ${w.finish()}\n")?
+}
+
+/// std.json.Writer.begin_object
+fn ex_Writer_begin_object() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let w = std.json.Writer.new()
+    w.begin_object()
+    // The writer adds the commas between members.
+    w.field_null("a")
+    w.field_i64("b", -3)
+    w.end_object()
+    std.sys.Stdio.write_out("${w.finish()}\n")?
+}
+
+/// std.json.Value.at_view
+fn ex_Value_at_view() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("[[1, 2], \"x\"]")?
+    if v.at_view(0) is .Some(first) { std.sys.Stdio.write_out("first: $first\n")? }
+    std.sys.Stdio.write_out("index 5: ${v.at_view(5) is .None}\n")?
+}
+
+/// std.json.Value.at
+fn ex_Value_at() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("[\"a\", \"b\"]")?
+    std.sys.Stdio.write_out("${v.at(1)?}\n")?
+    let msg = try { "${v.at(2)?}" } catch { _ => "index 2: not found" }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.Value.as_u64
+fn ex_Value_as_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("[42, -1, 1.0, 1e2]")?
+    for i in 0..v.len() {
+        std.sys.Stdio.write_out("${v.at(i)?}: ${v.at(i)?.as_u64() is .Some(_)}\n")?
+    }
+}
+
+/// std.json.Value.as_i64
+fn ex_Value_as_i64() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("[-7, 9223372036854775808, \"3\"]")?
+    for i in 0..v.len() {
+        let n = v.at(i)?
+        std.sys.Stdio.write_out("$n -> ${if n.as_i64() is .Some(x) { "$x" } else { "none" }}\n")?
+    }
+}
+
+/// std.json.Value.as_bool
+fn ex_Value_as_bool() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let v = std.json.Value.parse("{\"on\": true, \"n\": 1}")?
+    std.sys.Stdio.write_out("on: ${v.get("on")?.as_bool() ?? false}\n")?
+    std.sys.Stdio.write_out("n is a bool: ${v.get("n")?.as_bool() is .Some(_)}\n")?
+}
+
+/// std.json.Surrogates
+fn ex_Surrogates() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let modes: [std.json.Surrogates; 2] = [.Replace, .Reject]
+    for m in modes {
+        let r = try { std.json.Doc.parse_with("\"a\\ud800\"", std.json.ParseOptions { surrogates: m })?.encode() } catch { e => e.format() }
+        std.sys.Stdio.write_out("$m: $r\n")?
+    }
+}
+
+/// std.json.MAX_VALUE_DEPTH
+fn ex_MAX_VALUE_DEPTH() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.MAX_VALUE_DEPTH}\n")?
+    let deep = "${std.text.repeat("[", 300)}${std.text.repeat("]", 300)}"
+    // Asking for more than MAX_VALUE_DEPTH still stops there.
+    let msg = try { "${std.json.decode_value_bytes(deep, 1000)?.len()}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.DocElems
+fn ex_DocElems() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let doc = std.json.Doc.parse("[{\"n\":10},{\"n\":20},{\"n\":12}]")?
+    let root = doc.root()
+    let it: std.json.DocElems = root.elems()
+    let total: u64 = 0
+    while it.next(root) is .Some(el) {
+        if el.get("n") is .Some(n) { total += n.as_u64() ?? 0 }
+    }
+    std.sys.Stdio.write_out("total $total\n")?
+}
+
+/// std.json.Doc.parse_into_with
+fn ex_Doc_parse_into_with() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let doc = std.json.Doc.new()
+    let opts = std.json.ParseOptions { max_depth: 2 }
+    doc.parse_into_with("[[1]]", opts)?
+    std.sys.Stdio.write_out("${doc.encode()}\n")?
+    let msg = try { doc.parse_into_with("[[[1]]]", opts)?; doc.encode() } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg, empty: ${doc.is_empty()}\n")?
+}
+
+/// std.json.Cursor.u64_or
+fn ex_Cursor_u64_or() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"port\":null,\"retries\":3}")
+    std.sys.Stdio.write_out("port ${c.u64_or("port", 8080)?}, retries ${c.u64_or("retries", 1)?}\n")?
+    let msg = try { "${c.u64_or("port2", 0)?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("absent: $msg\n")?
+    let neg = std.json.Cursor.new("{\"n\":-1}")
+    let msg2 = try { "${neg.u64_or("n", 0)?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("negative: $msg2\n")?
+}
+
+/// std.json.Cursor.opt_u64
+fn ex_Cursor_opt_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"a\":5,\"b\":null}")
+    for k in ["a", "b", "c"] {
+        std.sys.Stdio.write_out("$k: ${if c.opt_u64(k)? is .Some(n) { "$n" } else { "none" }}\n")?
+    }
+}
+
+/// std.json.Cursor.opt_str
+fn ex_Cursor_opt_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"nick\":\"al\\u0021\",\"bio\":null,\"age\":3}")
+    std.sys.Stdio.write_out("nick: ${c.opt_str("nick")? ?? "none"}, bio: ${c.opt_str("bio")? ?? "none"}\n")?
+    let msg = try { c.opt_str("age")? ?? "none" } catch { e => e.format() }
+    std.sys.Stdio.write_out("age: $msg\n")?
+}
+
+/// std.json.Cursor.opt_field
+fn ex_Cursor_opt_field() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"meta\":{\"v\":2},\"extra\":null}")
+    if c.opt_field("meta")? is .Some(m) { std.sys.Stdio.write_out("meta.v = ${m.field("v")?.as_u64()?}\n")? }
+    std.sys.Stdio.write_out("extra: ${c.opt_field("extra")? is .None}, other: ${c.opt_field("other")? is .None}\n")?
+}
+
+/// std.json.Cursor.opt_f64
+fn ex_Cursor_opt_f64() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"lat\":59.91,\"alt\":null}")
+    std.sys.Stdio.write_out("lat ${c.opt_f64("lat")? ?? 0.0}, alt set: ${c.opt_f64("alt")? is .Some(_)}\n")?
+}
+
+/// std.json.Cursor.next_field
+fn ex_Cursor_next_field() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"x\":1,\"y\":2,\"x\":3}")
+    // Every member in order, duplicates included.
+    while c.next_field()? is .Some(f) {
+        std.sys.Stdio.write_out("${f.key_str()?} = ${f.value.as_i64()?}\n")?
+    }
+}
+
+/// std.json.Cursor.kind
+fn ex_Cursor_kind() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    for text in ["null", "-2", "\"s\"", "[]", "{}"] {
+        std.sys.Stdio.write_out("$text: ${std.json.Cursor.new(text).kind()?}\n")?
+    }
+    let msg = try { "${std.json.Cursor.new("nul").kind()?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("nul: $msg\n")?
+}
+
+/// std.json.Cursor.index
+fn ex_Cursor_index() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("[\"a\", \"b\", \"c\"]")
+    std.sys.Stdio.write_out("${c.index(2)?.as_str()?}\n")?
+    let msg = try { c.index(3)?.as_str()? } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.Cursor.field
+fn ex_Cursor_field() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"a\":1,\"a\":2}")
+    // The first match wins.
+    std.sys.Stdio.write_out("a = ${c.field("a")?.as_u64()?}\n")?
+    let msg = try { "${c.field("b")?.as_u64()?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}
+
+/// std.json.Cursor.f64_or
+fn ex_Cursor_f64_or() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"scale\":2,\"offset\":null}")
+    std.sys.Stdio.write_out("scale ${c.f64_or("scale", 1.0)?}, offset ${c.f64_or("offset", 0.5)?}\n")?
+}
+
+/// std.json.Cursor.bool_or
+fn ex_Cursor_bool_or() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("{\"debug\":true,\"verbose\":\"yes\"}")
+    std.sys.Stdio.write_out("debug ${c.bool_or("debug", false)?}, quiet ${c.bool_or("quiet", false)?}\n")?
+    let msg = try { "${c.bool_or("verbose", false)?}" } catch { e => e.format() }
+    std.sys.Stdio.write_out("verbose: $msg\n")?
+}
+
+/// std.json.Cursor.as_u64
+fn ex_Cursor_as_u64() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    std.sys.Stdio.write_out("${std.json.Cursor.new("18446744073709551615").as_u64()?}\n")?
+    for text in ["-0", "1.0", "18446744073709551616"] {
+        let msg = try { "${std.json.Cursor.new(text).as_u64()?}" } catch { e => e.format() }
+        std.sys.Stdio.write_out("$text: $msg\n")?
+    }
+}
+
+/// std.json.Cursor.as_str
+fn ex_Cursor_as_str() needs { std.sys.Stdio } fails { std.sys.IoError, std.json.Bad, std.NotFound, std.Malformed } {
+    let c = std.json.Cursor.new("[\"plain\", \"esc\\u00e9\\n\", 5]")
+    std.sys.Stdio.write_out("${c.index(0)?.as_str()?}\n")?
+    std.sys.Stdio.write_out("${std.json.encode(c.index(1)?.as_str()?)}\n")?
+    let msg = try { c.index(2)?.as_str()? } catch { e => e.format() }
+    std.sys.Stdio.write_out("$msg\n")?
+}

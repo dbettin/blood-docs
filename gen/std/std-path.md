@@ -17,6 +17,15 @@ pub struct OsPath
 
 Owned, lossless OS path holding raw bytes without requiring UTF-8.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// An OsPath holds bytes, so a file name that isn't UTF-8 survives intact.
+let p = std.path.OsPath.from_bytes(b"/tmp/caf\xe9.txt")
+std.sys.Stdio.write_out("${p.display_safe()}\n")?
+std.sys.Stdio.write_out("${p.to_str_lossy()}\n")?
+```
+
 <div class="ref-members" id="of-std-path-OsPath">
 
 <p class="ref-sub">Methods</p>
@@ -110,6 +119,16 @@ pub fn OsPath.from_bytes(b: [u8]) -> OsPath
 
 Copies raw bytes `b` into an `OsPath`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let p = std.path.OsPath.from_bytes(b"data/\xff\xfe.bin")
+std.sys.Stdio.write_out("${p.display_safe()}\n")?
+// to_str checks the bytes are UTF-8.
+let s = try { p.to_str()? } catch { std.Malformed { .. } => "not UTF-8" }
+std.sys.Stdio.write_out("$s\n")?
+```
+
 <div class="ref-item" id="std-path-OsPath-from_owned_bytes" data-of="std.path.OsPath"><a class="ref-name" href="#std-path-OsPath-from_owned_bytes">std.path.OsPath.from_owned_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L42" target="_blank" rel="noopener" title="std.path.OsPath.from_owned_bytes on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
@@ -118,6 +137,17 @@ pub fn OsPath.from_owned_bytes(move raw: std.bytes.Bytes) -> OsPath
 
 Wraps an owned `std.bytes.Bytes` buffer as an `OsPath` without copying.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let buf = std.bytes.Bytes.new()
+buf.push_str("/tmp/")
+buf.push_str("cache.db")
+// The buffer moves into the path; nothing is copied.
+let p = std.path.OsPath.from_owned_bytes(buf)
+std.sys.Stdio.write_out("${p.to_str()?}\n")?
+```
+
 <div class="ref-item" id="std-path-OsPath-from_str" data-of="std.path.OsPath"><a class="ref-name" href="#std-path-OsPath-from_str">std.path.OsPath.from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L26" target="_blank" rel="noopener" title="std.path.OsPath.from_str on GitHub">std/path/os_path.blood ↗</a></div>
 
 ```blood sig
@@ -125,6 +155,16 @@ pub fn OsPath.from_str(s: str) -> OsPath
 ```
 
 Copies UTF-8 text `s` into an `OsPath`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let p = std.path.OsPath.from_str("/var/log/app.log")
+std.sys.Stdio.write_out("${p.to_str()?}\n")?
+if p.file_name() is .Some(name) {
+    std.sys.Stdio.write_out("${std.text.from_utf8_lossy(name)}\n")?
+}
+```
 
 <div class="ref-item" id="std-path-OsPath-has_nul" data-of="std.path.OsPath"><a class="ref-name" href="#std-path-OsPath-has_nul">std.path.OsPath.has_nul</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L87" target="_blank" rel="noopener" title="std.path.OsPath.has_nul on GitHub">std/path/os_path.blood ↗</a></div>
 
@@ -239,6 +279,15 @@ pub fn OsPath.new() -> OsPath
 ```
 
 Empty `OsPath` (allocates nothing).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let p = std.path.OsPath.new()
+p.push_str("usr")
+p.push_str("share")
+std.sys.Stdio.write_out("${p.to_str()?}\n")?
+```
 
 <div class="ref-item" id="std-path-OsPath-normalize" data-of="std.path.OsPath"><a class="ref-name" href="#std-path-OsPath-normalize">std.path.OsPath.normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/os_path.blood#L629" target="_blank" rel="noopener" title="std.path.OsPath.normalize on GitHub">std/path/os_path.blood ↗</a></div>
 
@@ -428,6 +477,14 @@ pub struct ResolveWalk { flavor: PathFlavor, abs: bool, prefix: str, prefix_has_
 Incremental state for symlink-aware path resolution, shared by `std.sys.SystemFs` and
 `std.r#test.MemFs` so every filesystem layer resolves `.`, `..` and symbolic links by one rule.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let w = std.path.resolve_start_in(.Posix, "", "/a/b/c")
+let _ = std.path.resolve_next(mut w)
+std.sys.Stdio.write_out("abs ${w.abs}, resolved ${w.resolved.len()}, queued ${w.queue.len()}\n")?
+```
+
 <div class="ref-item" id="std-path-WinPrefix"><a class="ref-name" href="#std-path-WinPrefix">std.path.WinPrefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L83" target="_blank" rel="noopener" title="std.path.WinPrefix on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -442,6 +499,15 @@ Parsed Windows prefix geometry over a byte slice `b`:
 - `drive` is the ASCII-uppercased drive letter (`'A'..'Z'`) for drive prefixes, or `0u8`.
 - `has_root` is true whenever `..` clamps at the prefix/root and the path is rooted/absolute.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let b: [u8] = "c:\\Users\\ada"
+let wp = std.path.parse_win_prefix(b)
+std.sys.Stdio.write_out("prefix_end ${wp.prefix_end}, root_end ${wp.root_end}\n")?
+std.sys.Stdio.write_out("drive ${std.text.from_utf8_lossy([wp.drive])}, rooted ${wp.has_root}\n")?
+```
+
 
 ## Enums
 
@@ -453,6 +519,15 @@ pub enum PathFlavor { Posix, Windows }
 
 Path syntax rules: POSIX (`'/'` only, no volume prefixes) or Windows (`'/'` and `'\\'`,
 drive letters, UNC shares, `\\?\` verbatim, and `\\.\` device prefixes).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for f in [std.path.PathFlavor.Posix, std.path.PathFlavor.Windows] {
+    let name = if f is .Posix { "Posix" } else { "Windows" }
+    std.sys.Stdio.write_out("$name: ${std.path.normalize_in(f, "a\\b/../c")}\n")?
+}
+```
 
 <div class="ref-item" id="std-path-WinLongPrefix"><a class="ref-name" href="#std-path-WinLongPrefix">std.path.WinLongPrefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L363" target="_blank" rel="noopener" title="std.path.WinLongPrefix on GitHub">std/path.blood ↗</a></div>
 
@@ -481,6 +556,18 @@ Kind of leading Windows path prefix recognized by [`std.path.parse_win_prefix`](
 - `Verbatim`: Other verbatim (`\\?\Volume{...}\...` or `\\?\`).
 - `Device`: Device namespace (`\\.\COM1`, `\\.\pipe\name`, `//./...`, non-verbatim `\\?/...` / `//?/...`, bare `\\.` / `\\?`, and DOS device UNC prefixes `\\.\UNC\server\share`, `//./UNC/...`, `\\?/UNC/...`, `//?/UNC/...`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["docs\\a", "\\docs", "C:docs", "C:\\docs", "\\\\srv\\sh", "\\\\.\\COM1"] {
+    let name = match std.path.parse_win_prefix(p).kind {
+        .Relative => "Relative", .Rooted => "Rooted", .DriveRel => "DriveRel",
+        .DriveAbs => "DriveAbs", .Unc => "Unc", .Device => "Device", _ => "Verbatim",
+    }
+    std.sys.Stdio.write_out("$p: $name\n")?
+}
+```
+
 
 ## Functions
 
@@ -493,6 +580,15 @@ pub fn extension(p: str) -> str fails { NotFound }
 The text after the last `'.'` of `file_name(p)` (excluding a leading `'.'` on a dotfile),
 or `NotFound`. An owned copy, like [`std.path.file_name`](std-path.html#std-path-file_name).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.extension("site/archive.tar.gz")?}\n")?
+// A dotfile's leading dot doesn't start an extension.
+let none = try { std.path.extension(".bashrc")? } catch { std.NotFound => "(none)" }
+std.sys.Stdio.write_out(".bashrc: $none\n")?
+```
+
 <div class="ref-item" id="std-path-extension_in"><a class="ref-name" href="#std-path-extension_in">std.path.extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1190" target="_blank" rel="noopener" title="std.path.extension_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -501,6 +597,14 @@ pub fn extension_in(flavor: PathFlavor, p: str) -> str fails { std.NotFound }
 
 Owned extension of `p` under `flavor`, or `NotFound`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.extension_in(.Windows, "C:\\setup\\install.EXE")?}\n")?
+// Under Posix the whole string is one name, dots and all.
+std.sys.Stdio.write_out("${std.path.extension_in(.Posix, "v1.2\\tool")?}\n")?
+```
+
 <div class="ref-item" id="std-path-extension_view"><a class="ref-name" href="#std-path-extension_view">std.path.extension_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L115" target="_blank" rel="noopener" title="std.path.extension_view on GitHub">std/path/posix.blood ↗</a></div>
 
 ```blood sig
@@ -508,6 +612,17 @@ pub fn extension_view(p: str) -> Option<view str>
 ```
 
 Zero-copy view of [`std.path.extension`](std-path.html#std-path-extension), or `None` where it fails `NotFound`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["report.final.pdf", "Makefile"] {
+    match std.path.extension_view(p) {
+        .Some(e) => std.sys.Stdio.write_out("$p -> $e\n")?,
+        .None => std.sys.Stdio.write_out("$p -> none\n")?,
+    }
+}
+```
 
 <div class="ref-item" id="std-path-extension_view_in"><a class="ref-name" href="#std-path-extension_view_in">std.path.extension_view_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1183" target="_blank" rel="noopener" title="std.path.extension_view_in on GitHub">std/path.blood ↗</a></div>
 
@@ -518,6 +633,17 @@ pub fn extension_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
 Zero-copy view of `p`'s extension under `flavor` (after the last `'.'` of its leaf, excluding a
 leading `'.'` on a dotfile), or `None`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["C:\\music\\song.flac", "C:\\music\\.hidden"] {
+    match std.path.extension_view_in(.Windows, p) {
+        .Some(e) => std.sys.Stdio.write_out("$p -> $e\n")?,
+        .None => std.sys.Stdio.write_out("$p -> none\n")?,
+    }
+}
+```
+
 <div class="ref-item" id="std-path-file_name"><a class="ref-name" href="#std-path-file_name">std.path.file_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L62" target="_blank" rel="noopener" title="std.path.file_name on GitHub">std/path/posix.blood ↗</a></div>
 
 ```blood sig
@@ -527,6 +653,15 @@ pub fn file_name(p: str) -> str fails { NotFound }
 The owned final component without trailing slashes, or `NotFound` for an empty path,
 a root, or a final `.` or `..`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.file_name("/photos/2026/beach.jpg")?}\n")?
+std.sys.Stdio.write_out("${std.path.file_name("/photos/2026/")?}\n")?
+let dots = try { std.path.file_name("/photos/..")? } catch { std.NotFound => "(none)" }
+std.sys.Stdio.write_out("$dots\n")?
+```
+
 <div class="ref-item" id="std-path-file_name_in"><a class="ref-name" href="#std-path-file_name_in">std.path.file_name_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1160" target="_blank" rel="noopener" title="std.path.file_name_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -534,6 +669,14 @@ pub fn file_name_in(flavor: PathFlavor, p: str) -> str fails { std.NotFound }
 ```
 
 Owned final component of `p` under `flavor`, or `NotFound` when empty, root, `.`, or `..`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.file_name_in(.Windows, "C:\\Users\\ada\\notes.txt")?}\n")?
+// Under Posix a backslash is an ordinary byte.
+std.sys.Stdio.write_out("${std.path.file_name_in(.Posix, "C:\\Users\\ada\\notes.txt")?}\n")?
+```
 
 <div class="ref-item" id="std-path-file_name_view"><a class="ref-name" href="#std-path-file_name_view">std.path.file_name_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L98" target="_blank" rel="noopener" title="std.path.file_name_view on GitHub">std/path/posix.blood ↗</a></div>
 
@@ -543,6 +686,18 @@ pub fn file_name_view(p: str) -> Option<view str>
 
 Zero-copy view of [`std.path.file_name`](std-path.html#std-path-file_name), or `None` where it fails `NotFound`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Borrows from the path instead of copying.
+for p in ["/var/log/syslog", "/"] {
+    match std.path.file_name_view(p) {
+        .Some(v) => std.sys.Stdio.write_out("$p -> $v\n")?,
+        .None => std.sys.Stdio.write_out("$p -> none\n")?,
+    }
+}
+```
+
 <div class="ref-item" id="std-path-file_name_view_in"><a class="ref-name" href="#std-path-file_name_view_in">std.path.file_name_view_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1152" target="_blank" rel="noopener" title="std.path.file_name_view_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -550,6 +705,17 @@ pub fn file_name_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
 ```
 
 Zero-copy view of `p`'s final component under `flavor`, or `None` when empty, root, `.`, or `..`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["D:\\games\\save.dat", "D:\\"] {
+    match std.path.file_name_view_in(.Windows, p) {
+        .Some(v) => std.sys.Stdio.write_out("$p -> $v\n")?,
+        .None => std.sys.Stdio.write_out("$p -> none\n")?,
+    }
+}
+```
 
 <div class="ref-item" id="std-path-has_win_prefix"><a class="ref-name" href="#std-path-has_win_prefix">std.path.has_win_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L395" target="_blank" rel="noopener" title="std.path.has_win_prefix on GitHub">std/path.blood ↗</a></div>
 
@@ -559,6 +725,14 @@ pub fn has_win_prefix(p: str) -> bool
 
 Whether `p` carries any Windows volume prefix (drive, UNC, verbatim, or device).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["C:\\x", "\\\\srv\\share", "\\x", "x"] {
+    std.sys.Stdio.write_out("$p: ${std.path.has_win_prefix(p)}\n")?
+}
+```
+
 <div class="ref-item" id="std-path-host_flavor"><a class="ref-name" href="#std-path-host_flavor">std.path.host_flavor</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L37" target="_blank" rel="noopener" title="std.path.host_flavor on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -567,6 +741,15 @@ pub fn host_flavor() -> PathFlavor
 
 Native path flavor of the current compilation target (`Windows` on Win32, `Posix` elsewhere).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Posix everywhere but Windows, including the browser's wasm.
+let f = std.path.host_flavor()
+std.sys.Stdio.write_out("${f is .Posix}\n")?
+std.sys.Stdio.write_out("${std.path.join_in(f, "dir", "file")}\n")?
+```
+
 <div class="ref-item" id="std-path-is_abs"><a class="ref-name" href="#std-path-is_abs">std.path.is_abs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L16" target="_blank" rel="noopener" title="std.path.is_abs on GitHub">std/path/posix.blood ↗</a></div>
 
 ```blood sig
@@ -574,6 +757,14 @@ pub fn is_abs(p: str) -> bool
 ```
 
 Whether `p` starts with `'/'`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["/etc/hosts", "etc/hosts", "./hosts"] {
+    std.sys.Stdio.write_out("$p: ${std.path.is_abs(p)}\n")?
+}
+```
 
 <div class="ref-item" id="std-path-is_abs_in"><a class="ref-name" href="#std-path-is_abs_in">std.path.is_abs_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L779" target="_blank" rel="noopener" title="std.path.is_abs_in on GitHub">std/path.blood ↗</a></div>
 
@@ -584,6 +775,14 @@ pub fn is_abs_in(flavor: PathFlavor, p: str) -> bool
 Whether `p` is an absolute/rooted path under `flavor`. On Windows, drive-absolute (`C:\...`,
 `C:/...`), UNC (`\\server\share`, `//server/share`), verbatim (`\\?\...`), device (`\\.\...`),
 and rooted (`\...`, `/...`) paths are true; drive-relative (`C:foo`) and relative paths are false.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["C:\\Windows", "C:Windows", "\\\\server\\share", "notes.txt"] {
+    std.sys.Stdio.write_out("$p: ${std.path.is_abs_in(.Windows, p)}\n")?
+}
+```
 
 <div class="ref-item" id="std-path-is_fully_qualified_win"><a class="ref-name" href="#std-path-is_fully_qualified_win">std.path.is_fully_qualified_win</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L890" target="_blank" rel="noopener" title="std.path.is_fully_qualified_win on GitHub">std/path.blood ↗</a></div>
 
@@ -598,6 +797,15 @@ directory: drive-absolute (`C:\...`, `C:/...`), UNC with non-empty server and sh
 `//./UNC/...`, `\\?/UNC/...`, `//?/UNC/...`). Rejects bare rooted paths (`\foo`, `/foo`),
 drive-relative paths (`C:foo`, `C:`), relative paths, and incomplete UNC, verbatim, or device
 prefixes (`\\srv`, `\\?\`, `\\?\UNC`, `\\?\C:`, `\\.`, `\\.\UNC`, `\\.\UNC\srv`).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// A rooted path still depends on the current drive.
+for p in ["C:\\temp", "\\temp", "C:temp", "\\\\srv\\share"] {
+    std.sys.Stdio.write_out("$p: ${std.path.is_fully_qualified_win(p)}\n")?
+}
+```
 
 <div class="ref-item" id="std-path-is_normalized"><a class="ref-name" href="#std-path-is_normalized">std.path.is_normalized</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L26" target="_blank" rel="noopener" title="std.path.is_normalized on GitHub">std/path/posix.blood ↗</a></div>
 
@@ -626,6 +834,14 @@ pub fn is_root_in(flavor: PathFlavor, p: str) -> bool
 
 Whether `p` is a root directory under `flavor` (never safe to remove as a child directory).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.is_root_in(.Posix, "/")}\n")?
+std.sys.Stdio.write_out("${std.path.is_root_in(.Windows, "C:\\")}\n")?
+std.sys.Stdio.write_out("${std.path.is_root_in(.Windows, "C:\\Users")}\n")?
+```
+
 <div class="ref-item" id="std-path-is_sep_in"><a class="ref-name" href="#std-path-is_sep_in">std.path.is_sep_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L48" target="_blank" rel="noopener" title="std.path.is_sep_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -633,6 +849,14 @@ pub fn is_sep_in(flavor: PathFlavor, c: u8) -> bool
 ```
 
 Whether byte `c` is a path separator under `flavor`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("posix backslash: ${std.path.is_sep_in(.Posix, '\\')}\n")?
+std.sys.Stdio.write_out("windows backslash: ${std.path.is_sep_in(.Windows, '\\')}\n")?
+std.sys.Stdio.write_out("windows '/': ${std.path.is_sep_in(.Windows, '/')}\n")?
+```
 
 <div class="ref-item" id="std-path-is_under_in"><a class="ref-name" href="#std-path-is_under_in">std.path.is_under_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1012" target="_blank" rel="noopener" title="std.path.is_under_in on GitHub">std/path.blood ↗</a></div>
 
@@ -647,6 +871,16 @@ intervening separator, compares directory bytes ASCII case-insensitively, and fo
 and `'\\'` outside `\\?\` verbatim paths. Compares only the text: it doesn't resolve `..`
 or symlinks, so it can't confine a path by itself.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.is_under_in(.Posix, "/srv/www/index.html", "/srv/www")}\n")?
+// Only whole components count, and a directory isn't under itself.
+std.sys.Stdio.write_out("${std.path.is_under_in(.Posix, "/srv/www2/x", "/srv/www")}\n")?
+std.sys.Stdio.write_out("${std.path.is_under_in(.Posix, "/srv/www", "/srv/www")}\n")?
+std.sys.Stdio.write_out("${std.path.is_under_in(.Windows, "c:\\SRV\\x", "C:\\srv")}\n")?
+```
+
 <div class="ref-item" id="std-path-join"><a class="ref-name" href="#std-path-join">std.path.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L38" target="_blank" rel="noopener" title="std.path.join on GitHub">std/path/posix.blood ↗</a></div>
 
 ```blood sig
@@ -655,6 +889,15 @@ pub fn join(base: str, child: str) -> str
 
 Joins `base` and `child` with `'/'`. An empty `child` keeps `base`; an empty `base` or an
 absolute `child` returns `child`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.join("/srv/app", "logs/today.txt")}\n")?
+// An absolute child replaces the base; an empty child keeps it.
+std.sys.Stdio.write_out("${std.path.join("/srv/app", "/etc/hosts")}\n")?
+std.sys.Stdio.write_out("${std.path.join("/srv/app", "")}\n")?
+```
 
 <div class="ref-item" id="std-path-join_in"><a class="ref-name" href="#std-path-join_in">std.path.join_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1087" target="_blank" rel="noopener" title="std.path.join_in on GitHub">std/path.blood ↗</a></div>
 
@@ -667,6 +910,15 @@ child carrying a drive/UNC/verbatim/device prefix replaces `base`, a rooted chil
 `/foo`) keeps `base`'s volume prefix if any, `"C:"` joins without an extra separator (`"C:foo"`),
 and relative children join with `'\\'` when `base` does not already end in a separator.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.join_in(.Windows, "C:\\Users", "ada")}\n")?
+// A child with its own drive replaces the base.
+std.sys.Stdio.write_out("${std.path.join_in(.Windows, "C:\\Users", "D:\\data")}\n")?
+std.sys.Stdio.write_out("${std.path.join_in(.Posix, "/usr", "bin")}\n")?
+```
+
 <div class="ref-item" id="std-path-normalize"><a class="ref-name" href="#std-path-normalize">std.path.normalize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1928" target="_blank" rel="noopener" title="std.path.normalize on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -678,6 +930,14 @@ and folds `..` against the preceding component (`"/a/b/../c/"` -> `"/a/c"`, `""`
 Matches the POSIX base operations in `std/path/posix.blood`; use [`std.path.normalize_in`](std-path.html#std-path-normalize_in) with
 [`std.path.host_flavor`](std-path.html#std-path-host_flavor) for native Windows path normalization.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.normalize("/a//b/./../c/")}\n")?
+std.sys.Stdio.write_out("${std.path.normalize("../x/../y")}\n")?
+std.sys.Stdio.write_out("${std.path.normalize("")}\n")?
+```
+
 <div class="ref-item" id="std-path-normalize_in"><a class="ref-name" href="#std-path-normalize_in">std.path.normalize_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1911" target="_blank" rel="noopener" title="std.path.normalize_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -685,6 +945,14 @@ pub fn normalize_in(flavor: PathFlavor, p: str) -> str
 ```
 
 Lexically normalizes `p` under `flavor`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.normalize_in(.Windows, "C:/Users//ada/../bob/")}\n")?
+// `..` can't climb above the drive's root.
+std.sys.Stdio.write_out("${std.path.normalize_in(.Windows, "C:\\..\\..\\x")}\n")?
+```
 
 <div class="ref-item" id="std-path-parent"><a class="ref-name" href="#std-path-parent">std.path.parent</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L76" target="_blank" rel="noopener" title="std.path.parent on GitHub">std/path/posix.blood ↗</a></div>
 
@@ -695,6 +963,16 @@ pub fn parent(p: str) -> str fails { NotFound }
 The owned parent (`"/a/b"` -> `"/a"`, `"/a"` -> `"/"`, `"a"` -> `""`),
 or `NotFound` for an empty path or a root. `.` and `..` give `""`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.parent("/home/ada/notes.md")?}\n")?
+std.sys.Stdio.write_out("${std.path.parent("/home")?}\n")?
+// A root has no parent.
+let root = try { std.path.parent("/")? } catch { std.NotFound => "(none)" }
+std.sys.Stdio.write_out("/ -> $root\n")?
+```
+
 <div class="ref-item" id="std-path-parent_in"><a class="ref-name" href="#std-path-parent_in">std.path.parent_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1141" target="_blank" rel="noopener" title="std.path.parent_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -702,6 +980,15 @@ pub fn parent_in(flavor: PathFlavor, p: str) -> str fails { std.NotFound }
 ```
 
 Owned parent directory of `p` under `flavor`, or `NotFound` when empty or at a root.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.parent_in(.Windows, "C:\\Users\\ada\\notes.txt")?}\n")?
+std.sys.Stdio.write_out("${std.path.parent_in(.Windows, "C:\\Users")?}\n")?
+let root = try { std.path.parent_in(.Windows, "C:\\")? } catch { std.NotFound => "(none)" }
+std.sys.Stdio.write_out("C:\\ -> $root\n")?
+```
 
 <div class="ref-item" id="std-path-parent_view"><a class="ref-name" href="#std-path-parent_view">std.path.parent_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L107" target="_blank" rel="noopener" title="std.path.parent_view on GitHub">std/path/posix.blood ↗</a></div>
 
@@ -711,6 +998,17 @@ pub fn parent_view(p: str) -> Option<view str>
 
 Zero-copy view of [`std.path.parent`](std-path.html#std-path-parent), or `None` where it fails `NotFound`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["/var/log/syslog", "syslog", ""] {
+    match std.path.parent_view(p) {
+        .Some(v) => std.sys.Stdio.write_out("'$p' -> '$v'\n")?,
+        .None => std.sys.Stdio.write_out("'$p' -> none\n")?,
+    }
+}
+```
+
 <div class="ref-item" id="std-path-parent_view_in"><a class="ref-name" href="#std-path-parent_view_in">std.path.parent_view_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1134" target="_blank" rel="noopener" title="std.path.parent_view_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -718,6 +1016,17 @@ pub fn parent_view_in(flavor: PathFlavor, p: str) -> std.Option<view str>
 ```
 
 Zero-copy view of `p`'s parent directory under `flavor`, or `None` when empty or at a root.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["D:\\games\\save.dat", "D:\\"] {
+    match std.path.parent_view_in(.Windows, p) {
+        .Some(v) => std.sys.Stdio.write_out("$p -> $v\n")?,
+        .None => std.sys.Stdio.write_out("$p -> none\n")?,
+    }
+}
+```
 
 <div class="ref-item" id="std-path-parse_win_prefix"><a class="ref-name" href="#std-path-parse_win_prefix">std.path.parse_win_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L356" target="_blank" rel="noopener" title="std.path.parse_win_prefix on GitHub">std/path.blood ↗</a></div>
 
@@ -727,6 +1036,16 @@ pub fn parse_win_prefix(b: [u8]) -> WinPrefix
 
 Parses any leading Windows volume/UNC/verbatim/device/root prefix from raw path bytes `b`.
 Zero heap allocations; works identically on UTF-8 `str` and raw `OsPath` bytes.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let b: [u8] = "\\\\server\\share\\docs\\a.txt"
+let wp = std.path.parse_win_prefix(b)
+std.sys.Stdio.write_out("unc: ${wp.kind is .Unc}\n")?
+std.sys.Stdio.write_out("volume: ${std.text.from_utf8_lossy(b[0..wp.prefix_end])}\n")?
+std.sys.Stdio.write_out("rest: ${std.text.from_utf8_lossy(b[wp.root_end..b.len()])}\n")?
+```
 
 <div class="ref-item" id="std-path-relative"><a class="ref-name" href="#std-path-relative">std.path.relative</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2141" target="_blank" rel="noopener" title="std.path.relative on GitHub">std/path.blood ↗</a></div>
 
@@ -741,6 +1060,14 @@ leading `..` components than normalized `path` (e.g. `relative("../b", "c/d")`).
 Matches the POSIX base operations in `std/path/posix.blood`; use
 [`std.path.relative_in`](std-path.html#std-path-relative_in) with [`std.path.host_flavor`](std-path.html#std-path-host_flavor) for native Windows relative paths.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.relative("/repo", "/repo/src/main.blood")}\n")?
+std.sys.Stdio.write_out("${std.path.relative("/repo/docs", "/repo/src/main.blood")}\n")?
+std.sys.Stdio.write_out("${std.path.relative("/repo", "/repo")}\n")?
+```
+
 <div class="ref-item" id="std-path-relative_in"><a class="ref-name" href="#std-path-relative_in">std.path.relative_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2097" target="_blank" rel="noopener" title="std.path.relative_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -753,6 +1080,14 @@ normalized `path`: descending again would require a directory name neither path 
 On Windows, drive letters compare ASCII case-insensitively and differing drives return the
 normalized target path.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.relative_in(.Windows, "C:\\repo", "c:\\repo\\src\\a.txt")}\n")?
+// Different drives have no relative path, so the target comes back.
+std.sys.Stdio.write_out("${std.path.relative_in(.Windows, "C:\\repo", "D:\\x")}\n")?
+```
+
 <div class="ref-item" id="std-path-resolve"><a class="ref-name" href="#std-path-resolve">std.path.resolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2294" target="_blank" rel="noopener" title="std.path.resolve on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -762,6 +1097,18 @@ pub fn resolve(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError }
 Resolves `path` against the current filesystem (`std.sys.Fs.resolve`), following symbolic links
 and folding `.` and `..`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// MemFs is an in-memory file system, so this runs anywhere.
+provide { std.sys.MemFs } {
+    std.sys.Fs.make_dir_all("/data/v2")?
+    std.sys.Fs.symlink("/data/v2", "/data/current")?
+    std.sys.Stdio.write_out("${std.path.resolve("/data/current/../v2/./")?}\n")?
+    std.sys.Stdio.write_out("${std.path.resolve("/data/current")?}\n")?
+}
+```
+
 <div class="ref-item" id="std-path-resolve_finish"><a class="ref-name" href="#std-path-resolve_finish">std.path.resolve_finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2288" target="_blank" rel="noopener" title="std.path.resolve_finish on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -769,6 +1116,14 @@ pub fn resolve_finish(w: ResolveWalk) -> str
 ```
 
 The resolved path once [`std.path.resolve_next`](std-path.html#std-path-resolve_next) has returned `None`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let w = std.path.resolve_start_in(.Posix, "/work", "../x/./y")
+while std.path.resolve_next(mut w) is .Some(_) {}
+std.sys.Stdio.write_out("${std.path.resolve_finish(w)}\n")?
+```
 
 <div class="ref-item" id="std-path-resolve_link"><a class="ref-name" href="#std-path-resolve_link">std.path.resolve_link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2241" target="_blank" rel="noopener" title="std.path.resolve_link on GitHub">std/path.blood ↗</a></div>
 
@@ -780,6 +1135,18 @@ Records that the candidate just returned by [`std.path.resolve_next`](std-path.h
 `target`, rewinding that component and prepending `target`'s components to the walk. Fails
 `ELOOP` past [`std.path.MAX_SYMLINKS`](std-path.html#std-path-MAX_SYMLINKS) expansions.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Pretend /srv/current is a link to releases/7.
+let w = std.path.resolve_start_in(.Posix, "", "/srv/current/app.bin")
+while std.path.resolve_next(mut w) is .Some(c) {
+    std.sys.Stdio.write_out("check $c\n")?
+    if c == "/srv/current" { std.path.resolve_link(mut w, "releases/7", c)? }
+}
+std.sys.Stdio.write_out("= ${std.path.resolve_finish(w)}\n")?
+```
+
 <div class="ref-item" id="std-path-resolve_next"><a class="ref-name" href="#std-path-resolve_next">std.path.resolve_next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2218" target="_blank" rel="noopener" title="std.path.resolve_next on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -788,6 +1155,16 @@ pub fn resolve_next(mut w: ResolveWalk) -> std.Option<str>
 
 Advances `w` past `.` and `..` components to the next candidate path whose final component
 should be tested for a symbolic link, or `None` when the walk is complete.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+let w = std.path.resolve_start_in(.Posix, "", "/a/./b/../c")
+// `.` and `..` are folded without a candidate of their own.
+while std.path.resolve_next(mut w) is .Some(c) {
+    std.sys.Stdio.write_out("$c\n")?
+}
+```
 
 <div class="ref-item" id="std-path-resolve_start"><a class="ref-name" href="#std-path-resolve_start">std.path.resolve_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L2212" target="_blank" rel="noopener" title="std.path.resolve_start on GitHub">std/path.blood ↗</a></div>
 
@@ -808,6 +1185,17 @@ pub fn resolve_start_in(flavor: PathFlavor, base: str, path: str) -> ResolveWalk
 Starts a symlink-aware walk of `path` anchored at `base` under `flavor` (ignoring `base` when
 `base` is empty or `path` is absolute/prefixed).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Each candidate is one more component; a file system would check it for a link.
+let w = std.path.resolve_start_in(.Posix, "/home/ada", "src/../docs/a.md")
+while std.path.resolve_next(mut w) is .Some(c) {
+    std.sys.Stdio.write_out("check $c\n")?
+}
+std.sys.Stdio.write_out("= ${std.path.resolve_finish(w)}\n")?
+```
+
 <div class="ref-item" id="std-path-split_paths"><a class="ref-name" href="#std-path-split_paths">std.path.split_paths</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1000" target="_blank" rel="noopener" title="std.path.split_paths on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -816,10 +1204,27 @@ pub fn split_paths(raw: str) -> std.Vec<str>
 
 Splits a `PATH`-style search-list string using the host target's [`std.path.host_flavor`](std-path.html#std-path-host_flavor).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Splits a PATH value on ':' here, ';' on Windows.
+for dir in std.path.split_paths("/usr/local/bin:/usr/bin:/bin") {
+    std.sys.Stdio.write_out("$dir\n")?
+}
+```
+
 <div class="ref-item" id="std-path-split_paths_in"><a class="ref-name" href="#std-path-split_paths_in">std.path.split_paths_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L947" target="_blank" rel="noopener" title="std.path.split_paths_in on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
 pub fn split_paths_in(flavor: PathFlavor, raw: str) -> std.Vec<str>
+```
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for dir in std.path.split_paths_in(.Windows, "C:\\Windows;C:\\Tools;") {
+    std.sys.Stdio.write_out("[$dir]\n")?
+}
 ```
 
 <div class="ref-item" id="std-path-temp_base_of_in"><a class="ref-name" href="#std-path-temp_base_of_in">std.path.temp_base_of_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1075" target="_blank" rel="noopener" title="std.path.temp_base_of_in on GitHub">std/path.blood ↗</a></div>
@@ -841,6 +1246,15 @@ pub fn trim_dir_in(flavor: PathFlavor, p: str) -> str
 Trims trailing separators from directory path `p` under `flavor` while preserving roots
 (`"C:\\Temp\\"` -> `"C:\\Temp"`, `"C:\\\\"` -> `"C:\\"`, `"///"` -> `"/"`, `""` -> `""`).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.trim_dir_in(.Windows, "C:\\Temp\\\\")}\n")?
+// Roots stay roots.
+std.sys.Stdio.write_out("${std.path.trim_dir_in(.Windows, "C:\\\\")}\n")?
+std.sys.Stdio.write_out("${std.path.trim_dir_in(.Posix, "///")}\n")?
+```
+
 <div class="ref-item" id="std-path-trim_slashes"><a class="ref-name" href="#std-path-trim_slashes">std.path.trim_slashes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L32" target="_blank" rel="noopener" title="std.path.trim_slashes on GitHub">std/path/posix.blood ↗</a></div>
 
 ```blood sig
@@ -848,6 +1262,14 @@ pub fn trim_slashes(p: str) -> u64
 ```
 
 Byte length after stripping all trailing slashes, including the root slash.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["/tmp//", "/", "a/b"] {
+    std.sys.Stdio.write_out("'$p' -> ${std.path.trim_slashes(p)}\n")?
+}
+```
 
 <div class="ref-item" id="std-path-win_has_parent_segment"><a class="ref-name" href="#std-path-win_has_parent_segment">std.path.win_has_parent_segment</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L834" target="_blank" rel="noopener" title="std.path.win_has_parent_segment on GitHub">std/path.blood ↗</a></div>
 
@@ -857,6 +1279,16 @@ pub fn win_has_parent_segment(b: [u8], wp: WinPrefix) -> bool
 
 Whether non-verbatim Windows path `b` contains a `..` component after `wp.root_end`.
 Always returns `false` for strict verbatim (`\\?\`) paths where Win32 does not fold `..`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// Verbatim paths keep `..` as a literal name.
+for p in ["C:\\a\\..\\b", "C:\\a..b\\c", "\\\\?\\C:\\a\\..\\b"] {
+    let b: [u8] = p
+    std.sys.Stdio.write_out("$p: ${std.path.win_has_parent_segment(b, std.path.parse_win_prefix(b))}\n")?
+}
+```
 
 <div class="ref-item" id="std-path-win_is_verbatim_path"><a class="ref-name" href="#std-path-win_is_verbatim_path">std.path.win_is_verbatim_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L246" target="_blank" rel="noopener" title="std.path.win_is_verbatim_path on GitHub">std/path.blood ↗</a></div>
 
@@ -886,6 +1318,16 @@ pub fn win_kind_seps_literal(kind: WinPrefixKind) -> bool
 Whether `'/'` is a literal name byte (only `'\\'` separates) in a path of `kind`. Only the
 verbatim `\\?\` kinds: Win32 converts `'/'` to `'\\'` in device (`\\.\`, `//./`) paths
 like any other non-verbatim path.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+// In a verbatim \\?\ path, '/' is part of a name.
+for p in ["\\\\?\\C:\\a/b", "C:\\a/b"] {
+    let kind = std.path.parse_win_prefix(p).kind
+    std.sys.Stdio.write_out("$p: ${std.path.win_kind_seps_literal(kind)}\n")?
+}
+```
 
 <div class="ref-item" id="std-path-win_long_prefix"><a class="ref-name" href="#std-path-win_long_prefix">std.path.win_long_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L375" target="_blank" rel="noopener" title="std.path.win_long_prefix on GitHub">std/path.blood ↗</a></div>
 
@@ -937,6 +1379,16 @@ non-empty share (`\\?\UNC\srv\share`), DOS device UNC prefixes (`\\.\UNC`, `//./
 are incomplete, and device needs a name past `\\.\`. Relative and drive paths are always
 complete; rooted paths are complete except bare two-separator UNC introducers.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["\\\\srv\\share", "\\\\srv", "C:\\x"] {
+    let b: [u8] = p
+    let ok = std.path.win_prefix_is_complete(b, std.path.parse_win_prefix(b))
+    std.sys.Stdio.write_out("$p: $ok\n")?
+}
+```
+
 <div class="ref-item" id="std-path-win_trim_end"><a class="ref-name" href="#std-path-win_trim_end">std.path.win_trim_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L826" target="_blank" rel="noopener" title="std.path.win_trim_end on GitHub">std/path.blood ↗</a></div>
 
 ```blood sig
@@ -946,6 +1398,16 @@ pub fn win_trim_end(b: [u8], wp: WinPrefix) -> u64
 Byte offset in `b` after trimming trailing separators down to the parsed prefix's root floor
 (never stripping bytes below `wp.root_end`, and treating `'/'` as literal in verbatim paths).
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+for p in ["C:\\Temp\\\\", "C:\\\\"] {
+    let b: [u8] = p
+    let end = std.path.win_trim_end(b, std.path.parse_win_prefix(b))
+    std.sys.Stdio.write_out("$p -> ${std.text.from_utf8_lossy(b[0..end])}\n")?
+}
+```
+
 <div class="ref-item" id="std-path-with_extension"><a class="ref-name" href="#std-path-with_extension">std.path.with_extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L123" target="_blank" rel="noopener" title="std.path.with_extension on GitHub">std/path/posix.blood ↗</a></div>
 
 ```blood sig
@@ -954,6 +1416,15 @@ pub fn with_extension(p: str, ext: str) -> str fails { NotFound }
 
 Returns `p` with its POSIX leaf extension replaced by `ext`, or fails `NotFound` when `p` has
 no file name (see [`std.path.with_extension_in`](std-path.html#std-path-with_extension_in) for dotfile, empty-`ext`, and separator rules).
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.with_extension("out/page.md", "html")?}\n")?
+std.sys.Stdio.write_out("${std.path.with_extension(".bashrc", "bak")?}\n")?
+let none = try { std.path.with_extension("/", "txt")? } catch { std.NotFound => "(no file name)" }
+std.sys.Stdio.write_out("$none\n")?
+```
 
 <div class="ref-item" id="std-path-with_extension_in"><a class="ref-name" href="#std-path-with_extension_in">std.path.with_extension_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path.blood#L1223" target="_blank" rel="noopener" title="std.path.with_extension_in on GitHub">std/path.blood ↗</a></div>
 
@@ -968,6 +1439,15 @@ separators are trimmed and dotfiles keep their leading `'.'` (`".bashrc"` -> `".
 `"md"` both yield `".md"`); an empty `ext` (or `"."`) removes the existing extension and its
 `'.'`, while any remaining bytes are appended verbatim after `'.'`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.with_extension_in(.Windows, "C:\\docs\\a.txt", ".md")?}\n")?
+std.sys.Stdio.write_out("${std.path.with_extension_in(.Windows, "C:\\docs\\.env.local", "prod")?}\n")?
+// An empty extension removes it.
+std.sys.Stdio.write_out("${std.path.with_extension_in(.Windows, "C:\\docs\\a.txt", "")?}\n")?
+```
+
 
 ## Constants
 
@@ -978,6 +1458,19 @@ pub const MAX_SYMLINKS: u64
 ```
 
 Maximum symlink expansions in one `resolve` before failing `ELOOP`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.NotFound, std.Malformed }">Example</p>
+
+```blood show
+std.sys.Stdio.write_out("${std.path.MAX_SYMLINKS}\n")?
+// A link to itself hits the limit and fails with ELOOP.
+let w = std.path.resolve_start_in(.Posix, "", "/loop")
+let msg = try {
+    while std.path.resolve_next(mut w) is .Some(c) { std.path.resolve_link(mut w, "/loop", c)? }
+    "resolved"
+} catch { std.sys.IoError { .. } => "gave up after ${w.hops} links" }
+std.sys.Stdio.write_out("$msg\n")?
+```
 
 <div class="ref-item" id="std-path-ROOTS"><a class="ref-name" href="#std-path-ROOTS">std.path.ROOTS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/std/path/posix.blood#L6" target="_blank" rel="noopener" title="std.path.ROOTS on GitHub">std/path/posix.blood ↗</a></div>
 
