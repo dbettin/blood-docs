@@ -62,7 +62,7 @@ A value can be written as `--depth 3`, `--depth=3`, `-d 3` or `-d3`, and short f
 
 ### Your own value types
 
-`@derive(cli.Value)` on an enum without payloads accepts its variant names in kebab case and lists them in help. For anything else, write the trait yourself:
+`@derive(cli.Value)` on an enum without payloads accepts its variant names in kebab case and lists them in help. On a variant, `@cli.Value(...)` sets `name` for a different spelling, `alias` for extra spellings separated by spaces, `case_insensitive` to accept any case, and `hidden` to accept the value without listing it. For anything else, write the trait yourself:
 
 ```blood
 @derive(Copy, Eq, Show, cli.Value)
@@ -245,6 +245,7 @@ These go in `@cli.Command(...)` on a field:
 | `count` | Count a repeated flag: `-vvv` is 3. Needs an unsigned integer |
 | `negatable` | Also accept `--no-name` |
 | `negate` | Exact spellings that undo the option, such as `"-N --no-heading"` |
+| `negate_help` | Its own help line for the undo spelling, or `"hidden"` to leave it out of help |
 | `last_wins` | Allow repeats and keep the last value |
 | `arity` | Values per use |
 | `delimiter` | Split each value on this text |

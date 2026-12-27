@@ -193,6 +193,30 @@ test "subcommands" {
 
 In `main`, `cli.run<Notes> { n => ... }` parses the process's arguments, prints help and errors, and calls the closure with the result. [Command-line apps](command-line-apps) lists every attribute and explains environment variables, error styles and shell completions.
 
+## Configuration
+
+`@derive(config.Config)` reads a struct from the settings the `config` package loads from TOML, `.env` files, environment variables and overrides. Each field reads the key with its own name. `@config.Config(key: "server.port")` reads a different key, and `env: "PORT"` names a key that wins over it when present. A field with a default may be missing, and an `Option` field is `.None` when missing:
+
+```blood
+@derive(config.Config)
+pub struct Settings {
+    @config.Config(key: "server.host") host: str,
+    @config.Config(key: "server.port", env: "PORT") port: u16 = 8080,
+    debug: bool = false,
+}
+
+test "keys, env names and defaults" {
+    let toml = "[server]\nhost = \"0.0.0.0\"\nport = 9000\n"
+    let s: Settings = config.Loader.new()
+        .with_toml_str(toml, "app.toml")
+        .with_override_pairs([("PORT", "7000")])
+        .decode<Settings>()?
+    assert s.host == "0.0.0.0" && s.port == 7000 && !s.debug
+}
+```
+
+`env` doesn't read the process environment itself. Load the variables first with `Loader.with_env_keys` or `with_env_prefixed`. A value that's present but wrong, such as `PORT=abc`, fails instead of falling back to `key`, and the error names the key without printing the value.
+
 ## Struct of arrays
 
 ```blood
