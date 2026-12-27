@@ -444,11 +444,27 @@ pub fn shell(src: str) -> str {
 
 priv fn is_other_keyword(w: [u8], lang: str) -> bool {
     let s = std.text.from_utf8_lossy(w)
-    let words = if lang == "rust" { "as|async|await|break|const|continue|dyn|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while" } else { "and|break|catch|comptime|const|continue|defer|else|enum|errdefer|error|export|extern|false|fn|for|if|inline|null|or|orelse|packed|pub|return|struct|switch|test|true|try|undefined|union|unreachable|var|while" }
+    let words = match lang {
+        "rust" => "as|async|await|break|const|continue|dyn|else|enum|extern|false|fn|for|if|impl|in|let|loop|match|mod|move|mut|pub|ref|return|self|Self|static|struct|super|trait|true|type|unsafe|use|where|while",
+        "go" => "break|case|chan|const|continue|default|defer|else|false|for|func|go|if|import|interface|map|nil|package|range|return|select|struct|switch|true|type|var",
+        "ts" => "as|async|await|break|case|catch|class|const|continue|default|else|export|extends|false|finally|for|from|function|if|import|in|interface|let|new|null|of|readonly|return|switch|this|throw|true|try|type|typeof|undefined|void|while|yield",
+        _ => "and|break|catch|comptime|const|continue|defer|else|enum|errdefer|error|export|extern|false|fn|for|if|inline|null|or|orelse|packed|pub|return|struct|switch|test|true|try|undefined|union|unreachable|var|while",
+    }
     words.split("|").contains(s)
 }
 
-/// Highlights Rust or Zig source into `out`.
+/// Whether `w` is a built-in type name in Go or TypeScript that starts with a lowercase letter.
+priv fn is_other_builtin(w: [u8], lang: str) -> bool {
+    let s = std.text.from_utf8_lossy(w)
+    let words = match lang {
+        "go" => "any|bool|byte|error|int|string|uint64",
+        "ts" => "boolean|never|number|string|unknown",
+        _ => "",
+    }
+    words.split("|").contains(s)
+}
+
+/// Highlights Rust, Zig, Go or TypeScript source into `out`.
 pub fn other_into(mut out: std.bytes.Bytes, s: [u8], lang: str) {
     let i: u64 = 0
     while i < s.len() {
@@ -457,8 +473,8 @@ pub fn other_into(mut out: std.bytes.Bytes, s: [u8], lang: str) {
         if starts_at(s, i, b"//") {
             e = std.bytes.find_byte(s, i, s.len(), '\n')
             span(mut out, "com", s[i..e])
-        } else if c == '"' {
-            while e < s.len() && s[e] != '"' { e += if s[e] == '\\' { 2 } else { 1 } }
+        } else if c == '"' || (c == '`' && (lang == "go" || lang == "ts")) {
+            while e < s.len() && s[e] != c { e += if s[e] == '\\' { 2 } else { 1 } }
             e = std.num.min(e + 1, s.len())
             span(mut out, "str", s[i..e])
         } else if c == '\'' && lang == "rust" && i + 2 < s.len() && is_alpha(s[i + 1]) && s[i + 2] != '\'' {
@@ -482,7 +498,7 @@ pub fn other_into(mut out: std.bytes.Bytes, s: [u8], lang: str) {
             while e < s.len() && is_word(s[e]) { e += 1 }
             let w = s[i..e]
             if is_other_keyword(w, lang) { span(mut out, "kw", w) }
-            else if is_builtin_type(w) || w == b"usize" || w == b"void" || w == b"type" || (c >= 'A' && c <= 'Z') { span(mut out, "ty", w) }
+            else if is_builtin_type(w) || is_other_builtin(w, lang) || w == b"usize" || w == b"void" || w == b"type" || (c >= 'A' && c <= 'Z') { span(mut out, "ty", w) }
             else if e < s.len() && (s[e] == '(' || starts_at(s, e, b"!(")) { span(mut out, "fn", w) }
             else { out.push_bytes(w) }
         } else {
@@ -496,7 +512,7 @@ pub fn other_into(mut out: std.bytes.Bytes, s: [u8], lang: str) {
 pub fn highlight_into(mut out: std.bytes.Bytes, code: [u8], lang: str) {
     if lang == "blood" { blood_into(mut out, code) }
     else if lang == "sh" || lang == "shell" || lang == "console" { shell_into(mut out, code) }
-    else if lang == "rust" || lang == "zig" { other_into(mut out, code, lang) }
+    else if lang == "rust" || lang == "zig" || lang == "go" || lang == "ts" { other_into(mut out, code, lang) }
     else { push_escaped(mut out, code) }
 }
 

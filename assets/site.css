@@ -223,6 +223,8 @@ tbody tr:hover { background: var(--panel); }
   .cmp td:nth-child(2)::before { content: "Blood"; color: var(--red-ink); }
   .cmp.rust td:nth-child(3)::before { content: "Rust"; }
   .cmp.zig td:nth-child(3)::before { content: "Zig"; }
+  .cmp.go td:nth-child(3)::before { content: "Go"; }
+  .cmp.effect td:nth-child(3)::before { content: "Effect-TS"; }
   .cmp-time :is(th, td) { padding: 10px 8px; font-size: 12.5px; }
   .cmp-time td:last-child { width: auto; font-size: 15px; }
   .cmp-time :is(th, td) { padding: 10px 6px; }
