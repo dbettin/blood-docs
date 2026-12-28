@@ -86,7 +86,7 @@ When one draw depends on another, use a `test` with a tape instead, as the vault
 
 ## A bank vault
 
-This example comes from blood-lang.org. A vault takes deposits and withdrawals. Once it's locked, its balance must never go down. The test draws up to ten random actions and checks that rule after each one. This version already has the fix: `Withdraw` returns early when the vault is locked.
+This example comes from blood-lang.org. A vault takes deposits and withdrawals. Once it's locked, its balance must never go down. The test draws up to nine random actions (`random.pick(10)` gives 0 to 9) and checks that rule after each one. This version already has the fix: `Withdraw` returns early when the vault is locked.
 
 ```blood
 @derive(Copy, std.Draw)
