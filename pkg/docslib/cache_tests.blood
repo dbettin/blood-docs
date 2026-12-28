@@ -1,0 +1,17 @@
+namespace docslib
+
+test "only hashed asset names are kept for a year" {
+    let year = "public, max-age=31536000, immutable"
+    assert cache_control("/assets/site.bcb16ec64b72.css") == year
+    assert cache_control("/assets/hemo.0a1b2c3d4e5f.wasm") == year
+    // Plain names change in place: runner.js, search.json and the Hemo files the old pages load.
+    assert cache_control("/assets/site.css") == "no-cache"
+    assert cache_control("/assets/hemo.wasm") == "no-cache"
+    assert cache_control("/assets/search.json") == "no-cache"
+    // Not a hash: too short, upper case, or not hex.
+    assert cache_control("/assets/x.bcb16ec64b7.css") == "no-cache"
+    assert cache_control("/assets/x.BCB16EC64B72.css") == "no-cache"
+    assert cache_control("/assets/x.bcb16ec64bzz.css") == "no-cache"
+    // A page whose name looks hashed is still a page.
+    assert cache_control("/p/x.bcb16ec64b72.html") == "no-cache"
+}

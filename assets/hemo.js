@@ -48,8 +48,10 @@ function replay(c, cmds, len) {
 
 // Draws her in a canvas that fills `slot`. She watches the mouse and reacts to a click.
 // Returns { tap }, which makes her react. Rejects if the rig can't load.
-export async function mount(slot) {
-  compiled ||= fetch(new URL('hemo.wasm', import.meta.url)).then((r) => { if (!r.ok) throw new Error(`hemo.wasm: ${r.status}`); return r.arrayBuffer() }).then((b) => WebAssembly.compile(b))
+// `wasm` is hemo.wasm's address. The pages pass the copy with its hash in the name, which
+// browsers keep; without it the plain file beside this one is used.
+export async function mount(slot, wasm = new URL('hemo.wasm', import.meta.url)) {
+  compiled ||= fetch(wasm).then((r) => { if (!r.ok) throw new Error(`hemo.wasm: ${r.status}`); return r.arrayBuffer() }).then((b) => WebAssembly.compile(b))
   const rig = (await WebAssembly.instantiate(await compiled, {})).exports
   rig.__wasm_call_ctors?.()
   rig.blood_hemo_init(((Math.random() * 0xfffffffe) >>> 0) + 1)

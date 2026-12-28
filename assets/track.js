@@ -20,7 +20,8 @@ window.TourTrack = (root, titles, noun, onPick) => {
   const still = matchMedia('(prefers-reduced-motion: reduce)')
   let cur = 0, hemo = null
   // Without her rig the current step is still marked on the track.
-  import('./hemo.js').then((m) => m.mount($('.lt-body'))).then((h) => { hemo = h }, () => {})
+  const body = $('.lt-body')
+  ;(window.BloodHemo?.(body) ?? import('./hemo.js').then((m) => m.mount(body))).then((h) => { hemo = h }, () => {})
   buttons.forEach((b, i) => b.addEventListener('click', () => onPick(i + 1)))
 
   // Moves to step n (from 1). isDone(i) fills the drop of a finished step.

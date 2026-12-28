@@ -298,11 +298,11 @@ fn static_response(dist: str, req: http.Request) -> http.Response needs { std.sy
     if !path.ends_with(".gz") && (req.header("accept-encoding") ?? "").contains("gzip") {
         try {
             let packed = std.sys.Fs.read("$dist$path.gz")?
-            return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", "no-cache")
+            return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", docslib.cache_control(path))
         } catch { std.sys.IoError { .. } => {} } // most files have none
     }
     let body = std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found() }
-    http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("cache-control", "no-cache")
+    http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("cache-control", docslib.cache_control(path))
 }
 
 const ROUTE_BUILD: u32 = 1

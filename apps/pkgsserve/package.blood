@@ -8,6 +8,7 @@ Package {
     entry: "pkgsserve.main"
     deps: [
         Dep { name: "pkglib" }
+        Dep { name: "docslib" }
         Dep { name: "srcview", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "b34f8ff0dcac449f7aa7badb5b7251d192ffe167", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }

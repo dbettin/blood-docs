@@ -235,7 +235,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     std.sys.Fs.make_dir_all(dist)?
     copy_tree(std.path.join(root, "assets"), std.path.join(dist, "assets"))?
     copy_tree(std.path.join(from, "assets/fonts"), std.path.join(dist, "assets/fonts"))?
-    for name in ["site.css", "reference.js", "favicon.svg", "hemo-mark.png", "hemo.js", "hemo.wasm"] {
+    for name in ["site.css", "reference.js", "favicon.svg"] {
         let _ = std.sys.Fs.copy_file(std.path.join(from, "assets/$name"), std.path.join(dist, "assets/$name"))?
     }
     write(std.path.join(dist, "assets/blooddoc.css"), blooddoc.CSS)?
@@ -246,6 +246,9 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     let files = Files {
         css: [ws.add_asset("site.css", std.path.join(from, "assets/site.css"))?, ws.add_asset("pkgs.css", std.path.join(root, "assets/pkgs.css"))?],
         js: ws.add_asset("pkgs.js", std.path.join(root, "assets/pkgs.js"))?,
+        hemo_mark: ws.add_asset("hemo-mark.png", std.path.join(from, "assets/hemo-mark.png"))?,
+        hemo_js: ws.add_asset("hemo.js", std.path.join(from, "assets/hemo.js"))?,
+        hemo_wasm: ws.add_asset("hemo.wasm", std.path.join(from, "assets/hemo.wasm"))?,
     }
     let batch = pages_into(dist, base)
     let held: u64 = 0

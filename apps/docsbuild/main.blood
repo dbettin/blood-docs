@@ -6,14 +6,15 @@ namespace docsbuild
 /// Where the public copy of the site lives, for sitemap.xml and robots.txt.
 priv const ORIGIN: str = "https://blood-docs.exe.xyz"
 
-/// The scripts in assets/ a page can ask for. web_build gives each a name with its hash.
-priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "tour.js", "play.js", "changes.js"] }
+/// The files in assets/ a page can ask for. web_build gives each a name with its hash.
+priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "tour.js", "play.js", "changes.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
 
-/// The files of a page that runs `names` after site.js. `js` maps each script to its hashed URL.
+/// The files of a page that runs `names` after site.js. `js` maps each script and Hemo-chan's
+/// files to their hashed URLs.
 priv fn files(css: str, js: Map<str, str>, names: [str]) -> pagelib.Assets {
     let all: Vec<str> = [js.lookup("site.js") ?? ""]
     for name in names { all.push(js.lookup(name) ?? "") }
-    pagelib.Assets { dir: "/assets/", css: [css.clone()], scripts: all }
+    pagelib.Assets { dir: "/assets/", css: [css.clone()], scripts: all, hemo_mark: js.lookup("hemo-mark.png") ?? "", hemo_js: js.lookup("hemo.js") ?? "", hemo_wasm: js.lookup("hemo.wasm") ?? "" }
 }
 
 /// Writes a gzip copy beside each large file web_build wrote, which the server sends when it can.
