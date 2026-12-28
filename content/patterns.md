@@ -33,6 +33,8 @@ test "match" {
 
 `match` is an expression: you can return its value or bind it with `let`. In a pattern, `{ w, h }` binds fields by name; `{ a, .. }` binds `a` and skips the other fields.
 
+That holds even if a constant has the same name. `{ LIMIT }` makes a new local called `LIMIT` and matches anything. To compare the field with the constant, write `{ LIMIT: LIMIT }`. Before 0.0.26 the short form compared, and nothing warns you about the change.
+
 A guard is the `if ...` after a pattern, and it can only read. If a guard assigns, moves, fails or calls a function that has `needs`, the compiler refuses it with `invalid_pattern_guard`.
 
 Patterns can be variants, literals, constants, tuples, nested patterns and alternatives joined with `|`. Blood has no range or slice patterns. Use a guard for those, as in `.Circle(r) if r == 0`.
@@ -57,7 +59,7 @@ test "is" {
 }
 ```
 
-Put `is` on the left of `&&` if you want to use its bindings on the right side, as `v < 1000` does. Prefer `if x is ...` to a two-arm `match` that returns a `bool`.
+Put `is` on the left of `&&` if you want to use its bindings on the right side, as `v < 1000` does. After `!(x is .Some(v)) ||` you can use `v` too, because the right side runs only when the pattern matched. Prefer `if x is ...` to a two-arm `match` that returns a `bool`.
 
 `while` takes a pattern too. On an empty stack, `stack.pop()` fails with `NotFound`. `try` turns that failure into a `Result`, and `.ok()` turns the `Result` into an `Option`:
 

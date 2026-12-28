@@ -105,7 +105,7 @@ test "scope and fork" {
 }
 ```
 
-The handle, `Task<T, E>`, is [linear](linear-types): you must use it exactly once, by passing it to `join`, `join_ok` or `cancel`. `Task.join` gives you a `Result<T, E>`. Use `join_ok` for a task that can't fail.
+The handle, `Task<T, E>`, is [linear](linear-types): you must use it exactly once, by passing it to `join`, `join_ok` or `cancel`. `Task.join` gives you a `Result<T, E>`. Use `join_ok` for a task that can't fail. `Task.is_finished(t)` tells you whether `join` would return at once. Don't loop on it, because it stays `false` for a task that trapped.
 
 `scope(max_concurrency = 4) { ... }` limits how many children run at once. The number must be written in the source; for a limit you work out at run time, use `std.tasks.for_n_bounded`. A `fork` waiting for a free slot may run a queued child itself.
 

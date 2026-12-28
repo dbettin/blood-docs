@@ -151,7 +151,7 @@ Bugs in the current release, with workarounds, are under [Known bugs](releases#k
 - There are no block comments, and `/* */` is a syntax error. Use `//` and `///`.
 - Tail calls aren't guaranteed. For state machines, write `loop` with `continue(...)`.
 - Patterns have no positional rest. `.Note { score, .. }` works, but `.Pt(a, ..)` has to be written `.Pt(a, _)`.
-- `region` and `recur` are reserved. Write `r#region` to use them as names.
+- `region`, `recur` and `test` are reserved. Write `r#region` to use one as a name.
 - `try f()` turns a call into a `Result<T, E>` only when the call can fail one way. For more failure types, write `let x: Option<T> = try f()` to drop the failures, or `try { f()? } catch { ... }` with an arm for each.
 - A closure with a trailing brace needs parentheses in an `if`, `while`, `for` or `match` header. Write `if (xs.any { x => x > 1 }) { ... }`, because `if xs.any { x => x > 1 } { ... }` is a syntax error.
 - `Map` isn't [safe for hostile keys](types#securemap). Use `std.SecureMap` for them.
@@ -166,7 +166,7 @@ Bugs in the current release, with workarounds, are under [Known bugs](releases#k
 | `moved_read_param` | The parameter borrows. Take it with `move`, or clone it |
 | `service_wiring` | A helper calls a service it didn't list. Add it to `needs`, and `provide` it in `main` or a test |
 | `convention_mismatch` | You wrote `move` or `mut` at a call the function only reads, or left it off where it's needed |
-| `type_mismatch`: expected `[T0]`, found `view std.Vec<...>` | In 0.0.25, a `view Vec<T>` or `view Bytes` can't go straight to a function that takes `[T]`. Pass `v.view_of()` |
+| `type_mismatch`: expected `[T0]`, found `view std.Vec<...>` | In 0.0.26, a `view Vec<T>` or `view Bytes` can't go straight to a function that takes `[T]`. Pass `v.view_of()` |
 | `duplicate_definition` on a test | A test's name matches a function's. Describe the behavior instead |
 | Exit status 2 from `blood test` | No test matched, or you're outside a project |
 

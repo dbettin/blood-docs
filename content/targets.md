@@ -15,7 +15,75 @@ blood build app.main --target wasm32-unknown -o app.wasm
 blood build app.main --target ios-arm64 --emit staticlib -o libapp.a
 ```
 
-`--emit` picks what comes out: `exe` (the default), `cdylib` for a shared library C can load, `staticlib`, `dylib`, or `ir` for LLVM IR. `dylib` is meant for hot reload but isn't usable yet. In 0.0.25 the image keeps your functions private, and nothing Blood ships can load it. `--emit ir` writes a folder of `.ll` files with a `bootstrap.sh` that builds them with Clang.
+`--emit` picks what comes out: `exe` (the default), `cdylib` for a shared library C can load, `staticlib`, `dylib`, or `ir` for LLVM IR. `dylib` is for [hot reload](#hot-reload). `--emit ir` writes a folder of `.ll` files with a `bootstrap.sh` that builds them with Clang.
+
+## Hot reload
+
+Since 0.0.26 a running program can load new Blood code. You build the program with `--export-rt`, and build the function you want to replace as an image with `--emit dylib`. Mark that function `@export`, or the program can't find it by name.
+
+Blood has no loader of its own, so this example uses a few lines of C:
+
+```c title="load.c"
+#include <dlfcn.h>
+#include <stddef.h>
+#include <stdint.h>
+
+// Loads an image and calls its app_tick. Returns 0 if either step fails.
+uint64_t call_tick(const char *path, uint64_t n) {
+    void *image = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+    if (image == NULL) return 0;
+    uint64_t (*tick)(uint64_t) = (uint64_t (*)(uint64_t))dlsym(image, "app_tick");
+    return tick == NULL ? 0 : tick(n);
+}
+```
+
+```blood show title="package.blood"
+Package {
+    name: "app"
+    entry: "app.main"
+    ffi: Ffi {
+        symbols: ["app_tick", "call_tick"]
+        common: Link { c_sources: ["load.c"] }
+    }
+}
+```
+
+```blood show title="main.blood"
+namespace app
+
+extern service Loader { fn call(path: std.ffi.CStr, n: u64) -> u64 = "call_tick" }
+
+@export("app_tick")
+pub fn tick(n: u64) -> u64 { n + 1 }
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.Unsafe } { provide { Loader } {
+        std.sys.Stdio.write_out("${Loader.call(c"./tick1.so", 41)}\n")?
+        std.sys.Stdio.write_out("${Loader.call(c"./tick2.so", 41)}\n")?
+    } }
+}
+```
+
+Build the program and the first image. Then change `n + 1` to `n + 100` and build a second image:
+
+```sh
+blood build app.main --export-rt -o app
+blood build app.tick --dev --emit dylib -o tick1.so
+# edit tick, then:
+blood build app.tick --dev --emit dylib -o tick2.so
+./app
+```
+
+The same process runs both versions of `tick`:
+
+```text
+42
+141
+```
+
+We ran this on Linux x86-64 with Blood 0.0.26. Give each image a new file name, because `dlopen` returns the old image if that path is already loaded. The program and the images have to come from the same Blood version. If you leave out `--export-rt`, loading fails with an `undefined symbol` error. `--export-rt` doesn't work on Windows.
+
+To keep state between images, store it in [`std.hot`](ffi#keeping-blood-state-in-c) and pass the handle to each one. In our test, a counter changed by the first image kept its value in the second.
 
 ## Supported platforms
 

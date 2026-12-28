@@ -76,7 +76,7 @@ When a check fails while the program runs, Blood stops it at that operation inst
 | `utf8_boundary` | Slicing a `str` through the middle of a character |
 | `requires_violation`, `ensures_violation` | A [contract](refinement-contracts) that didn't hold |
 | `assertion_failed` | A failed `assert` |
-| `empty_read`, `use_after_free`, `double_free`, `change_under_view` | Ownership checks the compiler couldn't prove statically |
+| `use_after_free`, `double_free` | Ownership checks the compiler couldn't prove statically. `empty_read` and `change_under_view` are reserved names that nothing raises yet |
 | `step_budget_exceeded`, `heap_budget_exceeded`, `buffer_copy_budget_exceeded` | Going over an `@budget` |
 | `arena_out_of_memory` | An arena or buffer asked for more than it can hold |
 | `deadlock` | Taking locks in an order that could deadlock, with `BLOOD_RT_LOCKDEP=1` set |
@@ -121,7 +121,7 @@ The codes are in the same order as the compiler's own list in `compiler/ir/codes
 | `region_escape_assign` | a slice assigned to a name outside its `Arena` block | bind it inside the block |
 | `region_escape_loop_control` | a slice carried out of a loop by `break` or `continue`, or a `break` / `continue` inside a closure or inline closure trying to leave an enclosing loop | carry an owned value, or move the `break` / `continue` out of the closure |
 | `worker_violation` | a thread worker takes or returns something that cannot cross a thread | pass scalars or owned values |
-| `totality_violation` | a definition that must never return does on some path, or a contract such as `requires a < b` on `K: Ord` calls a method the compiler can't prove ends without effects. `blood check` checks the trait's signature; `build`, `run` and `test` check the concrete method | make every path diverge (`loop { }`, `fail`, `continue`); in a contract, call only methods that end and have no `needs` |
+| `totality_violation` | a `requires`, `ensures` or `where` rule calls a function the compiler can't prove always returns. `requires a < b` on `K: Ord` can do this too. `blood check` checks the trait's signature; `build`, `run` and `test` check the concrete method | keep the function simple: no recursion, closures, failing or `mut` calls, and no loops except `for x in xs` and `for i in a..b` |
 | `contract_violation_static` | a trivially broken unsigned `requires` literal/widening bound, a disjoint unsigned `where` range, or a `mut`/`move` use inside a contract clause | fix the law or the call |
 | `loop_arity_mismatch` | `continue(..)` passes a different number of state values than the loop holds | pass every state value, in order |
 | `loop_break_type_mismatch` | `break` values of different types in one loop | make every `break` one type |
@@ -155,6 +155,7 @@ The codes are in the same order as the compiler's own list in `compiler/ir/codes
 | `extern_signature` | an `extern` declaration whose signature the ABI refuses | match the C shape |
 | `refutable_let` | a `let` pattern that can miss, with no `else` | add `else`, or use `match` |
 | `let_else_falls_through` | a `let ... else` block that does not diverge | end it in `fail`, `break` or `continue` |
+| `undeclared_dep` | a name from a package your `package.blood` doesn't list | add `Dep { name: "..." }` to `deps`, or to `test_deps` if only tests use it |
 | `unbound_name` | a name nothing declares, or a private name outside its home | fix the spelling or the full path |
 | `unclosed_delimiter` | a `(`, `[` or `{` with no partner | close it |
 | `old_syntax` | a form Blood replaced (e.g. an `as` cast) | write the form the message names |
@@ -184,7 +185,7 @@ The codes are in the same order as the compiler's own list in `compiler/ir/codes
 | `orphan_impl` | an `impl` defines neither the trait nor an uncovered local head type in this package | move the `impl` into the trait's or type's package, or wrap the foreign type in a local struct |
 | `overlapping_impl` | two `impl` blocks of the same trait have unifiable `Self` types | remove or narrow one `impl` so their `Self` types are disjoint |
 | `invalid_pattern_guard` | a `match` guard assigns, mutates, moves, defers, fails or calls a function with `needs` | keep the guard pure and read-only; move the effect into the arm body |
-| `test_engine_unavailable` | the selected engine cannot run this test | drop `--engine` to let the runner choose, or use `--engine vm` for tape and fiber tests |
+| `test_engine_unavailable` | the selected engine cannot run this test | drop `--engine` to let the runner choose, or use `--engine vm` for fibers, `--fuzz`, `--trace` and replaying a `bt1_` token |
 | `blanket_impl` | a blanket `impl<T> Trait for T` (bounded or not) is declared; it would overlap every other impl of the trait | write a helper `fn Trait.helper<T: Bound>(x: T)` or a default trait method; `impl<T> Trait for Vec<T>` keeps a head and is fine |
 | `privacy_violation` | code outside a type's package, namespace or realm constructs, matches or calls a `priv` or `linear` sealed member | use a `pub` constructor or helper in the type's own home namespace |
 | `sealed_field_read` | a read of a sealed field from outside the type's realm | read it through a `pub` method in the type's namespace |

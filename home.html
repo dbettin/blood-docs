@@ -11,7 +11,7 @@
         <button role="tab" aria-selected="true" data-tab="agent">Agent</button>
         <button role="tab" aria-selected="false" data-tab="term">Terminal</button>
       </div>
-      <div class="tab-panel" data-tab="term" hidden><pre>curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh && sh install.sh
+      <div class="tab-panel" data-tab="term" hidden><pre>curl -fsSL https://blood-lang.org/install.sh | sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood new hello && cd hello && blood test</pre><button class="copy" type="button">copy</button></div>
       <div class="tab-panel" data-tab="agent"><pre>Set up Blood from https://github.com/anomalyco/blood and read its skill.</pre><button class="copy" type="button">copy</button></div>

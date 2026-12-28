@@ -8,8 +8,7 @@ description: On macOS and Linux, one script installs the blood command.
 On macOS or Linux, run:
 
 ```sh
-curl -fsSLO https://github.com/anomalyco/blood/raw/HEAD/tools/install/install.sh &&
-  sh install.sh
+curl -fsSL https://blood-lang.org/install.sh | sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ```

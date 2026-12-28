@@ -7,11 +7,11 @@ Every example on this site was compiled and tested with Blood {{VERSION}}. The [
 
 Blood is pre-alpha. Until 1.0, any release can change the syntax, the APIs or the local cache format. Nothing promises compatibility between releases.
 
-Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages. Don't use them in production. For production TLS, put a proxy such as Caddy or nginx in front of a Blood server, or call an audited C library over [FFI](ffi).
+Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `crypto`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages. Don't use them in production. For production TLS, put a proxy such as Caddy or nginx in front of a Blood server, or call an audited C library over [FFI](ffi).
 
 ## Known bugs
 
-These bugs are still in blood 0.0.25.
+These bugs are still in blood 0.0.26.
 
 If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug. Later notes dropped it, but it's still there:
 
@@ -73,6 +73,39 @@ Every release ships its notes next to the compiler, so you can read them offline
 ```sh
 ls ~/.blood/toolchains/v{{VERSION}}/share/migrations/
 ```
+
+### To 0.0.26
+
+Update Blood's packages first, then let `blood rewrite` make the renames it knows:
+
+```sh
+export BLOOD_TOOLCHAIN=local
+blood pkg update
+blood rewrite --to 0.0.26 --from 0.0.25
+blood rewrite --to 0.0.26 --from 0.0.25 --apply
+```
+
+`blood rewrite` doesn't change `deps` in `package.blood`. Edit those yourself.
+
+> [!WARNING]
+> One change gives no error. In a pattern, `{ LIMIT }` used to compare a field with the constant `LIMIT`. Now it always makes a new local, so the pattern matches anything. Search your patterns for constants and write `{ LIMIT: LIMIT }`.
+
+| Change | What to do |
+|---|---|
+| Blood refuses a project pinned to a version older than 0.0.26. | `blood rewrite --apply` raises the pin for you. Or run `blood toolchain use 0.0.26`. |
+| Naming a package you don't list is refused with `undeclared_dep`, even inside a workspace. | Add it to `deps`, or to `test_deps` if only tests use it. |
+| A package under an `internal/` folder can't be used from outside the folder that holds it. | Move the package, or stop depending on it. |
+| A package that another one lists in `deps` can't be built as a program if its `main` has `needs`. `blood check` doesn't catch this; `blood build` refuses it with `service_wiring`. | Move `main` to a package nothing depends on. |
+| `std.bytes.Writer` is gone. | Use a `Vec<u8>`. `push_u8(v)` becomes `push(v)`; `push_bytes`, `push_u16_be` and the other number methods keep their names. |
+| `std.sys.FileAdvice` and `std.MmapAdvice` are now both `std.sys.AccessAdvice`. | `blood rewrite` renames them. |
+| `test` is a reserved word. | Write `r#test`, or pick another name. |
+| `blood daemon` and the `BLOOD_DAEMON` variables are gone. | Delete them from scripts. `check` and `build` already reuse saved results. |
+| `log.otlp` is gone. | Use `otel.http.LogSink`. `blood pkg add otel.http` prints the `Dep` and `Grant` lines you need. |
+| `bitmap.Dense` is gone. | Use `std.BitSet`. |
+| `ui.inbox` is gone. | Nothing replaces it. Remove its `Dep`. |
+| `wyhash` gives different hashes for the same input. | Recompute any you saved. |
+| `kv` can't open files that 0.0.25 wrote. It fails with `Corrupt`. | Export the data with 0.0.25 before you upgrade. |
+| Opening a `terminal` or `tui` app needs `std.sys.Env`. | Add it to `needs`, and `.Env` to the `caps` on the `Dep`. |
 
 ### To 0.0.25
 
@@ -185,6 +218,20 @@ Report ordinary bugs as [GitHub issues](https://github.com/anomalyco/blood/issue
 Open a release to see its main changes.
 
 <details class="rel" open>
+<summary><b>0.0.26</b> · 2026-12-28 · package search, OpenSSL</summary>
+
+- `blood pkg search` looks through Blood's own packages, and works offline.
+- `check`, `test`, `build` and `run` download locked packages you don't have yet.
+- On Linux, two new packages, `tls.openssl` and `crypto.openssl`, use OpenSSL 3 instead of Blood's own unaudited code. Both are marked early.
+- `brotli` can compress as well as decompress.
+- `otel.http` and `otel.grpc` send traces, metrics and logs to an OpenTelemetry collector.
+- `std` has `NonEmptyVec`, a vector that always holds at least one item, and `std.cell.Cell`, for changing a value you've only borrowed.
+- Property tests can run as native code.
+- A running program can [load new code](targets#hot-reload).
+
+</details>
+
+<details class="rel">
 <summary><b>0.0.25</b> · 2026-12-26 · fixes for 0.0.24</summary>
 
 - Some loops that 0.0.24 wrongly refused with `view_escapes` compile again.
@@ -247,7 +294,7 @@ Open a release to see its main changes.
 | The cache format changed, and a project pinned to a version below 0.0.20 is refused. | Run `blood toolchain use 0.0.20` or later in the project. |
 | `sql.sqlite.Memory`, `MemoryWith` and `Open` need `std.sys.Clock`. | Provide `std.sys.Clock.Live` next to them, or a fake one such as `std.sys.Clock.Fixed` in tests. See [HTTP and SQL](http-sql). |
 | `std.url.UrlView` is now `std.url.View`. `std.url.parse_view` returns it. | Rename the type. |
-| Passing a `view Vec<T>` or `view Bytes` straight to a function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.25 (see [Known bugs](#known-bugs)). |
+| Passing a `view Vec<T>` or `view Bytes` straight to a function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.26 (see [Known bugs](#known-bugs)). |
 | In `ui.engine`, `DisplayedDrag` and `DisplayedInput` became `DisplayedRect`, and `drag_in_list` and `input_in_list` became `rect_in_list`. | Rename, if you use the engine directly. |
 
 The [0.0.20 release notes](https://github.com/anomalyco/blood/releases/tag/v0.0.20) listed one known issue: `wasm32` builds failed with Clang 16 to 18 on Ubuntu 24.04 ([#307](https://github.com/anomalyco/blood/issues/307)). 0.0.21 fixes it.

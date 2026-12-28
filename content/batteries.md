@@ -14,6 +14,15 @@ blood pkg add csv
 blood map 'csv.*' --docs     # what it offers
 ```
 
+If you don't know the name, search for it. This works without a project or a connection:
+
+```text
+$ blood pkg search brotli
+brotli  [pure]  Brotli codec  (blood pkg add brotli)
+```
+
+The brackets show the capabilities the package needs. `pure` means none.
+
 Gzip and some other common formats are in the standard library and need no package:
 
 ```blood
@@ -29,7 +38,7 @@ test "gzip round trip" {
 The standard library, [`std`](std), covers JSON, gzip, Deflate and Zstandard, hashing, SHA-2 and other cryptography, UTF-8 text, paths, time, SIMD, tasks and channels, and the file, socket, process and clock services.
 
 > [!WARNING]
-> Packages marked *early* have had the least testing and use. Expect more bugs and API changes in them. Nobody has audited Blood's cryptography or TLS: `std.crypto`, BLAKE3 in `std.hash`, `tls`, `bls`, `kzg`, `merkle`, `secp256k1`, and anything built on them, such as `jwt`. Don't use them in production.
+> Packages marked *early* have had the least testing and use. Expect more bugs and API changes in them. Nobody has audited Blood's cryptography or TLS: `std.crypto`, BLAKE3 in `std.hash`, `tls`, `crypto`, `bls`, `kzg`, `merkle`, `secp256k1`, and anything built on them, such as `jwt`. Don't use them in production.
 
 Each package name links to its folder in the Blood repository at v{{VERSION}}, where most have a README. The groups and the *early* marks follow [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/pkg/README.md). A name with a dot, such as `sql.sqlite`, is a separate package that you add on its own.
 
@@ -37,7 +46,7 @@ Each package name links to its folder in the Blood repository at v{{VERSION}}, w
 
 - [`arrow`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/arrow) *(early)*: Apache Arrow arrays, record batches, compute kernels and IPC files
 - [`cbor`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/cbor) *(early)*: CBOR encoding and decoding
-- [`config`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/config): Settings merged from `.env` and TOML, with secrets kept out of errors
+- [`config`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/config): Settings from `.env` and TOML files, with secrets kept out of errors
 - [`csv`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/csv): CSV and TSV reading and writing
 - [`gguf`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/gguf) *(early)*: GGUF model headers, metadata and tensor tables
 - [`html`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/html) *(early)*: Escapes HTML, CSS, JavaScript and URLs for where they appear, with `html"..."` strings that escape what you interpolate
@@ -55,7 +64,7 @@ Each package name links to its folder in the Blood repository at v{{VERSION}}, w
 
 ## Compression and archives
 
-- [`brotli`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/brotli): Decodes Brotli
+- [`brotli`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/brotli): Compresses and decompresses Brotli
 - [`lz4`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/lz4) *(early)*: LZ4 blocks and frames
 - [`snappy`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/snappy) *(early)*: Snappy blocks and frames
 - [`tar`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tar): Tar archives (USTAR, PAX and GNU)
@@ -78,7 +87,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 ## Networking
 
 - [`grpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/grpc): gRPC clients and servers
-- [`http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http): [HTTP/1.1 and HTTP/2 clients and servers](http-sql), routing, SSE and WebSockets
+- [`http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http): [HTTP/1.1 and HTTP/2 clients and servers](http-sql), routing, OpenAPI, SSE and WebSockets
 - [`http.h3`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/h3) *(early)*: HTTP/3 over `quic`
 - [`http.tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/tls): HTTPS for `http` clients
 - [`jsonrpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/jsonrpc) *(early)*: JSON-RPC 2.0 messages, clients and servers
@@ -87,6 +96,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 - [`quic`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/quic) *(early)*: QUIC through ngtcp2 and OpenSSL
 - [`tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls): TLS 1.3 and certificate checks, without sockets
 - [`tls.io`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/io): TLS 1.3 over sockets
+- [`tls.openssl`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/openssl) *(early)*: A TLS client on OpenSSL 3, Linux only
 
 ## Text and search
 
@@ -100,19 +110,19 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 
 ## Collections and numbers
 
-- [`bitmap`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/bitmap) *(early)*: Dense and Roaring bitmaps
+- [`bitmap`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/bitmap) *(early)*: Roaring bitmaps, for large sets of integers
 - [`blas`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/blas) *(early)*: Vector and matrix routines in Blood
 - [`blas.cblas`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/blas/cblas) *(early)*: `blas` on Accelerate and OpenBLAS
-- [`cache`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/cache) *(early)*: Bounded caches with LRU or TinyLFU eviction and expiry
+- [`cache`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/cache) *(early)*: Bounded caches with LRU or TinyLFU eviction and expiry. Callers that miss the same key can share one load
 - [`decimal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/decimal) *(early)*: Exact decimal arithmetic for money
 - [`graph`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/graph) *(early)*: Graphs, traversals and shortest paths
 - [`kmeans`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/kmeans): K-means clustering
 - [`math`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/math): 2D and 3D vectors, matrices and quaternions
 - [`math.tex`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/math/tex): Parses and lays out LaTeX math
 - [`pool`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pool): Bounded pools for connections and other resources
-- [`ratelimit`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ratelimit) *(early)*: Token-bucket rate limits
+- [`ratelimit`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ratelimit) *(early)*: Token-bucket and GCRA rate limits
 - [`rational`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/rational) *(early)*: Exact fractions
-- [`schedule`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/schedule): Retry and repeat schedules with jitter
+- [`schedule`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/schedule): Retry and repeat schedules with backoff, jitter and cron expressions
 - [`sketch`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/sketch) *(early)*: Bloom and cuckoo filters, HyperLogLog, Count-Min and KLL
 - [`trie`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/trie) *(early)*: Radix tries and IP routing tables
 - [`uint`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/uint) *(early)*: 128, 256 and 512-bit unsigned integers
@@ -120,6 +130,8 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 ## Cryptography
 
 - [`bls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/bls) *(early)*: BLS12-381 signatures, through the native `blst` library
+- [`crypto`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/crypto) *(early)*: One interface for cryptography, so you can swap the library behind it
+- [`crypto.openssl`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/crypto/openssl) *(early)*: `crypto` on OpenSSL 3, Linux only
 - [`kzg`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/kzg) *(early)*: KZG polynomial commitments, through `blst`
 - [`merkle`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/merkle) *(early)*: Merkle trees and inclusion proofs
 - [`secp256k1`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/secp256k1) *(early)*: ECDSA verification and key recovery, through `libsecp256k1`
@@ -138,8 +150,6 @@ Hashes, SHA-2, AES-GCM, ChaCha20 and Ed25519 are in `std.hash` and `std.crypto`.
 - [`terminal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/terminal): Terminal screens, input decoding and drawing, under `tui`
 - [`vt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/vt): A terminal emulator without a window
 - [`pty`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pty): Starts programs in a pseudo-terminal
-- [`ui.inbox`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/inbox): Brings results from background work to the UI thread
-- [`ui.inbox.darwin`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/inbox/darwin): `ui.inbox` on the macOS and iOS main queue
 - [`ui.authority`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/authority): Input routing and control lifetimes, under `ui`
 - [`ui.doc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/doc): The text document that editors share, under `ui`
 - [`ui.handoff`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ui/handoff): App state carried across code reloads, under `ui`
@@ -170,13 +180,15 @@ Hashes, SHA-2, AES-GCM, ChaCha20 and Ed25519 are in `std.hash` and `std.crypto`.
 - [`binfmt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/binfmt): ELF, Mach-O, PE, archives and DWARF line tables
 - [`blood_core`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/core): Shared types for assets, snapshots and caches
 - [`git`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/git) *(early)*: Reads a local Git repository: index, objects, refs, history, diffs and status
+- [`git.config`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/git/config) *(early)*: Reads Git config files
 - [`jni`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/jni) *(early)*: Java Native Interface bindings
 - [`log`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/log): Where `std.Log` output goes: stderr, files or memory
-- [`log.otlp`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/log/otlp): Sends `std.Log` output to an OpenTelemetry collector
 - [`lua`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/lua) *(early)*: A sandboxed Lua 5.1 interpreter
 - [`metrics`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/metrics) *(early)*: Prometheus counters, gauges and histograms
 - [`objc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/objc): Objective-C interop
-- [`otel`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/otel) *(early)*: OpenTelemetry tracing
+- [`otel`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/otel) *(early)*: OpenTelemetry traces, metrics and logs
+- [`otel.grpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/otel/grpc) *(early)*: Sends them to a collector over gRPC
+- [`otel.http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/otel/http) *(early)*: Sends them over HTTP, `std.Log` output included
 - [`verify`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/verify): Property tests, [model checking](model-checking) and simulation
 - [`walk`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/walk): Walks directories, following `.gitignore`
 - [`watch`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/watch): Watches a directory tree for changes

@@ -16,7 +16,7 @@ description: A str is always valid UTF-8, and a short one is stored without allo
 
 `str`, `Vec<u8>`, byte arrays and `Bytes` all pass to a `[u8]` parameter directly.
 
-In 0.0.25 there's one exception: a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way. If you pass one to a `[T]` or `[u8]` parameter, the compiler refuses it with `type_mismatch`. Call `.view_of()` on it first:
+In 0.0.26 there's one exception: a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way. If you pass one to a `[T]` or `[u8]` parameter, the compiler refuses it with `type_mismatch`. Call `.view_of()` on it first:
 
 ```blood
 pub fn count<T>(xs: [T]) -> u64 { xs.len() }
@@ -33,7 +33,7 @@ test "view_of" {
 }
 ```
 
-The 0.0.20 release notes planned to bring direct passing back in 0.0.21, but it isn't in 0.0.25 either.
+The 0.0.20 release notes planned to bring direct passing back in 0.0.21, but it isn't in 0.0.26 either.
 
 ## Working with str
 
@@ -148,7 +148,20 @@ test "reader" {
 }
 ```
 
-`std.bytes.Writer` builds binary output the same way. If you'd rather not write those calls yourself, [`@derive(bind.Pack)`](derive) generates compact binary encoders and decoders for your types.
+To build binary output, push onto a `Vec<u8>`. Each number method names the byte order it writes:
+
+```blood
+test "write a header" {
+    let out = Vec.new<u8>()
+    out.push(1)
+    out.push_u16_be(0x1234)
+    out.push_u32_le(7)
+    let want: Vec<u8> = [1, 0x12, 0x34, 7, 0, 0, 0]
+    assert out == want
+}
+```
+
+If you'd rather not write those calls yourself, [`@derive(bind.Pack)`](derive) generates compact binary encoders and decoders for your types.
 
 ## Scanning bytes
 

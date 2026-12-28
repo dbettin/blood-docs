@@ -3,7 +3,7 @@ title: The blood command
 description: Every Blood tool is a verb of one program called blood.
 ---
 
-Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.25. Run `blood VERB -h` to print the flags for one verb.
+Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.26. Run `blood VERB -h` to print the flags for one verb.
 
 ## All commands
 
@@ -25,7 +25,6 @@ Most daily work needs three verbs: `check`, `test` and `build`. The verbs and fl
 | [`blood cache`](#cache) | Trim cached build results |
 | [`blood toolchain`](#toolchain) | Compiler versions |
 | [`blood update`](#update) | Install the latest release |
-| [`blood daemon`](#daemon) | A resident process that keeps the store warm |
 | [`blood lsp`](#lsp) | The language server |
 | [`blood guide`](#guide) | Reference cards, offline |
 | [Global flags](#global-flags) | Flags that go with any command |
@@ -55,6 +54,8 @@ blood check app.parse_row     # one definition
 blood --json check            # { "ok": ..., "diagnostics": [...] }
 blood check --all-errors      # don't stop at the first error in each function
 ```
+
+If `package.lock` names a package you haven't downloaded, `check` fetches it first. `test`, `build` and `run` do too. Add `--offline` to get an error instead.
 
 Every diagnostic has a stable code, such as `live_view` or `service_wiring`. [Diagnostics](diagnostics) lists them all, each with its fix.
 
@@ -97,6 +98,7 @@ Naming a file runs the tests in its sibling `*_tests.blood` file plus the tests 
 | `--show-output` | Show what passing tests printed |
 | `--update` | Rewrite expected values in the source. This edits your files |
 | `--slowest N` | List the N slowest tests |
+| `--offline` | Don't download missing packages |
 
 `--release` combines with `--guard` or with one sanitizer. `--fuzz` needs a value, and can't be combined with `--guard`. With `--tsan`, `blood test` turns off the runtime's cache of freed blocks for you.
 
@@ -129,7 +131,8 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 | `ENTRY` | The function to start from, such as `app.main`. Defaults to the manifest's `entry` |
 | `-o OUT` | Output path |
 | `--dev`, `--release` | Unoptimized, or optimized (the default) |
-| `--emit exe\|cdylib\|staticlib\|dylib\|ir` | A program, a C shared library, a static archive, an unfinished hot-reload image, or LLVM IR with a script that builds it with Clang alone |
+| `--emit exe\|cdylib\|staticlib\|dylib\|ir` | A program, a C shared library, a static archive, a [hot-reload image](targets#hot-reload), or LLVM IR with a script that builds it with Clang alone |
+| `--export-rt` | A Linux or macOS program that a hot-reload image can plug into. Can't be combined with `--emit` |
 | `--opt 0\|1\|2\|3\|s\|z` | Optimization level; `s` and `z` for size |
 | `--lto off\|thin\|full` | Link-time optimization |
 | `--pgo generate[=DIR]`, `--pgo use=PATH`, `--pgo off` | Profile-guided optimization |
@@ -139,6 +142,7 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 | `--rt-prefix NAME` | Rename the runtime's own exported symbols, so two Blood libraries can share a process |
 | `--state-type TYPE` | For `--emit dylib`: the type of the state a hot-reloaded image keeps. It writes `OUT.state-abi.json` beside the image |
 | `--target TRIPLE` | Build for another platform. See [Cross-compiling](targets) |
+| `--offline` | Don't download missing packages |
 
 Overflow checks stay on in every mode.
 
@@ -154,7 +158,7 @@ blood run tools/gen.blood        # one file with a main
 blood run app.main -- --port 80  # arguments after --
 ```
 
-`run` takes `--dev`, `--release`, `--symbols` and `--target`, like `build`. A program exits 101 when it traps and 1 on an uncaught failure.
+`run` takes `--dev`, `--release`, `--symbols`, `--target` and `--offline`, like `build`. A program exits 101 when it traps and 1 on an uncaught failure.
 
 ## lint
 
@@ -177,7 +181,7 @@ Each finding is either a `warning` or an `advice`. `blood lint` exits 1 if it fo
 
 ### Every lint
 
-These are all the rules in 0.0.25, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
+These are all the rules in 0.0.26, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
 
 | Rule | Level | Flags |
 |---|---|---|
@@ -328,12 +332,12 @@ blood new . --name tools     # in the current folder, with a package name
 `blood rewrite` brings older code up to date. It prints a diff and writes nothing until you add `--apply`:
 
 ```sh
-blood rewrite --to 0.0.24 --from 0.0.23           # preview what a release needs
-blood rewrite --to 0.0.24 --from 0.0.23 --apply   # make the changes
+blood rewrite --to 0.0.26 --from 0.0.25           # preview what a release needs
+blood rewrite --to 0.0.26 --from 0.0.25 --apply   # make the changes
 blood rewrite --pass explicit-visibility          # preview one kind of change
 ```
 
-`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` is new in 0.0.24, the first release with rules for it. Run `blood pkg update` before it. `blood rewrite --list` names the passes. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
+`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` runs the rules that ship with a release. Only 0.0.24 and 0.0.26 have any so far. Run `blood pkg update` before it. `blood rewrite --list` names the passes. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
 
 ## load
 
@@ -343,7 +347,7 @@ You mostly need `load` for large checkouts and CI, because other verbs read your
 
 ```sh
 blood pkg add csv                       # one of Blood's own packages
-blood pkg add github:owner/repo@v1.0.0  # a Git tag or a 40-hex commit
+blood pkg add github:owner/repo@v1.0.0  # a Git tag or a full commit hash
 blood pkg add ../shared                 # a workspace member
 blood pkg remove csv
 blood pkg update                        # refresh package.lock
@@ -351,6 +355,7 @@ blood pkg lock                          # write package.lock
 blood pkg fetch                         # download what's locked
 blood pkg why tls                       # which chains pull it in, and what it may do
 blood pkg info http                     # source, hash, deps and capabilities
+blood pkg search sqlite                 # look through Blood's own packages
 ```
 
 Each subcommand and flag is explained in [Using packages](packages#blood-pkg).
@@ -376,10 +381,6 @@ In a [pinned project](packages#compiler-version), `blood` switches to the pinned
 
 `blood update` reads the stable release index at `https://anoma.ly/release` (`BLOOD_RELEASE_URL` overrides it). It installs an archive only when its SHA-256 digests match. If it reports that no stable release is published yet, rerun the [install script](install).
 
-## daemon
-
-`blood daemon start|stop|status` manages the daemon, a background process that keeps the store in memory between commands. Set `BLOOD_DAEMON=1` to make `check` and `build` use it. `blood daemon serve --stdio` speaks to one client over standard I/O.
-
 ## lsp
 
 Point your editor's LSP client at `blood lsp`, the language server. It serves diagnostics, hover, go to definition, document and workspace symbols, and folding from the same store `check` uses. [Editor support](editors) has the setup, and what it can't do yet.
@@ -392,7 +393,7 @@ blood guide list
 blood guide effects
 ```
 
-The topics are `overview`, `std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming` and `traps`. They're short and written for [agents](with-agents) as well as people.
+The topics are `overview`, `std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming`, `traps` and `upgrading`. They're short and written for [agents](with-agents) as well as people.
 
 ## Global flags
 
@@ -425,8 +426,6 @@ You can put these before or after the verb:
 | `BLOOD_CACHE_DIR` | Another folder for the whole cache: an absolute path outside the checkout |
 | `BLOOD_CACHE_MAX_GB` | The size limit for the cache, 10 GiB unless you change it. `0`, `off` or `none` turns pruning off |
 | `BLOOD_COMPTIME_NATIVE=0\|1` | Where native compile-time runs are supported: `0` always interprets, `1` builds a missing native library first. See [Compile-time code](comptime) |
-| `BLOOD_DAEMON=1` | Use the resident daemon for `check` and `build` |
-| `BLOOD_DAEMON_IDLE_MS`, `BLOOD_DAEMON_MAX_MB` | How long the daemon waits idle before it exits (5 minutes by default), and its memory ceiling (1024 MiB by default) |
 | `BLOOD_TOOLCHAIN` | Override the pinned compiler; `local` ignores the pin. Also the only way to run a pin older than the compiler |
 | `BLOOD_TOOLCHAIN_AUTO=0` | Don't download a pinned compiler automatically |
 | `BLOOD_TOOLCHAIN_REPO`, `BLOOD_RELEASE_REPO` | The GitHub repository compilers come from. See [Using packages](packages#environment) |

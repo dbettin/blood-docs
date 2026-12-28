@@ -53,7 +53,7 @@ The `pkg` subcommands are fast because they only edit manifests or the cache and
 ```sh
 blood pkg add csv                                  # one of Blood's own packages
 blood pkg add github:owner/repo@v1.0.0             # a Git tag
-blood pkg add github:owner/repo --rev 3f2a...      # a 40-hex commit
+blood pkg add github:owner/repo --rev 3f2a...      # a full commit hash
 blood pkg add https://git.example.com/geo.git --branch main
 blood pkg add github:anomalyco/blood@v0.0.18 --path pkg/csv
 blood pkg add ../shared                            # another package in the workspace
@@ -101,7 +101,9 @@ blood pkg lock [--offline]                        # write package.lock from the 
 blood pkg fetch [--offline]                       # download everything locked
 ```
 
-### why and info
+`remove` also deletes the `Grant` lines nothing needs any more. If a package in `package.lock` isn't on your machine, `check`, `test`, `build` and `run` download it, so you rarely need `fetch` outside CI. You do have to run `blood pkg lock` after you edit `deps` by hand.
+
+### why, search and info
 
 `why` shows every chain of dependencies that pulls a package in, along with what the package is allowed to do:
 
@@ -117,6 +119,8 @@ tls 0.1.0
 ```
 
 The hashes are shortened here, but Blood prints them in full.
+
+`blood pkg search WORD` looks through the names and descriptions of Blood's own packages. It doesn't cover other people's; for those, use the [package site](/packages/).
 
 `info` shows one package's source, hash, dependencies, capabilities and where it's cached:
 

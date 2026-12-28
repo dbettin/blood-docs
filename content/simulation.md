@@ -197,4 +197,4 @@ A failure prints a `bt1_` token. Pass it to `blood test --replay TOKEN` to repea
 
 - The simulation only covers code that goes through `std.sys` services. Code that calls C directly still reaches the real machine.
 - Runs are only deterministic on one thread. Under `PoolTasks` the order of draws follows the OS scheduler. For [concurrent code](structured-concurrency#testing-concurrent-code), use `std.tasks.Tasks.Deterministic`.
-- `std.sim` is barely documented upstream. Blood's README doesn't mention it and the agent skill names it only in passing, so expect names to change between releases. [`std/sim`](std-sim) in the reference lists everything in 0.0.25.
+- `std.sim` is barely documented upstream. Blood's README doesn't mention it and the agent skill names it only in passing, so expect names to change between releases. [`std/sim`](std-sim) in the reference lists everything in 0.0.26.

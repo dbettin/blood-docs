@@ -205,6 +205,6 @@ When a trap fires, `blood test` prints `blood trap: <code>` and a built program 
 | `requires_violation`, `ensures_violation` | A contract failed |
 | `assertion_failed` | An `assert` was false outside a test |
 | `step_budget_exceeded`, `heap_budget_exceeded`, `buffer_copy_budget_exceeded` | A `@budget` was broken |
-| `empty_read`, `use_after_free`, `double_free`, `change_under_view` | A run-time [ownership](ownership) check failed |
+| `use_after_free`, `double_free` | A run-time [ownership](ownership) check failed |
 
 Traps skip `defer`. Anything that can happen when the program is used correctly should be a failure instead.

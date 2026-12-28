@@ -16,7 +16,7 @@ description: Write, test and ship Blood code, or work on the Blood compiler. Use
 ---
 ```
 
-The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, with the version it matches named near the top; the 0.0.25 copy says `The v0.0.25 snapshot matches the syntax below`. Don't go by that line in the repository's file. At the v0.0.25 tag it still says `v0.0.23`.
+The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, with the version it matches named near the top; the 0.0.26 copy says `The v0.0.26 snapshot matches the syntax below`. Don't go by that line in the repository's file. At the v0.0.26 tag it still says `v0.0.25`.
 
 ## Install it
 
@@ -63,6 +63,7 @@ Run `blood check` and `blood test` after edits (both auto-sync disk).
 |---|---|
 | `references/language.md` | The full syntax reference |
 | `references/errors.md` | Every diagnostic code with its fix. Generated from the compiler's code list, and shown on [Diagnostics](diagnostics) |
+| `references/packages.md` | Blood's own packages, with the capabilities each one needs |
 | `references/traps.md` | Runtime traps, refusals, clone traps and what's missing. See [Missing features](missing-features) |
 | `examples/` | Small programs that are compiled and tested with the skill |
 | `std.sig`, `pkg.sig` | Every public std and first-party package definition, one line each, for an agent to search with `rg`. Only in the copy shipped with the compiler |

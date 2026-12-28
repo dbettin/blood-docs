@@ -63,7 +63,7 @@ $ BLOOD_LOG=debug blood run
 | `log.Filter(level)` | Drops everything below `level` |
 | `log.Filter.By(spec)` | Levels per target, from `Filter.Spec.parse("warn,db=debug")` or `from_env` |
 | `log.With(fields)` | Adds the same fields, such as a request ID, to every event inside it |
-| `log.otlp.Exporter(queue, level)` | Batches events and spans and sends them to an OpenTelemetry collector over HTTP |
+| `otel.http.LogSink(queue, level)` | Batches events and spans and sends them to an OpenTelemetry collector over HTTP. It's in the separate [`otel.http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/otel/http) package, which replaced `log.otlp` in 0.0.26 |
 
 With `format: .Json`, the same run prints:
 

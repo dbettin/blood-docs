@@ -37,7 +37,7 @@ shop/
     shared.blood
 ```
 
-Every `.blood` file under the folder belongs to the package, including files in subfolders. A subfolder with its own `package.blood` starts a different package. Blood skips files and folders whose names start with a dot. A package with no source files is an error.
+Every `.blood` file under the folder belongs to the package, including files in subfolders. A subfolder with its own `package.blood` starts a different package. Put one under a folder called `internal/` to keep it to yourself: only packages below the folder that holds `internal/` can depend on it. Blood skips files and folders whose names start with a dot. A package with no source files is an error.
 
 A file is a test file if it's called `tests.blood`, ends in `_tests.blood`, `_test.blood` or `_spec.blood`, or sits under a `tests/` folder.
 
@@ -62,7 +62,7 @@ Package {
     name: "app"
     version: "0.3.0"
     entry: "app.main"
-    toolchain: "0.0.25"
+    toolchain: "0.0.26"
     deps: [
         Dep { name: "regex", source: .Blood }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
@@ -113,6 +113,8 @@ Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_l
 | `caps` | `[]` | What it may do. Its own manifest can only ask for less |
 | `allow_ffi` | `false` | It may call C, which runs with all your program's rights |
 | `allow_callbacks` | `[]` | The exact `@export` or `@c_fn` names it may define for C to call. Needs `allow_ffi: true` and a `.Blood` or `.Git` source |
+
+Since 0.0.26 your code has to list every package it names. If `a` calls `b.g()` and its `deps` don't have `b`, you get `undeclared_dep`, even when both are in the same workspace.
 
 A name can appear once, in `deps` or in `test_deps`. Tests can use everything in `deps` as well.
 
@@ -202,7 +204,7 @@ A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 |---|---|
 | `c_sources` | C files to compile into the program |
 | `include_dirs` | Header folders for this package's own C files |
-| `c_flags` | `-I`, `-D`, `-U`, `-W`, `-O` and `-std=` flags, plus `-fPIC`, `-fobjc-arc`, `-fno-objc-arc`, `-fno-strict-aliasing`, `-fno-common`, `-fsigned-char`, `-funsigned-char`, `-pthread`, `-g` and `-w`. They apply to this package's C only |
+| `c_flags` | `-I`, `-D`, `-U`, `-W`, `-O` and `-std=` flags, plus `-fPIC`, `-fobjc-arc`, `-fno-objc-arc`, `-fno-strict-aliasing`, `-fno-common`, `-fsigned-char`, `-funsigned-char`, `-pthread`, `-fvisibility=hidden`, `-ffp-contract=off`, `-fno-fast-math`, `-fwrapv`, `-ffunction-sections`, `-fdata-sections`, `-fno-unwind-tables`, `-fno-asynchronous-unwind-tables`, `-fno-exceptions`, `-fno-rtti`, `-g` and `-w`. They apply to this package's C only |
 | `libs`, `lib_dirs` | Libraries to link, such as `"z"`, and folders to look in |
 | `frameworks` | Apple frameworks |
 | `ld_flags` | `-L`, `-Wl,-rpath,`, `-pthread`, `--export-memory` and `--allow-undefined` |
@@ -240,7 +242,7 @@ A file goes in the first batch whose patterns match it. A pattern that matches n
 ```blood show title="workspace.blood"
 Workspace {
     members: ["app", "pkg/*"]
-    toolchain: "0.0.25"
+    toolchain: "0.0.26"
     grants: [Grant { via: ["http", "tls"], caps: [.Fs] }]
 }
 ```

@@ -18,7 +18,7 @@ Blood is designed so that safe code can't corrupt memory and a dependency can't 
 
 ## Cryptography and TLS
 
-Nobody independent has audited `std.crypto`, BLAKE3 in `std.hash`, or the `tls`, `tls.io`, `http.tls`, `jwt`, `bls`, `kzg`, `merkle` and `secp256k1` packages. Expect their APIs to change. Blood's CI runs them against known test vectors and checks that they run in constant time, but those checks have gaps: arm64 has no dynamic constant-time test, `--dev` builds have none at all, and Argon2 isn't covered. Never put real secrets through a `--dev` build.
+Nobody independent has audited `std.crypto`, BLAKE3 in `std.hash`, or the `tls`, `tls.io`, `http.tls`, `crypto`, `jwt`, `bls`, `kzg`, `merkle` and `secp256k1` packages. Expect their APIs to change. Blood's CI runs them against known test vectors and checks that they run in constant time, but those checks have gaps: arm64 has no dynamic constant-time test, `--dev` builds have none at all, and Argon2 isn't covered. Never put real secrets through a `--dev` build.
 
 For a production server, end TLS in front of Blood (with a proxy like Caddy or nginx, or Cloudflare) or link an audited C library. `blood update` doesn't use Blood's TLS either; it downloads with `curl` or `gh`.
 

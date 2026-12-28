@@ -139,7 +139,7 @@ blood test --replay 'bt1_...'      # rerun one exact case
 blood test --trace 'bt1_...'       # rerun it and print the last 256 events and the frames
 ```
 
-Tests that take a `std.Tape` run in Blood's interpreter (`--engine vm`). The interpreter records every draw, and shrinking and replay work from that record. For a native test, use `let t = std.tape.fresh(seed)` and replay by seed.
+Tests that take a `std.Tape` normally run in Blood's interpreter. It records every draw, and shrinking and replay work from that record. Since 0.0.26 you can run them as native code too, with `--engine native` or `--release`. `--fuzz`, `--trace` and `--replay` still need the interpreter.
 
 ## verify.property
 

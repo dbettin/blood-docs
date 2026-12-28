@@ -76,6 +76,7 @@ A package you fetch can't call C at all unless you set `allow_ffi: true` on its 
 |---|---|
 | `xs: [T]`, `mut xs: [T]` | Two arguments: a pointer and a `size_t` length |
 | `@ptr xs: [T]`, `@ptr xs: Option<[T]>` | One `T *`. `None` passes `NULL` |
+| `mut n: T`, where `T` is a number, `bool` or plain enum | A `T *` that's never `NULL`. C writes the result through it |
 | `@repr(C)` struct, read parameter | `const S *` |
 | `mut s: S` | `S *` |
 | `move s: S` | `S` by value |
@@ -230,7 +231,7 @@ test "a handle C can hold" {
 }
 ```
 
-A handle from `box_new` belongs to the thread that made it. Any thread may claim a handle from `box_new_shared`, but only one at a time. A handle from one Blood library never works in another. The handle table is also built to keep state alive across hot reloads, which [aren't usable yet](targets#pick-a-target).
+A handle from `box_new` belongs to the thread that made it. Any thread may claim a handle from `box_new_shared`, but only one at a time. A handle from one Blood library never works in another. The handle table is also built to keep state alive across hot reloads, which work [since 0.0.26](targets#hot-reload).
 
 ## C declarations from Blood types
 
