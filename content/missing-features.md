@@ -17,6 +17,7 @@ Some of these were left out on purpose and others aren't built yet.
 | [`String` and `&str`](#no-string-type) | `str` and `view str` |
 | [Block comments](#smaller-gaps) | `//` on each line |
 | [Guaranteed tail calls](#smaller-gaps) | `loop` with `continue(...)` |
+| [Feature flags](#no-feature-flags) | A separate package for the optional code |
 | [A docs generator](documenting#build-your-own-reference) | The JSON from `blood show --docs` |
 
 ## Blood is pre-alpha
@@ -118,6 +119,28 @@ There's no `v.iter()` or `m.iter()`, and no `first()` or `last()`:
 ## No String type
 
 There's no `String`, `&str` or `Substring`. [`str`](text-bytes) is the owned UTF-8 string, and it stores up to 23 bytes inline without allocating. When you want to look at part of a string, use a `view str`. Build large text or binary data in a `std.bytes.Bytes`.
+
+## No feature flags
+
+Cargo's `[features]` has no counterpart in Blood. `package.blood` has no `features` field, a dependency can't be marked optional, and `blood build` takes no `--features` or `--cfg`.
+
+Put the optional code in a package of its own. Only programs that depend on that package get its code. Blood's `sql` package works this way: its PostgreSQL support is a second package, `sql.pg`.
+
+To build a small and a full version of one program, make a package for each in the same [workspace](packages#several-packages-in-one-project). Only the full one depends on the extra code:
+
+```blood show title="full/package.blood"
+Package {
+    name: "full"
+    entry: "full.main"
+    deps: [Dep { name: "extra" }]
+}
+```
+
+`blood build lite.main` then leaves `extra` out, and `blood build full.main` includes it.
+
+Code for one operating system doesn't need its own package. Mark it with [`@target(os: "linux")`](comptime#target-specific-code), which accepts only `linux`, `macos`, `windows` and `wasm`.
+
+For a debugging switch, `const TRACE: bool = false` and `if TRACE { ... }` are enough. You edit the source to turn it on. A `--release` build drops the code while it's off, but a dev build keeps it in the binary.
 
 ## Known bugs
 

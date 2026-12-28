@@ -289,6 +289,8 @@ One module with six workloads is [25% to 27% smaller](webassembly#size-compared-
 | `#[derive(Debug, PartialEq)]` | `@derive(Show, Eq)` |
 | `use std::fs;` | Nothing. Write the full path |
 | `cargo check`, `cargo test`, `cargo add` | `blood check`, `blood test`, `blood pkg add` |
+| `[features]`, `cargo build --features tls` | Nothing. Put the optional code in [its own package](missing-features#no-feature-flags) |
+| `#[cfg(target_os = "linux")]` | `@target(os: "linux")` |
 
 </div>
 
