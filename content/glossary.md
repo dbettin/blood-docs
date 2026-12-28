@@ -29,7 +29,7 @@ A name for a value, made with `let`. You can reassign it later without marking i
 
 ### Borrow
 
-Using a value without taking ownership of it. A value can have many readers at once or one writer. [Owners and borrows](ownership#owners-and-borrows)
+Using a value without taking it over. At any moment a value can have many readers or one writer, but not both. [Owners and borrows](ownership#owners-and-borrows)
 
 ### Bound
 
@@ -39,7 +39,7 @@ The traits a generic type must have, written after a colon. `<T: std.Ord>` accep
 
 ### Cancellation
 
-Stopping a task before it finishes. It stops at its next sleep or wait. [Cancellation](structured-concurrency#cancellation)
+Stopping a task before it finishes. The task doesn't stop at once: it stops at its next `sleep`, wait or `is_cancelled` check. [Cancellation](structured-concurrency#cancellation)
 
 ### Capability
 
@@ -59,7 +59,7 @@ A small function without a name, written where you need it, such as `{ x => x > 
 
 ### Comptime
 
-Code the compiler runs during the build, such as a function called from a `const`. The result is stored in the program. [Compile-time code](comptime)
+Code the compiler runs during the build, such as a function called from a `const`. The compiler builds the result into the program. [Compile-time code](comptime)
 
 ### Contract
 
@@ -183,7 +183,7 @@ The place a view points into. The compiler works this out, so you never write a 
 
 ### Owner
 
-The one binding responsible for a value. The value is freed when its owner goes away. [Owners and borrows](ownership#owners-and-borrows)
+The one binding responsible for a value. Blood frees the value when that binding goes out of scope, unless you moved the value somewhere else first. [Owners and borrows](ownership#owners-and-borrows)
 
 ## P
 
@@ -205,7 +205,7 @@ A test that states a rule, which Blood checks against inputs it generates. [Prop
 
 ### provide
 
-A block that sets which layers the code inside it uses. [How provide orders layers](layers#how-provide-orders-layers)
+A block that picks the layer for each service the code inside it uses, as in `provide { std.sys.MemFs } { ... }`. [How provide orders layers](layers#how-provide-orders-layers)
 
 ## R
 
@@ -229,7 +229,7 @@ The number that random inputs are made from. The same seed gives the same run, s
 
 ### Service
 
-A set of operations a function can declare that it needs. `std.sys.Fs` is the service for files. [Effects](effects)
+A set of operations that a function lists in `needs`, such as `std.sys.Fs` for files. The function's caller decides how they're implemented by providing a layer. [Effects](effects)
 
 ### Shrinking
 
@@ -271,7 +271,7 @@ A bug that stops the program and prints where, such as an index out of range. [T
 
 ### Typed hole
 
-A placeholder such as `?1: u64`. The compiler lists the variables that would fit there. [Typed holes](diagnostics#typed-holes)
+A placeholder such as `?1: u64` that you write where code is missing. The compiler lists the variables that would fit there. [Typed holes](diagnostics#typed-holes)
 
 ## V
 
