@@ -3,11 +3,11 @@ title: Linear types
 description: The compiler refuses code that forgets to close a file or wait for a task.
 ---
 
-Some values come with a job to finish. An open file has to be closed, and a running task has to be waited for or cancelled. Their types are linear, which works like a rental car: you must return it, exactly once. The compiler tracks every linear value and refuses code that drops one or finishes it twice.
+Some values have to be dealt with before your code is done with them. An open file has to be closed. A running task has to be waited for or cancelled. Blood gives these values linear types, and a linear value is like a rental car: you have to return it, exactly once. The compiler tracks each one and refuses code that drops it unfinished or finishes it twice.
 
 ## Declaring a linear type
 
-Put `linear` in front of `struct`. Every path through the code must then hand the value over exactly once, either by moving it to a function that takes it with `move` or by taking it apart. Here `Ticket.close` is the function that uses it up:
+To declare one, put `linear` in front of `struct`. Every path through your code then has to use the value up exactly once. You use it up by passing it to a function that takes it with `move`, or by taking it apart with a pattern. `Ticket.close` here does both:
 
 ```blood
 pub linear struct Ticket { id: u64 }
@@ -25,7 +25,7 @@ test "a ticket is closed" {
 }
 ```
 
-Dropping a ticket without consuming it is refused:
+If a function lets a ticket go out of scope without using it up, the compiler refuses it with `linear_not_consumed`:
 
 ```blood refused=linear_not_consumed
 pub linear struct Ticket { id: u64 }
@@ -52,7 +52,7 @@ pub fn forget() {
 
 ## Cleanup on every path
 
-`defer` is the usual way to make sure a linear value gets consumed even when the code fails halfway:
+Use `defer` to make sure a linear value is used up even if the code fails halfway:
 
 ```blood show
 let fd: std.os.Fd = std.sys.Fs.open(path, std.sys.OpenHow.Truncate)?
@@ -60,7 +60,7 @@ defer std.sys.Fs.close_quiet(move fd)
 std.sys.Fs.write_all(fd, line)?
 ```
 
-`errdefer` consumes it only on failure, which suits a function that returns the value on success:
+`errdefer` runs only when the function fails. Use it when the function hands the value back to its caller on success:
 
 ```blood show
 let fd = std.sys.Fs.open(path, .Read)?
@@ -86,11 +86,11 @@ Vec.drain_with(move fds) { move fd => close(move fd) }
 
 `if x is .Some(v)` on a named local only borrows, so write `if move x is .Some(v)` to consume it.
 
-A [`std.SlotMap<T>`](memory#stable-keys-with-slotmap) can hold linear values too, and `SlotMap.into_values(move m)` ends it and returns them in a `Vec`.
+A [`std.SlotMap<T>`](memory#stable-keys-with-slotmap) can hold linear values too. To end it, call `SlotMap.into_values(move m)`, which returns the values in a `Vec`.
 
 ## Generic code
 
-A plain type parameter `<T>` on a function means `T` can be dropped, which rules out linear types. Write `<T: ?Discard>` to accept them, and the body must then consume every `T` it owns.
+A plain type parameter `<T>` assumes a `T` can be dropped, so a linear type can't fill it. Write `<T: ?Discard>` to accept linear types as well. The function body then has to use up every `T` it owns.
 
 ```blood
 pub fn pass<T: ?Discard>(move x: T) -> T { x }
@@ -124,4 +124,4 @@ test "take and replace" {
 }
 ```
 
-`std.mem.take(mut x)` leaves the type's default behind.
+`std.mem.take(mut x)` does the same and leaves the type's default value in its place.

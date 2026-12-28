@@ -1,7 +1,9 @@
 ---
 title: Types
-description: Blood has structs and enums, and uses Option where other languages use null.
+description: Blood has structs and enums. Where other languages use null, it uses Option.
 ---
+
+You define your own types in Blood with `struct` and `enum`.
 
 ## Structs
 
@@ -25,7 +27,7 @@ test "building structs" {
 }
 ```
 
-Fields can have defaults, and a literal can leave those fields out. `..a` fills the remaining fields from `a`, and fields that aren't `Copy` move out of it. `Row { name }` is short for `Row { name: name }`. Separate fields with newlines or commas.
+A literal can leave out any field that has a default. `..a` fills in the rest from `a`, moving out any of those fields that aren't `Copy`. `Row { name }` is short for `Row { name: name }`. Separate fields with newlines or commas.
 
 A struct can't contain itself directly, so break the cycle with a `Vec` or a `Box`. Wrapping the field in `Option` doesn't break it, because an `Option<Row>` still holds a whole `Row`.
 
@@ -55,12 +57,12 @@ test "enums" {
 }
 ```
 
-Write `Event.Tick(3)`, or just `.Tick(3)` where the type is already known. A variant with a single named field is written positionally too, so `Option.Some { value: x }` is spelled `.Some(x)`.
+Write `Event.Tick(3)`. Where the type is already known, `.Tick(3)` is enough. A variant with a single named field is written positionally too, so `Option.Some { value: x }` is spelled `.Some(x)`.
 
 > [!NOTE]
 > Bare `Some(x)` and `Ok(x)` aren't values. Write `.Some(x)` when the type is known, or `Option.Some(x)` when it isn't. In patterns, both forms work.
 
-Enums can be recursive. The compiler gives each recursive cell a single owner, and `.clone()` deep-copies it without using the stack.
+Enums can be recursive. In this `Expr`, an `Add` holds two more `Expr` values. Each of those nested values has a single owner. `.clone()` copies the whole tree without using the stack.
 
 ```blood
 pub enum Expr {
@@ -89,7 +91,7 @@ With two `bool` fields, a door can be both open and locked:
 @derive(Copy) pub struct Door { pub open: bool, pub locked: bool }
 ```
 
-An enum rules that combination out, and no code has to check for it:
+An enum can only be one variant at a time, so that combination can't exist and no code has to check for it:
 
 ```blood show
 @derive(Copy) pub enum Door { Open, Closed, Locked }
@@ -111,7 +113,7 @@ test "option" {
 }
 ```
 
-`Result<T, E>` holds `.Ok(value)` or `.Err(error)`, but most Blood code doesn't return one. It [declares `fails { E }`](errors) instead, and `try f()` turns a failing call into a `Result` when you want one as a value.
+`Result<T, E>` holds `.Ok(value)` or `.Err(error)`. Most Blood functions don't return one, though; they [declare `fails { E }`](errors) instead. When you want the outcome of a call as a value, `try f()` turns it into a `Result`.
 
 Common methods are `is_some`, `is_none`, `unwrap_or` and `map`, plus `ok` and `err` on a `Result`. `??` gives a default for `.None`.
 
@@ -156,9 +158,9 @@ test "arrays, vecs and slices" {
 }
 ```
 
-Arrays, `Vec`s, `str` and byte buffers all pass to a slice parameter directly. `v[i]` borrows the element and traps if `i` is out of range, while `v.get_view(i)` returns an `Option`. `[]` is an empty `Vec`, `Map` or `Set`, depending on the expected type.
+Arrays, `Vec`s, `str` and byte buffers all pass to a slice parameter directly. `v[i]` borrows the element and stops the program with a trap if `i` is out of range. `v.get_view(i)` returns an `Option` instead. `[]` is an empty `Vec`, `Map` or `Set`, depending on the expected type.
 
-In 0.0.25, direct passing doesn't work for a borrowed `view Vec<T>` or `view Bytes`, such as the `v` in `vs.get_view(0) is .Some(v)`, to a function that takes `[T]`. The call is refused with `type_mismatch`. Pass `v.view_of()` instead. The 0.0.20 release notes planned to allow direct passing in 0.0.21, but it didn't land.
+0.0.25 has one exception. A borrowed `view Vec<T>` or `view Bytes` (the `v` in `vs.get_view(0) is .Some(v)`, for example) can't be passed directly to a function that takes `[T]`; the compiler refuses the call with `type_mismatch`. Pass `v.view_of()` instead. The 0.0.20 release notes planned to allow direct passing in 0.0.21, but it didn't land.
 
 ## Map and Set
 
@@ -184,7 +186,7 @@ test "map and set" {
 
 ### SecureMap
 
-`std.SecureMap<K, V>` hashes with SipHash-1-3 and a random key of its own, which stops an attacker from working out which keys collide. `std.SecureMap.new()` needs `std.sys.Random` for that key. `with_key(key)` takes a fixed one, for tests and compile-time code.
+`std.SecureMap<K, V>` hashes with SipHash-1-3 and a random key of its own. An attacker who doesn't know that key can't work out which keys collide. `std.SecureMap.new()` needs `std.sys.Random` for that key. In tests and compile-time code, use `with_key(key)` to give it a fixed key.
 
 ```blood
 test "secure map for untrusted keys" {
@@ -196,7 +198,7 @@ test "secure map for untrusted keys" {
 }
 ```
 
-The `http` package never puts request headers in a map. It scans them in order and accepts at most 32 for HTTP/1.1, unless you raise `http.ConnLimits.max_headers`.
+The `http` package never puts request headers in a map. It scans them in order. For HTTP/1.1 it accepts at most 32, unless you raise `http.ConnLimits.max_headers`.
 
 ## Converting numbers
 
@@ -213,15 +215,15 @@ test "conversions wrap" {
 }
 ```
 
-A float stops at the limits of the integer type instead, and NaN becomes 0.
+Converting a float works differently: a value that doesn't fit stops at the integer type's smallest or largest value, and NaN becomes 0.
 
 ## Box
 
-`Box<T>` puts one value on the heap with one owner, behind an 8-byte handle on 64-bit targets. `Vec` and recursive enums already cover most cases. Use `Box.new(x)` to make one, `.view()` to read it, `.set(x)` to replace the value and `.take()` to move it out. `.view_of()` and `.view_of_mut()` lend it as a slice of one element.
+`Box<T>` puts one value on the heap with a single owner. On 64-bit targets the box itself is an 8-byte handle. You won't need one often, because `Vec` and recursive enums already cover most cases. Use `Box.new(x)` to make one, `.view()` to read it, `.set(x)` to replace the value and `.take()` to move it out. `.view_of()` and `.view_of_mut()` lend it as a slice of one element.
 
 ## Copy, affine and linear
 
-Every type is one of three kinds, decided where the type is declared:
+Every type belongs to one of three kinds, and you choose the kind where you declare the type:
 
 | Kind | Declared with | Behavior |
 |---|---|---|

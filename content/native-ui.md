@@ -1,15 +1,17 @@
 ---
 title: Native UI
-description: The ui package draws desktop, iOS and browser apps on the GPU, and tui draws in a terminal.
+description: The ui package draws desktop, iOS and browser apps on the GPU. For an app that runs in a terminal, use tui.
 ---
+
+A `ui` app is a state value plus two functions: `draw`, which describes the screen for that state, and `on`, which changes the state when a message arrives.
 
 ## App structure
 
 ![A release checklist app with four switches, a progress bar and a Publish button](assets/ui.png)
 
-`ui` renders with Metal on Apple platforms and with Vulkan through wgpu-native on Linux, and in the browser a WebAssembly module feeds a canvas renderer. There's no web view or widget toolkit underneath, so layout, text, keyboard input, screen reader support and animation are all done by `ui` itself. An app is a state value, a `draw` function that describes the screen for that state, and an update function, `on`, that changes the state when a message arrives.
+On Apple platforms `ui` renders with Metal. On Linux it uses Vulkan through wgpu-native, and in the browser a WebAssembly module feeds a canvas renderer. No web view or widget toolkit sits underneath, so `ui` does its own layout, text, keyboard input, screen reader support and animation.
 
-The app in the picture is 64 lines, and this is all of its logic:
+The app in the picture is 64 lines long. Here is all of its logic:
 
 ```blood show title="checklist.blood"
 @derive(Copy, Eq) enum Msg { Toggle(u64), Publish }
@@ -43,7 +45,7 @@ pub fn main() -> u8 needs { ui.WindowHost } {
 }
 ```
 
-Clicking a switch sends `Msg.Toggle(i)`, `on` flips that entry, and the next `draw` shows it. The state lives only in the `State` value.
+Clicking a switch sends `Msg.Toggle(i)`. `on` flips that entry, and the next call to `draw` shows the change. All of the app's state lives in the `State` value.
 
 To run it from a Blood checkout:
 
@@ -53,7 +55,7 @@ blood run ui.checklist.main
 
 ## Layout
 
-`v.col`, `v.row`, `v.stack`, `v.scroll`, `v.grid` and `v.list` open a group, and the trailing block fills it. Every element takes a key, a string that keeps its identity across frames so animations and focus follow the right element.
+`v.col`, `v.row`, `v.stack`, `v.scroll`, `v.grid` and `v.list` each open a group, and the block after the call fills it. Every element takes a key, a string that identifies it from one frame to the next. Animations and focus use the key to stay with the right element.
 
 ```blood show
 v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
@@ -65,7 +67,7 @@ v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
 }
 ```
 
-`ui.Box` is layout only: width and height (`.Hug`, `.Fill`, `.Fixed(n)`), `gap`, `align`, `justify` and padding. Looks go in a `ui.Style`: background, border, radius, corner shape, font, color, opacity, shadows and transitions. Make one from another with `ui.Style { bg: .Some(c), ..base }`, and register it for the frame with `v.style(...)`.
+`ui.Box` only controls layout: width and height (`.Hug`, `.Fill`, `.Fixed(n)`), `gap`, `align`, `justify` and padding. How an element looks goes in a `ui.Style`, which has background, border, radius, corner shape, font, color, opacity, shadows and transitions. To make a style from another one, write `ui.Style { bg: .Some(c), ..base }`. Register it for the frame with `v.style(...)`.
 
 | Leaf | Draws |
 |---|---|
@@ -75,11 +77,11 @@ v.col("root", ui.Box { h: .Fill, gap: 20.0, style: root }) { mut v =>
 | `v.editor` | Multi-line editing over a shared document |
 | `v.image`, `v.canvas`, `v.rect` | Images, custom drawing, plain shapes |
 
-`ui.kit` has finished controls with the dark and light themes applied: `switch`, `segments`, `field`, `button`, `divider_h`, `card_toned` and `rolling_number`. It also has accordions, avatars, badges, cards, checkboxes, dialogs, drawers, menus, popovers, progress bars, radio groups, selects, sliders, spinners, tabs, toasts and tooltips. Each takes the view and a key first, and most take a theme (`.Dark` or `.Light`), but the other arguments come in different orders, so check with `blood show --sig ui.kit.slider`.
+`ui.kit` has ready-made controls styled for the dark and light themes: `switch`, `segments`, `field`, `button`, `divider_h`, `card_toned` and `rolling_number`. It also has accordions, avatars, badges, cards, checkboxes, dialogs, drawers, menus, popovers, progress bars, radio groups, selects, sliders, spinners, tabs, toasts and tooltips. Every one takes the view and a key as its first two arguments, and most take a theme (`.Dark` or `.Light`). The other arguments come in different orders from one control to the next, so check the signature first, as in `blood show --sig ui.kit.slider`.
 
 ## Clicks and keys
 
-`v.on_click(msg)` makes the leaf or container just before it clickable, by pointer and by keyboard. To make a whole container clickable, call it first inside the container or right after the container closes. `v.key(key, mods, msg)` adds a keyboard shortcut for the window.
+`v.on_click(msg)` makes the leaf or container just before it clickable, with the pointer and with the keyboard. To make a whole container clickable, call it as the first thing inside the container, or right after the container closes. `v.key(key, mods, msg)` adds a keyboard shortcut for the window.
 
 ```blood show
 v.col("list", ui.Box { gap: 4.0 }) { mut v =>
@@ -94,21 +96,21 @@ v.key(ui.KeyIn.Char { ch: 's' }, ui.Mods { cmd: true }, .Save)
 v.key(ui.KeyIn.Escape, ui.Mods {}, .Close)
 ```
 
-`v.row_ix(i, ...)` and `v.col_ix(i, ...)` key a group by a loop index. Commands and tests name an element by its path of keys, so if the list above sits in a group keyed `root`, `ui.key("root").child("list").index(2)` is its third row.
+`v.row_ix(i, ...)` and `v.col_ix(i, ...)` use a loop index as the group's key. Commands and tests find an element by its path of keys. If the list in this example sits in a group keyed `root`, its third row is `ui.key("root").child("list").index(2)`.
 
-A shortcut matches its modifiers exactly, and it takes the key before a focused text field does. On Linux and Windows, Ctrl counts as `cmd`, and Super or the Windows key counts as `ctrl`. `v.on_click` does nothing on a scroll container or a text field.
+A shortcut fires only when exactly its modifiers are held. It gets the key before a focused text field does. On Linux and Windows, Ctrl counts as `cmd`, and Super or the Windows key counts as `ctrl`. `v.on_click` does nothing on a scroll container or a text field.
 
 ## Commands and motion
 
-For anything beyond changing the state, `on` uses the `ui.Cmds<Msg>` it's passed: `push` and `send` a message, `after` a delay, `focus` an element, `animate`, `fullscreen` or `quit`.
+When `on` needs to do more than change the state, it adds commands to the `ui.Cmds<Msg>` it was passed. It can `push` and `send` a message, send one `after` a delay, `focus` an element, `animate`, go `fullscreen` or `quit`.
 
-Animation is set in the style: `Style.transition` animates changes between frames, and `fade_enter` and `fade_exit` animate elements as they appear and disappear. `v.spring_size()` springs a fixed width or height to its new value, as the progress bar above does, and goes right after a leaf such as `v.rect`, first inside a group, or right after a group closes. For an animated number to draw with, use `v.spring(name, target, token)`. The app follows the system's reduced-motion setting, and `w.prefer(.Reduced)` turns reduced motion on.
+You set most animation in the style. `Style.transition` animates changes from one frame to the next. `fade_enter` and `fade_exit` animate an element as it appears and as it disappears. `v.spring_size()` springs a fixed width or height to its new value; the progress bar in the picture uses it. Call it right after a leaf such as `v.rect`, first inside a group, or right after a group closes. If you need an animated number to draw with yourself, use `v.spring(name, target, token)`. Apps follow the system's reduced-motion setting, and `w.prefer(.Reduced)` turns reduced motion on.
 
 ## Skipping unchanged parts
 
-`draw` runs for every frame. When part of the screen depends on a little data, `v.memo(key, deps, body)` reuses that part from the last frame and calls `body` only when `deps` changes. `body` is a plain `fn` that can't capture locals or use services, so everything it reads comes in through `deps`.
+`draw` runs on every frame. If part of the screen depends on only a little data, wrap it in `v.memo(key, deps, body)`. That part is reused from the last frame, and `body` runs again only when `deps` changes. `body` has to be a plain `fn`. It can't capture local variables or use services, so everything it reads comes in through `deps`.
 
-`deps` must implement `ui.Stamp`, which numbers, short strings, `Option`, tuples of up to four and `ui` value types such as `ui.Color` and `ui.Theme` do. For a large value such as a `Vec`, keep it in a `ui.Rev<T>`, new in 0.0.21. A `Rev` carries a stamp that changes on every `set` or `edit`, so the check compares one number instead of hashing the contents. `v.memo2` and `v.memo3` take two or three dependencies.
+`deps` must implement `ui.Stamp`. Numbers, short strings, `Option`, tuples of up to four and `ui` value types such as `ui.Color` and `ui.Theme` all do. Keep a large value, such as a `Vec`, in a `ui.Rev<T>` (new in 0.0.21). A `Rev` carries a stamp that changes on every `set` or `edit`. Checking whether it changed means comparing one number, with no hashing of the contents. `v.memo2` and `v.memo3` take two or three dependencies.
 
 ```blood show
 struct Model { names: ui.Rev<Vec<str>> }
@@ -128,13 +130,13 @@ fn draw(s: Model, mut v: ui.View<Msg>) {
 s.names.edit { mut ns => ns.push("cy") }
 ```
 
-`ui.StyleId` and `ui.Box` can't be dependencies, because a style id lasts one frame. Pass the theme or colors and call `v.style` inside `body`. `v.col_rev(key, rev, box)` and `v.row_rev` reuse a whole group while a number you pass is unchanged. Change that number whenever anything inside changes, including the messages it sends, or the window shows the old content.
+`ui.StyleId` and `ui.Box` can't be dependencies, because a style id lasts only one frame. Pass the theme or the colors instead, and call `v.style` inside `body`. `v.col_rev(key, rev, box)` and `v.row_rev` reuse a whole group for as long as a number you pass stays the same. Change that number whenever anything inside the group changes, including the messages it sends. If you don't, the window keeps showing the old content.
 
-Reading `v.width()` or `v.height()`, or using `v.list`, rebuilds the whole frame on every resize. `v.vp()` reads the size without that.
+If you read `v.width()` or `v.height()`, or use `v.list`, the whole frame is rebuilt on every resize. `v.vp()` gives you the size without that cost.
 
 ## Testing a UI
 
-A test can drive the whole app without a window. `ui.Scene.open` holds the app's layout, `ui.FakeShell {}` stands in for the GPU and `ui.OutlineText {}` for fonts, so a test for the checklist app above looks like this:
+A test can drive the whole app without opening a window. `ui.Scene.open` holds the app's layout. `ui.FakeShell {}` stands in for the GPU, and `ui.OutlineText {}` stands in for fonts. Here is a test for the checklist app:
 
 ```blood show
 test "ticking the last item enables Publish" {
@@ -151,9 +153,9 @@ test "ticking the last item enables Publish" {
 }
 ```
 
-`step_with` draws a frame and `input_with` sends one event through `on`. Draw again after a change, because input goes to the last frame drawn, and Publish was still disabled in that frame. The switch's path ends in `"action"` because `ui.kit` controls put their clickable part under their own key. `w.input_with` also takes pointer and key events, such as `.Down { x, y }` and `.Key { key }`.
+`step_with` draws a frame, and `input_with` sends one event through `on`. Input goes to the last frame drawn, so draw again after each change. Without the second `step_with`, the Publish event would reach a frame where the button was still disabled. The switch's path ends in `"action"` because `ui.kit` controls put their clickable part under their own key. `w.input_with` also takes pointer and key events, such as `.Down { x, y }` and `.Key { key }`.
 
-`ui.Window.headless(.Dark)` lays out and draws a whole window in memory. A common check is that a steady frame allocates nothing:
+`ui.Window.headless(.Dark)` lays out and draws a whole window in memory. A common check is that redrawing a frame where nothing changed doesn't allocate:
 
 ```blood show
 // warm up twice, then:
@@ -173,20 +175,20 @@ assert std.perf.heap_allocs() == before
 | Android | `ui.android.Surface<Msg>`, in a native activity built with the Android NDK |
 | Windows | Experimental: `ui` uses Win32, Direct3D 12 and DirectWrite |
 
-`ui.app.run` opens one window, like `ui.run`, but its `on` takes `mut cmds: ui.Cmds<Msg>` and returns nothing. `ui.app.Runner` adds more windows, panels and overlays. Since 0.0.21, `ui.Window.open_layer` with a `ui.WaylandOptions` places a panel or HUD on a Wayland layer (`Background`, `Bottom`, `Top` or `Overlay`), anchored to screen edges. Compositors without layer-shell open an ordinary window instead.
+`ui.app.run` opens one window, like `ui.run`. The difference is its `on`, which takes `mut cmds: ui.Cmds<Msg>` and returns nothing. `ui.app.Runner` adds more windows, panels and overlays. Since 0.0.21 you can call `ui.Window.open_layer` with a `ui.WaylandOptions` to place a panel or HUD on a Wayland layer (`Background`, `Bottom`, `Top` or `Overlay`), anchored to screen edges. A compositor without layer-shell opens an ordinary window instead.
 
-`ui.desktop` has file dialogs, opening links, revealing files in the file manager, dock badges, notifications, files and PNG images on the clipboard, and stored credentials in the macOS Keychain. Windows has dialogs and links but no badges, notifications or credentials. On Linux every call returns `Unsupported`. `ui.terminal` puts a terminal pane, built on `vt` and `pty`, inside a `ui` window.
+`ui.desktop` has file dialogs, opening links, revealing files in the file manager, dock badges, notifications, files and PNG images on the clipboard, and stored credentials in the macOS Keychain. On Windows you get dialogs and links, but no badges, notifications or credentials. On Linux every call returns `Unsupported`. `ui.terminal` puts a terminal pane, built on `vt` and `pty`, inside a `ui` window.
 
-Limits:
+`ui` has these limits today:
 
 - On the desktop, only the left mouse button reaches your app.
 - On Linux there's no screen reader support, no input method under Wayland and no horizontal scrolling, and triangle edges aren't antialiased.
 - A `ui.StyleId` lasts one frame, so anything you keep for the next frame has to be the `ui.Style` value.
 - `v.canvas` draws at most 256 strokes and 128 triangles. `ui.lint_layout` reports how many it dropped. Use `v.tris` for larger meshes.
 - Single-line text fields turn tabs and line breaks into spaces and drop other control characters.
-- The `frost` style works only on macOS, with `overlay: true` and a fill that isn't fully opaque, and at most 8 frosted nodes draw per frame.
+- The `frost` style works only on macOS, with `overlay: true` and a fill that isn't fully opaque. At most 8 frosted nodes draw per frame.
 
-The manifest needs the `ui` package with C access, because it talks to the GPU and the window system:
+`ui` calls C code to reach the GPU and the window system, so your manifest has to give it C access:
 
 ```blood show title="package.blood"
 deps: [
@@ -207,13 +209,13 @@ prefix="$HOME/.local/wgpu-native"
 exec clang -DUI_LINUX_HAS_WGPU=1 -I"$prefix/include" -L"$prefix/lib" -Wl,-rpath,"$prefix/lib" "$@"
 ```
 
-`prefix` is the directory with `include/webgpu/` and `lib/libwgpu_native.so`. `UI_LINUX_HAS_WGPU=1` turns missing headers into a build error, and the `rpath` lets the program find the library when it runs. The official wgpu-native v29 builds reserve GPU memory in blocks of 128 MiB on the device and 64 MiB visible to the CPU, however small the window. The `ui` README shows the one-line change for building wgpu-native with 8 MiB and 4 MiB blocks.
+`prefix` is the directory with `include/webgpu/` and `lib/libwgpu_native.so`. `UI_LINUX_HAS_WGPU=1` turns missing headers into a build error. The `rpath` lets the program find the library when it runs. The official wgpu-native v29 builds reserve GPU memory in blocks of 128 MiB on the device and 64 MiB visible to the CPU, however small the window. The `ui` README shows the one-line change for building wgpu-native with 8 MiB and 4 MiB blocks.
 
 Up to 0.0.23, a project that added `ui` with `blood pkg add` didn't build on a Linux machine that had the HarfBuzz, FreeType and Fontconfig headers installed. The C compile of `wgpu_linux.c` stopped with `error: GNU-style inline assembly is disabled`. The 0.0.24 notes say that's fixed ([#6534](https://github.com/anomalyco/blood/issues/6534)), but it hasn't been retested for these docs.
 
 ## Previewing a view in the browser
 
-Blood's repository has a script that builds one view file into a page you can open in a browser, without the desktop toolchain. It runs from a checkout of the repository at the tag that matches your compiler, and needs Bash, `rsync` and `wasm-ld`:
+Blood's repository has a script that builds one view file into a page you can open in a browser, without the desktop toolchain. Run it from a checkout of the repository at the tag that matches your compiler. It needs Bash, `rsync` and `wasm-ld`:
 
 ```sh
 git clone --branch v{{VERSION}} https://github.com/anomalyco/blood && cd blood
@@ -221,15 +223,15 @@ BLOOD=$(command -v blood) tools/ui-preview/build.sh view.blood target/view
 cd target/view && python3 -m http.server 8000
 ```
 
-The view file uses `namespace preview` and has a `Model` whose fields all have defaults, a `Msg` enum, and two functions: `pub fn draw(s: Model, mut v: ui.View<Msg>)` and `pub fn on(mut s: Model, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg>`. With no file it builds [`switches.blood`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/tools/ui-preview/switches.blood), a good one to copy. For your own view, `PREVIEW_HEIGHT` sets the height in pixels.
+The view file uses `namespace preview`. It defines a `Model` whose fields all have defaults, a `Msg` enum, and two functions: `pub fn draw(s: Model, mut v: ui.View<Msg>)` and `pub fn on(mut s: Model, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg>`. If you don't pass a file, the script builds [`switches.blood`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/tools/ui-preview/switches.blood), which is a good one to copy. Set `PREVIEW_HEIGHT` to give your own view a height in pixels.
 
-The first build compiles `std` and the `ui` packages from source, which took 81 seconds on a 4-core Linux machine with 0.0.24, and the same inputs later reuse the module. The page draws with WebGPU and falls back to Canvas 2D without it. The script isn't part of the `blood` command, and the release notes may not mention changes to it.
+The first build compiles `std` and the `ui` packages from source. With 0.0.24 on a 4-core Linux machine, that took 81 seconds. Later builds with the same inputs reuse the module. The page draws with WebGPU, or with Canvas 2D in a browser that lacks it. The script isn't part of the `blood` command, and the release notes may not mention changes to it.
 
 ## Terminal apps
 
-`tui` is the same model for the terminal: a `View<Msg>`, keyed groups with trailing blocks, focus, widgets and a `TestApp` for tests. It doesn't depend on C code or the GPU.
+`tui` works the same way in a terminal. You get a `View<Msg>`, keyed groups with trailing blocks, focus, widgets and a `TestApp` for tests. It doesn't depend on C code or the GPU.
 
-`blood pkg add tui` changes nothing at first and prints the `Dep` and `Grant` lines to paste. `main` reaches the terminal through foreign calls, so the package also needs `ffi: Ffi {}`. Run `blood pkg lock` after editing:
+`blood pkg add tui` changes nothing at first. It prints the `Dep` and `Grant` lines for you to paste in. Your `main` reaches the terminal through foreign calls, so the package also needs `ffi: Ffi {}`. Run `blood pkg lock` after you edit the manifest:
 
 ```blood show title="package.blood"
 Package {
@@ -304,12 +306,12 @@ test "the button adds one" {
 }
 ```
 
-The first control that can take focus starts with it, and Tab moves on. Enter, Space or a left click presses a button and sends its message to `update`. Every event that sent no message goes to `on_key`, and Ctrl-C quits if `on_key` returns `.None` for it. `80, 24` is only the starting size: `tui.run` reads the terminal's size and follows it.
+Focus starts on the first control that can take it, and Tab moves it along. Enter, Space or a left click presses a button, which sends the button's message to `update`. Any event that didn't send a message goes to `on_key`. If `on_key` returns `.None` for Ctrl-C, the app quits. `80, 24` is only the starting size; `tui.run` reads the terminal's size and follows it when it changes.
 
-To feed results from a background task, take `let waker = wake.waker()` before `tui.run`. The task sends a message to `inbox` and then calls `waker.wake()`. Put the `fork` and `tui.run` in one `scope`, close the channel with `std.sync.Channel.close(inbox)` after `tui.run`, and join the task. `main` then also provides `std.tasks.PoolTasks` and `terminal.TermWakeSys`.
+A background task can feed results into the app. Before `tui.run`, take `let waker = wake.waker()`. The task sends a message to `inbox` and then calls `waker.wake()`. Start the task with `fork` inside a `scope` (a block that waits for every task started in it), and call `tui.run` in that same `scope`. When `tui.run` returns, close the channel with `std.sync.Channel.close(inbox)` and join the task. `main` then also has to provide `std.tasks.PoolTasks` and `terminal.TermWakeSys`.
 
-- Groups: `v.col`, `v.row`, `v.box`, `v.scroll`, `v.overlay`.
-- Leaves: `text`, `span`, `button`, `canvas`, `input_box`, `tui.text_input`.
+- The groups are `v.col`, `v.row`, `v.box`, `v.scroll` and `v.overlay`.
+- The leaves are `text`, `span`, `button`, `canvas`, `input_box` and `tui.text_input`.
 - Always draw text that comes from outside the program with `v.text_untrusted`. It strips escape sequences, so a file name can't take over the terminal.
 - `tui.VList` draws only the visible rows of a long list.
 

@@ -1,16 +1,16 @@
 ---
 title: Concurrency overview
-description: Blood runs tasks inside a block of code, and the block doesn't end until every task in it has.
+description: In Blood every task runs inside a block of code that doesn't end until the task has finished.
 ---
 
-This is called **structured concurrency**. In many languages a task can outlive the function that started it, and if it fails later the error is easy to miss. In Blood you can only start one inside a block that waits for it.
+Blood uses **structured concurrency**: you can only start a task inside a block that waits for it. In many languages a task can outlive the function that started it. If it fails after that, the error is easy to miss.
 
 <figure class="ov ov-pair" aria-label="A loose task outlives its function. In Blood the block waits for both tasks.">
 <div><b>Loose tasks</b><div class="lane fn" style="--w:46%">function</div><div class="lane" style="--a:8%;--w:30%">task</div><div class="lane lost" style="--a:16%;--w:80%">still running</div></div>
 <div><b>In Blood</b><div class="lane fn" style="--w:92%">block</div><div class="lane" style="--a:8%;--w:30%">task</div><div class="lane" style="--a:16%;--w:70%">task</div></div>
 </figure>
 
-Once a block returns, none of its tasks is still holding memory or a connection. A task's failure comes back to the code that started it, like the failure of an ordinary call. Cancelling a block cancels every task inside it, and each one stops at its next sleep or wait.
+Once a block returns, none of its tasks is still holding memory or a connection. If a task fails, the error comes back to the code that started it, the same way an error from an ordinary call does. When you cancel a block, every task inside it is cancelled too. Each one stops the next time it sleeps or waits.
 
 ## all, race and with_timeout
 
@@ -36,11 +36,11 @@ test "two at once, then the faster of two" {
 }
 ```
 
-If you don't know how many tasks you'll need, open a `scope` and `fork` them into it. The scope waits for all of them.
+If you don't know how many tasks you'll need, open a `scope` block and `fork` each task into it. The block doesn't end until all of them have.
 
 ## Choosing a scheduler
 
-A function that runs tasks says `needs { std.tasks.Tasks }`, and its caller provides the scheduler. In `main` that's a pool of threads. The test above uses `Tasks.Deterministic`, which runs tasks in the same order every time. If a timing bug fails the test once, it fails it on every run.
+A function that starts tasks lists `std.tasks.Tasks` in its `needs` clause. Its caller picks the scheduler with `provide`. In `main` that's a pool of threads. The test above provides `Tasks.Deterministic` instead. It runs tasks in the same order every time, so a timing bug that fails the test once fails it on every run.
 
 ## Which to use
 

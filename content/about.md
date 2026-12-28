@@ -19,7 +19,7 @@ Found a mistake? [Open an issue](https://github.com/dbettin/blood-docs/issues).
 
 ## The project's own documents
 
-Blood keeps its documentation in its GitHub repository, and these pages were checked against it.
+Blood's own documentation lives in its GitHub repository. These pages were checked against it.
 
 - [Language guide](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/language.md)
 - [Ownership rules](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/ownership.md)
@@ -37,10 +37,10 @@ Agents can look things up in the docs and the package index through these two se
 | `https://blood-docs.exe.xyz/mcp` | Search and read these docs, and look up any std item |
 | `https://blood-docs.exe.xyz/packages/mcp` | Search the package index and read a package's source |
 
-Both follow the 2026-07-28 version of the [MCP specification](https://modelcontextprotocol.io), over Streamable HTTP, and can only read. Clients that use an older version can't connect yet. [Working with agents](with-agents#connect-over-mcp) has the setup.
+Both are read-only. They speak the 2026-07-28 version of the [MCP specification](https://modelcontextprotocol.io) over Streamable HTTP, so a client that uses an older version can't connect yet. [Working with agents](with-agents#connect-over-mcp) has the setup.
 
 ## How it's built
 
-The programs that build the pages, test the samples and serve the site are all written in Blood. The MCP servers use the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), which Dave also makes. Only the scripts that run in your browser are JavaScript.
+The programs that build the pages, test the samples and serve the site are all written in Blood. The MCP servers use Dave's [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp). Only the scripts that run in your browser are JavaScript.
 
-The [source](https://github.com/dbettin/blood-docs) is under the MIT license. The standard library's reference text, the release notes and Hemo-chan, the drop with a face, come from the Blood project, also under MIT.
+The site's [source](https://github.com/dbettin/blood-docs) is under the MIT license. The standard library's reference text, the release notes and Hemo-chan (the drop with a face) come from the Blood project, which also uses MIT.

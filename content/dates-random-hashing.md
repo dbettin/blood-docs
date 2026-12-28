@@ -7,7 +7,13 @@ The examples use the most common calls, and the [reference](std) has the rest.
 
 ## Dates and times
 
-`std.time.Timestamp` is a point in time, `std.time.Duration` a length of time in nanoseconds, and `std.time.Date` a calendar date. `std.time.utc(t)` turns a timestamp into a `DateTime` with the year, month, day and time of day, and `format_civil` writes it with `strftime`-style directives:
+| Type | Holds |
+|---|---|
+| `std.time.Timestamp` | A point in time |
+| `std.time.Duration` | A length of time, in nanoseconds |
+| `std.time.Date` | A calendar date |
+
+To show a timestamp to people, call `std.time.utc(t)`. It returns a `DateTime` with the year, month, day and time of day, which `format_civil` formats with `strftime`-style directives:
 
 ```blood
 test "dates and times" {
@@ -25,9 +31,9 @@ test "dates and times" {
 
 `add_months` clamps to the end of a shorter month, so January 31 plus a month is February 28. `std.time.date` fails with `std.Malformed` for a day the month doesn't have. `format_civil` accepts `%Y %y %m %d %e %H %M %S %N %a %A %b %B %F %T` and `%%`.
 
-The current time comes from the `std.sys.Clock` service: `std.sys.Clock.now()` counts nanoseconds on a clock that never goes backwards, and `std.sys.Clock.wall()` returns the date and time as a `Timestamp`. `std.time.local(t)` uses the machine's time zone. For other zones, add the [`time`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/time) package.
+The current time comes from the `std.sys.Clock` service. Like any [service](effects), a function lists it in `needs` and its caller provides it, which is how a test can swap in a fake clock. `std.sys.Clock.now()` counts nanoseconds on a clock that never goes backwards. For the date and time, call `std.sys.Clock.wall()`, which returns a `Timestamp`. `std.time.local(t)` uses the machine's time zone. For other zones, add the [`time`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/time) package.
 
-To measure how long something took, start a `Timer`. It reads the clock service, and a test can move that clock by hand:
+To measure how long something took, start a `Timer`. It reads the `Clock` service, so a test that provides `std.sys.Clock.Test` can move the time forward itself:
 
 ```blood
 test "time a piece of work" {
@@ -41,7 +47,7 @@ test "time a piece of work" {
 
 ## Random numbers and IDs
 
-`std.rand.seeded(seed)` makes a fast generator for simulations and games, where the same seed should give the same numbers. `std.rand.below(n)` draws from the `std.sys.Random` service, which reads the operating system's random source. A test can provide `std.sys.Random.Fixed` to get the same bytes every run:
+For simulations and games, where the same seed should give the same numbers, make a fast generator with `std.rand.seeded(seed)`. `std.rand.below(n)` is different. It draws from the `std.sys.Random` service, which reads the operating system's random source. In a test, provide `std.sys.Random.Fixed` to get the same bytes every run:
 
 ```blood
 test "random numbers" {
@@ -57,9 +63,9 @@ test "random numbers" {
 }
 ```
 
-A seeded `Rng` isn't safe for keys, tokens or anything an attacker shouldn't guess. Use `std.sys.Random.bytes(n)` for those.
+Don't use a seeded `Rng` for keys or tokens, or for anything else an attacker shouldn't be able to guess. Use `std.sys.Random.bytes(n)` for those.
 
-`std.Uuid.v4()` makes a random UUID and `std.Uuid.v7()` one that sorts by creation time, which suits database keys. `text()` gives the usual 36-character form and `std.Uuid.parse` reads it back:
+`std.Uuid.v4()` makes a random UUID. `std.Uuid.v7()` makes one that sorts by creation time, which is handy for database keys. Call `text()` for the usual 36-character form; `std.Uuid.parse` reads that form back:
 
 ```blood
 test "ids" {
@@ -95,7 +101,7 @@ test "hashes" {
 
 Don't rely on Blood's cryptography in production, because it hasn't been audited. That includes BLAKE3 in `std.hash`.
 
-`std.Hash` is separate from all of these. It's the trait that `Map` uses, and you derive it with `@derive(Hash)` and leave the choice of function to `Map`.
+`std.Hash` is something else: it's the trait `Map` uses. You derive it with `@derive(Hash)`, and `Map` chooses the hash function.
 
 ## Base64 and hex
 
@@ -109,7 +115,7 @@ test "encodings" {
 }
 ```
 
-Base64 comes in `.Standard`, `.StandardNoPad`, `.Url` and `.UrlNoPad`, and base32 works the same way with `base32_str`. Decoding fails with `std.Malformed`. For percent-encoding in URLs, `std.url` has the parser and `std.enc.push_percent_decode_lossy` decodes one component.
+Base64 comes in four variants: `.Standard`, `.StandardNoPad`, `.Url` and `.UrlNoPad`. Base32 works the same way, with `base32_str`. When decoding fails, you get `std.Malformed`. For URLs, `std.url` has the parser, and `std.enc.push_percent_decode_lossy` decodes one percent-encoded component.
 
 ## Big integers
 
@@ -123,7 +129,7 @@ test "big integers" {
 }
 ```
 
-It also has `add`, `sub`, `div_rem`, `shl`, the bit operations, `parse_radix` and `to_str_radix`, and `to_u64_checked` to get a plain number back. For exact decimals, such as money, use the [`decimal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/decimal) package, and for fractions [`rational`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/rational).
+Besides `mul` and `pow` it has `add`, `sub`, `div_rem`, `shl`, the bit operations, `parse_radix` and `to_str_radix`. `to_u64_checked` gets a plain number back. For exact decimals such as money, use the [`decimal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/decimal) package. For fractions there's [`rational`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/rational).
 
 ## Compression
 
@@ -138,4 +144,4 @@ test "compression" {
 }
 ```
 
-`std.compress.gzip` has the same two calls, and `std.compress.deflate` names them `deflate` and `inflate_raw`, with `deflate_zlib` for the zlib wrapper. LZ4, xz, Snappy, zip and tar are [packages](batteries#compression-and-archives).
+`std.compress.gzip` has the same two calls. In `std.compress.deflate` they're called `deflate` and `inflate_raw`, and `deflate_zlib` is there for the zlib wrapper. LZ4, xz, Snappy, zip and tar are [packages](batteries#compression-and-archives).

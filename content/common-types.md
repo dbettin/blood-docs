@@ -1,6 +1,6 @@
 ---
 title: Common types
-description: These types turn up in almost every Blood program, and none of them needs an import.
+description: These types turn up in almost every Blood program. You don't need to import any of them.
 ---
 
 <div class="glance">
@@ -25,7 +25,7 @@ description: These types turn up in almost every Blood program, and none of them
 
 ## Option
 
-Blood has no null. A value that might be missing has the type `Option<T>`, and the compiler makes you handle the empty case before you can use it.
+Blood has no null. A value that might be missing has the type `Option<T>`. Before you can use the value inside, the compiler makes you say what happens when there isn't one.
 
 ```blood
 pub fn nickname(name: str) -> Option<str> {
@@ -58,7 +58,7 @@ test "three ways to open an Option" {
 
 ## Result
 
-Blood functions don't usually return a `Result`. They list their errors in [`fails`](errors). To keep the outcome of a call in a variable, put `try` in front of it, and you get a `Result<T, E>`:
+Blood functions don't usually return a `Result`. They list their errors in [`fails`](errors). When you want to keep the outcome of a call in a variable, put `try` in front of the call. That gives you a `Result<T, E>`:
 
 ```blood
 @derive(Show)
@@ -127,11 +127,11 @@ test "look up and collect" {
 }
 ```
 
-`Set.insert` returns whether the value was new. If an attacker could choose the keys, as in a web server, use [`std.SecureMap`](types#securemap).
+`Set.insert` returns `true` only if the value wasn't in the set yet. If an attacker could choose the keys, as in a web server, use [`std.SecureMap`](types#securemap).
 
 ## Box
 
-A `Box` is a pointer that owns one value on the heap. A type that contains itself, such as a tree or this linked list, needs one, because a struct can't hold a whole copy of its own type.
+A `Box` is a pointer that owns one value on the heap. You need one for a type that contains itself, like this linked list. A struct can't hold a whole copy of its own type, but it can hold a `Box` that points to one.
 
 ```blood
 pub struct Node { n: u64, next: Option<Box<Node>> = .None }

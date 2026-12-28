@@ -5,7 +5,7 @@ description: The compiler refuses a match that misses a case.
 
 ## match
 
-`match` tries its arms from the top and runs the first one whose pattern fits. Every possible value needs an arm somewhere, and `_` catches whatever the earlier arms leave.
+`match` tries its arms from the top and runs the first one whose pattern fits. Every possible value needs an arm. A `_` arm catches whatever the earlier arms leave.
 
 ```blood
 pub enum Shape {
@@ -31,15 +31,15 @@ test "match" {
 }
 ```
 
-`match` is an expression, so its value can be returned or bound. `{ w, h }` binds fields by name, and `{ a, .. }` skips the rest.
+`match` is an expression: you can return its value or bind it with `let`. In a pattern, `{ w, h }` binds fields by name; `{ a, .. }` binds `a` and skips the other fields.
 
-A guard (`if ...` after the pattern) can only read. Assigning, moving, calling a function that `needs` a service or failing in a guard is refused with `invalid_pattern_guard`.
+A guard is the `if ...` after a pattern, and it can only read. If a guard assigns, moves, fails or calls a function that has `needs`, the compiler refuses it with `invalid_pattern_guard`.
 
-Patterns can be variants, literals, constants, tuples, nested patterns and alternatives joined with `|`. There are no range or slice patterns, so use a guard for those.
+Patterns can be variants, literals, constants, tuples, nested patterns and alternatives joined with `|`. Blood has no range or slice patterns. Use a guard for those, as in `.Circle(r) if r == 0`.
 
 ## is
 
-`is` tests one pattern and gives a `bool`. When it's true, its bindings are in scope:
+`x is pattern` tests one pattern and returns a `bool`. When it's true, the names the pattern binds are in scope:
 
 ```blood
 pub fn double_or_zero(x: Option<u64>) -> u64 {
@@ -57,9 +57,9 @@ test "is" {
 }
 ```
 
-Keep `is` on the left of `&&` so its bindings reach the right side. Prefer `if x is ...` to a two-arm `match` that returns a `bool`.
+Put `is` on the left of `&&` if you want to use its bindings on the right side, as `v < 1000` does. Prefer `if x is ...` to a two-arm `match` that returns a `bool`.
 
-`while` takes a pattern too. Here `try stack.pop()` turns the `NotFound` failure of an empty stack into a `Result`, and `.ok()` makes that an `Option`:
+`while` takes a pattern too. On an empty stack, `stack.pop()` fails with `NotFound`. `try` turns that failure into a `Result`, and `.ok()` turns the `Result` into an `Option`:
 
 ```blood
 test "while is" {
@@ -72,7 +72,7 @@ test "while is" {
 
 ## let else
 
-`let ... else` binds a pattern for the rest of the block. If the pattern doesn't fit, the `else` block runs, and it must leave with `return`, `break`, `continue` or `fail`:
+`let ... else` binds a pattern for the rest of the block. If the pattern doesn't fit, the `else` block runs instead. It has to leave with `return`, `break`, `continue` or `fail`:
 
 ```blood
 pub fn port(text: str) -> u64 {
@@ -88,8 +88,8 @@ test "let else" {
 
 ## Matching owned values
 
-A plain `match x` only borrows `x`, so write `match move x` when the arms need to take ownership of the payloads. For an `Option` holding a [linear](linear-types) value, `if move x is .Some(v)` consumes it.
+A plain `match x` only borrows `x`. When the arms need to own the payloads, write `match move x`. If an `Option` holds a [linear](linear-types) value (one the compiler makes you consume exactly once), `if move x is .Some(v)` consumes it.
 
 ## Derive instead of matching by hand
 
-Two `match` statements written by hand over the same enum can drift apart. When the code is mechanical, such as comparison, hashing, printing or encoding, [`@derive`](derive) it instead.
+Two `match` statements you write yourself over the same enum can drift apart. Comparison, hashing, printing and encoding are mechanical, so [`@derive`](derive) them instead.

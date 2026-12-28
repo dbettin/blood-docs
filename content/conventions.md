@@ -28,7 +28,7 @@ shop/
 Workspace { members: ["apps/*", "pkg/**"] }
 ```
 
-`pkg/**` also finds packages nested inside other packages, which `pkg/*` would miss. The compiler version and any [grants](package-format#grant) go in `workspace.blood` too, because Blood ignores grants written in a member.
+With `pkg/**`, Blood also finds packages nested inside other packages, which `pkg/*` would miss. The compiler version and any [grants](package-format#grant) go in `workspace.blood` too, because Blood ignores grants written in a member.
 
 Members depend on each other by name, without a path:
 
@@ -40,7 +40,7 @@ Package {
 }
 ```
 
-Run commands from the root, where `blood test` covers every member and you pick a program by its entry point:
+Run commands from the workspace root. `blood test` then covers every member, and `run` and `build` take a program's entry point:
 
 ```sh
 blood test
@@ -52,7 +52,7 @@ blood build price_check.main -o price-check
 
 Name the folders when you lint, because a bare `blood lint` also reports on the packages you fetched.
 
-The style guide has no rule about `apps/`, which is just how Blood's repository does it. It does have one for `pkg/`: only libraries meant for applications to use go there. If your repository holds a single package, you don't need a workspace at all.
+The `apps/` folder comes from Blood's own repository. The style guide says nothing about it. It does have a rule for `pkg/`: only libraries meant for applications to use go there. A repository with a single package doesn't need a workspace at all.
 
 ## Names
 
@@ -74,7 +74,7 @@ Unrelated libraries sit side by side at the top level, as `pkg/toml` and `pkg/re
 
 Start with one package and organize it with plain subfolders. A subfolder without a `package.blood` belongs to the package around it and keeps its namespace.
 
-Add a child package when part of the code needs something the rest shouldn't have to carry: another capability, C code, or a dependency some users won't want. Blood's `tls` works on bytes in memory, and `tls.io`, which needs the network, is a separate package in `pkg/tls/io`.
+Add a child package when part of the code needs something the rest shouldn't have to carry. That might be C code, a dependency some users won't want, or another [capability](capabilities) (a permission such as network access). Blood's `tls` works on bytes in memory. `tls.io` needs the network, so it's a separate package in `pkg/tls/io`.
 
 ## Files
 
@@ -95,11 +95,11 @@ test "euros become cents" {
 }
 ```
 
-Write a `///` [comment](documenting) where the name and types leave something out, such as a unit, a limit or who owns the result. Blood's own manifests often start with one that says what the package is for.
+Write a `///` [comment](documenting) where the name and types leave something out, such as a unit or who owns the result. Blood's own manifests often start with one that says what the package is for.
 
 ## What to commit
 
-Commit `package.lock` so everyone builds the same dependencies, and leave out `.blood/`, where Blood kept its caches before 0.0.23. The `.gitignore` that `blood new` writes already does this, and `blood new` also adds an `AGENTS.md` that points coding agents at `blood guide`.
+Commit `package.lock` so that everyone builds the same dependencies. Leave out `.blood/`, where Blood kept its caches before 0.0.23; the `.gitignore` that `blood new` writes already does. `blood new` also adds an `AGENTS.md` that points coding agents at `blood guide`.
 
 ## Checking names
 

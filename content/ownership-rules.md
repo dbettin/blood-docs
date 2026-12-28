@@ -3,13 +3,13 @@ title: The ownership rules
 description: What the compiler checks when you borrow, move or change a value, with code it accepts and code it refuses.
 ---
 
-[Ownership](ownership) explains the ideas. This page goes through the checks one at a time, for when the compiler refuses something and you want to know why. Everything here works today except part of rule 15, on closures.
+When the compiler refuses code because of how it borrows, moves or changes a value, find the matching rule here to see why. [Ownership](ownership) explains the ideas behind the rules. Everything here works today except part of rule 15, on closures.
 
-Three words come up throughout. The *owner* of a value is the variable that frees it. A *view* lets you read a value without owning it. A *place* is a variable or something inside one, such as `g`, `g.name` or `rows[i].n`.
+The *owner* of a value is the variable that frees it. A *view* lets you read a value without owning it. A *place* is a variable or something inside one, such as `g`, `g.name` or `rows[i].n`.
 
 ## 1. What a function can do with its arguments
 
-A function can only write to a parameter declared `mut`, and only move out of one declared `move`. Writing to a read-only parameter is `cannot_mutate_immutable_borrow`, and moving out of one is `moved_read_param`.
+Parameters are read-only unless you say otherwise. Declare a parameter `mut` to write to it, or `move` to move out of it. Writing to a read-only parameter is a `cannot_mutate_immutable_borrow` error. If you move out of one, you get `moved_read_param`.
 
 ```blood
 @derive(Copy)
@@ -36,7 +36,7 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 ## 3. Changing a value you have a view of
 
-You can't change `v` while you still need a view into it. Once you've used the view for the last time, `v` is free again, even in the middle of a block. Here `w` isn't used after `w.len()`, and the `push` is fine:
+You can't change `v` while you still need a view into it. Once you've used the view for the last time, `v` is free again, even in the middle of a block. Here `w` isn't used after `w.len()`, so the `push` is allowed:
 
 ```blood
 pub fn early(mut v: Vec<str>) -> u64 {
@@ -47,7 +47,7 @@ pub fn early(mut v: Vec<str>) -> u64 {
 }
 ```
 
-Move the `push` above `w.len()` and the compiler refuses it. `push` may move the elements, leaving `w` pointing at freed memory.
+If you move the `push` above `w.len()`, the compiler refuses it. `push` may move the elements somewhere else, and then `w` would point at freed memory.
 
 ```blood refused=live_view
 pub fn late(mut v: Vec<str>) -> u64 {
@@ -85,7 +85,7 @@ pub fn play_rename(mut g: Game) -> u64 {
 
 ## 5. Calling a function while you have a view
 
-The compiler knows which fields a function changes. `advance` only touches `g.score`, and you can call it while you have a view of `g.name`. Rust refuses the same code.
+The compiler tracks which fields each function changes. `advance` only changes `g.score`, so you can call it while you hold a view of `g.name`. (Rust refuses the same code.)
 
 ```blood
 pub struct Game { name: str, score: u64 }
@@ -99,7 +99,7 @@ pub fn play(mut g: Game) -> u64 {
 }
 ```
 
-`rename` changes `g.name`, which `n` is still looking at:
+`rename` changes `g.name` while `n` is still in use, so this call is refused:
 
 ```blood refused=live_view
 pub struct Game { name: str, score: u64 }
@@ -115,7 +115,7 @@ pub fn play_rename(mut g: Game) -> u64 {
 
 ## 6. Changing an element of a Vec
 
-To change an element, write to it through the `Vec`, as in `rows[i].n = 2`. `let r = rows[i]` gives you a view for reading. Assigning to `r.n` changes a local copy and leaves `rows` alone, and writing `rows[i].n` while you still need `r` is a `live_view` error.
+To change an element, write to it through the `Vec`, as in `rows[i].n = 2`. `let r = rows[i]` gives you a view for reading. If you assign to `r.n`, you change a local copy and `rows` stays as it was. Writing to `rows[i].n` while you still need `r` is a `live_view` error.
 
 ```blood
 pub struct Row { n: u64, name: str }
@@ -131,7 +131,7 @@ test "write through the element" {
 
 ## 7. Calls like v.push(v.len())
 
-You can use `v` in the arguments of a call that changes `v`. The arguments are worked out first, left to right, and only then does `push` take `v`.
+You can use `v` in the arguments of a call that changes `v`. Blood evaluates the arguments first, left to right. Only then does `push` take `v`.
 
 ```blood
 pub fn wipe(mut v: Vec<u64>) -> u64 { v.clear(); 1 }
@@ -165,7 +165,7 @@ pub fn swap_out(mut p: Pair) -> str {
 }
 ```
 
-Forget to put a value back and you get `mut_place_empty`:
+If you don't put a value back, you get `mut_place_empty`:
 
 ```blood refused=mut_place_empty
 pub struct Pair { a: str, b: str }
@@ -232,7 +232,7 @@ pub fn pick(a: view str, b: view str, first: bool) -> view str {
 }
 ```
 
-The caller can't change `a` or `b` until it's done with the result. Slicing works the same way. `head` returns a view into `t`, and `t` can't be reassigned while `h` is still needed:
+The caller can't change `a` or `b` until it's done with the result. Slicing works the same way. `head` returns a view into `t`, so you can't reassign `t` while you still need `h`:
 
 ```blood refused=live_view
 pub fn head(s: str) -> str { s[0..1] }
@@ -244,7 +244,9 @@ pub fn use_late(mut t: str) -> u64 {
 }
 ```
 
-Return `s[0..1].clone()` if the caller should get its own copy. You can't return a view of a local variable, because the local is freed when the function ends:
+Return `s[0..1].clone()` if the caller should get its own copy.
+
+You can't return a view of a local variable at all. The local is freed when the function ends:
 
 ```blood refused=view_escapes
 pub fn made() -> str {
@@ -255,7 +257,7 @@ pub fn made() -> str {
 
 ## 12. Slices made in an arena
 
-An arena frees everything in it when its `provide` block ends. Use the slice inside the block and return what you worked out from it:
+An arena is memory that Blood frees all at once. Everything allocated in it goes away when its `provide` block ends, so use the slice inside the block and return what you worked out from it:
 
 ```blood
 pub fn total(n: u64) -> u64 {
@@ -291,7 +293,7 @@ pub fn hold(p: Place) -> u64 {
 
 ## 14. Keeping views in a Vec
 
-Use `Vec<view str>` for views. A `Vec<str>` only takes text it can own, such as the result of `w.trim()`. Putting `w.trim_view()` in one is a `type_mismatch`, and a borrowed parameter is a `convention_mismatch`.
+Use `Vec<view str>` for views. A `Vec<str>` only takes text it can own, such as the result of `w.trim()`. If you put `w.trim_view()` in one, you get `type_mismatch`. Putting a borrowed parameter in one gives `convention_mismatch`.
 
 ```blood
 pub fn count_words(text: str) -> u64 {

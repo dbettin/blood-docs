@@ -1,11 +1,11 @@
 ---
 title: Files, processes and sockets
-description: Everything a Blood program does with the disk, other programs or the network goes through a service in std.sys, so tests can run it in memory.
+description: A Blood program reaches the disk, other programs and the network through services in std.sys. Tests can swap those for versions that run in memory.
 ---
 
-The services in `std.sys` are `Fs` for files, `Process` for other programs, `Net` for sockets and `Stdio` for the terminal. A function lists the ones it calls in `needs`. `main` provides the real services, but the file examples on this page [provide](effects) an in-memory layer and never touch your disk.
+The services in `std.sys` are `Fs` for files, `Process` for other programs, `Net` for sockets and `Stdio` for the terminal. A service is a set of calls. Any function that uses one has to list it in `needs`. The caller then picks an implementation, called a layer, with [`provide`](effects). `main` provides the real ones. The file examples here provide an in-memory layer instead, so they never touch your disk.
 
-Each call can fail with `std.sys.IoError`, which has a `kind` (`NotFound`, `Denied`, `Exists`, `IsDir`, `NotEmpty`, `TimedOut`, `BrokenPipe` and a few more) and the `path`, program or address it was about.
+Any of these calls can fail with `std.sys.IoError`. Its `kind` is one of `NotFound`, `Denied`, `Exists`, `IsDir`, `NotEmpty`, `TimedOut`, `BrokenPipe` and a few more. The error also holds the `path`, program or address the call was about.
 
 ## Reading and writing files
 
@@ -37,9 +37,9 @@ test "save and load settings" {
 | `Fs.exists`, `make_dir_all`, `create_dir`, `remove`, `remove_tree`, `rename`, `copy_file` | What their names say |
 | `Fs.read_regular_bounded(path, max)` | Read a regular file, refusing one larger than `max` bytes or that isn't a regular file |
 
-None of the write calls in the table leaves a half-written file behind if the program crashes. For files you rewrite often, such as caches, `write_atomic` saves the time a flush takes, as long as losing the last write in a power cut doesn't matter.
+If the program crashes, none of these write calls leaves a half-written file behind. `write_atomic` skips the flush, which saves time on files you rewrite often, such as caches. Use it only where losing the last write in a power cut doesn't matter.
 
-Paths are `str`, and `std.path.join(a, b)` puts them together with the right separator. A name that may not be valid UTF-8 has an `_os` version of each call that takes a `std.path.OsPath`.
+Paths are plain `str` values. `std.path.join(a, b)` joins two of them with the right separator. For a file name that may not be valid UTF-8, each call has an `_os` version that takes a `std.path.OsPath`.
 
 ## Handling a missing file
 
@@ -64,7 +64,7 @@ When any failure should give the default, `std.sys.Fs.read_text(path) ?? "theme 
 
 ## Reading a file in pieces
 
-`Fs.open` returns a `std.os.Fd`, a [linear](linear-types) handle the compiler makes you close. `defer` closes it on every way out of the block, failures included:
+`Fs.open` returns a `std.os.Fd`. It's a [linear](linear-types) handle, which means the compiler won't accept code that might forget to close it. Put the close in a `defer` and it runs however the block ends, including on a failure:
 
 ```blood
 test "read a file in pieces" {
@@ -85,11 +85,11 @@ test "read a file in pieces" {
 }
 ```
 
-The second argument to `open` is a `std.sys.OpenHow`: `.Read`, `.WriteOnly`, `.Truncate`, `.Append`, `.CreateNew` (fails with `Exists` if the file is there), `.ReadWrite` and others, some with a `NoFollow` form that refuses a symlink. With a handle you also get `read_at` and `write_at` for positions, `size`, `truncate` and `sync`. `Fs.mmap_ro_os` maps a file read-only into memory.
+The second argument to `open` is a `std.sys.OpenHow`. It can be `.Read`, `.WriteOnly`, `.Truncate`, `.Append`, `.CreateNew` (fails with `Exists` if the file is there), `.ReadWrite` or one of a few others. Some of them have a `NoFollow` form that refuses a symlink. Once you have a handle, you can also call `read_at` and `write_at` to work at a given position, plus `size`, `truncate` and `sync`. `Fs.mmap_ro_os` maps a file read-only into memory.
 
 ## Locking a file
 
-Two copies of a program that update the same file need a lock. `Fs.with_lock` takes an advisory lock, runs the block and releases it on every exit:
+If two copies of a program update the same file, they need a lock. `Fs.with_lock` takes an advisory lock, runs the block, and releases the lock however the block exits:
 
 ```blood
 test "lock a file while you change it" {
@@ -103,11 +103,11 @@ test "lock a file while you change it" {
 }
 ```
 
-`Fs.lock_path(path)` returns a linear `Fs.Lock` to release yourself, `try_lock_path` returns `.None` instead of waiting, and `lock_path_within` gives up after a timeout. The in-memory layers don't wait for a lock, so a test that contends for one gets `WouldBlock`.
+To release the lock yourself, use `Fs.lock_path(path)`, which returns a linear `Fs.Lock`. `try_lock_path` returns `.None` instead of waiting. `lock_path_within` waits, but gives up after a timeout. The in-memory layers never wait for a lock: in a test, asking for one that's already held gets `WouldBlock`.
 
 ## Running other programs
 
-`std.sys.command(program)` makes a `std.sys.Command`, which captures standard output and error by default. `std.sys.arg` adds one argument, and spaces in it are safe because nothing goes through a shell. `Process.run` waits for the program and returns its `Output`:
+`std.sys.command(program)` makes a `std.sys.Command`. By default it captures the program's standard output and standard error. Add arguments one at a time with `std.sys.arg`. Nothing goes through a shell, so spaces in an argument are safe. `Process.run` waits for the program to finish and returns its `Output`:
 
 ```blood
 test "run a program" {
@@ -130,7 +130,7 @@ test "a failing program" {
 }
 ```
 
-`run` fails with `std.sys.Nonzero` when the exit code isn't 0, and that failure keeps the whole `Output` with `stdout`, `stderr` and `status`. A program that can't be found fails with `IoError`.
+If the exit code isn't 0, `run` fails with `std.sys.Nonzero`. That failure keeps the whole `Output`, so you still have `stdout`, `stderr` and `status`. A program that can't be found fails with `IoError`.
 
 The working directory, environment and time limit are fields you set when you make the `Command`:
 
@@ -151,7 +151,7 @@ test "a working directory, an environment and a time limit" {
 }
 ```
 
-`env: .Some(...)` replaces the whole environment, and `.None` keeps yours. A program still running after `timeout_ns` is killed and the run fails with `TimedOut`. In a Blood string, `$$` is a literal `$`.
+`env: .Some(...)` replaces the whole environment; `.None` keeps yours. If the program is still running after `timeout_ns`, it's killed and `run` fails with `TimedOut`. (In a Blood string, `$$` is a literal `$`.)
 
 `std.sys.run_batch(cmds, width)` runs a list of commands, up to `width` at a time, and returns their outputs in the order of the list:
 
@@ -170,7 +170,7 @@ test "several programs at once" {
 }
 ```
 
-In a test that shouldn't start real programs, provide `std.sys.Process.Test`, which makes every command succeed with empty output:
+In a test that shouldn't start real programs, provide `std.sys.Process.Test`. Every command then succeeds with empty output:
 
 ```blood
 test "a fake process layer" {
@@ -181,11 +181,11 @@ test "a fake process layer" {
 }
 ```
 
-`Process.self_path()` is the path of the running program, `pid()` its process ID, and `exit(code)` ends it. Most programs return an exit code from `main` instead, as described in [Errors](errors#main-and-exit-codes).
+`Process.self_path()` returns the path of the running program, and `pid()` returns its process ID. `exit(code)` ends the program, though most programs return an exit code from `main` instead ([Errors](errors#main-and-exit-codes) shows how).
 
 ## Standard input and output
 
-`Stdio.read_in` appends what's available to a buffer and returns how many bytes it read, 0 at the end. `write_out` writes text, and `eprintln` writes a line to standard error. `Stdio.Capture` lets a test feed input and read the output:
+`Stdio.read_in` appends whatever input is available to a buffer and returns how many bytes it read. At the end of the input it returns 0. `write_out` writes text to standard output, while `eprintln` writes a line to standard error. In a test, provide `Stdio.Capture` to feed in input and read back the output:
 
 ```blood
 fn shout() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
@@ -207,7 +207,7 @@ test "standard input and output" {
 
 ## Sockets
 
-`std.sys.Net` has TCP and UDP. `listen` returns a listening socket, `accept` waits for a client, `connect` opens a connection, and `send` and `recv_upto` move bytes. Every socket is a linear `std.os.Fd`, closed with `Net.close` or `close_quiet`.
+`std.sys.Net` has TCP and UDP. A server calls `listen` to get a listening socket and `accept` to wait for a client. A client opens a connection with `connect`. Both sides move bytes with `send` and `recv_upto`. Every socket is a linear `std.os.Fd`, so you have to close it with `Net.close` or `close_quiet`.
 
 In a test, `std.sim.NetEnv` runs the same calls on a simulated network without opening a port:
 
@@ -237,9 +237,9 @@ test "a client and a server on the in-memory network" {
 }
 ```
 
-Listening on port 0 picks any free port, and `local_port` returns its number. `ListenOptions` sets `backlog`, `reuse_addr`, `reuse_port` and `v6_only`. For UDP, make a socket with `Net.socket(family, .Datagram)`, `bind` it, and use `send_to` and `recv_from`. Name lookup is its own service, `std.sys.Dns`.
+Listening on port 0 picks any free port, and `local_port` returns its number. `ListenOptions` sets `backlog`, `reuse_addr`, `reuse_port` and `v6_only`. For UDP, make a socket with `Net.socket(family, .Datagram)`, `bind` it, and use `send_to` and `recv_from`. DNS lookups go through a separate service, `std.sys.Dns`.
 
-To wait on many sockets in one thread, register their descriptors with `std.sys.Poll`, each under a token. Its `wait` returns the ones that are ready, using epoll on Linux and kqueue on macOS. Most programs are better served by the [`http`](http-sql) package, or by [tasks](structured-concurrency) that each block on one connection.
+To wait on many sockets in one thread, register each one's descriptor with `std.sys.Poll` under a token. `wait` then returns the ones that are ready. It uses epoll on Linux and kqueue on macOS. Most programs don't need this; they're better served by the [`http`](http-sql) package, or by [tasks](structured-concurrency) that each block on one connection.
 
 ## In main
 
@@ -253,4 +253,4 @@ fn main() -> u8 {
 }
 ```
 
-The functions `main` calls still list their own `needs`, and a test of one provides only those services.
+The functions that `main` calls still list their own `needs`. A test of one of them provides only the services that function lists.

@@ -1,11 +1,11 @@
 ---
 title: Logging and tracing
-description: Blood code logs through the std.Log service, and the program's main function sets where the output goes and in what format.
+description: Your code logs through the std.Log service. The program's main function decides where the output goes and in what format.
 ---
 
-Calls such as `std.Log.info` need the `std.Log` service. Depending on the layers you [provide](effects) for it, events go to a terminal, a JSON file, an OpenTelemetry collector, or a buffer that a test reads afterwards.
+A function that logs lists `std.Log` in its `needs` and calls `std.Log.info` or one of its siblings. `std.Log` is a service: the caller picks its implementation by [providing](effects) layers for it. Those layers decide whether events go to a terminal, a JSON file, an OpenTelemetry collector, or a buffer that a test reads afterwards.
 
-`std.Log.Null` drops every event. A `main` that only lists `needs { std.Log }` gets that layer by default, but inside any `provide` block, or in a test, you have to name a layer yourself. Without one, the call is a `service_wiring` error.
+The simplest layer, `std.Log.Null`, drops every event. A `main` that only lists `needs { std.Log }` gets it by default. Inside a `provide` block, and in tests, you have to name a layer yourself; without one, the call is a `service_wiring` error.
 
 ## Logging an event
 
@@ -19,9 +19,9 @@ fn charge(order: u64, cents: u64) needs { std.Log } {
 }
 ```
 
-The levels are `trace`, `debug`, `info`, `warn` and `error`, and each call takes a message and an optional list of fields. A field is a key with a typed value, written `.Str(key, s)`, `.Int`, `.Uint`, `.Float` or `.Bool`. Because the type is kept, a JSON sink can write `"cents": 2500` as a number. Passing fields builds no strings, which keeps a call cheap when a filter drops it.
+There are five levels: `trace`, `debug`, `info`, `warn` and `error`. Each call takes a message and an optional list of fields. A field is a key with a typed value, written `.Str(key, s)`, `.Int`, `.Uint`, `.Float` or `.Bool`. Because the type is kept, a JSON sink can write `"cents": 2500` as a number. Fields don't build any strings, so a call that a filter drops costs very little.
 
-Use `std.Log.log(level, target, msg, fields)` to give an event a target, such as `"db.sql"`, which filters can match on.
+To give an event a target that filters can match on, such as `"db.sql"`, call `std.Log.log(level, target, msg, fields)`.
 
 ## Sinks and filters
 
@@ -31,7 +31,7 @@ The sinks live in the [`log`](https://github.com/anomalyco/blood/tree/v{{VERSION
 blood pkg add log --caps Clock,Env,Fs,Stdio
 ```
 
-A sink is a layer that wraps the one before it, with `std.Log.Null` first in the list. This `main` prints `info` and above to standard error unless `BLOOD_LOG` sets other levels:
+A sink is a layer that writes events somewhere. Each one wraps the layer before it in the `provide` list, so `std.Log.Null` goes first. This `main` prints `info` and above to standard error unless `BLOOD_LOG` sets other levels:
 
 ```blood show title="main.blood"
 pub fn main() -> u8 {
@@ -53,7 +53,7 @@ $ BLOOD_LOG=debug blood run
 2026-12-26T23:01:40.631876498Z DEBUG card checked brand=visa
 ```
 
-`from_env` is called in the outer `provide` because it needs `std.sys.Env` to read the variable while the layers are set up. Put filters last in the list. The last layer gets each event first and can drop it before any sink formats it.
+`from_env` reads the variable through `std.sys.Env`, which has to be available while the layers are set up. Put it in the outer `provide`. Put filters last in the list: the last layer gets each event first and can drop it before any sink formats it.
 
 | Layer | Does |
 |---|---|
@@ -71,7 +71,7 @@ With `format: .Json`, the same run prints:
 {"ts":"2026-12-26T23:01:41.008159998Z","level":"info","kind":"event","msg":"charged","fields":{"order":7,"cents":2500}}
 ```
 
-A filter spec is a default level followed by `target=level` pairs, and the longest matching prefix wins:
+A filter spec is a default level followed by `target=level` pairs. When several targets match, the longest prefix wins:
 
 ```blood
 test "per-target levels" {
@@ -83,7 +83,7 @@ test "per-target levels" {
 
 ## Checking logs in a test
 
-`log.Ring` collects records in a buffer you read after the `provide`. The buffer has to be closed, which `defer` does:
+`log.Ring` collects records in a buffer that you read after the `provide` block ends. You have to close the buffer, and `defer` is the easy place to do it:
 
 ```blood
 fn charge(order: u64, cents: u64) needs { std.Log } {
@@ -117,11 +117,11 @@ test "a filter drops quiet levels" {
 }
 ```
 
-Every sink stamps records with the time from `std.sys.Clock`, so a test provides `Clock.Fixed` or `Clock.Test` to get the same timestamps on every run.
+Sinks stamp each record with the time from `std.sys.Clock`. In a test, provide `Clock.Fixed` or `Clock.Test` to get the same timestamps on every run.
 
 ## Spans
 
-A span times a piece of work and groups the events inside it. `std.Log.with_span` opens one, runs the block and closes it, marking it as an error if the block fails:
+A span times a piece of work and groups the events logged during it. `std.Log.with_span` opens a span and runs the block. When the block ends it closes the span, and marks it as an error if the block failed:
 
 ```blood
 fn import_rows(rows: [str]) -> u64 needs { std.Log } fails { NotFound } {
@@ -151,10 +151,10 @@ test "a failed import ends its span with an error" {
 }
 ```
 
-If the work doesn't fit in one block, `std.Log.span(name)` returns a linear `std.log.Span` that you finish with `end()` or `end_with(status, fields)`. To record a failure, call `mark_error()` before ending it.
+If the work doesn't fit in one block, `std.Log.span(name)` returns a [linear](linear-types) `std.log.Span`, which you must finish with `end()` or `end_with(status, fields)`. To record a failure, call `mark_error()` before ending it.
 
-A span's `context()` holds the trace and span IDs, and `SpanContext.to_traceparent` and `parse_traceparent` read and write the W3C `traceparent` header, so a trace can continue across an HTTP call to another service.
+A span's `context()` holds its trace and span IDs. To continue a trace across an HTTP call to another service, write them into the W3C `traceparent` header with `SpanContext.to_traceparent` and read them back with `parse_traceparent`.
 
 ## Logging from a library
 
-If you publish a package, have it log through `needs { std.Log }` instead of writing to standard error, and leave the choice of sink to the program that uses it. Remove any `dbg` calls too, because the compiler rejects them in a dependency (`dbg_in_external`). `sql.SlowLog` in the [SQL library](http-sql#batches-and-middleware) is one example.
+A package you publish should log through `needs { std.Log }` and let the program using it pick the sink, instead of writing to standard error. Remove any `dbg` calls too, because the compiler rejects them in a dependency (`dbg_in_external`). `sql.SlowLog` in the [SQL library](http-sql#batches-and-middleware) is one example.

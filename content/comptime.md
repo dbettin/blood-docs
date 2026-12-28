@@ -1,9 +1,9 @@
 ---
 title: Compile-time code
-description: A const can call an ordinary function, which the compiler runs during the build.
+description: A const can call any ordinary function. The compiler runs it during the build and stores the result in your program.
 ---
 
-The value of a `const` is stored in the program instead of being computed on every run, which suits data that never changes, such as a table of primes.
+The compiler works out the value of a `const` during the build and stores it in the program. Use one for data that never changes, like a table of primes.
 
 ## Calling functions from a const
 
@@ -25,22 +25,22 @@ const TABLE: [u64; 4] = squares()
 test "constants" { assert FIB_50 == 12586269025 && TABLE[3] == 9 }
 ```
 
-Lookup tables, parsed configuration and other precomputed data all come from ordinary functions, because Blood has no macro language or constant-only subset. The compiler runs them in Blood's interpreter, or from a cached native build that behaves the same.
+Blood has no macro language and no constant-only subset. A lookup table or a parsed config file comes from an ordinary function like these. The compiler runs it in Blood's interpreter, or uses a cached native build that gives the same result.
 
-The native build is used on Linux x86-64, macOS arm64 and Windows x86-64, and other hosts always interpret. On those three, a run reuses a native library already in the cache and otherwise interprets. `BLOOD_COMPTIME_NATIVE=1` builds a missing library first, `BLOOD_COMPTIME_NATIVE=0` always interprets, and `BLOOD_COMPTIME_DIFF=1` runs both ways and refuses any difference.
+Native builds are used only on Linux x86-64, macOS arm64 and Windows x86-64; other hosts always interpret. Even on those three, the compiler uses a native library only if one is already cached. Set `BLOOD_COMPTIME_NATIVE=1` to build the missing library first, or `BLOOD_COMPTIME_NATIVE=0` to always interpret. `BLOOD_COMPTIME_DIFF=1` runs the code both ways and refuses the build if the results differ.
 
-To keep builds reproducible, code that runs at compile time can't use services, which rules out files, the network and the clock.
+To keep builds reproducible, compile-time code can't use services. Those are the sets of operations a function lists in `needs` to reach files, the network or the clock.
 
 ## Budgets
 
-Compile-time code stops at 50 million steps or 1 million allocations, so a runaway loop in a `const` can't hang the build. Going over is an `invalid_const_expression` error that names the budget, such as `step_budget_exceeded: after 50000001 steps`. `@budget` raises the limit, up to 500 million steps and 10 million allocations:
+The compiler stops compile-time code after 50 million steps or 1 million allocations, so a runaway loop in a `const` can't hang the build. You get an `invalid_const_expression` error that names the limit you hit, for example `step_budget_exceeded: after 50000001 steps`. If a `const` needs more, raise the limit with `@budget` (at most 500 million steps and 10 million allocations):
 
 ```blood show
 @budget(max_steps: 200_000_000)
 const PRIMES: [u32; 100_000] = sieve()
 ```
 
-On ordinary functions, `@budget` checks at run time and traps when a limit breaks, which is how tests [check that a hot path doesn't allocate](testing#budgets-in-tests).
+On an ordinary function, `@budget` is checked at run time instead, and going over traps. Tests use this to [check that a hot path doesn't allocate](testing#budgets-in-tests).
 
 | Limit | Counts |
 |---|---|
@@ -50,7 +50,7 @@ On ordinary functions, `@budget` checks at run time and traps when a limit break
 
 ## Derives
 
-`@derive` calls a Blood function at compile time that receives the type's shape and returns code. [Derive](derive#writing-a-deriver) shows how to write one.
+`@derive` runs a Blood function at compile time. That function receives the shape of your type and returns the code to add. [Derive](derive#writing-a-deriver) shows how to write one.
 
 ## Attributes
 
@@ -71,7 +71,7 @@ On ordinary functions, `@budget` checks at run time and traps when a limit break
 
 ## Target-specific code
 
-`std.os.target()` returns a typed `std.os.Os`, such as `.Linux`, `.MacOs`, `.Windows` or `.Wasm`. Branches on it are folded away at compile time, so the other platforms' code never reaches the binary:
+`std.os.target()` returns a `std.os.Os` value such as `.Linux` or `.Wasm`. The compiler resolves a `match` on it at compile time, so code for the other platforms never reaches the binary:
 
 ```blood show
 match std.os.target() {

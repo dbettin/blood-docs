@@ -5,7 +5,7 @@ description: Write a function once and it works for every type that has the oper
 
 ## Generic functions
 
-The `T` in `largest` is a type parameter. Its bound, `std.Ord + std.Copy`, limits `T` to types that can be compared and copied. Each name in a bound is a trait, which lists functions a type must have, such as the one that compares two values.
+The `T` in `largest` is a type parameter. Its bound, `std.Ord + std.Copy`, limits `T` to types that can be compared and copied. Each name in a bound is a trait. A trait lists functions a type must have; `std.Ord`, for example, requires one that compares two values.
 
 ```blood
 pub fn largest<T: std.Ord + std.Copy>(xs: [T]) -> Option<T> {
@@ -23,7 +23,7 @@ test "generic function" {
 }
 ```
 
-The compiler infers type arguments from the arguments and the expected result. When neither fixes them, write them out, as in `largest<u64>(...)`. Generic code is compiled once per type it's used with and has no run-time dispatch.
+The compiler infers type arguments from the arguments and the expected result. When neither fixes them, write them out, as in `largest<u64>(...)`. The compiler builds a separate copy of generic code for each type you use it with, so nothing is dispatched at run time.
 
 ## Generic types
 
@@ -95,7 +95,7 @@ test "derived traits" {
 }
 ```
 
-Inside a generic function, you can call a trait operation through the type parameter, as in `T.default()`, when `T` has exactly one bound. With several bounds the compiler can't tell which trait you mean and refuses the call with `type_argument`, so name the trait:
+If `T` has exactly one bound, you can call a trait operation through the type parameter: `T.default()`. With several bounds the compiler can't tell which trait you mean, and it refuses the call with `type_argument`. In that case name the trait, as `fresh_eq` does:
 
 ```blood
 pub fn fresh<T: Default>() -> T { T.default() }
@@ -109,17 +109,17 @@ test "trait operations through a type parameter" {
 }
 ```
 
-`==` and the comparison operators are the only operators that go through traits, so `+` and the other arithmetic operators work only on built-in numbers.
+Only `==` and the comparison operators go through traits. `+` and the other arithmetic operators work only on built-in numbers, and you can't add them to your own types.
 
 ## Structural markers
 
-Some properties come from what a type is made of, so you can't implement them by hand:
+Some traits are markers. A type gets one from what it's made of, and you can't implement it yourself:
 
 | Marker | A type has it when |
 |---|---|
 | `Clone` | Its parts can be cloned. `.clone()` is built in. |
 | `Copy` | It's declared `@derive(Copy)` and its parts are `Copy`. |
-| `Discard` | It can be dropped without being consumed. [Linear](linear-types) types can't. |
+| `Discard` | It can be dropped without being consumed. [Linear](linear-types) types, which must be used up exactly once, can't. |
 | `Portable` | It can be sent to another thread. |
 | `Shareable` | Several threads can read it at once. |
 
@@ -127,7 +127,7 @@ Writing `@derive(Clone)` or `impl std.Clone for ...` is refused.
 
 ### Generic code and linear values
 
-A plain `<T>` on a function, `impl` or trait means `T: Discard`, so generic code can drop values freely. To accept linear values, write `<T: ?Discard>`, and the body must consume each one:
+On a function, `impl` or trait, a plain `<T>` means `T: Discard`. That lets generic code drop values whenever it likes. To accept linear values too, write `<T: ?Discard>`. The body then has to consume each one:
 
 ```blood
 pub fn pass<T: ?Discard>(move x: T) -> T { x }
@@ -137,4 +137,4 @@ test "pass a plain value through" {
 }
 ```
 
-On struct and enum headers it's the other way round. A plain `<T>` already allows linear arguments, such as `Option<std.os.Fd>`, and `<T: Discard>` opts in to the restriction.
+Struct and enum headers work the other way round. A plain `<T>` there already allows linear arguments (that's why `Option<std.os.Fd>` is allowed). Write `<T: Discard>` if you want the restriction.

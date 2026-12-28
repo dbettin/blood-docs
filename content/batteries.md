@@ -3,9 +3,11 @@ title: Included packages
 description: Blood's own packages live in the same repository as the compiler.
 ---
 
+Most of Blood's own packages are written entirely in Blood, including the SQLite engine, the TLS stack, the regex engine and the image codecs. Each one is tested with the compiler on every change.
+
 ## Adding a package
 
-Every package on this list is tested with the compiler on each change, and `blood pkg add csv` fetches the version of `csv` that matches the compiler you have. Most of them are written entirely in Blood, including the SQLite engine, the TLS stack, the regex engine and the image codecs.
+`blood pkg add csv` fetches the version of `csv` that matches the compiler you have:
 
 ```sh
 blood pkg add csv
@@ -27,7 +29,7 @@ test "gzip round trip" {
 The standard library, [`std`](std), covers JSON, gzip, Deflate and Zstandard, hashing, SHA-2 and other cryptography, UTF-8 text, paths, time, SIMD, tasks and channels, and the file, socket, process and clock services.
 
 > [!WARNING]
-> Packages marked *early* have had the least testing and use, so expect more bugs and API changes there. Nobody has audited Blood's cryptography or TLS: `std.crypto`, BLAKE3 in `std.hash`, `tls`, `bls`, `kzg`, `merkle`, `secp256k1`, and anything built on them, such as `jwt`. Don't use them in production.
+> Packages marked *early* have had the least testing and use. Expect more bugs and API changes in them. Nobody has audited Blood's cryptography or TLS: `std.crypto`, BLAKE3 in `std.hash`, `tls`, `bls`, `kzg`, `merkle`, `secp256k1`, and anything built on them, such as `jwt`. Don't use them in production.
 
 Each package name links to its folder in the Blood repository at v{{VERSION}}, where most have a README. The groups and the *early* marks follow [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/pkg/README.md). A name with a dot, such as `sql.sqlite`, is a separate package that you add on its own.
 
@@ -182,4 +184,4 @@ Hashes, SHA-2, AES-GCM, ChaCha20 and Ed25519 are in `std.hash` and `std.crypto`.
 
 ## Apps built on them
 
-The Blood repository also has complete tools built from these packages: `bgrep` (a grep), `bfd` (a find) and `bjq` (a jq), which the [benchmarks](benchmarks) compare with ripgrep, fd and jq. The examples in `examples/`, such as an LLM gateway, are built the same way.
+The Blood repository also has complete tools built from these packages: `bgrep` (a grep), `bfd` (a find) and `bjq` (a jq). The [benchmarks](benchmarks) compare them with ripgrep, fd and jq. The programs in `examples/`, like the LLM gateway, use the same packages.

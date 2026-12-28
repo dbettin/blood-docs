@@ -3,6 +3,8 @@ title: Style and naming
 description: Most of these habits come from Blood's own style guide.
 ---
 
+The style guide ships with the compiler: `blood guide style` and `blood guide naming` print it offline.
+
 ## Comprehensions
 
 This loop collects the names of the entries whose `ok` flag is set:
@@ -29,7 +31,7 @@ test "comprehension keeps the good ones" {
 }
 ```
 
-When the element owns its data, as `name` does in the loop, keep the `.clone()` in the comprehension too, because the new list owns its copy.
+If you collect something that owns its data, as `name` does in the loop, the comprehension still needs the `.clone()`. Each name has to belong to the new list.
 
 ## Idioms
 
@@ -37,8 +39,9 @@ When the element owns its data, as `name` does in the loop, keep the `.clone()` 
 - Write variants with a leading dot: `.Some(v)`, `.None`, `.Ok(x)`.
 - Name every variant in a `match`. For one case, write `if x is .Some(v) { use(v) }`, or `let .Some(v) = x else { return }`.
 - Borrow with `m.get_view(k)` when a borrow will do. `m.get(k) ?? fallback` gives a default on a miss.
-- Hand owned values on with `match move x { ... }`, and clean up on failure with `errdefer close(move h)`.
-- Write `x.to_u64()` instead of a cast, and `"hi $name"` instead of `+` on strings.
+- Hand owned values on with `match move x { ... }`.
+- For cleanup that should run only on failure, write `errdefer close(move h)`.
+- Convert numbers with `x.to_u64()` rather than a cast. Build strings with interpolation (`"hi $name"`) instead of `+`.
 
 ## Modeling states with enums
 
@@ -69,9 +72,9 @@ test "only an open door lets you through" {
 
 ## Naming
 
-Start with `["Ada", "Bo", "Cam", "Dee"]` and take Bo out at index 1. `names.remove(1)` keeps the rest in order: Ada, Cam, Dee. `names.swap_remove(1)` fills the gap with the last name instead: Ada, Dee, Cam. Both return Bo. `swap_remove` gives up the order to avoid shifting every later element, and a reviewer can see that from the name.
+Start with `["Ada", "Bo", "Cam", "Dee"]` and take Bo out at index 1. `names.remove(1)` keeps the rest in order: Ada, Cam, Dee. `names.swap_remove(1)` fills the gap with the last name instead: Ada, Dee, Cam. Both return Bo. `swap_remove` gives up the order so it doesn't have to shift every later element, and anyone reading the call can tell from the name.
 
-Blood's library names follow one lexicon, so a name predicts what a call costs:
+Blood's library builds names from a fixed vocabulary (the naming guide calls it the lexicon), so a name tells you what a call costs:
 
 | Prefix or word | Meaning |
 |---|---|
@@ -88,15 +91,15 @@ Blood's library names follow one lexicon, so a name predicts what a call costs:
 | `finish` | Ends a builder |
 | `is_*`, `has_*`, `contains` | Questions that return `bool` |
 
-Rules for putting names together:
+A few rules cover how names fit together:
 
 - The path is the first word: `csv.parse_row`, `sql.Error`. Don't repeat it in the name, as in `csv.CsvParser`.
-- `Error` is a recoverable failure, `Options` holds per-call choices with defaults, `Config` holds long-lived settings, `Context` carries request-scoped data. Spell them out instead of writing `Opts`, `Cfg` or `Ctx`.
-- Services are nouns: `service Fs`, not `FsService`. Layers are named for how they behave: `std.sys.Net.Live`, `std.sys.Clock.Fixed`, `std.sys.Dns.Memory`.
-- A type that belongs to one owner is a companion: `Record.Kind`.
-- Representation before encoding: `std.bytes.load_u32_le`.
+- Four type names have fixed meanings. `Error` is a recoverable failure. `Options` holds per-call choices with defaults, while `Config` holds long-lived settings. `Context` carries data for one request. Spell them out instead of writing `Opts`, `Cfg` or `Ctx`.
+- Name a service with a plain noun, as in `service Fs` (never `FsService`). Name a layer for how it behaves: `std.sys.Net.Live`, `std.sys.Clock.Fixed`.
+- A helper type that serves one other type goes under that type's name as a companion, as in `Record.Kind`.
+- Put the representation before the encoding: `std.bytes.load_u32_le`.
 
-`blood lint` checks names against the lexicon if you turn it on with `{"lexicon": true}` in `blood-lint.json`.
+`blood lint` checks names against this vocabulary if you turn it on with `{"lexicon": true}` in `blood-lint.json`.
 
 ## Casing and layout
 
@@ -107,7 +110,7 @@ Rules for putting names together:
 | App folders and app package names | `kebab-case` |
 | Test files | `*_tests.blood` |
 
-`Package { name: "ui.desktop" }` lives in `pkg/ui/desktop` and declares `namespace ui.desktop`. Subfolders inside a package have no manifest of their own and keep the parent's namespace. Repository layout, and when to split a package, are in [Project conventions](conventions).
+`Package { name: "ui.desktop" }` lives in `pkg/ui/desktop` and declares `namespace ui.desktop`. Subfolders inside a package have no manifest of their own and keep the parent's namespace. [Project conventions](conventions) covers repository layout and when to split a package.
 
 ## Visibility
 
@@ -135,12 +138,10 @@ For one field, struct update reads better: `VerdictConfig { min_effect_permille:
 
 ## Reference implementations for tuned code
 
-When a hand-tuned kernel hides what it computes, its file starts with three lines that name the operation, a plain reference implementation and the test that compares them:
+When a hand-tuned kernel hides what it computes, start its file with three comment lines. They name the operation, a plain reference implementation and the test that checks the two agree:
 
 ```text
 // Kernel: unescape_into uses SIMD to copy runs of non-quote bytes at once.
 // Reference: pkg/csv/csv_tests.blood#ref_unescape
 // Test: pkg/csv/csv_tests.blood#SIMD unescape_into matches scalar reference across short fields, lone quotes, and high bytes
 ```
-
-`blood guide style` and `blood guide naming` print these rules offline.

@@ -1,7 +1,9 @@
 ---
 title: Basics
-description: Most of Blood fits in one table, and each row links to the page that explains it.
+description: Most of Blood's syntax fits in one table. Each row links to the page that explains it.
 ---
+
+A Blood file holds functions, types and tests side by side, with no imports and no semicolons at the ends of lines.
 
 ## Syntax summary
 
@@ -22,7 +24,7 @@ description: Most of Blood fits in one table, and each row links to the page tha
 | [Missing value](types) | `let n = found ?? 0` | `Option` holds a value or nothing, and `??` fills the gap. There's no null |
 | [Error](errors) | `fn load() -> str fails { TooBig }` | The signature lists what can go wrong, and `?` passes it on |
 | [Ownership](ownership) | `add(mut xs, 3)` | A function only reads what you pass, unless you say `mut` or `move` |
-| [Effect](effects) | `fn save() needs { std.sys.Fs }` | `needs` lists the outside services a function uses, such as files, the network or the clock |
+| [Effect](effects) | `fn save() needs { std.sys.Fs }` | `needs` lists the outside services a function uses, such as files or the clock |
 | [Rule on a type](refinement-contracts) | `type Percent = u64 where self <= 100` | A literal that breaks the rule doesn't compile |
 | [Tasks](structured-concurrency) | `all { users()?, orders()? }` | Runs both at once and waits for both |
 | [Test](testing) | `test "doubles" { assert twice(2) == 4 }` | Goes next to the code, and `blood test` runs it |
@@ -32,7 +34,7 @@ description: Most of Blood fits in one table, and each row links to the page tha
 ## Files and namespaces
 
 - A package is a folder with a `package.blood`. Each `.blood` file belongs to the nearest one above it.
-- `namespace a.b` names everything below it, up to the next `namespace` line or the end of the file.
+- `namespace a.b` puts every definition after it in `a.b`, until the next `namespace` line or the end of the file.
 - There are no imports. You reach any public definition by its full dotted path, such as `std.text.join` or `http.Client`.
 
 ### Names that need no path
@@ -49,7 +51,7 @@ The standard library marks its most common names `@prelude`, so you can write `V
 | Making and copying | `Default` `Copy` `Clone` |
 | What a type may do | `Discard` `Portable` `Shareable` `Storable` |
 
-`Arena` is a [service](effects), and the last three rows are traits, apart from `Ordering`, which is an enum.
+In the last three rows, every name is a trait except `Ordering`, which is an enum. `Arena` is a [service](effects).
 
 ### A file
 
@@ -70,11 +72,11 @@ test "Line.total multiplies" {
 
 Paths use dots, never `::`. A function named `Line.total` whose first parameter is a `Line` is a method, called as `line.total(3)`. Constructors follow the same pattern: `T.new`, `T.with_capacity(n)`, `T.from_*`, and `T.open` for a resource.
 
-Only `//` and `///` comments exist, and `/* */` is a syntax error. A statement ends at the end of its line, and although `;` is accepted, you only need it to put two statements on one line. An empty block is `{}`.
+Blood has only `//` and `///` comments; `/* */` is a syntax error. A statement ends at the end of its line. You can write `;`, but you only need it to put two statements on one line. An empty block is `{}`.
 
 ## Variables
 
-`let` makes a variable, and you can always reassign it. There's no `let mut`.
+`let` makes a variable that you can always reassign. There's no `let mut`.
 
 ```blood
 test "let is reassignable" {
@@ -100,7 +102,7 @@ test "constants" {
 }
 ```
 
-A `const` is computed at compile time, by [running Blood code](comptime) if it has to.
+The compiler works out a `const` at compile time. If the value comes from a function call, it [runs that Blood code](comptime) during the build.
 
 ## Numbers
 
@@ -111,7 +113,7 @@ A `const` is computed at compile time, by [running Blood code](comptime) if it h
 | `f16 f32 f64` | Floating point |
 | `bool` | `true` or `false` |
 
-A bare literal such as `3` takes its type from where it goes. If nothing fixes the type, the checker refuses it with `untyped_literal`:
+A bare literal such as `3` takes its type from where it goes. If nothing decides the type, the compiler refuses the literal with `untyped_literal`:
 
 ```blood refused=untyped_literal
 test "no type for the literal" {
@@ -120,7 +122,7 @@ test "no type for the literal" {
 }
 ```
 
-Annotate the binding (`let count: u64 = 3`) or suffix one literal (`3u64`). Usually the context decides and you write neither: `x + 1`, `v.push(4)` and `assert n == 0` all work. Underscores group digits: `16_777_216`.
+To fix it, annotate the binding (`let count: u64 = 3`) or put a suffix on the literal (`3u64`). Most of the time the surrounding code decides and you write neither, so `x + 1` and `v.push(4)` work as they are. Underscores group digits, as in `16_777_216`.
 
 ```blood
 test "number literals" {
@@ -134,13 +136,13 @@ test "number literals" {
 }
 ```
 
-Integers can be hex (`0x`), octal (`0o`) or binary (`0b`). Every integer suffix from `u8` to `i64` works, and floats take `f32` or `f64`. A literal too big for its type, such as `256u8`, is a compile error.
+Integers can be hex (`0x`), octal (`0o`) or binary (`0b`). Any integer suffix from `u8` to `i64` works. Floats take `f32` or `f64`. A literal too big for its type, such as `256u8`, is a compile error.
 
-Character literals such as `'\n'`, `','` and `'a'` are integers that take their slot's type, so you can compare a `u8` with `','` directly. Since 0.0.21 a character literal can be any Unicode scalar, but one outside ASCII needs a `u32` slot: `let c: u32 = 'é'` is 233, and the same literal in a `u8` is refused with `literal_out_of_range`. There's no `b'x'`.
+A character literal such as `'\n'` or `','` is an integer that takes its type from where you use it, so you can compare a `u8` with `','` directly. Since 0.0.21 a character literal can be any Unicode scalar. One outside ASCII needs a `u32`, though: `let c: u32 = 'é'` gives 233, and the same literal in a `u8` is refused with `literal_out_of_range`. There's no `b'x'`.
 
 ### Arithmetic is checked
 
-`+`, `-`, `*` and unary `-` trap on overflow in every build mode, including release builds. Division by zero and a shift past the type's width trap too.
+`+`, `-`, `*` and unary `-` trap on overflow in every build mode, release builds included. A trap stops the program and prints where it happened. Division by zero and a shift past the type's width trap too.
 
 ```blood
 test "checked and wrapping arithmetic" {
@@ -150,7 +152,7 @@ test "checked and wrapping arithmetic" {
 }
 ```
 
-When you want wrapping, call `wrapping_add` or another `wrapping_` method for a single operation, or put `@overflow(wrap)` on a whole function. `checked_add` fails with `std.Overflow` instead of trapping, and `saturating_add` stops at the limit. Because `??` binds loosely, put the `??` expression in parentheses before you compare it, as the test does. `/` truncates toward zero and `%` takes the sign of the left operand.
+To wrap a single operation, call `wrapping_add` or another `wrapping_` method. To make all arithmetic in a function wrap, put `@overflow(wrap)` on it. `checked_add` fails with `std.Overflow` instead of trapping, and `saturating_add` stops at the limit. `??` binds loosely, so put the `??` expression in parentheses before you compare it, as the test does. `/` truncates toward zero. `%` takes the sign of the left operand.
 
 ### Conversions
 
@@ -167,7 +169,7 @@ test "conversions" {
 }
 ```
 
-Integer conversions keep the low bits and never trap, so check a value that might not fit before you convert it. Float to integer conversions truncate toward zero and saturate, and NaN becomes 0.
+An integer conversion keeps the low bits and never traps. If a value might not fit, check it before you convert. Converting a float to an integer truncates toward zero and saturates at the type's limits (NaN becomes 0).
 
 Comparing unsigned integers of different widths works without a conversion: `i < x` with `i: u32` and `x: u64` widens `i`. Arithmetic never widens implicitly.
 
@@ -192,7 +194,7 @@ From tightest to loosest:
 | Default | `??` (right-associative) |
 | Assign | `=` and compound forms |
 
-`==` and `!=` go through the `Eq` trait and comparisons through `Ord`, so your own types can use them. Arithmetic operators can't be overloaded.
+`==` and `!=` use the `Eq` trait, and the other comparisons use `Ord`. Implement those traits and your own types work with these operators. Arithmetic operators can't be overloaded.
 
 ## Strings
 
@@ -256,12 +258,12 @@ pub struct Account {
 priv fn helper() {}      // only this package sees it
 ```
 
-Bare items are public today, but that will change, so mark new items `pub` or `priv` explicitly. A `priv` field stops other packages from constructing the struct, updating it, or reading or writing the field (reading has been refused since 0.0.22). Files in the same package and namespace can call each other's `priv` functions by their short name.
+An item with neither keyword is public today. That will change, so mark new items `pub` or `priv`. Other packages can't construct a struct that has a `priv` field or update it, and they can't read or write that field. (Reading has been refused since 0.0.22.) Files in the same package and namespace can call each other's `priv` functions by their short name.
 
 ## Names
 
 Types, variants, traits and services are `UpperCamelCase`. Everything else is `snake_case`.
 
-These words are reserved and can't be used as names: `_`, `break`, `const`, `continue`, `else`, `ensures`, `enum`, `false`, `fn`, `for`, `if`, `let`, `loop`, `match`, `move`, `mut`, `namespace`, `priv`, `provide`, `recur`, `region`, `requires`, `return`, `self`, `Self`, `struct`, `test`, `true`, `try` and `while`. `recur` and `region` belong to old syntax but are still reserved. Others, such as `needs`, `fails`, `catch`, `is`, `in`, `defer`, `scope`, `race` and `view`, are keywords only where the grammar expects them, and elsewhere they work as ordinary names.
+These words are reserved and can't be used as names: `_`, `break`, `const`, `continue`, `else`, `ensures`, `enum`, `false`, `fn`, `for`, `if`, `let`, `loop`, `match`, `move`, `mut`, `namespace`, `priv`, `provide`, `recur`, `region`, `requires`, `return`, `self`, `Self`, `struct`, `test`, `true`, `try` and `while`. `recur` and `region` belong to old syntax but are still reserved. Others, such as `needs`, `fails`, `catch`, `is`, `in`, `defer`, `scope`, `race` and `view`, are keywords only where the grammar expects them. Anywhere else you can use them as ordinary names.
 
 A reserved word used as a name is written `r#name`, such as `std.r#test` or `let r#region: u64 = 1`. The [style page](style) has the naming conventions Blood's own code follows.

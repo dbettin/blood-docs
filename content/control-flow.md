@@ -81,7 +81,7 @@ test "while" {
 
 ## Loops that carry state
 
-A `loop` can declare its own state, which `continue(...)` replaces with new values for the next pass. `break value` ends the loop with a result:
+A `loop` can declare its own state variables in parentheses after the keyword. Each `continue(...)` starts the next pass with new values for them. To end the loop with a result, write `break value`:
 
 ```blood
 pub fn fib(n: u64) -> u64 {
@@ -113,15 +113,15 @@ test "comprehension" {
 }
 ```
 
-Each name needs `.clone()` because it belongs to the new list.
+`e.name` needs `.clone()` because the new list owns its own copy of each name.
 
 ## break, continue, return
 
-`break` and `return` on their own give `()`, and `break value` makes the value the loop's result. There are no labeled breaks, so to leave several loops at once, put them in a helper function and return from it.
+A bare `break` or `return` gives `()`. Blood has no labeled breaks. To leave several nested loops at once, put them in a helper function and `return` from it.
 
 ## defer and errdefer
 
-`defer` runs a cleanup when the block exits, however it exits: falling off the end, `return`, `?`, `fail`, `break` or `continue`. Deferred actions run in reverse order.
+`defer` runs a cleanup when the block exits, however it exits: falling off the end, `return`, `?`, `fail`, `break` or `continue`. If a block has more than one, they run in reverse order.
 
 ```blood
 pub fn log_line(mut log: Vec<str>, s: str) { log.push(s.clone()) }
@@ -145,4 +145,4 @@ test "defer and errdefer" {
 }
 ```
 
-`errdefer` runs only when the block fails, and it can't fail itself. Neither `defer` nor `errdefer` runs after a trap, which stops the program. [Errors](errors#cleanup) has an example that closes a file with `defer`, and [Linear types](linear-types) covers values that must be consumed.
+`errdefer` runs only when the block fails, and the cleanup you give it can't fail. A trap stops the program on the spot, so neither `defer` nor `errdefer` runs after one. [Errors](errors#cleanup) has an example that closes a file with `defer`. For values the compiler makes you use up, see [Linear types](linear-types).

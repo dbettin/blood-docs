@@ -1,6 +1,6 @@
 ---
 title: Publish a package
-description: Blood has no registry to upload to. Push a Git repository with a package.blood, tag a release, and this index finds it on its next run.
+description: Blood has no registry to upload to. You push a Git repository with a package.blood and tag a release, and this index picks it up on its next run.
 ---
 
 ## Make the package
@@ -11,7 +11,7 @@ cd mylib
 blood check && blood test
 ```
 
-`package.blood` needs only a `name`. Set `caps` to what the package needs, such as `caps: []` for pure code. The package's page here shows it, and `blood pkg add` grants none of it until the person adding the package allows it.
+`package.blood` needs only a `name`. Set `caps` to the access the package needs; for pure code that's `caps: []`. The package's page here shows that list. `blood pkg add` grants none of it until the person adding your package allows it.
 
 ## Push and tag it
 
@@ -26,11 +26,11 @@ Others then add it with:
 blood pkg add github:you/mylib@v0.1.0
 ```
 
-For a package in a folder of a bigger repository, they add `--path DIR`. Without a tag they need `--rev` and a full commit SHA, which is harder to read and to update, so tag your releases.
+If the package lives in a folder of a bigger repository, they add `--path DIR`. Without a tag they have to pass `--rev` with a full commit SHA. A SHA is harder to read and to update than a version tag, so tag your releases.
 
 ## Get listed here
 
-This index looks for repositories that GitHub's code search finds with a `package.blood`, and for repositories with the `blood-lang` topic. Adding the topic is the most reliable way to get listed. Forks and archived repositories are skipped.
+This index looks for repositories in which GitHub's code search finds a `package.blood`. It also picks up any repository with the `blood-lang` topic. Adding that topic is the most reliable way to get listed. Forks and archived repositories are skipped.
 
 ## Raise your score
 

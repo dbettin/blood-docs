@@ -3,6 +3,8 @@ title: What's in std
 description: The standard library comes with the compiler, so there's nothing to add to your manifest.
 ---
 
+Run `blood guide std` for a one-screen card of the everyday signatures.
+
 ## Names in scope
 
 Blood has no imports. Besides built-in types such as `str`, `bool` and the numbers, a handful of names are in scope everywhere: `Vec`, `Map`, `Set`, `Option`, `Result`, `Ordering`, `NotFound`, `Mutex`, and traits such as `Eq`, `Ord`, `Hash` and `Copy`. Everything else is written with its full path, such as `std.text.join` or `std.sys.Fs.read_text`.
@@ -14,7 +16,7 @@ blood map --sig 'std.text.*'
 blood show --docs std.path.join
 ```
 
-In a signature, a parameter borrows unless it's marked `mut` or `move`. `fails` lists the errors the function can fail with, and `needs` lists the services it uses, such as files or the network.
+When you read a signature, a parameter without `mut` or `move` is borrowed, so the value stays yours after the call. `fails` lists the errors the function can fail with. `needs` lists the services it uses; `std.sys.Fs`, for example, is the one for files.
 
 ## Text
 
@@ -43,7 +45,7 @@ test "everyday text" {
 | `std.text.from_utf8(bytes)` | `str`; fails with `Malformed` |
 | `std.num.parse_u64(s)`, `parse_i64`, `parse_f64` | Numbers; fail with `Malformed`, and the integer ones also with `Overflow` |
 
-`str` holds up to 23 bytes inline without allocating. For building large output, use `std.bytes.Bytes`, covered in [Text and bytes](text-bytes).
+A `str` of up to 23 bytes is stored inline, with no allocation. To build large output, use `std.bytes.Bytes` instead ([Text and bytes](text-bytes) explains it).
 
 ## Collections
 
@@ -73,9 +75,9 @@ test "vectors and maps" {
 | `std.SlotMap<T>` | Values behind keys it hands out. A removed value's key stops matching |
 | `std.BTreeMap`, `std.BinaryHeap`, `std.arena.Arena`, `@derive(std.SoA)` | Ordered maps, priority queues, tables indexed by typed IDs, struct-of-arrays |
 
-`Map` and `Set` hash without a random seed, so they're fast and deterministic but [not safe against chosen keys](types#securemap).
+`Map` and `Set` hash without a random seed. That keeps them fast and their behavior the same on every run, but they [aren't safe against keys an attacker chooses](types#securemap).
 
-`std.SlotMap` is new in 0.0.21. `insert` returns a `SlotMap.Key<T>`, and a lookup is two array reads with no hashing. Each key carries a generation, so after `remove` the old key finds nothing, even when a new value reuses the slot. Use it for things you add and remove while other code holds on to them, such as connections or timers. `key.raw()` turns a key into one `u64` for a poll token or a timer payload, and `SlotMap.Key.from_raw` turns it back. Raw words are easy to guess. Check one that comes from a peer like any other input, because it doesn't show the peer may use that slot. Use `std.arena.Arena` when nothing is ever removed.
+`std.SlotMap` is new in 0.0.21. Use it for things you add and remove while other code holds on to them, such as connections or timers. `insert` returns a `SlotMap.Key<T>`, and looking one up takes two array reads with no hashing. Each key also carries a generation. Once you `remove` a value, its old key finds nothing, even after a new value reuses the slot. If you need to pass a key as a number (for a poll token or a timer payload), `key.raw()` turns it into one `u64` and `SlotMap.Key.from_raw` turns it back. Raw numbers are easy to guess. Check one that comes from a peer like any other input: having it doesn't mean the peer may use that slot. When you never remove anything, use `std.arena.Arena` instead.
 
 ```blood
 test "slot map keys go stale" {
@@ -90,7 +92,7 @@ test "slot map keys go stale" {
 }
 ```
 
-A removal moves the last value into the gap, which changes the order of `values_view()` but never a key.
+When you remove a value, the last value moves into the gap. That changes the order of `values_view()`. It never changes a key.
 
 ## JSON
 
@@ -106,11 +108,11 @@ test "json round trip" {
 }
 ```
 
-`std.json.Cursor` reads fields from a document without decoding all of it, and `std.json.format_pretty` indents. Decoding fails with `std.json.Bad`.
+To read a few fields without decoding the whole document, use `std.json.Cursor`. `std.json.format_pretty` adds indentation. A failed decode gives `std.json.Bad`.
 
 ## Files, processes and other services
 
-A function lists the [services](effects) it uses in `needs`, and `main` provides all of them at once with `std.sys.Host`:
+A [service](effects) is a set of operations, such as file access, that a function must list in `needs` before it can use them. In `main`, `std.sys.Host` provides all of these at once:
 
 | Service | Has |
 |---|---|
@@ -123,11 +125,11 @@ A function lists the [services](effects) it uses in `needs`, and `main` provides
 | `std.sys.Process` | Run programs and read their output |
 | `std.Log` | Structured logging |
 
-Each has [test layers](testing#test-layers) that stay in memory: `std.sys.MemFs`, `Clock.Test`, `Stdio.Capture`, `Env.Test`, `Random.Fixed`.
+Each also has [test layers](testing#test-layers), versions for tests that keep everything in memory: `std.sys.MemFs`, `Clock.Test`, `Stdio.Capture`, `Env.Test`, `Random.Fixed`.
 
 ## AVX-512 detection
 
-`std.cpu`, new in 0.0.21, reports whether the running machine supports AVX-512, so you can pick a faster code path: `has_avx512_v4()` for the x86-64-v4 base, and `has_avx512_vnni()`, `has_avx512_vbmi2()` and `has_avx512_bitalg()` for the extensions. Each returns `false` where the code can't run safely: on other architectures, on macOS x86-64, in builds that target a baseline CPU or turn the feature off, in the VM and on the direct native backend. Because the answer depends on the machine, a `const` initializer or compile-time code such as a deriver can't call them.
+`std.cpu`, new in 0.0.21, tells you whether the machine your program is running on supports AVX-512, so you can pick a faster code path. `has_avx512_v4()` checks for the x86-64-v4 base. `has_avx512_vnni()`, `has_avx512_vbmi2()` and `has_avx512_bitalg()` check for the extensions. Each returns `false` wherever the code can't run safely. That means other architectures, macOS x86-64, builds that target a baseline CPU or turn the feature off, the VM and the direct native backend. The result depends on the machine, so a `const` initializer can't call these functions, and neither can other compile-time code such as a deriver.
 
 ```blood
 test "the extensions include the base" {
@@ -137,6 +139,4 @@ test "the extensions include the base" {
 
 ## cli and bind
 
-Two libraries ship with `std` under their own paths: `cli`, which builds [command-line apps](command-line-apps), and `bind.Pack`, a compact positional codec for caches and handoffs inside one build.
-
-`blood guide std` prints a one-screen card of the everyday signatures.
+Two libraries come with `std` but live under their own paths. `cli` builds [command-line apps](command-line-apps). `bind.Pack` is a compact codec that stores fields by position, meant for caches and handoffs inside one build.

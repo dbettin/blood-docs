@@ -3,11 +3,11 @@ title: Channels and sync
 description: Use a channel to hand a value from one task to another, and a mutex when several tasks change the same one.
 ---
 
-A channel delivers items in the order they were sent. A mutex is like the only key to a room. One task at a time can hold it, and the others wait until it's given back.
+A channel delivers items in the order they were sent. A mutex is like the only key to a room: one task at a time holds it, and the others wait until it's handed back.
 
 ## Channel
 
-`std.sync.Channel<T>` passes values between tasks, first in, first out, with any number of senders and receivers. `Channel.new(cap)` makes one with room for `cap` items, and `0` means unbounded.
+`std.sync.Channel<T>` passes values between tasks, first in, first out. Any number of tasks can send on one channel or receive from it. `Channel.new(cap)` makes a channel with room for `cap` items; pass `0` for no limit.
 
 ```blood
 test "producer and consumer" {
@@ -40,9 +40,9 @@ test "producer and consumer" {
 | `Channel.release(move ch)` | Frees it, for item types that can be dropped |
 | `close_drain(move ch) { move item => ... }` | Frees it and hands you each remaining item, for linear items |
 
-A channel is linear, so your code has to release it. Close a channel before you join the tasks that read from it, because otherwise they wait forever.
+A channel is linear: the compiler refuses your code unless it ends every channel with `release` or `close_drain`. Close a channel before you join the tasks that read from it. If you don't, they wait forever.
 
-Once a task's scope is cancelled, a `send` or `recv` that would have to wait behaves as if the channel were closed: `recv` fails with `ChannelClosed`, and `send` hands the item back in `.Err(.Closed { item })`, though the channel itself stays open. Up to 0.0.20, cancelling didn't wake them, and a blocked task waited until someone closed the channel. In this test the cancel from `with_timeout` ends the `recv`:
+Once a task's scope is cancelled, a `send` or `recv` that would have to wait acts as if the channel were closed. `recv` fails with `ChannelClosed`, and `send` hands the item back in `.Err(.Closed { item })`. The channel itself stays open. Up to 0.0.20, cancelling didn't wake a blocked task; it waited until someone closed the channel. In this test, the cancel from `with_timeout` ends the `recv`:
 
 ```blood
 test "a cancelled recv stops waiting" {
@@ -61,11 +61,11 @@ test "a cancelled recv stops waiting" {
 }
 ```
 
-`ch.sink()` gives a send-only handle you can share with producers, and the last `Sink.release` closes the channel.
+`ch.sink()` returns a send-only handle you can share with producers. When the last one is released with `Sink.release`, the channel closes.
 
 ## Several receivers
 
-`std.sync.Channel.with_receiver` lends out the receiving end. Call `r.share()` for each task that should read, and release every copy. When the last one goes, the channel closes, so a sender waiting on a full channel stops instead of hanging:
+`std.sync.Channel.with_receiver` lends the receiving end to a block. Call `r.share()` once for each task that should read, and release every copy. Releasing the last copy closes the channel, so a sender waiting on a full channel stops instead of hanging:
 
 ```blood
 pub fn drain(ch: std.sync.Channel<u64>) -> u64 needs { std.tasks.Tasks } {
@@ -92,7 +92,7 @@ test "a receiver reads until the channel closes" {
 
 ## Mutex
 
-`std.sync.Mutex<T>` keeps a value behind a lock and is stored inline, with no heap allocation. `m.with { mut v => ... }` locks, runs the block and unlocks, even if the block fails.
+`std.sync.Mutex<T>` keeps a value behind a lock. It's stored inline, with no heap allocation. `m.with { mut v => ... }` locks the mutex, runs the block and unlocks it again, even if the block fails.
 
 ```blood
 test "mutex" {
@@ -104,9 +104,9 @@ test "mutex" {
 }
 ```
 
-A `Mutex` is linear, so the program ends it with `Mutex.into_inner`. `m.try_with { mut v => ... }` returns `.None` instead of waiting when the lock is taken.
+A `Mutex` is linear too. You end it with `Mutex.into_inner`, which hands back the value. If the lock is taken, `m.try_with { mut v => ... }` returns `.None` instead of waiting.
 
-The block passed to `with` or `try_with` may fail, and the failure reaches the caller after the unlock:
+The block you pass to `with` or `try_with` can fail. The mutex is unlocked before the failure reaches the caller:
 
 ```blood
 pub struct TooMuch { by: u64 }
@@ -134,11 +134,11 @@ Locking a mutex you already hold traps instead of deadlocking.
 
 ## Atomic
 
-`std.sync.Atomic<T>` holds an integer or `bool` that threads update without a lock. Its operations are `load`, `store`, `fetch_add` and `compare_exchange`, and each takes a memory order from `std.sync.Ordering` (`Relaxed`, `Acquire`, `Release`, `AcqRel`, `SeqCst`). Scoped `fork`s can borrow one directly, and when it has to outlive the scope, use `Shared.new_atomic`.
+`std.sync.Atomic<T>` holds an integer or `bool` that threads update without a lock. Its operations are `load`, `store`, `fetch_add` and `compare_exchange`. Each one takes a memory order from `std.sync.Ordering` (`Relaxed`, `Acquire`, `Release`, `AcqRel`, `SeqCst`). A `fork` inside a scope can borrow an atomic directly. If the atomic has to outlive the scope, make it with `Shared.new_atomic`.
 
 ## Shared
 
-`std.sync.Shared<T>` is one value with several owners across threads, counted atomically. It's linear, so each holder must release its handle or the code doesn't compile.
+`std.sync.Shared<T>` is one value that several threads own at once, with an atomic count of the owners. Each owner holds a handle and must release it, or the code doesn't compile.
 
 ```blood show
 let s = std.sync.Shared.new_mutex(Vec.new<u64>())
@@ -153,17 +153,17 @@ scope {
 std.sync.Shared.release_mutex(move s)
 ```
 
-`Shared.strong_count(s)` says how many handles there are. `Shared.try_unwrap(move s)` gives the value back if yours is the only one, and otherwise returns your handle.
+`Shared.strong_count(s)` returns the number of handles. If yours is the only one, `Shared.try_unwrap(move s)` gives you the value; otherwise it returns your handle.
 
-Call `x.share()` inside the `fork` to give the task its own handle. `with_mutex` forwards failures from its block, and `try_with_mutex` returns `.None` instead of waiting when the lock is taken.
+Call `x.share()` inside the `fork` to give the task its own handle. Failures in the block of `with_mutex` pass through to its caller. When the lock is taken, `try_with_mutex` returns `.None` instead of waiting.
 
 ## WaitFlag
 
-`std.sync.WaitFlag` signals waiting threads without a file descriptor: `notify_all()`, `wait_timeout(ns)` and `WaitFlag.close(move f)`.
+`std.sync.WaitFlag` wakes waiting threads without using a file descriptor. You use it through `notify_all()`, `wait_timeout(ns)` and `WaitFlag.close(move f)`.
 
 ## SingleFlight
 
-`std.sync.SingleFlight<K, V, E>` (new in 0.0.21) runs one piece of work per key at a time. A task that calls it with a key whose work is already running waits and gets the same result. Ten requests for the same missing cache entry, for example, load it once. The result isn't kept, and the next call runs the work again.
+`std.sync.SingleFlight<K, V, E>` (new in 0.0.21) runs one piece of work per key at a time. If a task calls it with a key whose work is already running, the task waits and gets the same result. Ten requests for the same missing cache entry load it once, for example. The result isn't kept afterwards; the next call runs the work again.
 
 ```blood
 @derive(Copy)
@@ -187,9 +187,9 @@ test "single flight" {
 }
 ```
 
-The work returns a `Result`, and an `.Err` goes to everyone waiting. If the work fails out of its block with `fail` or `?`, only that caller gets the failure, and one of the waiting callers runs its own work next. A caller whose scope is cancelled fails with `std.tasks.Cancelled` and leaves the others waiting.
+The work returns a `Result`. An `.Err` result goes to everyone waiting, the same as an `.Ok`. A failure is different. If the block exits with `fail` or `?`, only the caller that ran it gets the failure, and one of the waiting callers runs its own work next. If a caller's scope is cancelled, that caller fails with `std.tasks.Cancelled` and the others keep waiting.
 
-`run_cloned` gives each caller a clone, while `run_shared` gives each a `Shared<V>` or `Shared<E>` handle instead, with no clone. A `SingleFlight` is itself a linear handle. Borrow it in a `fork` or take another with `sf.share()`, and give each one back with `sf.release()`. `sf.forget(key)` lets the next call start fresh while the current work finishes. Call it before a work block runs its own key again, because otherwise the block waits on itself until its scope is cancelled. `K`, `V` and `E` must be `Portable` and `Shareable`, and `K` needs `Eq` and `Hash`.
+`run_cloned` gives each caller its own clone of the result. `run_shared` skips the clone and gives each caller a `Shared<V>` or `Shared<E>` handle. A `SingleFlight` is itself a linear handle: borrow it in a `fork` or take another with `sf.share()`, and give each one back with `sf.release()`. `sf.forget(key)` lets the next call start fresh while the current work finishes. If a work block runs its own key again, call `forget` first. Otherwise the block waits on itself until its scope is cancelled. `K`, `V` and `E` must be `Portable` and `Shareable`, and `K` needs `Eq` and `Hash`.
 
 ## Other primitives
 
@@ -200,7 +200,7 @@ The work returns a `Result`, and an `.Err` goes to everyone waiting. If the work
 | `std.sync.Barrier` | Making `n` tasks meet before any goes on: `wait()` returns `true` for the last to arrive |
 | `std.sync.CachePadded<T>` | Keeping a value that threads write on its own cache line |
 
-`Semaphore`, `Latch` and `Barrier` are stored inline with no heap allocation, and a `fork` can borrow them. A closure inside a `fork`, such as the block of `with_permit`, has to live in a named function:
+`Semaphore`, `Latch` and `Barrier` are stored inline with no heap allocation, and a `fork` can borrow them. If a `fork` needs a closure, such as the block of `with_permit`, put that code in a named function and call it from the `fork`:
 
 ```blood
 pub fn do_work(permits: std.sync.Semaphore, done: std.sync.Latch, hits: std.sync.Atomic<u64>) {

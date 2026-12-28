@@ -3,7 +3,7 @@ title: Packages overview
 description: A package is a folder with a package.blood file in it, and your own program is one too.
 ---
 
-`package.blood` says what the package is called, which other packages it uses and what it's allowed to touch. Blood has no central registry like npm or crates.io. `blood pkg add` gets packages from Blood's own repository, from any Git repository, or from a folder on your disk.
+In `package.blood` you write the package's name, the other packages it uses and what it's allowed to touch. Blood has no central registry like npm or crates.io. `blood pkg add` gets packages from Blood's own repository, from any Git repository, or from a folder on your disk.
 
 ## Where packages come from
 
@@ -13,7 +13,7 @@ description: A package is a folder with a package.blood file in it, and your own
 | A Git repository | `blood pkg add github:owner/repo@v1.0.0` | The exact commit behind that tag |
 | Your own workspace | `blood pkg add ../shared` | The folder as it is on disk |
 
-You don't add the [standard library](std). It comes with the compiler, and every program can use it.
+You don't add the [standard library](std). It comes with the compiler and every program can use it.
 
 ## Adding a package
 

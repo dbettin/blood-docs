@@ -3,13 +3,13 @@ title: Ownership
 description: Every value has one owner, and the compiler refuses code that uses a value after it's gone.
 ---
 
-Blood has no garbage collector. The compiler tracks which variable owns each value and which code is borrowing it. Think of a book you own. Several friends can read it at once, or one can take it to write notes in, and after you give it away you can't lend it to anyone.
+Blood has no garbage collector. Instead, the compiler tracks which variable owns each value and which code is borrowing it. It works like a book you own: several friends can read it at the same time, or one friend can borrow it to write notes in. Once you give it away, you can't lend it to anyone.
 
 ## Owners and borrows
 
-The owner frees the value. Until then other code can borrow it, with either many readers at once or a single writer.
+The owner frees the value. Until then, other code can borrow it. You can have many readers at once or a single writer.
 
-The rules are close to Rust's, but you never write a lifetime. For each function, the checker works out what its result can point into and what it can change, and then checks every caller against that.
+The rules are close to Rust's, but you never write a lifetime. Instead, the checker works out for each function what its result can point into and what the function can change. Then it checks every call against that.
 
 > [!RUST]
 > There's no `'a`, and no `&` or `&mut` in types. Parameters and call sites say `mut` or `move` instead, and you don't need `mem::replace`. Blood also accepts some code Rust refuses, such as a `mut` call that changes a different field from the one you're viewing (see [the ownership rules](ownership-rules)).
@@ -57,7 +57,7 @@ pub fn twice(move s: str) -> u64 { keep(move s) + s.len() }
 
 ## Views
 
-When you write `let w = v[0]`, `w` is a view of `v[0]`: a read-only borrow kept in a variable, with nothing copied. Slices such as `s[1..4]` are views too.
+When you write `let w = v[0]`, `w` is a view of `v[0]`: a read-only borrow that you keep in a variable. Nothing is copied. Slices such as `s[1..4]` are views too.
 
 You can't change something while you still need a view of it. Once you've used the view for the last time you can, even if the block hasn't ended:
 
@@ -75,7 +75,7 @@ test "loan ends at last use" {
 }
 ```
 
-Use `w` after the push and the compiler refuses the push. Adding an element can move the whole list, and `w` would point at freed memory:
+If you use `w` after the push, the compiler refuses the push. Adding an element can move the whole list to new memory, which would leave `w` pointing at freed memory:
 
 ```blood refused=live_view
 pub fn first_len(mut v: Vec<str>) -> u64 {
@@ -87,7 +87,7 @@ pub fn first_len(mut v: Vec<str>) -> u64 {
 
 ## Where views come from
 
-The places a view may point into are called its origins. A function can return a view of its parameters, and then the caller's arguments stay locked for as long as the result is used:
+The values a view may point into are called its origins. A function can return a view of its parameters. The caller's arguments then stay borrowed for as long as it uses the result:
 
 ```blood
 pub fn longer(a: str, b: str) -> view str {
@@ -102,7 +102,7 @@ test "returned view" {
 }
 ```
 
-You can say which parameters a result may borrow from with `from { a, b }` on the return type. A view of a local variable can never be returned (`view_escapes`).
+To limit which parameters a result may borrow from, write `from { a, b }` on the return type. You can never return a view of a local variable; the compiler reports `view_escapes`.
 
 ## Copies are explicit
 
@@ -121,7 +121,7 @@ test "clone is visible" {
 
 To get an owner from a view, use `.to_owned()` for a `view T`, or `.to_vec()` for a slice.
 
-Borrow by default: pass a plain parameter, or keep a view with `v[i]` or `get_view`. If the caller is done with a value, move it. You often don't have to write that, because a local's last use moves it automatically. Copy with `.clone()`, `.to_owned()` or `.to_vec()` only when neither works.
+Most of the time you borrow: pass a plain parameter, or keep a view with `v[i]` or `get_view`. If the caller is done with a value, move it. You often don't have to write `move`, because the last use of a local moves it automatically. Copy with `.clone()`, `.to_owned()` or `.to_vec()` only when neither works.
 
 ## Copy, affine and linear types
 
@@ -131,7 +131,7 @@ Borrow by default: pass a plain parameter, or keep a view with `v[i]` or `get_vi
 | Affine (default) | nothing | Moved; `.clone()` for a second copy |
 | Linear | `linear struct` / `linear enum` | Moved, and must be consumed exactly once |
 
-Open files and running tasks are [linear](linear-types), which is how the compiler catches a file you never close or a task you never join.
+Open files and running tasks are [linear](linear-types): the compiler makes you use up each one exactly once, and refuses code with a file you never close or a task you never join.
 
 ## What the checker refuses
 

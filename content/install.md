@@ -14,9 +14,9 @@ export PATH="$HOME/.blood/bin:$PATH"
 blood --version
 ```
 
-The installer puts `blood` and a precompiled standard library in `~/.blood`, and checks both against their SHA-256 sums. Add the `export` line to your shell's startup file so new terminals find `blood`.
+The installer puts `blood` and a precompiled standard library in `~/.blood`. It checks both against their SHA-256 sums. Add the `export` line to your shell's startup file so new terminals find `blood`.
 
-You can also paste this prompt into a coding agent, which reads Blood's skill and installs it for you:
+If you use a coding agent, you can paste this prompt into it instead. The agent reads Blood's skill and installs Blood for you:
 
 ```text
 Set up Blood from https://github.com/anomalyco/blood and read its skill.
@@ -31,7 +31,7 @@ Set up Blood from https://github.com/anomalyco/blood and read its skill.
 | Linux arm64 | glibc 2.27+, Clang 16+, an AWS Graviton2 or Raspberry Pi 5 CPU or newer |
 | Windows 10/11 x86-64 | Experimental. See the [Windows guide](https://github.com/anomalyco/blood/blob/HEAD/docs/windows-bootstrap.md). |
 
-Blood compiles through Clang, which you can install on Debian or Ubuntu with `sudo apt install clang lld`, and WebAssembly builds also need `wasm-ld`. Without Clang you can still run tests in Blood's own interpreter with `blood test --engine vm`.
+Blood compiles through Clang. On Debian or Ubuntu, install it with `sudo apt install clang lld`. WebAssembly builds also need `wasm-ld`. If you don't have Clang, you can still run tests in Blood's own interpreter with `blood test --engine vm`.
 
 By default Blood builds for recent CPUs: AVX2 on x86-64, Armv8.2 with dot product on Linux arm64, and the Apple M1 on Macs. If your programs have to run on older machines, set `BLOOD_CPU=generic`.
 
@@ -43,9 +43,9 @@ Windows x86-64 support is experimental. Since 0.0.21, each release includes a `b
 pwsh -File install.ps1 -Version latest
 ```
 
-The installer checks the archive's SHA-256 sum, needs no administrator rights, installs into `%LOCALAPPDATA%\Programs\Blood` and adds its `bin` folder to your user `PATH`, so open a new terminal before you run `blood --version`. Pass `-Version X.Y.Z` to pick a release, `-InstallRoot DIR` to install somewhere else, or `-NoPathUpdate` to leave `PATH` alone.
+The installer checks the archive's SHA-256 sum and doesn't need administrator rights. It installs into `%LOCALAPPDATA%\Programs\Blood` and adds its `bin` folder to your user `PATH`, so open a new terminal before you run `blood --version`. Pass `-Version X.Y.Z` to pick a release, `-InstallRoot DIR` to install somewhere else, or `-NoPathUpdate` to leave `PATH` alone.
 
-To build programs you also need Clang 16 or newer with `lld-link`, the Visual Studio Build Tools with the C++ desktop workload, and a Windows 10 or 11 SDK. The [Windows guide](https://github.com/anomalyco/blood/blob/HEAD/docs/windows-bootstrap.md) covers building Blood from source and what has been tested.
+To build programs you also need Clang 16 or newer with `lld-link`, the Visual Studio Build Tools with the C++ desktop workload, and a Windows 10 or 11 SDK. The [Windows guide](https://github.com/anomalyco/blood/blob/HEAD/docs/windows-bootstrap.md) explains how to build Blood from source and lists what has been tested.
 
 ## Keep it up to date
 
@@ -54,13 +54,13 @@ blood update           # install the latest release
 blood update --check   # only say whether there is one
 ```
 
-`blood update` reads `anoma.ly/release` to find the latest version, downloads it with `curl` (or `gh`), checks each archive's SHA-256 sum and refuses to downgrade. `--check` exits 0 when you're current, 1 when there's an update and 2 on an error. Blood never checks for updates on its own, and `BLOOD_OFFLINE=1` turns off its network access.
+`blood update` looks up the latest version at `anoma.ly/release` and downloads it with `curl` (or `gh`). It checks each archive's SHA-256 sum and never installs a version older than the one you have. `--check` exits 0 when you're current, 1 when there's an update and 2 on an error. Blood never checks for updates on its own. If you set `BLOOD_OFFLINE=1`, it doesn't touch the network at all.
 
-`blood update` doesn't work on Windows yet, so run `install.ps1` again instead.
+On Windows, where `blood update` doesn't work yet, run `install.ps1` again to update.
 
 Blood sends no usage data. If you set the `BLOOD_CALLS` environment variable, it logs the commands you run to `~/.blood/calls.jsonl` on your machine.
 
-Each release ships its upgrade notes next to the compiler, in `~/.blood/toolchains/v<version>/share/migrations/`. `UPGRADE.md` covers what changed, and `api-diff.txt` lists every std signature that was added, removed or changed. Read both before you upgrade a project, because until 1.0 any release can break syntax, APIs and the cache format.
+Each release ships its upgrade notes next to the compiler, in `~/.blood/toolchains/v<version>/share/migrations/`. `UPGRADE.md` describes what changed. `api-diff.txt` lists every std signature that was added, removed or changed. Read both before you upgrade a project, because until 1.0 any release can break syntax, APIs and the cache format.
 
 A project can [pin a compiler version](packages#compiler-version). When you run `blood` inside it, Blood switches to that version and downloads it if you don't have it, though the download doesn't work on Windows yet. Blood {{VERSION}} refuses to run in a project pinned to anything older. Update the pin with `blood toolchain use {{VERSION}}`.
 

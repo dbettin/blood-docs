@@ -1,11 +1,11 @@
 ---
 title: C, Objective-C and Java
-description: Declare a C function once, and Blood code calls it like any other service.
+description: Once you declare a C function, Blood code calls it like any other service.
 ---
 
 ## Declaring C functions
 
-Each C function you want to call becomes an operation in an `extern service`, with the C symbol after the `=`. Blood code that calls one lists the service in `needs`, and some caller has to `provide` it, as with any other [service](effects).
+To call a C function, declare it as an operation in an `extern service` and put the C symbol after the `=`. Blood code that calls it lists the service in `needs`. Some caller further up has to `provide` it, as with any other [service](effects).
 
 ```blood show title="main.blood"
 extern service Stats {
@@ -46,9 +46,9 @@ void stats_each(const double *xs, size_t n, void (*visit)(double, void *), void 
 }
 ```
 
-This is [`examples/c-library`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/c-library) from the Blood repository. Its test passes with blood 0.0.21, and `blood run` prints `mean 5.0, with 1 of 3 above it`.
+This is [`examples/c-library`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/c-library) from the Blood repository. Its test passes with blood 0.0.21. `blood run` prints `mean 5.0, with 1 of 3 above it`.
 
-The `needs { Stats }` on `above_mean` shows that it calls C. A test that should skip C can provide a Blood layer for `Stats` instead.
+You can tell from the `needs { Stats }` on `above_mean` that it calls C. A test that shouldn't run the C code can provide a Blood layer for `Stats` instead, meaning a second implementation of the service written in Blood.
 
 ## The manifest lists every symbol
 
@@ -64,11 +64,11 @@ Package {
 }
 ```
 
-`symbols` takes exact names or a trailing `*`. It also lists the Objective-C selectors and classes you call (`"count"`, `"NSString"`), `"_Block_copy"` if you use `@objc_block`, and `"@indirect"` for calls through a function pointer, which no `*` covers. A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
+`symbols` takes exact names or names ending in `*`. The Objective-C selectors and classes you call go in the same list (`"count"`, `"NSString"`). Add `"_Block_copy"` if you use `@objc_block`, and `"@indirect"` if you call through a function pointer; no `*` pattern covers that one. A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 
 `Link` compiles C sources into your program (`c_sources`, `include_dirs`, `c_flags`) or links installed libraries (`libs: ["z"]`, `lib_dirs`, `frameworks`, `ld_flags`). Put platform-specific settings under `macos`, `linux` or `windows` instead of `common`. If the linker can't find an installed library on macOS or Linux, set `LIBRARY_PATH` to its folder when you build. A shared library also has to be found when the program runs, for example through `LD_LIBRARY_PATH` (`DYLD_LIBRARY_PATH` on macOS).
 
-A package you fetch can't call C at all unless you set `allow_ffi: true` on its `Dep` or, for a package deeper in the tree, on a [`Grant`](capabilities) in the root manifest. That includes packages that only wrap one that calls C, such as `ui.app`. The flag runs native code with all of your program's rights, so read the package's `ffi.symbols` first, and list the callbacks it registers in `allow_callbacks`. With `allow_ffi` on a direct dependency, your `main` or a test can `provide` its service without an `ffi` field of its own.
+A package you fetch can't call C at all unless you set `allow_ffi: true` on its `Dep` or, for a package deeper in the tree, on a [`Grant`](capabilities) in the root manifest. That includes packages that only wrap one that calls C, such as `ui.app`. The flag lets native code run with all of your program's rights. Read the package's `ffi.symbols` before you set it, and list the callbacks it registers in `allow_callbacks`. With `allow_ffi` on a direct dependency, your `main` or a test can `provide` its service without an `ffi` field of its own.
 
 ## How Blood types map to C
 
@@ -88,7 +88,7 @@ A package you fetch can't call C at all unless you set `allow_ffi: true` on its 
 
 Structs and tagged enums cross only when they're flat and marked `@repr(C)`. `CStr.from_str` and `CStr.from_bytes` copy a Blood string into a `std.mem.Arena` and fail with `std.Malformed` if it holds a NUL byte.
 
-Raw pointers (`std.ffi.Ptr`, `MutPtr`) exist, but reading or writing through them, stepping them, and making one from an address need the `std.Unsafe` service, which only a local package that declares `ffi` can provide (`raw`, `null` and `is_null` don't need it). `std.ffi.CSize` converts with `from_u64` and `to_u64`. A C function pointer is `std.ffi.CFn<F>`, and `CFn.null()` fills an empty slot in a `@repr(C)` table.
+Blood has raw pointers too (`std.ffi.Ptr`, `MutPtr`). Reading or writing through one, stepping it, or making one from an address needs the `std.Unsafe` service, and only a local package that declares `ffi` can provide that. (`raw`, `null` and `is_null` work without it.) `std.ffi.CSize` converts with `from_u64` and `to_u64`. A C function pointer is `std.ffi.CFn<F>`, and `CFn.null()` fills an empty slot in a `@repr(C)` table.
 
 ### Structs by value
 
@@ -105,11 +105,11 @@ extern service Geo {
 }
 ```
 
-Without `move`, a struct parameter passes a pointer, so a C function that expects the struct itself gets the wrong argument, and Blood can't see the C prototype to catch the mistake. All three calls were checked with blood 0.0.21 against a C file with those signatures.
+Without `move`, a struct parameter passes a pointer. A C function that expects the struct itself then gets the wrong argument, and Blood can't catch the mistake because it never sees the C prototype. All three calls were checked with blood 0.0.21 against a C file with those signatures.
 
 ### NULL
 
-Blood has no null value, so a C pointer that may be `NULL` is an `Option`, and in an `extern service`, `.None` passes `NULL`:
+Blood has no null value. A C pointer that may be `NULL` is an `Option` instead, and passing `.None` to an `extern service` operation passes `NULL`:
 
 ```blood show
 extern service Geo {
@@ -118,7 +118,7 @@ extern service Geo {
 }
 ```
 
-A slice without `@ptr` passes a pointer and a length, and `Option<[T]>` without `@ptr` is refused. Handles (`Ptr<T>`, `MutPtr<T>`, `CFn<F>`) use `Option` the same way, except inside a `@repr(C)` struct, where a tagged `Option` can't cross, so use the null handle there. When C passes `NULL` as an argument to an [`@export` function](#exporting-blood-to-c), the parameter's type decides what happens.
+Without `@ptr`, a slice passes a pointer and a length, and `Option<[T]>` is refused. Handles (`Ptr<T>`, `MutPtr<T>`, `CFn<F>`) use `Option` the same way. The exception is a field of a `@repr(C)` struct: a tagged `Option` can't cross into C there, so use the null handle. When C passes `NULL` as an argument to an [`@export` function](#exporting-blood-to-c), the parameter's type decides what happens.
 
 ## Exporting Blood to C
 
@@ -133,13 +133,13 @@ pub fn count_spaces(s: [u8]) -> u64 {
 }
 ```
 
-Exported functions can't be generic or declare `fails`, and they may `need` only `extern service`s, not ones marked `@indirect`. To use other services, `provide` them inside the function.
+An exported function can't be generic or declare `fails`. The only services it may `need` are `extern service`s, and not ones marked `@indirect`. To use other services, `provide` them inside the function.
 
 A `[T]` parameter takes a pointer and a length from C. `(NULL, 0)` is an empty slice and `(NULL, n)` with `n > 0` traps. The memory behind a `mut` slice must not overlap any other parameter. An export can't return a slice, so return a `std.ffi.Ptr<u8>` with the length in a `mut u32`, or pack both into a `u64`.
 
-A `std.ffi.CStr` parameter can't be `NULL`, and if C passes one, the call traps on entry, on every target including WebAssembly. When C may pass `NULL`, take `Option<std.ffi.CStr>` and it arrives as `.None`.
+A `std.ffi.CStr` parameter can't be `NULL`. If C passes `NULL` anyway, the call traps on entry, on every target including WebAssembly. When C may pass `NULL`, take `Option<std.ffi.CStr>` instead; `NULL` then arrives as `.None`.
 
-`@c_fn` marks a function C calls back through a pointer. Only a `@c_fn` marked `signal_safe: true` may be installed as a signal handler, never a plain `@export` or `@c_fn`.
+`@c_fn` marks a function C calls back through a pointer. To install one as a signal handler, mark it `signal_safe: true`. A plain `@export` or `@c_fn` can't be a signal handler.
 
 Build a library with a header:
 
@@ -148,11 +148,11 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 blood build mylib --emit staticlib --target ios-arm64 -o libmylib.a
 ```
 
-The header declares every `@export`, the `@repr(C)` types they use, and five runtime functions a C program may call: `blood_thread_enter`, `blood_thread_leave`, `blood_last_trap_code`, `blood_last_trap_msg` and `blood_cdylib_last_trap`. A thread that C created and that calls into Blood registers with `blood_thread_enter()`, which returns 0 on success, and leaves with `blood_thread_leave()`. `--rt-prefix NAME` renames the five to `NAME_thread_enter` and so on, so two Blood libraries can share one process.
+The header declares every `@export`, the `@repr(C)` types they use, and five runtime functions a C program may call: `blood_thread_enter`, `blood_thread_leave`, `blood_last_trap_code`, `blood_last_trap_msg` and `blood_cdylib_last_trap`. If C creates a thread that calls into Blood, that thread registers with `blood_thread_enter()` (it returns 0 on success) and leaves with `blood_thread_leave()`. `--rt-prefix NAME` renames the five to `NAME_thread_enter` and so on, so two Blood libraries can share one process.
 
 ### When an export traps
 
-A trap inside an export doesn't crash the C program. In a native `cdylib` or `staticlib`, the export returns zero and records the trap for the calling thread, so check `blood_last_trap_code()` right after the call, on the same thread. It returns 0 if the call succeeded, and `blood_last_trap_msg()` describes the trap. A WebAssembly module traps with `unreachable` instead, which JavaScript sees as an exception.
+A trap is what Blood calls a bug that stops the program, such as dividing by zero. A trap inside an export doesn't crash the C program. In a native `cdylib` or `staticlib`, the export returns zero and records the trap for the calling thread. Call `blood_last_trap_code()` right after the call, on the same thread: it returns 0 if the call succeeded. `blood_last_trap_msg()` describes the trap. A WebAssembly module traps with `unreachable` instead, which JavaScript sees as an exception.
 
 This library builds with blood 0.0.21 from a package that has `symbols: ["ml_*"]`:
 
@@ -216,7 +216,7 @@ test "trap codes C sees" {
 
 ### Keeping Blood state in C
 
-C libraries often hold a `void *` or an integer handle for the caller between calls, and `std.hot` gives you such a handle for Blood data. `box_new` moves a value into a slot and returns a `u64` you can hand to C. The `try_` functions check the handle and return `.None` or `false` for a stale, freed or mistyped one instead of trapping:
+C libraries often keep a `void *` or an integer handle for the caller between calls. `std.hot` gives you that kind of handle for Blood data. `box_new` moves a value into a slot and returns a `u64` you can hand to C. The `try_` functions check the handle and return `.None` or `false` for a stale, freed or mistyped one instead of trapping:
 
 ```blood
 struct Counter { hits: u64 }
@@ -230,7 +230,7 @@ test "a handle C can hold" {
 }
 ```
 
-A handle from `box_new` belongs to the thread that made it, while `box_new_shared` makes one any thread may claim, one at a time. A handle from one Blood library never works in another. The handle table is also built to keep state alive across hot reloads, which [aren't usable yet](targets#pick-a-target).
+A handle from `box_new` belongs to the thread that made it. Any thread may claim a handle from `box_new_shared`, but only one at a time. A handle from one Blood library never works in another. The handle table is also built to keep state alive across hot reloads, which [aren't usable yet](targets#pick-a-target).
 
 ## C declarations from Blood types
 
@@ -255,7 +255,7 @@ test "the C declaration names every field" {
 
 ## Objective-C and Apple frameworks
 
-`@objc` calls an Objective-C method, `@objc_class` gets a class, and `@objc_super` calls the superclass's method. The `objc` package wraps the runtime with handle types such as `objc.Id`, `objc.Retained` and `objc.ObjcClass`. A handle type of your own is a `@repr(transparent) struct Obj { priv raw: u64 }`, with the field `priv`, or a `u64` enum with one `priv` variant. Blood's own `ui` package uses `objc` for its macOS and iOS windows.
+Three attributes call into Objective-C. `@objc` calls a method and `@objc_super` calls the superclass's method; `@objc_class` gets a class. The `objc` package wraps the runtime with handle types such as `objc.Id` and `objc.Retained`. To define a handle type of your own, write a `@repr(transparent) struct Obj { priv raw: u64 }` (the field is `priv`) or a `u64` enum with one `priv` variant. Blood's own `ui` package uses `objc` for its macOS and iOS windows.
 
 `@objc_block` turns a Blood closure into an Objective-C block. This example from the `objc` package's README runs a closure on an `NSOperationQueue` worker thread:
 
@@ -316,17 +316,17 @@ Package {
 }
 ```
 
-The README says it prints `block: 42, main: 0` on macOS. It passes `blood check` on Linux too, but runs only on Apple platforms. The rules for `@objc_block`:
+The README says it prints `block: 42, main: 0` on macOS. It passes `blood check` on Linux too, but runs only on Apple platforms. `@objc_block` has these rules:
 
-- The parameter is a closure type, `() -> ()`, and the block type's argument is a function type, `fn() -> ()`, because closures can't be stored as values.
+- The parameter is a closure type, `() -> ()`. The block type's argument is a function type, `fn() -> ()`, because closures can't be stored as values.
 - `"repeatable"` makes an `objc.ObjcBlock` that may be called many times. `"once"` makes an `objc.OnceBlock`, which traps on a second call but may move owned values in.
 - The `@objc_block` declaration can't have `fails`.
 - A block captures copyable values only (`"once"` also takes owned ones). It can't capture borrows, `mut` values, `linear` or pinned values, atomics, or anything aligned to more than 16 bytes. Objective-C may run it on another thread.
-- Blocks are `linear`, so you must release each one, with `objc.block_release` or `objc.once_block_release`.
+- Blocks are `linear`: you must release each one exactly once, with `objc.block_release` or `objc.once_block_release`.
 - The manifest lists `"_Block_copy"` in `symbols`.
 
 They are 64-bit Darwin heap blocks, so `@objc_block` works on macOS and the Apple app targets.
 
 ## Java (JNI)
 
-For Blood code that Android or a JVM calls, the `jni` package binds the JNI 1.6 `JNIEnv*` function table in Blood, with no C sources, and every wrapper checks for null references before it reads the table. It needs `std.Unsafe`, so only your own package that declares `ffi` can provide it. Depend on it with `Dep { name: "jni", allow_ffi: true }`. Since 0.0.21 it also reads and writes object fields (`get_int_field`, `set_int_field`, `set_boolean_field`, `get_object_field`), reads static int fields, and creates object arrays.
+If Android or a JVM calls your Blood code, use the `jni` package. It binds the JNI 1.6 `JNIEnv*` function table in Blood itself, with no C sources. Every wrapper checks for null references before it reads the table. It needs `std.Unsafe`, so only your own package that declares `ffi` can provide it. Depend on it with `Dep { name: "jni", allow_ffi: true }`. Since 0.0.21 it also reads and writes object fields (`get_int_field`, `set_int_field`, `set_boolean_field`, `get_object_field`), reads static int fields, and creates object arrays.

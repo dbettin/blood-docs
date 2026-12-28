@@ -1,9 +1,9 @@
 ---
 title: Package format
-description: Only the name is required in package.blood, and every other field is optional.
+description: Every field in package.blood is optional except the name.
 ---
 
-A Blood package is a folder with a `package.blood` in it. The file has the package's name, its dependencies and the capabilities it may use. Commands such as `blood pkg add` edit it for you, and [Using packages](packages) explains those.
+A Blood package is a folder with a `package.blood` in it. The file holds the package's name, its dependencies and its capabilities: the kinds of system access, like files or the network, that its code may use. You don't have to edit it yourself every time. Commands like `blood pkg add` change it for you, and [Using packages](packages) explains them.
 
 ## All fields
 
@@ -37,7 +37,7 @@ shop/
     shared.blood
 ```
 
-Every `.blood` file under the folder belongs to the package, subfolders included, until Blood reaches a subfolder with its own `package.blood`. Files and folders whose names start with a dot are skipped, and a package with no source files is an error.
+Every `.blood` file under the folder belongs to the package, including files in subfolders. A subfolder with its own `package.blood` starts a different package. Blood skips files and folders whose names start with a dot. A package with no source files is an error.
 
 A file is a test file if it's called `tests.blood`, ends in `_tests.blood`, `_test.blood` or `_spec.blood`, or sits under a `tests/` folder.
 
@@ -45,11 +45,12 @@ By convention, a package's name, folder and namespace match, so `ui.desktop` liv
 
 ## Syntax
 
-A manifest is a Blood value, read with the compiler's own lexer. Because it holds only data, a few rules apply to all three files:
+A manifest is a Blood value that the compiler reads with its own lexer. Since it holds only data, a few rules apply to all three files:
 
 - Strings can't interpolate. Write a literal dollar sign as `$$`.
 - An unknown field is an error, and so is a field written twice.
-- Commas between fields and list items are optional at the end of a line, and `//` starts a comment.
+- Commas between fields and list items are optional at the end of a line.
+- `//` starts a comment.
 - The file must be a regular file of at most 16 MiB, not a symbolic link.
 
 ## package.blood
@@ -140,7 +141,7 @@ error: package.blood: dependency 'shared' at '../shared' does not resolve to a w
 | `version` | The oldest version you accept |
 | `hash` | The exact contents you expect: `blake3:` and 64 lowercase hex digits |
 
-A program gets one copy of each package. When several packages ask for different versions of the same one, Blood picks the newest version asked for, provided they're compatible. Versions are compatible when the major number matches; below 1.0 the minor number has to match too, and below 0.1 only the same version is compatible.
+A program gets one copy of each package. If several packages ask for different versions of the same one, Blood uses the newest version any of them asked for, as long as the versions are compatible. Two versions are compatible when their major numbers match. Below 1.0 the minor numbers have to match too. Below 0.1, a version is only compatible with itself.
 
 ## Grant
 
@@ -206,11 +207,11 @@ A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 | `frameworks` | Apple frameworks |
 | `ld_flags` | `-L`, `-Wl,-rpath,`, `-pthread`, `--export-memory` and `--allow-undefined` |
 
-Any other flag is refused, because some compiler and linker flags can run code or write files. Write each flag as one string, so `"-Iinclude"` and not `"-I", "include"`. Paths are relative to the package and can't leave it, except that `-I`, `-L` and `-rpath` may name `/usr/include`, `/usr/lib`, their `/usr/local` versions, or Homebrew's under `/opt/homebrew`.
+Blood refuses any other flag, because some compiler and linker flags can run code or write files. Write each flag as one string: `"-Iinclude"`, not `"-I", "include"`. Paths are relative to the package and can't leave it. The one exception: `-I`, `-L` and `-rpath` may name `/usr/include`, `/usr/lib`, their `/usr/local` versions, or Homebrew's under `/opt/homebrew`.
 
 ## Batch
 
-Files load in batches. Without `batches`, a package has one for its code and one for its test files, which builds skip. You can list the batches yourself instead:
+Blood loads a package's files in batches. If you don't set `batches`, a package has two: one for its code, and one for its test files, which builds skip. To change that, list the batches yourself:
 
 ```blood show
 batches: [
@@ -232,7 +233,7 @@ batches: [
 | `.Early` | Holds code that generates other code |
 | `.Group` | Files that refer to each other in a loop |
 
-The first batch that matches a file claims it, and a pattern that matches nothing is an error. Patterns start at the workspace root in a workspace, and at the package otherwise.
+A file goes in the first batch whose patterns match it. A pattern that matches nothing is an error. Patterns are relative to the workspace root in a workspace, and to the package otherwise.
 
 ## workspace.blood
 
@@ -255,7 +256,7 @@ A command run at the root covers every member unless you name what to check or t
 
 ## package.lock
 
-`blood pkg lock` writes this file, and `add`, `remove` and `update` keep it current. It sits next to the root manifest. This is the start of the one blood 0.0.24 wrote for a package that depends on `http`:
+`blood pkg lock` writes this file next to the root manifest, and after that `add`, `remove` and `update` keep it current. Here's the start of the lock file blood 0.0.24 wrote for a package that depends on `http`:
 
 ```text
 Lock {
@@ -296,7 +297,7 @@ Fields with their default value are left out.
 
 ## Fetched packages
 
-Each fetched package is unpacked read-only into `v1/pkgs/` in [Blood's cache](cli#the-store), in a folder named after its hash. Blood checks it against the lock file, so a changed, missing or added file is refused. To restore one, make it writable with `chmod -R u+w`, delete it and run `blood pkg fetch`.
+Blood unpacks each fetched package read-only into `v1/pkgs/` in [Blood's cache](cli#the-store), in a folder named after its hash. It checks the folder against the lock file and refuses it if a file was changed, removed or added. To restore one, make it writable with `chmod -R u+w`, delete it and run `blood pkg fetch`.
 
 A single package can hold up to 65,536 entries and 256 MiB, with folders at most 64 deep.
 

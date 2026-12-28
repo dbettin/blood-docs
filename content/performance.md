@@ -5,7 +5,7 @@ description: Run blood profile before you change anything, because it shows whic
 
 ## Profiling
 
-When you compare old and new code, run both on the same machine, change one thing at a time, and interleave the runs.
+To compare old and new code, run both on the same machine and change one thing at a time. Interleave the runs (old, new, old, new) instead of doing all of one first.
 
 | To find | Command |
 |---|---|
@@ -19,11 +19,11 @@ When you compare old and new code, run both on the same machine, change one thin
 | What runs most in a PGO profile | `blood profile --profdata PATH` (counts, not time) |
 | The slow stage of the compiler | add `--self-profile` to any `blood` command |
 
-`blood profile` also compares the program's stdout across runs, rival programs and saved baselines, so add `--no-checksum` if your output changes from run to run.
+`blood profile` also checks that stdout matches across runs, `--against` programs and saved baselines. If your program's output changes from run to run, add `--no-checksum`.
 
 ## Writing benchmarks
 
-`blood bench` builds and runs every public function whose name starts with `bench_`. Each one takes a single `mut b: std.perf.Bencher`, loops while `b.step()` says so, and returns a `u64` so the work can't be optimized away.
+`blood bench` builds and runs every public function whose name starts with `bench_`. A benchmark takes one argument, `mut b: std.perf.Bencher`, and runs its work inside `while b.step() { ... }`. Return a `u64` from it, so the compiler can't optimize the work away.
 
 ```blood
 pub fn bench_sum(mut b: std.perf.Bencher) -> u64 {
@@ -42,11 +42,13 @@ blood bench --save before       # keep this run
 blood bench --compare before    # and compare a later one against it
 ```
 
-Keep the measured work inside the `while` loop. A benchmark can't have `needs`, `fails`, `requires` or type parameters, and if any benchmark `blood bench` selects declares `needs`, it runs none of them and exits 1, naming the function (`unsupported_service_needs` with `--json`). Provide an in-memory layer inside the body instead, or measure host services from `main` or a test.
+A benchmark can't have `needs`, `fails`, `requires` or type parameters. If any benchmark that `blood bench` selects declares `needs`, it runs none of them: it names the function and exits 1 (with `--json`, the error is `unsupported_service_needs`). When the code you measure uses a service (something it lists in `needs`), provide an in-memory layer, an implementation of that service, inside the benchmark body. To measure the real host services, time them from `main` or a test instead.
 
 ## Count allocations in a test
 
-Inside a program, `std.perf.now_ns()` reads a fast clock, and `std.perf.heap_allocs()`, `heap_bytes()` and `buffer_copies()` count allocations, bytes allocated and buffer copies on the current thread, so in parallel code you check inside each worker. `x.black_box()` keeps a number or `bool` from being optimized away. To test that a hot path doesn't allocate, warm the code up once, then check that a second run allocates nothing:
+Inside a program, `std.perf.now_ns()` reads a fast clock. `std.perf.heap_allocs()`, `heap_bytes()` and `buffer_copies()` count allocations, bytes allocated and buffer copies. They count only the current thread, so in parallel code you read them inside each worker. `x.black_box()` keeps a number or `bool` from being optimized away.
+
+To test that a hot path doesn't allocate, run it once to warm it up. Then check that a second run allocates nothing:
 
 ```blood
 fn total(xs: [u64]) -> u64 {
@@ -65,11 +67,11 @@ test "summing allocates nothing" {
 }
 ```
 
-[`@budget`](testing#budgets-in-tests) does the same thing as an attribute, and stops the program with `heap_budget_exceeded` at the allocation that broke the limit. Put it on a small test wrapper rather than on the hot function itself, because a budget keeps a function from being inlined.
+You can also set the limit with the [`@budget`](testing#budgets-in-tests) attribute. It stops the program with `heap_budget_exceeded` at the allocation that goes over. Put it on a small test wrapper rather than on the hot function itself, because a function with a budget can't be inlined.
 
 ## Overflow checks in release builds
 
-`blood build` keeps overflow checks in release builds, so arithmetic that overflows traps with `integer_overflow`. When you compare Blood with another language, give it the same checks (for Rust, `rustc -O -C overflow-checks=yes`) and the same CPU target.
+`blood build` keeps overflow checks in release builds. Arithmetic that overflows traps with `integer_overflow`. When you compare Blood with another language, give it the same checks (for Rust, `rustc -O -C overflow-checks=yes`) and the same CPU target.
 
 To wrap instead, mark the function:
 
@@ -100,7 +102,7 @@ test "wrapping hash step" {
 
 ## Avoiding copies
 
-Blood adds no hidden reference counts or copy-on-write, but some calls do clone because their signature returns an owned value. Each of these has a form that borrows instead:
+Blood never adds hidden reference counting or copy-on-write. Some calls do clone, though, because their signature returns an owned value. Each of these has a form that borrows instead:
 
 | This clones | This borrows |
 |---|---|
@@ -109,11 +111,13 @@ Blood adds no hidden reference counts or copy-on-write, but some calls do clone 
 | `Vec.slice(v, a, b)` | `v.view_of()[a..b]` |
 | `Vec.append_cloned(mut v, more)` | `append_move(mut v, move more)` |
 
-Reuse buffers where you can: `v.clear()` keeps its capacity, and `Vec.with_capacity<T>(n)` sizes one once. Build output in a `std.bytes.Bytes` with `push_str`, `push_bytes` and `push_u64`, and copy a run of bytes with `push_bytes(d[a..b])` instead of byte by byte. Calling `v.remove(0)` in a loop shifts the rest of the vector every time, so use `std.VecDeque` or a cursor, or reverse once and `pop`. Move big buffers instead of cloning them, and sort once at the end instead of inside the loop.
+Reuse buffers where you can. `v.clear()` keeps the vector's capacity, and `Vec.with_capacity<T>(n)` sizes a new one up front. Build output in a `std.bytes.Bytes` with `push_str`, `push_bytes` and `push_u64`; to copy a run of bytes, call `push_bytes(d[a..b])` once instead of pushing byte by byte.
+
+Avoid `v.remove(0)` in a loop. It shifts the rest of the vector every time. Use a `std.VecDeque` or a cursor, or reverse the vector once and `pop`. Move big buffers instead of cloning them. If you need sorted output, sort once at the end instead of inside the loop.
 
 ## Bounds-checked SIMD
 
-Safe Blood code can compare 32 bytes at a time. `std.simd.u8x32.load` is bounds-checked like any index, but the loop condition `pos + 32 <= data.len()` already proves the load stays inside the slice, so a release build drops the extra check:
+Safe Blood code can compare 32 bytes at a time. `std.simd.u8x32.load` is bounds-checked like any index. Here, though, the loop condition `pos + 32 <= data.len()` already proves that the load stays inside the slice, and a release build drops the extra check:
 
 ```blood
 fn has_byte(data: [u8], b: u8) -> bool {
@@ -134,10 +138,10 @@ test "finds a byte in the tail and in a full block" {
 }
 ```
 
-Blood has no `unsafe` keyword. `blood profile ENTRY --static` lists the bounds checks and traps a hot loop still has after optimization, and `--prove` counts the ones the compiler removed. Blood's WebAssembly benchmark module, which is smaller than Rust's, contains no unsafe code.
+Blood has no `unsafe` keyword. To see the bounds checks and traps a hot loop still has after optimization, run `blood profile ENTRY --static`. `--prove` counts the ones the compiler removed. Blood's WebAssembly benchmark module is smaller than Rust's, with no unsafe code in it.
 
 ## SIMD and parallel loops
 
-`std.simd` has fixed-width vectors such as `u8x32` with `load_slice` and `store_slice`. For data-parallel loops, [`std.tasks.par_for_chunks_mut`](parallelism) splits a slice across the task pool. Pad atomics that different threads write with `std.sync.CachePadded<T>` so they don't share a cache line.
+`std.simd` has fixed-width vectors such as `u8x32` with `load_slice` and `store_slice`. For data-parallel loops, [`std.tasks.par_for_chunks_mut`](parallelism) splits a slice into chunks and runs them on the threads of the task pool. Pad atomics that different threads write with `std.sync.CachePadded<T>` so they don't share a cache line.
 
 The [benchmarks](benchmarks) page compares Blood with Rust and C.
