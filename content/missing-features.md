@@ -17,6 +17,7 @@ Some of these were left out on purpose and others aren't built yet.
 | [`String` and `&str`](#no-string-type) | `str` and `view str` |
 | [Block comments](#smaller-gaps) | `//` on each line |
 | [Guaranteed tail calls](#smaller-gaps) | `loop` with `continue(...)` |
+| [An async runtime](#no-async-runtime) | `http.serve` for a web server, or `std.sys.Poll` for other programs with many sockets |
 | [Feature flags](#no-feature-flags) | A separate package for the optional code |
 | [A docs generator](documenting#build-your-own-reference) | The JSON from `blood show --docs` |
 
@@ -119,6 +120,18 @@ There's no `v.iter()` or `m.iter()`, and no `first()` or `last()`:
 ## No String type
 
 There's no `String`, `&str` or `Substring`. [`str`](text-bytes) is the owned UTF-8 string, and it stores up to 23 bytes inline without allocating. When you want to look at part of a string, use a `view str`. Build large text or binary data in a `std.bytes.Bytes`.
+
+## No async runtime
+
+Blood has no `async` or `await`, and nothing like Go's goroutines. While a task waits, for a timer or a reply from another server, it keeps a whole OS thread to itself.
+
+The [task pool](structured-concurrency#running-tasks) has a limited number of those threads. With 1 to 16 CPUs there are normally 254, and `main` uses one of them. In a test on a 4-CPU machine with Blood 0.0.26, 1,000 tasks were forked that all waited on one channel, and only 253 of them started. The rest have to queue until one of those finishes. If the 253 are waiting for something a queued task was going to send, the program hangs.
+
+A web server doesn't need a task for each connection. `http.serve` looks after all of them from one thread and keeps up to 10,000 open by default. Your handlers run on that same thread. In another test, one handler that slept for three seconds held up every other request until it finished. `http.serve` has no way to move a slow route to another thread. A server built on `http.Exchange` can, by sending the route to an `http.WorkerPool`. Blood's [LLM gateway example](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/llm-gateway) works this way, and its test keeps 1,024 streams open with four workers.
+
+If you're not using HTTP, one thread can watch many sockets with [`std.sys.Poll`](files-processes#sockets).
+
+The Blood team hasn't announced an async runtime. [Issue #1881](https://github.com/anomalyco/blood/issues/1881) is the open request to stop waiting tasks from holding a thread. Nathan Flurry's [Myaku](https://github.com/NathanFlurry/myaku) is a fork that adds an async runtime to Blood 0.0.19. Its README calls it experimental and not maintained.
 
 ## No feature flags
 

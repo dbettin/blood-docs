@@ -202,7 +202,9 @@ A Blood task can't change a local declared outside it. Instead, have each task r
 
 A goroutine starts with a few kilobytes of stack. Go's scheduler is mature enough that a server can hold hundreds of thousands of goroutines, each one blocked on its own connection. `select` can wait on any mix of channels.
 
-A Blood task that's waiting holds on to an OS thread. On a machine with up to 16 cores, the pool has [room for 254](std-tasks#std-tasks-Tasks-carrier_limit) of them, and the rest queue until one finishes. So a server with thousands of open connections has to be written as an event loop with `std.sys.Poll`.
+A Blood task that's waiting holds on to an OS thread. On a machine with up to 16 cores, the pool has [room for 254](std-tasks#std-tasks-Tasks-carrier_limit) of them, and the rest queue until one finishes. Blood has [no async runtime](missing-features#no-async-runtime) to get around this.
+
+You can still write a web server with thousands of open connections, because `http.serve` handles them all on one thread. Go's `net/http` gives each connection its own goroutine, and a slow handler there doesn't hold up the others. With `http.serve` it does. For protocols other than HTTP, you write the event loop yourself with `std.sys.Poll`.
 
 </div>
 

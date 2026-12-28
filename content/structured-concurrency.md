@@ -15,6 +15,8 @@ A function that starts tasks lists the `std.tasks.Tasks` service in its `needs`.
 | `std.tasks.Tasks.Deterministic` | As fibers with a seeded scheduler. Same order every run; for tests. |
 | `std.tasks.SimClock` | Adds simulated time to `Deterministic`, so sleeps take no real time |
 
+Under `PoolTasks`, a task keeps its thread while it waits. On a machine with 1 to 16 CPUs, about 250 tasks can wait at once, and any you fork after that queue until one finishes. [No async runtime](missing-features#no-async-runtime) covers what to do when you need more.
+
 ## all
 
 ```blood

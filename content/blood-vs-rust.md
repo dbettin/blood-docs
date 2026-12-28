@@ -24,6 +24,7 @@ The Rust examples were compiled with Rust 1.100.1 and the Blood examples with {{
 | Unsafe code | `std.Unsafe`, closed to packages you download | `unsafe` blocks, in any crate |
 | Dependencies | Get no file, network or C access until you grant it | Run with your program's access |
 | Concurrency | `race`, `all` and `scope` are in the language | Threads in std; `async` with a runtime you pick |
+| Tasks waiting at once | About 250 on most machines, because [each one holds a thread](missing-features#no-async-runtime) | Many thousands, with an `async` runtime such as Tokio |
 | Trait objects | Not yet | `dyn Trait` |
 | Closures | Only passed to calls, not stored | Can be stored and returned |
 | Packages | About 90 in the Blood repository, added with `blood pkg add` | crates.io |
