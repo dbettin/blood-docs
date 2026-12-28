@@ -37,12 +37,18 @@ pub fn read_abouts(readme: str) -> Map<str, About> {
 }
 
 /// The packages the README's warning calls unaudited: the backticked names on the line that says
-/// so, other than std's.
+/// so, other than std's, and every package listed under `## Cryptography`, since the warning's
+/// list doesn't keep up with new ones (0.0.26 added `crypto` without naming it there).
 pub fn read_unaudited(readme: str) -> Set<str> {
     let out: Set<str> = Set.new()
+    let in_crypto = false
     for line in readme.lines() {
-        if !line.contains("unaudited") { continue }
-        let parts = line.split("`")
+        if line.starts_with("## ") { in_crypto = line[3..line.len()].trim() == "Cryptography" }
+        let listed = in_crypto && line.starts_with("- `")
+        if !listed && !line.contains("unaudited") { continue }
+        // A list line names its packages before the colon; its description may quote others.
+        let names = if listed { line[0..(line.find(": ") ?? line.len())].clone() } else { line.clone() }
+        let parts = names.split("`")
         let i: u64 = 1
         while i < parts.len() {
             let name = parts[i].clone()

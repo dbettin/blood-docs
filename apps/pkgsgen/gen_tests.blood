@@ -64,3 +64,11 @@ test "a tag pins installs only when it is the commit that was read" {
     let none: Vec<(str, str)> = [("nightly", "c2")]
     assert pick_tag(none, "c2") == ("", "")
 }
+
+test "unaudited: the warning's names and everything listed under Cryptography, not what they mention" {
+    let readme = "> **Warning:** unaudited: `std.crypto`, `tls`, and `jwt`.\n\n## Cryptography\n\n- `crypto` (early): swappable service, see `csv`\n- `merkle`, `merkle.sha`: trees\n\n## Data\n\n- `csv`: tables\n"
+    let u = read_unaudited(readme)
+    for n in ["tls", "jwt", "crypto", "merkle", "merkle.sha"] { assert u.contains(n) }
+    assert !u.contains("csv")
+    assert !u.contains("std.crypto")
+}

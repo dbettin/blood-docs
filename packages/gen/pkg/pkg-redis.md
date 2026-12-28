@@ -7,14 +7,14 @@ description: Early. A Redis client. 211 public items.
 blood pkg add redis
 ```
 
-This page has the README from [pkg/redis](https://github.com/anomalyco/blood/tree/v0.0.24/pkg/redis) at v0.0.24, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/redis](https://github.com/anomalyco/blood/tree/v0.0.26/pkg/redis) at v0.0.26, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 Pure-Blood RESP2/RESP3 bounded incremental codec and Redis client (`namespace redis`). Zero `unsafe` and zero C FFI; depends on `std`, `pkg/tls`, and `pkg/tls/io` for optional TLS 1.3 (`rediss://`) connections. Host I/O flows through `std.sys.{Net, Dns, Poll, Clock, Random, TlsRoots}`.
 
 > [!WARNING]
 > **Blood TLS is early pre-alpha and unaudited. Do not use it in production.** APIs will change.
 >
-> `redis` uses TLS 1.3 (`rediss://`, `TlsMode.Require`, `TlsMode.VerifyFull`) via `pkg/tls/io` and [Blood's TLS 1.3 implementation](pkg-tls) when configured with TLS. See the [security policy](https://github.com/anomalyco/blood/blob/v0.0.24/.github/SECURITY.md).
+> `redis` uses TLS 1.3 (`rediss://`, `TlsMode.Require`, `TlsMode.VerifyFull`) via `pkg/tls/io` and [Blood's TLS 1.3 implementation](pkg-tls) when configured with TLS. See the [security policy](https://github.com/anomalyco/blood/blob/v0.0.26/.github/SECURITY.md).
 
 ## Modules
 
@@ -58,24 +58,24 @@ let replies = client.exec_pipeline(move pipe)?
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.24. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="redis-AttributedValue"><a class="ref-name" href="#redis-AttributedValue">redis.AttributedValue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L95" target="_blank" rel="noopener" title="redis.AttributedValue on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-AttributedValue"><a class="ref-name" href="#redis-AttributedValue">redis.AttributedValue</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L109" target="_blank" rel="noopener" title="redis.AttributedValue on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub struct AttributedValue { attrs: std.Vec<MapEntry>, value: Value }
+pub struct redis.AttributedValue { attrs: std.Vec<MapEntry>, value: Value }
 ```
 
 Payload behind `Value.Attributed`, stored out-of-line so `sizeof(Value)` stays `32` bytes.
 
-<div class="ref-item" id="redis-Client"><a class="ref-name" href="#redis-Client">redis.Client</a><a class="ref-of" href="#of-redis-Client">85 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L13" target="_blank" rel="noopener" title="redis.Client on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client"><a class="ref-name" href="#redis-Client">redis.Client</a><a class="ref-of" href="#of-redis-Client">85 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L13" target="_blank" rel="noopener" title="redis.Client on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub linear struct Client
+pub linear struct redis.Client
 ```
 
 Linear Redis client connection. Must be closed with `Client.close`.
@@ -84,34 +84,34 @@ Linear Redis client connection. Must be closed with `Client.close`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-Client-append" data-of="redis.Client"><a class="ref-name" href="#redis-Client-append">redis.Client.append</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L696" target="_blank" rel="noopener" title="redis.Client.append on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-append" data-of="redis.Client"><a class="ref-name" href="#redis-Client-append">redis.Client.append</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L698" target="_blank" rel="noopener" title="redis.Client.append on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.append(mut c: Client, key: str, value: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.append(mut c: Client, key: str, value: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `APPEND <key> <value>` — returns new byte length.
 
-<div class="ref-item" id="redis-Client-client_id" data-of="redis.Client"><a class="ref-name" href="#redis-Client-client_id">redis.Client.client_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L44" target="_blank" rel="noopener" title="redis.Client.client_id on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-client_id" data-of="redis.Client"><a class="ref-name" href="#redis-Client-client_id">redis.Client.client_id</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L44" target="_blank" rel="noopener" title="redis.Client.client_id on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.client_id(c: Client) -> i64
+pub fn redis.Client.client_id(c: Client) -> i64
 ```
 
 Server-assigned client connection ID reported by `HELLO 3` (`0` in RESP2 mode).
 
-<div class="ref-item" id="redis-Client-close" data-of="redis.Client"><a class="ref-name" href="#redis-Client-close">redis.Client.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L58" target="_blank" rel="noopener" title="redis.Client.close on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-close" data-of="redis.Client"><a class="ref-name" href="#redis-Client-close">redis.Client.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L58" target="_blank" rel="noopener" title="redis.Client.close on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.close(move c: Client) needs { std.sys.Net, std.sys.Poll }
+pub fn redis.Client.close(move c: Client) needs { std.sys.Net, std.sys.Poll }
 ```
 
 Closes the underlying TCP/TLS socket cleanly.
 
-<div class="ref-item" id="redis-Client-cmd" data-of="redis.Client"><a class="ref-name" href="#redis-Client-cmd">redis.Client.cmd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L383" target="_blank" rel="noopener" title="redis.Client.cmd on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-cmd" data-of="redis.Client"><a class="ref-name" href="#redis-Client-cmd">redis.Client.cmd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L418" target="_blank" rel="noopener" title="redis.Client.cmd on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.cmd(mut c: Client, args: [Arg]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.cmd(mut c: Client, args: [Arg]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 Sends an arbitrary command encoded from `args`, returning the server's `Value` reply.
@@ -127,10 +127,10 @@ by `limits.max_aggregate_len` and `max_pipeline_rx_bytes`. Unexpected replies (s
 in `MULTI`), mid-batch server errors, and `SUNSUBSCRIBE` errors after a confirmation (including
 `NOPERM` on the barrier `PING`) close the connection.
 
-<div class="ref-item" id="redis-Client-cmd_raw" data-of="redis.Client"><a class="ref-name" href="#redis-Client-cmd_raw">redis.Client.cmd_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L396" target="_blank" rel="noopener" title="redis.Client.cmd_raw on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-cmd_raw" data-of="redis.Client"><a class="ref-name" href="#redis-Client-cmd_raw">redis.Client.cmd_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L431" target="_blank" rel="noopener" title="redis.Client.cmd_raw on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.cmd_raw(mut c: Client, args: [Arg]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.cmd_raw(mut c: Client, args: [Arg]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 Sends an arbitrary command encoded from `args`, returning the raw `Value` (including
@@ -139,132 +139,132 @@ Pub/Sub subscription commands follow `Client.cmd` while keeping raw wire wrapper
 mid-batch server errors and `SUNSUBSCRIBE` errors after a confirmation (including `NOPERM` on
 the barrier `PING`) still close the connection.
 
-<div class="ref-item" id="redis-Client-cmd_strs" data-of="redis.Client"><a class="ref-name" href="#redis-Client-cmd_strs">redis.Client.cmd_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L406" target="_blank" rel="noopener" title="redis.Client.cmd_strs on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-cmd_strs" data-of="redis.Client"><a class="ref-name" href="#redis-Client-cmd_strs">redis.Client.cmd_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L441" target="_blank" rel="noopener" title="redis.Client.cmd_strs on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.cmd_strs(mut c: Client, args: [str]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.cmd_strs(mut c: Client, args: [str]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 Sends an arbitrary command from string arguments, returning the server's `Value` reply.
 Follows the same error and Pub/Sub framing rules as `Client.cmd`.
 
-<div class="ref-item" id="redis-Client-connect" data-of="redis.Client"><a class="ref-name" href="#redis-Client-connect">redis.Client.connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L641" target="_blank" rel="noopener" title="redis.Client.connect on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-connect" data-of="redis.Client"><a class="ref-name" href="#redis-Client-connect">redis.Client.connect</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L621" target="_blank" rel="noopener" title="redis.Client.connect on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.connect(config: Config) -> Client needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { Error }
+pub fn redis.Client.connect(config: Config) -> Client needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { Error }
 ```
 
 Connects to a Redis server using `config` and system TLS trust roots (when TLS is enabled).
 
-<div class="ref-item" id="redis-Client-connect_url" data-of="redis.Client"><a class="ref-name" href="#redis-Client-connect_url">redis.Client.connect_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L679" target="_blank" rel="noopener" title="redis.Client.connect_url on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-connect_url" data-of="redis.Client"><a class="ref-name" href="#redis-Client-connect_url">redis.Client.connect_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L649" target="_blank" rel="noopener" title="redis.Client.connect_url on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.connect_url(url: str) -> Client needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { Error }
+pub fn redis.Client.connect_url(url: str) -> Client needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } fails { Error }
 ```
 
 Connects to a Redis server using a `redis://` or `rediss://` URI.
 
-<div class="ref-item" id="redis-Client-connect_with_fd" data-of="redis.Client"><a class="ref-name" href="#redis-Client-connect_with_fd">redis.Client.connect_with_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L720" target="_blank" rel="noopener" title="redis.Client.connect_with_fd on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-connect_with_fd" data-of="redis.Client"><a class="ref-name" href="#redis-Client-connect_with_fd">redis.Client.connect_with_fd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L681" target="_blank" rel="noopener" title="redis.Client.connect_with_fd on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.connect_with_fd(config: Config, move fd: std.os.Fd) -> Client needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.connect_with_fd(config: Config, move fd: std.os.Fd) -> Client needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 Wraps an already-connected socket descriptor (`std.os.Fd`) and runs the Redis startup handshake
 (useful for `std.sim.SimNet` tests and custom transports).
 
-<div class="ref-item" id="redis-Client-connect_with_roots" data-of="redis.Client"><a class="ref-name" href="#redis-Client-connect_with_roots">redis.Client.connect_with_roots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L688" target="_blank" rel="noopener" title="redis.Client.connect_with_roots on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-connect_with_roots" data-of="redis.Client"><a class="ref-name" href="#redis-Client-connect_with_roots">redis.Client.connect_with_roots</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L658" target="_blank" rel="noopener" title="redis.Client.connect_with_roots on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.connect_with_roots(config: Config, move roots: tls.TrustStore) -> Client needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { Error }
+pub fn redis.Client.connect_with_roots(config: Config, move roots: tls.TrustStore) -> Client needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random } fails { Error }
 ```
 
 Connects to a Redis server using `config` and an explicit `tls.TrustStore`.
 
-<div class="ref-item" id="redis-Client-dbsize" data-of="redis.Client"><a class="ref-name" href="#redis-Client-dbsize">redis.Client.dbsize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L476" target="_blank" rel="noopener" title="redis.Client.dbsize on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-dbsize" data-of="redis.Client"><a class="ref-name" href="#redis-Client-dbsize">redis.Client.dbsize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L500" target="_blank" rel="noopener" title="redis.Client.dbsize on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.dbsize(mut c: Client) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.dbsize(mut c: Client) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `DBSIZE`.
 
-<div class="ref-item" id="redis-Client-decr" data-of="redis.Client"><a class="ref-name" href="#redis-Client-decr">redis.Client.decr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L755" target="_blank" rel="noopener" title="redis.Client.decr on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-decr" data-of="redis.Client"><a class="ref-name" href="#redis-Client-decr">redis.Client.decr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L744" target="_blank" rel="noopener" title="redis.Client.decr on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.decr(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.decr(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `DECR <key>`.
 
-<div class="ref-item" id="redis-Client-decr_by" data-of="redis.Client"><a class="ref-name" href="#redis-Client-decr_by">redis.Client.decr_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L765" target="_blank" rel="noopener" title="redis.Client.decr_by on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-decr_by" data-of="redis.Client"><a class="ref-name" href="#redis-Client-decr_by">redis.Client.decr_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L750" target="_blank" rel="noopener" title="redis.Client.decr_by on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.decr_by(mut c: Client, key: str, delta: i64) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.decr_by(mut c: Client, key: str, delta: i64) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `DECRBY <key> <delta>`.
 
-<div class="ref-item" id="redis-Client-del" data-of="redis.Client"><a class="ref-name" href="#redis-Client-del">redis.Client.del</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L779" target="_blank" rel="noopener" title="redis.Client.del on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-del" data-of="redis.Client"><a class="ref-name" href="#redis-Client-del">redis.Client.del</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L764" target="_blank" rel="noopener" title="redis.Client.del on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.del(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.del(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `DEL <key>` — returns number of removed keys (`0` or `1`).
 
-<div class="ref-item" id="redis-Client-del_many" data-of="redis.Client"><a class="ref-name" href="#redis-Client-del_many">redis.Client.del_many</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L789" target="_blank" rel="noopener" title="redis.Client.del_many on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-del_many" data-of="redis.Client"><a class="ref-name" href="#redis-Client-del_many">redis.Client.del_many</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L770" target="_blank" rel="noopener" title="redis.Client.del_many on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.del_many(mut c: Client, keys: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.del_many(mut c: Client, keys: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `DEL <keys...>`.
 
-<div class="ref-item" id="redis-Client-discard_tx" data-of="redis.Client"><a class="ref-name" href="#redis-Client-discard_tx">redis.Client.discard_tx</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1337" target="_blank" rel="noopener" title="redis.Client.discard_tx on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-discard_tx" data-of="redis.Client"><a class="ref-name" href="#redis-Client-discard_tx">redis.Client.discard_tx</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1201" target="_blank" rel="noopener" title="redis.Client.discard_tx on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.discard_tx(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.discard_tx(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `DISCARD`.
 
-<div class="ref-item" id="redis-Client-dropped_pushes" data-of="redis.Client"><a class="ref-name" href="#redis-Client-dropped_pushes">redis.Client.dropped_pushes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L50" target="_blank" rel="noopener" title="redis.Client.dropped_pushes on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-dropped_pushes" data-of="redis.Client"><a class="ref-name" href="#redis-Client-dropped_pushes">redis.Client.dropped_pushes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L50" target="_blank" rel="noopener" title="redis.Client.dropped_pushes on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.dropped_pushes(c: Client) -> u64
+pub fn redis.Client.dropped_pushes(c: Client) -> u64
 ```
 
 Number of out-of-band RESP3 push frames dropped because the queue count or byte limit was reached.
 
-<div class="ref-item" id="redis-Client-echo" data-of="redis.Client"><a class="ref-name" href="#redis-Client-echo">redis.Client.echo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L455" target="_blank" rel="noopener" title="redis.Client.echo on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-echo" data-of="redis.Client"><a class="ref-name" href="#redis-Client-echo">redis.Client.echo</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L483" target="_blank" rel="noopener" title="redis.Client.echo on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.echo(mut c: Client, message: str) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.echo(mut c: Client, message: str) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `ECHO <message>`.
 
-<div class="ref-item" id="redis-Client-eval" data-of="redis.Client"><a class="ref-name" href="#redis-Client-eval">redis.Client.eval</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1367" target="_blank" rel="noopener" title="redis.Client.eval on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-eval" data-of="redis.Client"><a class="ref-name" href="#redis-Client-eval">redis.Client.eval</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1225" target="_blank" rel="noopener" title="redis.Client.eval on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.eval(mut c: Client, script: str, keys: [str], args: [str]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.eval(mut c: Client, script: str, keys: [str], args: [str]) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `EVAL <script> <keys.len()> <keys...> <args...>`.
 
-<div class="ref-item" id="redis-Client-exec" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exec">redis.Client.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1323" target="_blank" rel="noopener" title="redis.Client.exec on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-exec" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exec">redis.Client.exec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1190" target="_blank" rel="noopener" title="redis.Client.exec on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.exec(mut c: Client) -> Option<Vec<Value>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.exec(mut c: Client) -> Option<Vec<Value>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `EXEC` — returns `.None` if aborted by a watched key, or `.Some(results)`.
 
-<div class="ref-item" id="redis-Client-exec_pipeline" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exec_pipeline">redis.Client.exec_pipeline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L286" target="_blank" rel="noopener" title="redis.Client.exec_pipeline on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-exec_pipeline" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exec_pipeline">redis.Client.exec_pipeline</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L274" target="_blank" rel="noopener" title="redis.Client.exec_pipeline on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.exec_pipeline(mut c: Client, move p: Pipeline) -> Vec<Result<Value, ServerError>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.exec_pipeline(mut c: Client, move p: Pipeline) -> Vec<Result<Value, ServerError>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 Executes every command in `p` in one pipelined batch, returning one `Result<Value, ServerError>`
@@ -274,19 +274,19 @@ Server-level command errors (such as `WRONGTYPE` or `ERR`) are captured in their
 `Result.Err(ServerError)` slots without aborting subsequent commands or closing the connection.
 Transport, timeout, buffer-limit, and protocol errors close the connection and fail with `Error`.
 
-<div class="ref-item" id="redis-Client-exec_pipeline_ok" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exec_pipeline_ok">redis.Client.exec_pipeline_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L423" target="_blank" rel="noopener" title="redis.Client.exec_pipeline_ok on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-exec_pipeline_ok" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exec_pipeline_ok">redis.Client.exec_pipeline_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L397" target="_blank" rel="noopener" title="redis.Client.exec_pipeline_ok on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.exec_pipeline_ok(mut c: Client, move p: Pipeline) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.exec_pipeline_ok(mut c: Client, move p: Pipeline) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 Executes every command in `p` in one pipelined batch, draining all replies to keep the
 connection synchronized and failing with the first `Error.Server` if any slot returned an error.
 
-<div class="ref-item" id="redis-Client-exec_pipeline_tape" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exec_pipeline_tape">redis.Client.exec_pipeline_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L352" target="_blank" rel="noopener" title="redis.Client.exec_pipeline_tape on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-exec_pipeline_tape" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exec_pipeline_tape">redis.Client.exec_pipeline_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L333" target="_blank" rel="noopener" title="redis.Client.exec_pipeline_tape on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.exec_pipeline_tape(mut c: Client, move p: Pipeline, mut tape: RespTape) -> Vec<u64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.exec_pipeline_tape(mut c: Client, move p: Pipeline, mut tape: RespTape) -> Vec<u64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 Executes every command in `p` in one pipelined batch, decoding all replies directly into the
@@ -298,436 +298,436 @@ once `tape` is warmed. Out-of-band RESP3 `Push` frames are routed to `c`'s push 
 `Attribute` frames are unwrapped to their value node index. Server errors remain inspectable as
 `TapeKind.SimpleError` / `TapeKind.BulkError` nodes inside `tape`.
 
-<div class="ref-item" id="redis-Client-exists" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exists">redis.Client.exists</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L801" target="_blank" rel="noopener" title="redis.Client.exists on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-exists" data-of="redis.Client"><a class="ref-name" href="#redis-Client-exists">redis.Client.exists</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L782" target="_blank" rel="noopener" title="redis.Client.exists on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.exists(mut c: Client, key: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.exists(mut c: Client, key: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `EXISTS <key>`.
 
-<div class="ref-item" id="redis-Client-expire" data-of="redis.Client"><a class="ref-name" href="#redis-Client-expire">redis.Client.expire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L811" target="_blank" rel="noopener" title="redis.Client.expire on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-expire" data-of="redis.Client"><a class="ref-name" href="#redis-Client-expire">redis.Client.expire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L788" target="_blank" rel="noopener" title="redis.Client.expire on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.expire(mut c: Client, key: str, seconds: i64) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.expire(mut c: Client, key: str, seconds: i64) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `EXPIRE <key> <seconds>` — returns `true` if timeout was set.
 
-<div class="ref-item" id="redis-Client-flushdb" data-of="redis.Client"><a class="ref-name" href="#redis-Client-flushdb">redis.Client.flushdb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L485" target="_blank" rel="noopener" title="redis.Client.flushdb on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-flushdb" data-of="redis.Client"><a class="ref-name" href="#redis-Client-flushdb">redis.Client.flushdb</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L506" target="_blank" rel="noopener" title="redis.Client.flushdb on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.flushdb(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.flushdb(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `FLUSHDB`.
 
-<div class="ref-item" id="redis-Client-get" data-of="redis.Client"><a class="ref-name" href="#redis-Client-get">redis.Client.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L498" target="_blank" rel="noopener" title="redis.Client.get on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-get" data-of="redis.Client"><a class="ref-name" href="#redis-Client-get">redis.Client.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L516" target="_blank" rel="noopener" title="redis.Client.get on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.get(mut c: Client, key: str) -> Option<Vec<u8>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.get(mut c: Client, key: str) -> Option<Vec<u8>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `GET <key>` returning raw bytes or `.None`.
 
-<div class="ref-item" id="redis-Client-get_f64" data-of="redis.Client"><a class="ref-name" href="#redis-Client-get_f64">redis.Client.get_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L533" target="_blank" rel="noopener" title="redis.Client.get_f64 on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-get_f64" data-of="redis.Client"><a class="ref-name" href="#redis-Client-get_f64">redis.Client.get_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L536" target="_blank" rel="noopener" title="redis.Client.get_f64 on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.get_f64(mut c: Client, key: str) -> Option<f64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.get_f64(mut c: Client, key: str) -> Option<f64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `GET <key>` parsed as `Option<f64>`.
 
-<div class="ref-item" id="redis-Client-get_i64" data-of="redis.Client"><a class="ref-name" href="#redis-Client-get_i64">redis.Client.get_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L518" target="_blank" rel="noopener" title="redis.Client.get_i64 on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-get_i64" data-of="redis.Client"><a class="ref-name" href="#redis-Client-get_i64">redis.Client.get_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L528" target="_blank" rel="noopener" title="redis.Client.get_i64 on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.get_i64(mut c: Client, key: str) -> Option<i64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.get_i64(mut c: Client, key: str) -> Option<i64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `GET <key>` parsed as `Option<i64>`.
 
-<div class="ref-item" id="redis-Client-get_str" data-of="redis.Client"><a class="ref-name" href="#redis-Client-get_str">redis.Client.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L508" target="_blank" rel="noopener" title="redis.Client.get_str on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-get_str" data-of="redis.Client"><a class="ref-name" href="#redis-Client-get_str">redis.Client.get_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L522" target="_blank" rel="noopener" title="redis.Client.get_str on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.get_str(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.get_str(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `GET <key>` returning UTF-8 `str` or `.None`.
 
-<div class="ref-item" id="redis-Client-getdel" data-of="redis.Client"><a class="ref-name" href="#redis-Client-getdel">redis.Client.getdel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L707" target="_blank" rel="noopener" title="redis.Client.getdel on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-getdel" data-of="redis.Client"><a class="ref-name" href="#redis-Client-getdel">redis.Client.getdel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L704" target="_blank" rel="noopener" title="redis.Client.getdel on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.getdel(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.getdel(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `GETDEL <key>`.
 
-<div class="ref-item" id="redis-Client-hdel" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hdel">redis.Client.hdel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L953" target="_blank" rel="noopener" title="redis.Client.hdel on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-hdel" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hdel">redis.Client.hdel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L904" target="_blank" rel="noopener" title="redis.Client.hdel on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.hdel(mut c: Client, key: str, field: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.hdel(mut c: Client, key: str, field: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `HDEL <key> <field>`.
 
-<div class="ref-item" id="redis-Client-hget" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hget">redis.Client.hget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L930" target="_blank" rel="noopener" title="redis.Client.hget on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-hget" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hget">redis.Client.hget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L886" target="_blank" rel="noopener" title="redis.Client.hget on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.hget(mut c: Client, key: str, field: str) -> Option<Vec<u8>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.hget(mut c: Client, key: str, field: str) -> Option<Vec<u8>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `HGET <key> <field>` returning raw bytes or `.None`.
 
-<div class="ref-item" id="redis-Client-hget_str" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hget_str">redis.Client.hget_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L919" target="_blank" rel="noopener" title="redis.Client.hget_str on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-hget_str" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hget_str">redis.Client.hget_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L880" target="_blank" rel="noopener" title="redis.Client.hget_str on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.hget_str(mut c: Client, key: str, field: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.hget_str(mut c: Client, key: str, field: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `HGET <key> <field>` returning UTF-8 `str` or `.None`.
 
-<div class="ref-item" id="redis-Client-hgetall" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hgetall">redis.Client.hgetall</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L974" target="_blank" rel="noopener" title="redis.Client.hgetall on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-hgetall" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hgetall">redis.Client.hgetall</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L916" target="_blank" rel="noopener" title="redis.Client.hgetall on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.hgetall(mut c: Client, key: str) -> Vec<(str, str)> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.hgetall(mut c: Client, key: str) -> Vec<(str, str)> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `HGETALL <key>` — handles both RESP3 `Map` and RESP2 flat `Array`.
 
-<div class="ref-item" id="redis-Client-hincrby" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hincrby">redis.Client.hincrby</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1010" target="_blank" rel="noopener" title="redis.Client.hincrby on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-hincrby" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hincrby">redis.Client.hincrby</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L948" target="_blank" rel="noopener" title="redis.Client.hincrby on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.hincrby(mut c: Client, key: str, field: str, delta: i64) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.hincrby(mut c: Client, key: str, field: str, delta: i64) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `HINCRBY <key> <field> <delta>`.
 
-<div class="ref-item" id="redis-Client-hlen" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hlen">redis.Client.hlen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L964" target="_blank" rel="noopener" title="redis.Client.hlen on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-hlen" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hlen">redis.Client.hlen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L910" target="_blank" rel="noopener" title="redis.Client.hlen on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.hlen(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.hlen(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `HLEN <key>`.
 
-<div class="ref-item" id="redis-Client-hset" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hset">redis.Client.hset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L941" target="_blank" rel="noopener" title="redis.Client.hset on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-hset" data-of="redis.Client"><a class="ref-name" href="#redis-Client-hset">redis.Client.hset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L892" target="_blank" rel="noopener" title="redis.Client.hset on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.hset(mut c: Client, key: str, field: str, value: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.hset(mut c: Client, key: str, field: str, value: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `HSET <key> <field> <value>` — returns number of newly added fields.
 
-<div class="ref-item" id="redis-Client-incr" data-of="redis.Client"><a class="ref-name" href="#redis-Client-incr">redis.Client.incr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L721" target="_blank" rel="noopener" title="redis.Client.incr on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-incr" data-of="redis.Client"><a class="ref-name" href="#redis-Client-incr">redis.Client.incr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L714" target="_blank" rel="noopener" title="redis.Client.incr on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.incr(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.incr(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `INCR <key>`.
 
-<div class="ref-item" id="redis-Client-incr_by" data-of="redis.Client"><a class="ref-name" href="#redis-Client-incr_by">redis.Client.incr_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L731" target="_blank" rel="noopener" title="redis.Client.incr_by on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-incr_by" data-of="redis.Client"><a class="ref-name" href="#redis-Client-incr_by">redis.Client.incr_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L720" target="_blank" rel="noopener" title="redis.Client.incr_by on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.incr_by(mut c: Client, key: str, delta: i64) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.incr_by(mut c: Client, key: str, delta: i64) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `INCRBY <key> <delta>`.
 
-<div class="ref-item" id="redis-Client-incr_by_float" data-of="redis.Client"><a class="ref-name" href="#redis-Client-incr_by_float">redis.Client.incr_by_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L741" target="_blank" rel="noopener" title="redis.Client.incr_by_float on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-incr_by_float" data-of="redis.Client"><a class="ref-name" href="#redis-Client-incr_by_float">redis.Client.incr_by_float</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L730" target="_blank" rel="noopener" title="redis.Client.incr_by_float on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.incr_by_float(mut c: Client, key: str, delta: f64) -> f64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.incr_by_float(mut c: Client, key: str, delta: f64) -> f64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `INCRBYFLOAT <key> <delta>`.
 
-<div class="ref-item" id="redis-Client-is_closed" data-of="redis.Client"><a class="ref-name" href="#redis-Client-is_closed">redis.Client.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L35" target="_blank" rel="noopener" title="redis.Client.is_closed on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-is_closed" data-of="redis.Client"><a class="ref-name" href="#redis-Client-is_closed">redis.Client.is_closed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L35" target="_blank" rel="noopener" title="redis.Client.is_closed on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.is_closed(c: Client) -> bool
+pub fn redis.Client.is_closed(c: Client) -> bool
 ```
 
 True once the connection has suffered a fatal I/O, timeout, or framing error and cannot be reused.
 
-<div class="ref-item" id="redis-Client-key_type" data-of="redis.Client"><a class="ref-name" href="#redis-Client-key_type">redis.Client.key_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L865" target="_blank" rel="noopener" title="redis.Client.key_type on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-key_type" data-of="redis.Client"><a class="ref-name" href="#redis-Client-key_type">redis.Client.key_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L830" target="_blank" rel="noopener" title="redis.Client.key_type on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.key_type(mut c: Client, key: str) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.key_type(mut c: Client, key: str) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `TYPE <key>`.
 
-<div class="ref-item" id="redis-Client-llen" data-of="redis.Client"><a class="ref-name" href="#redis-Client-llen">redis.Client.llen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1073" target="_blank" rel="noopener" title="redis.Client.llen on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-llen" data-of="redis.Client"><a class="ref-name" href="#redis-Client-llen">redis.Client.llen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L987" target="_blank" rel="noopener" title="redis.Client.llen on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.llen(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.llen(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `LLEN <key>`.
 
-<div class="ref-item" id="redis-Client-lpop" data-of="redis.Client"><a class="ref-name" href="#redis-Client-lpop">redis.Client.lpop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1053" target="_blank" rel="noopener" title="redis.Client.lpop on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-lpop" data-of="redis.Client"><a class="ref-name" href="#redis-Client-lpop">redis.Client.lpop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L975" target="_blank" rel="noopener" title="redis.Client.lpop on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.lpop(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.lpop(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `LPOP <key>`.
 
-<div class="ref-item" id="redis-Client-lpush" data-of="redis.Client"><a class="ref-name" href="#redis-Client-lpush">redis.Client.lpush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1027" target="_blank" rel="noopener" title="redis.Client.lpush on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-lpush" data-of="redis.Client"><a class="ref-name" href="#redis-Client-lpush">redis.Client.lpush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L965" target="_blank" rel="noopener" title="redis.Client.lpush on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.lpush(mut c: Client, key: str, values: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.lpush(mut c: Client, key: str, values: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `LPUSH <key> <values...>`.
 
-<div class="ref-item" id="redis-Client-lrange" data-of="redis.Client"><a class="ref-name" href="#redis-Client-lrange">redis.Client.lrange</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1083" target="_blank" rel="noopener" title="redis.Client.lrange on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-lrange" data-of="redis.Client"><a class="ref-name" href="#redis-Client-lrange">redis.Client.lrange</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L993" target="_blank" rel="noopener" title="redis.Client.lrange on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.lrange(mut c: Client, key: str, start: i64, stop: i64) -> Vec<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.lrange(mut c: Client, key: str, start: i64, stop: i64) -> Vec<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `LRANGE <key> <start> <stop>`.
 
-<div class="ref-item" id="redis-Client-mget" data-of="redis.Client"><a class="ref-name" href="#redis-Client-mget">redis.Client.mget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L665" target="_blank" rel="noopener" title="redis.Client.mget on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-mget" data-of="redis.Client"><a class="ref-name" href="#redis-Client-mget">redis.Client.mget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L667" target="_blank" rel="noopener" title="redis.Client.mget on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.mget(mut c: Client, keys: [str]) -> Vec<Option<Vec<u8>>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.mget(mut c: Client, keys: [str]) -> Vec<Option<Vec<u8>>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `MGET <keys...>` returning raw `Option<Vec<u8>>` per requested key.
 
-<div class="ref-item" id="redis-Client-mget_str" data-of="redis.Client"><a class="ref-name" href="#redis-Client-mget_str">redis.Client.mget_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L650" target="_blank" rel="noopener" title="redis.Client.mget_str on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-mget_str" data-of="redis.Client"><a class="ref-name" href="#redis-Client-mget_str">redis.Client.mget_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L652" target="_blank" rel="noopener" title="redis.Client.mget_str on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.mget_str(mut c: Client, keys: [str]) -> Vec<Option<str>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.mget_str(mut c: Client, keys: [str]) -> Vec<Option<str>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `MGET <keys...>` returning one `Option<str>` per requested key.
 
-<div class="ref-item" id="redis-Client-mset" data-of="redis.Client"><a class="ref-name" href="#redis-Client-mset">redis.Client.mset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L680" target="_blank" rel="noopener" title="redis.Client.mset on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-mset" data-of="redis.Client"><a class="ref-name" href="#redis-Client-mset">redis.Client.mset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L682" target="_blank" rel="noopener" title="redis.Client.mset on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.mset(mut c: Client, pairs: [(str, str)]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.mset(mut c: Client, pairs: [(str, str)]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `MSET <k1 v1 k2 v2 ...>`.
 
-<div class="ref-item" id="redis-Client-multi" data-of="redis.Client"><a class="ref-name" href="#redis-Client-multi">redis.Client.multi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1314" target="_blank" rel="noopener" title="redis.Client.multi on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-multi" data-of="redis.Client"><a class="ref-name" href="#redis-Client-multi">redis.Client.multi</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1184" target="_blank" rel="noopener" title="redis.Client.multi on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.multi(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.multi(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `MULTI`.
 
-<div class="ref-item" id="redis-Client-next_push" data-of="redis.Client"><a class="ref-name" href="#redis-Client-next_push">redis.Client.next_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L482" target="_blank" rel="noopener" title="redis.Client.next_push on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-next_push" data-of="redis.Client"><a class="ref-name" href="#redis-Client-next_push">redis.Client.next_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L447" target="_blank" rel="noopener" title="redis.Client.next_push on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.next_push(mut c: Client) -> Vec<Value> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.next_push(mut c: Client) -> Vec<Value> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 Reads the next out-of-band RESP3 Push frame (returning immediately if one is already queued,
 or waiting for incoming server frames in Pub/Sub mode).
 
-<div class="ref-item" id="redis-Client-persist" data-of="redis.Client"><a class="ref-name" href="#redis-Client-persist">redis.Client.persist</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L855" target="_blank" rel="noopener" title="redis.Client.persist on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-persist" data-of="redis.Client"><a class="ref-name" href="#redis-Client-persist">redis.Client.persist</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L824" target="_blank" rel="noopener" title="redis.Client.persist on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.persist(mut c: Client, key: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.persist(mut c: Client, key: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `PERSIST <key>`.
 
-<div class="ref-item" id="redis-Client-pexpire" data-of="redis.Client"><a class="ref-name" href="#redis-Client-pexpire">redis.Client.pexpire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L823" target="_blank" rel="noopener" title="redis.Client.pexpire on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-pexpire" data-of="redis.Client"><a class="ref-name" href="#redis-Client-pexpire">redis.Client.pexpire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L800" target="_blank" rel="noopener" title="redis.Client.pexpire on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.pexpire(mut c: Client, key: str, millis: i64) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.pexpire(mut c: Client, key: str, millis: i64) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `PEXPIRE <key> <millis>`.
 
-<div class="ref-item" id="redis-Client-ping" data-of="redis.Client"><a class="ref-name" href="#redis-Client-ping">redis.Client.ping</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L419" target="_blank" rel="noopener" title="redis.Client.ping on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-ping" data-of="redis.Client"><a class="ref-name" href="#redis-Client-ping">redis.Client.ping</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L454" target="_blank" rel="noopener" title="redis.Client.ping on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.ping(mut c: Client) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.ping(mut c: Client) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `PING` — returns `"PONG"`.
 
-<div class="ref-item" id="redis-Client-ping_msg" data-of="redis.Client"><a class="ref-name" href="#redis-Client-ping_msg">redis.Client.ping_msg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L443" target="_blank" rel="noopener" title="redis.Client.ping_msg on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-ping_msg" data-of="redis.Client"><a class="ref-name" href="#redis-Client-ping_msg">redis.Client.ping_msg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L475" target="_blank" rel="noopener" title="redis.Client.ping_msg on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.ping_msg(mut c: Client, message: str) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.ping_msg(mut c: Client, message: str) -> str needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `PING <message>` — echoes `message`.
 
-<div class="ref-item" id="redis-Client-pop_push" data-of="redis.Client"><a class="ref-name" href="#redis-Client-pop_push">redis.Client.pop_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L53" target="_blank" rel="noopener" title="redis.Client.pop_push on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-pop_push" data-of="redis.Client"><a class="ref-name" href="#redis-Client-pop_push">redis.Client.pop_push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L53" target="_blank" rel="noopener" title="redis.Client.pop_push on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.pop_push(mut c: Client) -> Option<Vec<Value>>
+pub fn redis.Client.pop_push(mut c: Client) -> Option<Vec<Value>>
 ```
 
 Pops the oldest queued out-of-band RESP3 push frame without performing I/O.
 
-<div class="ref-item" id="redis-Client-protocol" data-of="redis.Client"><a class="ref-name" href="#redis-Client-protocol">redis.Client.protocol</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L38" target="_blank" rel="noopener" title="redis.Client.protocol on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-protocol" data-of="redis.Client"><a class="ref-name" href="#redis-Client-protocol">redis.Client.protocol</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L38" target="_blank" rel="noopener" title="redis.Client.protocol on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.protocol(c: Client) -> Protocol
+pub fn redis.Client.protocol(c: Client) -> Protocol
 ```
 
 Active wire protocol (`Protocol.Resp2` or `Protocol.Resp3`).
 
-<div class="ref-item" id="redis-Client-pttl" data-of="redis.Client"><a class="ref-name" href="#redis-Client-pttl">redis.Client.pttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L845" target="_blank" rel="noopener" title="redis.Client.pttl on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-pttl" data-of="redis.Client"><a class="ref-name" href="#redis-Client-pttl">redis.Client.pttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L818" target="_blank" rel="noopener" title="redis.Client.pttl on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.pttl(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.pttl(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `PTTL <key>`.
 
-<div class="ref-item" id="redis-Client-publish" data-of="redis.Client"><a class="ref-name" href="#redis-Client-publish">redis.Client.publish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1270" target="_blank" rel="noopener" title="redis.Client.publish on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-publish" data-of="redis.Client"><a class="ref-name" href="#redis-Client-publish">redis.Client.publish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1145" target="_blank" rel="noopener" title="redis.Client.publish on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.publish(mut c: Client, channel: str, message: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.publish(mut c: Client, channel: str, message: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `PUBLISH <channel> <message>` — returns number of receiving subscribers.
 
-<div class="ref-item" id="redis-Client-queued_pushes" data-of="redis.Client"><a class="ref-name" href="#redis-Client-queued_pushes">redis.Client.queued_pushes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L47" target="_blank" rel="noopener" title="redis.Client.queued_pushes on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-queued_pushes" data-of="redis.Client"><a class="ref-name" href="#redis-Client-queued_pushes">redis.Client.queued_pushes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L47" target="_blank" rel="noopener" title="redis.Client.queued_pushes on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.queued_pushes(c: Client) -> u64
+pub fn redis.Client.queued_pushes(c: Client) -> u64
 ```
 
 Number of buffered out-of-band RESP3 push frames awaiting consumption.
 
-<div class="ref-item" id="redis-Client-rpop" data-of="redis.Client"><a class="ref-name" href="#redis-Client-rpop">redis.Client.rpop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1063" target="_blank" rel="noopener" title="redis.Client.rpop on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-rpop" data-of="redis.Client"><a class="ref-name" href="#redis-Client-rpop">redis.Client.rpop</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L981" target="_blank" rel="noopener" title="redis.Client.rpop on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.rpop(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.rpop(mut c: Client, key: str) -> Option<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `RPOP <key>`.
 
-<div class="ref-item" id="redis-Client-rpush" data-of="redis.Client"><a class="ref-name" href="#redis-Client-rpush">redis.Client.rpush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1040" target="_blank" rel="noopener" title="redis.Client.rpush on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-rpush" data-of="redis.Client"><a class="ref-name" href="#redis-Client-rpush">redis.Client.rpush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L970" target="_blank" rel="noopener" title="redis.Client.rpush on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.rpush(mut c: Client, key: str, values: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.rpush(mut c: Client, key: str, values: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `RPUSH <key> <values...>`.
 
-<div class="ref-item" id="redis-Client-sadd" data-of="redis.Client"><a class="ref-name" href="#redis-Client-sadd">redis.Client.sadd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1106" target="_blank" rel="noopener" title="redis.Client.sadd on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-sadd" data-of="redis.Client"><a class="ref-name" href="#redis-Client-sadd">redis.Client.sadd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1015" target="_blank" rel="noopener" title="redis.Client.sadd on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.sadd(mut c: Client, key: str, members: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.sadd(mut c: Client, key: str, members: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SADD <key> <members...>`.
 
-<div class="ref-item" id="redis-Client-scan" data-of="redis.Client"><a class="ref-name" href="#redis-Client-scan">redis.Client.scan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L877" target="_blank" rel="noopener" title="redis.Client.scan on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-scan" data-of="redis.Client"><a class="ref-name" href="#redis-Client-scan">redis.Client.scan</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L838" target="_blank" rel="noopener" title="redis.Client.scan on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.scan(mut c: Client, cursor: u64, pattern: Option<str>, count: Option<u64>) -> ScanResult needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.scan(mut c: Client, cursor: u64, pattern: Option<str>, count: Option<u64>) -> ScanResult needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SCAN <cursor> [MATCH <pattern>] [COUNT <count>]`.
 
-<div class="ref-item" id="redis-Client-scard" data-of="redis.Client"><a class="ref-name" href="#redis-Client-scard">redis.Client.scard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1143" target="_blank" rel="noopener" title="redis.Client.scard on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-scard" data-of="redis.Client"><a class="ref-name" href="#redis-Client-scard">redis.Client.scard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1031" target="_blank" rel="noopener" title="redis.Client.scard on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.scard(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.scard(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SCARD <key>`.
 
-<div class="ref-item" id="redis-Client-select" data-of="redis.Client"><a class="ref-name" href="#redis-Client-select">redis.Client.select</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L467" target="_blank" rel="noopener" title="redis.Client.select on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-select" data-of="redis.Client"><a class="ref-name" href="#redis-Client-select">redis.Client.select</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L491" target="_blank" rel="noopener" title="redis.Client.select on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.select(mut c: Client, db: u32) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.select(mut c: Client, db: u32) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SELECT <db>`.
 
-<div class="ref-item" id="redis-Client-server_version" data-of="redis.Client"><a class="ref-name" href="#redis-Client-server_version">redis.Client.server_version</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood#L41" target="_blank" rel="noopener" title="redis.Client.server_version on GitHub">pkg/redis/client.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-server_version" data-of="redis.Client"><a class="ref-name" href="#redis-Client-server_version">redis.Client.server_version</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood#L41" target="_blank" rel="noopener" title="redis.Client.server_version on GitHub">pkg/redis/client.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.server_version(c: Client) -> str
+pub fn redis.Client.server_version(c: Client) -> str
 ```
 
 Server version reported by `HELLO 3` (empty when connected in RESP2 mode).
 
-<div class="ref-item" id="redis-Client-set" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set">redis.Client.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L547" target="_blank" rel="noopener" title="redis.Client.set on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-set" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set">redis.Client.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L550" target="_blank" rel="noopener" title="redis.Client.set on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.set(mut c: Client, key: str, value: str) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.set(mut c: Client, key: str, value: str) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SET <key> <value>` (UTF-8 string value).
 
-<div class="ref-item" id="redis-Client-set_bytes" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set_bytes">redis.Client.set_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L558" target="_blank" rel="noopener" title="redis.Client.set_bytes on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-set_bytes" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set_bytes">redis.Client.set_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L561" target="_blank" rel="noopener" title="redis.Client.set_bytes on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.set_bytes(mut c: Client, key: str, value: [u8]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.set_bytes(mut c: Client, key: str, value: [u8]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SET <key> <value>` (binary byte slice value).
 
-<div class="ref-item" id="redis-Client-set_ex" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set_ex">redis.Client.set_ex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L568" target="_blank" rel="noopener" title="redis.Client.set_ex on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-set_ex" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set_ex">redis.Client.set_ex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L571" target="_blank" rel="noopener" title="redis.Client.set_ex on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.set_ex(mut c: Client, key: str, value: str, seconds: u64) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.set_ex(mut c: Client, key: str, value: str, seconds: u64) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SET <key> <value> EX <seconds>`.
 
-<div class="ref-item" id="redis-Client-set_nx" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set_nx">redis.Client.set_nx</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L579" target="_blank" rel="noopener" title="redis.Client.set_nx on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-set_nx" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set_nx">redis.Client.set_nx</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L582" target="_blank" rel="noopener" title="redis.Client.set_nx on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.set_nx(mut c: Client, key: str, value: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.set_nx(mut c: Client, key: str, value: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SET <key> <value> NX` — returns `true` if set, `false` if key already existed.
 
-<div class="ref-item" id="redis-Client-set_with" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set_with">redis.Client.set_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L594" target="_blank" rel="noopener" title="redis.Client.set_with on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-set_with" data-of="redis.Client"><a class="ref-name" href="#redis-Client-set_with">redis.Client.set_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L597" target="_blank" rel="noopener" title="redis.Client.set_with on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.set_with(mut c: Client, key: str, value: [u8], options: SetOptions) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.set_with(mut c: Client, key: str, value: [u8], options: SetOptions) -> Value needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SET <key> <value> [EX|PX|NX|XX|KEEPTTL|GET]` returning the raw reply (`SimpleString("OK")`,
 `Null`, or previous bulk string when `opts.get` is set).
 
-<div class="ref-item" id="redis-Client-sismember" data-of="redis.Client"><a class="ref-name" href="#redis-Client-sismember">redis.Client.sismember</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1132" target="_blank" rel="noopener" title="redis.Client.sismember on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-sismember" data-of="redis.Client"><a class="ref-name" href="#redis-Client-sismember">redis.Client.sismember</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1025" target="_blank" rel="noopener" title="redis.Client.sismember on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.sismember(mut c: Client, key: str, member: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.sismember(mut c: Client, key: str, member: str) -> bool needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SISMEMBER <key> <member>`.
 
-<div class="ref-item" id="redis-Client-smembers" data-of="redis.Client"><a class="ref-name" href="#redis-Client-smembers">redis.Client.smembers</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1153" target="_blank" rel="noopener" title="redis.Client.smembers on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-smembers" data-of="redis.Client"><a class="ref-name" href="#redis-Client-smembers">redis.Client.smembers</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1037" target="_blank" rel="noopener" title="redis.Client.smembers on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.smembers(mut c: Client, key: str) -> Vec<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.smembers(mut c: Client, key: str) -> Vec<str> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SMEMBERS <key>` — handles both RESP3 `Set` and RESP2 `Array`.
 
-<div class="ref-item" id="redis-Client-srem" data-of="redis.Client"><a class="ref-name" href="#redis-Client-srem">redis.Client.srem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1119" target="_blank" rel="noopener" title="redis.Client.srem on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-srem" data-of="redis.Client"><a class="ref-name" href="#redis-Client-srem">redis.Client.srem</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1020" target="_blank" rel="noopener" title="redis.Client.srem on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.srem(mut c: Client, key: str, members: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.srem(mut c: Client, key: str, members: [str]) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SREM <key> <members...>`.
 
-<div class="ref-item" id="redis-Client-subscribe" data-of="redis.Client"><a class="ref-name" href="#redis-Client-subscribe">redis.Client.subscribe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1284" target="_blank" rel="noopener" title="redis.Client.subscribe on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-subscribe" data-of="redis.Client"><a class="ref-name" href="#redis-Client-subscribe">redis.Client.subscribe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1154" target="_blank" rel="noopener" title="redis.Client.subscribe on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.subscribe(mut c: Client, channels: [str]) -> Vec<Vec<Value>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.subscribe(mut c: Client, channels: [str]) -> Vec<Vec<Value>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `SUBSCRIBE <channels...>` — sends the subscription request and reads one `"subscribe"`
@@ -735,18 +735,18 @@ confirmation frame per channel straight from the wire (returned as push/array pa
 parking any interleaved non-confirmation frames in the FIFO push inbox (within
 `max_queued_pushes`) and failing closed with `Error.TypeMismatch` on an unexpected frame type.
 
-<div class="ref-item" id="redis-Client-ttl" data-of="redis.Client"><a class="ref-name" href="#redis-Client-ttl">redis.Client.ttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L835" target="_blank" rel="noopener" title="redis.Client.ttl on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-ttl" data-of="redis.Client"><a class="ref-name" href="#redis-Client-ttl">redis.Client.ttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L812" target="_blank" rel="noopener" title="redis.Client.ttl on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.ttl(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.ttl(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `TTL <key>` (`-2` if missing, `-1` if no expiry, else remaining seconds).
 
-<div class="ref-item" id="redis-Client-unsubscribe" data-of="redis.Client"><a class="ref-name" href="#redis-Client-unsubscribe">redis.Client.unsubscribe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1303" target="_blank" rel="noopener" title="redis.Client.unsubscribe on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-unsubscribe" data-of="redis.Client"><a class="ref-name" href="#redis-Client-unsubscribe">redis.Client.unsubscribe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1173" target="_blank" rel="noopener" title="redis.Client.unsubscribe on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.unsubscribe(mut c: Client, channels: [str]) -> Vec<Vec<Value>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.unsubscribe(mut c: Client, channels: [str]) -> Vec<Vec<Value>> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `UNSUBSCRIBE <channels...>` — sends the unsubscribe request and reads one `"unsubscribe"`
@@ -758,61 +758,61 @@ subscriptions cannot prevent completion; `NOPERM` on the barrier `PING` after co
 returns the confirmations, while an `UNSUBSCRIBE` server error drains the barrier and fails.
 Unexpected reply types fail closed with `Error.TypeMismatch` and set `is_closed()`.
 
-<div class="ref-item" id="redis-Client-unwatch" data-of="redis.Client"><a class="ref-name" href="#redis-Client-unwatch">redis.Client.unwatch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1358" target="_blank" rel="noopener" title="redis.Client.unwatch on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-unwatch" data-of="redis.Client"><a class="ref-name" href="#redis-Client-unwatch">redis.Client.unwatch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1219" target="_blank" rel="noopener" title="redis.Client.unwatch on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.unwatch(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.unwatch(mut c: Client) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `UNWATCH`.
 
-<div class="ref-item" id="redis-Client-watch" data-of="redis.Client"><a class="ref-name" href="#redis-Client-watch">redis.Client.watch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1346" target="_blank" rel="noopener" title="redis.Client.watch on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-watch" data-of="redis.Client"><a class="ref-name" href="#redis-Client-watch">redis.Client.watch</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1207" target="_blank" rel="noopener" title="redis.Client.watch on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.watch(mut c: Client, keys: [str]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.watch(mut c: Client, keys: [str]) needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `WATCH <keys...>`.
 
-<div class="ref-item" id="redis-Client-zadd" data-of="redis.Client"><a class="ref-name" href="#redis-Client-zadd">redis.Client.zadd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1169" target="_blank" rel="noopener" title="redis.Client.zadd on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-zadd" data-of="redis.Client"><a class="ref-name" href="#redis-Client-zadd">redis.Client.zadd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1049" target="_blank" rel="noopener" title="redis.Client.zadd on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.zadd(mut c: Client, key: str, score: f64, member: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.zadd(mut c: Client, key: str, score: f64, member: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `ZADD <key> <score> <member>`.
 
-<div class="ref-item" id="redis-Client-zcard" data-of="redis.Client"><a class="ref-name" href="#redis-Client-zcard">redis.Client.zcard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1197" target="_blank" rel="noopener" title="redis.Client.zcard on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-zcard" data-of="redis.Client"><a class="ref-name" href="#redis-Client-zcard">redis.Client.zcard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1077" target="_blank" rel="noopener" title="redis.Client.zcard on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.zcard(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.zcard(mut c: Client, key: str) -> i64 needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `ZCARD <key>`.
 
-<div class="ref-item" id="redis-Client-zrange_with_scores" data-of="redis.Client"><a class="ref-name" href="#redis-Client-zrange_with_scores">redis.Client.zrange_with_scores</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1208" target="_blank" rel="noopener" title="redis.Client.zrange_with_scores on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-zrange_with_scores" data-of="redis.Client"><a class="ref-name" href="#redis-Client-zrange_with_scores">redis.Client.zrange_with_scores</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1084" target="_blank" rel="noopener" title="redis.Client.zrange_with_scores on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.zrange_with_scores(mut c: Client, key: str, start: i64, stop: i64) -> Vec<ScoredMember> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.zrange_with_scores(mut c: Client, key: str, start: i64, stop: i64) -> Vec<ScoredMember> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `ZRANGE <key> <start> <stop> WITHSCORES` — handles both RESP3 nested `[member, score]` pairs
 and RESP2 flat `[member, score, ...]` arrays.
 
-<div class="ref-item" id="redis-Client-zscore" data-of="redis.Client"><a class="ref-name" href="#redis-Client-zscore">redis.Client.zscore</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L1182" target="_blank" rel="noopener" title="redis.Client.zscore on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-Client-zscore" data-of="redis.Client"><a class="ref-name" href="#redis-Client-zscore">redis.Client.zscore</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L1062" target="_blank" rel="noopener" title="redis.Client.zscore on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub fn Client.zscore(mut c: Client, key: str, member: str) -> Option<f64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
+pub fn redis.Client.zscore(mut c: Client, key: str, member: str) -> Option<f64> needs { std.sys.Net, std.sys.Poll, std.sys.Clock } fails { Error }
 ```
 
 `ZSCORE <key> <member>`.
 
 </div>
 
-<div class="ref-item" id="redis-Config"><a class="ref-name" href="#redis-Config">redis.Config</a><a class="ref-of" href="#of-redis-Config">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/config.blood#L18" target="_blank" rel="noopener" title="redis.Config on GitHub">pkg/redis/config.blood ↗</a></div>
+<div class="ref-item" id="redis-Config"><a class="ref-name" href="#redis-Config">redis.Config</a><a class="ref-of" href="#of-redis-Config">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/config.blood#L18" target="_blank" rel="noopener" title="redis.Config on GitHub">pkg/redis/config.blood ↗</a></div>
 
 ```blood sig
-pub struct Config { host: str, port: u16, username: str, password: str, db: u32, protocol: Protocol, client_name: str, tls: TlsMode, connect_timeout_ms: u64, read_timeout_ms: u64, write_timeout_ms: u64, limits: Limits, max_pipeline_rx_bytes: u64, max_queued_pushes: u64 }
+pub struct redis.Config { host: str, port: u16, username: str, password: str, db: u32, protocol: Protocol, client_name: str, tls: TlsMode, connect_timeout_ms: u64, read_timeout_ms: u64, write_timeout_ms: u64, limits: Limits, max_pipeline_rx_bytes: u64, max_queued_pushes: u64 }
 ```
 
 Parameters controlling a Redis client connection.
@@ -825,10 +825,10 @@ Parameters controlling a Redis client connection.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-Config-from_url" data-of="redis.Config"><a class="ref-name" href="#redis-Config-from_url">redis.Config.from_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/config.blood#L151" target="_blank" rel="noopener" title="redis.Config.from_url on GitHub">pkg/redis/config.blood ↗</a></div>
+<div class="ref-item" id="redis-Config-from_url" data-of="redis.Config"><a class="ref-name" href="#redis-Config-from_url">redis.Config.from_url</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/config.blood#L151" target="_blank" rel="noopener" title="redis.Config.from_url on GitHub">pkg/redis/config.blood ↗</a></div>
 
 ```blood sig
-pub fn Config.from_url(url: str) -> Config fails { Error }
+pub fn redis.Config.from_url(url: str) -> Config fails { Error }
 ```
 
 Parses a `redis://` or `rediss://` URI into a validated `Config`.
@@ -839,10 +839,10 @@ Supported query parameters: `protocol` (`2` or `3`), `db`, `client_name`,
 
 </div>
 
-<div class="ref-item" id="redis-Decoder"><a class="ref-name" href="#redis-Decoder">redis.Decoder</a><a class="ref-of" href="#of-redis-Decoder">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L47" target="_blank" rel="noopener" title="redis.Decoder on GitHub">pkg/redis/decoder.blood ↗</a></div>
+<div class="ref-item" id="redis-Decoder"><a class="ref-name" href="#redis-Decoder">redis.Decoder</a><a class="ref-of" href="#of-redis-Decoder">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L54" target="_blank" rel="noopener" title="redis.Decoder on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub struct Decoder
+pub struct redis.Decoder
 ```
 
 Bounded incremental RESP2/RESP3 stream decoder.
@@ -851,69 +851,81 @@ Bounded incremental RESP2/RESP3 stream decoder.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-Decoder-decode_tape" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-decode_tape">redis.Decoder.decode_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L1456" target="_blank" rel="noopener" title="redis.Decoder.decode_tape on GitHub">pkg/redis/decoder.blood ↗</a></div>
+<div class="ref-item" id="redis-Decoder-decode_tape" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-decode_tape">redis.Decoder.decode_tape</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L1421" target="_blank" rel="noopener" title="redis.Decoder.decode_tape on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub fn Decoder.decode_tape(mut d: Decoder, input: [u8], mut pos: u64, mut tape: RespTape) -> DecodeStep fails { Error }
+pub fn redis.Decoder.decode_tape(mut d: Decoder, input: [u8], mut pos: u64, mut tape: RespTape) -> DecodeStep fails { Error }
 ```
 
 Feeds `input[pos..]` into `d`, advancing `pos` as bytes are consumed.
 
 Returns `DecodeStep.Complete(root_idx)` once a complete RESP2/RESP3 frame has been appended to
 `tape` (leaving any trailing bytes for subsequent frames untouched at `pos`), or
-`DecodeStep.NeedMore` when more bytes are required. On any protocol error, `d` is reset and
-the typed `Error.Protocol` is returned.
+`DecodeStep.NeedMore` when more bytes are required. Callers must pass the same unmodified
+`tape` across `NeedMore` calls until the frame completes. On any protocol error, `d` is reset,
+`pos` is restored to its value on entry to the failing call, partial frame entries are rolled
+back from `tape`, and the typed `Error.Protocol` is returned.
 
-<div class="ref-item" id="redis-Decoder-decode_value" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-decode_value">redis.Decoder.decode_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L1686" target="_blank" rel="noopener" title="redis.Decoder.decode_value on GitHub">pkg/redis/decoder.blood ↗</a></div>
+Calling `decode_tape` while a `Decoder.decode_value` frame is in progress fails with
+`Error.Unsupported` (even when `pos >= input.len()`) without modifying `d`, `pos`, or `tape`.
+Finish the in-progress frame or call `Decoder.reset` first.
+
+<div class="ref-item" id="redis-Decoder-decode_value" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-decode_value">redis.Decoder.decode_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L1570" target="_blank" rel="noopener" title="redis.Decoder.decode_value on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub fn Decoder.decode_value(mut d: Decoder, input: [u8], mut pos: u64) -> Option<Value> fails { Error }
+pub fn redis.Decoder.decode_value(mut d: Decoder, input: [u8], mut pos: u64) -> Option<Value> fails { Error }
 ```
 
 Incrementally decodes the next owned `Value` from `input[pos..]`, advancing `pos`.
 
 Decodes complete frames directly into `Value` without an intermediate tape copy; falls back to
 `d`'s reusable `RespTape` only for fragmented, streamed, or >16-deep frames. On any protocol
-error, `d` is reset and the typed `Error.Protocol` is returned.
+error, `d` is reset, `pos` is restored to its value on entry to the failing call, and the typed
+`Error.Protocol` is returned.
 
-<div class="ref-item" id="redis-Decoder-limits" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-limits">redis.Decoder.limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L95" target="_blank" rel="noopener" title="redis.Decoder.limits on GitHub">pkg/redis/decoder.blood ↗</a></div>
+Calling `decode_value` while a `Decoder.decode_tape` frame is in progress fails with
+`Error.Unsupported` (even when `pos >= input.len()`) without modifying `d` or `pos`. Finish
+the in-progress frame or call `Decoder.reset` first.
+
+<div class="ref-item" id="redis-Decoder-limits" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-limits">redis.Decoder.limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L102" target="_blank" rel="noopener" title="redis.Decoder.limits on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub fn Decoder.limits(d: Decoder) -> Limits
+pub fn redis.Decoder.limits(d: Decoder) -> Limits
 ```
 
 Returns the active `Limits` enforced by `d`.
 
-<div class="ref-item" id="redis-Decoder-new" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-new">redis.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L69" target="_blank" rel="noopener" title="redis.Decoder.new on GitHub">pkg/redis/decoder.blood ↗</a></div>
+<div class="ref-item" id="redis-Decoder-new" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-new">redis.Decoder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L76" target="_blank" rel="noopener" title="redis.Decoder.new on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub fn Decoder.new() -> Decoder
+pub fn redis.Decoder.new() -> Decoder
 ```
 
 Creates a `Decoder` with default bounded `Limits`.
 
-<div class="ref-item" id="redis-Decoder-reset" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-reset">redis.Decoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L98" target="_blank" rel="noopener" title="redis.Decoder.reset on GitHub">pkg/redis/decoder.blood ↗</a></div>
+<div class="ref-item" id="redis-Decoder-reset" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-reset">redis.Decoder.reset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L106" target="_blank" rel="noopener" title="redis.Decoder.reset on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub fn Decoder.reset(mut d: Decoder)
+pub fn redis.Decoder.reset(mut d: Decoder)
 ```
 
-Resets any in-progress partial frame state while keeping allocated buffers for reuse.
+Resets any in-progress partial frame state and clears the internal scratch tape while keeping
+allocated buffers for reuse.
 
-<div class="ref-item" id="redis-Decoder-with_limits" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-with_limits">redis.Decoder.with_limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L74" target="_blank" rel="noopener" title="redis.Decoder.with_limits on GitHub">pkg/redis/decoder.blood ↗</a></div>
+<div class="ref-item" id="redis-Decoder-with_limits" data-of="redis.Decoder"><a class="ref-name" href="#redis-Decoder-with_limits">redis.Decoder.with_limits</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L81" target="_blank" rel="noopener" title="redis.Decoder.with_limits on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub fn Decoder.with_limits(limits: Limits) -> Decoder
+pub fn redis.Decoder.with_limits(limits: Limits) -> Decoder
 ```
 
 Creates a `Decoder` enforcing custom `Limits`.
 
 </div>
 
-<div class="ref-item" id="redis-Limits"><a class="ref-name" href="#redis-Limits">redis.Limits</a><a class="ref-of" href="#of-redis-Limits">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L16" target="_blank" rel="noopener" title="redis.Limits on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Limits"><a class="ref-name" href="#redis-Limits">redis.Limits</a><a class="ref-of" href="#of-redis-Limits">1 method</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L16" target="_blank" rel="noopener" title="redis.Limits on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub struct Limits { max_depth: u64, max_bulk_len: u64, max_aggregate_len: u64, max_frame_bytes: u64, max_line_len: u64 }
+pub struct redis.Limits { max_depth: u64, max_bulk_len: u64, max_aggregate_len: u64, max_frame_bytes: u64, max_line_len: u64 }
 ```
 
 Hard safety limits enforced by the incremental RESP2/RESP3 decoder before allocating.
@@ -928,28 +940,28 @@ Hard safety limits enforced by the incremental RESP2/RESP3 decoder before alloca
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-Limits-default" data-of="redis.Limits"><a class="ref-name" href="#redis-Limits-default">redis.Limits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L30" target="_blank" rel="noopener" title="redis.Limits.default on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Limits-default" data-of="redis.Limits"><a class="ref-name" href="#redis-Limits-default">redis.Limits.default</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L30" target="_blank" rel="noopener" title="redis.Limits.default on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Limits.default() -> Limits
+pub fn redis.Limits.default() -> Limits
 ```
 
 Returns the default bounded `Limits`.
 
 </div>
 
-<div class="ref-item" id="redis-MapEntry"><a class="ref-name" href="#redis-MapEntry">redis.MapEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L88" target="_blank" rel="noopener" title="redis.MapEntry on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-MapEntry"><a class="ref-name" href="#redis-MapEntry">redis.MapEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L102" target="_blank" rel="noopener" title="redis.MapEntry on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub struct MapEntry { key: Value, value: Value }
+pub struct redis.MapEntry { key: Value, value: Value }
 ```
 
 Key-value pair in a RESP3 Map (`%`) or Attribute (`|`) (`64` bytes — one cache line).
 
-<div class="ref-item" id="redis-Pipeline"><a class="ref-name" href="#redis-Pipeline">redis.Pipeline</a><a class="ref-of" href="#of-redis-Pipeline">26 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L17" target="_blank" rel="noopener" title="redis.Pipeline on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline"><a class="ref-name" href="#redis-Pipeline">redis.Pipeline</a><a class="ref-of" href="#of-redis-Pipeline">26 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L17" target="_blank" rel="noopener" title="redis.Pipeline on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub linear struct Pipeline { buf: std.bytes.Bytes, .. }
+pub linear struct redis.Pipeline { buf: std.bytes.Bytes, .. }
 ```
 
 Linear batch of pre-encoded Redis commands.
@@ -960,10 +972,10 @@ or drop via `Pipeline.discard`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-Pipeline-cmd" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-cmd">redis.Pipeline.cmd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L81" target="_blank" rel="noopener" title="redis.Pipeline.cmd on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-cmd" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-cmd">redis.Pipeline.cmd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L81" target="_blank" rel="noopener" title="redis.Pipeline.cmd on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.cmd(mut p: Pipeline, args: [Arg])
+pub fn redis.Pipeline.cmd(mut p: Pipeline, args: [Arg])
 ```
 
 Queues an arbitrary command from `Arg` values.
@@ -973,100 +985,100 @@ with `Error.Unsupported`) is not encoded and does not increment `len` or `wire_b
 marks `p` as non-empty (`is_empty()` returns `false`) so `exec_pipeline*` fails without sending
 any bytes. When multiple invalid commands are queued, the first fault determines the error.
 
-<div class="ref-item" id="redis-Pipeline-cmd_strs" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-cmd_strs">redis.Pipeline.cmd_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L97" target="_blank" rel="noopener" title="redis.Pipeline.cmd_strs on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-cmd_strs" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-cmd_strs">redis.Pipeline.cmd_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L97" target="_blank" rel="noopener" title="redis.Pipeline.cmd_strs on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.cmd_strs(mut p: Pipeline, args: [str])
+pub fn redis.Pipeline.cmd_strs(mut p: Pipeline, args: [str])
 ```
 
 Queues an arbitrary command from string slices.
 
 Follows the same empty-command, Pub/Sub rejection, and first-fault rules as `Pipeline.cmd`.
 
-<div class="ref-item" id="redis-Pipeline-decr" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-decr">redis.Pipeline.decr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L170" target="_blank" rel="noopener" title="redis.Pipeline.decr on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-decr" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-decr">redis.Pipeline.decr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L162" target="_blank" rel="noopener" title="redis.Pipeline.decr on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.decr(mut p: Pipeline, key: str)
+pub fn redis.Pipeline.decr(mut p: Pipeline, key: str)
 ```
 
 Queues `DECR <key>`.
 
-<div class="ref-item" id="redis-Pipeline-del" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-del">redis.Pipeline.del</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L178" target="_blank" rel="noopener" title="redis.Pipeline.del on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-del" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-del">redis.Pipeline.del</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L169" target="_blank" rel="noopener" title="redis.Pipeline.del on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.del(mut p: Pipeline, key: str)
+pub fn redis.Pipeline.del(mut p: Pipeline, key: str)
 ```
 
 Queues `DEL <key>`.
 
-<div class="ref-item" id="redis-Pipeline-discard" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-discard">redis.Pipeline.discard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L54" target="_blank" rel="noopener" title="redis.Pipeline.discard on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-discard" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-discard">redis.Pipeline.discard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L54" target="_blank" rel="noopener" title="redis.Pipeline.discard on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.discard(move p: Pipeline)
+pub fn redis.Pipeline.discard(move p: Pipeline)
 ```
 
 Discards an unexecuted `Pipeline` without touching any connection.
 
-<div class="ref-item" id="redis-Pipeline-exists" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-exists">redis.Pipeline.exists</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L186" target="_blank" rel="noopener" title="redis.Pipeline.exists on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-exists" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-exists">redis.Pipeline.exists</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L176" target="_blank" rel="noopener" title="redis.Pipeline.exists on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.exists(mut p: Pipeline, key: str)
+pub fn redis.Pipeline.exists(mut p: Pipeline, key: str)
 ```
 
 Queues `EXISTS <key>`.
 
-<div class="ref-item" id="redis-Pipeline-expire" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-expire">redis.Pipeline.expire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L194" target="_blank" rel="noopener" title="redis.Pipeline.expire on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-expire" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-expire">redis.Pipeline.expire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L183" target="_blank" rel="noopener" title="redis.Pipeline.expire on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.expire(mut p: Pipeline, key: str, seconds: i64)
+pub fn redis.Pipeline.expire(mut p: Pipeline, key: str, seconds: i64)
 ```
 
 Queues `EXPIRE <key> <seconds>`.
 
-<div class="ref-item" id="redis-Pipeline-get" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-get">redis.Pipeline.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L120" target="_blank" rel="noopener" title="redis.Pipeline.get on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-get" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-get">redis.Pipeline.get</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L120" target="_blank" rel="noopener" title="redis.Pipeline.get on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.get(mut p: Pipeline, key: str)
+pub fn redis.Pipeline.get(mut p: Pipeline, key: str)
 ```
 
 Queues `GET <key>`.
 
-<div class="ref-item" id="redis-Pipeline-hget" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-hget">redis.Pipeline.hget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L210" target="_blank" rel="noopener" title="redis.Pipeline.hget on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-hget" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-hget">redis.Pipeline.hget</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L197" target="_blank" rel="noopener" title="redis.Pipeline.hget on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.hget(mut p: Pipeline, key: str, field: str)
+pub fn redis.Pipeline.hget(mut p: Pipeline, key: str, field: str)
 ```
 
 Queues `HGET <key> <field>`.
 
-<div class="ref-item" id="redis-Pipeline-hset" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-hset">redis.Pipeline.hset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L219" target="_blank" rel="noopener" title="redis.Pipeline.hset on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-hset" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-hset">redis.Pipeline.hset</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L204" target="_blank" rel="noopener" title="redis.Pipeline.hset on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.hset(mut p: Pipeline, key: str, field: str, value: str)
+pub fn redis.Pipeline.hset(mut p: Pipeline, key: str, field: str, value: str)
 ```
 
 Queues `HSET <key> <field> <value>`.
 
-<div class="ref-item" id="redis-Pipeline-incr" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-incr">redis.Pipeline.incr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L154" target="_blank" rel="noopener" title="redis.Pipeline.incr on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-incr" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-incr">redis.Pipeline.incr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L148" target="_blank" rel="noopener" title="redis.Pipeline.incr on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.incr(mut p: Pipeline, key: str)
+pub fn redis.Pipeline.incr(mut p: Pipeline, key: str)
 ```
 
 Queues `INCR <key>`.
 
-<div class="ref-item" id="redis-Pipeline-incr_by" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-incr_by">redis.Pipeline.incr_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L162" target="_blank" rel="noopener" title="redis.Pipeline.incr_by on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-incr_by" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-incr_by">redis.Pipeline.incr_by</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L155" target="_blank" rel="noopener" title="redis.Pipeline.incr_by on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.incr_by(mut p: Pipeline, key: str, delta: i64)
+pub fn redis.Pipeline.incr_by(mut p: Pipeline, key: str, delta: i64)
 ```
 
 Queues `INCRBY <key> <delta>`.
 
-<div class="ref-item" id="redis-Pipeline-is_empty" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-is_empty">redis.Pipeline.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L47" target="_blank" rel="noopener" title="redis.Pipeline.is_empty on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-is_empty" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-is_empty">redis.Pipeline.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L47" target="_blank" rel="noopener" title="redis.Pipeline.is_empty on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.is_empty(p: Pipeline) -> bool
+pub fn redis.Pipeline.is_empty(p: Pipeline) -> bool
 ```
 
 True when `p` contains no queued commands and has not been poisoned by an invalid
@@ -1075,10 +1087,10 @@ True when `p` contains no queued commands and has not been poisoned by an invali
 Returns `false` when `p` is poisoned even if `len() == 0`, so callers guarding execution on
 `is_empty()` do not discard it before `exec_pipeline*` surfaces the error.
 
-<div class="ref-item" id="redis-Pipeline-len" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-len">redis.Pipeline.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L39" target="_blank" rel="noopener" title="redis.Pipeline.len on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-len" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-len">redis.Pipeline.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L39" target="_blank" rel="noopener" title="redis.Pipeline.len on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.len(p: Pipeline) -> u64
+pub fn redis.Pipeline.len(p: Pipeline) -> u64
 ```
 
 Number of queued non-empty commands in `p`.
@@ -1087,108 +1099,108 @@ Empty slices and Pub/Sub subscription commands passed to `Pipeline.cmd` or
 `Pipeline.cmd_strs` are excluded from `len` and `wire_bytes`, while still causing
 `Pipeline.is_empty` to return `false` and `exec_pipeline*` to fail without sending bytes.
 
-<div class="ref-item" id="redis-Pipeline-lpush" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-lpush">redis.Pipeline.lpush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L229" target="_blank" rel="noopener" title="redis.Pipeline.lpush on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-lpush" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-lpush">redis.Pipeline.lpush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L211" target="_blank" rel="noopener" title="redis.Pipeline.lpush on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.lpush(mut p: Pipeline, key: str, value: str)
+pub fn redis.Pipeline.lpush(mut p: Pipeline, key: str, value: str)
 ```
 
 Queues `LPUSH <key> <value>`.
 
-<div class="ref-item" id="redis-Pipeline-new" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-new">redis.Pipeline.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L24" target="_blank" rel="noopener" title="redis.Pipeline.new on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-new" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-new">redis.Pipeline.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L24" target="_blank" rel="noopener" title="redis.Pipeline.new on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.new() -> Pipeline
+pub fn redis.Pipeline.new() -> Pipeline
 ```
 
 Creates an empty `Pipeline`.
 
-<div class="ref-item" id="redis-Pipeline-ping" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-ping">redis.Pipeline.ping</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L113" target="_blank" rel="noopener" title="redis.Pipeline.ping on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-ping" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-ping">redis.Pipeline.ping</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L113" target="_blank" rel="noopener" title="redis.Pipeline.ping on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.ping(mut p: Pipeline)
+pub fn redis.Pipeline.ping(mut p: Pipeline)
 ```
 
 Queues `PING`.
 
-<div class="ref-item" id="redis-Pipeline-rpush" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-rpush">redis.Pipeline.rpush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L238" target="_blank" rel="noopener" title="redis.Pipeline.rpush on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-rpush" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-rpush">redis.Pipeline.rpush</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L218" target="_blank" rel="noopener" title="redis.Pipeline.rpush on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.rpush(mut p: Pipeline, key: str, value: str)
+pub fn redis.Pipeline.rpush(mut p: Pipeline, key: str, value: str)
 ```
 
 Queues `RPUSH <key> <value>`.
 
-<div class="ref-item" id="redis-Pipeline-sadd" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-sadd">redis.Pipeline.sadd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L247" target="_blank" rel="noopener" title="redis.Pipeline.sadd on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-sadd" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-sadd">redis.Pipeline.sadd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L225" target="_blank" rel="noopener" title="redis.Pipeline.sadd on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.sadd(mut p: Pipeline, key: str, member: str)
+pub fn redis.Pipeline.sadd(mut p: Pipeline, key: str, member: str)
 ```
 
 Queues `SADD <key> <member>`.
 
-<div class="ref-item" id="redis-Pipeline-set" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-set">redis.Pipeline.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L128" target="_blank" rel="noopener" title="redis.Pipeline.set on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-set" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-set">redis.Pipeline.set</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L127" target="_blank" rel="noopener" title="redis.Pipeline.set on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.set(mut p: Pipeline, key: str, value: str)
+pub fn redis.Pipeline.set(mut p: Pipeline, key: str, value: str)
 ```
 
 Queues `SET <key> <value>`.
 
-<div class="ref-item" id="redis-Pipeline-set_bytes" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-set_bytes">redis.Pipeline.set_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L137" target="_blank" rel="noopener" title="redis.Pipeline.set_bytes on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-set_bytes" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-set_bytes">redis.Pipeline.set_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L134" target="_blank" rel="noopener" title="redis.Pipeline.set_bytes on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.set_bytes(mut p: Pipeline, key: str, value: [u8])
+pub fn redis.Pipeline.set_bytes(mut p: Pipeline, key: str, value: [u8])
 ```
 
 Queues `SET <key> <value>` with binary bytes.
 
-<div class="ref-item" id="redis-Pipeline-set_ex" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-set_ex">redis.Pipeline.set_ex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L145" target="_blank" rel="noopener" title="redis.Pipeline.set_ex on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-set_ex" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-set_ex">redis.Pipeline.set_ex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L141" target="_blank" rel="noopener" title="redis.Pipeline.set_ex on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.set_ex(mut p: Pipeline, key: str, value: str, seconds: u64)
+pub fn redis.Pipeline.set_ex(mut p: Pipeline, key: str, value: str, seconds: u64)
 ```
 
 Queues `SET <key> <value> EX <seconds>`.
 
-<div class="ref-item" id="redis-Pipeline-ttl" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-ttl">redis.Pipeline.ttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L202" target="_blank" rel="noopener" title="redis.Pipeline.ttl on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-ttl" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-ttl">redis.Pipeline.ttl</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L190" target="_blank" rel="noopener" title="redis.Pipeline.ttl on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.ttl(mut p: Pipeline, key: str)
+pub fn redis.Pipeline.ttl(mut p: Pipeline, key: str)
 ```
 
 Queues `TTL <key>`.
 
-<div class="ref-item" id="redis-Pipeline-wire_bytes" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-wire_bytes">redis.Pipeline.wire_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L51" target="_blank" rel="noopener" title="redis.Pipeline.wire_bytes on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-wire_bytes" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-wire_bytes">redis.Pipeline.wire_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L51" target="_blank" rel="noopener" title="redis.Pipeline.wire_bytes on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.wire_bytes(p: Pipeline) -> u64
+pub fn redis.Pipeline.wire_bytes(p: Pipeline) -> u64
 ```
 
 Encoded wire byte length currently buffered in `p`.
 
-<div class="ref-item" id="redis-Pipeline-with_capacity" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-with_capacity">redis.Pipeline.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L29" target="_blank" rel="noopener" title="redis.Pipeline.with_capacity on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-with_capacity" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-with_capacity">redis.Pipeline.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L29" target="_blank" rel="noopener" title="redis.Pipeline.with_capacity on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.with_capacity(byte_cap: u64) -> Pipeline
+pub fn redis.Pipeline.with_capacity(byte_cap: u64) -> Pipeline
 ```
 
 Creates an empty `Pipeline` with pre-reserved wire buffer capacity.
 
-<div class="ref-item" id="redis-Pipeline-zadd" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-zadd">redis.Pipeline.zadd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood#L256" target="_blank" rel="noopener" title="redis.Pipeline.zadd on GitHub">pkg/redis/pipeline.blood ↗</a></div>
+<div class="ref-item" id="redis-Pipeline-zadd" data-of="redis.Pipeline"><a class="ref-name" href="#redis-Pipeline-zadd">redis.Pipeline.zadd</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood#L232" target="_blank" rel="noopener" title="redis.Pipeline.zadd on GitHub">pkg/redis/pipeline.blood ↗</a></div>
 
 ```blood sig
-pub fn Pipeline.zadd(mut p: Pipeline, key: str, score: f64, member: str)
+pub fn redis.Pipeline.zadd(mut p: Pipeline, key: str, score: f64, member: str)
 ```
 
 Queues `ZADD <key> <score> <member>`.
 
 </div>
 
-<div class="ref-item" id="redis-RespTape"><a class="ref-name" href="#redis-RespTape">redis.RespTape</a><a class="ref-of" href="#of-redis-RespTape">14 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L493" target="_blank" rel="noopener" title="redis.RespTape on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape"><a class="ref-name" href="#redis-RespTape">redis.RespTape</a><a class="ref-of" href="#of-redis-RespTape">14 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L457" target="_blank" rel="noopener" title="redis.RespTape on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub struct RespTape
+pub struct redis.RespTape
 ```
 
 Reusable flat-arena RESP2/RESP3 decoded buffer.
@@ -1201,140 +1213,140 @@ allocations. Call `RespTape.clear` between frames or pipeline batches to retain 
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-RespTape-bool_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-bool_of">redis.RespTape.bool_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L566" target="_blank" rel="noopener" title="redis.RespTape.bool_of on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-bool_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-bool_of">redis.RespTape.bool_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L530" target="_blank" rel="noopener" title="redis.RespTape.bool_of on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.bool_of(t: RespTape, idx: u64) -> bool
+pub fn redis.RespTape.bool_of(t: RespTape, idx: u64) -> bool
 ```
 
 Returns the `bool` payload of a `Bool` node at `idx`.
 
-<div class="ref-item" id="redis-RespTape-bytes_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-bytes_of">redis.RespTape.bytes_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L532" target="_blank" rel="noopener" title="redis.RespTape.bytes_of on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-bytes_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-bytes_of">redis.RespTape.bytes_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L496" target="_blank" rel="noopener" title="redis.RespTape.bytes_of on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.bytes_of(t: RespTape, idx: u64) -> [u8]
+pub fn redis.RespTape.bytes_of(t: RespTape, idx: u64) -> [u8]
 ```
 
 Borrows the raw payload bytes of a string/bulk/error/bignumber/verbatim node at `idx`.
 
-<div class="ref-item" id="redis-RespTape-clear" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-clear">redis.RespTape.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L513" target="_blank" rel="noopener" title="redis.RespTape.clear on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-clear" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-clear">redis.RespTape.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L477" target="_blank" rel="noopener" title="redis.RespTape.clear on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.clear(mut t: RespTape)
+pub fn redis.RespTape.clear(mut t: RespTape)
 ```
 
 Clears all nodes and payload bytes while keeping allocated capacities for reuse.
 
-<div class="ref-item" id="redis-RespTape-data_len" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-data_len">redis.RespTape.data_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L524" target="_blank" rel="noopener" title="redis.RespTape.data_len on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-data_len" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-data_len">redis.RespTape.data_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L488" target="_blank" rel="noopener" title="redis.RespTape.data_len on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.data_len(t: RespTape) -> u64
+pub fn redis.RespTape.data_len(t: RespTape) -> u64
 ```
 
 Number of payload bytes currently stored in `t`.
 
-<div class="ref-item" id="redis-RespTape-double_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-double_of">redis.RespTape.double_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L562" target="_blank" rel="noopener" title="redis.RespTape.double_of on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-double_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-double_of">redis.RespTape.double_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L526" target="_blank" rel="noopener" title="redis.RespTape.double_of on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.double_of(t: RespTape, idx: u64) -> f64
+pub fn redis.RespTape.double_of(t: RespTape, idx: u64) -> f64
 ```
 
 Returns the `f64` payload of a `Double` node at `idx`.
 
-<div class="ref-item" id="redis-RespTape-int_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-int_of">redis.RespTape.int_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L558" target="_blank" rel="noopener" title="redis.RespTape.int_of on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-int_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-int_of">redis.RespTape.int_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L522" target="_blank" rel="noopener" title="redis.RespTape.int_of on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.int_of(t: RespTape, idx: u64) -> i64
+pub fn redis.RespTape.int_of(t: RespTape, idx: u64) -> i64
 ```
 
 Returns the `i64` payload of an `Int` node at `idx`.
 
-<div class="ref-item" id="redis-RespTape-len" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-len">redis.RespTape.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L520" target="_blank" rel="noopener" title="redis.RespTape.len on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-len" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-len">redis.RespTape.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L484" target="_blank" rel="noopener" title="redis.RespTape.len on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.len(t: RespTape) -> u64
+pub fn redis.RespTape.len(t: RespTape) -> u64
 ```
 
 Number of nodes currently stored in `t`.
 
-<div class="ref-item" id="redis-RespTape-new" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-new">redis.RespTape.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L499" target="_blank" rel="noopener" title="redis.RespTape.new on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-new" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-new">redis.RespTape.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L463" target="_blank" rel="noopener" title="redis.RespTape.new on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.new() -> RespTape
+pub fn redis.RespTape.new() -> RespTape
 ```
 
 Creates an empty `RespTape`.
 
-<div class="ref-item" id="redis-RespTape-next_sibling" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-next_sibling">redis.RespTape.next_sibling</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L578" target="_blank" rel="noopener" title="redis.RespTape.next_sibling on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-next_sibling" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-next_sibling">redis.RespTape.next_sibling</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L542" target="_blank" rel="noopener" title="redis.RespTape.next_sibling on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.next_sibling(t: RespTape, idx: u64) -> u64
+pub fn redis.RespTape.next_sibling(t: RespTape, idx: u64) -> u64
 ```
 
 Returns the index immediately past the subtree rooted at `idx` in `O(1)`.
 
-<div class="ref-item" id="redis-RespTape-node" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-node">redis.RespTape.node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L528" target="_blank" rel="noopener" title="redis.RespTape.node on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-node" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-node">redis.RespTape.node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L492" target="_blank" rel="noopener" title="redis.RespTape.node on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.node(t: RespTape, idx: u64) -> TapeNode
+pub fn redis.RespTape.node(t: RespTape, idx: u64) -> TapeNode
 ```
 
 Returns the `TapeNode` at `idx`.
 
-<div class="ref-item" id="redis-RespTape-str_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-str_of">redis.RespTape.str_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L589" target="_blank" rel="noopener" title="redis.RespTape.str_of on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-str_of" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-str_of">redis.RespTape.str_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L553" target="_blank" rel="noopener" title="redis.RespTape.str_of on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.str_of(t: RespTape, idx: u64) -> str fails { Error }
+pub fn redis.RespTape.str_of(t: RespTape, idx: u64) -> str fails { Error }
 ```
 
 Decodes a UTF-8 `str` copy of a string/bulk/error/bignumber/verbatim node at `idx`.
 
-<div class="ref-item" id="redis-RespTape-to_value" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-to_value">redis.RespTape.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L597" target="_blank" rel="noopener" title="redis.RespTape.to_value on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-to_value" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-to_value">redis.RespTape.to_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L558" target="_blank" rel="noopener" title="redis.RespTape.to_value on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.to_value(t: RespTape, idx: u64) -> Value fails { Error }
+pub fn redis.RespTape.to_value(t: RespTape, idx: u64) -> Value fails { Error }
 ```
 
 Materializes the subtree rooted at `idx` into an owned `Value`.
 
-<div class="ref-item" id="redis-RespTape-verbatim_format_bytes" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-verbatim_format_bytes">redis.RespTape.verbatim_format_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L546" target="_blank" rel="noopener" title="redis.RespTape.verbatim_format_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-verbatim_format_bytes" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-verbatim_format_bytes">redis.RespTape.verbatim_format_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L510" target="_blank" rel="noopener" title="redis.RespTape.verbatim_format_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.verbatim_format_bytes(t: RespTape, idx: u64) -> [u8]
+pub fn redis.RespTape.verbatim_format_bytes(t: RespTape, idx: u64) -> [u8]
 ```
 
 Borrows the 3-byte format tag of a `Verbatim` node at `idx`.
 
-<div class="ref-item" id="redis-RespTape-with_capacity" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-with_capacity">redis.RespTape.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L504" target="_blank" rel="noopener" title="redis.RespTape.with_capacity on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-RespTape-with_capacity" data-of="redis.RespTape"><a class="ref-name" href="#redis-RespTape-with_capacity">redis.RespTape.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L468" target="_blank" rel="noopener" title="redis.RespTape.with_capacity on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn RespTape.with_capacity(node_cap: u64, byte_cap: u64) -> RespTape
+pub fn redis.RespTape.with_capacity(node_cap: u64, byte_cap: u64) -> RespTape
 ```
 
 Creates an empty `RespTape` with pre-reserved node and byte slab capacities.
 
 </div>
 
-<div class="ref-item" id="redis-ScanResult"><a class="ref-name" href="#redis-ScanResult">redis.ScanResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L23" target="_blank" rel="noopener" title="redis.ScanResult on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-ScanResult"><a class="ref-name" href="#redis-ScanResult">redis.ScanResult</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L23" target="_blank" rel="noopener" title="redis.ScanResult on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub struct ScanResult { cursor: u64, keys: std.Vec<str> }
+pub struct redis.ScanResult { cursor: u64, keys: std.Vec<str> }
 ```
 
 Cursor and keys returned by `Client.scan`.
 
-<div class="ref-item" id="redis-ScoredMember"><a class="ref-name" href="#redis-ScoredMember">redis.ScoredMember</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L30" target="_blank" rel="noopener" title="redis.ScoredMember on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-ScoredMember"><a class="ref-name" href="#redis-ScoredMember">redis.ScoredMember</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L30" target="_blank" rel="noopener" title="redis.ScoredMember on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub struct ScoredMember { member: str, score: f64 }
+pub struct redis.ScoredMember { member: str, score: f64 }
 ```
 
 Member and score returned by `Client.zrange_with_scores`.
 
-<div class="ref-item" id="redis-ServerError"><a class="ref-name" href="#redis-ServerError">redis.ServerError</a><a class="ref-of" href="#of-redis-ServerError">14 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L33" target="_blank" rel="noopener" title="redis.ServerError on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError"><a class="ref-name" href="#redis-ServerError">redis.ServerError</a><a class="ref-of" href="#of-redis-ServerError">14 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L33" target="_blank" rel="noopener" title="redis.ServerError on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub struct ServerError { raw: str }
+pub struct redis.ServerError { raw: str }
 ```
 
 Compact 24-byte structured error returned by a Redis server in a Simple Error (`-`) or
@@ -1348,124 +1360,124 @@ predicates to inspect the error.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-ServerError-code" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-code">redis.ServerError.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L102" target="_blank" rel="noopener" title="redis.ServerError.code on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-code" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-code">redis.ServerError.code</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L102" target="_blank" rel="noopener" title="redis.ServerError.code on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.code(e: ServerError) -> str
+pub fn redis.ServerError.code(e: ServerError) -> str
 ```
 
 Returns the error prefix token (e.g. `"ERR"`, `"WRONGTYPE"`, `"MOVED"`).
 
-<div class="ref-item" id="redis-ServerError-from_owned" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-from_owned">redis.ServerError.from_owned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L83" target="_blank" rel="noopener" title="redis.ServerError.from_owned on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-from_owned" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-from_owned">redis.ServerError.from_owned</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L83" target="_blank" rel="noopener" title="redis.ServerError.from_owned on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.from_owned(move raw: str) -> ServerError
+pub fn redis.ServerError.from_owned(move raw: str) -> ServerError
 ```
 
 Constructs a `ServerError` taking ownership of `raw` without cloning.
 
-<div class="ref-item" id="redis-ServerError-is_ask" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_ask">redis.ServerError.is_ask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L167" target="_blank" rel="noopener" title="redis.ServerError.is_ask on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-is_ask" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_ask">redis.ServerError.is_ask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L167" target="_blank" rel="noopener" title="redis.ServerError.is_ask on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.is_ask(e: ServerError) -> bool
+pub fn redis.ServerError.is_ask(e: ServerError) -> bool
 ```
 
 True when the server returned a cluster `ASK` redirection.
 
-<div class="ref-item" id="redis-ServerError-is_auth" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_auth">redis.ServerError.is_auth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L155" target="_blank" rel="noopener" title="redis.ServerError.is_auth on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-is_auth" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_auth">redis.ServerError.is_auth</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L155" target="_blank" rel="noopener" title="redis.ServerError.is_auth on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.is_auth(e: ServerError) -> bool
+pub fn redis.ServerError.is_auth(e: ServerError) -> bool
 ```
 
 True when the server returned `NOAUTH`, `WRONGPASS`, or `NOPERM`.
 
-<div class="ref-item" id="redis-ServerError-is_cluster_down" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_cluster_down">redis.ServerError.is_cluster_down</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L186" target="_blank" rel="noopener" title="redis.ServerError.is_cluster_down on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-is_cluster_down" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_cluster_down">redis.ServerError.is_cluster_down</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L186" target="_blank" rel="noopener" title="redis.ServerError.is_cluster_down on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.is_cluster_down(e: ServerError) -> bool
+pub fn redis.ServerError.is_cluster_down(e: ServerError) -> bool
 ```
 
 True when the server returned `CLUSTERDOWN`.
 
-<div class="ref-item" id="redis-ServerError-is_loading" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_loading">redis.ServerError.is_loading</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L177" target="_blank" rel="noopener" title="redis.ServerError.is_loading on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-is_loading" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_loading">redis.ServerError.is_loading</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L177" target="_blank" rel="noopener" title="redis.ServerError.is_loading on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.is_loading(e: ServerError) -> bool
+pub fn redis.ServerError.is_loading(e: ServerError) -> bool
 ```
 
 True when the server returned `LOADING`.
 
-<div class="ref-item" id="redis-ServerError-is_moved" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_moved">redis.ServerError.is_moved</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L160" target="_blank" rel="noopener" title="redis.ServerError.is_moved on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-is_moved" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_moved">redis.ServerError.is_moved</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L160" target="_blank" rel="noopener" title="redis.ServerError.is_moved on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.is_moved(e: ServerError) -> bool
+pub fn redis.ServerError.is_moved(e: ServerError) -> bool
 ```
 
 True when the server returned a cluster `MOVED` redirection.
 
-<div class="ref-item" id="redis-ServerError-is_noscript" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_noscript">redis.ServerError.is_noscript</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L174" target="_blank" rel="noopener" title="redis.ServerError.is_noscript on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-is_noscript" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_noscript">redis.ServerError.is_noscript</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L174" target="_blank" rel="noopener" title="redis.ServerError.is_noscript on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.is_noscript(e: ServerError) -> bool
+pub fn redis.ServerError.is_noscript(e: ServerError) -> bool
 ```
 
 True when the server returned `NOSCRIPT`.
 
-<div class="ref-item" id="redis-ServerError-is_readonly" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_readonly">redis.ServerError.is_readonly</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L180" target="_blank" rel="noopener" title="redis.ServerError.is_readonly on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-is_readonly" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_readonly">redis.ServerError.is_readonly</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L180" target="_blank" rel="noopener" title="redis.ServerError.is_readonly on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.is_readonly(e: ServerError) -> bool
+pub fn redis.ServerError.is_readonly(e: ServerError) -> bool
 ```
 
 True when the server returned `READONLY`.
 
-<div class="ref-item" id="redis-ServerError-is_try_again" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_try_again">redis.ServerError.is_try_again</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L183" target="_blank" rel="noopener" title="redis.ServerError.is_try_again on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-is_try_again" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_try_again">redis.ServerError.is_try_again</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L183" target="_blank" rel="noopener" title="redis.ServerError.is_try_again on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.is_try_again(e: ServerError) -> bool
+pub fn redis.ServerError.is_try_again(e: ServerError) -> bool
 ```
 
 True when the server returned `TRYAGAIN`.
 
-<div class="ref-item" id="redis-ServerError-is_wrong_type" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_wrong_type">redis.ServerError.is_wrong_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L152" target="_blank" rel="noopener" title="redis.ServerError.is_wrong_type on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-is_wrong_type" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-is_wrong_type">redis.ServerError.is_wrong_type</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L152" target="_blank" rel="noopener" title="redis.ServerError.is_wrong_type on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.is_wrong_type(e: ServerError) -> bool
+pub fn redis.ServerError.is_wrong_type(e: ServerError) -> bool
 ```
 
 True when the server returned a `WRONGTYPE` error.
 
-<div class="ref-item" id="redis-ServerError-kind" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-kind">redis.ServerError.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L114" target="_blank" rel="noopener" title="redis.ServerError.kind on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-kind" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-kind">redis.ServerError.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L114" target="_blank" rel="noopener" title="redis.ServerError.kind on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.kind(e: ServerError) -> ServerErrorKind
+pub fn redis.ServerError.kind(e: ServerError) -> ServerErrorKind
 ```
 
 Returns the classified `ServerErrorKind` for `e`.
 
-<div class="ref-item" id="redis-ServerError-message" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-message">redis.ServerError.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L108" target="_blank" rel="noopener" title="redis.ServerError.message on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-message" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-message">redis.ServerError.message</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L108" target="_blank" rel="noopener" title="redis.ServerError.message on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.message(e: ServerError) -> str
+pub fn redis.ServerError.message(e: ServerError) -> str
 ```
 
 Returns the detail text following the error prefix token, or `""` when absent.
 
-<div class="ref-item" id="redis-ServerError-parse" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-parse">redis.ServerError.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L77" target="_blank" rel="noopener" title="redis.ServerError.parse on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerError-parse" data-of="redis.ServerError"><a class="ref-name" href="#redis-ServerError-parse">redis.ServerError.parse</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L77" target="_blank" rel="noopener" title="redis.ServerError.parse on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub fn ServerError.parse(raw: str) -> ServerError
+pub fn redis.ServerError.parse(raw: str) -> ServerError
 ```
 
 Parses raw Redis error text (e.g. `"WRONGTYPE Operation against..."` or `"MOVED 3999 127.0.0.1:6381"`).
 
 </div>
 
-<div class="ref-item" id="redis-SetOptions"><a class="ref-name" href="#redis-SetOptions">redis.SetOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood#L6" target="_blank" rel="noopener" title="redis.SetOptions on GitHub">pkg/redis/commands.blood ↗</a></div>
+<div class="ref-item" id="redis-SetOptions"><a class="ref-name" href="#redis-SetOptions">redis.SetOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood#L6" target="_blank" rel="noopener" title="redis.SetOptions on GitHub">pkg/redis/commands.blood ↗</a></div>
 
 ```blood sig
-pub struct SetOptions { ex_seconds: std.Option<u64>, px_millis: std.Option<u64>, nx: bool, xx: bool, keep_ttl: bool, get: bool }
+pub struct redis.SetOptions { ex_seconds: std.Option<u64>, px_millis: std.Option<u64>, nx: bool, xx: bool, keep_ttl: bool, get: bool }
 ```
 
 Options for `Client.set_with`.
@@ -1477,10 +1489,10 @@ Options for `Client.set_with`.
 - `keep_ttl: bool`: Retain existing TTL (`KEEPTTL`).
 - `get: bool`: Return the old value stored at key (`GET`).
 
-<div class="ref-item" id="redis-TapeNode"><a class="ref-name" href="#redis-TapeNode">redis.TapeNode</a><a class="ref-of" href="#of-redis-TapeNode">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L464" target="_blank" rel="noopener" title="redis.TapeNode on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-TapeNode"><a class="ref-name" href="#redis-TapeNode">redis.TapeNode</a><a class="ref-of" href="#of-redis-TapeNode">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L428" target="_blank" rel="noopener" title="redis.TapeNode on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub struct TapeNode
+pub struct redis.TapeNode
 ```
 
 Compact 16-byte flat node inside a `RespTape` (4 nodes per 64-byte cache line).
@@ -1493,36 +1505,36 @@ Compact 16-byte flat node inside a `RespTape` (4 nodes per 64-byte cache line).
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-TapeNode-a" data-of="redis.TapeNode"><a class="ref-name" href="#redis-TapeNode-a">redis.TapeNode.a</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L482" target="_blank" rel="noopener" title="redis.TapeNode.a on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-TapeNode-a" data-of="redis.TapeNode"><a class="ref-name" href="#redis-TapeNode-a">redis.TapeNode.a</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L446" target="_blank" rel="noopener" title="redis.TapeNode.a on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn TapeNode.a(n: TapeNode) -> u64
+pub fn redis.TapeNode.a(n: TapeNode) -> u64
 ```
 
 Returns the element/pair count (for containers) or byte offset (for string/bulk nodes).
 
-<div class="ref-item" id="redis-TapeNode-b" data-of="redis.TapeNode"><a class="ref-name" href="#redis-TapeNode-b">redis.TapeNode.b</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L486" target="_blank" rel="noopener" title="redis.TapeNode.b on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-TapeNode-b" data-of="redis.TapeNode"><a class="ref-name" href="#redis-TapeNode-b">redis.TapeNode.b</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L450" target="_blank" rel="noopener" title="redis.TapeNode.b on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn TapeNode.b(n: TapeNode) -> u64
+pub fn redis.TapeNode.b(n: TapeNode) -> u64
 ```
 
 Returns the next-sibling index (for containers) or byte length (for string/bulk nodes).
 
-<div class="ref-item" id="redis-TapeNode-kind" data-of="redis.TapeNode"><a class="ref-name" href="#redis-TapeNode-kind">redis.TapeNode.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L476" target="_blank" rel="noopener" title="redis.TapeNode.kind on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-TapeNode-kind" data-of="redis.TapeNode"><a class="ref-name" href="#redis-TapeNode-kind">redis.TapeNode.kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L440" target="_blank" rel="noopener" title="redis.TapeNode.kind on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn TapeNode.kind(n: TapeNode) -> TapeKind
+pub fn redis.TapeNode.kind(n: TapeNode) -> TapeKind
 ```
 
 Returns the `TapeKind` of `n`.
 
 </div>
 
-<div class="ref-item" id="redis-TcpTransport"><a class="ref-name" href="#redis-TcpTransport">redis.TcpTransport</a><a class="ref-of" href="#of-redis-TcpTransport">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/transport.blood#L14" target="_blank" rel="noopener" title="redis.TcpTransport on GitHub">pkg/redis/transport.blood ↗</a></div>
+<div class="ref-item" id="redis-TcpTransport"><a class="ref-name" href="#redis-TcpTransport">redis.TcpTransport</a><a class="ref-of" href="#of-redis-TcpTransport">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/transport.blood#L14" target="_blank" rel="noopener" title="redis.TcpTransport on GitHub">pkg/redis/transport.blood ↗</a></div>
 
 ```blood sig
-pub linear struct TcpTransport
+pub linear struct redis.TcpTransport
 ```
 
 Linear wrapper around an open TCP socket descriptor.
@@ -1531,28 +1543,28 @@ Linear wrapper around an open TCP socket descriptor.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-TcpTransport-close" data-of="redis.TcpTransport"><a class="ref-name" href="#redis-TcpTransport-close">redis.TcpTransport.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/transport.blood#L29" target="_blank" rel="noopener" title="redis.TcpTransport.close on GitHub">pkg/redis/transport.blood ↗</a></div>
+<div class="ref-item" id="redis-TcpTransport-close" data-of="redis.TcpTransport"><a class="ref-name" href="#redis-TcpTransport-close">redis.TcpTransport.close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/transport.blood#L29" target="_blank" rel="noopener" title="redis.TcpTransport.close on GitHub">pkg/redis/transport.blood ↗</a></div>
 
 ```blood sig
-pub fn TcpTransport.close(move t: TcpTransport) needs { std.sys.Net }
+pub fn redis.TcpTransport.close(move t: TcpTransport) needs { std.sys.Net }
 ```
 
 Closes the underlying socket descriptor, suppressing close-time errors.
 
-<div class="ref-item" id="redis-TcpTransport-new" data-of="redis.TcpTransport"><a class="ref-name" href="#redis-TcpTransport-new">redis.TcpTransport.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/transport.blood#L19" target="_blank" rel="noopener" title="redis.TcpTransport.new on GitHub">pkg/redis/transport.blood ↗</a></div>
+<div class="ref-item" id="redis-TcpTransport-new" data-of="redis.TcpTransport"><a class="ref-name" href="#redis-TcpTransport-new">redis.TcpTransport.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/transport.blood#L19" target="_blank" rel="noopener" title="redis.TcpTransport.new on GitHub">pkg/redis/transport.blood ↗</a></div>
 
 ```blood sig
-pub fn TcpTransport.new(move fd: std.os.Fd) -> TcpTransport
+pub fn redis.TcpTransport.new(move fd: std.os.Fd) -> TcpTransport
 ```
 
 Wraps an already-connected `std.os.Fd` as a `TcpTransport`.
 
 </div>
 
-<div class="ref-item" id="redis-VerbatimString"><a class="ref-name" href="#redis-VerbatimString">redis.VerbatimString</a><a class="ref-of" href="#of-redis-VerbatimString">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L34" target="_blank" rel="noopener" title="redis.VerbatimString on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-VerbatimString"><a class="ref-name" href="#redis-VerbatimString">redis.VerbatimString</a><a class="ref-of" href="#of-redis-VerbatimString">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L34" target="_blank" rel="noopener" title="redis.VerbatimString on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub struct VerbatimString
+pub struct redis.VerbatimString
 ```
 
 Compact 24-byte RESP3 verbatim string storing validated `"<3-byte-fmt>:<data>"` wire bytes.
@@ -1561,42 +1573,42 @@ Compact 24-byte RESP3 verbatim string storing validated `"<3-byte-fmt>:<data>"` 
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-VerbatimString-data" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-data">redis.VerbatimString.data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L72" target="_blank" rel="noopener" title="redis.VerbatimString.data on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-VerbatimString-data" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-data">redis.VerbatimString.data</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L86" target="_blank" rel="noopener" title="redis.VerbatimString.data on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn VerbatimString.data(v: VerbatimString) -> [u8]
+pub fn redis.VerbatimString.data(v: VerbatimString) -> [u8]
 ```
 
 Borrows the payload bytes following the 4-byte `"fmt:"` prefix.
 
-<div class="ref-item" id="redis-VerbatimString-format" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-format">redis.VerbatimString.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L65" target="_blank" rel="noopener" title="redis.VerbatimString.format on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-VerbatimString-format" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-format">redis.VerbatimString.format</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L79" target="_blank" rel="noopener" title="redis.VerbatimString.format on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn VerbatimString.format(v: VerbatimString) -> str
+pub fn redis.VerbatimString.format(v: VerbatimString) -> str
 ```
 
 Returns the 3-byte format tag (e.g. `"txt"`, `"mkd"`).
 
-<div class="ref-item" id="redis-VerbatimString-new" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-new">redis.VerbatimString.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L39" target="_blank" rel="noopener" title="redis.VerbatimString.new on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-VerbatimString-new" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-new">redis.VerbatimString.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L39" target="_blank" rel="noopener" title="redis.VerbatimString.new on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn VerbatimString.new(format: str, data: [u8]) -> VerbatimString fails { Error }
+pub fn redis.VerbatimString.new(format: str, data: [u8]) -> VerbatimString fails { Error }
 ```
 
 Constructs a validated `VerbatimString` from a 3-byte UTF-8 `format` tag and payload `data`.
 
-<div class="ref-item" id="redis-VerbatimString-raw_bytes" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-raw_bytes">redis.VerbatimString.raw_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L79" target="_blank" rel="noopener" title="redis.VerbatimString.raw_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-VerbatimString-raw_bytes" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-raw_bytes">redis.VerbatimString.raw_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L93" target="_blank" rel="noopener" title="redis.VerbatimString.raw_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn VerbatimString.raw_bytes(v: VerbatimString) -> [u8]
+pub fn redis.VerbatimString.raw_bytes(v: VerbatimString) -> [u8]
 ```
 
 Borrows the raw `"fmt:data"` wire bytes.
 
-<div class="ref-item" id="redis-VerbatimString-to_data_vec" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-to_data_vec">redis.VerbatimString.to_data_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L82" target="_blank" rel="noopener" title="redis.VerbatimString.to_data_vec on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-VerbatimString-to_data_vec" data-of="redis.VerbatimString"><a class="ref-name" href="#redis-VerbatimString-to_data_vec">redis.VerbatimString.to_data_vec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L96" target="_blank" rel="noopener" title="redis.VerbatimString.to_data_vec on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn VerbatimString.to_data_vec(v: VerbatimString) -> Vec<u8>
+pub fn redis.VerbatimString.to_data_vec(v: VerbatimString) -> Vec<u8>
 ```
 
 Returns an owned copy of the payload bytes (without the `"fmt:"` prefix).
@@ -1606,18 +1618,18 @@ Returns an owned copy of the payload bytes (without the `"fmt:"` prefix).
 
 ## Enums
 
-<div class="ref-item" id="redis-Arg"><a class="ref-name" href="#redis-Arg">redis.Arg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L711" target="_blank" rel="noopener" title="redis.Arg on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Arg"><a class="ref-name" href="#redis-Arg">redis.Arg</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L651" target="_blank" rel="noopener" title="redis.Arg on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub enum Arg { Str (str), Bytes (std.Vec<u8>), Int (i64), Uint (u64), Float (f64) }
+pub enum redis.Arg { Str (str), Bytes (std.Vec<u8>), Int (i64), Uint (u64), Float (f64) }
 ```
 
 Argument passed to generic `Client.cmd` / `Pipeline.cmd` calls.
 
-<div class="ref-item" id="redis-DecodeStep"><a class="ref-name" href="#redis-DecodeStep">redis.DecodeStep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L7" target="_blank" rel="noopener" title="redis.DecodeStep on GitHub">pkg/redis/decoder.blood ↗</a></div>
+<div class="ref-item" id="redis-DecodeStep"><a class="ref-name" href="#redis-DecodeStep">redis.DecodeStep</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L7" target="_blank" rel="noopener" title="redis.DecodeStep on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub enum DecodeStep { NeedMore, Complete (u64) }
+pub enum redis.DecodeStep { NeedMore, Complete (u64) }
 ```
 
 Result of feeding a chunk into `Decoder.decode_tape`.
@@ -1625,50 +1637,50 @@ Result of feeding a chunk into `Decoder.decode_tape`.
 - `NeedMore`: More bytes are needed; caller's cursor has been advanced over every byte consumed so far.
 - `Complete (u64)`: One complete RESP2/RESP3 frame was decoded into `tape`, rooted at `root`.
 
-<div class="ref-item" id="redis-Error"><a class="ref-name" href="#redis-Error">redis.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L212" target="_blank" rel="noopener" title="redis.Error on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-Error"><a class="ref-name" href="#redis-Error">redis.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L212" target="_blank" rel="noopener" title="redis.Error on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub enum Error { Config (str), Io (str), Timeout (str), Protocol (ProtocolError), Server (ServerError), Auth (str), Tls (str), TypeMismatch { expected: str, got: str }, Closed, BufferLimit (str), Unsupported (str) }
+pub enum redis.Error { Config (str), Io (str), Timeout (str), Protocol (ProtocolError), Server (ServerError), Auth (str), Tls (str), TypeMismatch { expected: str, got: str }, Closed, BufferLimit (str), Unsupported (str) }
 ```
 
 Uniform typed error returned by `pkg/redis` codec and client operations.
 
-<div class="ref-item" id="redis-Protocol"><a class="ref-name" href="#redis-Protocol">redis.Protocol</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L9" target="_blank" rel="noopener" title="redis.Protocol on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Protocol"><a class="ref-name" href="#redis-Protocol">redis.Protocol</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L9" target="_blank" rel="noopener" title="redis.Protocol on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub enum Protocol { Resp2, Resp3 }
+pub enum redis.Protocol { Resp2, Resp3 }
 ```
 
 Wire protocol version negotiated with the Redis server.
 
-<div class="ref-item" id="redis-ProtocolError"><a class="ref-name" href="#redis-ProtocolError">redis.ProtocolError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L190" target="_blank" rel="noopener" title="redis.ProtocolError on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ProtocolError"><a class="ref-name" href="#redis-ProtocolError">redis.ProtocolError</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L190" target="_blank" rel="noopener" title="redis.ProtocolError on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub enum ProtocolError { InvalidTypePrefix (u8), InvalidLineEnding, InvalidInteger, InvalidFloat, InvalidBoolean, InvalidBigNumber, InvalidLength, InvalidVerbatimFormat, InvalidUtf8, InvalidStreamChunk, UnexpectedStreamEnd, MaxDepthExceeded, MaxBulkLenExceeded, MaxAggregateLenExceeded, MaxFrameBytesExceeded, MaxLineLenExceeded, UnexpectedEof }
+pub enum redis.ProtocolError { InvalidTypePrefix (u8), InvalidLineEnding, InvalidInteger, InvalidFloat, InvalidBoolean, InvalidBigNumber, InvalidLength, InvalidVerbatimFormat, InvalidUtf8, InvalidStreamChunk, UnexpectedStreamEnd, MaxDepthExceeded, MaxBulkLenExceeded, MaxAggregateLenExceeded, MaxFrameBytesExceeded, MaxLineLenExceeded, UnexpectedEof }
 ```
 
 Wire-level RESP2/RESP3 framing or validation error.
 
-<div class="ref-item" id="redis-ServerErrorKind"><a class="ref-name" href="#redis-ServerErrorKind">redis.ServerErrorKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood#L6" target="_blank" rel="noopener" title="redis.ServerErrorKind on GitHub">pkg/redis/error.blood ↗</a></div>
+<div class="ref-item" id="redis-ServerErrorKind"><a class="ref-name" href="#redis-ServerErrorKind">redis.ServerErrorKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood#L6" target="_blank" rel="noopener" title="redis.ServerErrorKind on GitHub">pkg/redis/error.blood ↗</a></div>
 
 ```blood sig
-pub enum ServerErrorKind { Err, WrongType, NoAuth, WrongPass, NoPerm, Moved { slot: u16, addr: str }, Ask { slot: u16, addr: str }, ClusterDown, Loading, ReadOnly, Busy, Oom, NoScript, TryAgain, ExecAbort, CrossSlot, Custom (str) }
+pub enum redis.ServerErrorKind { Err, WrongType, NoAuth, WrongPass, NoPerm, Moved { slot: u16, addr: str }, Ask { slot: u16, addr: str }, ClusterDown, Loading, ReadOnly, Busy, Oom, NoScript, TryAgain, ExecAbort, CrossSlot, Custom (str) }
 ```
 
 Classified Redis server error prefix (`ERR`, `WRONGTYPE`, `MOVED`, `ASK`, etc.).
 
-<div class="ref-item" id="redis-TapeKind"><a class="ref-name" href="#redis-TapeKind">redis.TapeKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L382" target="_blank" rel="noopener" title="redis.TapeKind on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-TapeKind"><a class="ref-name" href="#redis-TapeKind">redis.TapeKind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L346" target="_blank" rel="noopener" title="redis.TapeKind on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub enum TapeKind { Null, SimpleString, SimpleError, Int, Bulk, Array, Bool, Double, BigNumber, BulkError, Verbatim, Map, Set, Push, Attribute }
+pub enum redis.TapeKind { Null, SimpleString, SimpleError, Int, Bulk, Array, Bool, Double, BigNumber, BulkError, Verbatim, Map, Set, Push, Attribute }
 ```
 
 Kind of a single node stored in a flat `RespTape`.
 
-<div class="ref-item" id="redis-TlsMode"><a class="ref-name" href="#redis-TlsMode">redis.TlsMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/config.blood#L10" target="_blank" rel="noopener" title="redis.TlsMode on GitHub">pkg/redis/config.blood ↗</a></div>
+<div class="ref-item" id="redis-TlsMode"><a class="ref-name" href="#redis-TlsMode">redis.TlsMode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/config.blood#L10" target="_blank" rel="noopener" title="redis.TlsMode on GitHub">pkg/redis/config.blood ↗</a></div>
 
 ```blood sig
-pub enum TlsMode { Disable, Require, VerifyFull }
+pub enum redis.TlsMode { Disable, Require, VerifyFull }
 ```
 
 TLS policy for connecting to a Redis server.
@@ -1677,10 +1689,10 @@ TLS policy for connecting to a Redis server.
 `tls.TrustStore` via `pkg/tls/io`. `VerifyFull` additionally requires a DNS hostname (rejecting
 IP literals) and a non-empty trust store.
 
-<div class="ref-item" id="redis-Value"><a class="ref-name" href="#redis-Value">redis.Value</a><a class="ref-of" href="#of-redis-Value">15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L104" target="_blank" rel="noopener" title="redis.Value on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value"><a class="ref-name" href="#redis-Value">redis.Value</a><a class="ref-of" href="#of-redis-Value">15 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L118" target="_blank" rel="noopener" title="redis.Value on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub enum Value { Null, SimpleString (str), SimpleError (ServerError), Int (i64), Bulk (std.Vec<u8>), Array (std.Vec<redis.Value>), Bool (bool), Double (f64), BigNumber (str), BulkError (ServerError), Verbatim (VerbatimString), Map (std.Vec<MapEntry>), Set (std.Vec<redis.Value>), Push (std.Vec<redis.Value>), Attributed (std.Vec<AttributedValue>) }
+pub enum redis.Value { Null, SimpleString (str), SimpleError (ServerError), Int (i64), Bulk (std.Vec<u8>), Array (std.Vec<redis.Value>), Bool (bool), Double (f64), BigNumber (str), BulkError (ServerError), Verbatim (VerbatimString), Map (std.Vec<MapEntry>), Set (std.Vec<redis.Value>), Push (std.Vec<redis.Value>), Attributed (std.Vec<AttributedValue>) }
 ```
 
 Compact 32-byte owned RESP2/RESP3 value tree.
@@ -1693,122 +1705,122 @@ Every variant payload fits in `<= 24` bytes (`sizeof(Value) == 32`, `sizeof(MapE
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="redis-Value-attributed" data-of="redis.Value"><a class="ref-name" href="#redis-Value-attributed">redis.Value.attributed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L124" target="_blank" rel="noopener" title="redis.Value.attributed on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-attributed" data-of="redis.Value"><a class="ref-name" href="#redis-Value-attributed">redis.Value.attributed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L138" target="_blank" rel="noopener" title="redis.Value.attributed on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.attributed(move attrs: Vec<MapEntry>, move value: Value) -> Value
+pub fn redis.Value.attributed(move attrs: Vec<MapEntry>, move value: Value) -> Value
 ```
 
 Constructs a `Value.Attributed` wrapping `value` with attribute map `attrs`.
 
-<div class="ref-item" id="redis-Value-check_error" data-of="redis.Value"><a class="ref-name" href="#redis-Value-check_error">redis.Value.check_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L170" target="_blank" rel="noopener" title="redis.Value.check_error on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-check_error" data-of="redis.Value"><a class="ref-name" href="#redis-Value-check_error">redis.Value.check_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L184" target="_blank" rel="noopener" title="redis.Value.check_error on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.check_error(move v: Value) -> Value fails { Error }
+pub fn redis.Value.check_error(move v: Value) -> Value fails { Error }
 ```
 
 Fails with `Error.Server` if `v` is a server error; otherwise returns the unwrapped value.
 
-<div class="ref-item" id="redis-Value-into_array" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_array">redis.Value.into_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L285" target="_blank" rel="noopener" title="redis.Value.into_array on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-into_array" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_array">redis.Value.into_array</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L280" target="_blank" rel="noopener" title="redis.Value.into_array on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.into_array(move v: Value) -> Vec<Value> fails { Error }
+pub fn redis.Value.into_array(move v: Value) -> Vec<Value> fails { Error }
 ```
 
 Extracts elements from an `Array`, `Set`, or `Push` (`Null` becomes an empty `Vec`).
 
-<div class="ref-item" id="redis-Value-into_bool" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_bool">redis.Value.into_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L270" target="_blank" rel="noopener" title="redis.Value.into_bool on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-into_bool" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_bool">redis.Value.into_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L265" target="_blank" rel="noopener" title="redis.Value.into_bool on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.into_bool(move v: Value) -> bool fails { Error }
+pub fn redis.Value.into_bool(move v: Value) -> bool fails { Error }
 ```
 
 Extracts a `bool` from a RESP3 `Bool`, integer (`0` = false, non-zero = true), or `"OK"`/`"1"`/`"0"`.
 
-<div class="ref-item" id="redis-Value-into_bytes" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_bytes">redis.Value.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L209" target="_blank" rel="noopener" title="redis.Value.into_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-into_bytes" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_bytes">redis.Value.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L215" target="_blank" rel="noopener" title="redis.Value.into_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.into_bytes(move v: Value) -> Vec<u8> fails { Error }
+pub fn redis.Value.into_bytes(move v: Value) -> Vec<u8> fails { Error }
 ```
 
 Extracts raw bytes from a `Bulk`, `SimpleString`, or `Verbatim`.
 
-<div class="ref-item" id="redis-Value-into_f64" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_f64">redis.Value.into_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L251" target="_blank" rel="noopener" title="redis.Value.into_f64 on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-into_f64" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_f64">redis.Value.into_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L246" target="_blank" rel="noopener" title="redis.Value.into_f64 on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.into_f64(move v: Value) -> f64 fails { Error }
+pub fn redis.Value.into_f64(move v: Value) -> f64 fails { Error }
 ```
 
 Extracts an `f64` from a `Double`, `Int`, or parses float text from a `Bulk` or `SimpleString`.
 
-<div class="ref-item" id="redis-Value-into_i64" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_i64">redis.Value.into_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L229" target="_blank" rel="noopener" title="redis.Value.into_i64 on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-into_i64" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_i64">redis.Value.into_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L235" target="_blank" rel="noopener" title="redis.Value.into_i64 on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.into_i64(move v: Value) -> i64 fails { Error }
+pub fn redis.Value.into_i64(move v: Value) -> i64 fails { Error }
 ```
 
 Extracts an `i64` from an `Int`, or parses decimal text from a `Bulk` or `SimpleString`.
 
-<div class="ref-item" id="redis-Value-into_map" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_map">redis.Value.into_map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L297" target="_blank" rel="noopener" title="redis.Value.into_map on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-into_map" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_map">redis.Value.into_map</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L292" target="_blank" rel="noopener" title="redis.Value.into_map on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.into_map(move v: Value) -> Vec<MapEntry> fails { Error }
+pub fn redis.Value.into_map(move v: Value) -> Vec<MapEntry> fails { Error }
 ```
 
 Extracts key-value pairs from a RESP3 `Map`, or a RESP2 even-length flat `Array`.
 
-<div class="ref-item" id="redis-Value-into_opt_bytes" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_opt_bytes">redis.Value.into_opt_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L220" target="_blank" rel="noopener" title="redis.Value.into_opt_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-into_opt_bytes" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_opt_bytes">redis.Value.into_opt_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L226" target="_blank" rel="noopener" title="redis.Value.into_opt_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.into_opt_bytes(move v: Value) -> Option<Vec<u8>> fails { Error }
+pub fn redis.Value.into_opt_bytes(move v: Value) -> Option<Vec<u8>> fails { Error }
 ```
 
 Extracts `Option<Vec<u8>>` (`None` for `Value.Null`).
 
-<div class="ref-item" id="redis-Value-into_opt_str" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_opt_str">redis.Value.into_opt_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L200" target="_blank" rel="noopener" title="redis.Value.into_opt_str on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-into_opt_str" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_opt_str">redis.Value.into_opt_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L206" target="_blank" rel="noopener" title="redis.Value.into_opt_str on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.into_opt_str(move v: Value) -> Option<str> fails { Error }
+pub fn redis.Value.into_opt_str(move v: Value) -> Option<str> fails { Error }
 ```
 
 Extracts `Option<str>` (`None` for `Value.Null`).
 
-<div class="ref-item" id="redis-Value-into_str" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_str">redis.Value.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L180" target="_blank" rel="noopener" title="redis.Value.into_str on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-into_str" data-of="redis.Value"><a class="ref-name" href="#redis-Value-into_str">redis.Value.into_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L194" target="_blank" rel="noopener" title="redis.Value.into_str on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.into_str(move v: Value) -> str fails { Error }
+pub fn redis.Value.into_str(move v: Value) -> str fails { Error }
 ```
 
 Extracts an owned `str` from a `SimpleString`, `Bulk`, `Verbatim`, or `BigNumber`.
 
-<div class="ref-item" id="redis-Value-is_error" data-of="redis.Value"><a class="ref-name" href="#redis-Value-is_error">redis.Value.is_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L153" target="_blank" rel="noopener" title="redis.Value.is_error on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-is_error" data-of="redis.Value"><a class="ref-name" href="#redis-Value-is_error">redis.Value.is_error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L167" target="_blank" rel="noopener" title="redis.Value.is_error on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.is_error(v: Value) -> bool
+pub fn redis.Value.is_error(v: Value) -> bool
 ```
 
 True when `v` is a `SimpleError` or `BulkError`.
 
-<div class="ref-item" id="redis-Value-is_null" data-of="redis.Value"><a class="ref-name" href="#redis-Value-is_null">redis.Value.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L150" target="_blank" rel="noopener" title="redis.Value.is_null on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-is_null" data-of="redis.Value"><a class="ref-name" href="#redis-Value-is_null">redis.Value.is_null</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L164" target="_blank" rel="noopener" title="redis.Value.is_null on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.is_null(v: Value) -> bool
+pub fn redis.Value.is_null(v: Value) -> bool
 ```
 
 True when `v` is `Value.Null`.
 
-<div class="ref-item" id="redis-Value-type_name" data-of="redis.Value"><a class="ref-name" href="#redis-Value-type_name">redis.Value.type_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L129" target="_blank" rel="noopener" title="redis.Value.type_name on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-type_name" data-of="redis.Value"><a class="ref-name" href="#redis-Value-type_name">redis.Value.type_name</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L143" target="_blank" rel="noopener" title="redis.Value.type_name on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.type_name(v: Value) -> str
+pub fn redis.Value.type_name(v: Value) -> str
 ```
 
 Short human-readable RESP type name for `v` (used in `Error.TypeMismatch`).
 
-<div class="ref-item" id="redis-Value-unwrap_attributed" data-of="redis.Value"><a class="ref-name" href="#redis-Value-unwrap_attributed">redis.Value.unwrap_attributed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L156" target="_blank" rel="noopener" title="redis.Value.unwrap_attributed on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-Value-unwrap_attributed" data-of="redis.Value"><a class="ref-name" href="#redis-Value-unwrap_attributed">redis.Value.unwrap_attributed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L170" target="_blank" rel="noopener" title="redis.Value.unwrap_attributed on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn Value.unwrap_attributed(move v: Value) -> Value
+pub fn redis.Value.unwrap_attributed(move v: Value) -> Value
 ```
 
 Unwraps any outer `Value.Attributed` wrappers, returning the underlying value.
@@ -1818,115 +1830,115 @@ Unwraps any outer `Value.Attributed` wrappers, returning the underlying value.
 
 ## Functions
 
-<div class="ref-item" id="redis-decode_one"><a class="ref-name" href="#redis-decode_one">redis.decode_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L1721" target="_blank" rel="noopener" title="redis.decode_one on GitHub">pkg/redis/decoder.blood ↗</a></div>
+<div class="ref-item" id="redis-decode_one"><a class="ref-name" href="#redis-decode_one">redis.decode_one</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L1615" target="_blank" rel="noopener" title="redis.decode_one on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub fn decode_one(input: [u8]) -> Option<(Value, u64)> fails { Error }
+pub fn redis.decode_one(input: [u8]) -> Option<(Value, u64)> fails { Error }
 ```
 
 Decodes one complete RESP2/RESP3 `Value` from `input` using default `Limits`, returning
 `.Some((value, bytes_consumed))` or `.None` if `input` is incomplete.
 
-<div class="ref-item" id="redis-decode_one_with"><a class="ref-name" href="#redis-decode_one_with">redis.decode_one_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood#L1726" target="_blank" rel="noopener" title="redis.decode_one_with on GitHub">pkg/redis/decoder.blood ↗</a></div>
+<div class="ref-item" id="redis-decode_one_with"><a class="ref-name" href="#redis-decode_one_with">redis.decode_one_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood#L1620" target="_blank" rel="noopener" title="redis.decode_one_with on GitHub">pkg/redis/decoder.blood ↗</a></div>
 
 ```blood sig
-pub fn decode_one_with(input: [u8], limits: Limits) -> Option<(Value, u64)> fails { Error }
+pub fn redis.decode_one_with(input: [u8], limits: Limits) -> Option<(Value, u64)> fails { Error }
 ```
 
 Decodes one complete RESP2/RESP3 `Value` from `input` under custom `Limits`.
 
-<div class="ref-item" id="redis-encode_array_header"><a class="ref-name" href="#redis-encode_array_header">redis.encode_array_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L823" target="_blank" rel="noopener" title="redis.encode_array_header on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_array_header"><a class="ref-name" href="#redis-encode_array_header">redis.encode_array_header</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L758" target="_blank" rel="noopener" title="redis.encode_array_header on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_array_header(mut out: std.bytes.Bytes, argc: u64)
+pub fn redis.encode_array_header(mut out: std.bytes.Bytes, argc: u64)
 ```
 
 Appends a RESP array header (`*<argc>\r\n`) to `out`.
 
-<div class="ref-item" id="redis-encode_bulk_bytes"><a class="ref-name" href="#redis-encode_bulk_bytes">redis.encode_bulk_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L835" target="_blank" rel="noopener" title="redis.encode_bulk_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_bulk_bytes"><a class="ref-name" href="#redis-encode_bulk_bytes">redis.encode_bulk_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L771" target="_blank" rel="noopener" title="redis.encode_bulk_bytes on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_bulk_bytes(mut out: std.bytes.Bytes, data: [u8])
+pub fn redis.encode_bulk_bytes(mut out: std.bytes.Bytes, data: [u8])
 ```
 
 Appends a single RESP bulk string (`$<len>\r\n<bytes>\r\n`) to `out`.
 
-<div class="ref-item" id="redis-encode_bulk_i64"><a class="ref-name" href="#redis-encode_bulk_i64">redis.encode_bulk_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L852" target="_blank" rel="noopener" title="redis.encode_bulk_i64 on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_bulk_i64"><a class="ref-name" href="#redis-encode_bulk_i64">redis.encode_bulk_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L784" target="_blank" rel="noopener" title="redis.encode_bulk_i64 on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_bulk_i64(mut out: std.bytes.Bytes, n: i64)
+pub fn redis.encode_bulk_i64(mut out: std.bytes.Bytes, n: i64)
 ```
 
 Formats `n` as a RESP bulk string directly into `out` without heap allocation.
 
-<div class="ref-item" id="redis-encode_bulk_str"><a class="ref-name" href="#redis-encode_bulk_str">redis.encode_bulk_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L845" target="_blank" rel="noopener" title="redis.encode_bulk_str on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_bulk_str"><a class="ref-name" href="#redis-encode_bulk_str">redis.encode_bulk_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L777" target="_blank" rel="noopener" title="redis.encode_bulk_str on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_bulk_str(mut out: std.bytes.Bytes, s: str)
+pub fn redis.encode_bulk_str(mut out: std.bytes.Bytes, s: str)
 ```
 
 Appends a single RESP bulk string from a `str` to `out`.
 
-<div class="ref-item" id="redis-encode_bulk_u64"><a class="ref-name" href="#redis-encode_bulk_u64">redis.encode_bulk_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L860" target="_blank" rel="noopener" title="redis.encode_bulk_u64 on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_bulk_u64"><a class="ref-name" href="#redis-encode_bulk_u64">redis.encode_bulk_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L792" target="_blank" rel="noopener" title="redis.encode_bulk_u64 on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_bulk_u64(mut out: std.bytes.Bytes, n: u64)
+pub fn redis.encode_bulk_u64(mut out: std.bytes.Bytes, n: u64)
 ```
 
 Formats `n` as a RESP bulk string directly into `out` without heap allocation.
 
-<div class="ref-item" id="redis-encode_cmd_args"><a class="ref-name" href="#redis-encode_cmd_args">redis.encode_cmd_args</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L1015" target="_blank" rel="noopener" title="redis.encode_cmd_args on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_cmd_args"><a class="ref-name" href="#redis-encode_cmd_args">redis.encode_cmd_args</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L910" target="_blank" rel="noopener" title="redis.encode_cmd_args on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_cmd_args(mut out: std.bytes.Bytes, args: [Arg])
+pub fn redis.encode_cmd_args(mut out: std.bytes.Bytes, args: [Arg])
 ```
 
 Encodes a Redis command from a slice of `Arg` values into `out`.
 
-<div class="ref-item" id="redis-encode_cmd_strs"><a class="ref-name" href="#redis-encode_cmd_strs">redis.encode_cmd_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L995" target="_blank" rel="noopener" title="redis.encode_cmd_strs on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_cmd_strs"><a class="ref-name" href="#redis-encode_cmd_strs">redis.encode_cmd_strs</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L895" target="_blank" rel="noopener" title="redis.encode_cmd_strs on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_cmd_strs(mut out: std.bytes.Bytes, args: [str])
+pub fn redis.encode_cmd_strs(mut out: std.bytes.Bytes, args: [str])
 ```
 
 Encodes a Redis command from a slice of `str` arguments into `out`.
 
-<div class="ref-item" id="redis-encode_cmd1"><a class="ref-name" href="#redis-encode_cmd1">redis.encode_cmd1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L943" target="_blank" rel="noopener" title="redis.encode_cmd1 on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_cmd1"><a class="ref-name" href="#redis-encode_cmd1">redis.encode_cmd1</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L867" target="_blank" rel="noopener" title="redis.encode_cmd1 on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_cmd1(mut out: std.bytes.Bytes, a0: [u8])
+pub fn redis.encode_cmd1(mut out: std.bytes.Bytes, a0: [u8])
 ```
 
 Encodes a 1-argument Redis command in a single `write_spare`.
 
-<div class="ref-item" id="redis-encode_cmd2"><a class="ref-name" href="#redis-encode_cmd2">redis.encode_cmd2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L953" target="_blank" rel="noopener" title="redis.encode_cmd2 on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_cmd2"><a class="ref-name" href="#redis-encode_cmd2">redis.encode_cmd2</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L872" target="_blank" rel="noopener" title="redis.encode_cmd2 on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_cmd2(mut out: std.bytes.Bytes, a0: [u8], a1: [u8])
+pub fn redis.encode_cmd2(mut out: std.bytes.Bytes, a0: [u8], a1: [u8])
 ```
 
 Encodes a 2-argument Redis command (e.g. `GET key`, `INCR key`) in a single `write_spare`.
 
-<div class="ref-item" id="redis-encode_cmd3"><a class="ref-name" href="#redis-encode_cmd3">redis.encode_cmd3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L965" target="_blank" rel="noopener" title="redis.encode_cmd3 on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_cmd3"><a class="ref-name" href="#redis-encode_cmd3">redis.encode_cmd3</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L877" target="_blank" rel="noopener" title="redis.encode_cmd3 on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_cmd3(mut out: std.bytes.Bytes, a0: [u8], a1: [u8], a2: [u8])
+pub fn redis.encode_cmd3(mut out: std.bytes.Bytes, a0: [u8], a1: [u8], a2: [u8])
 ```
 
 Encodes a 3-argument Redis command (e.g. `SET key val`, `HGET k f`) in a single `write_spare`.
 
-<div class="ref-item" id="redis-encode_cmd4"><a class="ref-name" href="#redis-encode_cmd4">redis.encode_cmd4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L979" target="_blank" rel="noopener" title="redis.encode_cmd4 on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_cmd4"><a class="ref-name" href="#redis-encode_cmd4">redis.encode_cmd4</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L882" target="_blank" rel="noopener" title="redis.encode_cmd4 on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_cmd4(mut out: std.bytes.Bytes, a0: [u8], a1: [u8], a2: [u8], a3: [u8])
+pub fn redis.encode_cmd4(mut out: std.bytes.Bytes, a0: [u8], a1: [u8], a2: [u8], a3: [u8])
 ```
 
 Encodes a 4-argument Redis command (e.g. `HSET k f v`, `SETEX k ttl v`) in a single `write_spare`.
 
-<div class="ref-item" id="redis-encode_value"><a class="ref-name" href="#redis-encode_value">redis.encode_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood#L1105" target="_blank" rel="noopener" title="redis.encode_value on GitHub">pkg/redis/resp.blood ↗</a></div>
+<div class="ref-item" id="redis-encode_value"><a class="ref-name" href="#redis-encode_value">redis.encode_value</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood#L1019" target="_blank" rel="noopener" title="redis.encode_value on GitHub">pkg/redis/resp.blood ↗</a></div>
 
 ```blood sig
-pub fn encode_value(mut out: std.bytes.Bytes, val: Value, proto: Protocol) fails { Error }
+pub fn redis.encode_value(mut out: std.bytes.Bytes, val: Value, proto: Protocol) fails { Error }
 ```
 
 Serializes any RESP2/RESP3 `Value` into `out` under `proto`.
@@ -1935,10 +1947,10 @@ In `Protocol.Resp2`, `Value.Null` encodes as `$-1\r\n` and RESP3-only types (`Bo
 `BigNumber`, `BulkError`, `Verbatim`, `Map`, `Set`, `Push`, `Attributed`) fail with
 `Error.Unsupported`. In `Protocol.Resp3`, all types serialize natively.
 
-<div class="ref-item" id="redis-validate_config"><a class="ref-name" href="#redis-validate_config">redis.validate_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/config.blood#L95" target="_blank" rel="noopener" title="redis.validate_config on GitHub">pkg/redis/config.blood ↗</a></div>
+<div class="ref-item" id="redis-validate_config"><a class="ref-name" href="#redis-validate_config">redis.validate_config</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/config.blood#L95" target="_blank" rel="noopener" title="redis.validate_config on GitHub">pkg/redis/config.blood ↗</a></div>
 
 ```blood sig
-pub fn validate_config(config: Config) fails { Error }
+pub fn redis.validate_config(config: Config) fails { Error }
 ```
 
 Validates a `Config` before dialing or negotiating with Redis.
@@ -1946,19 +1958,19 @@ Validates a `Config` before dialing or negotiating with Redis.
 
 ## Trait implementations
 
-<p class="ref-impls"><code id="redis-Eq_for_Arg">Eq for redis.Arg</code> <code id="redis-Eq_for_AttributedValue">Eq for redis.AttributedValue</code> <code id="redis-Eq_for_BulkRole">Eq for redis.BulkRole</code> <code id="redis-Eq_for_DecodeState">Eq for redis.DecodeState</code> <code id="redis-Eq_for_DecodeStep">Eq for redis.DecodeStep</code> <code id="redis-Eq_for_Error">Eq for redis.Error</code> <code id="redis-Eq_for_Limits">Eq for redis.Limits</code> <code id="redis-Eq_for_MapEntry">Eq for redis.MapEntry</code> <code id="redis-Eq_for_Protocol">Eq for redis.Protocol</code> <code id="redis-Eq_for_ProtocolError">Eq for redis.ProtocolError</code> <code id="redis-Eq_for_PubSubCmd">Eq for redis.PubSubCmd</code> <code id="redis-Eq_for_ReadyFlags">Eq for redis.ReadyFlags</code> <code id="redis-Eq_for_RemainingTimeout">Eq for redis.RemainingTimeout</code> <code id="redis-Eq_for_ScanResult">Eq for redis.ScanResult</code> <code id="redis-Eq_for_ScoredMember">Eq for redis.ScoredMember</code> <code id="redis-Eq_for_ServerError">Eq for redis.ServerError</code> <code id="redis-Eq_for_ServerErrorKind">Eq for redis.ServerErrorKind</code> <code id="redis-Eq_for_SetOptions">Eq for redis.SetOptions</code> <code id="redis-Eq_for_StreamChunkStep">Eq for redis.StreamChunkStep</code> <code id="redis-Eq_for_TapeKind">Eq for redis.TapeKind</code> <code id="redis-Eq_for_TapeNode">Eq for redis.TapeNode</code> <code id="redis-Eq_for_TlsMode">Eq for redis.TlsMode</code> <code id="redis-Eq_for_TryRead">Eq for redis.TryRead</code> <code id="redis-Eq_for_Value">Eq for redis.Value</code> <code id="redis-Eq_for_VerbatimString">Eq for redis.VerbatimString</code> <code id="redis-Show_for_Arg">Show for redis.Arg</code> <code id="redis-Show_for_AttributedValue">Show for redis.AttributedValue</code> <code id="redis-Show_for_Config">std.Show for redis.Config</code> <code id="redis-Show_for_DecodeStep">Show for redis.DecodeStep</code> <code id="redis-Show_for_Error">Show for redis.Error</code> <code id="redis-Show_for_Limits">Show for redis.Limits</code> <code id="redis-Show_for_MapEntry">Show for redis.MapEntry</code> <code id="redis-Show_for_Protocol">Show for redis.Protocol</code> <code id="redis-Show_for_ProtocolError">Show for redis.ProtocolError</code> <code id="redis-Show_for_ScanResult">Show for redis.ScanResult</code> <code id="redis-Show_for_ScoredMember">Show for redis.ScoredMember</code> <code id="redis-Show_for_ServerError">Show for redis.ServerError</code> <code id="redis-Show_for_ServerErrorKind">Show for redis.ServerErrorKind</code> <code id="redis-Show_for_SetOptions">Show for redis.SetOptions</code> <code id="redis-Show_for_TapeKind">Show for redis.TapeKind</code> <code id="redis-Show_for_TapeNode">Show for redis.TapeNode</code> <code id="redis-Show_for_TlsMode">Show for redis.TlsMode</code> <code id="redis-Show_for_Value">Show for redis.Value</code> <code id="redis-Show_for_VerbatimString">Show for redis.VerbatimString</code></p>
+<p class="ref-impls"><code id="redis-Eq_for_ActiveFrame">Eq for redis.ActiveFrame</code> <code id="redis-Eq_for_Arg">Eq for redis.Arg</code> <code id="redis-Eq_for_AttributedValue">Eq for redis.AttributedValue</code> <code id="redis-Eq_for_BulkRole">Eq for redis.BulkRole</code> <code id="redis-Eq_for_DecodeState">Eq for redis.DecodeState</code> <code id="redis-Eq_for_DecodeStep">Eq for redis.DecodeStep</code> <code id="redis-Eq_for_Error">Eq for redis.Error</code> <code id="redis-Eq_for_Limits">Eq for redis.Limits</code> <code id="redis-Eq_for_MapEntry">Eq for redis.MapEntry</code> <code id="redis-Eq_for_Protocol">Eq for redis.Protocol</code> <code id="redis-Eq_for_ProtocolError">Eq for redis.ProtocolError</code> <code id="redis-Eq_for_PubSubCmd">Eq for redis.PubSubCmd</code> <code id="redis-Eq_for_ReadyFlags">Eq for redis.ReadyFlags</code> <code id="redis-Eq_for_ScanResult">Eq for redis.ScanResult</code> <code id="redis-Eq_for_ScoredMember">Eq for redis.ScoredMember</code> <code id="redis-Eq_for_ServerError">Eq for redis.ServerError</code> <code id="redis-Eq_for_ServerErrorKind">Eq for redis.ServerErrorKind</code> <code id="redis-Eq_for_SetOptions">Eq for redis.SetOptions</code> <code id="redis-Eq_for_StreamChunkStep">Eq for redis.StreamChunkStep</code> <code id="redis-Eq_for_TapeKind">Eq for redis.TapeKind</code> <code id="redis-Eq_for_TapeNode">Eq for redis.TapeNode</code> <code id="redis-Eq_for_TlsMode">Eq for redis.TlsMode</code> <code id="redis-Eq_for_TryRead">Eq for redis.TryRead</code> <code id="redis-Eq_for_Value">Eq for redis.Value</code> <code id="redis-Eq_for_VerbatimString">Eq for redis.VerbatimString</code> <code id="redis-Show_for_Arg">Show for redis.Arg</code> <code id="redis-Show_for_AttributedValue">Show for redis.AttributedValue</code> <code id="redis-Show_for_Config">std.Show for redis.Config</code> <code id="redis-Show_for_DecodeStep">Show for redis.DecodeStep</code> <code id="redis-Show_for_Error">Show for redis.Error</code> <code id="redis-Show_for_Limits">Show for redis.Limits</code> <code id="redis-Show_for_MapEntry">Show for redis.MapEntry</code> <code id="redis-Show_for_Protocol">Show for redis.Protocol</code> <code id="redis-Show_for_ProtocolError">Show for redis.ProtocolError</code> <code id="redis-Show_for_ScanResult">Show for redis.ScanResult</code> <code id="redis-Show_for_ScoredMember">Show for redis.ScoredMember</code> <code id="redis-Show_for_ServerError">Show for redis.ServerError</code> <code id="redis-Show_for_ServerErrorKind">Show for redis.ServerErrorKind</code> <code id="redis-Show_for_SetOptions">Show for redis.SetOptions</code> <code id="redis-Show_for_TapeKind">Show for redis.TapeKind</code> <code id="redis-Show_for_TapeNode">Show for redis.TapeNode</code> <code id="redis-Show_for_TlsMode">Show for redis.TlsMode</code> <code id="redis-Show_for_Value">Show for redis.Value</code> <code id="redis-Show_for_VerbatimString">Show for redis.VerbatimString</code></p>
 
 
 ## Files
 
 | File | Items |
 |---|---|
-| [pkg/redis/client.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/client.blood) | 14 |
-| [pkg/redis/commands.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/commands.blood) | 72 |
-| [pkg/redis/config.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/config.blood) | 4 |
-| [pkg/redis/decoder.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/decoder.blood) | 10 |
-| [pkg/redis/error.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/error.blood) | 18 |
-| [pkg/redis/pipeline.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pipeline.blood) | 30 |
-| [pkg/redis/pubsub.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/pubsub.blood) | 0 |
-| [pkg/redis/resp.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/resp.blood) | 60 |
-| [pkg/redis/transport.blood](https://github.com/anomalyco/blood/blob/v0.0.24/pkg/redis/transport.blood) | 3 |
+| [pkg/redis/client.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/client.blood) | 14 |
+| [pkg/redis/commands.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/commands.blood) | 72 |
+| [pkg/redis/config.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/config.blood) | 4 |
+| [pkg/redis/decoder.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/decoder.blood) | 10 |
+| [pkg/redis/error.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/error.blood) | 18 |
+| [pkg/redis/pipeline.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pipeline.blood) | 30 |
+| [pkg/redis/pubsub.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/pubsub.blood) | 0 |
+| [pkg/redis/resp.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/resp.blood) | 60 |
+| [pkg/redis/transport.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/redis/transport.blood) | 3 |
