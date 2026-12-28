@@ -50,6 +50,9 @@ priv const GITHUB_ICON: str = r##"<svg viewBox="0 0 16 16" width="15" height="15
 // Sets the theme before the page paints, and keeps the sidebar's scroll and open std list
 // between pages. The frame's buttons are wired by site.js.
 priv const THEME_JS: str = "<script>{const r=document.documentElement;r.classList.add('js');let t;try{t=localStorage.getItem('theme')}catch(e){}r.dataset.theme=t||'dark'}</script>"
+// Starts Hemo-chan's rig in the top bar once the page is idle. The home page's hero imports the
+// same module, so hemo.wasm loads once.
+priv const HEMO_JS: str = "<script type=\"module\">const s=document.querySelector('.brand-hemo'),go=()=>import('{{DIR}}hemo.js').then((m)=>m.mount(s)).catch(()=>{});(window.requestIdleCallback||setTimeout)(go)</script>"
 priv const SIDEBAR_JS: str = r##"<script>(()=>{const s=document.querySelector('.sidebar'),cs=[...s.querySelectorAll('.nav-group [aria-current]')];let o,y=null;try{o=sessionStorage.getItem('ref-open');y=sessionStorage.getItem('nav-y')}catch{}
 if(o)s.querySelector('.ref-topic').open=true
 if(y!==null)s.scrollTop=+y
@@ -140,7 +143,7 @@ priv fn side_nav(mut v: web.View<web.NoMsg>, s: Shell, nav: [docslib.Section], t
     }
 }
 
-priv fn top_bar(mut v: web.View<web.NoMsg>, s: Shell, logo: str) {
+priv fn top_bar(mut v: web.View<web.NoMsg>, s: Shell, dir: str, logo: str) {
     v.header { v =>
         v.class("topbar")
         v.button { v =>
@@ -149,7 +152,16 @@ priv fn top_bar(mut v: web.View<web.NoMsg>, s: Shell, logo: str) {
         }
         v.a("${s.docs}index.html") { v =>
             v.class("brand"); v.aria_label("Blood docs home")
-            raw(mut v, logo)
+            // Hemo-chan, the blood drop character from Blood's website, stands where the logo's
+            // drop is; site.css hides the drop here. The still shows until her rig is running.
+            v.span { v =>
+                v.class("brand-mark")
+                v.span { v =>
+                    v.class("brand-hemo"); v.title_attr("Hemo-chan, a character from Blood's website")
+                    v.img("${dir}hemo-mark.png", "") { v => v.width_attr("54"); v.height_attr("54") }
+                }
+                raw(mut v, logo)
+            }
             v.span { v => v.class("brand-docs"); v.text("docs") }
         }
         v.span { v => v.class("unofficial"); v.title_attr("Not affiliated with the Blood language project"); v.text("unofficial") }
@@ -248,7 +260,8 @@ pub fn frame(s: Shell, a: Assets, logo: str, nav: [docslib.Section], titles: Map
     // blood-web has no attributes on <body> other than class and style.
     if a.base != "" { raw(mut v, "<script>document.body.dataset.base='${a.base}'</script>") }
     v.a("#main") { v => v.class("skip"); v.text("Skip to content") }
-    top_bar(mut v, s, logo)
+    top_bar(mut v, s, a.dir, logo)
+    raw(mut v, HEMO_JS.replace("{{DIR}}", a.dir))
     v.div { v =>
         v.class("layout")
         side_nav(mut v, s, nav, titles)

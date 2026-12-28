@@ -235,7 +235,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     std.sys.Fs.make_dir_all(dist)?
     copy_tree(std.path.join(root, "assets"), std.path.join(dist, "assets"))?
     copy_tree(std.path.join(from, "assets/fonts"), std.path.join(dist, "assets/fonts"))?
-    for name in ["site.css", "reference.js", "favicon.svg"] {
+    for name in ["site.css", "reference.js", "favicon.svg", "hemo-mark.png", "hemo.js", "hemo.wasm"] {
         let _ = std.sys.Fs.copy_file(std.path.join(from, "assets/$name"), std.path.join(dist, "assets/$name"))?
     }
     write(std.path.join(dist, "assets/blooddoc.css"), blooddoc.CSS)?
