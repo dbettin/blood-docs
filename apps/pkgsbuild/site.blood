@@ -115,6 +115,7 @@ priv fn package_markdown(l: pkglib.Listing, s: pkglib.Score, body: str) -> str {
     out.push_str("# ${l.name}\n\n")
     if l.about != "" { out.push_str("> ${l.about}\n\n") }
     out.push_str("_${UNOFFICIAL}_\n\n```sh\n${l.install}\n```\n\n")
+    if needs_grants(l) { out.push_str("$GRANTS_NOTE\n\n") }
     if l.unaudited { out.push_str("**Careful:** this package is, or builds on, Blood's unaudited cryptography or TLS. Don't use it in production.\n\n") }
     if l.early { out.push_str("**Early:** Blood's package list marks it early, the least tested and used.\n\n") }
     if l.kind == "community" { out.push_str("Community package from GitHub. This site read its source as text and never compiled or ran it.\n\n") }

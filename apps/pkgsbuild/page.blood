@@ -183,6 +183,15 @@ pub fn caps_text(l: pkglib.Listing) -> str {
     std.text.join(shown, " ")
 }
 
+/// Whether `blood pkg add` may refuse the one-line command: since Blood 0.0.26 it wants the
+/// capabilities a package uses named with `--caps`, and grants for what its dependencies use.
+pub fn needs_grants(l: pkglib.Listing) -> bool {
+    l.caps_open || !l.caps.is_empty() || !l.deps.is_empty()
+}
+
+/// What to do when it does, as Markdown.
+pub const GRANTS_NOTE: str = "If `blood pkg add` refuses this, add `--caps=.Net` and the like for each capability the package may use. If it then stops and prints `grants`, paste them inside `Package { ... }` in `package.blood` and run it again."
+
 /// The header of a package page: install command, warnings, facts, score and ratings.
 pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, pages: Map<str, str>, has_api: bool) -> str {
     let out = std.bytes.Bytes.with_capacity(8192)
@@ -218,6 +227,16 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
     out.push_str("<figure class=\"code install\"><figcaption><span class=\"lang\">add it</span><button class=\"copy\" type=\"button\" aria-label=\"Copy command\">copy</button></figcaption><pre><code>")
     docslib.highlight_into(mut out, l.install, "sh")
     out.push_str("</code></pre></figure>\n")
+    if needs_grants(l) {
+        let parts = GRANTS_NOTE.split("`")
+        out.push_str("<p class=\"install-note\">")
+        for i in 0..parts.len() {
+            if i % 2 == 1 { out.push_str("<code>") }
+            pagelib.push_esc(mut out, parts[i])
+            if i % 2 == 1 { out.push_str("</code>") }
+        }
+        out.push_str("</p>\n")
+    }
 
     // Score and ratings side by side.
     out.push_str("<section class=\"pk-grades\"><div class=\"grade\"><div class=\"grade-title\">Score</div>")

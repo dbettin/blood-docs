@@ -6,6 +6,8 @@
 .pk .content .lede { margin-bottom: 14px; }
 .pk-tags { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 24px; }
 .install { margin-top: 8px; max-width: none; }
+.install-note { margin: -4px 0 18px; font-size: 13.5px; color: var(--ink-2); }
+.install-note code { font-size: 12.5px; }
 .from { color: var(--ink-3); font-size: 13.5px; }
 .facts th { width: 150px; text-align: left; color: var(--ink-3); font-weight: 400; vertical-align: top; }
 .facts td code { white-space: nowrap; }
