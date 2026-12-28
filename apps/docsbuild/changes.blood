@@ -65,7 +65,7 @@ pub fn split_items(notes: str) -> str {
 }
 
 /// Links to a release's lists, with how many items each has.
-priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, r: docslib.Release) {
+priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, std_mods: u64, libs: u64) {
     let heads: Vec<(str, u64)> = []
     for line in notes.lines() {
         if line.starts_with("## ") { heads.push((line[3..line.len()].clone(), 0)) }
@@ -84,8 +84,8 @@ priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, r: docslib.Rel
         pagelib.push_esc(mut out, name)
         out.push_str("</a>")
     }
-    let api = r.added.len() + r.changed.len() + r.removed.len()
-    if api > 0 { out.push_str("<a href=\"#$id-api\"><b>$api</b> std API ${if api == 1 { "change" } else { "changes" }}</a>") }
+    if std_mods > 0 { out.push_str("<a href=\"#$id-std\"><b>$std_mods</b> std ${if std_mods == 1 { "module" } else { "modules" }}</a>") }
+    if libs > 0 { out.push_str("<a href=\"#$id-libraries\"><b>$libs</b> ${if libs == 1 { "library" } else { "libraries" }}</a>") }
     out.push_str("</p>")
 }
 
@@ -101,32 +101,181 @@ priv fn signature(mut out: std.bytes.Bytes, kind: str, sign: str, sig: str) {
     out.push_str("</span>")
 }
 
-priv fn api_changes(mut out: std.bytes.Bytes, r: docslib.Release) {
+/// What each std module is for, from the list docsgen writes: `| [std/cpu](std-cpu) | About. | 4 |`.
+pub fn module_abouts(list: str) -> Map<str, str> {
+    let out: Map<str, str> = Map.new()
+    for line in list.lines() {
+        let cells = line.split(" | ")
+        if cells.len() < 3 || !cells[0].starts_with("| [std/") { continue }
+        out.insert(cells[0].replace("| [std/", "").split("]")[0].clone(), cells[1].clone())
+    }
+    out
+}
+
+/// How many names a list shows before the rest go behind a "more" button.
+const SHOWN: u64 = 6
+
+/// Std's changes with one entry per module, such as `std/json`, in name order. `cli` and `bind`
+/// ship inside std, so they come from the libraries.
+priv fn std_modules(names: pagelib.Names, abouts: Map<str, str>, r: docslib.Release) -> Vec<docslib.Library> {
+    let out: Vec<docslib.Library> = []
+    for m in r.new_std {
+        let at = slot(mut out, m)
+        out[at].is_new = true
+        out[at].about = abouts.lookup(m) ?? ""
+    }
+    let added: Vec<str> = []
+    for sig in r.added { if docslib.name_of(sig) is .Some(n) { added.push(n) } }
+    let removed: Vec<str> = []
+    for sig in r.removed { if docslib.name_of(sig) is .Some(n) { removed.push(n) } }
+    for n in docslib.tops(added) {
+        let at = slot(mut out, module_of(names, n))
+        out[at].added.push(n.clone())
+    }
+    for c in r.changed {
+        let .Some(n) = docslib.name_of(c.after) else { continue }
+        let at = slot(mut out, module_of(names, n))
+        out[at].changed.push(n)
+    }
+    for n in docslib.tops(removed) {
+        let at = slot(mut out, module_of(names, n))
+        out[at].removed.push(n.clone())
+    }
+    for l in r.libraries { if in_std(l.name) { out.push(l.clone()) } }
+    out.sort_by { a, b => a.name.cmp(b.name) }
+    out
+}
+
+priv fn in_std(library: str) -> bool { library == "cli" || library == "bind" }
+
+/// Where `name` is in `all`, adding it if it isn't there.
+priv fn slot(mut all: Vec<docslib.Library>, name: str) -> u64 {
+    let at = all.len()
+    for i in 0..all.len() { if all[i].name == name { at = i } }
+    if at == all.len() { all.push(docslib.Library { name: name.clone() }) }
+    at
+}
+
+/// The module an item is in, from its page. An item that's gone has no page, so its name decides:
+/// `std.url.UrlView` was in `url` and `std.Map.x` in `map`.
+priv fn module_of(names: pagelib.Names, item: str) -> str {
+    let parts = item.split(".")
+    for known in [item.clone(), "std.${parts[1]}"] {
+        let page = (names.items.lookup(known) ?? "").split(".html")[0].clone()
+        if page.starts_with("std-") { return page.replace("std-", "") }
+    }
+    if parts.len() > 2 { std.text.lower(parts[1]) } else { "core" }
+}
+
+priv fn item_link(mut out: std.bytes.Bytes, names: pagelib.Names, item: str) {
+    let url = names.items.lookup(item) ?? ""
+    if url != "" { out.push_str("<a href=\"$url\">") }
+    out.push_str("<code>")
+    pagelib.push_esc(mut out, item)
+    out.push_str("</code>")
+    if url != "" { out.push_str("</a>") }
+}
+
+priv fn name_list(mut out: std.bytes.Bytes, names: pagelib.Names, label: str, items: [str]) {
+    if items.is_empty() { return }
+    out.push_str("<li class=\"rel-items\"><b>$label</b><span>")
+    // A list with one name too many is shorter without the button.
+    let shown = if items.len() <= SHOWN + 1 { items.len() } else { SHOWN }
+    for i in 0..shown {
+        if i > 0 { out.push_byte(' ') }
+        item_link(mut out, names, items[i])
+    }
+    if shown < items.len() {
+        out.push_str(" <details><summary>${items.len() - shown} more</summary>")
+        for i in shown..items.len() {
+            item_link(mut out, names, items[i])
+            out.push_byte(' ')
+        }
+        out.push_str("</details>")
+    }
+    out.push_str("</span></li>")
+}
+
+/// One row per library: its name, and what was added, changed and removed. New ones come first.
+priv fn library_rows(mut out: std.bytes.Bytes, names: pagelib.Names, all: [docslib.Library], url_of: docslib.Library -> str) {
+    out.push_str("<div class=\"rel-notes rel-libs\"><ul>")
+    for fresh in [true, false] {
+        for l in all {
+            if l.is_new != fresh { continue }
+            let url = url_of(l)
+            out.push_str("<li><strong>")
+            if url != "" { out.push_str("<a href=\"$url\">") }
+            pagelib.push_esc(mut out, l.name)
+            if url != "" { out.push_str("</a>") }
+            if l.is_new { out.push_str(" <span class=\"rel-new\">new</span>") }
+            out.push_str("</strong><ul>")
+            if l.about != "" { out.push_str("<li>${about_html(l)}</li>") }
+            name_list(mut out, names, "Added", l.added)
+            name_list(mut out, names, "Changed", l.changed)
+            name_list(mut out, names, "Removed", l.removed)
+            out.push_str("</ul></li>")
+        }
+    }
+    out.push_str("</ul></div>")
+}
+
+/// A new library's description as a sentence. Blood writes it without a capital or a full stop.
+priv fn about_text(l: docslib.Library) -> str {
+    let end = if l.about.ends_with(".") { "" } else { "." }
+    "${capitalized(l.about)}$end${if l.early { " Blood marks it early, so expect bugs and API changes." } else { "" }}"
+}
+
+priv fn about_html(l: docslib.Library) -> str {
+    let out = std.bytes.Bytes.new()
+    pagelib.push_esc(mut out, about_text(l))
+    pagelib.to_text(out)
+}
+
+/// Blood's packages that have changes to their API in `r`.
+priv fn packages_of(r: docslib.Release) -> Vec<docslib.Library> {
+    let out: Vec<docslib.Library> = []
+    for l in r.libraries { if !in_std(l.name) { out.push(l.clone()) } }
+    out
+}
+
+priv fn package_url(names: pagelib.Names, name: str) -> str { (names.items.lookup(name) ?? "").split("#")[0].clone() }
+
+priv fn api_changes(mut out: std.bytes.Bytes, names: pagelib.Names, r: docslib.Release, mods: [docslib.Library], libs: [docslib.Library]) {
     if !r.has_diff { return }
-    let total = r.added.len() + r.changed.len() + r.removed.len()
-    out.push_str("<h2 id=\"${anchor_of(r.version)}-api\">API changes</h2>")
-    if total == 0 {
-        out.push_str("<p>Nothing public changed in the standard library.</p>")
+    let id = anchor_of(r.version)
+    out.push_str("<h2 id=\"$id-std\">Standard library</h2>")
+    if mods.is_empty() {
+        out.push_str("<p>No public item in std changed in ${r.version}.</p>")
     } else {
-        out.push_str("<details class=\"api\"><summary>Standard library <span class=\"api-n\"><b class=\"add\">+${r.added.len()}</b> <b class=\"chg\">~${r.changed.len()}</b> <b class=\"del\">−${r.removed.len()}</b></span></summary><pre>")
-        for sig in r.removed { signature(mut out, "del", "-", sig) }
-        for c in r.changed {
-            signature(mut out, "del", "-", c.before)
-            signature(mut out, "add", "+", c.after)
+        library_rows(mut out, names, mods, { l =>
+            if l.name == "cli" { "command-line-apps.html" } else if names.modules.contains("std-${l.name}") { "std-${l.name}.html" } else { "" }
+        })
+        if r.added.len() + r.changed.len() + r.removed.len() > 0 {
+            out.push_str("<details class=\"api\"><summary>Signatures in std <span class=\"api-n\"><b class=\"add\">+${r.added.len()}</b> <b class=\"chg\">~${r.changed.len()}</b> <b class=\"del\">−${r.removed.len()}</b></span></summary><pre>")
+            for sig in r.removed { signature(mut out, "del", "-", sig) }
+            for c in r.changed {
+                signature(mut out, "del", "-", c.before)
+                signature(mut out, "add", "+", c.after)
+            }
+            for sig in r.added { signature(mut out, "add", "+", sig) }
+            out.push_str("</pre></details>")
         }
-        for sig in r.added { signature(mut out, "add", "+", sig) }
-        out.push_str("</pre></details>")
     }
-    if !r.packages.is_empty() {
-        out.push_str("<details class=\"api\"><summary>${plural(r.packages.len(), "package", "packages")} changed too</summary><div class=\"table-wrap\"><table><thead><tr><th>Package</th><th>Added</th><th>Changed</th><th>Removed</th></tr></thead><tbody>")
-        for p in r.packages {
-            out.push_str("<tr><td><code>")
-            pagelib.push_esc(mut out, p.name)
-            out.push_str("</code></td><td>${p.added}</td><td>${p.changed}</td><td>${p.removed}</td></tr>")
+    out.push_str("<h2 id=\"$id-libraries\">Libraries</h2>")
+    if libs.is_empty() {
+        out.push_str("<p>The public API of Blood's own packages is the same as in the release before.</p>")
+    } else {
+        library_rows(mut out, names, libs, { l => package_url(names, l.name) })
+    }
+    if !r.inside.is_empty() {
+        out.push_str("<details class=\"api\"><summary>${plural(r.inside.len(), "package", "packages")} with new code and the same API</summary><p>")
+        for name in r.inside {
+            let url = package_url(names, name)
+            out.push_str(if url == "" { "<code>$name</code> " } else { "<a href=\"$url\"><code>$name</code></a> " })
         }
-        out.push_str("</tbody></table></div></details>")
+        out.push_str("</p></details>")
     }
-    out.push_str("<p class=\"api-more\"><a href=\"$REPO/releases/download/v${r.version}/api-diff.txt\">Full list of API changes (text file)</a></p>")
+    out.push_str("<p class=\"api-more\"><a href=\"$REPO/releases/download/v${r.version}/api-diff.txt\">Every signature that changed, as a text file</a></p>")
 }
 
 /// `fix(parser): text (#12)` as its kind and the rest.
@@ -168,11 +317,11 @@ priv fn commits(mut out: std.bytes.Bytes, u: docslib.Unreleased) {
 }
 
 /// The page's `<main>`.
-pub fn changes_html(site: pagelib.Site, h: docslib.History) -> str {
+pub fn changes_html(site: pagelib.Site, abouts: Map<str, str>, h: docslib.History) -> str {
     let out = std.bytes.Bytes.new()
     let newest = h.releases[0].version.clone()
     let u = h.unreleased
-    out.push_str("<main id=\"main\" class=\"content changes-page\">\n  <div class=\"page-head\"><div class=\"eyebrow\">Releases</div></div>\n  <h1>Changelog</h1>\n  <p class=\"lede\">Pick a release to see what changed in it. These docs match Blood ${site.version}.</p>\n")
+    out.push_str("<main id=\"main\" class=\"content changes-page\">\n  <div class=\"page-head\"><div class=\"eyebrow\">Releases</div></div>\n  <h1>Changelog</h1>\n  <p class=\"lede\">Pick a release to see what changed in the language, the standard library and the packages that come with Blood. These docs match Blood ${site.version}.</p>\n")
     if h.held != "" {
         out.push_str("  <aside class=\"callout note\"><p>")
         pagelib.push_esc(mut out, h.held)
@@ -192,37 +341,61 @@ pub fn changes_html(site: pagelib.Site, h: docslib.History) -> str {
     for r in h.releases {
         let id = anchor_of(r.version)
         out.push_str("  <section class=\"rel-panel\" id=\"$id\">\n    <div class=\"rel-head\"><h2>Blood ${r.version}</h2><p>${r.date} · <a href=\"$REPO/releases/tag/v${r.version}\" target=\"_blank\" rel=\"noopener\">Release on GitHub<span class=\"ext\">↗</span></a></p></div>\n    ")
-        jump_links(mut out, id, notes_body(r.notes), r)
+        let mods = std_modules(site.names, abouts, r)
+        let libs = packages_of(r)
+        jump_links(mut out, id, notes_body(r.notes), mods.len(), libs.len())
         out.push_str("<div class=\"rel-notes\">")
         // Heading ids repeat between releases, so each release gets its own prefix.
         let notes = pagelib.render(site, pagelib.Doc { slug: "changes" }, split_items(escape_tags(notes_body(r.notes)))).html
         out.push_str(notes.replace(" id=\"", " id=\"$id-").replace("href=\"#", "href=\"#$id-"))
         out.push_str("</div>")
-        api_changes(mut out, r)
+        api_changes(mut out, site.names, r, mods, libs)
         out.push_str("\n  </section>\n")
     }
     out.push_str("  <p class=\"fine\">The notes are the Blood project's own. The command-line tools built in Blood have a <a href=\"changelog.html\">separate changelog</a>.</p>\n</main>\n")
     pagelib.to_text(out)
 }
 
-/// One search entry per release.
+/// One search entry per release, and one for each std module or package that was new in it.
 pub fn changes_entries(site: pagelib.Site, h: docslib.History, mut index: Vec<Entry>) {
     for r in h.releases {
         let text = pagelib.plain(pagelib.render(site, pagelib.Doc { slug: "changes" }, escape_tags(notes_body(r.notes))).html)
         index.push(Entry { t: "Blood ${r.version}", s: "Changelog", u: "changes.html#${anchor_of(r.version)}", x: pagelib.slice_units(text, 1200) })
+        for m in r.new_std { index.push(Entry { t: "std/$m, new in ${r.version}", s: "Changelog", u: "changes.html#${anchor_of(r.version)}-std", x: "" }) }
+        for l in packages_of(r) {
+            if l.is_new { index.push(Entry { t: "${l.name}, new in ${r.version}", s: "Changelog", u: "changes.html#${anchor_of(r.version)}-libraries", x: about_text(l) }) }
+        }
     }
 }
 
-/// The page as Markdown: every release's notes.
-pub fn changes_markdown(page: Page, h: docslib.History) -> str {
-    let out = "# ${page.title}\n\n> ${page.description}\n\nBlood's own release notes, newest first. `${h.unreleased.branch}` has ${plural(h.unreleased.total, "commit", "commits")} that aren't released yet.\n"
+/// A library's changes as one Markdown list item.
+priv fn library_line(l: docslib.Library, prefix: str) -> str {
+    let out = "- `$prefix${l.name}`${if l.is_new { " (new)" } else { "" }}:"
+    if l.about != "" { out.push(" ${about_text(l)}") }
+    if !l.added.is_empty() { out.push(" Added `${std.text.join(l.added, "`, `")}`.") }
+    if !l.changed.is_empty() { out.push(" Changed `${std.text.join(l.changed, "`, `")}`.") }
+    if !l.removed.is_empty() { out.push(" Removed `${std.text.join(l.removed, "`, `")}`.") }
+    "$out\n"
+}
+
+/// The page as Markdown: every release's notes, then what changed in std and Blood's packages.
+pub fn changes_markdown(names: pagelib.Names, abouts: Map<str, str>, page: Page, h: docslib.History) -> str {
+    let out = "# ${page.title}\n\n> ${page.description}\n\nBlood's own release notes, newest first, with the std modules and packages that changed. `${h.unreleased.branch}` has ${plural(h.unreleased.total, "commit", "commits")} that aren't released yet.\n"
     for r in h.releases {
         out.push("\n## Blood ${r.version} (${r.date})\n\n")
         out.push(notes_body(r.notes).replace("\n## ", "\n### "))
-        if r.has_diff {
-            out.push("\n\nPublic std items: ${r.added.len()} added, ${r.changed.len()} changed, ${r.removed.len()} removed. Full list: $REPO/releases/download/v${r.version}/api-diff.txt")
-        }
         out.push("\n")
+        if !r.has_diff { continue }
+        let mods = std_modules(names, abouts, r)
+        out.push("\n### Standard library\n\n")
+        if mods.is_empty() { out.push("No public item changed.\n") }
+        for m in mods { out.push(library_line(m, "std/")) }
+        let libs = packages_of(r)
+        out.push("\n### Libraries\n\n")
+        if libs.is_empty() { out.push("No public item changed in Blood's own packages.\n") }
+        for l in libs { out.push(library_line(l, "")) }
+        if !r.inside.is_empty() { out.push("\nNew code and the same API: ${std.text.join(r.inside, ", ")}.\n") }
+        out.push("\nEvery signature that changed: $REPO/releases/download/v${r.version}/api-diff.txt\n")
     }
     out
 }

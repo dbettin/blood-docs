@@ -133,6 +133,8 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
     let lessons = read_text(std.path.join(std.path.join(root, "data"), "tour-lessons.json"))?
     let tour_data = json_script("tour-data", lessons)?
     let history = std.json.decode<docslib.History>(read_text(std.path.join(std.path.join(root, "data"), "releases.json"))?)?
+    let modules = std.path.join(root, "gen/std/modules.md")
+    let abouts = module_abouts(if std.sys.Fs.exists(modules)? { read_text(modules)? } else { "" })
     let index: Vec<Entry> = []
     for i in 0..pages.len() {
         let page = pages[i]
@@ -140,7 +142,7 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
         let title = "${page.title} · Blood docs"
         let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "${page.slug}.md", version: version.clone() }
         if page.custom {
-            let html = if page.slug == "changes" { changes_html(site, history) } else { read_text(std.path.join(std.path.join(root, "pages"), "${page.slug}.html"))?.replace("{{VERSION}}", version) }
+            let html = if page.slug == "changes" { changes_html(site, abouts, history) } else { read_text(std.path.join(std.path.join(root, "pages"), "${page.slug}.html"))?.replace("{{VERSION}}", version) }
             shell.body_class = if page.slug == "changes" { "wide" } else { "home" }
             let body = if page.slug == "tour" { "$html$tour_data" } else if page.script == "" { "$html$bench_data" } else { html }
             ws.add_page(route, pagelib.frame(shell, files(css, js, [if page.script != "" { page.script.clone() } else { "bench.js" }]), logo, nav, titles) { v => raw(mut v, body) })
@@ -175,7 +177,7 @@ priv fn build(root: str, dist: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } f
     // Markdown for agents: one file per page, an llms.txt index and everything in llms-full.txt.
     let full: Vec<str> = []
     for page in pages {
-        let text = if page.slug == "playground" { playground_markdown(page) } else if page.slug == "changes" { changes_markdown(page, history) } else if page.slug == "tour" { tour_markdown(page, lessons, known)? } else if page.custom { bench_markdown(page, bench)? } else { to_markdown(page, known) }
+        let text = if page.slug == "playground" { playground_markdown(page) } else if page.slug == "changes" { changes_markdown(site.names, abouts, page, history) } else if page.slug == "tour" { tour_markdown(page, lessons, known)? } else if page.custom { bench_markdown(page, bench)? } else { to_markdown(page, known) }
         ws.add_raw("${page.slug}.md", text)
         if !page.is_ref {
             let t: [u8] = text

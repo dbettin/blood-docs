@@ -150,19 +150,53 @@ priv fn unreleased(git_dir: str, version: str) -> docslib.Unreleased needs { std
     docslib.Unreleased { branch, sha: head[0].sha.clone(), date: head[0].date.clone(), total, commits }
 }
 
-/// The release's notes and API diff, or `.None` while its files aren't uploaded.
-priv fn read_release(version: str, date: str) -> Option<docslib.Release> needs { std.sys.Process, std.sys.Env } {
+/// What's in `folder` at a tag, with each entry's hash.
+priv fn listing(git_dir: str, version: str, folder: str) -> Map<str, str> needs { std.sys.Process, std.sys.Env } fails { Stopped } {
+    let out: Map<str, str> = Map.new()
+    for line in need(git_dir, ["git", "ls-tree", "v$version:$folder"], [], 5)?.lines() {
+        // 040000 tree 5c1d...	http
+        let parts = line.split("\t")
+        if parts.len() == 2 { out.insert(parts[1].clone(), parts[0].split(" ")[2].clone()) }
+    }
+    out
+}
+
+/// The std modules `now` has and `before` doesn't, from the names in the std folder. A module is a
+/// file, a folder or both.
+pub fn new_modules(before: Map<str, str>, now: Map<str, str>) -> Vec<str> {
+    let out: Vec<str> = []
+    for (name, _) in now.entries() {
+        if name.contains(".") && !name.ends_with(".blood") { continue }
+        let module = name.replace(".blood", "")
+        if module == "package" || module.ends_with("_tests") || out.contains(module) { continue }
+        if before.contains(module) || before.contains("$module.blood") { continue }
+        out.push(module)
+    }
+    out.sort()
+    out
+}
+
+/// The release's notes and what changed in std and Blood's packages since `before`, the release
+/// ahead of it ("" for the first). `.None` while its files aren't uploaded.
+priv fn read_release(git_dir: str, version: str, date: str, before: str) -> Option<docslib.Release> needs { std.sys.Process, std.sys.Env } fails { Stopped } {
     let .Some(notes) = download("$REPO/releases/download/v$version/UPGRADE.md") else { return .None }
-    let r = docslib.Release { version: version.clone(), date: date.clone(), notes, has_diff: false, added: [], changed: [], removed: [], packages: [] }
+    let r = docslib.Release { version: version.clone(), date: date.clone(), notes, has_diff: false, added: [], changed: [], removed: [], new_std: [], libraries: [], inside: [] }
     let .Some(diff) = download("$REPO/releases/download/v$version/api-diff.txt") else { return .None }
     docslib.read_diff(mut r, diff)
+    if before != "" {
+        r.new_std = new_modules(listing(git_dir, before, "std")?, listing(git_dir, version, "std")?)
+        let folders = listing(git_dir, version, "pkg")?
+        let _ = folders.remove("README.md")
+        docslib.read_packages(mut r, listing(git_dir, before, "pkg")?, folders, need(git_dir, ["git", "show", "v$version:pkg/README.md"], [], 5)?)
+    }
     .Some(r)
 }
 
 /// Every release up to `newest`, newest first, reusing those in `known`.
 priv fn releases(git_dir: str, newest: str, known: [docslib.Release]) -> Vec<docslib.Release> needs { std.sys.Process, std.sys.Env, std.sys.Stdio } fails { Stopped } {
     let out: Vec<docslib.Release> = []
-    for line in need(git_dir, ["git", "for-each-ref", "--format=%(refname:short) %(creatordate:short)", "refs/tags/v*"], [], 1)?.lines() {
+    let tags = need(git_dir, ["git", "for-each-ref", "--format=%(refname:short) %(creatordate:short)", "refs/tags/v*"], [], 1)?
+    for line in tags.lines() {
         let parts = line.split(" ")
         if parts.len() != 2 { continue }
         let version = parts[0][1..parts[0].len()].clone()
@@ -175,7 +209,13 @@ priv fn releases(git_dir: str, newest: str, known: [docslib.Release]) -> Vec<doc
             }
         }
         if have { continue }
-        if read_release(version, parts[1]) is .Some(r) { out.push(r) } else { say("no notes for $version yet") }
+        let before = ""
+        for other in tags.lines() {
+            let tag = other.split(" ")
+            let v = tag[0].replace("v", "")
+            if newer(version, v) && version_key(v) is .Some(_) && (before == "" || newer(v, before)) { before = v }
+        }
+        if read_release(git_dir, version, parts[1], before)? is .Some(r) { out.push(r) } else { say("no notes for $version yet") }
     }
     out.sort_by { a, b => if newer(a.version, b.version) { .Less } else if newer(b.version, a.version) { .Greater } else { .Equal } }
     out
