@@ -112,6 +112,8 @@ pub fn search_entries(page: Page, html: str, mut out: Vec<Entry>) {
         let title = pagelib.plain(head)
         let tb: [u8] = title
         let t = if tb.len() > 0 && tb[0] == '#' { std.text.from_utf8_lossy(tb[1..]) } else { title.clone() }
+        // The glossary's A to Z headings would only add noise.
+        if t.trim().len() == 1 { continue }
         let rest = std.bytes.Bytes.new()
         rest.push_bytes(sec[std.num.min(close + 5, sec.len())..])
         out.push(Entry { t, s: page.title.clone(), u: "${page.slug}.html#$id", x: pagelib.slice_units(pagelib.plain(rest.view_of()), 400) })

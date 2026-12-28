@@ -111,6 +111,7 @@ priv fn side_nav(mut v: web.View<web.NoMsg>, s: Shell, nav: [docslib.Section], t
         v.nav { v =>
             v.div { v => v.class("side-links"); top_links(mut v, s) }
             for sec in nav {
+                if !sec.in_sidebar { continue }
                 v.div { v =>
                     v.class("nav-group")
                     v.div { v => v.class("nav-title"); raw(mut v, section_icon(sec.title)); v.text(sec.title) }
