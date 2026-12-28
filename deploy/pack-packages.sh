@@ -4,7 +4,8 @@
 set -eu
 out=${1:-pk-up.tar}; dir=$(mktemp -d); trap 'rm -rf "$dir"' EXIT
 mkdir "$dir/up"
-for p in pkgsbuild pkgsserve pkgsjob; do (cd "apps/$p" && blood build "$p.main" -o "$dir/up/$p"); done
+for p in pkgsserve pkgsjob; do (cd "apps/$p" && blood build "$p.main" -o "$dir/up/$p"); done
+blood build pkgsjob.build.main -o "$dir/up/pkgsbuild"
 BASE=/packages "$dir/up/pkgsbuild" packages "$dir/dist"
 rm "$dir/up/pkgsbuild"; strip "$dir"/up/pkgs*
 cp deploy/blood-packages*.* "$dir/up/"

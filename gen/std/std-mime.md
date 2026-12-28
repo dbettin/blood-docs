@@ -3,16 +3,16 @@ title: std/mime
 description: MIME types from file extensions.
 ---
 
-`std/mime` has 5 public items in blood 0.0.25. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/mime` has 5 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="std-mime-SniffOptions"><a class="ref-name" href="#std-mime-SniffOptions">std.mime.SniffOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/mime.blood#L173" target="_blank" rel="noopener" title="std.mime.SniffOptions on GitHub">std/mime.blood ↗</a></div>
+<div class="ref-item" id="std-mime-SniffOptions"><a class="ref-name" href="#std-mime-SniffOptions">std.mime.SniffOptions</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/mime/lib.blood#L174" target="_blank" rel="noopener" title="std.mime.SniffOptions on GitHub">std/mime/lib.blood ↗</a></div>
 
 ```blood sig
-pub struct SniffOptions { scriptable: bool }
+pub struct std.mime.SniffOptions { scriptable: bool }
 ```
 
 Options controlling `sniff_with`.
@@ -22,10 +22,10 @@ Options controlling `sniff_with`.
 
 ## Functions
 
-<div class="ref-item" id="std-mime-from_extension"><a class="ref-name" href="#std-mime-from_extension">std.mime.from_extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/mime.blood#L119" target="_blank" rel="noopener" title="std.mime.from_extension on GitHub">std/mime.blood ↗</a></div>
+<div class="ref-item" id="std-mime-from_extension"><a class="ref-name" href="#std-mime-from_extension">std.mime.from_extension</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/mime/lib.blood#L120" target="_blank" rel="noopener" title="std.mime.from_extension on GitHub">std/mime/lib.blood ↗</a></div>
 
 ```blood sig
-pub fn from_extension(ext: str) -> Option<str> from {}
+pub fn std.mime.from_extension(ext: str) -> Option<str> from {}
 ```
 
 Returns the bare `type/subtype` media type for `ext`, matching ASCII case-insensitively.
@@ -34,10 +34,10 @@ Accepts at most one optional leading `'.'` (both `"html"` and `".html"` yield
 `.Some("text/html")`, while `""`, `"."`, `".."`, `"..html"`, `"a.b"`, non-ASCII text, and
 unknown extensions yield `.None`).
 
-<div class="ref-item" id="std-mime-from_path"><a class="ref-name" href="#std-mime-from_path">std.mime.from_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/mime.blood#L137" target="_blank" rel="noopener" title="std.mime.from_path on GitHub">std/mime.blood ↗</a></div>
+<div class="ref-item" id="std-mime-from_path"><a class="ref-name" href="#std-mime-from_path">std.mime.from_path</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/mime/lib.blood#L138" target="_blank" rel="noopener" title="std.mime.from_path on GitHub">std/mime/lib.blood ↗</a></div>
 
 ```blood sig
-pub fn from_path(path: str) -> Option<str> from {}
+pub fn std.mime.from_path(path: str) -> Option<str> from {}
 ```
 
 Returns the bare `type/subtype` media type for `path`'s final extension, matching ASCII
@@ -50,10 +50,10 @@ verbatim paths `"\\\\?\\..."` treat only `'\\'` as a separator). Returns `.None`
 empty, ends with `'/'` or `'\\'`, has no extension in its final component (such as
 `"dir.html/noext"`, `".gitignore"`, or `"/a/.env"`), or has an unknown extension.
 
-<div class="ref-item" id="std-mime-sniff"><a class="ref-name" href="#std-mime-sniff">std.mime.sniff</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/mime.blood#L188" target="_blank" rel="noopener" title="std.mime.sniff on GitHub">std/mime.blood ↗</a></div>
+<div class="ref-item" id="std-mime-sniff"><a class="ref-name" href="#std-mime-sniff">std.mime.sniff</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/mime/lib.blood#L189" target="_blank" rel="noopener" title="std.mime.sniff on GitHub">std/mime/lib.blood ↗</a></div>
 
 ```blood sig
-pub fn sniff(bytes: [u8]) -> str from {}
+pub fn std.mime.sniff(bytes: [u8]) -> str from {}
 ```
 
 Sniffs the bare `type/subtype` media type of `bytes` using at most the first 512 bytes,
@@ -64,10 +64,10 @@ Pure (`needs {}`), allocation-free, and returns static strings from `from_extens
 canonical media types (`from {}`), except that `ftyp` boxes matching `"M4A "` return
 `video/mp4` rather than `audio/mp4` (see `sniff_with`).
 
-<div class="ref-item" id="std-mime-sniff_with"><a class="ref-name" href="#std-mime-sniff_with">std.mime.sniff_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/mime.blood#L208" target="_blank" rel="noopener" title="std.mime.sniff_with on GitHub">std/mime.blood ↗</a></div>
+<div class="ref-item" id="std-mime-sniff_with"><a class="ref-name" href="#std-mime-sniff_with">std.mime.sniff_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/mime/lib.blood#L209" target="_blank" rel="noopener" title="std.mime.sniff_with on GitHub">std/mime/lib.blood ↗</a></div>
 
 ```blood sig
-pub fn sniff_with(bytes: [u8], options: SniffOptions) -> str from {}
+pub fn std.mime.sniff_with(bytes: [u8], options: SniffOptions) -> str from {}
 ```
 
 Sniffs the bare `type/subtype` media type of `bytes` using at most the first 512 bytes.
@@ -97,4 +97,4 @@ frame length fits inside the inspected prefix.
 
 | File | Items |
 |---|---|
-| [std/mime.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/mime.blood) | 5 |
+| [std/mime/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/mime/lib.blood) | 5 |

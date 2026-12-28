@@ -1,0 +1,15 @@
+/// Programs that run one step of the job by hand. Blood builds no program from a package that
+/// another one depends on, so `pkgsbuild` and `pkgsgen` can't have a `main` of their own.
+namespace pkgsjob.build
+
+/// `blood run pkgsjob.build.main -- [SITE_ROOT [OUT_DIR]]`
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Clock } {
+    pkgsbuild.run(std.os.args())
+}
+
+namespace pkgsjob.gen
+
+/// `blood run pkgsjob.gen.main -- blood ROOT CHECKOUT` or `-- community ROOT CACHE`
+pub fn main() -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, std.sys.Process, std.sys.Clock } {
+    pkgsgen.run(std.os.args())
+}

@@ -84,7 +84,7 @@ pub fn nav() -> Vec<Section> {
 /// The std modules by topic, in reading order, each group A to Z.
 priv fn std_topics() -> Vec<(str, Vec<str>)> {
     [
-        ("Core types", ["copy", "core", "iter", "option", "option_ops", "ord", "patch", "result", "tuple"]),
+        ("Core types", ["cell", "copy", "core", "iter", "option", "option_ops", "ord", "patch", "result", "tuple"]),
         ("Text", ["bytes", "text", "unicode", "utf16"]),
         ("Collections", ["algebra", "btree", "heap", "map", "slice", "slot_map", "soa", "sort", "vec", "worklist"]),
         ("Numbers", ["bigint", "bit", "bits", "math", "num", "parse", "rand"]),

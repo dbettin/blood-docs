@@ -4,7 +4,6 @@
 Package {
     name: "pkgsbuild"
     src: "."
-    entry: "pkgsbuild.main"
     deps: [
         Dep { name: "pkglib" }
         Dep { name: "docslib" }

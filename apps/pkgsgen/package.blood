@@ -4,7 +4,6 @@
 Package {
     name: "pkgsgen"
     src: "."
-    entry: "pkgsgen.main"
     deps: [
         Dep { name: "pkglib" }
     ]

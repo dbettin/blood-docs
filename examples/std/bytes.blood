@@ -95,8 +95,6 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, st
     ex_common_prefix_len()?
     std.sys.Stdio.write_out("== std.bytes.ByteSet\n")?
     ex_ByteSet()?
-    std.sys.Stdio.write_out("== std.bytes.Writer\n")?
-    ex_Writer()?
     std.sys.Stdio.write_out("== std.bytes.utf8_step\n")?
     ex_utf8_step()?
     std.sys.Stdio.write_out("== std.bytes.parse_u64\n")?
@@ -117,8 +115,6 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, st
     ex_load_u24_be()?
     std.sys.Stdio.write_out("== std.bytes.find_non_ascii\n")?
     ex_find_non_ascii()?
-    std.sys.Stdio.write_out("== std.bytes.Writer.new\n")?
-    ex_Writer_new()?
     std.sys.Stdio.write_out("== std.bytes.to_str_ascii\n")?
     ex_to_str_ascii()?
     std.sys.Stdio.write_out("== std.bytes.ByteSet.from_bitmap\n")?
@@ -127,8 +123,6 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, st
     ex_store_u16_be_slice()?
     std.sys.Stdio.write_out("== std.bytes.mask64\n")?
     ex_mask64()?
-    std.sys.Stdio.write_out("== std.bytes.Writer.with_capacity\n")?
-    ex_Writer_with_capacity()?
     std.sys.Stdio.write_out("== std.bytes.store_u64_le\n")?
     ex_store_u64_le()?
     std.sys.Stdio.write_out("== std.bytes.load_u24_le\n")?
@@ -173,8 +167,6 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, st
     ex_is_valid_utf8_range()?
     std.sys.Stdio.write_out("== std.bytes.find_any2\n")?
     ex_find_any2()?
-    std.sys.Stdio.write_out("== std.bytes.Writer.into_vec\n")?
-    ex_Writer_into_vec()?
     std.sys.Stdio.write_out("== std.bytes.Bytes.to_str\n")?
     ex_Bytes_to_str()?
     std.sys.Stdio.write_out("== std.bytes.ByteSet.range\n")?
@@ -567,17 +559,6 @@ fn ex_ByteSet() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, 
     }
 }
 
-/// std.bytes.Writer
-fn ex_Writer() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
-    let w = std.bytes.Writer.new()
-    w.push_u8(1)
-    // Reserve a length field, write the payload, then fill the length in.
-    w.push_u16_be(0)
-    w.push_bytes(b"hello")
-    w.put_u16_be(1, 5)
-    std.sys.Stdio.write_out("${std.enc.hex_str(w.view_of())}\n")?
-}
-
 /// std.bytes.utf8_step
 fn ex_utf8_step() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
     let d = "aé€😀"
@@ -664,14 +645,6 @@ fn ex_find_non_ascii() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malf
     std.sys.Stdio.write_out("${std.bytes.find_non_ascii(b"plain", 0, 5)}\n")?
 }
 
-/// std.bytes.Writer.new
-fn ex_Writer_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
-    let w = std.bytes.Writer.new()
-    std.sys.Stdio.write_out("empty: ${w.is_empty()}\n")?
-    w.push_u32_le(1)
-    std.sys.Stdio.write_out("${w.len()} bytes: ${std.enc.hex_str(w.view_of())}\n")?
-}
-
 /// std.bytes.to_str_ascii
 fn ex_to_str_ascii() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
     std.sys.Stdio.write_out("${std.bytes.to_str_ascii(b"plain")?}\n")?
@@ -700,14 +673,6 @@ fn ex_mask64() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, s
     d[10] = ','
     // Bits 3 and 10 are set.
     std.sys.Stdio.write_out("0x${std.text.fmt_hex_u64(std.bytes.mask64(d, 0, ','), 16)}\n")?
-}
-
-/// std.bytes.Writer.with_capacity
-fn ex_Writer_with_capacity() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
-    let w = std.bytes.Writer.with_capacity(16)
-    w.push_u64_be(1)
-    w.push_u64_le(1)
-    std.sys.Stdio.write_out("${std.enc.hex_str(w.view_of())}\n")?
 }
 
 /// std.bytes.store_u64_le
@@ -880,15 +845,6 @@ fn ex_find_any2() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed
         std.sys.Stdio.write_out("first + or = at $i\n")?
     }
     std.sys.Stdio.write_out("no * or /: ${std.bytes.find_any2(d, '*', '/') is .None}\n")?
-}
-
-/// std.bytes.Writer.into_vec
-fn ex_Writer_into_vec() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow } {
-    let w = std.bytes.Writer.new()
-    w.push_u16_le(258)
-    w.push_u8(9)
-    let v: Vec<u8> = std.bytes.Writer.into_vec(w)
-    std.sys.Stdio.write_out("$v\n")?
 }
 
 /// std.bytes.Bytes.to_str

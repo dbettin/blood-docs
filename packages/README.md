@@ -49,16 +49,16 @@ The **score** (0 to 100) adds up seven checks that anyone can repeat by reading 
 
 ## Build
 
-The tools are written in Blood 0.0.25, and the site lists the packages that ship with Blood 0.0.26. You need [Blood](https://github.com/anomalyco/blood#get-started), plus `git` and a signed-in `gh` to gather community packages.
+The tools are written in Blood 0.0.26, and the site lists the packages that ship with it. You need [Blood](https://github.com/anomalyco/blood#get-started), plus `git` and a signed-in `gh` to gather community packages.
 
 The site's programs are members of this repository's Blood workspace: `pkg/pkglib` and `apps/pkgs*`, next to the docs site's. They share the toolchain, `package.lock`, and `docslib` and `pagelib`, which highlight code, turn Markdown into pages and lay out the API reference. Run these from the repository root:
 
 ```sh
-blood test                                                          # every test in the repository
-(cd apps/pkgsgen && blood run -- blood ../../packages CHECKOUT)     # Blood's own packages into data/blood.json
-(cd apps/pkgsgen && blood run -- community ../../packages CACHE)    # GitHub packages into data/community.json
-(cd apps/pkgsgen && blood run -- source ../../packages SRC CHECKOUT CACHE) # package files for the source browser
-(cd apps/pkgsbuild && blood run -- ../../packages)                  # the site into packages/dist/
+blood test                                                         # every test in the repository
+blood run pkgsjob.gen.main -- blood packages CHECKOUT              # Blood's own packages into data/blood.json
+blood run pkgsjob.gen.main -- community packages CACHE             # GitHub packages into data/community.json
+blood run pkgsjob.gen.main -- source packages SRC CHECKOUT CACHE   # package files for the source browser
+blood run pkgsjob.build.main -- packages                           # the site into packages/dist/
 (cd apps/pkgsserve && blood run -- 4322 ../../packages/dist ../../packages/ratings.json SRC)
 ```
 

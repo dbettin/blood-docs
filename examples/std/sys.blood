@@ -5112,7 +5112,7 @@ fn ex_b_advise_file() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malfo
         let fd: std.os.Fd = std.sys.Fs.open("/big.log", std.sys.OpenHow.Read)?
         defer std.sys.Fs.close_quiet(move fd)
         // Purely a hint; on MemFs it does nothing and succeeds.
-        std.sys.advise_file(fd.borrow(), 0, 0, std.sys.FileAdvice.Sequential)?
+        std.sys.advise_file(fd.borrow(), 0, 0, std.sys.AccessAdvice.Sequential)?
         std.sys.Stdio.write_out("advised\n")?
     }
 }

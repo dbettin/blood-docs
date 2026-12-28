@@ -3,13 +3,13 @@ title: std/text
 description: Text: str methods, joining, UTF-8 decoding.
 ---
 
-`std/text` has 167 public items in blood 0.0.25. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/text` has 170 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="std-text-Builder"><a class="ref-name" href="#std-text-Builder">std.text.Builder</a><a class="ref-of" href="#of-std-text-Builder">32 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L19" target="_blank" rel="noopener" title="std.text.Builder on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder"><a class="ref-name" href="#std-text-Builder">std.text.Builder</a><a class="ref-of" href="#of-std-text-Builder">32 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L19" target="_blank" rel="noopener" title="std.text.Builder on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub struct std.text.Builder
@@ -36,7 +36,7 @@ std.sys.Stdio.write_out("${b.finish()}\n")?
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="std-text-Builder-byte" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-byte">std.text.Builder.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L95" target="_blank" rel="noopener" title="std.text.Builder.byte on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-byte" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-byte">std.text.Builder.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L96" target="_blank" rel="noopener" title="std.text.Builder.byte on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.byte(b: std.text.Builder, i: u64) -> u8
@@ -44,15 +44,16 @@ pub fn std.text.Builder.byte(b: std.text.Builder, i: u64) -> u8
 
 The byte at offset `i`. Traps `bounds_check` at or past `len()`.
 
-<div class="ref-item" id="std-text-Builder-capacity" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-capacity">std.text.Builder.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L89" target="_blank" rel="noopener" title="std.text.Builder.capacity on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-capacity" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-capacity">std.text.Builder.capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L90" target="_blank" rel="noopener" title="std.text.Builder.capacity on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.capacity(b: std.text.Builder) -> u64
 ```
 
 How many bytes `b` can hold before reallocating (guard bytes not counted).
+Exact slack above the requested count is engine- and allocator-defined (see [`std.Vec.cap`](std-vec.html#std-Vec-cap)).
 
-<div class="ref-item" id="std-text-Builder-clear" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-clear">std.text.Builder.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L131" target="_blank" rel="noopener" title="std.text.Builder.clear on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-clear" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-clear">std.text.Builder.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L132" target="_blank" rel="noopener" title="std.text.Builder.clear on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.clear(mut b: std.text.Builder)
@@ -60,7 +61,7 @@ pub fn std.text.Builder.clear(mut b: std.text.Builder)
 
 Drops every byte while retaining allocated capacity for reuse.
 
-<div class="ref-item" id="std-text-Builder-finish" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-finish">std.text.Builder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L170" target="_blank" rel="noopener" title="std.text.Builder.finish on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-finish" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-finish">std.text.Builder.finish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L171" target="_blank" rel="noopener" title="std.text.Builder.finish on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.finish(move b: std.text.Builder) -> str
@@ -80,7 +81,7 @@ let s: str = b.finish()
 std.sys.Stdio.write_out("$s\n")?
 ```
 
-<div class="ref-item" id="std-text-Builder-floor_char_boundary" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-floor_char_boundary">std.text.Builder.floor_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L108" target="_blank" rel="noopener" title="std.text.Builder.floor_char_boundary on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-floor_char_boundary" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-floor_char_boundary">std.text.Builder.floor_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L109" target="_blank" rel="noopener" title="std.text.Builder.floor_char_boundary on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.floor_char_boundary(b: std.text.Builder, at: u64) -> u64
@@ -89,7 +90,7 @@ pub fn std.text.Builder.floor_char_boundary(b: std.text.Builder, at: u64) -> u64
 Largest byte offset at or before `at` that starts a UTF-8 scalar, or `len()` when `at` is
 past the end.
 
-<div class="ref-item" id="std-text-Builder-from_bytes" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-from_bytes">std.text.Builder.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L47" target="_blank" rel="noopener" title="std.text.Builder.from_bytes on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-from_bytes" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-from_bytes">std.text.Builder.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L47" target="_blank" rel="noopener" title="std.text.Builder.from_bytes on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.from_bytes(move bytes: std.bytes.Bytes) -> std.text.Builder fails { std.Malformed }
@@ -98,7 +99,7 @@ pub fn std.text.Builder.from_bytes(move bytes: std.bytes.Bytes) -> std.text.Buil
 Validates `bytes` as UTF-8 and wraps it as a builder without copying.
 Fails with `std.Malformed { at }` at the first invalid byte.
 
-<div class="ref-item" id="std-text-Builder-from_str" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-from_str">std.text.Builder.from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L38" target="_blank" rel="noopener" title="std.text.Builder.from_str on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-from_str" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-from_str">std.text.Builder.from_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L38" target="_blank" rel="noopener" title="std.text.Builder.from_str on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.from_str(s: str) -> std.text.Builder
@@ -114,15 +115,16 @@ b.push_str("/index.html")
 std.sys.Stdio.write_out("${b.to_str()} (${b.len()} bytes)\n")?
 ```
 
-<div class="ref-item" id="std-text-Builder-into_bytes" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-into_bytes">std.text.Builder.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L182" target="_blank" rel="noopener" title="std.text.Builder.into_bytes on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-into_bytes" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-into_bytes">std.text.Builder.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L184" target="_blank" rel="noopener" title="std.text.Builder.into_bytes on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.into_bytes(move b: std.text.Builder) -> std.bytes.Bytes
 ```
 
-Consumes `b` and returns its underlying `std.bytes.Bytes` without copying.
+Consumes `b` and returns its bytes as a `std.bytes.Bytes` via [`std.bytes.Bytes.from_vec`](std-bytes.html#std-bytes-Bytes-from_vec)
+without copying.
 
-<div class="ref-item" id="std-text-Builder-is_char_boundary" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-is_char_boundary">std.text.Builder.is_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L101" target="_blank" rel="noopener" title="std.text.Builder.is_char_boundary on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-is_char_boundary" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-is_char_boundary">std.text.Builder.is_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L102" target="_blank" rel="noopener" title="std.text.Builder.is_char_boundary on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.is_char_boundary(b: std.text.Builder, at: u64) -> bool
@@ -130,7 +132,7 @@ pub fn std.text.Builder.is_char_boundary(b: std.text.Builder, at: u64) -> bool
 
 Whether byte offset `at` starts a UTF-8 scalar or equals `len()`.
 
-<div class="ref-item" id="std-text-Builder-is_empty" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-is_empty">std.text.Builder.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L83" target="_blank" rel="noopener" title="std.text.Builder.is_empty on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-is_empty" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-is_empty">std.text.Builder.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L83" target="_blank" rel="noopener" title="std.text.Builder.is_empty on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.is_empty(b: std.text.Builder) -> bool
@@ -138,7 +140,7 @@ pub fn std.text.Builder.is_empty(b: std.text.Builder) -> bool
 
 True iff the builder holds zero bytes.
 
-<div class="ref-item" id="std-text-Builder-len" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-len">std.text.Builder.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L77" target="_blank" rel="noopener" title="std.text.Builder.len on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-len" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-len">std.text.Builder.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L77" target="_blank" rel="noopener" title="std.text.Builder.len on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.len(b: std.text.Builder) -> u64
@@ -146,7 +148,7 @@ pub fn std.text.Builder.len(b: std.text.Builder) -> u64
 
 Length of the accumulated text in bytes.
 
-<div class="ref-item" id="std-text-Builder-new" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-new">std.text.Builder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L25" target="_blank" rel="noopener" title="std.text.Builder.new on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-new" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-new">std.text.Builder.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L25" target="_blank" rel="noopener" title="std.text.Builder.new on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.new() -> std.text.Builder
@@ -164,7 +166,7 @@ b.push_line("second")
 std.sys.Stdio.write_out("${b.to_str()}")?
 ```
 
-<div class="ref-item" id="std-text-Builder-push_ascii" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_ascii">std.text.Builder.push_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L222" target="_blank" rel="noopener" title="std.text.Builder.push_ascii on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_ascii" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_ascii">std.text.Builder.push_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L224" target="_blank" rel="noopener" title="std.text.Builder.push_ascii on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_ascii(mut b: std.text.Builder, c: std.text.Ascii)
@@ -172,7 +174,7 @@ pub fn std.text.Builder.push_ascii(mut b: std.text.Builder, c: std.text.Ascii)
 
 Appends one validated ASCII byte.
 
-<div class="ref-item" id="std-text-Builder-push_bool" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_bool">std.text.Builder.push_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L266" target="_blank" rel="noopener" title="std.text.Builder.push_bool on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_bool" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_bool">std.text.Builder.push_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L268" target="_blank" rel="noopener" title="std.text.Builder.push_bool on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_bool(mut b: std.text.Builder, v: bool)
@@ -180,7 +182,7 @@ pub fn std.text.Builder.push_bool(mut b: std.text.Builder, v: bool)
 
 Appends `"true"` or `"false"`.
 
-<div class="ref-item" id="std-text-Builder-push_byte" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_byte">std.text.Builder.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L216" target="_blank" rel="noopener" title="std.text.Builder.push_byte on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_byte" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_byte">std.text.Builder.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L218" target="_blank" rel="noopener" title="std.text.Builder.push_byte on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_byte(mut b: std.text.Builder, byte: u8) requires byte < 128
@@ -189,7 +191,7 @@ pub fn std.text.Builder.push_byte(mut b: std.text.Builder, byte: u8) requires by
 Appends one ASCII byte (`< 128`). Use [`std.text.Builder.push_char`](std-text.html#std-text-Builder-push_char) or
 [`std.text.Builder.push_scalar`](std-text.html#std-text-Builder-push_scalar) for Unicode scalars.
 
-<div class="ref-item" id="std-text-Builder-push_char" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_char">std.text.Builder.push_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L228" target="_blank" rel="noopener" title="std.text.Builder.push_char on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_char" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_char">std.text.Builder.push_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L230" target="_blank" rel="noopener" title="std.text.Builder.push_char on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_char(mut b: std.text.Builder, c: std.text.Char)
@@ -197,7 +199,7 @@ pub fn std.text.Builder.push_char(mut b: std.text.Builder, c: std.text.Char)
 
 Appends the UTF-8 encoding of Unicode scalar `c` (1 to 4 bytes).
 
-<div class="ref-item" id="std-text-Builder-push_hex" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_hex">std.text.Builder.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L285" target="_blank" rel="noopener" title="std.text.Builder.push_hex on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_hex" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_hex">std.text.Builder.push_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L287" target="_blank" rel="noopener" title="std.text.Builder.push_hex on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_hex(mut b: std.text.Builder, x: u64, width: u64, case: std.enc.Case)
@@ -206,7 +208,7 @@ pub fn std.text.Builder.push_hex(mut b: std.text.Builder, x: u64, width: u64, ca
 Appends `x` in hexadecimal in `case`, zero-padded on the left to at least `width` digits
 (`width == 0` emits the shortest spelling, `"0"` for zero; high digits never truncate).
 
-<div class="ref-item" id="std-text-Builder-push_i64" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_i64">std.text.Builder.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L278" target="_blank" rel="noopener" title="std.text.Builder.push_i64 on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_i64" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_i64">std.text.Builder.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L280" target="_blank" rel="noopener" title="std.text.Builder.push_i64 on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_i64(mut b: std.text.Builder, x: i64)
@@ -214,7 +216,7 @@ pub fn std.text.Builder.push_i64(mut b: std.text.Builder, x: i64)
 
 Appends `x` in signed base-10 straight into the spare tail, including `std.i64.MIN`.
 
-<div class="ref-item" id="std-text-Builder-push_line" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_line">std.text.Builder.push_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L207" target="_blank" rel="noopener" title="std.text.Builder.push_line on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_line" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_line">std.text.Builder.push_line</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L209" target="_blank" rel="noopener" title="std.text.Builder.push_line on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_line(mut b: std.text.Builder, s: str)
@@ -222,7 +224,7 @@ pub fn std.text.Builder.push_line(mut b: std.text.Builder, s: str)
 
 Appends `s` followed by a single `'\n'` byte, reserving once.
 
-<div class="ref-item" id="std-text-Builder-push_scalar" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_scalar">std.text.Builder.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L236" target="_blank" rel="noopener" title="std.text.Builder.push_scalar on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_scalar" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_scalar">std.text.Builder.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L238" target="_blank" rel="noopener" title="std.text.Builder.push_scalar on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_scalar(mut b: std.text.Builder, cp: u32) -> u64
@@ -230,9 +232,9 @@ pub fn std.text.Builder.push_scalar(mut b: std.text.Builder, cp: u32) -> u64
 
 Appends the UTF-8 encoding of `cp` (1 to 4 bytes) and returns how many bytes were written.
 Surrogates (`0xD800..=0xDFFF`) and values past `0x10FFFF` emit `U+FFFD` (3 bytes),
-matching [`std.bytes.Bytes.push_scalar`](std-bytes.html#std-bytes-Bytes-push_scalar) and [`std.text.from_scalar`](std-text.html#std-text-from_scalar).
+matching [`std.Vec.push_scalar`](std-bytes.html#std-Vec-push_scalar) and [`std.text.from_scalar`](std-text.html#std-text-from_scalar).
 
-<div class="ref-item" id="std-text-Builder-push_show" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_show">std.text.Builder.push_show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L291" target="_blank" rel="noopener" title="std.text.Builder.push_show on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_show" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_show">std.text.Builder.push_show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L293" target="_blank" rel="noopener" title="std.text.Builder.push_show on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_show<T: std.Show + ?Discard>(mut b: std.text.Builder, x: T)
@@ -240,7 +242,7 @@ pub fn std.text.Builder.push_show<T: std.Show + ?Discard>(mut b: std.text.Builde
 
 Appends `x` formatted through its [`std.Show`](std-core.html#std-Show) implementation.
 
-<div class="ref-item" id="std-text-Builder-push_str" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_str">std.text.Builder.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L189" target="_blank" rel="noopener" title="std.text.Builder.push_str on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_str" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_str">std.text.Builder.push_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L191" target="_blank" rel="noopener" title="std.text.Builder.push_str on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_str(mut b: std.text.Builder, s: str)
@@ -248,7 +250,7 @@ pub fn std.text.Builder.push_str(mut b: std.text.Builder, s: str)
 
 Appends `s`.
 
-<div class="ref-item" id="std-text-Builder-push_str_range" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_str_range">std.text.Builder.push_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L196" target="_blank" rel="noopener" title="std.text.Builder.push_str_range on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_str_range" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_str_range">std.text.Builder.push_str_range</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L198" target="_blank" rel="noopener" title="std.text.Builder.push_str_range on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_str_range(mut b: std.text.Builder, s: str, from: u64, count: u64) requires from <= s.len() && count <= s.len() - from && s.is_char_boundary(from) && s.is_char_boundary(from + count)
@@ -257,7 +259,7 @@ pub fn std.text.Builder.push_str_range(mut b: std.text.Builder, s: str, from: u6
 Appends `s[from..from + count]` without allocating an intermediate slice.
 Both `from` and `from + count` must lie within `0..=s.len()` on UTF-8 scalar boundaries.
 
-<div class="ref-item" id="std-text-Builder-push_u64" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_u64">std.text.Builder.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L272" target="_blank" rel="noopener" title="std.text.Builder.push_u64 on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_u64" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_u64">std.text.Builder.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L274" target="_blank" rel="noopener" title="std.text.Builder.push_u64 on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_u64(mut b: std.text.Builder, x: u64)
@@ -265,7 +267,7 @@ pub fn std.text.Builder.push_u64(mut b: std.text.Builder, x: u64)
 
 Appends `x` in unsigned base-10 straight into the spare tail.
 
-<div class="ref-item" id="std-text-Builder-push_utf8" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_utf8">std.text.Builder.push_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L243" target="_blank" rel="noopener" title="std.text.Builder.push_utf8 on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_utf8" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_utf8">std.text.Builder.push_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L245" target="_blank" rel="noopener" title="std.text.Builder.push_utf8 on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_utf8(mut b: std.text.Builder, bytes: [u8]) fails { std.Malformed }
@@ -274,7 +276,7 @@ pub fn std.text.Builder.push_utf8(mut b: std.text.Builder, bytes: [u8]) fails { 
 Validates `bytes` as UTF-8 and appends it. Fails with `std.Malformed { at }` at the first
 invalid byte, leaving `b` unchanged.
 
-<div class="ref-item" id="std-text-Builder-push_utf8_lossy" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_utf8_lossy">std.text.Builder.push_utf8_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L252" target="_blank" rel="noopener" title="std.text.Builder.push_utf8_lossy on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-push_utf8_lossy" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-push_utf8_lossy">std.text.Builder.push_utf8_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L254" target="_blank" rel="noopener" title="std.text.Builder.push_utf8_lossy on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.push_utf8_lossy(mut b: std.text.Builder, bytes: [u8])
@@ -285,7 +287,7 @@ Valid UTF-8 appends directly with no intermediate string allocation; invalid inp
 delegates to `from_utf8_lossy_from` from the first offending byte so incomplete lead
 prefixes are rewound cleanly (matching [`std.text.from_utf8_lossy`](std-text.html#std-text-from_utf8_lossy)).
 
-<div class="ref-item" id="std-text-Builder-reserve" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-reserve">std.text.Builder.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L125" target="_blank" rel="noopener" title="std.text.Builder.reserve on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-reserve" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-reserve">std.text.Builder.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L126" target="_blank" rel="noopener" title="std.text.Builder.reserve on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.reserve(mut b: std.text.Builder, spare: u64)
@@ -294,7 +296,7 @@ pub fn std.text.Builder.reserve(mut b: std.text.Builder, spare: u64)
 Ensures room for at least `spare` additional bytes without reallocating.
 Traps on `len() + spare` overflow or unsatisfiable capacity requests.
 
-<div class="ref-item" id="std-text-Builder-to_str" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-to_str">std.text.Builder.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L160" target="_blank" rel="noopener" title="std.text.Builder.to_str on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-to_str" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-to_str">std.text.Builder.to_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L161" target="_blank" rel="noopener" title="std.text.Builder.to_str on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.to_str(b: std.text.Builder) -> str
@@ -313,7 +315,7 @@ b.push_str(".2")
 std.sys.Stdio.write_out("$first then ${b.to_str()}\n")?
 ```
 
-<div class="ref-item" id="std-text-Builder-truncate" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-truncate">std.text.Builder.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L138" target="_blank" rel="noopener" title="std.text.Builder.truncate on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-truncate" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-truncate">std.text.Builder.truncate</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L139" target="_blank" rel="noopener" title="std.text.Builder.truncate on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.truncate(mut b: std.text.Builder, len: u64) requires len >= b.len() || b.is_char_boundary(len)
@@ -322,7 +324,7 @@ pub fn std.text.Builder.truncate(mut b: std.text.Builder, len: u64) requires len
 Keeps the first `len` bytes while retaining capacity. A `len` at or past `b.len()` is a
 no-op; when `len < b.len()`, `len` must lie on a UTF-8 scalar boundary.
 
-<div class="ref-item" id="std-text-Builder-view_of" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-view_of">std.text.Builder.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L153" target="_blank" rel="noopener" title="std.text.Builder.view_of on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-view_of" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-view_of">std.text.Builder.view_of</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L154" target="_blank" rel="noopener" title="std.text.Builder.view_of on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.view_of(b: std.text.Builder) -> [u8]
@@ -330,7 +332,7 @@ pub fn std.text.Builder.view_of(b: std.text.Builder) -> [u8]
 
 Borrows the accumulated UTF-8 bytes (`0..len()`) without copying.
 
-<div class="ref-item" id="std-text-Builder-with_capacity" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-with_capacity">std.text.Builder.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L32" target="_blank" rel="noopener" title="std.text.Builder.with_capacity on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-with_capacity" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-with_capacity">std.text.Builder.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L32" target="_blank" rel="noopener" title="std.text.Builder.with_capacity on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.with_capacity(cap: u64) -> std.text.Builder
@@ -348,7 +350,7 @@ b.push_str("filled without regrowing")
 std.sys.Stdio.write_out("${b.to_str()}\n")?
 ```
 
-<div class="ref-item" id="std-text-Builder-zeroize" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-zeroize">std.text.Builder.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood#L147" target="_blank" rel="noopener" title="std.text.Builder.zeroize on GitHub">std/text/builder.blood ↗</a></div>
+<div class="ref-item" id="std-text-Builder-zeroize" data-of="std.text.Builder"><a class="ref-name" href="#std-text-Builder-zeroize">std.text.Builder.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood#L148" target="_blank" rel="noopener" title="std.text.Builder.zeroize on GitHub">std/text/builder.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.Builder.zeroize(mut b: std.text.Builder)
@@ -359,7 +361,7 @@ the allocation for reuse.
 
 </div>
 
-<div class="ref-item" id="std-text-CharIndices"><a class="ref-name" href="#std-text-CharIndices">std.text.CharIndices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L323" target="_blank" rel="noopener" title="std.text.CharIndices on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-CharIndices"><a class="ref-name" href="#std-text-CharIndices">std.text.CharIndices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L325" target="_blank" rel="noopener" title="std.text.CharIndices on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub struct std.text.CharIndices { s: view str, at: u64 }
@@ -368,7 +370,7 @@ pub struct std.text.CharIndices { s: view str, at: u64 }
 The cursor `char_indices` returns: a borrowed `view str` of `s` and the byte where the next
 scalar starts.
 
-<div class="ref-item" id="std-text-Chars"><a class="ref-name" href="#std-text-Chars">std.text.Chars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L282" target="_blank" rel="noopener" title="std.text.Chars on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-Chars"><a class="ref-name" href="#std-text-Chars">std.text.Chars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L284" target="_blank" rel="noopener" title="std.text.Chars on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub struct std.text.Chars { s: view str, at: u64 }
@@ -386,7 +388,7 @@ for _c: u32 in it { n = n + 1 }
 std.sys.Stdio.write_out("$n scalars\n")?
 ```
 
-<div class="ref-item" id="std-text-Decoded"><a class="ref-name" href="#std-text-Decoded">std.text.Decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L175" target="_blank" rel="noopener" title="std.text.Decoded on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-Decoded"><a class="ref-name" href="#std-text-Decoded">std.text.Decoded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L175" target="_blank" rel="noopener" title="std.text.Decoded on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub struct std.text.Decoded { c: Char, len: u64 }
@@ -400,7 +402,7 @@ std.sys.Stdio.write_out("c = ${d.c.to_u64()}, len = ${d.len}\n")?
 std.sys.Stdio.write_out("next scalar starts at byte ${d.len}\n")?
 ```
 
-<div class="ref-item" id="std-text-Pair"><a class="ref-name" href="#std-text-Pair">std.text.Pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L23" target="_blank" rel="noopener" title="std.text.Pair on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-Pair"><a class="ref-name" href="#std-text-Pair">std.text.Pair</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L23" target="_blank" rel="noopener" title="std.text.Pair on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub struct std.text.Pair { before: str, after: str }
@@ -417,7 +419,7 @@ std.sys.Stdio.write_out("after: ${p.after}\n")?
 
 ## Refined types
 
-<div class="ref-item" id="std-text-Ascii"><a class="ref-name" href="#std-text-Ascii">std.text.Ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L66" target="_blank" rel="noopener" title="std.text.Ascii on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-Ascii"><a class="ref-name" href="#std-text-Ascii">std.text.Ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L66" target="_blank" rel="noopener" title="std.text.Ascii on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub type std.text.Ascii = u8 where self < 128
@@ -436,7 +438,7 @@ std.sys.Stdio.write_out("$s is ${a.to_u64()}\n")?
 std.sys.Stdio.write_out("200 is Ascii: ${std.text.Ascii.check(200) is .Some(_)}\n")?
 ```
 
-<div class="ref-item" id="std-text-Char"><a class="ref-name" href="#std-text-Char">std.text.Char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L69" target="_blank" rel="noopener" title="std.text.Char on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-Char"><a class="ref-name" href="#std-text-Char">std.text.Char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L69" target="_blank" rel="noopener" title="std.text.Char on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub type std.text.Char = u32 where self < 1114112 && (self < 55296 || self > 57343)
@@ -456,7 +458,7 @@ std.sys.Stdio.write_out("0xD800 is a Char: ${std.text.Char.check(0xD800) is .Som
 
 ## Functions
 
-<div class="ref-item" id="std-text-ascii_lower"><a class="ref-name" href="#std-text-ascii_lower">std.text.ascii_lower</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L44" target="_blank" rel="noopener" title="std.text.ascii_lower on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-ascii_lower"><a class="ref-name" href="#std-text-ascii_lower">std.text.ascii_lower</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L44" target="_blank" rel="noopener" title="std.text.ascii_lower on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.ascii_lower(b: u8) -> u8
@@ -471,7 +473,7 @@ std.sys.Stdio.write_out("Q -> $b (${std.text.from_scalar(b.to_u32())})\n")?
 std.sys.Stdio.write_out("${std.text.ascii_lower('7')}\n")?
 ```
 
-<div class="ref-item" id="std-text-ascii_lower_str"><a class="ref-name" href="#std-text-ascii_lower_str">std.text.ascii_lower_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L534" target="_blank" rel="noopener" title="std.text.ascii_lower_str on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-ascii_lower_str"><a class="ref-name" href="#std-text-ascii_lower_str">std.text.ascii_lower_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L536" target="_blank" rel="noopener" title="std.text.ascii_lower_str on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.ascii_lower_str(s: str) -> str
@@ -489,7 +491,7 @@ std.sys.Stdio.write_out("${std.text.ascii_lower_str("Hello, WORLD")}\n")?
 std.sys.Stdio.write_out("${std.text.ascii_lower_str("CAFÉ")}\n")?
 ```
 
-<div class="ref-item" id="std-text-ascii_upper"><a class="ref-name" href="#std-text-ascii_upper">std.text.ascii_upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L49" target="_blank" rel="noopener" title="std.text.ascii_upper on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-ascii_upper"><a class="ref-name" href="#std-text-ascii_upper">std.text.ascii_upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L49" target="_blank" rel="noopener" title="std.text.ascii_upper on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.ascii_upper(b: u8) -> u8
@@ -503,7 +505,7 @@ std.sys.Stdio.write_out("q -> $b (${std.text.from_scalar(b.to_u32())})\n")?
 std.sys.Stdio.write_out("${std.text.ascii_upper('?')}\n")?
 ```
 
-<div class="ref-item" id="std-text-ascii_upper_str"><a class="ref-name" href="#std-text-ascii_upper_str">std.text.ascii_upper_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L540" target="_blank" rel="noopener" title="std.text.ascii_upper_str on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-ascii_upper_str"><a class="ref-name" href="#std-text-ascii_upper_str">std.text.ascii_upper_str</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L542" target="_blank" rel="noopener" title="std.text.ascii_upper_str on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.ascii_upper_str(s: str) -> str
@@ -522,10 +524,10 @@ std.sys.Stdio.write_out("${std.text.ascii_upper_str("get /index")}\n")?
 std.sys.Stdio.write_out("${std.text.ascii_upper_str("café")}\n")?
 ```
 
-<div class="ref-item" id="std-text-byte"><a class="ref-name" href="#std-text-byte">std.text.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L28" target="_blank" rel="noopener" title="std.text.byte on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-byte"><a class="ref-name" href="#std-text-byte">std.text.byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L28" target="_blank" rel="noopener" title="std.text.byte on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
-pub fn std.text.byte(s: str, i: u64) -> u8 = @intrinsic("str_byte")
+pub fn std.text.byte(s: str, i: u64) -> u8
 ```
 
 The byte at `i`. Traps `bounds_check` past the end.
@@ -538,11 +540,18 @@ std.sys.Stdio.write_out("${std.text.byte("ABC", 1)}\n")?
 std.sys.Stdio.write_out("${std.text.byte("é", 0)} ${std.text.byte("é", 1)}\n")?
 ```
 
-<div class="ref-item" id="std-text-camel_case"><a class="ref-name" href="#std-text-camel_case">std.text.camel_case</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L82" target="_blank" rel="noopener" title="std.text.camel_case on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-camel_case"><a class="ref-name" href="#std-text-camel_case">std.text.camel_case</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L84" target="_blank" rel="noopener" title="std.text.camel_case on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.camel_case(name: str, sep: u8) -> str
 ```
+
+Converts from camelCase or PascalCase to `sep`-separated lowercase (not to camelCase):
+`ByteSlice` with `'_'` becomes `byte_slice`, and `DeckLive` with `'-'` becomes `deck-live`.
+Inserts `sep` before each ASCII uppercase byte after byte 0 (including consecutive capitals,
+so `HTTPServer` with `'_'` becomes `h_t_t_p_server`), replaces every `_` with `sep`, and
+lowers ASCII capitals. A `sep >= 128` is encoded as its Unicode scalar; valid multibyte UTF-8
+scalars are kept unchanged (invalid sequences become U+FFFD), so the result is valid UTF-8.
 
 <p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, std.NotFound }">Example</p>
 
@@ -553,7 +562,7 @@ std.sys.Stdio.write_out("${std.text.camel_case("maxIdleTime", '-')}\n")?
 std.sys.Stdio.write_out("${std.text.camel_case("HTTPServer", '_')}\n")?
 ```
 
-<div class="ref-item" id="std-text-char_count"><a class="ref-name" href="#std-text-char_count">std.text.char_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L100" target="_blank" rel="noopener" title="std.text.char_count on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-char_count"><a class="ref-name" href="#std-text-char_count">std.text.char_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L100" target="_blank" rel="noopener" title="std.text.char_count on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.char_count(s: str) -> u64
@@ -569,7 +578,7 @@ std.sys.Stdio.write_out("${std.text.char_count(s)} scalars, ${s.len()} bytes\n")
 std.sys.Stdio.write_out("${std.text.char_count("😀")} scalar, ${"😀".len()} bytes\n")?
 ```
 
-<div class="ref-item" id="std-text-char_indices"><a class="ref-name" href="#std-text-char_indices">std.text.char_indices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L332" target="_blank" rel="noopener" title="std.text.char_indices on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-char_indices"><a class="ref-name" href="#std-text-char_indices">std.text.char_indices</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L334" target="_blank" rel="noopener" title="std.text.char_indices on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.char_indices(s: view str) -> std.text.CharIndices
@@ -589,7 +598,7 @@ for (i, c) in std.text.char_indices("aé€!") {
 }
 ```
 
-<div class="ref-item" id="std-text-chars"><a class="ref-name" href="#std-text-chars">std.text.chars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L293" target="_blank" rel="noopener" title="std.text.chars on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-chars"><a class="ref-name" href="#std-text-chars">std.text.chars</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L295" target="_blank" rel="noopener" title="std.text.chars on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.chars(s: view str) -> std.text.Chars
@@ -610,7 +619,7 @@ for c: u32 in std.text.chars("aé€😀") {
 }
 ```
 
-<div class="ref-item" id="std-text-clear"><a class="ref-name" href="#std-text-clear">std.text.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L51" target="_blank" rel="noopener" title="std.text.clear on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-clear"><a class="ref-name" href="#std-text-clear">std.text.clear</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L51" target="_blank" rel="noopener" title="std.text.clear on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.clear(mut s: str)
@@ -635,7 +644,7 @@ std.text.clear(mut s)
 std.sys.Stdio.write_out("after clear: ${s.len()} bytes\n")?
 ```
 
-<div class="ref-item" id="std-text-cmp"><a class="ref-name" href="#std-text-cmp">std.text.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L531" target="_blank" rel="noopener" title="std.text.cmp on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-cmp"><a class="ref-name" href="#std-text-cmp">std.text.cmp</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L531" target="_blank" rel="noopener" title="std.text.cmp on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.cmp(a: str, b: str) -> Ordering
@@ -661,7 +670,7 @@ std.sys.Stdio.write_out("${std.text.cmp("Z", "a")}\n")?
 std.sys.Stdio.write_out("${std.text.cmp("abc", "ab")}\n")?
 ```
 
-<div class="ref-item" id="std-text-column_widths"><a class="ref-name" href="#std-text-column_widths">std.text.column_widths</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L396" target="_blank" rel="noopener" title="std.text.column_widths on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-column_widths"><a class="ref-name" href="#std-text-column_widths">std.text.column_widths</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L396" target="_blank" rel="noopener" title="std.text.column_widths on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.column_widths(rows: Vec<Vec<str>>) -> Vec<u64>
@@ -676,10 +685,10 @@ let rows: Vec<Vec<str>> = [["name", "qty"], ["apple", "3"], ["kiwi", "120"]]
 std.sys.Stdio.write_out("${std.text.column_widths(rows)}\n")?
 ```
 
-<div class="ref-item" id="std-text-concat"><a class="ref-name" href="#std-text-concat">std.text.concat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L35" target="_blank" rel="noopener" title="std.text.concat on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-concat"><a class="ref-name" href="#std-text-concat">std.text.concat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L35" target="_blank" rel="noopener" title="std.text.concat on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
-pub fn std.text.concat(a: str, b: str) -> str = @intrinsic("str_concat")
+pub fn std.text.concat(a: str, b: str) -> str
 ```
 
 <p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, std.NotFound }">Example</p>
@@ -690,7 +699,7 @@ std.sys.Stdio.write_out("${std.text.concat(name, ".blood")}\n")?
 std.sys.Stdio.write_out("${std.text.concat("", "only b")}\n")?
 ```
 
-<div class="ref-item" id="std-text-contains"><a class="ref-name" href="#std-text-contains">std.text.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L378" target="_blank" rel="noopener" title="std.text.contains on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-contains"><a class="ref-name" href="#std-text-contains">std.text.contains</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L378" target="_blank" rel="noopener" title="std.text.contains on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.contains(s: str, needle: str) -> bool
@@ -703,7 +712,7 @@ std.sys.Stdio.write_out("${std.text.contains("hello world", "lo w")}\n")?
 std.sys.Stdio.write_out("${std.text.contains("hello world", "World")}\n")?
 ```
 
-<div class="ref-item" id="std-text-count"><a class="ref-name" href="#std-text-count">std.text.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L425" target="_blank" rel="noopener" title="std.text.count on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-count"><a class="ref-name" href="#std-text-count">std.text.count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L425" target="_blank" rel="noopener" title="std.text.count on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.count(s: str, needle: str) -> u64
@@ -721,7 +730,7 @@ std.sys.Stdio.write_out("${std.text.count("aaa", "aa")}\n")?
 std.sys.Stdio.write_out("${std.text.count("abc", "")}\n")?
 ```
 
-<div class="ref-item" id="std-text-damerau_levenshtein"><a class="ref-name" href="#std-text-damerau_levenshtein">std.text.damerau_levenshtein</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1504" target="_blank" rel="noopener" title="std.text.damerau_levenshtein on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-damerau_levenshtein"><a class="ref-name" href="#std-text-damerau_levenshtein">std.text.damerau_levenshtein</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1504" target="_blank" rel="noopener" title="std.text.damerau_levenshtein on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.damerau_levenshtein(a: str, b: str, cap: u64) -> Option<u64>
@@ -748,7 +757,7 @@ std.sys.Stdio.write_out("${std.text.damerau_levenshtein("kitten", "sitting", 5) 
 std.sys.Stdio.write_out("${std.text.damerau_levenshtein("kitten", "sitting", 2) is .None}\n")?
 ```
 
-<div class="ref-item" id="std-text-decimal_len"><a class="ref-name" href="#std-text-decimal_len">std.text.decimal_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L97" target="_blank" rel="noopener" title="std.text.decimal_len on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-decimal_len"><a class="ref-name" href="#std-text-decimal_len">std.text.decimal_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L97" target="_blank" rel="noopener" title="std.text.decimal_len on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.decimal_len(x: u64) -> u64
@@ -764,7 +773,7 @@ for x in [0u64, 9, 10, 999, 1000, std.u64.MAX] {
 }
 ```
 
-<div class="ref-item" id="std-text-decode_char"><a class="ref-name" href="#std-text-decode_char">std.text.decode_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L243" target="_blank" rel="noopener" title="std.text.decode_char on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-decode_char"><a class="ref-name" href="#std-text-decode_char">std.text.decode_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L245" target="_blank" rel="noopener" title="std.text.decode_char on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.decode_char(s: str, at: u64) -> std.text.Decoded requires at < s.len && s.is_char_boundary(at)
@@ -785,7 +794,7 @@ while at < s.len() {
 }
 ```
 
-<div class="ref-item" id="std-text-decode_char_bounded"><a class="ref-name" href="#std-text-decode_char_bounded">std.text.decode_char_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L252" target="_blank" rel="noopener" title="std.text.decode_char_bounded on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-decode_char_bounded"><a class="ref-name" href="#std-text-decode_char_bounded">std.text.decode_char_bounded</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L254" target="_blank" rel="noopener" title="std.text.decode_char_bounded on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.decode_char_bounded(s: str, at: u64, limit: u64) -> std.text.Decoded
@@ -806,7 +815,7 @@ std.sys.Stdio.write_out("limit 2: ${cut.c.to_u64()}, len ${cut.len}\n")?
 std.sys.Stdio.write_out("at the limit: len ${std.text.decode_char_bounded("€", 3, 3).len}\n")?
 ```
 
-<div class="ref-item" id="std-text-ends_with"><a class="ref-name" href="#std-text-ends_with">std.text.ends_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L395" target="_blank" rel="noopener" title="std.text.ends_with on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-ends_with"><a class="ref-name" href="#std-text-ends_with">std.text.ends_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L395" target="_blank" rel="noopener" title="std.text.ends_with on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.ends_with(s: str, suffix: str) -> bool
@@ -819,7 +828,7 @@ std.sys.Stdio.write_out("${std.text.ends_with("photo.JPG", ".JPG")}\n")?
 std.sys.Stdio.write_out("${std.text.ends_with("photo.JPG", ".jpg")}\n")?
 ```
 
-<div class="ref-item" id="std-text-eq_ignore_ascii_case"><a class="ref-name" href="#std-text-eq_ignore_ascii_case">std.text.eq_ignore_ascii_case</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L214" target="_blank" rel="noopener" title="std.text.eq_ignore_ascii_case on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-eq_ignore_ascii_case"><a class="ref-name" href="#std-text-eq_ignore_ascii_case">std.text.eq_ignore_ascii_case</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L216" target="_blank" rel="noopener" title="std.text.eq_ignore_ascii_case on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.eq_ignore_ascii_case(a: str, b: str) -> bool
@@ -833,7 +842,18 @@ std.sys.Stdio.write_out("${std.text.eq_ignore_ascii_case("Content-Type", "conten
 std.sys.Stdio.write_out("${std.text.eq_ignore_ascii_case("é", "É")}\n")?
 ```
 
-<div class="ref-item" id="std-text-find"><a class="ref-name" href="#std-text-find">std.text.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L289" target="_blank" rel="noopener" title="std.text.find on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-escape_term_hazards"><a class="ref-name" href="#std-text-escape_term_hazards">std.text.escape_term_hazards</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L387" target="_blank" rel="noopener" title="std.text.escape_term_hazards on GitHub">std/text/utf8.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.escape_term_hazards(s: str) -> str
+```
+
+Returns `s` with every [`std.text.is_term_hazard`](std-text.html#std-text-is_term_hazard) scalar replaced by a visible ASCII escape:
+`\n`, `\r`, `\t`, `\0`, lowercase `\xHH` for other ASCII C0 controls and DEL, and lowercase
+`\u{nnnn}` for non-ASCII C1, line/paragraph separator, and BiDi scalars. Printable UTF-8
+(including `\`) is preserved verbatim; returns a clone of `s` when no scalar needs escaping.
+
+<div class="ref-item" id="std-text-find"><a class="ref-name" href="#std-text-find">std.text.find</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L289" target="_blank" rel="noopener" title="std.text.find on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.find(s: str, needle: str) -> u64 fails { NotFound }
@@ -847,7 +867,7 @@ let msg: str = try { "${std.text.find("hello", "z")?}" } catch { std.NotFound {}
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-text-find_byte_from"><a class="ref-name" href="#std-text-find_byte_from">std.text.find_byte_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L653" target="_blank" rel="noopener" title="std.text.find_byte_from on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-find_byte_from"><a class="ref-name" href="#std-text-find_byte_from">std.text.find_byte_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L653" target="_blank" rel="noopener" title="std.text.find_byte_from on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.find_byte_from(s: str, from: u64, pred: |u8| -> bool) -> Option<u64>
@@ -867,10 +887,10 @@ std.sys.Stdio.write_out("${next ?? 99}\n")?
 std.sys.Stdio.write_out("${std.text.find_byte_from(s, 0, |b: u8| -> bool { b == '#' }) is .None}\n")?
 ```
 
-<div class="ref-item" id="std-text-find_byte_in"><a class="ref-name" href="#std-text-find_byte_in">std.text.find_byte_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L22" target="_blank" rel="noopener" title="std.text.find_byte_in on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-find_byte_in"><a class="ref-name" href="#std-text-find_byte_in">std.text.find_byte_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L22" target="_blank" rel="noopener" title="std.text.find_byte_in on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
-pub fn std.text.find_byte_in(s: str, from: u64, to: u64, c: u8) -> u64 requires from <= to && to <= s.len ensures
+pub fn std.text.find_byte_in(s: str, from: u64, to: u64, c: u8) -> u64 requires from <= to && to <= s.len ensures { r => r >= from && r <= to }
 ```
 
 The offset of the first `c` in `s[from..to]`, or `to` when there is none: [`std.bytes.find_byte`](std-bytes.html#std-bytes-find_byte)
@@ -885,7 +905,7 @@ std.sys.Stdio.write_out("${std.text.find_byte_in(s, 0, s.len(), ';')}\n")?
 std.sys.Stdio.write_out("${std.text.find_byte_in(s, 4, 5, ',')}\n")?
 ```
 
-<div class="ref-item" id="std-text-find_fold_from"><a class="ref-name" href="#std-text-find_fold_from">std.text.find_fold_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L640" target="_blank" rel="noopener" title="std.text.find_fold_from on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-find_fold_from"><a class="ref-name" href="#std-text-find_fold_from">std.text.find_fold_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L642" target="_blank" rel="noopener" title="std.text.find_fold_from on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.find_fold_from(s: str, needle: str, from: u64) -> u64 fails { NotFound }
@@ -903,7 +923,7 @@ let msg: str = try { "${std.text.find_fold_from(s, "hello", 8)?}" } catch { std.
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-text-find_from"><a class="ref-name" href="#std-text-find_from">std.text.find_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L281" target="_blank" rel="noopener" title="std.text.find_from on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-find_from"><a class="ref-name" href="#std-text-find_from">std.text.find_from</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L281" target="_blank" rel="noopener" title="std.text.find_from on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.find_from(s: str, needle: str, from: u64) -> u64 fails { NotFound }
@@ -925,7 +945,7 @@ for _ in 0u64..3u64 {
 }
 ```
 
-<div class="ref-item" id="std-text-find_sub_in"><a class="ref-name" href="#std-text-find_sub_in">std.text.find_sub_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L35" target="_blank" rel="noopener" title="std.text.find_sub_in on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-find_sub_in"><a class="ref-name" href="#std-text-find_sub_in">std.text.find_sub_in</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L35" target="_blank" rel="noopener" title="std.text.find_sub_in on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.find_sub_in(s: str, from: u64, to: u64, needle: str) -> Option<u64> requires from <= to && to <= s.len
@@ -945,7 +965,7 @@ std.sys.Stdio.write_out("${std.text.find_sub_in(s, 1, 6, "abc") ?? 99}\n")?
 std.sys.Stdio.write_out("${std.text.find_sub_in(s, 1, 5, "abc") is .None}\n")?
 ```
 
-<div class="ref-item" id="std-text-floor_char_boundary"><a class="ref-name" href="#std-text-floor_char_boundary">std.text.floor_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L41" target="_blank" rel="noopener" title="std.text.floor_char_boundary on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-floor_char_boundary"><a class="ref-name" href="#std-text-floor_char_boundary">std.text.floor_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L41" target="_blank" rel="noopener" title="std.text.floor_char_boundary on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.floor_char_boundary(s: str, at: u64) -> u64
@@ -966,7 +986,7 @@ for at in [0u64, 2, 3, 10] {
 }
 ```
 
-<div class="ref-item" id="std-text-fmt_f32_fixed"><a class="ref-name" href="#std-text-fmt_f32_fixed">std.text.fmt_f32_fixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L601" target="_blank" rel="noopener" title="std.text.fmt_f32_fixed on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-fmt_f32_fixed"><a class="ref-name" href="#std-text-fmt_f32_fixed">std.text.fmt_f32_fixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L601" target="_blank" rel="noopener" title="std.text.fmt_f32_fixed on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.fmt_f32_fixed(x: f32, decimals: u64) -> str
@@ -985,7 +1005,7 @@ std.sys.Stdio.write_out("${std.text.fmt_f32_fixed(0.1f32, 3)}\n")?
 std.sys.Stdio.write_out("${std.text.fmt_f32_fixed(0.1f32, 10)}\n")?
 ```
 
-<div class="ref-item" id="std-text-fmt_f32_fixed_ties_even"><a class="ref-name" href="#std-text-fmt_f32_fixed_ties_even">std.text.fmt_f32_fixed_ties_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L621" target="_blank" rel="noopener" title="std.text.fmt_f32_fixed_ties_even on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-fmt_f32_fixed_ties_even"><a class="ref-name" href="#std-text-fmt_f32_fixed_ties_even">std.text.fmt_f32_fixed_ties_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L621" target="_blank" rel="noopener" title="std.text.fmt_f32_fixed_ties_even on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.fmt_f32_fixed_ties_even(x: f32, decimals: u64) -> str
@@ -1003,7 +1023,7 @@ std.sys.Stdio.write_out("${std.text.fmt_f32_fixed_ties_even(3.5f32, 0)}\n")?
 std.sys.Stdio.write_out("${std.text.fmt_f32_fixed_ties_even(12.25f32, 1)}\n")?
 ```
 
-<div class="ref-item" id="std-text-fmt_f32_sci"><a class="ref-name" href="#std-text-fmt_f32_sci">std.text.fmt_f32_sci</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L642" target="_blank" rel="noopener" title="std.text.fmt_f32_sci on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-fmt_f32_sci"><a class="ref-name" href="#std-text-fmt_f32_sci">std.text.fmt_f32_sci</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L642" target="_blank" rel="noopener" title="std.text.fmt_f32_sci on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.fmt_f32_sci(x: f32, decimals: u64) -> str
@@ -1022,7 +1042,7 @@ std.sys.Stdio.write_out("${std.text.fmt_f32_sci(0.1f32, 2)}\n")?
 std.sys.Stdio.write_out("${std.text.fmt_f32_sci(0.1f32, 10)}\n")?
 ```
 
-<div class="ref-item" id="std-text-fmt_f64_fixed"><a class="ref-name" href="#std-text-fmt_f64_fixed">std.text.fmt_f64_fixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L591" target="_blank" rel="noopener" title="std.text.fmt_f64_fixed on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-fmt_f64_fixed"><a class="ref-name" href="#std-text-fmt_f64_fixed">std.text.fmt_f64_fixed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L591" target="_blank" rel="noopener" title="std.text.fmt_f64_fixed on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.fmt_f64_fixed(x: f64, decimals: u64) -> str
@@ -1042,7 +1062,7 @@ std.sys.Stdio.write_out("${std.text.fmt_f64_fixed(2.0 / 3.0, 4)}\n")?
 std.sys.Stdio.write_out("${std.text.fmt_f64_fixed(2.5, 0)}\n")?
 ```
 
-<div class="ref-item" id="std-text-fmt_f64_fixed_ties_even"><a class="ref-name" href="#std-text-fmt_f64_fixed_ties_even">std.text.fmt_f64_fixed_ties_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L612" target="_blank" rel="noopener" title="std.text.fmt_f64_fixed_ties_even on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-fmt_f64_fixed_ties_even"><a class="ref-name" href="#std-text-fmt_f64_fixed_ties_even">std.text.fmt_f64_fixed_ties_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L612" target="_blank" rel="noopener" title="std.text.fmt_f64_fixed_ties_even on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.fmt_f64_fixed_ties_even(x: f64, decimals: u64) -> str
@@ -1063,7 +1083,7 @@ std.sys.Stdio.write_out("${std.text.fmt_f64_fixed_ties_even(0.125, 2)}, fmt_f64_
 std.sys.Stdio.write_out("${std.text.fmt_f64_fixed_ties_even(-0.5, 0)}\n")?
 ```
 
-<div class="ref-item" id="std-text-fmt_f64_sci"><a class="ref-name" href="#std-text-fmt_f64_sci">std.text.fmt_f64_sci</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L632" target="_blank" rel="noopener" title="std.text.fmt_f64_sci on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-fmt_f64_sci"><a class="ref-name" href="#std-text-fmt_f64_sci">std.text.fmt_f64_sci</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L632" target="_blank" rel="noopener" title="std.text.fmt_f64_sci on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.fmt_f64_sci(x: f64, decimals: u64) -> str
@@ -1083,7 +1103,7 @@ std.sys.Stdio.write_out("${std.text.fmt_f64_sci(0.00012, 1)}\n")?
 std.sys.Stdio.write_out("${std.text.fmt_f64_sci(2.0 / 3.0, 2)}\n")?
 ```
 
-<div class="ref-item" id="std-text-fmt_hex_u64"><a class="ref-name" href="#std-text-fmt_hex_u64">std.text.fmt_hex_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L361" target="_blank" rel="noopener" title="std.text.fmt_hex_u64 on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-fmt_hex_u64"><a class="ref-name" href="#std-text-fmt_hex_u64">std.text.fmt_hex_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L361" target="_blank" rel="noopener" title="std.text.fmt_hex_u64 on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.fmt_hex_u64(x: u64, width: u64) -> str
@@ -1101,7 +1121,7 @@ std.sys.Stdio.write_out("${std.text.fmt_hex_u64(0xDEADBEEF, 0)}\n")?
 std.sys.Stdio.write_out("${std.text.fmt_hex_u64(0x12345, 2)}\n")?
 ```
 
-<div class="ref-item" id="std-text-fmt_hex_u64_upper"><a class="ref-name" href="#std-text-fmt_hex_u64_upper">std.text.fmt_hex_u64_upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L369" target="_blank" rel="noopener" title="std.text.fmt_hex_u64_upper on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-fmt_hex_u64_upper"><a class="ref-name" href="#std-text-fmt_hex_u64_upper">std.text.fmt_hex_u64_upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L369" target="_blank" rel="noopener" title="std.text.fmt_hex_u64_upper on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.fmt_hex_u64_upper(x: u64, width: u64) -> str
@@ -1117,7 +1137,7 @@ std.sys.Stdio.write_out("${std.text.fmt_hex_u64_upper(31, 4)}\n")?
 std.sys.Stdio.write_out("U+${std.text.fmt_hex_u64_upper(0x1F600, 4)}\n")?
 ```
 
-<div class="ref-item" id="std-text-fmt_quoted"><a class="ref-name" href="#std-text-fmt_quoted">std.text.fmt_quoted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L852" target="_blank" rel="noopener" title="std.text.fmt_quoted on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-fmt_quoted"><a class="ref-name" href="#std-text-fmt_quoted">std.text.fmt_quoted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L880" target="_blank" rel="noopener" title="std.text.fmt_quoted on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.fmt_quoted(x: str) -> str
@@ -1132,7 +1152,7 @@ std.sys.Stdio.write_out("${std.text.fmt_quoted("say \"hi\"\n")}\n")?
 std.sys.Stdio.write_out("${std.text.fmt_quoted("tab\there, bell\u{7}, café")}\n")?
 ```
 
-<div class="ref-item" id="std-text-from_hex"><a class="ref-name" href="#std-text-from_hex">std.text.from_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/bytes.blood#L45" target="_blank" rel="noopener" title="std.text.from_hex on GitHub">std/text/bytes.blood ↗</a></div>
+<div class="ref-item" id="std-text-from_hex"><a class="ref-name" href="#std-text-from_hex">std.text.from_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/bytes.blood#L45" target="_blank" rel="noopener" title="std.text.from_hex on GitHub">std/text/bytes.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.from_hex(s: str) -> Vec<u8> fails { std.Malformed }
@@ -1151,10 +1171,10 @@ for s in ["0aZ0", "abc"] {
 }
 ```
 
-<div class="ref-item" id="std-text-from_scalar"><a class="ref-name" href="#std-text-from_scalar">std.text.from_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L63" target="_blank" rel="noopener" title="std.text.from_scalar on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-from_scalar"><a class="ref-name" href="#std-text-from_scalar">std.text.from_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L63" target="_blank" rel="noopener" title="std.text.from_scalar on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
-pub fn std.text.from_scalar(c: u32) -> str = @intrinsic("str_from_char")
+pub fn std.text.from_scalar(c: u32) -> str
 ```
 
 The UTF-8 encoding of the scalar `c`; a surrogate or a value past U+10FFFF gives U+FFFD.
@@ -1169,7 +1189,7 @@ std.sys.Stdio.write_out("${std.text.from_scalar(0x41)} ${std.text.from_scalar(0x
 std.sys.Stdio.write_out("${std.text.from_scalar(0xD800)}\n")?
 ```
 
-<div class="ref-item" id="std-text-from_utf8"><a class="ref-name" href="#std-text-from_utf8">std.text.from_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/bytes.blood#L33" target="_blank" rel="noopener" title="std.text.from_utf8 on GitHub">std/text/bytes.blood ↗</a></div>
+<div class="ref-item" id="std-text-from_utf8"><a class="ref-name" href="#std-text-from_utf8">std.text.from_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/bytes.blood#L33" target="_blank" rel="noopener" title="std.text.from_utf8 on GitHub">std/text/bytes.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.from_utf8(bs: Vec<u8>) -> str fails { std.Malformed }
@@ -1189,7 +1209,7 @@ let msg: str = try { std.text.from_utf8(bad)? } catch { std.Malformed { at } => 
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-text-from_utf8_lossy"><a class="ref-name" href="#std-text-from_utf8_lossy">std.text.from_utf8_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1314" target="_blank" rel="noopener" title="std.text.from_utf8_lossy on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-from_utf8_lossy"><a class="ref-name" href="#std-text-from_utf8_lossy">std.text.from_utf8_lossy</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1314" target="_blank" rel="noopener" title="std.text.from_utf8_lossy on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.from_utf8_lossy(bytes: [u8]) -> str
@@ -1210,7 +1230,7 @@ let raw: Vec<u8> = [72, 105, 0xFF, 33]
 std.sys.Stdio.write_out("${std.text.from_utf8_lossy(raw.view_of())}\n")?
 ```
 
-<div class="ref-item" id="std-text-from_utf8_slice"><a class="ref-name" href="#std-text-from_utf8_slice">std.text.from_utf8_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1304" target="_blank" rel="noopener" title="std.text.from_utf8_slice on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-from_utf8_slice"><a class="ref-name" href="#std-text-from_utf8_slice">std.text.from_utf8_slice</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1304" target="_blank" rel="noopener" title="std.text.from_utf8_slice on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.from_utf8_slice(bytes: [u8]) -> str fails { std.Malformed }
@@ -1232,7 +1252,7 @@ let msg: str = try { std.text.from_utf8_slice(bad.view_of())? } catch { std.Malf
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-text-from_windows_1252"><a class="ref-name" href="#std-text-from_windows_1252">std.text.from_windows_1252</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1431" target="_blank" rel="noopener" title="std.text.from_windows_1252 on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-from_windows_1252"><a class="ref-name" href="#std-text-from_windows_1252">std.text.from_windows_1252</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1431" target="_blank" rel="noopener" title="std.text.from_windows_1252 on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.from_windows_1252(bytes: [u8]) -> str
@@ -1258,7 +1278,7 @@ let raw: Vec<u8> = [0x93, 0x63, 0x61, 0x66, 0xE9, 0x94, 0x20, 0x80, 0x35]
 std.sys.Stdio.write_out("${std.text.from_windows_1252(raw.view_of())}\n")?
 ```
 
-<div class="ref-item" id="std-text-get_view"><a class="ref-name" href="#std-text-get_view">std.text.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L30" target="_blank" rel="noopener" title="std.text.get_view on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-get_view"><a class="ref-name" href="#std-text-get_view">std.text.get_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L30" target="_blank" rel="noopener" title="std.text.get_view on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.get_view(s: str, from: u64, to: u64) -> Option<view str>
@@ -1281,7 +1301,7 @@ std.sys.Stdio.write_out("0..2: ${std.text.get_view(s, 0, 2) is .None}\n")?
 std.sys.Stdio.write_out("0..9: ${std.text.get_view(s, 0, 9) is .None}\n")?
 ```
 
-<div class="ref-item" id="std-text-i64_len"><a class="ref-name" href="#std-text-i64_len">std.text.i64_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L505" target="_blank" rel="noopener" title="std.text.i64_len on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-i64_len"><a class="ref-name" href="#std-text-i64_len">std.text.i64_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L533" target="_blank" rel="noopener" title="std.text.i64_len on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.i64_len(x: i64) -> u64
@@ -1297,7 +1317,7 @@ for x in [0i64, 42, -120, std.i64.MIN] {
 }
 ```
 
-<div class="ref-item" id="std-text-into_bytes"><a class="ref-name" href="#std-text-into_bytes">std.text.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/bytes.blood#L18" target="_blank" rel="noopener" title="std.text.into_bytes on GitHub">std/text/bytes.blood ↗</a></div>
+<div class="ref-item" id="std-text-into_bytes"><a class="ref-name" href="#std-text-into_bytes">std.text.into_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/bytes.blood#L18" target="_blank" rel="noopener" title="std.text.into_bytes on GitHub">std/text/bytes.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.into_bytes(move s: str) -> std.bytes.Bytes
@@ -1313,7 +1333,7 @@ full allocation capacity, preserved by `into_vec()` and wiped by `zeroize()`). I
 and borrowed strings copy `0..s.len()` into a fresh buffer without modifying or freeing the
 source.
 
-<div class="ref-item" id="std-text-is_ascii"><a class="ref-name" href="#std-text-is_ascii">std.text.is_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L16" target="_blank" rel="noopener" title="std.text.is_ascii on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_ascii"><a class="ref-name" href="#std-text-is_ascii">std.text.is_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L16" target="_blank" rel="noopener" title="std.text.is_ascii on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_ascii(s: str) -> bool
@@ -1330,7 +1350,7 @@ std.sys.Stdio.write_out("${std.text.is_ascii("héllo")}\n")?
 std.sys.Stdio.write_out("${std.text.is_ascii("")}\n")?
 ```
 
-<div class="ref-item" id="std-text-is_ascii_alnum"><a class="ref-name" href="#std-text-is_ascii_alnum">std.text.is_ascii_alnum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L32" target="_blank" rel="noopener" title="std.text.is_ascii_alnum on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_ascii_alnum"><a class="ref-name" href="#std-text-is_ascii_alnum">std.text.is_ascii_alnum</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L32" target="_blank" rel="noopener" title="std.text.is_ascii_alnum on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_ascii_alnum(b: u8) -> bool
@@ -1344,7 +1364,7 @@ std.sys.Stdio.write_out("7: ${std.text.is_ascii_alnum('7')}\n")?
 std.sys.Stdio.write_out("_: ${std.text.is_ascii_alnum('_')}\n")?
 ```
 
-<div class="ref-item" id="std-text-is_ascii_alpha"><a class="ref-name" href="#std-text-is_ascii_alpha">std.text.is_ascii_alpha</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L27" target="_blank" rel="noopener" title="std.text.is_ascii_alpha on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_ascii_alpha"><a class="ref-name" href="#std-text-is_ascii_alpha">std.text.is_ascii_alpha</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L27" target="_blank" rel="noopener" title="std.text.is_ascii_alpha on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_ascii_alpha(b: u8) -> bool
@@ -1358,7 +1378,7 @@ std.sys.Stdio.write_out("Q: ${std.text.is_ascii_alpha('Q')}\n")?
 std.sys.Stdio.write_out("5: ${std.text.is_ascii_alpha('5')}\n")?
 ```
 
-<div class="ref-item" id="std-text-is_ascii_digit"><a class="ref-name" href="#std-text-is_ascii_digit">std.text.is_ascii_digit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L12" target="_blank" rel="noopener" title="std.text.is_ascii_digit on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_ascii_digit"><a class="ref-name" href="#std-text-is_ascii_digit">std.text.is_ascii_digit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L12" target="_blank" rel="noopener" title="std.text.is_ascii_digit on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_ascii_digit(b: u8) -> bool
@@ -1372,7 +1392,7 @@ std.sys.Stdio.write_out("9: ${std.text.is_ascii_digit('9')}\n")?
 std.sys.Stdio.write_out("x: ${std.text.is_ascii_digit('x')}\n")?
 ```
 
-<div class="ref-item" id="std-text-is_ascii_hexdigit"><a class="ref-name" href="#std-text-is_ascii_hexdigit">std.text.is_ascii_hexdigit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L39" target="_blank" rel="noopener" title="std.text.is_ascii_hexdigit on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_ascii_hexdigit"><a class="ref-name" href="#std-text-is_ascii_hexdigit">std.text.is_ascii_hexdigit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L39" target="_blank" rel="noopener" title="std.text.is_ascii_hexdigit on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_ascii_hexdigit(b: u8) -> bool
@@ -1388,7 +1408,7 @@ std.sys.Stdio.write_out("F: ${std.text.is_ascii_hexdigit('F')}\n")?
 std.sys.Stdio.write_out("g: ${std.text.is_ascii_hexdigit('g')}\n")?
 ```
 
-<div class="ref-item" id="std-text-is_ascii_lower"><a class="ref-name" href="#std-text-is_ascii_lower">std.text.is_ascii_lower</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L22" target="_blank" rel="noopener" title="std.text.is_ascii_lower on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_ascii_lower"><a class="ref-name" href="#std-text-is_ascii_lower">std.text.is_ascii_lower</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L22" target="_blank" rel="noopener" title="std.text.is_ascii_lower on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_ascii_lower(b: u8) -> bool
@@ -1402,7 +1422,7 @@ std.sys.Stdio.write_out("A: ${std.text.is_ascii_lower('A')}\n")?
 std.sys.Stdio.write_out("1: ${std.text.is_ascii_lower('1')}\n")?
 ```
 
-<div class="ref-item" id="std-text-is_ascii_space"><a class="ref-name" href="#std-text-is_ascii_space">std.text.is_ascii_space</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L7" target="_blank" rel="noopener" title="std.text.is_ascii_space on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_ascii_space"><a class="ref-name" href="#std-text-is_ascii_space">std.text.is_ascii_space</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L7" target="_blank" rel="noopener" title="std.text.is_ascii_space on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_ascii_space(b: u8) -> bool
@@ -1418,7 +1438,7 @@ std.sys.Stdio.write_out("tab: ${std.text.is_ascii_space('\t')}\n")?
 std.sys.Stdio.write_out("x: ${std.text.is_ascii_space('x')}\n")?
 ```
 
-<div class="ref-item" id="std-text-is_ascii_upper"><a class="ref-name" href="#std-text-is_ascii_upper">std.text.is_ascii_upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L17" target="_blank" rel="noopener" title="std.text.is_ascii_upper on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_ascii_upper"><a class="ref-name" href="#std-text-is_ascii_upper">std.text.is_ascii_upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L17" target="_blank" rel="noopener" title="std.text.is_ascii_upper on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_ascii_upper(b: u8) -> bool
@@ -1431,7 +1451,7 @@ std.sys.Stdio.write_out("A: ${std.text.is_ascii_upper('A')}\n")?
 std.sys.Stdio.write_out("a: ${std.text.is_ascii_upper('a')}\n")?
 ```
 
-<div class="ref-item" id="std-text-is_char_boundary"><a class="ref-name" href="#std-text-is_char_boundary">std.text.is_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L22" target="_blank" rel="noopener" title="std.text.is_char_boundary on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_char_boundary"><a class="ref-name" href="#std-text-is_char_boundary">std.text.is_char_boundary</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L22" target="_blank" rel="noopener" title="std.text.is_char_boundary on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_char_boundary(s: str, at: u64) -> bool
@@ -1449,7 +1469,7 @@ for at in [0u64, 1, 3, 4, 5] {
 }
 ```
 
-<div class="ref-item" id="std-text-is_empty"><a class="ref-name" href="#std-text-is_empty">std.text.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L109" target="_blank" rel="noopener" title="std.text.is_empty on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_empty"><a class="ref-name" href="#std-text-is_empty">std.text.is_empty</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L109" target="_blank" rel="noopener" title="std.text.is_empty on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.is_empty(s: str) -> bool
@@ -1457,7 +1477,18 @@ pub fn std.text.is_empty(s: str) -> bool
 
 Whether `s` has no bytes.
 
-<div class="ref-item" id="std-text-join"><a class="ref-name" href="#std-text-join">std.text.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L477" target="_blank" rel="noopener" title="std.text.join on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-is_term_hazard"><a class="ref-name" href="#std-text-is_term_hazard">std.text.is_term_hazard</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L354" target="_blank" rel="noopener" title="std.text.is_term_hazard on GitHub">std/text/utf8.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.is_term_hazard(c: u32) -> bool
+```
+
+True for Unicode scalars a terminal could act on or a reader could hide: ASCII C0
+(`0x00..=0x1F`), DEL (`0x7F`), C1 (`U+0080..=U+009F`, including NEL and CSI), line and
+paragraph separators (`U+2028..=U+2029`), and BiDi controls (`U+061C`, `U+200E..=U+200F`,
+`U+202A..=U+202E`, `U+2066..=U+2069`).
+
+<div class="ref-item" id="std-text-join"><a class="ref-name" href="#std-text-join">std.text.join</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L477" target="_blank" rel="noopener" title="std.text.join on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.join(parts: Vec<str>, sep: str) -> str
@@ -1483,10 +1514,10 @@ let none: Vec<str> = []
 std.sys.Stdio.write_out("no parts: [${std.text.join(none, "/")}]\n")?
 ```
 
-<div class="ref-item" id="std-text-len"><a class="ref-name" href="#std-text-len">std.text.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L33" target="_blank" rel="noopener" title="std.text.len on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-len"><a class="ref-name" href="#std-text-len">std.text.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L33" target="_blank" rel="noopener" title="std.text.len on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
-pub fn std.text.len(s: str) -> u64 = @intrinsic("str_len")
+pub fn std.text.len(s: str) -> u64
 ```
 
 The length in bytes: one `str_len` header read, with no copy and no allocation, so
@@ -1502,7 +1533,7 @@ std.sys.Stdio.write_out("${std.text.len("héllo")}\n")?
 std.sys.Stdio.write_out("${std.text.len("")}\n")?
 ```
 
-<div class="ref-item" id="std-text-lines"><a class="ref-name" href="#std-text-lines">std.text.lines</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L52" target="_blank" rel="noopener" title="std.text.lines on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-lines"><a class="ref-name" href="#std-text-lines">std.text.lines</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L52" target="_blank" rel="noopener" title="std.text.lines on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.lines(s: str) -> Vec<str>
@@ -1520,7 +1551,7 @@ std.sys.Stdio.write_out("${ls.len()} lines: $ls\n")?
 std.sys.Stdio.write_out("empty text: ${std.text.lines("").len()} lines\n")?
 ```
 
-<div class="ref-item" id="std-text-lines_views"><a class="ref-name" href="#std-text-lines_views">std.text.lines_views</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L199" target="_blank" rel="noopener" title="std.text.lines_views on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-lines_views"><a class="ref-name" href="#std-text-lines_views">std.text.lines_views</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L199" target="_blank" rel="noopener" title="std.text.lines_views on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.lines_views(s: str) -> Vec<view str>
@@ -1540,7 +1571,7 @@ for i in 0u64..ls.len() {
 }
 ```
 
-<div class="ref-item" id="std-text-lower"><a class="ref-name" href="#std-text-lower">std.text.lower</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L547" target="_blank" rel="noopener" title="std.text.lower on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-lower"><a class="ref-name" href="#std-text-lower">std.text.lower</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L549" target="_blank" rel="noopener" title="std.text.lower on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.lower(s: str) -> str
@@ -1561,7 +1592,7 @@ let s: str = std.text.lower("İ")
 std.sys.Stdio.write_out("$s, ${s.len()} byte\n")?
 ```
 
-<div class="ref-item" id="std-text-matches_at"><a class="ref-name" href="#std-text-matches_at">std.text.matches_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L238" target="_blank" rel="noopener" title="std.text.matches_at on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-matches_at"><a class="ref-name" href="#std-text-matches_at">std.text.matches_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L238" target="_blank" rel="noopener" title="std.text.matches_at on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.matches_at(s: str, at: u64, needle: str) -> bool
@@ -1581,7 +1612,7 @@ std.sys.Stdio.write_out("${std.text.matches_at("key=value", 4, "val")}\n")?
 std.sys.Stdio.write_out("${std.text.matches_at("abc", 2, "cd")}\n")?
 ```
 
-<div class="ref-item" id="std-text-next_field"><a class="ref-name" href="#std-text-next_field">std.text.next_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L12" target="_blank" rel="noopener" title="std.text.next_field on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-next_field"><a class="ref-name" href="#std-text-next_field">std.text.next_field</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L12" target="_blank" rel="noopener" title="std.text.next_field on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.next_field(s: str, sep: str, mut at: u64) -> str fails { NotFound } requires sep.len > 0
@@ -1608,7 +1639,7 @@ let msg: str = try { std.text.next_field(line, ",", mut at)? } catch { std.NotFo
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-text-next_word"><a class="ref-name" href="#std-text-next_word">std.text.next_word</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L241" target="_blank" rel="noopener" title="std.text.next_word on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-next_word"><a class="ref-name" href="#std-text-next_word">std.text.next_word</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L241" target="_blank" rel="noopener" title="std.text.next_word on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.next_word(s: str, at: u64) -> (u64, u64)
@@ -1630,7 +1661,7 @@ while true {
 }
 ```
 
-<div class="ref-item" id="std-text-parse_i64"><a class="ref-name" href="#std-text-parse_i64">std.text.parse_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1471" target="_blank" rel="noopener" title="std.text.parse_i64 on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-parse_i64"><a class="ref-name" href="#std-text-parse_i64">std.text.parse_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1471" target="_blank" rel="noopener" title="std.text.parse_i64 on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.parse_i64(s: str) -> i64 fails { std.Malformed, std.Overflow }
@@ -1653,7 +1684,7 @@ for s in ["--1", "9223372036854775808"] {
 }
 ```
 
-<div class="ref-item" id="std-text-parse_u64"><a class="ref-name" href="#std-text-parse_u64">std.text.parse_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1464" target="_blank" rel="noopener" title="std.text.parse_u64 on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-parse_u64"><a class="ref-name" href="#std-text-parse_u64">std.text.parse_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1464" target="_blank" rel="noopener" title="std.text.parse_u64 on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.parse_u64(s: str) -> u64 fails { std.Malformed, std.Overflow }
@@ -1678,10 +1709,10 @@ for s in ["80x", "", "18446744073709551616"] {
 }
 ```
 
-<div class="ref-item" id="std-text-push"><a class="ref-name" href="#std-text-push">std.text.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L71" target="_blank" rel="noopener" title="std.text.push on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-push"><a class="ref-name" href="#std-text-push">std.text.push</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L71" target="_blank" rel="noopener" title="std.text.push on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
-pub fn std.text.push(mut s: str, x: str) = @intrinsic("str_push")
+pub fn std.text.push(mut s: str, x: str)
 ```
 
 <p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.Overflow, std.NotFound }">Example</p>
@@ -1693,7 +1724,7 @@ std.text.push(mut s, "world")
 std.sys.Stdio.write_out("$s\n")?
 ```
 
-<div class="ref-item" id="std-text-push_ascii"><a class="ref-name" href="#std-text-push_ascii">std.text.push_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L106" target="_blank" rel="noopener" title="std.text.push_ascii on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_ascii"><a class="ref-name" href="#std-text-push_ascii">std.text.push_ascii</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L106" target="_blank" rel="noopener" title="std.text.push_ascii on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_ascii(mut s: str, c: std.text.Ascii)
@@ -1709,7 +1740,7 @@ std.text.push_ascii(mut s, '1')
 std.sys.Stdio.write_out("$s\n")?
 ```
 
-<div class="ref-item" id="std-text-push_bool"><a class="ref-name" href="#std-text-push_bool">std.text.push_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L112" target="_blank" rel="noopener" title="std.text.push_bool on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_bool"><a class="ref-name" href="#std-text-push_bool">std.text.push_bool</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L112" target="_blank" rel="noopener" title="std.text.push_bool on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_bool(mut s: str, x: bool)
@@ -1727,7 +1758,7 @@ std.text.push_bool(mut s, false)
 std.sys.Stdio.write_out("$s\n")?
 ```
 
-<div class="ref-item" id="std-text-push_byte"><a class="ref-name" href="#std-text-push_byte">std.text.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L79" target="_blank" rel="noopener" title="std.text.push_byte on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_byte"><a class="ref-name" href="#std-text-push_byte">std.text.push_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L79" target="_blank" rel="noopener" title="std.text.push_byte on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_byte(mut s: str, b: u8) requires b < 128
@@ -1748,7 +1779,7 @@ std.text.push_byte(mut s, 10)
 std.sys.Stdio.write_out(s)?
 ```
 
-<div class="ref-item" id="std-text-push_char"><a class="ref-name" href="#std-text-push_char">std.text.push_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L86" target="_blank" rel="noopener" title="std.text.push_char on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_char"><a class="ref-name" href="#std-text-push_char">std.text.push_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L86" target="_blank" rel="noopener" title="std.text.push_char on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_char(mut s: str, c: std.text.Char)
@@ -1762,7 +1793,7 @@ std.text.push_char(mut s, std.text.Char(0x2713))
 std.sys.Stdio.write_out("$s\n")?
 ```
 
-<div class="ref-item" id="std-text-push_f32"><a class="ref-name" href="#std-text-push_f32">std.text.push_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L393" target="_blank" rel="noopener" title="std.text.push_f32 on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f32"><a class="ref-name" href="#std-text-push_f32">std.text.push_f32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L393" target="_blank" rel="noopener" title="std.text.push_f32 on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f32(mut s: str, x: f32, decimals: u8) requires decimals <= 18
@@ -1772,7 +1803,7 @@ Appends `x` at `f32` width with exactly `decimals` digits after the point. Every
 exact `f64`, so this is [`std.text.push_f64`](std-text.html#std-text-push_f64) on the widened value: the same rounding, sign,
 `-0.0`, NaN and infinity forms, bit for bit.
 
-<div class="ref-item" id="std-text-push_f32_sci"><a class="ref-name" href="#std-text-push_f32_sci">std.text.push_f32_sci</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L576" target="_blank" rel="noopener" title="std.text.push_f32_sci on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f32_sci"><a class="ref-name" href="#std-text-push_f32_sci">std.text.push_f32_sci</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L576" target="_blank" rel="noopener" title="std.text.push_f32_sci on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f32_sci(mut s: str, x: f32, decimals: u8) requires decimals <= 18
@@ -1793,7 +1824,7 @@ std.text.push_f32_sci(mut t, 0.1f32, 10)
 std.sys.Stdio.write_out("$t\n")?
 ```
 
-<div class="ref-item" id="std-text-push_f32_shortest"><a class="ref-name" href="#std-text-push_f32_shortest">std.text.push_f32_shortest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L669" target="_blank" rel="noopener" title="std.text.push_f32_shortest on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f32_shortest"><a class="ref-name" href="#std-text-push_f32_shortest">std.text.push_f32_shortest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L669" target="_blank" rel="noopener" title="std.text.push_f32_shortest on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f32_shortest(mut s: str, x: f32)
@@ -1816,7 +1847,7 @@ std.text.push_f64_shortest(mut w, 0.1f32.to_f64())
 std.sys.Stdio.write_out("as f64: $w\n")?
 ```
 
-<div class="ref-item" id="std-text-push_f32_ties_even"><a class="ref-name" href="#std-text-push_f32_ties_even">std.text.push_f32_ties_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L400" target="_blank" rel="noopener" title="std.text.push_f32_ties_even on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f32_ties_even"><a class="ref-name" href="#std-text-push_f32_ties_even">std.text.push_f32_ties_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L400" target="_blank" rel="noopener" title="std.text.push_f32_ties_even on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f32_ties_even(mut s: str, x: f32, decimals: u8) requires decimals <= 18
@@ -1837,7 +1868,7 @@ std.text.push_f32_ties_even(mut s, 0.375f32, 2)
 std.sys.Stdio.write_out("$s\n")?
 ```
 
-<div class="ref-item" id="std-text-push_f64"><a class="ref-name" href="#std-text-push_f64">std.text.push_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L367" target="_blank" rel="noopener" title="std.text.push_f64 on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f64"><a class="ref-name" href="#std-text-push_f64">std.text.push_f64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L367" target="_blank" rel="noopener" title="std.text.push_f64 on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f64(mut s: str, x: f64, decimals: u8) requires decimals <= 18
@@ -1860,7 +1891,7 @@ std.text.push_f64(mut t, 1.5, 0)
 std.sys.Stdio.write_out("$t\n")?
 ```
 
-<div class="ref-item" id="std-text-push_f64_sci"><a class="ref-name" href="#std-text-push_f64_sci">std.text.push_f64_sci</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L531" target="_blank" rel="noopener" title="std.text.push_f64_sci on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f64_sci"><a class="ref-name" href="#std-text-push_f64_sci">std.text.push_f64_sci</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L531" target="_blank" rel="noopener" title="std.text.push_f64_sci on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f64_sci(mut s: str, x: f64, decimals: u8) requires decimals <= 18
@@ -1890,7 +1921,7 @@ std.text.push_f64_sci(mut t, 2.5, 0)
 std.sys.Stdio.write_out("$t\n")?
 ```
 
-<div class="ref-item" id="std-text-push_f64_shortest"><a class="ref-name" href="#std-text-push_f64_shortest">std.text.push_f64_shortest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L652" target="_blank" rel="noopener" title="std.text.push_f64_shortest on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f64_shortest"><a class="ref-name" href="#std-text-push_f64_shortest">std.text.push_f64_shortest</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L652" target="_blank" rel="noopener" title="std.text.push_f64_shortest on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f64_shortest(mut s: str, x: f64)
@@ -1912,7 +1943,7 @@ for x in xs {
 }
 ```
 
-<div class="ref-item" id="std-text-push_f64_shortest_compact"><a class="ref-name" href="#std-text-push_f64_shortest_compact">std.text.push_f64_shortest_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L660" target="_blank" rel="noopener" title="std.text.push_f64_shortest_compact on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f64_shortest_compact"><a class="ref-name" href="#std-text-push_f64_shortest_compact">std.text.push_f64_shortest_compact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L660" target="_blank" rel="noopener" title="std.text.push_f64_shortest_compact on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f64_shortest_compact(mut s: str, x: f64)
@@ -1934,7 +1965,7 @@ for x in xs {
 }
 ```
 
-<div class="ref-item" id="std-text-push_f64_ties_even"><a class="ref-name" href="#std-text-push_f64_ties_even">std.text.push_f64_ties_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L386" target="_blank" rel="noopener" title="std.text.push_f64_ties_even on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f64_ties_even"><a class="ref-name" href="#std-text-push_f64_ties_even">std.text.push_f64_ties_even</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L386" target="_blank" rel="noopener" title="std.text.push_f64_ties_even on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f64_ties_even(mut s: str, x: f64, decimals: u8) requires decimals <= 18
@@ -1959,7 +1990,7 @@ std.text.push_f64_ties_even(mut s, 0.125, 2)
 std.sys.Stdio.write_out("$s\n")?
 ```
 
-<div class="ref-item" id="std-text-push_f64_trimmed"><a class="ref-name" href="#std-text-push_f64_trimmed">std.text.push_f64_trimmed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood#L376" target="_blank" rel="noopener" title="std.text.push_f64_trimmed on GitHub">std/text/float.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_f64_trimmed"><a class="ref-name" href="#std-text-push_f64_trimmed">std.text.push_f64_trimmed</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood#L376" target="_blank" rel="noopener" title="std.text.push_f64_trimmed on GitHub">std/text/float.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_f64_trimmed(mut s: str, x: f64, decimals: u8) requires decimals <= 18
@@ -1982,7 +2013,7 @@ for x in xs {
 }
 ```
 
-<div class="ref-item" id="std-text-push_hex_u64"><a class="ref-name" href="#std-text-push_hex_u64">std.text.push_hex_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L349" target="_blank" rel="noopener" title="std.text.push_hex_u64 on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_hex_u64"><a class="ref-name" href="#std-text-push_hex_u64">std.text.push_hex_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L349" target="_blank" rel="noopener" title="std.text.push_hex_u64 on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_hex_u64(mut s: str, x: u64, width: u64)
@@ -2002,7 +2033,7 @@ std.text.push_hex_u64(mut t, 0, 0)
 std.sys.Stdio.write_out("$t\n")?
 ```
 
-<div class="ref-item" id="std-text-push_hex_u64_upper"><a class="ref-name" href="#std-text-push_hex_u64_upper">std.text.push_hex_u64_upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L355" target="_blank" rel="noopener" title="std.text.push_hex_u64_upper on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_hex_u64_upper"><a class="ref-name" href="#std-text-push_hex_u64_upper">std.text.push_hex_u64_upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L355" target="_blank" rel="noopener" title="std.text.push_hex_u64_upper on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_hex_u64_upper(mut s: str, x: u64, width: u64)
@@ -2022,7 +2053,7 @@ std.text.push_hex_u64_upper(mut t, 31, 4)
 std.sys.Stdio.write_out("$t\n")?
 ```
 
-<div class="ref-item" id="std-text-push_i64"><a class="ref-name" href="#std-text-push_i64">std.text.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L512" target="_blank" rel="noopener" title="std.text.push_i64 on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_i64"><a class="ref-name" href="#std-text-push_i64">std.text.push_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L540" target="_blank" rel="noopener" title="std.text.push_i64 on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_i64(mut s: str, x: i64)
@@ -2042,7 +2073,7 @@ std.text.push_i64(mut min, std.i64.MIN)
 std.sys.Stdio.write_out("$min\n")?
 ```
 
-<div class="ref-item" id="std-text-push_pad_end"><a class="ref-name" href="#std-text-push_pad_end">std.text.push_pad_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L617" target="_blank" rel="noopener" title="std.text.push_pad_end on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_pad_end"><a class="ref-name" href="#std-text-push_pad_end">std.text.push_pad_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L645" target="_blank" rel="noopener" title="std.text.push_pad_end on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_pad_end(mut s: str, x: str, width: u64, fill: std.text.Char)
@@ -2063,7 +2094,7 @@ std.text.push(mut s, "|")
 std.sys.Stdio.write_out("$s\n")?
 ```
 
-<div class="ref-item" id="std-text-push_pad_start"><a class="ref-name" href="#std-text-push_pad_start">std.text.push_pad_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L593" target="_blank" rel="noopener" title="std.text.push_pad_start on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_pad_start"><a class="ref-name" href="#std-text-push_pad_start">std.text.push_pad_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L621" target="_blank" rel="noopener" title="std.text.push_pad_start on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_pad_start(mut s: str, x: str, width: u64, fill: std.text.Char)
@@ -2084,7 +2115,7 @@ std.text.push_pad_start(mut t, "7", 3, std.text.Char(48))
 std.sys.Stdio.write_out("$t\n")?
 ```
 
-<div class="ref-item" id="std-text-push_quoted"><a class="ref-name" href="#std-text-push_quoted">std.text.push_quoted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L823" target="_blank" rel="noopener" title="std.text.push_quoted on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_quoted"><a class="ref-name" href="#std-text-push_quoted">std.text.push_quoted</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L851" target="_blank" rel="noopener" title="std.text.push_quoted on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_quoted(mut s: str, x: str)
@@ -2094,7 +2125,7 @@ Appends `x` wrapped in double quotes, escaping `\`, `"`, `\n`, `\r`, `\t`, `\0`,
 ASCII control byte (`0x00..=0x1f`, `0x7f`) as lowercase `\xHH`. Printable ASCII and valid UTF-8
 bytes `>= 0x80` pass through verbatim in contiguous runs with no temporary heap allocations.
 
-<div class="ref-item" id="std-text-push_row"><a class="ref-name" href="#std-text-push_row">std.text.push_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L378" target="_blank" rel="noopener" title="std.text.push_row on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_row"><a class="ref-name" href="#std-text-push_row">std.text.push_row</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L378" target="_blank" rel="noopener" title="std.text.push_row on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_row(mut s: str, cells: Vec<str>, widths: Vec<u64>)
@@ -2116,7 +2147,7 @@ for row in rows {
 std.sys.Stdio.write_out(out)?
 ```
 
-<div class="ref-item" id="std-text-push_scalar"><a class="ref-name" href="#std-text-push_scalar">std.text.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L98" target="_blank" rel="noopener" title="std.text.push_scalar on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_scalar"><a class="ref-name" href="#std-text-push_scalar">std.text.push_scalar</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L98" target="_blank" rel="noopener" title="std.text.push_scalar on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_scalar(mut s: str, c: u32)
@@ -2138,7 +2169,7 @@ std.text.push_scalar(mut s, 0xD800)
 std.sys.Stdio.write_out("$s (${s.len()} bytes)\n")?
 ```
 
-<div class="ref-item" id="std-text-push_u64"><a class="ref-name" href="#std-text-push_u64">std.text.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L152" target="_blank" rel="noopener" title="std.text.push_u64 on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_u64"><a class="ref-name" href="#std-text-push_u64">std.text.push_u64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L152" target="_blank" rel="noopener" title="std.text.push_u64 on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_u64(mut s: str, x: u64)
@@ -2158,7 +2189,7 @@ std.text.push_u64(mut max, std.u64.MAX)
 std.sys.Stdio.write_out("$max\n")?
 ```
 
-<div class="ref-item" id="std-text-push_u64_pad_start"><a class="ref-name" href="#std-text-push_u64_pad_start">std.text.push_u64_pad_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L207" target="_blank" rel="noopener" title="std.text.push_u64_pad_start on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_u64_pad_start"><a class="ref-name" href="#std-text-push_u64_pad_start">std.text.push_u64_pad_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L207" target="_blank" rel="noopener" title="std.text.push_u64_pad_start on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_u64_pad_start(mut s: str, x: u64, width: u64, fill: std.text.Char)
@@ -2179,7 +2210,7 @@ std.text.push_u64_pad_start(mut t, 12345, 3, std.text.Char(48))
 std.sys.Stdio.write_out("$t\n")?
 ```
 
-<div class="ref-item" id="std-text-push_utf8"><a class="ref-name" href="#std-text-push_utf8">std.text.push_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L120" target="_blank" rel="noopener" title="std.text.push_utf8 on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_utf8"><a class="ref-name" href="#std-text-push_utf8">std.text.push_utf8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L120" target="_blank" rel="noopener" title="std.text.push_utf8 on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_utf8(mut s: str, bytes: [u8]) fails { std.Malformed }
@@ -2203,7 +2234,7 @@ let msg: str = try { std.text.push_utf8(mut s, bad.view_of())?; "ok" } catch { s
 std.sys.Stdio.write_out("$msg, s is still [$s]\n")?
 ```
 
-<div class="ref-item" id="std-text-push_windows_1252"><a class="ref-name" href="#std-text-push_windows_1252">std.text.push_windows_1252</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1454" target="_blank" rel="noopener" title="std.text.push_windows_1252 on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-push_windows_1252"><a class="ref-name" href="#std-text-push_windows_1252">std.text.push_windows_1252</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1454" target="_blank" rel="noopener" title="std.text.push_windows_1252 on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.push_windows_1252(mut s: str, bytes: [u8])
@@ -2214,7 +2245,7 @@ to `s`. Uses the same total mapping as [`std.text.from_windows_1252`](std-text.h
 `const`-evaluable: outputs up to 23 UTF-8 bytes stay inline with no temporary allocation,
 while longer outputs stage through one exact-sized owned copy (matching [`std.text.push_utf8`](std-text.html#std-text-push_utf8)).
 
-<div class="ref-item" id="std-text-repeat"><a class="ref-name" href="#std-text-repeat">std.text.repeat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1207" target="_blank" rel="noopener" title="std.text.repeat on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-repeat"><a class="ref-name" href="#std-text-repeat">std.text.repeat</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1207" target="_blank" rel="noopener" title="std.text.repeat on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.repeat(s: str, n: u64) -> str
@@ -2231,7 +2262,7 @@ std.sys.Stdio.write_out("${std.text.repeat("-", 10)}\n")?
 std.sys.Stdio.write_out("[${std.text.repeat("x", 0)}]\n")?
 ```
 
-<div class="ref-item" id="std-text-replace"><a class="ref-name" href="#std-text-replace">std.text.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1129" target="_blank" rel="noopener" title="std.text.replace on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-replace"><a class="ref-name" href="#std-text-replace">std.text.replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1129" target="_blank" rel="noopener" title="std.text.replace on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.replace(s: str, from: str, to: str) -> str
@@ -2249,7 +2280,7 @@ std.sys.Stdio.write_out("${std.text.replace("2026-12-27", "-", "/")}\n")?
 std.sys.Stdio.write_out("${std.text.replace("aaa", "aa", "b")}\n")?
 ```
 
-<div class="ref-item" id="std-text-replace_ascii_byte"><a class="ref-name" href="#std-text-replace_ascii_byte">std.text.replace_ascii_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1197" target="_blank" rel="noopener" title="std.text.replace_ascii_byte on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-replace_ascii_byte"><a class="ref-name" href="#std-text-replace_ascii_byte">std.text.replace_ascii_byte</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1197" target="_blank" rel="noopener" title="std.text.replace_ascii_byte on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.replace_ascii_byte(s: str, from: u8, to: u8) -> str requires from < 128 && to < 128
@@ -2268,7 +2299,7 @@ std.sys.Stdio.write_out("${std.text.replace_ascii_byte("a/b/c", '/', '_')}\n")?
 std.sys.Stdio.write_out("${std.text.replace_ascii_byte("日本語/CAFÉ", '/', '_')}\n")?
 ```
 
-<div class="ref-item" id="std-text-reserve"><a class="ref-name" href="#std-text-reserve">std.text.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L43" target="_blank" rel="noopener" title="std.text.reserve on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-reserve"><a class="ref-name" href="#std-text-reserve">std.text.reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L43" target="_blank" rel="noopener" title="std.text.reserve on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.reserve(mut s: str, spare: u64)
@@ -2289,7 +2320,7 @@ std.text.push(mut s, std.text.repeat("x", 40))
 std.sys.Stdio.write_out("${s.len()} bytes\n")?
 ```
 
-<div class="ref-item" id="std-text-rfind"><a class="ref-name" href="#std-text-rfind">std.text.rfind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L336" target="_blank" rel="noopener" title="std.text.rfind on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-rfind"><a class="ref-name" href="#std-text-rfind">std.text.rfind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L336" target="_blank" rel="noopener" title="std.text.rfind on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.rfind(s: str, needle: str) -> u64 fails { NotFound }
@@ -2305,7 +2336,7 @@ let msg: str = try { "${std.text.rfind(path, "\\")?}" } catch { std.NotFound {} 
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-text-rskip_bytes"><a class="ref-name" href="#std-text-rskip_bytes">std.text.rskip_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L642" target="_blank" rel="noopener" title="std.text.rskip_bytes on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-rskip_bytes"><a class="ref-name" href="#std-text-rskip_bytes">std.text.rskip_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L642" target="_blank" rel="noopener" title="std.text.rskip_bytes on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.rskip_bytes(s: str, to: u64, pred: |u8| -> bool) -> u64
@@ -2324,7 +2355,7 @@ std.sys.Stdio.write_out("$end: ${s[0..end]}\n")?
 std.sys.Stdio.write_out("${std.text.rskip_bytes("~~", 2, |b: u8| -> bool { b == '~' })}\n")?
 ```
 
-<div class="ref-item" id="std-text-rsplit_once"><a class="ref-name" href="#std-text-rsplit_once">std.text.rsplit_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L38" target="_blank" rel="noopener" title="std.text.rsplit_once on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-rsplit_once"><a class="ref-name" href="#std-text-rsplit_once">std.text.rsplit_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L38" target="_blank" rel="noopener" title="std.text.rsplit_once on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.rsplit_once(s: str, sep: str) -> std.text.Pair fails { NotFound }
@@ -2340,7 +2371,7 @@ let p = std.text.rsplit_once("archive.tar.gz", ".")?
 std.sys.Stdio.write_out("${p.before} | ${p.after}\n")?
 ```
 
-<div class="ref-item" id="std-text-scalar_char"><a class="ref-name" href="#std-text-scalar_char">std.text.scalar_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L187" target="_blank" rel="noopener" title="std.text.scalar_char on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-scalar_char"><a class="ref-name" href="#std-text-scalar_char">std.text.scalar_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L187" target="_blank" rel="noopener" title="std.text.scalar_char on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.scalar_char(want: u64, len: u64, c: u32, whole: bool) -> std.text.Char
@@ -2353,7 +2384,7 @@ UTF-16 surrogate, or a code point past `U+10FFFF` is no scalar, so the `Char` th
 always keeps its invariant. A sequence shorter or longer than declared (`len != want`) also
 returns `U+FFFD`, so an EOF-truncated sequence never fabricates a low scalar from partial bits.
 
-<div class="ref-item" id="std-text-scalar_len"><a class="ref-name" href="#std-text-scalar_len">std.text.scalar_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood#L9" target="_blank" rel="noopener" title="std.text.scalar_len on GitHub">std/text/utf8.blood ↗</a></div>
+<div class="ref-item" id="std-text-scalar_len"><a class="ref-name" href="#std-text-scalar_len">std.text.scalar_len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L9" target="_blank" rel="noopener" title="std.text.scalar_len on GitHub">std/text/utf8.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.scalar_len(lead: u8) -> u64
@@ -2371,7 +2402,7 @@ for s in ["a", "é", "€", "😀"] {
 }
 ```
 
-<div class="ref-item" id="std-text-show"><a class="ref-name" href="#std-text-show">std.text.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L890" target="_blank" rel="noopener" title="std.text.show on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-show"><a class="ref-name" href="#std-text-show">std.text.show</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L918" target="_blank" rel="noopener" title="std.text.show on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.show<T: std.Show + ?Discard>(x: T) -> str
@@ -2389,7 +2420,7 @@ let v: Vec<u64> = [1, 2, 3]
 std.sys.Stdio.write_out("${std.text.show(v)}\n")?
 ```
 
-<div class="ref-item" id="std-text-skip_bytes"><a class="ref-name" href="#std-text-skip_bytes">std.text.skip_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L628" target="_blank" rel="noopener" title="std.text.skip_bytes on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-skip_bytes"><a class="ref-name" href="#std-text-skip_bytes">std.text.skip_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L628" target="_blank" rel="noopener" title="std.text.skip_bytes on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.skip_bytes(s: str, from: u64, pred: |u8| -> bool) -> u64
@@ -2408,7 +2439,7 @@ std.sys.Stdio.write_out("$at: ${s[at..s.len()]}\n")?
 std.sys.Stdio.write_out("${std.text.skip_bytes("123", 0, |b: u8| -> bool { std.text.is_ascii_digit(b) })}\n")?
 ```
 
-<div class="ref-item" id="std-text-split"><a class="ref-name" href="#std-text-split">std.text.split</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L104" target="_blank" rel="noopener" title="std.text.split on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-split"><a class="ref-name" href="#std-text-split">std.text.split</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L104" target="_blank" rel="noopener" title="std.text.split on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.split(s: str, sep: str) -> Vec<str>
@@ -2428,7 +2459,7 @@ let gaps: Vec<str> = std.text.split("a,,b", ",")
 std.sys.Stdio.write_out("${gaps.len()} parts, middle is [${gaps[1]}]\n")?
 ```
 
-<div class="ref-item" id="std-text-split_once"><a class="ref-name" href="#std-text-split_once">std.text.split_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L29" target="_blank" rel="noopener" title="std.text.split_once on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-split_once"><a class="ref-name" href="#std-text-split_once">std.text.split_once</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L29" target="_blank" rel="noopener" title="std.text.split_once on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.split_once(s: str, sep: str) -> std.text.Pair fails { NotFound }
@@ -2445,7 +2476,7 @@ let msg: str = try { std.text.split_once("no separator", "=")?.before } catch { 
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-text-split_views"><a class="ref-name" href="#std-text-split_views">std.text.split_views</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L143" target="_blank" rel="noopener" title="std.text.split_views on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-split_views"><a class="ref-name" href="#std-text-split_views">std.text.split_views</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L143" target="_blank" rel="noopener" title="std.text.split_views on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.split_views(s: str, move sep: str) -> Vec<view str>
@@ -2467,7 +2498,7 @@ for i in 0u64..parts.len() {
 }
 ```
 
-<div class="ref-item" id="std-text-split_whitespace"><a class="ref-name" href="#std-text-split_whitespace">std.text.split_whitespace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L298" target="_blank" rel="noopener" title="std.text.split_whitespace on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-split_whitespace"><a class="ref-name" href="#std-text-split_whitespace">std.text.split_whitespace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L298" target="_blank" rel="noopener" title="std.text.split_whitespace on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.split_whitespace(s: str) -> Vec<str>
@@ -2483,7 +2514,7 @@ let words: Vec<str> = std.text.split_whitespace("  one  two\tthree\n")
 std.sys.Stdio.write_out("${words.len()} words: $words\n")?
 ```
 
-<div class="ref-item" id="std-text-splitn"><a class="ref-name" href="#std-text-splitn">std.text.splitn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L263" target="_blank" rel="noopener" title="std.text.splitn on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-splitn"><a class="ref-name" href="#std-text-splitn">std.text.splitn</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L263" target="_blank" rel="noopener" title="std.text.splitn on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.splitn(s: str, sep: str, n: u64) -> Vec<str>
@@ -2500,7 +2531,7 @@ std.sys.Stdio.write_out("${std.text.splitn("k=a=b", "=", 10)}\n")?
 std.sys.Stdio.write_out("${std.text.splitn("k=a=b", "=", 0).len()} parts\n")?
 ```
 
-<div class="ref-item" id="std-text-starts_with"><a class="ref-name" href="#std-text-starts_with">std.text.starts_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L390" target="_blank" rel="noopener" title="std.text.starts_with on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-starts_with"><a class="ref-name" href="#std-text-starts_with">std.text.starts_with</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L390" target="_blank" rel="noopener" title="std.text.starts_with on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.starts_with(s: str, prefix: str) -> bool
@@ -2514,7 +2545,7 @@ std.sys.Stdio.write_out("${std.text.starts_with("-v", "--")}\n")?
 std.sys.Stdio.write_out("${std.text.starts_with("anything", "")}\n")?
 ```
 
-<div class="ref-item" id="std-text-strip_prefix"><a class="ref-name" href="#std-text-strip_prefix">std.text.strip_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L402" target="_blank" rel="noopener" title="std.text.strip_prefix on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-strip_prefix"><a class="ref-name" href="#std-text-strip_prefix">std.text.strip_prefix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L402" target="_blank" rel="noopener" title="std.text.strip_prefix on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.strip_prefix(s: str, prefix: str) -> str fails { NotFound }
@@ -2532,7 +2563,7 @@ let msg: str = try { std.text.strip_prefix("flag", "--")? } catch { std.NotFound
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-text-strip_suffix"><a class="ref-name" href="#std-text-strip_suffix">std.text.strip_suffix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L414" target="_blank" rel="noopener" title="std.text.strip_suffix on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-strip_suffix"><a class="ref-name" href="#std-text-strip_suffix">std.text.strip_suffix</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L414" target="_blank" rel="noopener" title="std.text.strip_suffix on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.strip_suffix(s: str, suffix: str) -> str fails { NotFound }
@@ -2550,7 +2581,18 @@ let msg: str = try { std.text.strip_suffix("notes.txt", ".md")? } catch { std.No
 std.sys.Stdio.write_out("$msg\n")?
 ```
 
-<div class="ref-item" id="std-text-to_hex"><a class="ref-name" href="#std-text-to_hex">std.text.to_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/bytes.blood#L39" target="_blank" rel="noopener" title="std.text.to_hex on GitHub">std/text/bytes.blood ↗</a></div>
+<div class="ref-item" id="std-text-term_hazard_at"><a class="ref-name" href="#std-text-term_hazard_at">std.text.term_hazard_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood#L364" target="_blank" rel="noopener" title="std.text.term_hazard_at on GitHub">std/text/utf8.blood ↗</a></div>
+
+```blood sig
+pub fn std.text.term_hazard_at(bytes: [u8], at: u64) -> Option<std.text.Decoded>
+```
+
+Decodes a UTF-8 terminal-hazard scalar starting at `bytes[at]`, or returns `.None` when `at`
+is out of bounds, `bytes[at]` starts invalid UTF-8, or the scalar is not
+[`std.text.is_term_hazard`](std-text.html#std-text-is_term_hazard). Non-ASCII hazards only start with lead bytes `0xC2`, `0xD8`, or
+`0xE2`, so all other lead bytes return `.None` without decoding.
+
+<div class="ref-item" id="std-text-to_hex"><a class="ref-name" href="#std-text-to_hex">std.text.to_hex</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/bytes.blood#L39" target="_blank" rel="noopener" title="std.text.to_hex on GitHub">std/text/bytes.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.to_hex(bs: Vec<u8>) -> str
@@ -2566,7 +2608,7 @@ let bs: Vec<u8> = [0, 15, 16, 255]
 std.sys.Stdio.write_out("${std.text.to_hex(bs)}\n")?
 ```
 
-<div class="ref-item" id="std-text-trim"><a class="ref-name" href="#std-text-trim">std.text.trim</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L619" target="_blank" rel="noopener" title="std.text.trim on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-trim"><a class="ref-name" href="#std-text-trim">std.text.trim</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L619" target="_blank" rel="noopener" title="std.text.trim on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.trim(s: str) -> str
@@ -2582,7 +2624,7 @@ std.sys.Stdio.write_out("[${std.text.trim("  hello world \t\n")}]\n")?
 std.sys.Stdio.write_out("[${std.text.trim("   ")}]\n")?
 ```
 
-<div class="ref-item" id="std-text-trim_bytes"><a class="ref-name" href="#std-text-trim_bytes">std.text.trim_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L667" target="_blank" rel="noopener" title="std.text.trim_bytes on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-trim_bytes"><a class="ref-name" href="#std-text-trim_bytes">std.text.trim_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L667" target="_blank" rel="noopener" title="std.text.trim_bytes on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.trim_bytes(s: str, pred: |u8| -> bool) -> str
@@ -2598,7 +2640,7 @@ std.sys.Stdio.write_out("${std.text.trim_bytes("--name--", |b: u8| -> bool { b =
 std.sys.Stdio.write_out("${std.text.trim_bytes("0042000", |b: u8| -> bool { b == '0' })}\n")?
 ```
 
-<div class="ref-item" id="std-text-trim_end"><a class="ref-name" href="#std-text-trim_end">std.text.trim_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L601" target="_blank" rel="noopener" title="std.text.trim_end on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-trim_end"><a class="ref-name" href="#std-text-trim_end">std.text.trim_end</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L601" target="_blank" rel="noopener" title="std.text.trim_end on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.trim_end(s: str) -> str
@@ -2613,7 +2655,7 @@ zero-copy form is [`std.text.trim_end_view`](std-text.html#std-text-trim_end_vie
 std.sys.Stdio.write_out("[${std.text.trim_end("  line \r\n")}]\n")?
 ```
 
-<div class="ref-item" id="std-text-trim_end_view"><a class="ref-name" href="#std-text-trim_end_view">std.text.trim_end_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L606" target="_blank" rel="noopener" title="std.text.trim_end_view on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-trim_end_view"><a class="ref-name" href="#std-text-trim_end_view">std.text.trim_end_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L606" target="_blank" rel="noopener" title="std.text.trim_end_view on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.trim_end_view(s: str) -> view str
@@ -2629,7 +2671,7 @@ let line: str = "  value \r\n"
 std.sys.Stdio.write_out("[${std.text.trim_end_view(line)}]\n")?
 ```
 
-<div class="ref-item" id="std-text-trim_matches"><a class="ref-name" href="#std-text-trim_matches">std.text.trim_matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood#L208" target="_blank" rel="noopener" title="std.text.trim_matches on GitHub">std/text/ops.blood ↗</a></div>
+<div class="ref-item" id="std-text-trim_matches"><a class="ref-name" href="#std-text-trim_matches">std.text.trim_matches</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood#L208" target="_blank" rel="noopener" title="std.text.trim_matches on GitHub">std/text/ops.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.trim_matches(s: str, cut: str) -> str
@@ -2647,7 +2689,7 @@ std.sys.Stdio.write_out("${std.text.trim_matches("\"'name'\"", "\"'")}\n")?
 std.sys.Stdio.write_out("${std.text.trim_matches("--==title==--", "-=")}\n")?
 ```
 
-<div class="ref-item" id="std-text-trim_start"><a class="ref-name" href="#std-text-trim_start">std.text.trim_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L592" target="_blank" rel="noopener" title="std.text.trim_start on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-trim_start"><a class="ref-name" href="#std-text-trim_start">std.text.trim_start</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L592" target="_blank" rel="noopener" title="std.text.trim_start on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.trim_start(s: str) -> str
@@ -2662,7 +2704,7 @@ bytes; [`std.text.trim_start_view`](std-text.html#std-text-trim_start_view) is t
 std.sys.Stdio.write_out("[${std.text.trim_start("\t  indented  ")}]\n")?
 ```
 
-<div class="ref-item" id="std-text-trim_start_view"><a class="ref-name" href="#std-text-trim_start_view">std.text.trim_start_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L597" target="_blank" rel="noopener" title="std.text.trim_start_view on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-trim_start_view"><a class="ref-name" href="#std-text-trim_start_view">std.text.trim_start_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L597" target="_blank" rel="noopener" title="std.text.trim_start_view on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.trim_start_view(s: str) -> view str
@@ -2678,7 +2720,7 @@ let line: str = "    return x  "
 std.sys.Stdio.write_out("[${std.text.trim_start_view(line)}]\n")?
 ```
 
-<div class="ref-item" id="std-text-trim_view"><a class="ref-name" href="#std-text-trim_view">std.text.trim_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L612" target="_blank" rel="noopener" title="std.text.trim_view on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-trim_view"><a class="ref-name" href="#std-text-trim_view">std.text.trim_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L612" target="_blank" rel="noopener" title="std.text.trim_view on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.trim_view(s: str) -> view str
@@ -2696,7 +2738,7 @@ let line: str = "   key = value   "
 std.sys.Stdio.write_out("[${std.text.trim_view(line)}]\n")?
 ```
 
-<div class="ref-item" id="std-text-upper"><a class="ref-name" href="#std-text-upper">std.text.upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood#L553" target="_blank" rel="noopener" title="std.text.upper on GitHub">std/text/case.blood ↗</a></div>
+<div class="ref-item" id="std-text-upper"><a class="ref-name" href="#std-text-upper">std.text.upper</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L555" target="_blank" rel="noopener" title="std.text.upper on GitHub">std/text/case.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.upper(s: str) -> str
@@ -2714,7 +2756,7 @@ std.sys.Stdio.write_out("${std.text.upper("äbc σ")}\n")?
 std.sys.Stdio.write_out("${std.text.upper("straße")}\n")?
 ```
 
-<div class="ref-item" id="std-text-windows_1252_char"><a class="ref-name" href="#std-text-windows_1252_char">std.text.windows_1252_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L1411" target="_blank" rel="noopener" title="std.text.windows_1252_char on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-windows_1252_char"><a class="ref-name" href="#std-text-windows_1252_char">std.text.windows_1252_char</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L1411" target="_blank" rel="noopener" title="std.text.windows_1252_char on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.windows_1252_char(b: u8) -> std.text.Char
@@ -2735,7 +2777,7 @@ for b in [0x41u8, 0x80, 0x99, 0xE9, 0x81] {
 }
 ```
 
-<div class="ref-item" id="std-text-with_capacity"><a class="ref-name" href="#std-text-with_capacity">std.text.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L38" target="_blank" rel="noopener" title="std.text.with_capacity on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-with_capacity"><a class="ref-name" href="#std-text-with_capacity">std.text.with_capacity</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L38" target="_blank" rel="noopener" title="std.text.with_capacity on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.with_capacity(cap: u64) -> str
@@ -2756,7 +2798,7 @@ for i in 0u64..3u64 {
 std.sys.Stdio.write_out("$s\n")?
 ```
 
-<div class="ref-item" id="std-text-words_views"><a class="ref-name" href="#std-text-words_views">std.text.words_views</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood#L266" target="_blank" rel="noopener" title="std.text.words_views on GitHub">std/text/split.blood ↗</a></div>
+<div class="ref-item" id="std-text-words_views"><a class="ref-name" href="#std-text-words_views">std.text.words_views</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood#L266" target="_blank" rel="noopener" title="std.text.words_views on GitHub">std/text/split.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.words_views(s: view str) -> Vec<view str>
@@ -2777,7 +2819,7 @@ for i in 0u64..words.len() {
 }
 ```
 
-<div class="ref-item" id="std-text-write_decimal"><a class="ref-name" href="#std-text-write_decimal">std.text.write_decimal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L460" target="_blank" rel="noopener" title="std.text.write_decimal on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-write_decimal"><a class="ref-name" href="#std-text-write_decimal">std.text.write_decimal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L488" target="_blank" rel="noopener" title="std.text.write_decimal on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.write_decimal(mut out: [u8], at: u64, x: u64) -> u64
@@ -2799,7 +2841,7 @@ provide { Arena } {
 }
 ```
 
-<div class="ref-item" id="std-text-write_i64"><a class="ref-name" href="#std-text-write_i64">std.text.write_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood#L489" target="_blank" rel="noopener" title="std.text.write_i64 on GitHub">std/text/fmt.blood ↗</a></div>
+<div class="ref-item" id="std-text-write_i64"><a class="ref-name" href="#std-text-write_i64">std.text.write_i64</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood#L517" target="_blank" rel="noopener" title="std.text.write_i64 on GitHub">std/text/fmt.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.write_i64(mut out: [u8], at: u64, x: i64) -> u64
@@ -2817,7 +2859,7 @@ provide { Arena } {
 }
 ```
 
-<div class="ref-item" id="std-text-zeroize"><a class="ref-name" href="#std-text-zeroize">std.text.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood#L58" target="_blank" rel="noopener" title="std.text.zeroize on GitHub">std/text.blood ↗</a></div>
+<div class="ref-item" id="std-text-zeroize"><a class="ref-name" href="#std-text-zeroize">std.text.zeroize</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L58" target="_blank" rel="noopener" title="std.text.zeroize on GitHub">std/text.blood ↗</a></div>
 
 ```blood sig
 pub fn std.text.zeroize(mut s: str)
@@ -2848,12 +2890,12 @@ std.sys.Stdio.write_out("after zeroize: [$secret], ${secret.len()} bytes\n")?
 
 | File | Items |
 |---|---|
-| [std/text.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/text.blood) | 49 |
-| [std/text/builder.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/text/builder.blood) | 33 |
-| [std/text/bytes.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/text/bytes.blood) | 4 |
-| [std/text/case.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/text/case.blood) | 16 |
-| [std/text/float.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/text/float.blood) | 16 |
-| [std/text/fmt.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/text/fmt.blood) | 12 |
-| [std/text/ops.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/text/ops.blood) | 12 |
-| [std/text/split.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/text/split.blood) | 11 |
-| [std/text/utf8.blood](https://github.com/anomalyco/blood/blob/v0.0.25/std/text/utf8.blood) | 14 |
+| [std/text.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood) | 49 |
+| [std/text/builder.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/text/builder.blood) | 33 |
+| [std/text/bytes.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/text/bytes.blood) | 4 |
+| [std/text/case.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood) | 16 |
+| [std/text/float.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/text/float.blood) | 16 |
+| [std/text/fmt.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/text/fmt.blood) | 12 |
+| [std/text/ops.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/text/ops.blood) | 12 |
+| [std/text/split.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/text/split.blood) | 11 |
+| [std/text/utf8.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/text/utf8.blood) | 17 |
