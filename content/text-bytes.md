@@ -16,7 +16,7 @@ description: A str is always valid UTF-8, and a short one is stored without allo
 
 `str`, `Vec<u8>`, byte arrays and `Bytes` all pass to a `[u8]` parameter directly.
 
-The exception in 0.0.25 is a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way. Passing one to a `[T]` or `[u8]` parameter is refused with `type_mismatch`, so call `.view_of()` on it first:
+In 0.0.25 there's one exception: a value whose type is `view Vec<T>` or `view Bytes`, such as a parameter declared that way. If you pass one to a `[T]` or `[u8]` parameter, the compiler refuses it with `type_mismatch`. Call `.view_of()` on it first:
 
 ```blood
 pub fn count<T>(xs: [T]) -> u64 { xs.len() }
@@ -55,7 +55,7 @@ Common methods are `len`, `is_empty`, `trim`, `split`, `lines`, `find`, `find_fr
 
 ## Slicing text
 
-`s[a..b]` borrows part of `s` without copying it, and traps if `a` or `b` falls inside a multi-byte character.
+`s[a..b]` borrows part of `s` without copying it. If `a` or `b` falls inside a multi-byte character, the slice traps and the program stops.
 
 ```blood
 pub fn extension(name: str) -> view str {
@@ -70,7 +70,7 @@ test "slices" {
 }
 ```
 
-A slice can't outlive the text it came from. To keep the text in a field or a `Vec<str>`, make an owned copy: `s[a..b].clone()` on a slice expression, or `.to_owned()` on a `view str` value. Cloning a `view str` only copies the borrow. `s.is_char_boundary(i)` and `s.floor_char_boundary(i)` help you cut text safely.
+A slice can't outlive the text it came from. To keep the text in a field or a `Vec<str>`, make an owned copy: `s[a..b].clone()` on a slice expression, or `.to_owned()` on a `view str` value. Calling `.clone()` on a `view str` only copies the borrow, which is why you need `.to_owned()` there. To find a safe place to cut, use `s.is_char_boundary(i)` or `s.floor_char_boundary(i)`.
 
 A function can't return part of a `str` that `??`, `if` or `match` picked, as in `rest(o ?? "")`. Take the part inside each branch instead:
 
@@ -89,7 +89,7 @@ test "slice inside each branch" {
 
 ## Building text fast
 
-`std.bytes.Bytes` grows like a `Vec<u8>` and appends text, numbers and raw bytes without making intermediate strings:
+`std.bytes.Bytes` grows like a `Vec<u8>`. You append text, numbers and raw bytes to it without making intermediate strings:
 
 ```blood
 test "bytes buffer" {
@@ -102,9 +102,9 @@ test "bytes buffer" {
 }
 ```
 
-`push_u64` writes the number as decimal text, while `push_u32_le` and its relatives write raw binary. `b.to_str()` checks the bytes are valid UTF-8 and fails with `std.Malformed` if they aren't, and `Bytes.into_str(move b)` does the same without copying.
+`push_u64` writes the number as decimal text. For raw binary, use `push_u32_le` and its relatives. `b.to_str()` checks that the bytes are valid UTF-8 and fails with `std.Malformed` if they aren't. `Bytes.into_str(move b)` does the same check without copying.
 
-A `Bytes` can't be indexed with `b[i]` or used in a `for` loop. Read it back with `b.byte(i)`, `b.view_range(from, to)` or `b.view_of()`, which give a byte or a `[u8]`. `b.into_vec()` and `Bytes.from_vec(move v)` convert between `Bytes` and `Vec<u8>` without copying:
+You can't index a `Bytes` with `b[i]` or loop over it with `for`. To read it back, use `b.byte(i)` for one byte, or `b.view_range(from, to)` or `b.view_of()` for a `[u8]`. `b.into_vec()` and `Bytes.from_vec(move v)` convert between `Bytes` and `Vec<u8>` without copying:
 
 ```blood
 pub fn count(xs: [u8]) -> u64 { xs.len() }
@@ -119,7 +119,7 @@ test "read a Bytes back" {
 }
 ```
 
-A function that only reads bytes should take a `[u8]`. Use a `Bytes` to build output or read input into, and a `Vec<u8>` to return or store the result. The readers in `std.sys` and the JSON writers in `std.json` append to a `Bytes`, and `std.compress` appends to a `Vec<u8>`.
+If a function only reads bytes, give it a `[u8]` parameter. Build output (or read input) into a `Bytes`, and use a `Vec<u8>` when you return or store the result. The readers in `std.sys` and the JSON writers in `std.json` append to a `Bytes`. `std.compress` appends to a `Vec<u8>`.
 
 ## UTF-8
 
@@ -132,7 +132,7 @@ test "utf-8" {
 }
 ```
 
-`std.bytes.validate_utf8` checks bytes without allocating, using SIMD. `std.sys.Fs.read_text` fails on files that aren't UTF-8, so read those with `std.sys.Fs.read`.
+`std.bytes.validate_utf8` checks bytes with SIMD and doesn't allocate. `std.sys.Fs.read_text` fails on files that aren't UTF-8, so read those with `std.sys.Fs.read`.
 
 ## Reading binary data
 
@@ -148,7 +148,7 @@ test "reader" {
 }
 ```
 
-`std.bytes.Writer` builds binary output the same way, and [`@derive(bind.Pack)`](derive) writes compact binary encoders and decoders for your types.
+`std.bytes.Writer` builds binary output the same way. If you'd rather not write those calls yourself, [`@derive(bind.Pack)`](derive) generates compact binary encoders and decoders for your types.
 
 ## Scanning bytes
 

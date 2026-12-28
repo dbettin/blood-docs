@@ -3,13 +3,13 @@ title: Model checking
 description: blood test can try every state your design can reach and show you the steps that break it.
 ---
 
-Some bugs need an unlucky order of events, such as a message arriving after the connection has closed, or two people pressing a button at the same moment. To find them, you write a small model of the system. The checker starts from the model's first state and tries every legal move, then every move after that, until no new states are left, the way you might work through a board game from its opening position.
+Some bugs need an unlucky order of events, such as a message arriving after the connection has closed, or two people pressing a button at the same moment. To find them, you write a small model of the system. The checker starts from the model's first state and tries every legal move. From each new state it tries every move again, and it stops when no new states are left. It's how you might work through a board game from the opening position, trying every line of play.
 
-An invariant is a rule that must be true in every state, such as "both doors are never open". A liveness property says that something good does happen in the end, such as "everyone who waits gets in".
+An *invariant* is a rule that must hold in every state: "both doors are never open" is one. A *liveness property* is a promise that something good eventually happens, like "everyone who waits gets in".
 
 ## Checking every state
 
-The [`verify`](https://github.com/anomalyco/blood/tree/HEAD/pkg/verify) package checks models written in plain Blood, inside `blood test`.
+The [`verify`](https://github.com/anomalyco/blood/tree/HEAD/pkg/verify) package checks models you write in ordinary Blood. It runs them as part of `blood test`.
 
 A model implements these functions:
 
@@ -22,7 +22,7 @@ A model implements these functions:
 
 ## A lock
 
-Two clients share a lock. The invariant is that at most one client is inside at a time. The `careless` flag plants a bug, letting a client in without checking who holds the lock.
+Two clients share a lock. The invariant is that at most one client is inside at a time. The `careless` flag plants a bug: with it set, `step` lets a client in without checking who holds the lock.
 
 ```blood
 @derive(Eq, Ord, Hash, Copy, Show)
@@ -85,13 +85,13 @@ test "the careless lock is caught" {
 }
 ```
 
-`explore` walks every reachable state breadth-first and fails the test if an invariant breaks, printing the shortest sequence of actions that breaks it. `try_explore` returns the verdict instead, which suits a test that expects a failure.
+`explore` visits every reachable state, breadth-first. If an invariant breaks, it fails the test and prints the shortest sequence of actions that breaks it. `try_explore` returns the verdict instead of failing, which is what you want in a test that expects the model to break.
 
 ## An airlock
 
-This one comes from blood-lang.org. Each door goes Shut, then Cleared, then Open, and back to Shut, and a door may only leave Shut while the other one isn't open. That rule isn't enough, because both doors can be cleared at the same time and then each one opens.
+This example comes from blood-lang.org. Each door goes from Shut to Cleared to Open, then back to Shut. A door may leave Shut only while the other door isn't open. That rule isn't enough. Both doors can be cleared at the same time, and then each one opens.
 
-The `interlock` flag adds the missing rule, that a cleared door stays put while the other is open. With it on, the test proves the property over all 8 reachable states.
+The `interlock` flag adds the missing rule: a cleared door stays put while the other door is open. With `interlock: true`, the test proves the doors are never both open, across all 8 reachable states.
 
 ```blood
 @derive(Copy, Eq, Ord, Hash)
@@ -156,7 +156,7 @@ test "both doors must never be open together" {
 }
 ```
 
-Set `interlock: false` and the test fails. The shortest path to both doors open has four steps:
+With `interlock: false`, the test fails. The shortest path to both doors open takes four steps:
 
 | Step | Inner | Outer |
 |---|---|---|
@@ -166,15 +166,15 @@ Set `interlock: false` and the test fails. The shortest path to both doors open 
 | inner | Open | Cleared |
 | outer | Open | **Open** |
 
-A random test could miss this, since it takes one exact order of four moves.
+A random test could miss this, because it needs four moves in one exact order.
 
 ## Verdicts
 
 | Verdict | Means |
 |---|---|
 | `Proved` | Every reachable state was checked |
-| `Bounded` | The search stopped at a state or depth limit. Not a proof. |
-| `Sampled` | Random trials passed. Evidence, not a proof. |
+| `Bounded` | The search stopped at a state or depth limit, so nothing is proved |
+| `Sampled` | Random trials passed, but nothing is proved |
 | `Violated` | A counterexample, with a witness trace and a replay token |
 | `Unknown` | Nothing was checked, such as when every trial was rejected |
 
@@ -192,9 +192,16 @@ A run that stopped early never reports `Proved`.
 | `campaign`, `simulate` | Random walks, for models too big to explore fully |
 | `breaks` | That a planted bug is caught, so you know the check isn't passing vacuously |
 
-`@derive(verify.Statechart)` draws an enum's states as a Mermaid diagram, and `Spec.format_proof` prints a failure as a step-by-step trace.
+`Spec.format_proof` prints a failure as a step-by-step trace.
 
-`@verify.Statechart(...)` on each variant describes the diagram. `initial` and `terminal` mark where the machine starts and stops, `to` lists the states it can move to, separated by commas, `via` labels those arrows, and `label` replaces the variant's name in the box:
+`@derive(verify.Statechart)` draws an enum's states as a Mermaid diagram. You describe the diagram by putting `@verify.Statechart(...)` on each variant:
+
+| Argument | Effect |
+|---|---|
+| `initial`, `terminal` | Mark where the machine starts and stops |
+| `to` | The states it can move to, separated by commas |
+| `via` | The label on those arrows |
+| `label` | Text shown in the box instead of the variant's name |
 
 ```blood
 @derive(Eq, Hash, Copy, verify.Statechart)
@@ -218,8 +225,10 @@ test "states, edges and labels" {
 }
 ```
 
-A struct can derive it too, and its diagram is that of its one field whose type derives `verify.Statechart`. When it has two such fields, mark the one to draw with `@verify.Statechart(phase: true)`. `Spec.render_statechart` draws the model as the checker explored it. A state it never reached is noted as `unreachable` only when the result is `Proved`. If the run hit a limit first, the note says `unvisited within bound`.
+A struct can derive it too. Its diagram is the one for its field whose type derives `verify.Statechart`; if two fields do, mark the one to draw with `@verify.Statechart(phase: true)`.
+
+`Spec.render_statechart` draws the model as the checker explored it. A state the checker never reached is marked `unreachable` only when the result is `Proved`. If the run hit a limit first, the note says `unvisited within bound`.
 
 ## Running models with blood test
 
-A model is ordinary Blood code that `blood test` runs and caches like any other test, so CI fails if the model and the code it checks no longer agree.
+A model is ordinary Blood code, and `blood test` runs and caches it like any other test. When the model and the code it checks stop agreeing, CI fails.

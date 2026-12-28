@@ -3,7 +3,7 @@ title: The blood command
 description: Every Blood tool is a verb of one program called blood.
 ---
 
-The verbs and flags here are from blood 0.0.25, and `blood VERB -h` prints the flags for any one verb. `check`, `test` and `build` cover most daily work.
+Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.25. Run `blood VERB -h` to print the flags for one verb.
 
 ## All commands
 
@@ -33,7 +33,7 @@ The verbs and flags here are from blood 0.0.25, and `blood VERB -h` prints the f
 
 ## The store
 
-Blood keeps a store of checked results for each checkout, with each function's results keyed by everything they depend on. When you edit a file, Blood reads the change from disk, rechecks the functions whose inputs changed, and stops as soon as a result comes out the same as before. [Incremental compilation](incremental) shows this on an example, with timings.
+The store is where Blood keeps checked results for each checkout. Each function's results are keyed by everything they depend on. When you edit a file, Blood reads the change from disk and rechecks the functions whose inputs changed. It stops as soon as a result comes out the same as before. [Incremental compilation](incremental) shows this on an example, with timings.
 
 Since 0.0.23 the store is outside your project, in `~/.cache/blood/v1/ws/` (`$XDG_CACHE_HOME/blood` if you set that, or `%LOCALAPPDATA%\blood\cache` on Windows). When the cache passes 10 GiB, Blood deletes the oldest files and the stores of Git worktrees that are gone. You can also delete the `.blood/store*` folders older versions left behind.
 
@@ -42,9 +42,9 @@ Since 0.0.23 the store is outside your project, in `~/.cache/blood/v1/ws/` (`$XD
 | A function's body, keeping its signature | That function only. Its callers' type checks are reused | Tests that reach the function |
 | A function's signature | The function and its callers | Tests that reach any of them |
 
-A test whose code, dependencies and compiler haven't changed isn't run again. In Blood's own 3.6 million lines, checking a one-line change to a compiler function takes about 0.2 seconds, and the [benchmarks](benchmarks#recheck) compare this with Cargo.
+A test whose code, dependencies and compiler haven't changed isn't run again. In Blood's own 3.6 million lines, checking a one-line change to a compiler function takes about 0.2 seconds. The [benchmarks](benchmarks#recheck) compare this with Cargo.
 
-`check`, `test` and `build` never change your files, while `test --update` and `lint --fix` do and say so. Run every verb at or below a `package.blood` or `workspace.blood`, because outside a project, `check`, `test` and `build` exit 2 with `no_project`.
+`check`, `test` and `build` never change your files. `test --update` and `lint --fix` do change them, and tell you so. Run every verb in a folder that has a `package.blood` or `workspace.blood`, or below one. Outside a project, `check`, `test` and `build` exit 2 with `no_project`.
 
 ## check
 
@@ -56,7 +56,7 @@ blood --json check            # { "ok": ..., "diagnostics": [...] }
 blood check --all-errors      # don't stop at the first error in each function
 ```
 
-Diagnostics carry stable codes such as `live_view` or `service_wiring`, and [Diagnostics](diagnostics) lists every one with its fix.
+Every diagnostic has a stable code, such as `live_view` or `service_wiring`. [Diagnostics](diagnostics) lists them all, each with its fix.
 
 ## test
 
@@ -100,7 +100,17 @@ Naming a file runs the tests in its sibling `*_tests.blood` file plus the tests 
 
 `--release` combines with `--guard` or with one sanitizer. `--fuzz` needs a value, and can't be combined with `--guard`. With `--tsan`, `blood test` turns off the runtime's cache of freed blocks for you.
 
-A few environment variables also change how [tests](testing) run: `BLOOD_TEST_TIMEOUT_MS` sets the default timeout, `BLOOD_NO_VERDICT_CACHE=1` ignores cached results, and `BLOOD_TEST_ALL_REACHING=1` is the same as `--all-reaching`. `BLOOD_TEST_VM=1` runs pure tests in the VM, `BLOOD_TEST_CC=clang|libllvm` picks how native tests are compiled, `BLOOD_TEST_COHORT=0|1` turns grouping tests into one build off or on, and `BLOOD_TEST_PROFILE=1` prints phase timings.
+These environment variables also change how [tests](testing) run:
+
+| Variable | Effect |
+|---|---|
+| `BLOOD_TEST_TIMEOUT_MS` | The default timeout |
+| `BLOOD_NO_VERDICT_CACHE=1` | Ignore cached results |
+| `BLOOD_TEST_ALL_REACHING=1` | The same as `--all-reaching` |
+| `BLOOD_TEST_VM=1` | Run pure tests in the VM |
+| `BLOOD_TEST_CC=clang\|libllvm` | How native tests are compiled |
+| `BLOOD_TEST_COHORT=0\|1` | Turn off or on grouping tests into one build |
+| `BLOOD_TEST_PROFILE=1` | Print phase timings |
 
 ## build
 
@@ -132,7 +142,7 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 
 Overflow checks stay on in every mode.
 
-On Linux and macOS, a program built with `--asan` skips the runtime's cache of freed blocks, so ASan reports a read of a freed block. You don't need `BLOOD_RT_NOCACHE=1` for it, and `BLOOD_RT_NOCACHE=0` doesn't turn the cache back on. For a `--tsan` build you run yourself, set `BLOOD_RT_NOCACHE=1`.
+On Linux and macOS, a program built with `--asan` doesn't use the runtime's cache of freed blocks. That lets ASan report a read of a freed block. You don't need `BLOOD_RT_NOCACHE=1` for it, and `BLOOD_RT_NOCACHE=0` won't turn the cache back on. For a `--tsan` build you run yourself, set `BLOOD_RT_NOCACHE=1`.
 
 `blood build --std-store DIR` builds the standard library into an empty DIR, for trying out a changed `std`. Run that same `blood` in another project with `BLOOD_STD_STORE=DIR` to use it.
 
@@ -157,17 +167,17 @@ blood lint --dead --entry app.main
 
 `blood lint` checks for soundness problems, [style](style) and naming. `--dead` lists definitions nothing reaches from the `--entry` names (repeat `--entry` for several).
 
-Each finding is a `warning` or an `advice`, and `blood lint` exits 1 when there's a warning and 0 when there's only advice. A `blood-lint.json` at the project root configures it:
+Each finding is either a `warning` or an `advice`. `blood lint` exits 1 if it found a warning, and 0 if it found only advice. A `blood-lint.json` at the project root configures it:
 
 ```json
 { "allow": ["bool_param_flag"], "affine": ["app.Handle"], "lexicon": true }
 ```
 
-`allow` turns rules off, and an unknown rule name makes `blood lint` exit 2. `affine` lists types made only of copyable values that you keep without `@derive(Copy)` on purpose, so `unmarked_copy` skips them. `lexicon: true` runs the naming rules on every file.
+`allow` turns rules off; if it names a rule that doesn't exist, `blood lint` exits 2. `affine` lists types that are made only of copyable values but that you left without `@derive(Copy)` on purpose. `unmarked_copy` skips them. `lexicon: true` runs the naming rules on every file.
 
 ### Every lint
 
-This is the full list in 0.0.25 (`compiler/lint/types.blood`), and `--fix` rewrites the rules marked "fix":
+These are all the rules in 0.0.25, from `compiler/lint/types.blood`. `--fix` rewrites code for the rules marked "fix":
 
 | Rule | Level | Flags |
 |---|---|---|
@@ -214,7 +224,7 @@ This is the full list in 0.0.25 (`compiler/lint/types.blood`), and `--fix` rewri
 | `redundant_is_before_match` | advice | `if x is …` followed at once by `match x` |
 | `manual_for_else` | advice | A search loop that sets a variable and breaks. Use `for ... else` |
 
-`"cache_keys": true` in `blood-lint.json` turns on eight more rules, which only check Blood's own compiler. Since 0.0.24 a key `blood lint` doesn't know in that file makes it exit 2.
+`"cache_keys": true` in `blood-lint.json` turns on eight more rules, which only check Blood's own compiler. Since 0.0.24, `blood lint` exits 2 if that file has a key it doesn't know.
 
 The naming rules run on files under `std/` and `pkg/`, or everywhere with `lexicon: true`: `banned_knob_name`, `error_other_variant`, `endian_suffix_missing`, `retired_std_alias`, `lex_stutter_error` (warning), `lex_stutter_type`, `lex_banned_suffix`, `lex_of_prefix`, `lex_make_constructor` and `derive_output_concat` (warning).
 
@@ -222,7 +232,7 @@ Four rules only fire on paths in Blood's own repository: `ambient_libc` (`pkg/ht
 
 ## map
 
-`map` gives an overview of a codebase without opening files:
+`map` prints an overview of a codebase, so you don't have to open its files:
 
 ```sh
 blood map --sig 'std.text.*'     # every public signature in a module
@@ -267,7 +277,7 @@ Ask for several names in one call, since each call opens the store again. `--all
 
 ## profile
 
-`blood profile ENTRY` builds a program, runs it, and prints a one-screen diagnosis. The flags choose what it measures, and [Performance](performance) lists them by what you want to find:
+`blood profile ENTRY` builds a program, runs it, and prints a one-screen diagnosis. The flags choose what it measures. [Performance](performance) groups them by what you want to find:
 
 | Flag | Effect |
 |---|---|
@@ -323,11 +333,11 @@ blood rewrite --to 0.0.24 --from 0.0.23 --apply   # make the changes
 blood rewrite --pass explicit-visibility          # preview one kind of change
 ```
 
-`--in DIR` limits it to a folder, and `--allow-dirty` lets it run when Git has uncommitted changes. `--to` is new in 0.0.24, the first release with rules for it. Run `blood pkg update` before it. `blood rewrite --list` names the passes, and `explicit-visibility` marks every unmarked item `pub`, so check for ones you want `priv`. `blood rewrite FILE` applies renames and rewrites you write yourself, described in [Migration files](migrations).
+`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` is new in 0.0.24, the first release with rules for it. Run `blood pkg update` before it. `blood rewrite --list` names the passes. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
 
 ## load
 
-`load` is mainly for large checkouts and CI, because other verbs read your edits on their own. `blood load DIR` records a checkout in the store and checks all of it, where DIR is the package or workspace root, not a member's folder. `--stage-only` records the files without checking, which is quick.
+You mostly need `load` for large checkouts and CI, because other verbs read your edits on their own. `blood load DIR` records a checkout in the store and checks all of it. DIR is the package or workspace root, not a member's folder. `--stage-only` is quicker: it records the files without checking them.
 
 ## pkg
 
@@ -358,17 +368,17 @@ blood toolchain default {{VERSION}}    # make it the one ~/.blood/bin/blood runs
 blood toolchain list              # * marks the version you're running
 ```
 
-A [pinned project](packages#compiler-version) switches to its version automatically, downloading it if needed. Since 0.0.23, each release refuses a pin older than itself unless you set `BLOOD_TOOLCHAIN`, and `blood toolchain use {{VERSION}}` raises the pin. Downloads and `default` don't work on Windows yet.
+In a [pinned project](packages#compiler-version), `blood` switches to the pinned version automatically and downloads it if needed. Since 0.0.23, each release refuses a pin older than itself unless you set `BLOOD_TOOLCHAIN`. To raise the pin, run `blood toolchain use {{VERSION}}`. Downloads and `default` don't work on Windows yet.
 
 ## update
 
-`blood update` installs the latest release. `--check` only checks, and exits 0 when you're current, 1 when an update is available, and 2 on error. `--offline` never touches the network. Blood checks for updates only when you run this, and it sends no usage data.
+`blood update` installs the latest release. `--check` only looks for one. It exits 0 when you're up to date, 1 when an update is available and 2 on error. `--offline` never touches the network. Blood never checks for updates on its own, and it sends no usage data.
 
-It reads the stable release index at `https://anoma.ly/release` (`BLOOD_RELEASE_URL` overrides it) and installs an archive only when its SHA-256 digests match. If it reports that no stable release is published yet, rerun the [install script](install).
+`blood update` reads the stable release index at `https://anoma.ly/release` (`BLOOD_RELEASE_URL` overrides it). It installs an archive only when its SHA-256 digests match. If it reports that no stable release is published yet, rerun the [install script](install).
 
 ## daemon
 
-`blood daemon start|stop|status` manages a resident process that keeps the store in memory between commands, and `BLOOD_DAEMON=1` makes `check` and `build` use it. `blood daemon serve --stdio` speaks to one client over standard I/O.
+`blood daemon start|stop|status` manages the daemon, a background process that keeps the store in memory between commands. Set `BLOOD_DAEMON=1` to make `check` and `build` use it. `blood daemon serve --stdio` speaks to one client over standard I/O.
 
 ## lsp
 
@@ -382,11 +392,11 @@ blood guide list
 blood guide effects
 ```
 
-Topics: `overview`, `std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming` and `traps`. They're short and written for [agents](with-agents) as well as people.
+The topics are `overview`, `std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming` and `traps`. They're short and written for [agents](with-agents) as well as people.
 
 ## Global flags
 
-These go before or after the verb:
+You can put these before or after the verb:
 
 | Flag | Effect |
 |---|---|

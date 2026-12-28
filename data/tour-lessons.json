@@ -5,8 +5,8 @@
   "doc": "first-project",
   "docTitle": "Your first project",
   "text": [
-   "A program starts at `pub fn main()`. This one prints, and printing reaches outside the program, so `main` has to declare it with `needs { std.sys.Stdio }`.",
-   "Writing can also fail, which is what `fails { std.sys.IoError }` says. The `?` after the call hands any failure to the caller. Press Run to see the output."
+   "A program starts at `pub fn main()`. This one prints. Anything that reaches outside the program has to be in its signature, so `main` declares `needs { std.sys.Stdio }`.",
+   "Writing to the terminal can fail too, and `fails { std.sys.IoError }` declares that. The `?` after each call passes a failure up instead of handling it here. Press Run to see the output."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
@@ -22,7 +22,7 @@
   "doc": "basics",
   "docTitle": "Basics",
   "text": [
-   "`let` makes a variable, and you can assign to it again later. Blood usually works out the type, but a bare number could be any integer type, so write `let count: u64 = 3`.",
+   "`let` makes a variable, and you can assign to it again later. Blood usually works out the type for you. A bare number like `3` could be any integer type, though, so give it one: `let count: u64 = 3`.",
    "If arithmetic goes past the end of a type, the program stops. To see it, make `count` a `u8` and add 255 to it instead of 1."
   ],
   "code": [
@@ -69,7 +69,7 @@
   "doc": "types",
   "docTitle": "Types",
   "text": [
-   "A struct groups named fields, and a field can have a default. To copy a struct with a few changes, write the new fields and then `..p` for the rest.",
+   "A struct groups named fields. Any field can have a default value. To copy a struct with a few changes, write the fields you're changing and then `..p` for the rest.",
    "`@derive` writes the routine code for you. Here `Show` lets you print the value with `$p`, and `Eq` gives you `==`."
   ],
   "code": [
@@ -92,7 +92,7 @@
   "doc": "patterns",
   "docTitle": "Pattern matching",
   "text": [
-   "An enum value is one of several variants, and each variant can carry its own data. `match` picks the branch for the one you have.",
+   "An enum value is one of several variants. Each variant can carry its own data, and `match` runs the branch for whichever one you have.",
    "A `match` has to cover every variant, so when you add one later, the compiler lists the places you still need to handle it. You can write `.Circle(1)` without the enum's name wherever the type is already known."
   ],
   "code": [
@@ -124,8 +124,8 @@
   "doc": "types",
   "docTitle": "Types",
   "text": [
-   "Blood has no null. A value that might be missing is an `Option`, which is either `.Some(x)` or `.None`, and you have to deal with the `.None` before you can use what's inside.",
-   "Often a default is enough: `x ?? 0`. To test and unpack in one step, use `is .Some(w)`."
+   "Blood has no null. A value that might be missing is an `Option`: either `.Some(x)` or `.None`. You have to deal with `.None` before you can use what's inside.",
+   "Often a default is enough: `x ?? 0`. To check for a value and unpack it at the same time, use `is .Some(w)`."
   ],
   "code": [
    "fn first_word(s: str) -> Option<str> {",
@@ -179,8 +179,8 @@
   "doc": "effects",
   "docTitle": "Effects",
   "text": [
-   "`stamp` reads the clock, so its signature says `needs { std.sys.Clock }`. Without that line it couldn't, and the same goes for files and sockets.",
-   "The caller chooses which clock it gets. Here `main` uses `provide` to pass one that always reads zero, which is what you'd do in a test to get the same answer every run."
+   "`stamp` reads the clock, so its signature says `needs { std.sys.Clock }`. Without that line it couldn't read the clock. Files and sockets work the same way.",
+   "The caller chooses which clock it gets. Here `main` uses `provide` to pass one that always reads zero. A test would do the same to get the same answer on every run."
   ],
   "code": [
    "fn stamp(label: str) -> str needs { std.sys.Clock } {",
@@ -202,8 +202,8 @@
   "doc": "effects",
   "docTitle": "Effects",
   "text": [
-   "You can declare services of your own. `service` lists the operations, a `layer` implements them, and `provide` picks the layer to use inside a block.",
-   "The choice is made while compiling, so each call goes straight to the layer. Swap `Greeter.Plain` for `Greeter.Loud` in `main` and run it again."
+   "You can declare services of your own. A `service` lists operations without bodies, and a `layer` fills in the bodies. `provide` chooses which layer the code inside its block uses.",
+   "The compiler settles that choice, so each call goes straight to the layer with no lookup at run time. Swap `Greeter.Plain` for `Greeter.Loud` in `main` and run it again."
   ],
   "code": [
    "pub service Greeter {",
@@ -403,7 +403,7 @@
   "doc": "structured-concurrency",
   "docTitle": "Structured concurrency",
   "text": [
-   "`all` runs both blocks as tasks, waits for both and gives you the results in the order you wrote them. If one fails, it cancels the other, so nothing is left running.",
+   "`all` runs both blocks as tasks and waits for both. The results come back in the order you wrote the blocks. If one task fails, `all` cancels the other, so nothing is left running.",
    "`provide` picks how tasks run. In the browser they take turns on one thread. In a real program, `PoolTasks` spreads them over your cores."
   ],
   "code": [
@@ -428,7 +428,7 @@
   "doc": "testing",
   "docTitle": "Testing",
   "text": [
-   "That's the tour. Each lesson links to the page that covers its subject in full.",
+   "That's the end of the tour. Each lesson has a link to the docs page about its subject.",
    "To write tests, which don't run in the browser, [install Blood](install) and make a project with `blood new hello`. [Testing](testing) starts there, and [Property testing](property-testing) shows how Blood can generate the inputs for you."
   ],
   "code": [

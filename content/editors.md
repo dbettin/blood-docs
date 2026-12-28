@@ -1,9 +1,9 @@
 ---
 title: Editor support
-description: Neovim can use Blood's own language server today, VS Code can through a community extension, and Zed can't yet.
+description: You can use Blood's language server in Neovim today, or in VS Code through a community extension. Zed doesn't support it yet.
 ---
 
-The language server is `blood lsp`, and it comes with the compiler. It reports errors before you save, shows a function's signature and doc comment when you hover, jumps to definitions and folds blocks. It also lists the symbols in a file or the whole workspace, which editors use for outlines and search. The Blood project's own editor extensions don't start it yet.
+Blood's language server ships with the compiler as `blood lsp`. It reports errors before you save, shows a function's signature and doc comment when you hover, jumps to definitions and folds blocks. It can also list the symbols in a file or across the workspace; editors use that for their outline and symbol search. The Blood project's own editor extensions don't start it yet.
 
 | Editor | Highlighting | Language server |
 |---|---|---|
@@ -27,9 +27,9 @@ vim.lsp.config("blood", {
 vim.lsp.enable("blood")
 ```
 
-The server attaches when you open a `.blood` file in a package. After that `K` shows the signature and docs, `Ctrl-]` goes to the definition and `gO` lists the file's symbols, all of which are Neovim's own keys. If nothing happens, run `:checkhealth vim.lsp`, and make sure `blood` is on the `PATH` Neovim was started with.
+The server attaches when you open a `.blood` file in a package. From then on Neovim's usual keys work: `K` shows the signature and docs, `Ctrl-]` goes to the definition, and `gO` lists the file's symbols. If nothing happens, run `:checkhealth vim.lsp` and check that `blood` is on the `PATH` Neovim was started with.
 
-This setup was tested with Blood 0.0.24 and Neovim 0.13.0. Hover, go to definition, file and workspace symbols and folding all worked, and a type error showed up before the file was saved.
+This setup was tested with Blood 0.0.24 and Neovim 0.13.0. Hover, go to definition, file and workspace symbols and folding all worked. A type error showed up before the file was saved.
 
 For highlighting, add the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood). Blood's [Neovim notes](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/nvim/README.md#2-tree-sitter-highlighting-and-folds) have the `nvim-treesitter` lines for both of its branches. Once those are in, `:TSInstall blood` builds the grammar.
 
@@ -41,7 +41,7 @@ The Blood extension isn't in Zed's extension store. To install it from a copy of
 2. In Zed, open the command palette and run **zed: install dev extension**.
 3. Choose the `editors/zed` folder in your copy.
 
-You get highlighting, matching brackets, indentation and the outline panel. Zed won't show errors or hover text, because the extension doesn't start `blood lsp`. That's planned ([#4295](https://github.com/anomalyco/blood/issues/4295)). Until then, run `blood check` in Zed's terminal.
+You get highlighting, matching brackets, indentation and the outline panel. Zed won't show errors or hover text, because the extension doesn't start `blood lsp` (support is planned in [#4295](https://github.com/anomalyco/blood/issues/4295)). Until then, run `blood check` in Zed's terminal.
 
 ## VS Code and compatible editors
 
@@ -67,11 +67,11 @@ These are published by other people and run `blood lsp` for you:
 | [Blood Tools](https://marketplace.visualstudio.com/items?itemName=r5n.blood-tools) | Its own completion, find references, rename and test running on top. It's also on Open VSX, which Cursor, Windsurf and VSCodium use |
 | [Blood, by tobilg](https://marketplace.visualstudio.com/items?itemName=tobilg.vscode-blood) | Highlighting, the language server and an outline |
 
-[Bloodier](https://marketplace.visualstudio.com/items?itemName=bloodier.bloodier) adds a code formatter, which Blood itself doesn't have. The Blood project doesn't make any of these extensions, and none of them were tested for these docs. The feature lists come from their own pages. Look at the source before you install one. If you turn on more than one that runs the language server, you'll see every error twice.
+[Bloodier](https://marketplace.visualstudio.com/items?itemName=bloodier.bloodier) adds a code formatter. Blood itself doesn't have one. None of these extensions come from the Blood project, and none were tested for these docs; the feature lists come from their own pages. Look at the source before you install one. If you turn on more than one that runs the language server, you'll see every error twice.
 
 ## Other editors
 
-If your editor lets you name a language server's command, use `blood lsp`, which runs over standard input and output. Remove `--stdio` if the editor adds it, because 0.0.25 refuses that flag.
+If your editor lets you name a language server's command, use `blood lsp`. It talks over standard input and output. Some editors add `--stdio` to the command; remove it, because 0.0.25 refuses that flag.
 
 For highlighting in Sublime Text, copy [one file](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/sublime/README.md#install). For anything else, load [`blood.tmLanguage.json`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/editors/textmate) if it takes TextMate grammars, as Shiki does, or use the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood).
 

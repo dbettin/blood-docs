@@ -1,11 +1,11 @@
 ---
 title: Diagnostics
-description: Search this page for the code in an error message, such as use_after_move, to find the fix.
+description: Every Blood error names a code like use_after_move. Look the code up here to see what raised it and how to fix it.
 ---
 
 ## Reading an error
 
-A Blood diagnostic starts with the stage that refused the code, a stable code name and a sentence that says what to do. This program moves `xs` and then reads it:
+A Blood error message starts with the compiler stage that refused the code, in brackets. After the word `rejected` comes a stable code name, then a sentence telling you what to do. This program moves `xs` and then reads it:
 
 ```blood refused=use_after_move
 fn keep(move xs: Vec<u64>) -> u64 { xs.len() }
@@ -28,7 +28,7 @@ fn twice() -> u64 {
 7 |     let a = keep(move xs)
 ```
 
-The second location shows where the value went. Many messages also end with a `hint:` line, as this one does when you write `move` at a call to a function that only reads its argument:
+The second location, line 7, is where `xs` was moved. Many messages also end with a `hint:` line. You get this one when you write `move` at a call to a function that only reads its argument:
 
 ```text
 [check] rejected convention_mismatch: `diag.total` takes argument 1 by `view`, but this argument is `move`; the callee only reads it: drop `move`/`mut` (diag.twice) at main.blood:7:24 (expr 6)
@@ -46,13 +46,13 @@ Both outputs are copied from blood 0.0.21.
 blood --json check
 ```
 
-The report is one JSON object with `ok` and `diagnostics`, a list of the same rendered strings, sorted. The code is always the word after `rejected`, so a script or an agent can match on it. A failure to find or read the project comes back as `{"ok": false, "error": "no_project", ...}` with exit status 2.
+The report is one JSON object with `ok` and `diagnostics`. `diagnostics` is a sorted list of the same strings you'd see in the terminal. In each string the code is the word after `rejected`, and a script or an agent can match on it. If `blood` can't find or read the project, it prints `{"ok": false, "error": "no_project", ...}` and exits with status 2.
 
 `--all-errors` reports every refused definition instead of stopping at the first error in each.
 
 ## Typed holes
 
-When you don't know yet what goes in a spot, write `?1: T` there, and `blood check` refuses it with `typed_hole` and lists the locals in scope that could fill it:
+When you don't know yet what goes in a spot, write `?1: T` there. `blood check` refuses the hole with `typed_hole` and lists the locals in scope that could fill it:
 
 ```text
 [check] rejected typed_hole: $h1 : u64
@@ -62,7 +62,7 @@ When you don't know yet what goes in a spot, write `?1: T` there, and `blood che
 12 |     let k = ?1: u64
 ```
 
-An agent can use that list to work out what a function can reach.
+An agent can read that list to see which values the function has to work with at that point.
 
 ## Runtime traps and exit codes
 
@@ -81,7 +81,7 @@ When a check fails while the program runs, Blood stops it at that operation inst
 | `arena_out_of_memory` | An arena or buffer asked for more than it can hold |
 | `deadlock` | Taking locks in an order that could deadlock, with `BLOOD_RT_LOCKDEP=1` set |
 
-Converting between integer types never traps. A value that doesn't fit wraps, so with `let n: i64 = -4`, `n.to_u64()` is 18446744073709551612. Limit it first, for example `std.num.max(n, 0).to_u64()` or `std.num.clamp(n, 0, 255).to_u8()`. A float converted to an integer stops at the type's limits instead, and NaN gives 0.
+Converting between integer types never traps. A value that doesn't fit wraps around: with `let n: i64 = -4`, `n.to_u64()` is 18446744073709551612. If you don't want that, limit the value first, for example with `std.num.max(n, 0).to_u64()` or `std.num.clamp(n, 0, 255).to_u8()`. Floats behave differently. A float converted to an integer stops at the type's smallest or largest value (NaN gives 0).
 
 | Situation | Exit status |
 |---|---|
@@ -93,12 +93,12 @@ Converting between integer types never traps. A value that doesn't fit wraps, so
 
 ## Diagnostic codes
 
-The table follows the compiler's own list in `compiler/ir/codes.blood`, in its order. The parser may also report the general `syntax_error`. `blood lint` findings such as `lint[unused_local]` have their own names, listed under [Every lint](cli#every-lint).
+The codes are in the same order as the compiler's own list in `compiler/ir/codes.blood`. The parser may also report the general `syntax_error`. Findings from `blood lint` use separate names like `lint[unused_local]`; you'll find them under [Every lint](cli#every-lint).
 
 | Code | Raised when | Fix |
 |---|---|---|
 | `store_error` | the store refused a read or write | retry, and report it if it repeats |
-| `internal_error` | a compiler invariant broke: a Blood bug, not your program | report it with the definition |
+| `internal_error` | a compiler invariant broke, which is a bug in Blood itself | report it with the definition |
 | `unsupported_def_kind` | a definition of the wrong kind here (a `test` used by code, a non-layer in `provide`) | use a fn, const, type or layer |
 | `unsupported_type` | a type this position or backend does not support | use a scalar, struct, enum, slice, buf or `str` |
 | `unsupported_pattern` | a pattern this position does not take | write a variant, literal, binding or `_` |
@@ -161,9 +161,9 @@ The table follows the compiler's own list in `compiler/ir/codes.blood`, in its o
 | `unterminated_string` | a string literal with no closing quote | close it |
 | `duplicate_definition` | one name declared twice in a scope | rename or delete one |
 | `not_built_yet` | a construct that parses but is not implemented | use the shape the message names |
-| `live_view` | a write or move conflicts with a live loan | bind `.clone()`, take `mut`, or restructure |
+| `live_view` | a write or move of a value while a view of it is still in use | bind `.clone()`, take `mut`, or restructure |
 | `call_aliases` | a call's arguments alias one another | compute into a local first |
-| `view_escapes` | a view stored, returned or passed where it outlives its lender | copy it, or return `-> view T` |
+| `view_escapes` | a view stored, returned or passed where it outlives the value it reads | copy it, or return `-> view T` |
 | `copy_of_handle` | a copy of a value that holds a reference and is not copyable | move it, or `.clone()` the owning value |
 | `mut_place_empty` | a `mut` place is empty when needed or on exit | refill it before use and on every exit |
 | `ownership_uncertified` | a definition whose ownership could not be proven | state the copy or move the message names |

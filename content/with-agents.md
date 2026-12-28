@@ -3,6 +3,8 @@ title: Working with agents
 description: Coding agents guess at Blood's syntax unless you give them something to read.
 ---
 
+Before a coding agent writes any Blood, point it at the skill file or at these docs.
+
 ## Start an agent on Blood
 
 Paste this into Claude Code, Amp, Codex or any coding agent:
@@ -11,11 +13,11 @@ Paste this into Claude Code, Amp, Codex or any coding agent:
 Set up Blood from https://github.com/anomalyco/blood and read its skill.
 ```
 
-The agent installs the compiler and reads [`skills/blood/SKILL.md`](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md), a short file covering current syntax, everyday standard library signatures, common mistakes and the command-line workflow. To install the skill by hand, or to see what's in it, read [The Blood skill](agent-skill). Each project made with `blood new` also gets an `AGENTS.md` that points at the same guides.
+The agent installs the compiler and then reads [`skills/blood/SKILL.md`](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md). That short file has the current syntax, everyday standard library signatures, common mistakes and the command-line workflow. To install the skill by hand, or to see what's in it, read [The Blood skill](agent-skill). Each project made with `blood new` also gets an `AGENTS.md` that points at the same guides.
 
 ## Give an agent these docs
 
-Every page on this site is also plain Markdown:
+Every page on this site is also available as Markdown:
 
 | URL | What it is |
 |---|---|
@@ -28,7 +30,7 @@ The **Copy for agent** menu on each page copies the page as Markdown, copies a s
 
 ## Connect over MCP
 
-These docs are also an [MCP](https://modelcontextprotocol.io) server, at `/mcp` on this site. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), a community project that's also unaffiliated with the Blood team. Agents get four read-only tools:
+Agents can also search and read these docs through the [MCP](https://modelcontextprotocol.io) server at `/mcp` on this site. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), a community project that's also unaffiliated with the Blood team. Agents get four read-only tools:
 
 | Tool | What it does |
 |---|---|
@@ -37,7 +39,7 @@ These docs are also an [MCP](https://modelcontextprotocol.io) server, at `/mcp` 
 | `list_pages` | Lists every page by section, with a one-line summary |
 | `lookup_std` | Finds a std item, such as `std.Vec.push`, and returns its signature and docs |
 
-Each page is also a resource, `blood-docs://<slug>`, and `blood-docs://llms.txt` is the index. Add the server to your client's config, using this site's address:
+Each page is also an MCP resource named `blood-docs://<slug>`. The index is `blood-docs://llms.txt`. Add the server to your client's config, using this site's address:
 
 ```json
 {
@@ -49,13 +51,13 @@ Each page is also a resource, `blood-docs://<slug>`, and `blood-docs://llms.txt`
 
 The [package index](packages/) has its own server at `/packages/mcp`, with `search_packages`, `get_package`, `list_source` and `read_source`. Add it the same way.
 
-The server speaks MCP 2026-07-28 and refuses clients that still open with `initialize`, as older versions of the protocol did. To run it locally instead, clone the [site's repository](https://github.com/dbettin/blood-docs), run `blood build docsmcp.main -o docsmcp` at its root, then run `docsmcp stdio dist` as a stdio server.
+The server implements MCP 2026-07-28. Older versions of the protocol opened a session with `initialize`, and the server refuses clients that still do. To run it locally instead, clone the [site's repository](https://github.com/dbettin/blood-docs), run `blood build docsmcp.main -o docsmcp` at its root, then run `docsmcp stdio dist` as a stdio server.
 
 ## Edit, test, check
 
-For each change, have the agent edit the code and run `blood test`, which rechecks only what changed and runs only the tests that could be affected, usually in well under a second. At the end, have it run `blood check` and `blood lint` over everything, and `blood build` for binaries.
+After each edit, have the agent run `blood test`. It rechecks only what changed and runs only the tests the change could affect. That usually takes well under a second. When the work is done, have it run `blood check` and `blood lint` over everything, plus `blood build` if you need binaries.
 
-Output is compact when piped, and `--json` gives machine-readable results for `check`, `test` and `lint`:
+When output goes to a pipe, Blood switches to its compact format. For `check`, `test` and `lint`, `--json` prints machine-readable results:
 
 ```sh
 blood --json check     # { "ok": false, "diagnostics": ["[check] rejected live_view: ..."] }
@@ -64,7 +66,7 @@ blood --format=compact test
 
 ## Diagnostics
 
-Each diagnostic has a stable code, listed in the [diagnostics reference](diagnostics), and usually says how to fix the problem. When a refined type can't be proved, for example, `blood check` prints:
+Each diagnostic has a stable code that you can look up in the [diagnostics reference](diagnostics). Most also tell you how to fix the problem. Here `blood check` can't prove that a `u64` fits `probe.Percent`, a refined type whose values must be in 0..=100:
 
 ```text
 [check] rejected type_mismatch: expected `probe.Percent`, found `u64`; the checker cannot
@@ -100,12 +102,12 @@ blood map --sig 'std.text.*'             # every public signature in a module
 blood map --sig 'csv.*'                  # a package you've added
 ```
 
-These work offline and match the installed compiler exactly. The [blood guide](blood-guide) page shows every card as {{VERSION}} prints it.
+These commands work offline and always match the installed compiler. The [blood guide](blood-guide) page shows every reference card as {{VERSION}} prints it.
 
 ## Effects and capabilities
 
-An agent asked to change pure parsing code can see from the missing `needs` that the code can't reach the network or the disk, and a test can swap any service for an in-memory one without the agent building mocks. Package [capabilities](capabilities) mean a dependency an agent adds can't do more than the manifest grants.
+A function without a `needs` list can't reach the network or the disk, and an agent editing pure parsing code can see that from the signature. A test can swap any service in that list for an in-memory one with `provide`; the agent never builds mocks. Package [capabilities](capabilities) limit each dependency to what your manifest grants, including any dependency an agent adds.
 
 ## Build agent tools in Blood
 
-[`bloody-mcp`](https://github.com/dbettin/bloody-mcp) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. A server implements the `bloody_mcp.Handler` service in a layer, so its tools can declare `needs` like any Blood function, and tests can provide fakes.
+[`bloody-mcp`](https://github.com/dbettin/bloody-mcp) is a community [Model Context Protocol](https://modelcontextprotocol.io) SDK written in Blood, with servers and clients over stdio and Streamable HTTP. You write a server by implementing the `bloody_mcp.Handler` service in a layer, the piece of code that `provide` installs. Its tools then declare `needs` like any other Blood function, which lets a test provide fakes.

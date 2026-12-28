@@ -1,7 +1,9 @@
 ---
 title: Functions and closures
-description: A function's signature says which arguments it changes or keeps, and which errors it can raise.
+description: You can tell from a function's signature which arguments it may change or take, and which errors it can raise.
 ---
+
+A Blood function declares in its first line which services it uses and which errors it can raise, so a caller can see both without reading the body.
 
 ## Signatures
 
@@ -18,7 +20,7 @@ Everything after the parameters is optional. The order is fixed: return type, th
 | `fails { ... }` | The [errors](errors) it can raise |
 | `requires`, `ensures` | [Checked contracts](refinement-contracts) |
 
-The last expression in the body is the result, and `return` leaves early.
+The value of the last expression in the body is what the function returns. Use `return` to leave early.
 
 ## Parameter modes
 
@@ -28,7 +30,7 @@ The last expression in the body is the result, and `return` leaves early.
 | `mut x: T` | A borrow it can change | `f(mut x)` |
 | `move x: T` | Ownership | `f(move x)` |
 
-Because the caller repeats `mut` and `move`, you can see from a call what it can change. Method calls leave out the receiver's `mut`, as in `v.push(1)`.
+The caller writes `mut` and `move` too, so you can tell from the call alone what it may change or take. Method calls are the exception: `v.push(1)` changes `v` without a `mut` in front of it.
 
 ```blood
 pub fn bump(mut n: u64) { n += 1 }
@@ -57,7 +59,7 @@ test "methods" {
 }
 ```
 
-Plain methods don't go in `impl` blocks, which are only for implementing a [trait](generics-traits).
+You don't put plain methods in an `impl` block. Those blocks are only for implementing a [trait](generics-traits).
 
 ## Default arguments and options structs
 
@@ -86,11 +88,11 @@ test "options struct" {
 }
 ```
 
-`.{ ... }` is a struct literal whose type comes from the parameter. Many library calls work this way, such as `verify.property(seed: 494, trials: 200)`.
+`.{ ... }` is a struct literal that takes its type from the parameter. Many library functions take their options this way; `verify.property(seed: 494, trials: 200)` is one.
 
 ## Closures
 
-To hand a piece of code to a call such as `filter` or `sort_by`, write a closure, which is a block in braces that starts with its parameters:
+To pass a piece of code to a function such as `filter` or `sort_by`, write a closure. A closure is a block in braces that starts with its parameters:
 
 ```blood
 pub struct Row { n: u64, ok: bool }
@@ -119,7 +121,7 @@ When the closure is the last argument, it can follow the call, as above. Otherwi
 
 ### Second-class closures
 
-A closure can be passed straight into a call, but it can't be stored in a variable or a struct field yet. Because a closure never outlives the call it's passed to, Blood can check closures without lifetimes.
+You can pass a closure straight into a call. You can't store one in a variable or a struct field yet. Since it can't be stored, a closure never outlives the call it's passed to, and Blood can check closures without lifetimes.
 
 ```blood refused="unsupported closure"
 test "stored closure" {
@@ -130,7 +132,7 @@ test "stored closure" {
 
 A closure that captures nothing and can't fail can be stored where a `fn(...)` type is expected.
 
-A closure literal can't declare its own failures. A function that takes a callback can forward them by writing `fails E` on the closure type, and then `?` works inside the closure.
+You can't write `fails` on a closure literal. Instead, the function that takes the callback writes `fails E` on the closure type. That passes the closure's failures on to the caller, and `?` works inside the closure.
 
 ## Function types
 

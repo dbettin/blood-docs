@@ -5,7 +5,7 @@ description: par_map runs a function over a list on every core and returns the r
 
 ## par_map
 
-Use `std.tasks.par_map` when the work is CPU-bound and the input is a list. It cuts the list into one run per pool thread, counting the calling thread as one of them, and hands back one result per item, in the original order:
+Use `std.tasks.par_map` when the work is CPU-bound and the input is a list. It cuts the list into one run for each thread in the task pool, the worker threads you get by providing `std.tasks.PoolTasks`. The calling thread counts as one of them. You get back one result per item, in the original order:
 
 ```blood
 pub fn popcount(b: u8) -> u64 {
@@ -61,14 +61,16 @@ test "edit disjoint chunks in parallel" {
 }
 ```
 
-`par_for_chunks_mut` lets many threads write to one array without locks, because the checker knows the chunks don't overlap. A `chunk_len` of 0 traps.
+`par_for_chunks_mut` lets many threads write to one array without locks. Each worker gets its own chunk, and the checker can prove the chunks don't overlap. A `chunk_len` of 0 traps.
 
 These functions take `[T]`. In 0.0.25, a value typed `view Vec<T>`, such as a parameter declared that way, needs `.view_of()` first: `std.tasks.par_map(xs.view_of(), f)`.
 
 ## What workers can reach
 
-A worker can only use `shareable` services and thread-safe state such as `Atomic` and `Mutex`. When a worker waits on a channel, a lock or most `std.sys` I/O, it gives up its slot so other work can run. Keep most `std.os` calls and C calls out of hot parallel loops, because they hold on to the slot.
+A worker can use only `shareable` services and thread-safe state like `Atomic` and `Mutex`. When it waits on a channel, a lock or most `std.sys` I/O, the worker gives up its slot in the pool so other work can run. Most `std.os` calls and C calls hold on to the slot instead, so keep them out of hot parallel loops.
 
 ## Pool size
 
-`std.tasks.Tasks.width()` is the pool's parallelism, and `BLOOD_THREADS` sets it for a run. In parallel code, pad atomics that different threads write with `@align(128)` or `std.sync.CachePadded<T>` to avoid false sharing.
+`std.tasks.Tasks.width()` returns how many threads the pool runs work on. To change that for one run, set `BLOOD_THREADS`.
+
+When different threads write atomics that share a cache line, they slow each other down. This is called false sharing. Pad those atomics with `@align(128)` or `std.sync.CachePadded<T>`.

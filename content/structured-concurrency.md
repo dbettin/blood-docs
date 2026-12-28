@@ -7,7 +7,7 @@ When you start two downloads at once, each one runs as a task. Every task belong
 
 ## Running tasks
 
-A function that runs tasks needs the `std.tasks.Tasks` service, and `main` or the test decides how they run by providing a layer. `Tasks` has no default layer, so `main` provides one in its body and leaves `Tasks` out of its own `needs`, where listing it is refused with `service_wiring`:
+A function that starts tasks lists the `std.tasks.Tasks` service in its `needs`. A service is a set of operations a function uses without choosing how they're implemented. `main` or the test makes that choice by providing an implementation, called a layer. `Tasks` has no default layer, so `main` provides one in its body. If `main` also lists `Tasks` in its own `needs`, the compiler refuses that with `service_wiring`. The layer decides how tasks run:
 
 | Layer | Runs tasks |
 |---|---|
@@ -31,7 +31,7 @@ test "all" {
 }
 ```
 
-`all` runs its arms concurrently and returns a tuple of their results. If one arm fails, `all` cancels the others, waits for them to stop and then raises that failure.
+`all` runs its comma-separated arms at the same time and returns their results as a tuple. If one fails, `all` cancels the others and waits for them to stop before raising that failure.
 
 ## race and race_ok
 
@@ -47,9 +47,9 @@ test "race two replicas" {
 }
 ```
 
-`race` returns the first arm to finish, even if that arm failed, then cancels the rest and waits for them to stop.
+`race` returns the first arm to finish, even if that arm failed. It cancels the rest and waits for them to stop.
 
-`race_ok` returns the first arm to *succeed*, and a failing arm doesn't cancel the others. If every arm fails, `race_ok` raises the first failure in source order.
+`race_ok` returns the first arm to *succeed*. An arm that fails doesn't cancel the others. If every arm fails, `race_ok` raises the first failure in source order.
 
 ```blood
 pub struct ArmError { code: u64 }
@@ -86,11 +86,11 @@ test "a slow call times out" {
 }
 ```
 
-`with_timeout` cancels its block when time runs out, waits for it to stop, then fails with `std.tasks.Timeout`.
+When time runs out, `with_timeout` cancels its block, waits for it to stop and fails with `std.tasks.Timeout`.
 
 ## scope and fork
 
-For more control, `fork` starts a task inside a `scope` and returns a handle:
+For more control, start tasks with `fork` inside a `scope` block, which doesn't end until all of them finish. Each `fork` returns a handle:
 
 ```blood
 test "scope and fork" {
@@ -105,17 +105,17 @@ test "scope and fork" {
 }
 ```
 
-The handle, `Task<T, E>`, is [linear](linear-types), so you must `join`, `join_ok` or `cancel` it. `Task.join` gives a `Result<T, E>`, and `join_ok` is for tasks that can't fail.
+The handle, `Task<T, E>`, is [linear](linear-types): you must use it exactly once, by passing it to `join`, `join_ok` or `cancel`. `Task.join` gives you a `Result<T, E>`. Use `join_ok` for a task that can't fail.
 
-`scope(max_concurrency = 4) { ... }` limits how many children run at once. The number has to be written out, so for a limit worked out at run time use `std.tasks.for_n_bounded`. A `fork` waiting for a free slot may run a queued child itself.
+`scope(max_concurrency = 4) { ... }` limits how many children run at once. The number must be written in the source; for a limit you work out at run time, use `std.tasks.for_n_bounded`. A `fork` waiting for a free slot may run a queued child itself.
 
 ## What a task may capture
 
-A forked task runs on another thread under `PoolTasks`, so the checker limits what it can reach. It can borrow values that are `Shareable`, such as `Atomic`, `Mutex` and plain numbers, but it can't take ownership of an outer local that isn't plain bits (`worker_violation`). To get data in, pass it through a `Channel`, or call `x.share()` on a `Shared<T>` inside the `fork`. What the task returns must be `Portable`, and the services it uses must be `shareable`.
+A forked task runs on another thread under `PoolTasks`, so the checker limits what it can reach. It can borrow values whose type is `Shareable` (an `Atomic`, a `Mutex` or a plain number, for example). It can't take ownership of an outside local unless that local is plain bits (`worker_violation`). To get data in, pass it through a `Channel`, or call `x.share()` on a `Shared<T>` inside the `fork`. The value the task returns must be `Portable`. Any service it uses must be `shareable`.
 
 ## Cancellation
 
-Cancellation is cooperative. A cancelled task stops at its next `sleep`, wait or explicit check:
+Cancellation is cooperative: a cancelled task keeps running until its next `sleep`, wait or explicit check. A long loop can check for itself:
 
 ```blood show
 let token = std.tasks.scope_token()
@@ -126,8 +126,8 @@ while !token.is_cancelled() { work_a_bit() }
 
 ## Testing concurrent code
 
-`std.tasks.Tasks.Deterministic` runs tasks as fibers on one thread, and its seeded scheduler gives a test the same interleaving every run. With `std.tasks.SimClock` added, sleeps take no real time. A failing run prints a seed you can replay.
+`std.tasks.Tasks.Deterministic` runs each task as a fiber, a lightweight task that takes turns with the others on one thread. A seeded scheduler picks the turns, so a test gets the same interleaving on every run. Add `std.tasks.SimClock` and sleeps take no real time. A failing run prints a seed you can replay.
 
-The fibers exist only in Blood's VM. `blood test` runs a test that provides `Deterministic` or `SimClock` there on its own, and refuses `--engine native` for it. In a built program, `Deterministic` runs each `fork` to the end on the calling thread, so `race` can pick a different winner and `with_timeout` can't cut a blocked or slow body short. Use `PoolTasks` outside tests.
+Fibers exist only in Blood's VM. When a test provides `Deterministic` or `SimClock`, `blood test` runs it in the VM automatically and refuses `--engine native` for it. In a built program, `Deterministic` runs each `fork` to the end on the calling thread. `race` can then pick a different winner. `with_timeout` can't cut a blocked or slow body short either. Use `PoolTasks` outside tests.
 
 The repository's [`examples/easyracer`](https://github.com/anomalyco/blood/tree/HEAD/examples/easyracer) solves all 15 [EasyRacer](https://github.com/jamesward/easyracer) structured-concurrency scenarios with these primitives and `pkg/http`.

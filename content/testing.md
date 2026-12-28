@@ -1,6 +1,6 @@
 ---
 title: Testing
-description: Tests sit next to the code they check, and blood test runs the ones your change could affect.
+description: Tests live next to the code they check. When you run blood test, it runs only the ones your change could affect.
 ---
 
 ## Writing a test
@@ -13,15 +13,15 @@ test "greets by name" {
 }
 ```
 
-Put a `test` block in the same file as the code, or in a sibling file named `foo_tests.blood`, which builds leave out. If an `assert` on `a == b` fails, the output shows both values, and for two strings it shows where they differ.
+Put a `test` block in the same file as the code, or in a sibling file named `foo_tests.blood` (builds leave those files out). If an `assert` on `a == b` fails, the output shows both values. For two strings it also shows where they differ.
 
 A test's name becomes a definition in its namespace, so `test "greet"` next to `fn greet` is a `duplicate_definition`. Name tests after the behavior they check.
 
-Tests can use `?` and `provide`, and their `fails` list is inferred.
+Tests can use `?` and `provide`. You don't write a `fails` list on a test; the compiler infers it.
 
 ## Assertion helpers
 
-A helper function can check things too, if it declares `needs { std.test.Asserts }`. Tests supply that service, so a failed check in the helper fails the test that called it. In ordinary code, a failed `assert` traps.
+A helper function can make checks too if it declares `needs { std.test.Asserts }`. Every test provides that service, and a failed check in the helper fails the test that called it. Outside tests, a failed `assert` traps, which stops the program.
 
 ```blood
 pub fn shout(s: str) -> str { "$s!" }
@@ -47,7 +47,7 @@ Failures from these report the caller's line. When an `expect` fails, `blood tes
 
 ## Test layers
 
-Because every effect goes through a [service](effects), a test can replace it with a layer that stays in memory:
+Your code reaches the disk and the clock through [services](effects). A test can swap in a different implementation of a service, called a layer, that keeps everything in memory:
 
 ```blood
 pub fn save(path: str, body: str) needs { std.sys.Fs } fails { std.sys.IoError } {
@@ -77,7 +77,7 @@ test "save writes the file" {
 | `http.Call.Loopback` | HTTP calls that go straight to your router |
 | `sql.sqlite.Memory` | An in-memory SQLite database. Since 0.0.20 it needs a `std.sys.Clock` in the same `provide`, such as `provide { std.sys.Clock.Fixed, sql.sqlite.Memory }` |
 
-When a test needs a real disk, `std.test.TempDir` makes a folder under the system's temp directory. It's linear, so you must `close` it (which deletes it), `close_quiet` it, or `keep` it, which returns its path. `TempDir.new()` and `with_prefix(p)` need `std.sys.Fs` and `std.sys.Env`, and `new_in(base, p)` needs only `std.sys.Fs`. `std.test.with_temp_dir(prefix) { dir => ... }` makes one, runs the closure with its path, and deletes it afterwards:
+When a test needs a real disk, `std.test.TempDir` makes a folder under the system's temp directory. It's linear: you have to use it up exactly once, by calling `close` (which deletes it), `close_quiet`, or `keep` (which returns its path). `TempDir.new()` and `with_prefix(p)` need both `std.sys.Fs` and `std.sys.Env`. `new_in(base, p)` needs only `std.sys.Fs`. `std.test.with_temp_dir(prefix) { dir => ... }` creates the folder, passes its path to the closure and deletes it afterwards:
 
 ```blood
 test "writes into a scratch folder" {
@@ -91,19 +91,19 @@ test "writes into a scratch folder" {
 }
 ```
 
-A failed `assert` or a trap skips `defer` and cleanup. `blood test` gives each native test that touches the host its own temp directory (mode `0700` on Linux and macOS) and deletes it, with any folders made under it, when the test ends. A folder you make with `new_in` somewhere else is only removed when the code returns or fails normally.
+A failed `assert` or a trap skips `defer` and cleanup. `blood test` gives each native test that touches the host its own temp directory (mode `0700` on Linux and macOS). When the test ends, it deletes that directory along with any folders made under it. A folder you make somewhere else with `new_in` is removed only if the code returns or fails normally.
 
 ## Debugging output
 
-`dbg(expr)` prints a value to stderr with its location and returns it, though on WebAssembly it prints nothing. To see what passing tests printed, run `blood test --show-output`.
+`dbg(expr)` prints a value and its source location to stderr, then returns the value. On WebAssembly it prints nothing. To see what passing tests printed, run `blood test --show-output`.
 
-`blood build` makes a release build unless you pass `--dev`, and release builds strip `dbg` calls with a warning:
+`blood build` makes a release build unless you pass `--dev`. Release builds strip out `dbg` calls and print a warning:
 
 ```text
 warning[dbg_in_release]: `dbg` is stripped in release builds (called from dbgp.greet); pass `--dev` or use `blood run` to print
 ```
 
-`blood test --release` warns the same way. `dbg` in a dependency is refused (`dbg_in_external`), so shared packages should log through `std.Log`.
+`blood test --release` warns the same way. Inside a dependency, `dbg` is refused with `dbg_in_external`. If you publish a package, log through `std.Log` instead.
 
 ## blood test
 
@@ -118,7 +118,7 @@ blood test --engine vm        # Blood's interpreter, no Clang needed
 blood test --slowest 10
 ```
 
-`blood test` caches results per test, keyed by everything the test reaches. A test whose code, dependencies and compiler haven't changed isn't run again and is reported as `cached`. [Content addressing](content-addressing) shows which edits count as a change.
+`blood test` caches each test's result, keyed by everything the test reaches. If the test's code, its dependencies and the compiler are all unchanged, it isn't run again and shows up as `cached`. [Content addressing](content-addressing) shows which edits count as a change.
 
 Naming a file runs the tests in its sibling `*_tests.blood` file and in the functions one step up the call graph. If a name would select more than 500 tests, add `--all-reaching`. A run that matches no test exits with status 2.
 
@@ -144,7 +144,7 @@ test "runs only on Linux" { assert true }
 | `@tag("slow", "net")` | Labels it for `blood test --tag slow` and `--skip-tag slow` |
 | `@target(os: "linux")` | Runs it only on that system. Repeat `os:` for more than one |
 
-The same attributes work on a [`prop`](property-testing#prop-the-short-form), a test that gets generated values.
+The same attributes work on a [`prop`](property-testing#prop-the-short-form), which is a test that Blood runs with generated values.
 
 ## Budgets in tests
 
@@ -166,8 +166,8 @@ test "sum doesn't allocate" {
 }
 ```
 
-If `sum` ever allocates, the test traps with `heap_budget_exceeded` at the allocation that broke the budget. A budget stops the function it's on from being inlined, which is why this one is on a small wrapper.
+If `sum` ever allocates, the test traps with `heap_budget_exceeded` at the allocation that broke the budget. The compiler never inlines a function that has a budget, so put the budget on a small wrapper like this one instead of on `sum`.
 
 ## Property tests and model checking
 
-[Property tests](property-testing) run on generated input and shrink any failure. [Model checking](model-checking) checks every reachable state of a model you write.
+[Property tests](property-testing) run your checks on generated input. When one fails, Blood cuts the input down to the smallest case that still fails. [Model checking](model-checking) explores every state that a model you write can reach.

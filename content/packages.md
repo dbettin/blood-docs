@@ -3,6 +3,8 @@ title: Using packages
 description: blood pkg add fetches a package and records its exact version in package.lock.
 ---
 
+Most packages come straight from a Git repository: Blood has no central registry.
+
 ## The manifest file
 
 Each package has a `package.blood`. It holds a plain Blood value that the compiler reads with its own lexer, so the syntax and the error messages are the same as in your code. Only `name` is required:
@@ -30,11 +32,11 @@ Package {
 }
 ```
 
-Each `Dep` says where a package comes from and what it may do, and each `Grant` approves something one of your dependencies depends on. [Package format](package-format) lists every field of `package.blood`, `workspace.blood` and `package.lock`.
+A `Dep` names a package you use, where it comes from and which capabilities (permissions such as `.Fs` or `.Net`) it gets. A `Grant` approves capabilities for a package further down the chain, one that your dependencies pull in. [Package format](package-format) lists every field of `package.blood`, `workspace.blood` and `package.lock`.
 
 ## Several packages in one project
 
-A `workspace.blood` at the top of a project groups its packages, so they can depend on each other by name and share one lock file and one compiler version. `blood new --workspace` creates one:
+A `workspace.blood` at the top of a project groups its packages. Members depend on each other by name and share one lock file and one compiler version. `blood new --workspace` creates one:
 
 ```blood show title="workspace.blood"
 Workspace { members: ["app", "pkg/*"] }
@@ -44,7 +46,7 @@ A command run at the root covers every member unless you name what to check or t
 
 ## blood pkg
 
-Every `pkg` subcommand edits manifests or the cache without opening the store, so they're fast.
+The `pkg` subcommands are fast because they only edit manifests or the cache and never open the store.
 
 ### add
 
@@ -86,9 +88,9 @@ pkg: authority approval required (no files modified)
 
 Paste them into the manifest, or rerun with the flags it names, then run `blood pkg lock`.
 
-Blood's own packages always come from your compiler's release tag, so `csv@ref`, `--tag`, `--branch` and `--rev` are refused for them. To use another version, add it from Git, as in the `--path pkg/csv` line above.
+Blood's own packages always come from the release tag of the compiler you run. Because of that, `add` refuses `csv@ref`, `--tag`, `--branch` and `--rev` for them. To use another version, add it from Git, as in the `--path pkg/csv` line above.
 
-A compiler built from source between releases can keep the last version number while `std` changes. To match that build, point each direct dependency at its full lowercase commit SHA: change `http`'s `source` to `.Git { url: "https://github.com/anomalyco/blood.git", rev: "SHA", path: "pkg/http" }`, keep its `caps` and your grants, and run `blood pkg lock`. Its siblings from the same repository follow that commit.
+A compiler you build from source between releases can still report the last version number while `std` has changed. To match that build, point each direct dependency at its full lowercase commit SHA. For `http`, change its `source` to `.Git { url: "https://github.com/anomalyco/blood.git", rev: "SHA", path: "pkg/http" }`, keep its `caps` and your grants, and run `blood pkg lock`. Other packages from the same repository then follow that commit.
 
 ### remove, update, lock, fetch
 
@@ -101,7 +103,7 @@ blood pkg fetch [--offline]                       # download everything locked
 
 ### why and info
 
-`why` shows every chain that pulls a package in, and what it may do:
+`why` shows every chain of dependencies that pulls a package in, along with what the package is allowed to do:
 
 ```text
 $ blood pkg why tls
@@ -140,7 +142,7 @@ Others add it with `blood pkg add github:you/mylib@v0.1.0`, plus `--path` for a 
 
 ## Compiler version
 
-`toolchain: "X.Y.Z"` pins the compiler, with no leading `v`. When you run `blood` in that folder or below, it switches to that version before loading the project, and downloads it if you don't have it.
+`toolchain: "X.Y.Z"` pins the compiler version (write it without a leading `v`). When you run `blood` in that folder or below, it switches to that version before loading the project. If you don't have that version yet, it downloads it.
 
 Since 0.0.23, each release refuses a pin older than itself, and the command exits 2:
 
@@ -148,7 +150,7 @@ Since 0.0.23, each release refuses a pin older than itself, and the command exit
 blood: ./package.blood pins Blood 0.0.23, which is older than the minimum allowed checkout pin 0.0.24; raise the pin, or set BLOOD_TOOLCHAIN=0.0.23 (or BLOOD_TOOLCHAIN=local) if you trust this checkout
 ```
 
-To raise the pin, run `blood toolchain use {{VERSION}}`. `blood toolchain use` still writes an older version without complaint, so check the pin you write. Set `BLOOD_TOOLCHAIN` only if you trust the checkout. Caches rebuild on their own when the version changes.
+To raise the pin, run `blood toolchain use {{VERSION}}`. Check the version you pass, because `blood toolchain use` writes an older one without complaint. Set `BLOOD_TOOLCHAIN` only for a checkout you trust. When the version changes, caches rebuild on their own.
 
 ```sh
 blood toolchain use {{VERSION}}       # write the pin
@@ -174,4 +176,4 @@ Run `blood pkg update` after changing the version, because Blood's own packages 
 | `BLOOD_PKG_ALLOW_LOCAL=1` | For testing: lets packages you fetch depend on local `file://` repositories. Your own `deps` never need it |
 | `BLOOD_STD_STORE` | Another prebuilt standard library; `0` for none. A path is ignored when `blood` switches to another version |
 
-`check`, `test` and `build` read these variables as well as `blood pkg`, so keep them set for every command. For a private GitHub repository, run `gh auth login` for compilers, and set up Git credentials for packages, for example with `gh auth setup-git`.
+Keep these variables set for every command, because `check`, `test` and `build` read them as well as `blood pkg`. For a private GitHub repository, run `gh auth login` for compilers, and set up Git credentials for packages, for example with `gh auth setup-git`.

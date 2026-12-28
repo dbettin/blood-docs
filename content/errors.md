@@ -1,13 +1,13 @@
 ---
 title: Errors
-description: A function lists the errors it can raise, and its callers must handle them or list them too.
+description: A function lists the errors it can raise. Each caller has to handle them or list them in its own signature.
 ---
 
-Blood separates **failures**, which a program should expect and handle, from **traps**, which stop it. A missing file is a failure. An index out of range is a bug, and it traps.
+Blood has two kinds of error. A **failure** is something your program should expect and handle, like a missing file. A **trap** stops the program. An index out of range is a bug, and it traps.
 
 ## Declare what can fail
 
-`parse_small` can fail on an empty or malformed string and on a number over 100, so its signature names both error types in `fails`:
+`parse_small` fails with a `ParseError` on an empty or malformed string and with `TooBig` on a number over 100. Its signature names both types in `fails`:
 
 ```blood
 @derive(Show)
@@ -36,7 +36,7 @@ test "parse_small accepts digits only" {
 }
 ```
 
-`fail .Empty` finds the type from the `fails` list, because only `ParseError` has a variant called `Empty`. An error type is any struct or enum that can be dropped.
+In `fail .Empty` you can leave out the type name. The compiler finds it in the `fails` list, because only `ParseError` has a variant called `Empty`. Any struct or enum that can be dropped can be an error type.
 
 If a function raises an error its `fails` list doesn't name, the checker refuses it with `unhandled_failure`:
 
@@ -52,7 +52,7 @@ A test doesn't need a `fails` list, because the compiler infers one for it.
 
 ## Passing failures up with ?
 
-`?` after a call passes any failure up to the caller, whose `fails` list must include it:
+Writing `?` after a call passes any failure from it up to your function's caller. Your function's `fails` list has to include those errors:
 
 ```blood
 pub fn read_port(text: str) -> u64 fails { std.Malformed, std.Overflow } {
@@ -113,16 +113,16 @@ test "try catch" {
 }
 ```
 
-A `catch` must cover every failure the `try` block can raise, which for an enum error means naming each variant. You can join patterns with `|`, even across error types, and end with `_ => ?` to pass the rest on or `_ => value` to replace it.
+A `catch` must cover every failure the `try` block can raise. For an enum error, that means naming each variant. You can join patterns with `|`, even across error types. To handle only some of them, end with `_ => ?` to pass the rest on, or with `_ => value` to replace them.
 
-A last arm `e => ...` catches whatever the earlier arms didn't. When that leaves a single type that has `Show`, you can print it with `"$e"`, but when it leaves several you can only `fail e` again.
+A last arm `e => ...` catches whatever the earlier arms didn't. If what's left is a single type that has `Show`, you can print it with `"$e"`. If several types are left, all you can do with `e` is `fail e` again.
 
 > [!TIP]
 > The linter warns when a catch-all throws an error away silently (`SilentCatch`, `EmptyCatchSwallow`). Name the errors you expect and pass the rest on.
 
 ### try without catch
 
-`try f()` or `try { ... }` without a `catch` turns a call that fails with one error type into a `Result` value. When it can fail in several ways and you only care whether it worked, ask for an `Option`:
+`try f()` or `try { ... }` without a `catch` turns a call that fails with one error type into a `Result` value. When the call can fail in several ways and you only care whether it worked, declare the result as an `Option`:
 
 ```blood
 pub struct Empty {}
@@ -141,11 +141,11 @@ test "try to a value" {
 }
 ```
 
-`std.num.parse_u64` can fail with `std.Malformed` or `std.Overflow`, so it can't become a single `Result`, and the `Option` form drops which one it was.
+Because `std.num.parse_u64` can fail with either `std.Malformed` or `std.Overflow`, it can't become a single `Result`. The `Option` form only tells you whether it worked.
 
 ## main and exit codes
 
-`main` returns `()` or a `u8` exit status. If a failure reaches the top uncaught, the program prints `blood failure:` and exits with 1, so catch it when you want your own message:
+`main` returns `()` or a `u8` exit status. If a failure reaches the top uncaught, the program prints `blood failure:` and exits with 1. To print your own message instead, catch the failure in `main`:
 
 ```blood
 @derive(Show)
@@ -170,7 +170,7 @@ pub fn main() -> u8 needs { std.sys.Stdio } {
 
 ## Cleanup
 
-`defer` runs when the block exits by any route, including a failure, and `errdefer` runs only on failure.
+A `defer` runs however the block exits, failure included. An `errdefer` runs only on failure.
 
 ```blood
 pub fn write_line(path: str, line: str) needs { std.sys.Fs } fails { std.sys.IoError } {
@@ -187,7 +187,7 @@ test "write a line" {
 }
 ```
 
-`std.os.Fd` is [linear](linear-types), so the program must close it exactly once on every path, and `defer` makes sure it does. When the cleanup itself can fail, `defer close(move fd)?` passes that failure up on a normal exit, but if the block is already failing the first failure wins.
+`std.os.Fd` is [linear](linear-types), which means the compiler makes you close it exactly once on every path. Here the `defer` does that. If the cleanup itself can fail, write `defer close(move fd)?`. On a normal exit that passes the close failure up; if the block is already failing, the first failure wins.
 
 Code inside a `defer` can't jump out with `?` or `return` (`jump_out_of_defer`).
 
@@ -207,4 +207,4 @@ When a trap fires, `blood test` prints `blood trap: <code>` and a built program 
 | `step_budget_exceeded`, `heap_budget_exceeded`, `buffer_copy_budget_exceeded` | A `@budget` was broken |
 | `empty_read`, `use_after_free`, `double_free`, `change_under_view` | A run-time [ownership](ownership) check failed |
 
-Traps skip `defer`, so if a situation can happen when the program is used correctly, make it a failure instead.
+Traps skip `defer`. Anything that can happen when the program is used correctly should be a failure instead.

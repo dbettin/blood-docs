@@ -1,6 +1,6 @@
 ---
 title: Testing overview
-description: Tests go in test blocks next to the code they check, and blood test runs them.
+description: You write tests in test blocks next to the code they check and run them with blood test.
 ---
 
 Most tests check one example. Blood can also generate the inputs, search every state of a design, or fail the disk and the network partway through a run.
@@ -11,7 +11,7 @@ Most tests check one example. Blood can also generate the inputs, search every s
 
 ## Example and property tests
 
-The first test here checks one case. The second states a rule, and Blood generates row counts to look for one that breaks it:
+The first test checks one case. The second states a rule for any row count, and Blood generates counts to try to break it:
 
 ```blood
 pub fn page_count(rows: u64) -> u64 { (rows + 24) / 25 }
@@ -28,7 +28,7 @@ test "every row fits on a page" (seed: u64, mut random: std.Tape) {
 
 ## Files, clocks and networks
 
-A function gets files, the clock and the network through [services](effects), and a test has to provide them. If you leave one out, the test doesn't compile. It never falls back to your real disk.
+A function that reads files or the clock lists them in its `needs`. Each is a [service](effects), a set of operations the caller supplies, and a test has to `provide` all of them. If you leave one out, the test doesn't compile. It never falls back to your real disk.
 
 ## Which kind to write
 

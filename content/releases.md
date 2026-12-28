@@ -3,17 +3,17 @@ title: Known bugs and upgrading
 description: Expect to change some of your code when you move to a new Blood release.
 ---
 
-Every example on this site was compiled and tested with Blood {{VERSION}}. The official notes for each release, and what's waiting for the next one, are in the [changelog](changes).
+Every example on this site was compiled and tested with Blood {{VERSION}}. The [changelog](changes) has the official notes for each release and what's waiting for the next one.
 
-Blood is pre-alpha. Until 1.0, any release can change the syntax, the APIs or the local cache format, with no promise of compatibility.
+Blood is pre-alpha. Until 1.0, any release can change the syntax, the APIs or the local cache format. Nothing promises compatibility between releases.
 
-Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages. Don't use them in production. For production TLS, put a proxy such as Caddy, nginx, HAProxy or Cloudflare in front of a Blood server, or call an audited C library over [FFI](ffi).
+Blood's cryptography and TLS code hasn't been audited. That covers `std.crypto`, BLAKE3 in `std.hash`, and the `bls`, `jwt`, `kzg`, `merkle`, `secp256k1`, `tls`, `tls.io` and `http.tls` packages. Don't use them in production. For production TLS, put a proxy such as Caddy or nginx in front of a Blood server, or call an audited C library over [FFI](ffi).
 
 ## Known bugs
 
 These bugs are still in blood 0.0.25.
 
-If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug and later notes don't, but it's still there:
+If a call passes a value and also changes it in a later argument, as in `f(p, g(mut p))`, `f` can see `p` after `g` changed it. In this example `read` returns 11 where you'd expect 1. The 0.0.19 notes listed this bug. Later notes dropped it, but it's still there:
 
 ```blood show
 let p = P { x: 1 }
@@ -39,9 +39,9 @@ test "copy before the call" {
 
 Passing a `view Vec<T>` or `view Bytes` to a function that takes `[T]` is refused with a type mismatch such as ``expected `[u64]`, found `view std.Vec<u64>` ``. The 0.0.20 notes said direct passing would come back in 0.0.21, but it hasn't yet ([#3077](https://github.com/anomalyco/blood/issues/3077)). Pass `v.view_of()` instead, or call a method on it directly.
 
-Passing a slice to a function that clones it is refused too: `fn first(s: str) -> str { owned(s[..1]) }`, where `owned` returns `s.clone()`, fails with `view_escapes`. The fix for [#363](https://github.com/anomalyco/blood/issues/363) isn't released ([#3109](https://github.com/anomalyco/blood/issues/3109)).
+Passing a slice to a function that clones it is refused too. If `owned` returns `s.clone()`, then `fn first(s: str) -> str { owned(s[..1]) }` fails with `view_escapes`. The fix for [#363](https://github.com/anomalyco/blood/issues/363) isn't released ([#3109](https://github.com/anomalyco/blood/issues/3109)).
 
-For anything else, search the [open issues](https://github.com/anomalyco/blood/issues). Features that are missing by design or not built yet aren't bugs, and they're listed under [Missing features](missing-features).
+For anything else, search the [open issues](https://github.com/anomalyco/blood/issues). Features that are missing by design or not built yet aren't bugs; [Missing features](missing-features) lists them.
 
 ## Downloads
 
@@ -52,23 +52,23 @@ For anything else, search the [open issues](https://github.com/anomalyco/blood/i
 | `blood-{{VERSION}}-linux-arm64.tar.gz` | Linux arm64 |
 | `blood-{{VERSION}}-windows-x86_64.zip` | Windows 10 or 11 x86-64 with AVX2. Experimental |
 
-Linux needs glibc 2.27+ and Clang 16+, and musl isn't supported. On Windows, the compiler needs Clang 16+, `lld-link` and Visual Studio Build Tools with a Windows SDK. It stops with an illegal-instruction error on a CPU without AVX2 ([#3129](https://github.com/anomalyco/blood/issues/3129)).
+On Linux you need glibc 2.27+ and Clang 16+. musl isn't supported. On Windows, the compiler needs Clang 16+, `lld-link` and Visual Studio Build Tools with a Windows SDK. It stops with an illegal-instruction error on a CPU without AVX2 ([#3129](https://github.com/anomalyco/blood/issues/3129)).
 
 The [installer](install) picks the right archive. The [GitHub release](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}) also has `UPGRADE.md`, `api-diff.txt`, `api-sigs.tar.gz` (the `std` and package signatures) and `SHA256SUMS.txt`, with a checksum for each file. The archives are also on `anoma.ly/release`. They're built by private CI and aren't byte-for-byte reproducible.
 
 ## Upgrading
 
-On macOS and Linux, `blood update` gets the newest compiler. It only runs when you ask, and downloads only from `anoma.ly/release`. On Windows, run the [installer](install#windows) again.
+On macOS and Linux, `blood update` gets the newest compiler. It runs only when you ask, and it downloads only from `anoma.ly/release`. On Windows, run the [installer](install#windows) again.
 
-A project that [pins](packages#compiler-version) a version keeps using it, and on macOS and Linux Blood downloads that version if you don't have it. Move the pin when you're ready:
+A project can [pin](packages#compiler-version) a compiler version by setting `toolchain: "X.Y.Z"`. It keeps using that version after you update, and on macOS and Linux Blood downloads it if you don't have it. Move the pin when you're ready:
 
 ```sh
 blood toolchain use {{VERSION}}
 ```
 
-Caches rebuild on the first run after an upgrade. Make the changes the tables below list for every release between your old version and the new one, then run `blood check` and `blood test`. A pin older than the compiler is refused, as [Using packages](packages#compiler-version) explains.
+Caches rebuild on the first run after an upgrade. Work through the changes listed for every release between your old version and the new one, then run `blood check` and `blood test`. A pin older than the compiler is refused, as [Using packages](packages#compiler-version) explains.
 
-Every release ships its notes next to the compiler, so you can read them offline: `UPGRADE.md` says what changed, and `api-diff.txt` lists every `std` and package signature that did.
+Every release ships its notes next to the compiler, so you can read them offline. Look for `UPGRADE.md`, which describes the changes, and `api-diff.txt`, with every `std` and package signature that changed:
 
 ```sh
 ls ~/.blood/toolchains/v{{VERSION}}/share/migrations/
@@ -163,7 +163,7 @@ Many of the 679 "removed" entries in the 0.0.21 `api-diff.txt` come back under "
 
 ### To 0.0.20
 
-The cache format changed, and `sql.sqlite.Memory`, `MemoryWith` and `Open` now need `std.sys.Clock`. The rest is under [0.0.20 below](#major-features-by-release).
+The cache format changed. `sql.sqlite.Memory`, `MemoryWith` and `Open` now need `std.sys.Clock`. The rest is under [0.0.20 below](#major-features-by-release).
 
 ### From 0.0.19
 
@@ -209,9 +209,9 @@ Open a release to see its main changes.
 - Caches live in `~/.cache/blood`, outside your project.
 - `blood rewrite --pass NAME` updates older syntax, one pass at a time.
 - Breakpoints work in VS Code, and Neovim gets indentation, folds and language server instructions.
-- Fixes nested loops over pairs that 0.0.21 and 0.0.22 could compile wrongly ([#4872](https://github.com/anomalyco/blood/issues/4872)).
+- Nested loops over pairs, which 0.0.21 and 0.0.22 could compile wrongly, are fixed ([#4872](https://github.com/anomalyco/blood/issues/4872)).
 - `blood lint --fix` no longer adds `@derive(Copy)` by itself.
-- New `html` and `mcp` packages.
+- There are new `html` and `mcp` packages.
 
 </details>
 
@@ -229,10 +229,10 @@ Open a release to see its main changes.
 <details class="rel">
 <summary><b>0.0.21</b> · 2026-12-23 · Windows archive</summary>
 
-- A Windows x86-64 compiler archive, built and checked with every release.
+- There's a Windows x86-64 compiler archive, built and checked with every release.
 - `Mutex.with` and `try_with` take closures that fail. `with_try` is gone.
-- Deterministic builds, a faster warm `blood check FILE`, and better `--symbols` debug info.
-- Fixes for the 0.0.20 known bugs #61, #276 and the duplicate `priv impl`.
+- Builds are deterministic. A warm `blood check FILE` is faster, and `--symbols` gives better debug info.
+- The 0.0.20 known bugs #61, #276 and the duplicate `priv impl` are fixed.
 - WASI programs can print.
 
 </details>
@@ -240,7 +240,7 @@ Open a release to see its main changes.
 <details class="rel">
 <summary><b>0.0.20</b> · 2026-12-23 · patch release</summary>
 
-0.0.20 fixed several memory-safety bugs in the ownership checker. It also stopped private traits and implementations you haven't imported from taking over method calls and `@derive` across packages or `std`. `blood update` gets releases from `anoma.ly/release` only, and command logging to `~/.blood/calls.jsonl` stays off unless you set `BLOOD_CALLS`.
+0.0.20 fixed several memory-safety bugs in the ownership checker. It also stopped private traits and implementations you haven't imported from taking over method calls and `@derive` across packages or `std`. `blood update` gets releases only from `anoma.ly/release`. Command logging to `~/.blood/calls.jsonl` stays off unless you set `BLOOD_CALLS`.
 
 | Change | What to do |
 |---|---|
@@ -250,18 +250,18 @@ Open a release to see its main changes.
 | Passing a `view Vec<T>` or `view Bytes` straight to a function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.25 (see [Known bugs](#known-bugs)). |
 | In `ui.engine`, `DisplayedDrag` and `DisplayedInput` became `DisplayedRect`, and `drag_in_list` and `input_in_list` became `rect_in_list`. | Rename, if you use the engine directly. |
 
-The [0.0.20 release notes](https://github.com/anomalyco/blood/releases/tag/v0.0.20) listed one known issue, `wasm32` builds failing with Clang 16 to 18 on Ubuntu 24.04 ([#307](https://github.com/anomalyco/blood/issues/307)), which 0.0.21 fixes.
+The [0.0.20 release notes](https://github.com/anomalyco/blood/releases/tag/v0.0.20) listed one known issue: `wasm32` builds failed with Clang 16 to 18 on Ubuntu 24.04 ([#307](https://github.com/anomalyco/blood/issues/307)). 0.0.21 fixes it.
 
 </details>
 
 <details class="rel">
 <summary><b>0.0.19</b> · 2026-12-22 · first public release</summary>
 
-- A self-hosting compiler and `std`, both written in Blood, for macOS arm64 and Linux x86-64 and arm64.
-- Incremental `check`, `test`, `lint` and `build` that rerun only what a change affects.
-- [Typed effects](effects): `needs`, `fails`, and `service`, `layer` and `provide` for swapping real and fake services.
-- [Ownership](ownership) with no garbage collector and no lifetime annotations.
-- [Package permissions](capabilities), and about 90 packages in the repository.
-- The [agent skill](agent-skill) and upgrade notes bundled in every archive.
+- The compiler and `std` are both written in Blood, and the compiler is self-hosting. It runs on macOS arm64 and on Linux x86-64 and arm64.
+- `check`, `test`, `lint` and `build` are incremental: they rerun only what a change affects.
+- [Typed effects](effects) arrive. A function declares what it uses with `needs` and how it fails with `fails`, and `service`, `layer` and `provide` let you swap real services for fakes.
+- [Ownership](ownership) manages memory with no garbage collector and no lifetime annotations.
+- [Package permissions](capabilities) arrive, and the repository has about 90 packages.
+- Every archive bundles the [agent skill](agent-skill) and upgrade notes.
 
 </details>

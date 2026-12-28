@@ -1,9 +1,9 @@
 ---
 title: Debugging
-description: A Blood program that traps prints the file, line and call stack, and a --symbols build lets gdb or VS Code stop on a line and show your variables.
+description: When a Blood program traps, it prints the file, line and call stack. Build with --symbols and gdb or VS Code can stop on a line and show your variables.
 ---
 
-When a program divides by zero, indexes past the end or breaks a contract, it stops with a [trap](diagnostics#runtime-traps-and-exit-codes), prints where, and exits with status 101:
+When a program divides by zero or breaks a contract, it stops with a [trap](diagnostics#runtime-traps-and-exit-codes). It prints where that happened and exits with status 101:
 
 ```text
 $ ./hello
@@ -14,9 +14,9 @@ backtrace:
   #2 main (0x5641a9bb7379)
 ```
 
-The first line comes from the compiler and names the file and line even in a release build without symbols. The backtrace depends on the build. With `--dev` it lists every Blood function, but a release build inlines small functions such as `average` into their callers, and without `--symbols` it prints bare addresses.
+The first line comes from the compiler, so it names the file and line even in a release build without symbols. The backtrace depends on how you built. With `--dev` it lists every Blood function. A release build inlines small functions like `average` into their callers. Without `--symbols` you get bare addresses.
 
-To see a value without stopping the program, use [`dbg(x)`](testing#debugging-output), which prints it with its location in a `--dev` build. `blood test --show-output` shows what passing tests printed.
+To see a value without stopping the program, use [`dbg(x)`](testing#debugging-output). In a `--dev` build it prints the value along with its location. `blood test --show-output` shows what passing tests printed.
 
 ## Stepping through a program
 
@@ -27,7 +27,7 @@ blood build --dev --symbols -o hello
 gdb ./hello
 ```
 
-On Linux, gdb reads the debug information directly, and a breakpoint takes a file and line or a function's full name:
+On Linux, gdb reads the debug information directly. You can break on a file and line or on a function's full name:
 
 ```text
 (gdb) break main.blood:11
@@ -44,11 +44,11 @@ $1 = {{id = 1, cents = 250}, {id = 2, cents = 400}}
 #1  0x000055555555fb51 in hello.main () at main.blood:17
 ```
 
-`next`, `step` and `finish` move through the code as they do for C. On a Mac, `blood build --symbols` also writes `hello.dSYM` when `dsymutil` works, and lldb reads it. `blood run --symbols` builds and runs in one step.
+`next`, `step` and `finish` work as they do for C. On a Mac, `blood build --symbols` also writes `hello.dSYM` for lldb to read, as long as `dsymutil` works. `blood run --symbols` builds and runs in one step.
 
 ## What the debugger can show
 
-Blood writes debug information that C debuggers understand only in part. With 0.0.24 and gdb 16:
+Blood writes debug information that C debuggers understand only in part. With Blood 0.0.24 and gdb 16, you get this:
 
 | In your code | In the debugger |
 |---|---|
@@ -58,7 +58,7 @@ Blood writes debug information that C debuggers understand only in part. With 0.
 | `str`, tuples, enums (including `Option` and `Result`) | Nothing useful yet |
 | Some locals, such as ones the compiler kept in a register | Missing |
 
-Plain lldb on Linux stops at breakpoints and prints the call stack, but shows no variables, because it doesn't recognize the language.
+Plain lldb on Linux stops at breakpoints and prints the call stack. It shows no variables, because it doesn't recognize the language.
 
 ## Breaking on a trap
 
@@ -79,11 +79,11 @@ The names are undocumented internals of Blood's runtime and may change between r
 
 ## In VS Code
 
-Blood's own VS Code extension lets you set breakpoints in `.blood` files, and the CodeLLDB extension runs the program. The upstream [debugger setup](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/textmate/README.md#debug-a-program) has the `tasks.json` that builds with `--dev --symbols` and the `launch.json` that starts it. Press F5, then F10 to go to the next line and F11 to step into a call. The project tested it with VS Code 1.151 and CodeLLDB 1.12.3 on Linux, and it shows the same kinds of values as the table above.
+Blood's own VS Code extension lets you set breakpoints in `.blood` files. The program itself runs under the CodeLLDB extension. The upstream [debugger setup](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/textmate/README.md#debug-a-program) has the `tasks.json` that builds with `--dev --symbols` and the `launch.json` that starts it. Press F5, then F10 to go to the next line and F11 to step into a call. The Blood project tested this with VS Code 1.151 and CodeLLDB 1.12.3 on Linux. It shows the same kinds of values that gdb does.
 
 ## Debugging a test
 
-A failing test prints the same trap line and backtrace, plus a command to run it again. To see what happened just before the trap, `blood test --trace NAME` runs that one test in Blood's interpreter and prints its last 256 steps and the values on the stack when it stopped:
+A failing test prints the same trap line and backtrace, plus a command to run it again. To see what happened just before the trap, run `blood test --trace NAME`. It runs that one test in Blood's interpreter, then prints the last 256 steps and the values on the stack when the test stopped:
 
 ```text
 $ blood test --trace 'average of nothing'

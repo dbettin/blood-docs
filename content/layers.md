@@ -1,15 +1,15 @@
 ---
 title: Layers in depth
-description: A provide block picks the layer for each service, and one layer can wrap another.
+description: A layer is one implementation of a service; a provide block chooses which one your code gets. Layers can keep state and wrap other layers.
 ---
 
-A layer is an implementation of a [service](effects). A `Notes` service might have one layer that keeps notes in memory and another that keeps them in a database. The code that saves a note is the same for both.
+A [service](effects) is a set of operations, like `Notes.save`, that a function can call once it lists the service in `needs`. A layer is one implementation of a service. A `Notes` service might have one layer that keeps notes in memory and another that keeps them in a database; the code that saves a note is the same for both.
 
-A small layer is only a few functions, but a layer can also keep state, open a connection when its `provide` block starts and close it when the block ends, or wrap another layer to add logging.
+A small layer is only a few functions. Bigger layers keep state, or open a connection when their `provide` block starts and close it when the block ends. A layer can also wrap another layer, for example to add logging.
 
 ## State in a layer
 
-A layer can keep state in `let` fields, and that state lives as long as the `provide` block that built it.
+A layer keeps state in `let` fields. The state lives as long as the `provide` block that built the layer.
 
 ```blood
 pub service Notes {
@@ -45,9 +45,9 @@ test "memory notes" {
 }
 ```
 
-Operations can read layer state, but to change it you keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so do the work in small helper functions that take the state as a parameter.
+Operations can read layer state directly. To change it, keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so the example does its work in helpers like `save_in`, which take the state as a parameter.
 
-A layer can also take parameters, by `view` or `move`, and declare `fails` for errors while it's being built. `let` steps run in order when the `provide` block starts and are dropped in reverse order when it ends, while `defer` and `errdefer` steps register cleanup:
+A layer can also take parameters, by `view` or `move`. It can declare `fails` for errors that happen while it's being built. Its `let` steps run in order when the `provide` block starts, and they're dropped in reverse order when the block ends. `defer` and `errdefer` steps register cleanup:
 
 ```blood show
 pub layer Memory: sql.Db, Sqlite needs { std.sys.Clock } fails { sql.Error } {
@@ -62,7 +62,7 @@ That's the in-memory SQLite layer from `pkg/sql`. A layer can't capture a `mut` 
 
 ## Wrapping a layer
 
-A layer that needs the same service it provides wraps whatever is beneath it. Write the operations you change and `..` to pass the rest through:
+When a layer needs the same service it provides, it wraps whichever layer of that service sits beneath it. Write out the operations you want to change, then `..` to pass the rest through:
 
 ```blood
 pub service Log {
@@ -105,7 +105,7 @@ test "wrapping layers" {
 }
 ```
 
-Wrapping layers stack on top of the base layer wherever the base sits in the list, and they stack left to right, with the last one written closest to the body. In the test above, a write goes through `Log.Upper` first, then `Log.Stamped`, then `Log.Memory`. Layers called with arguments, such as `provide { Log.Memory, Log.Tag(2), Log.Tag(3) }`, follow the same rule, which puts `Log.Tag(3)` closest to the body.
+Wrapping layers go on top of the base layer wherever the base sits in the list. Among themselves they stack left to right, so the last one you write is closest to the body. In the test above, a write goes through `Log.Upper` first, then `Log.Stamped`, then `Log.Memory`. Layers that take arguments follow the same rule: in `provide { Log.Memory, Log.Tag(2), Log.Tag(3) }`, `Log.Tag(3)` is closest to the body.
 
 Up to 0.0.20, bare names like `Log.Upper` stacked in a fixed order that ignored the order you wrote. If you relied on that order, check your `provide` lists.
 
@@ -136,16 +136,22 @@ test "the last wrapper runs first" {
 
 ## How provide orders layers
 
-Within one `provide`, layers for different services can come in any order, because Blood sorts them by what they need. A layer that needs a service nobody provides is `missing_provider`, two layers for the same service that don't wrap each other are `ambiguous_provider`, and a cycle is `provider_cycle`.
+Within one `provide`, you can list layers for different services in any order. Blood sorts them by what they need. When it can't, you get one of these errors:
+
+| Problem | Error |
+|---|---|
+| A layer needs a service that nothing provides | `missing_provider` |
+| Two layers for the same service don't wrap each other | `ambiguous_provider` |
+| Layers need each other in a cycle | `provider_cycle` |
 
 To choose between layers that provide several services, write `Service = Layer`.
 
 ## Where provide is allowed
 
-Only roots, meaning `main` and tests, provide the system's services such as the file system and the network. A helper function can provide one only if that service is already in its own `needs`. Otherwise the checker refuses it with `service_wiring`, because a function that provided the file system to itself could use the disk without listing it in `needs`.
+Only `main` and tests provide the system's services, such as the file system and the network. Any other function can provide one only if that service is already in its own `needs`; otherwise the checker refuses it with `service_wiring`. Without this rule, a function could provide the file system to itself and use the disk without listing it in `needs`.
 
 Any function may write `provide { std.mem.Arena }`, because an [arena](memory#arenas) only hands out memory.
 
 ## Services that cross threads
 
-A service marked `shareable`, as most `std.sys` services are, can be used from worker threads in a pool. [Data-parallel workers](parallelism) can only reach shareable services.
+Worker threads in a pool can use a service that's marked `shareable`, and most `std.sys` services are. [Data-parallel workers](parallelism) can't use any other kind.

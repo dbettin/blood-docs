@@ -1,13 +1,13 @@
 ---
 title: Derive
-description: Write @derive above a type and the compiler fills in its equality, printing or JSON code.
+description: Write @derive above a type and the compiler generates code for it, like equality checks or JSON encoding.
 ---
 
-Code that compares two structs field by field, or turns one into JSON, is easy to get wrong when you write it by hand. `@derive` takes the names of the traits you want and generates that code from the type's definition.
+Code that compares two structs field by field, or turns one into JSON, is easy to get wrong when you write it by hand. You list the traits you want in `@derive(...)`, and the compiler generates that code from the type's definition.
 
 ## Available derives
 
-Each derive is a Blood function that runs at compile time. The compiler checks the generated code like code you wrote yourself, and regenerates it whenever the type changes.
+Each derive is a Blood function that runs at compile time. The compiler checks the generated code the same way it checks yours. When the type changes, the code is generated again.
 
 | Derive | Generates |
 |---|---|
@@ -60,9 +60,9 @@ test "json both ways" {
 }
 ```
 
-The `@std.Json` attributes on a field change how it's written, here renaming one key and leaving out an empty `Option`. For JSON you don't want to map to a type, `std.json.Cursor` walks a document without allocating, and `std.json.Doc` and `std.json.Pull` give tree and streaming access.
+The `@std.Json` attributes on a field change how it's written. If you don't want to map the JSON to a type, use `std.json.Cursor` to walk a document without allocating. There's also `std.json.Doc` for tree access and `std.json.Pull` for streaming.
 
-Some options go on a field or variant, and some go on the type itself, on a line of their own under `@derive`. A true/false option can be written bare, so `@std.Json(default)` means `default: true`.
+Some options go on a field or variant. Others go on the type itself, on their own line under `@derive`. You can write a true/false option bare: `@std.Json(default)` means `default: true`.
 
 | Option | Where | Effect |
 |---|---|---|
@@ -154,9 +154,9 @@ test "parse flags" {
 }
 ```
 
-A flag left off the command line takes the field's default value. When parsing fails, `cli.parse` fails with `cli.Usage`, and `cli.report(u)` prints the usage text and returns an exit code.
+A flag left off the command line takes the field's default value. If parsing fails, `cli.parse` fails with `cli.Usage`. Pass that to `cli.report(u)` to print the usage text and get an exit code back.
 
-To get subcommands, derive `cli.Command` on an enum, and each variant becomes a subcommand named in kebab case. A variant that holds only a command type can leave its field unnamed. `@derive(cli.Value)` lets a fieldless enum be an argument's type, and a `Vec` field takes the flag more than once:
+For subcommands, derive `cli.Command` on an enum. Each variant becomes a subcommand, named in kebab case. A variant that holds only a command type can leave its field unnamed. With `@derive(cli.Value)`, a fieldless enum can be an argument's type. A `Vec` field lets the user pass its flag more than once:
 
 ```blood
 @derive(Copy, Eq, cli.Value)
@@ -191,11 +191,11 @@ test "subcommands" {
 }
 ```
 
-In `main`, `cli.run<Notes> { n => ... }` parses the process's arguments, prints help and errors, and calls the closure with the result. [Command-line apps](command-line-apps) lists every attribute and explains environment variables, error styles and shell completions.
+In `main`, call `cli.run<Notes> { n => ... }`. It parses the process's arguments and prints help and errors itself, then calls the closure with the result. [Command-line apps](command-line-apps) lists every attribute and explains environment variables, error styles and shell completions.
 
 ## Configuration
 
-`@derive(config.Config)` reads a struct from the settings the `config` package loads from TOML, `.env` files, environment variables and overrides. Each field reads the key with its own name. `@config.Config(key: "server.port")` reads a different key, and `env: "PORT"` names a key that wins over it when present. A field with a default may be missing, and an `Option` field is `.None` when missing:
+`@derive(config.Config)` reads a struct from the settings the `config` package loads from TOML, `.env` files, environment variables and overrides. Each field reads the key with its own name. `@config.Config(key: "server.port")` reads a different key. Add `env: "PORT"` to name a key that takes priority over it whenever it's present. A field with a default can be missing. A missing `Option` field is `.None`:
 
 ```blood
 @derive(config.Config)
@@ -215,7 +215,7 @@ test "keys, env names and defaults" {
 }
 ```
 
-`env` doesn't read the process environment itself. Load the variables first with `Loader.with_env_keys` or `with_env_prefixed`. A value that's present but wrong, such as `PORT=abc`, fails instead of falling back to `key`, and the error names the key without printing the value.
+`env` doesn't read the process environment itself. Load the variables first with `Loader.with_env_keys` or `with_env_prefixed`. A value that's present but wrong, like `PORT=abc`, fails instead of falling back to `key`. The error names the key without printing the value.
 
 ## Struct of arrays
 
@@ -231,7 +231,7 @@ test "columns" {
 }
 ```
 
-`Star.SoA` stores all the `x` values in one `Vec` and all the `y` values in another, which is faster when a loop reads one field of many items. It has `push`, `pop`, `get_view`, `set`, `swap_remove`, views and an iterator.
+`Star.SoA` stores all the `x` values in one `Vec` and all the `y` values in another. That layout is faster when a loop reads one field of many items. It has `push`, `pop`, `get_view`, `set`, `swap_remove`, views and an iterator.
 
 ## Binary encoding
 
@@ -251,7 +251,7 @@ test "pack and unpack" {
 }
 ```
 
-Integers are variable-length and signed ones are zigzag-encoded, so this message takes 6 bytes. Decoding refuses non-canonical input.
+Because integers are variable-length and signed ones are zigzag-encoded, this message takes 6 bytes. Decoding refuses non-canonical input.
 
 ## C declarations
 
@@ -265,15 +265,15 @@ test "a C declaration from a Blood type" {
 }
 ```
 
-`abi.c_header` joins declarations into a header file, so C code and Blood code share one definition of the layout. [FFI](ffi) covers calling C from Blood.
+`abi.c_header` joins declarations into a header file, so that C code and Blood code share one definition of the layout. [FFI](ffi) explains how to call C from Blood.
 
 ## HTTP and SQL
 
-[HTTP and SQL](http-sql) covers `@derive(http.Api)`, which generates both a router and a typed client from a service, and `@derive(sql.Row)`, which maps query results to a struct.
+`@derive(http.Api)` generates a router and a typed client from a service. `@derive(sql.Row)` maps query results to a struct. [HTTP and SQL](http-sql) explains both.
 
 ## Writing a deriver
 
-A trait names the function that derives it with `@deriver`. That function receives a `std.meta.Schema` describing the type and returns a plan of definitions to add. It runs at compile time, under a [budget](comptime#budgets):
+A trait names the function that derives it with `@deriver`. That function receives a `std.meta.Schema` describing the type. It returns a plan of definitions to add, and it runs at compile time under a [budget](comptime#budgets):
 
 ```blood show
 @deriver(std.meta.derive_name, attrs: std.NameAttrs, uses: [std.text.concat])
@@ -282,20 +282,20 @@ pub trait std.Name {
 }
 ```
 
-Derivers build code with `quote { ... }`, splicing in pieces with `$x` and lists with `..$arms`. This is part of the deriver that numbers enum variants:
+A deriver builds code with `quote { ... }`. Inside the quote, `$x` splices in one piece of code and `..$arms` splices in a list. This is part of the deriver that numbers enum variants:
 
 ```blood show
 let x: std.meta.Expr = std.meta.param(mut b, 0u32)
 quote { match $x { ..$arms } }
 ```
 
-A deriver can only see the definitions its schema reached, so it can't invent names or reach into unrelated code. It can refuse a type with a message, such as "EnumTag expects an enum", which the compiler reports at the `@derive`. A deriver that refuses declares `fails { std.meta.Refused }` and fails with `std.meta.Refused { field, reason }`.
+A deriver sees only the definitions its schema reached. It can't invent names or look into unrelated code. It can refuse a type with a message like "EnumTag expects an enum", and the compiler reports that message at the `@derive`. To refuse, a deriver declares `fails { std.meta.Refused }` and fails with `std.meta.Refused { field, reason }`.
 
 `@deriver(expand_derives: [...])` bundles several derives under one name. `@derive(std.Enum)` is one of these bundles.
 
 ### Your own attributes
 
-Blood has no way to declare a free-standing `@name`. An attribute belongs to a trait: you list the keys it takes in a struct and pass that struct as `attrs:`, and then `@Columns(...)` can go on any field, variant or type header that derives `Columns`. This deriver lists a struct's column names. `name:` changes a field's name in the list, and `skip:` leaves the field out:
+You can't declare a free-standing `@name` in Blood. Every attribute belongs to a trait. You list the keys it takes in a struct and pass that struct to `@deriver` as `attrs:`. After that, `@Columns(...)` can go on any field, variant or type header that derives `Columns`. This deriver lists a struct's column names; `name:` changes a field's name in the list, and `skip:` leaves the field out:
 
 ```blood
 pub struct ColumnAttrs {
@@ -342,7 +342,7 @@ test "field attributes rename and skip columns" {
 }
 ```
 
-The deriver joins the names while it runs, so `columns()` returns a string literal. Field attributes arrive on `f.attrs`, variant attributes on `v.attrs`, and the type's own on `std.meta.def_attrs(s, s.target)`. Read them with these functions from `std.meta`:
+Because the deriver joins the names at compile time, `columns()` returns a string literal. A field's attributes are in `f.attrs` and a variant's are in `v.attrs`. To get the type's own, call `std.meta.def_attrs(s, s.target)`. Read them with these functions from `std.meta`:
 
 | Function | Returns |
 |---|---|
@@ -353,11 +353,11 @@ The deriver joins the names while it runs, so `columns()` returns a string liter
 | `attr_variant(attrs, key)` | A fieldless variant written as `.Name` |
 | `attr_fn(attrs, key)` | A function the user named, to call from generated code |
 
-The compiler checks every attribute against the struct before the deriver runs. A misspelled key fails with `unknown attribute key nmae`, a wrong value type with ``attribute key `skip` expects `bool`, got `str` ``, and deriving `Columns` on an enum fails with `Columns expects a struct`. All three point at the `@derive`. A key that has the same name as one of the trait's functions can also take a function, which is how `@std.Show(show: f)` works. `std.meta.call_or_override` writes a call to that function, or to the trait's own when the key isn't set.
+The compiler checks every attribute against the struct before the deriver runs. If you misspell a key, you get `unknown attribute key nmae`. A wrong value type gives ``attribute key `skip` expects `bool`, got `str` ``, and deriving `Columns` on an enum fails with `Columns expects a struct`. All three errors point at the `@derive`. When a key has the same name as one of the trait's functions, it can also take a function; that's how `@std.Show(show: f)` works. `std.meta.call_or_override` writes a call to that function, or to the trait's own when the key isn't set.
 
 ### Sharing another trait's attributes
 
-Two traits can read the same attributes. `attr_owner: Columns` gives a deriver the `@Columns(...)` settings without a second attribute for users to write. `std.FromName` does this with `@std.Name`, so one `text:` sets the name used for both printing and parsing.
+Two traits can read the same attributes. With `attr_owner: Columns`, a deriver reads the `@Columns(...)` settings, and users don't have to write a second attribute. `std.FromName` does this with `@std.Name`. One `text:` then sets the name for both printing and parsing.
 
 ### Generating extra functions and types
 
@@ -421,9 +421,9 @@ test "a companion function next to the type" {
 }
 ```
 
-`{T}` in a pattern stands for the type's name, `{attr:key}` for a value set in the type's attribute, and `{op}` for each operation when the target is a service. A trait that has methods lists `"default"` in `outputs` for its own impl. A deriver that returns an item `outputs` doesn't name fails with `trait has no declared @deriver outputs`. This is how `std.SoA` writes `Particle.SoA` and `http.Api` writes a router and client. `forward_derives: ["{T}.SoA"]` gives a generated type the same `std.Json`, `Eq` and `Show` derives as the target.
+In an `outputs` pattern, `{T}` stands for the type's name and `{attr:key}` for a value set in the type's attribute. When the target is a service, `{op}` stands for each of its operations. A trait that has methods lists `"default"` in `outputs` for its own impl. A deriver that returns an item `outputs` doesn't name fails with `trait has no declared @deriver outputs`. `std.SoA` uses this to write `Particle.SoA`, and `http.Api` uses it for its router and client. `forward_derives: ["{T}.SoA"]` gives a generated type the same `std.Json`, `Eq` and `Show` derives as the target.
 
-`@derive` also works on a function or a service. There the deriver reads a `DefShape.Fn` or `DefShape.Service` and returns `std.meta.define(...)` for one new function, or items such as a layer. `@derive(abi.C)` on a function and `@derive(http.Api)` on a service work this way.
+`@derive` also works on a function or a service. The deriver then reads a `DefShape.Fn` or `DefShape.Service`. It returns `std.meta.define(...)` for one new function, or items such as a layer (an implementation of a service). `@derive(abi.C)` on a function and `@derive(http.Api)` on a service work this way.
 
 ### `@deriver` options
 
@@ -439,7 +439,7 @@ test "a companion function next to the type" {
 
 ### Forwarding a trait through an enum
 
-`std.meta.derive_dispatch` is a ready-made deriver for your own traits. Put it on the trait, then derive the trait on an enum whose variants each hold one type that implements it. Each method matches the variant and calls the payload's own implementation, so you can use it where you'd want a trait object, without a heap allocation or a vtable:
+`std.meta.derive_dispatch` is a ready-made deriver for your own traits. Put it on the trait, then derive the trait on an enum whose variants each hold one type that implements it. Each generated method matches on the variant and calls the payload's own implementation. You can use the enum where you'd otherwise use a trait object, and it needs no heap allocation or vtable:
 
 ```blood
 @deriver(std.meta.derive_dispatch)
@@ -466,4 +466,4 @@ test "each payload uses its own impl" {
 }
 ```
 
-It also works on a struct with one field, but it refuses generic types. Since 0.0.21 it declares `fails { std.meta.Refused }`, so a deriver that calls it must declare that too.
+`derive_dispatch` also works on a struct with one field. It refuses generic types. Since 0.0.21 it declares `fails { std.meta.Refused }`, and any deriver that calls it must declare that too.

@@ -1,9 +1,9 @@
 ---
 title: Compiler overview
-description: The blood command checks, tests and builds your code, and after an edit it redoes only what the edit affects.
+description: The blood command checks, tests and builds your code. After an edit, it redoes only the work the edit affects.
 ---
 
-`blood` is also the package manager and the language server. It saves its results for each function and reuses the ones that are still valid, which makes the second run much faster than the first.
+`blood` is also the package manager and the language server. It saves its results for each function. On the next run it reuses every result your edit didn't invalidate, which is why the second run is much faster than the first.
 
 <figure class="ov" aria-label="After an edit to price, one function is checked again and three are reused">
 <ol class="ov-graph"><li class="hot"><code>price</code><span>edited, checked again</span></li><li><code>subtotal</code><span>reused</span></li><li><code>price_tag</code><span>reused</span></li><li><code>receipt</code><span>reused</span></li></ol>
@@ -22,7 +22,7 @@ On a generated project of about a million lines, `blood check` took 20 seconds t
 
 ## Errors
 
-An error gives a code, such as `use_after_move`, the line, and often a hint with the fix. [Compiler errors](diagnostics) explains the codes. If you don't know what type belongs somewhere, write a [typed hole](diagnostics#typed-holes) there and the compiler prints it.
+Each error has a code such as `use_after_move` and the line it happened on. Many also come with a hint that shows the fix. [Compiler errors](diagnostics) explains the codes. If you don't know what type belongs somewhere, write a [typed hole](diagnostics#typed-holes) there. The compiler prints the type for you.
 
 ## Crashes
 

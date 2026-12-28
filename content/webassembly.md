@@ -44,11 +44,13 @@ blood build words.count_words --target wasm32-unknown-unknown --emit cdylib -o w
 
 With blood 0.0.21, this module is 3,880 bytes, or 1,773 after gzip. It has no imports, so you don't need a JavaScript glue file or a WASI shim to load it. Its exports are `memory`, your function, `blood_alloc` and `blood_free` for passing data in, `__wasm_call_ctors`, and `__blood_last_trap_ptr`.
 
-Building for WebAssembly needs a Clang with the `wasm32` backend and `wasm-ld`. On a Mac, Apple's Clang lacks the backend, so install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them. Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18, which includes the Clang 18 that Ubuntu 24.04 ships ([#307](https://github.com/anomalyco/blood/issues/307)), and the fix is in 0.0.21. The module above was built with Clang 19, and [Cross-compiling](targets#webassembly) has the setup.
+To build for WebAssembly you need `wasm-ld` and a Clang with the `wasm32` backend. Apple's Clang doesn't have that backend. On a Mac, install Homebrew's `llvm` and `lld`, or point `BLOOD_CC` and `BLOOD_WASM_LD` at them.
+
+Blood 0.0.20 couldn't build `wasm32` with Clang 16 to 18 ([#307](https://github.com/anomalyco/blood/issues/307)). That range includes the Clang 18 that Ubuntu 24.04 ships. The fix is in 0.0.21. The module above was built with Clang 19; [Cross-compiling](targets#webassembly) has the setup.
 
 ## Calling it from JavaScript
 
-A `[u8]` parameter becomes two arguments, a pointer and a length. Allocate inside the module's memory, copy the bytes in, call, and free:
+In JavaScript, a `[u8]` parameter becomes two arguments: a pointer and a length. You allocate space inside the module's memory, copy the bytes there, make the call, and free the space:
 
 ```js title="run.mjs"
 import { readFile } from "node:fs/promises"
@@ -64,18 +66,18 @@ console.log(e.count_words(ptr, text.length))   // 3n
 e.blood_free(ptr, text.length)
 ```
 
-Other details of calling a module:
+A few more things matter when you call a module:
 
 - A `u64` comes back as a JavaScript `BigInt`, which is why the output is `3n`. A `u32` comes back as a signed number, so write `x >>> 0` to read it unsigned.
 - `blood_alloc` returns 0 when it fails.
 - When memory grows, typed array views on `memory.buffer` go stale, so make new ones after any call that might allocate.
 - If the module exports `__wasm_call_ctors()`, call it once before anything else.
-- A trap inside the module, such as a failed bounds check, runs `unreachable`, which JavaScript sees as a `WebAssembly.RuntimeError`.
+- A trap inside the module (a failed bounds check, say) runs `unreachable`. JavaScript sees that as a `WebAssembly.RuntimeError`.
 - A WebAssembly program runs on one thread, so `Tasks.width()` is 1 and `PoolTasks` runs each task inline.
 
 ## WASI
 
-The WASI target (`wasm32-wasi`, also spelled `wasm32-wasip1`, `wasip1` or `wasi`) builds a command-line program for a WASI runtime such as wasmtime. The program `blood new wapp` writes, which prints one line, builds and runs:
+The WASI target (`wasm32-wasi`, also spelled `wasm32-wasip1`, `wasip1` or `wasi`) builds a command-line program for a WASI runtime like wasmtime. Here's the program that `blood new wapp` creates, which prints one line, built and run:
 
 ```text
 $ blood build wapp.main --target wasm32-wasi -o app.wasm
@@ -84,9 +86,9 @@ $ wasmtime app.wasm
 hello from wapp
 ```
 
-It's 4,656 bytes and imports only `fd_write` and `proc_exit`. In 0.0.21 standard I/O through `std.sys.Stdio` is all the WASI target supports, and other system calls fail at the link: reading a file stops with `wasm-ld-19: error: lto.tmp: undefined symbol: open`, and `std.sys.Clock.now()` with `undefined symbol: __wasi_clock_time_get`.
+The binary is 4,656 bytes and imports only `fd_write` and `proc_exit`. In 0.0.21 the WASI target supports standard I/O through `std.sys.Stdio` and nothing else. Other system calls fail when the module is linked. Reading a file stops with `wasm-ld-19: error: lto.tmp: undefined symbol: open`, and calling `std.sys.Clock.now()` stops with `undefined symbol: __wasi_clock_time_get`.
 
-For anything more, use `wasm32-unknown-unknown` and pass data through exports, as above, or put file and network access behind [services](effects) the host provides.
+For anything more, build for `wasm32-unknown-unknown` and pass data through exports, as above. You can also put file and network access behind [services](effects) (interfaces your code lists in `needs`) and have the host provide them.
 
 ## Calling JavaScript from Blood
 
@@ -98,11 +100,11 @@ Blood's `ui` library uses this to run whole apps in the browser through `ui.web`
 
 ## SIMD
 
-WebAssembly builds turn on 128-bit SIMD, bulk memory and sign extension, and Blood's SIMD code in `std` (UTF-8 checks, JSON scanning, hashing) uses it. For engines without SIMD, set `BLOOD_CPU=generic` (or `BLOOD_CPU=-mno-simd128`, as Blood's guide spells it). In wasmtime with SIMD turned off, the default build of the WASI program above was refused with "SIMD support is not enabled", and the build with either setting ran.
+WebAssembly builds turn on 128-bit SIMD, bulk memory and sign extension. The SIMD code in `std` uses them for UTF-8 checks, JSON scanning and hashing. For engines without SIMD, set `BLOOD_CPU=generic` (or `BLOOD_CPU=-mno-simd128`, as Blood's guide spells it). With SIMD turned off, wasmtime refused the default build of the WASI program above with "SIMD support is not enabled". Built with either setting, the program ran.
 
 ## Size compared with Rust
 
-Blood's WebAssembly benchmark runs six workloads (two CSV passes, regex, NDJSON, BLAKE3, SHA-256) in one module, with the same work compiled from Rust's best crates. Both return identical checksums before anything is measured. The upstream table was measured with Blood 0.0.18 and Rust 1.100.1:
+Blood's WebAssembly benchmark runs six workloads (two CSV passes, regex, NDJSON, BLAKE3, SHA-256) in one module. The Rust version does the same work with Rust's best crates. Both have to return identical checksums before anything is measured. The upstream table was measured with Blood 0.0.18 and Rust 1.100.1:
 
 | Build | Blood gzip | Rust gzip |
 |---|---:|---:|
@@ -110,4 +112,4 @@ Blood's WebAssembly benchmark runs six workloads (two CSV passes, regex, NDJSON,
 | For size | **56,040 B** | 74,777 B |
 | For size, then `wasm-opt -Oz` | **52,093 B** | 71,464 B |
 
-That's 25% to 27% smaller after compression. Rebuilding the Blood half with 0.0.21 on Linux, with Clang 19 and `gzip -9 -n`, gave 73,800 bytes for the default build, 64,493 with `--opt z`, and 58,852 after `wasm-opt -Oz` (Binaryen 120). Those are 5%, 15% and 13% larger than the table, but still 14% to 23% below Rust's numbers, which weren't rebuilt. The upstream table doesn't say which flags its "for size" build used, so the last two may not be built the same way. The Blood half uses no `unsafe` code and keeps overflow checks on. The full table is on the [benchmarks](benchmarks#size) page.
+Blood's module is 25% to 27% smaller after compression. Rebuilt with 0.0.21 on Linux (Clang 19, `gzip -9 -n`), the Blood half came to 73,800 bytes for the default build, 64,493 with `--opt z`, and 58,852 after `wasm-opt -Oz` (Binaryen 120). That's 5%, 15% and 13% larger than the table. It's still 14% to 23% below Rust's numbers, which weren't rebuilt. The upstream table doesn't say which flags its "for size" build used, so the last two may not be built the same way. The Blood half uses no `unsafe` code and keeps overflow checks on. The full table is on the [benchmarks](benchmarks#size) page.

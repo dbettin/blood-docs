@@ -3,11 +3,11 @@ title: Property testing
 description: blood test can make up inputs for you, then shrink a failing one until it's easy to read.
 ---
 
-A test written by hand, such as "25 rows need one page", covers only a case you thought of. In a property test you state a rule that should hold for any input, such as "every row fits on some page", and the runner tries inputs against it. When one breaks the rule, Blood keeps looking for a smaller input that also breaks it, because a failure with 1 row is easier to debug than one with 535.
+An ordinary test, like "25 rows need one page", checks only a case you thought of. In a property test you write a rule that should hold for any input ("every row fits on some page"). The test runner then makes up inputs and checks the rule against each one. When an input breaks the rule, Blood keeps looking for a smaller one that also breaks it. A failure with 1 row is easier to debug than one with 535.
 
 ## A test with generated input
 
-Give a test a `seed: u64` and a `mut random: std.Tape`, and `blood test` runs it with input generated from the tape.
+To write one, give a `test` two parameters: `seed: u64` and `mut random: std.Tape`. The tape is where the test draws its random values from.
 
 ```blood
 pub fn page_count(rows: u64) -> u64 { (rows + 24) / 25 }
@@ -18,7 +18,7 @@ test "all rows fit on the pages" (seed: u64, mut random: std.Tape) {
 }
 ```
 
-By default it runs seeds 0 to 7, and when an assertion fails, Blood shrinks the input. This is what blood 0.0.21 printed for the buggy version `rows / 25`:
+By default `blood test` runs it with seeds 0 to 7. If an assertion fails, Blood shrinks the input. Here is what blood 0.0.21 printed for a buggy `page_count` that used `rows / 25`:
 
 ```text
 probe.all rows fit on the pages (depth 0, Direct) vm
@@ -57,11 +57,11 @@ test "halving the quantity never raises the total" (seed: u64, mut t: std.Tape) 
 }
 ```
 
-Blood shrinks the tape of recorded draws, so shrinking works for any type you can draw and you don't write a shrinker.
+When a test fails, Blood reruns it with fewer and smaller random choices until it finds the smallest input that still fails. It works on the recorded choices instead of on your values, which is why it can shrink any type you can draw and you never write a shrinker yourself.
 
 ## prop, the short form
 
-`prop` declares the same kind of test without the seed and the tape. List the values you want as parameters, and Blood draws them. It runs 100 cases unless you say otherwise:
+`prop` declares the same kind of test without the seed and the tape. You list the values you want as parameters and Blood draws them for you. A `prop` runs 100 cases unless you set another number:
 
 ```blood
 @derive(std.Draw, Show)
@@ -80,13 +80,13 @@ prop "a line costs at least its unit price" (l: Line) where l.qty > 0 {
 }
 ```
 
-A parameter can be any type you can draw, and `where` skips the cases that don't fit. Keep the filter loose, because a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts. `@trials(n)` sets the number of cases, `blood test --trials N` overrides it for one run, and `@seed(n)` fixes the seed. Failures shrink and print a `rerun` line as above. A `prop` runs on the VM and can't use `--engine native`.
+A parameter can be any type you can draw. A `where` clause skips the cases that don't fit, but keep it loose: a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts. `@trials(n)` sets the number of cases, and `blood test --trials N` overrides it for one run. `@seed(n)` fixes the seed. A failing `prop` shrinks and prints a `rerun` line the same way a `test` does. It runs on the VM and can't use `--engine native`.
 
-Use a `test` with a tape when one draw depends on another, as in the vault below.
+When one draw depends on another, use a `test` with a tape instead, as the vault example does.
 
 ## A bank vault
 
-This example comes from blood-lang.org. A vault takes deposits and withdrawals, and once it's locked its balance must never go down. The test draws up to ten random actions and checks the rule after each one. The version below has the fix, in which `Withdraw` returns early when the vault is locked.
+This example comes from blood-lang.org. A vault takes deposits and withdrawals. Once it's locked, its balance must never go down. The test draws up to ten random actions and checks that rule after each one. This version already has the fix: `Withdraw` returns early when the vault is locked.
 
 ```blood
 @derive(Copy, std.Draw)
@@ -118,7 +118,7 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
 }
 ```
 
-Delete the `if v.locked { return }` line and `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when locked and 81 at the end. The runner then shrank the tape to a three-action case, deposit 1, lock, withdraw 1, and Blood 0.0.21 printed:
+If you delete the `if v.locked { return }` line, `blood test` fails on seed 5. The first failing case had eight actions: deposit 71, withdraw 197 (too large, skipped), deposit 33, lock, deposit 99, lock, deposit 251, withdraw 23. The balance was 104 when the vault was locked and 81 at the end. Blood 0.0.21 shrank that to three actions (deposit 1, lock, withdraw 1) and printed:
 
 ```text
 fail cases=6 seed=5: assertion_failed: 81 < 104
@@ -139,11 +139,11 @@ blood test --replay 'bt1_...'      # rerun one exact case
 blood test --trace 'bt1_...'       # rerun it and print the last 256 events and the frames
 ```
 
-Tests that take a `std.Tape` run in Blood's interpreter (`--engine vm`), which records every draw so it can shrink and replay. Natively, use `let t = std.tape.fresh(seed)` and replay by seed.
+Tests that take a `std.Tape` run in Blood's interpreter (`--engine vm`). The interpreter records every draw, and shrinking and replay work from that record. For a native test, use `let t = std.tape.fresh(seed)` and replay by seed.
 
 ## verify.property
 
-The [`verify`](https://github.com/anomalyco/blood/tree/HEAD/pkg/verify) package runs a property as a closure with a fixed seed and trial count, and it works in any test:
+The [`verify`](https://github.com/anomalyco/blood/tree/HEAD/pkg/verify) package has `verify.property`, which takes the property as a closure and runs it with a fixed seed and trial count. You can call it from any test:
 
 ```blood
 pub fn zigzag_encode(n: i64) -> u64 { ((n << 1) ^ (n >> 63)).to_u64() }
@@ -157,11 +157,11 @@ test "zigzag round-trips" {
 }
 ```
 
-A failure prints a `replay token`, which you can pass back with `replay:` to rerun it, or `regress:` to keep it as a permanent regression case.
+When it fails, it prints a `replay token`. Pass the token back with `replay:` to rerun that case, or with `regress:` to keep it as a permanent regression case.
 
 ### Differential testing
 
-`verify.compare` runs a fast implementation and a simple reference on the same drawn input and shrinks any disagreement. Blood's own SIMD kernels are tested against their plain versions this way:
+`verify.compare` runs a fast implementation and a simple reference version on the same drawn input. If the two disagree, it shrinks that input. Blood tests its own SIMD kernels against their plain versions this way:
 
 ```blood show
 test "fast max matches the reference" (seed: u64) {

@@ -3,7 +3,7 @@ title: Introduction
 description: Blood is a systems language that compiles to native code and WebAssembly.
 ---
 
-A Blood function's signature lists the outside services it uses, such as the file system or the clock, along with the errors it can raise. There's no garbage collector: the compiler checks ownership rules and frees memory from them, and you don't have to write lifetimes to make that work.
+In Blood, a function's signature lists the errors it can raise and the outside services it uses, like the file system or the clock. There's no garbage collector. The compiler checks who owns each value and frees memory based on that, without any lifetime annotations from you.
 
 ```blood
 fn page_size() -> u64 needs { std.sys.Fs } {
@@ -19,10 +19,10 @@ test "read the page size from a file" {
 }
 ```
 
-`needs { std.sys.Fs }` says `page_size` reads files. The test swaps in an in-memory file system with `provide { std.sys.MemFs }`, and because the compiler resolves that swap, it adds no run-time cost.
+The `needs { std.sys.Fs }` in its signature means `page_size` reads files. Its test gives it an in-memory file system instead, with `provide { std.sys.MemFs }`. The compiler resolves that swap itself, which means it adds no cost at run time.
 
 > [!WARNING]
-> Blood is pre-alpha. Expect breaking changes until 1.0. The ownership checker has known gaps, and nobody has audited the cryptography or TLS, so don't use them in production.
+> Blood is pre-alpha. Expect breaking changes until 1.0. The ownership checker has known gaps. Nobody has audited the cryptography or TLS code yet, so don't use either in production.
 
 ## Features
 
@@ -33,7 +33,7 @@ test "read the page size from a file" {
 | No hidden costs | Blood has no garbage collector, hidden reference counting or copy-on-write. Strings up to 23 bytes don't allocate. | [Memory](memory) |
 | Refinement types and contracts | `type Percent = u64 where self <= 100`, plus `requires` and `ensures` on functions. The compiler removes checks it can prove. | [Refinement types](refinement-contracts) |
 | Checked arithmetic | `+ - *` trap on overflow in every build mode, unless you ask for wrapping. | [Basics](basics#numbers) |
-| Structured concurrency | `race`, `all`, `fork` and `with_timeout` inside a `scope` that waits for its tasks. Deterministic fibers for tests. | [Structured concurrency](structured-concurrency) |
+| Structured concurrency | `race`, `all`, `fork` and `with_timeout` inside a `scope` that waits for its tasks. Tests can run tasks on deterministic fibers. | [Structured concurrency](structured-concurrency) |
 | Built-in verification | Property tests that shrink failures, fuzzing, replay tokens and model checking. | [Property testing](property-testing) |
 | Compile-time code generation | `@derive` writes JSON, CLI, HTTP, binary and C code from your types. You can write your own derivers. | [Derive](derive) |
 | Incremental builds | `blood check` and `blood test` reuse earlier results per function. A one-line change in a 3.6-million-line codebase rechecks in about 0.2 s. | [The blood command](cli) |
@@ -43,7 +43,7 @@ test "read the page size from a file" {
 
 ## Where to start
 
-Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order. Separate pages compare Blood with [Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) and [Effect-TS](blood-vs-effect). [Compiler](cli) in the sidebar covers every command and [error](diagnostics), Libraries starts with the [standard library](std), and [Missing features](missing-features) lists what isn't built yet.
+Read [Install](install), [Your first project](first-project) and the [Tour](tour), in that order. Separate pages compare Blood with [Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) and [Effect-TS](blood-vs-effect). The [Compiler](cli) section of the sidebar documents every command and [error](diagnostics). Libraries starts with the [standard library](std). [Missing features](missing-features) lists what isn't built yet.
 
 Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood {{VERSION}}. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives. Press **run** on a sample to compile it and run its tests in your browser. Samples marked **run locally** need something the browser doesn't have, such as files or threads.
 

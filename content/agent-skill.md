@@ -5,7 +5,7 @@ description: Blood ships a short Markdown file that teaches coding agents its sy
 
 ## What the skill is
 
-Blood changes between releases and a model's training data lags behind, so the skill teaches a coding agent the current syntax, everyday std signatures, the workflow and the traps. It's a short Markdown file in the Blood repository, [`skills/blood/SKILL.md`](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md), written in the [Agent Skills](https://agentskills.io) format. The `name` and `description` at the top let an agent load it only when a task touches Blood.
+Blood changes from one release to the next. A model's training data lags behind. The skill gives a coding agent what it can't get from training: the current syntax, the everyday std signatures, the workflow and the traps. It's a short Markdown file in the Blood repository, [`skills/blood/SKILL.md`](https://github.com/anomalyco/blood/blob/HEAD/skills/blood/SKILL.md), written in the [Agent Skills](https://agentskills.io) format. The `name` and `description` at the top let an agent load it only when a task touches Blood.
 
 ```text title="SKILL.md"
 ---
@@ -16,17 +16,17 @@ description: Write, test and ship Blood code, or work on the Blood compiler. Use
 ---
 ```
 
-The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, and the top of that copy names the version it matches: the 0.0.25 copy says `The v0.0.25 snapshot matches the syntax below`. The file in the repository at the v0.0.25 tag still says `v0.0.23` there.
+The skill is pinned to a release. Each compiler ships its own copy in `~/.blood/toolchains/v<version>/share/skill/`, with the version it matches named near the top; the 0.0.25 copy says `The v0.0.25 snapshot matches the syntax below`. Don't go by that line in the repository's file. At the v0.0.25 tag it still says `v0.0.23`.
 
 ## Install it
 
-To have the agent install it, paste this into Claude Code, Amp, Codex or another coding agent:
+To have an agent install it, paste this into Claude Code, Amp or whichever coding agent you use:
 
 ```text
 Set up Blood from https://github.com/anomalyco/blood and read its skill.
 ```
 
-To install it by hand, copy the skill folder into the folder your agent reads skills from. The copy that ships with your compiler is complete, so you don't need the repository:
+To install it yourself, copy the skill folder to wherever your agent reads skills from. You don't need the repository for this, because the copy that ships with your compiler is complete:
 
 ```sh
 S=~/.blood/toolchains/v{{VERSION}}/share/skill
@@ -34,9 +34,9 @@ mkdir -p .agents/skills && cp -r "$S" .agents/skills/blood        # for this pro
 mkdir -p ~/.claude/skills && cp -r "$S" ~/.claude/skills/blood    # Claude Code, every project
 ```
 
-Copy the whole folder, because `SKILL.md` links to the files next to it. The repository's `skills/blood` at the matching tag (`git clone --depth 1 --branch v{{VERSION}} https://github.com/anomalyco/blood`) works too, but it lacks the generated `std.sig` and `pkg.sig`. Take the tag rather than the main branch, which can be ahead of your compiler.
+Copy the whole folder, because `SKILL.md` links to the files next to it. You can also take `skills/blood` from the repository at the matching tag (`git clone --depth 1 --branch v{{VERSION}} https://github.com/anomalyco/blood`), though that copy lacks the generated `std.sig` and `pkg.sig`. Use the tag. The main branch can be ahead of your compiler.
 
-Every project made with `blood new` also gets an `AGENTS.md`, which most agents read on their own:
+`blood new` also writes an `AGENTS.md` into every project. Most agents read that file without being told to:
 
 ```text title="AGENTS.md"
 This is a Blood package (`package.blood` + `.blood` files).
@@ -57,7 +57,7 @@ Run `blood check` and `blood test` after edits (both auto-sync disk).
 | The CLI | Every verb and its flags |
 | Install | The installer, and a checksum-verified manual install |
 
-Next to it:
+`SKILL.md` links to these files in the same folder:
 
 | File | Covers |
 |---|---|
@@ -69,7 +69,7 @@ Next to it:
 
 ## Common mistakes
 
-From the skill's own table:
+These rows come from the skill's own table:
 
 | Write | Not |
 |---|---|
@@ -86,4 +86,4 @@ From the skill's own table:
 
 ## Help from the compiler
 
-[`blood guide`](blood-guide), `blood show --sig` and `blood map --sig` look up syntax and signatures offline from the installed version. Each [diagnostic](diagnostics) has a stable code and a fix, and `--json` makes them easy to parse. [`blood test`](cli) reruns only what an edit could affect, so an agent can run it after every change, as [Working with agents](with-agents) describes.
+[`blood guide`](blood-guide), `blood show --sig` and `blood map --sig` look up syntax and signatures offline from the installed version. Every [diagnostic](diagnostics) has a stable code and a fix. Add `--json` to get them in a form an agent can parse. [`blood test`](cli) reruns only what an edit could affect, so an agent can afford to run it after every change. [Working with agents](with-agents) describes that loop.

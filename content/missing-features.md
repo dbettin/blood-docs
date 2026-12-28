@@ -21,13 +21,13 @@ Some of these were left out on purpose and others aren't built yet.
 
 ## Blood is pre-alpha
 
-Expect breaking changes between releases until 1.0. The ownership checker has known gaps and nobody has audited the cryptography or TLS, so don't use Blood in production yet. For TLS in production, put a proxy such as Caddy or nginx in front of your server, as [Known bugs and upgrading](releases) explains.
+Expect breaking changes between releases until 1.0. Don't use Blood in production yet: the ownership checker has known gaps, and nobody has audited the cryptography or TLS. If you do need TLS in production, put a proxy like Caddy or nginx in front of your server, as [Known bugs and upgrading](releases) explains.
 
-The examples marked as refused were run through blood {{VERSION}}, and each one fails the way the text around it says.
+Every example marked as refused was run through blood {{VERSION}} and fails the way the text around it says.
 
 ## No imports
 
-Only a small prelude (`Vec`, `Map`, `Option`, `Result` and a few more) is in scope without a path, and the [standard library](std) page lists all of it. Everything else is written in full, such as `std.text.join`, `std.sys.Fs.read_text` or `cli.Command`, so that every name shows where it's defined.
+You can use a small prelude without a path: `Vec`, `Map`, `Option`, `Result` and a few more, all listed on the [standard library](std) page. Everything else you write in full, like `std.text.join` or `cli.Command`, so that every name in your code shows where it's defined.
 
 ## No casts
 
@@ -57,7 +57,7 @@ fn count() -> u64 {
 }
 ```
 
-Write `let n: u64 = 5` or `5u64`, or use it where a type is already fixed, such as an argument or a return value.
+Fix it with `let n: u64 = 5` or `5u64`. A bare `5` is fine where the type is already fixed, like an argument or a return value.
 
 ## Storing closures
 
@@ -81,13 +81,15 @@ test "pass the closure where it's used" {
 }
 ```
 
-Keeping closures out of locals and fields is what lets Blood check them without lifetimes. A closure that captures nothing and can't fail is the exception: you can store it where a [`fn(...)` type](functions#function-types) is expected. A closure also can't capture a [layer's](layers) state, so write a helper function that takes the state as an argument.
+This rule is what lets Blood check closures without lifetimes. The one exception is a closure that captures nothing and can't fail. You can store that kind wherever a [`fn(...)` type](functions#function-types) is expected.
+
+A closure also can't capture the state of a [layer](layers), the implementation of a service that you pick with `provide`. Write a helper function that takes the state as an argument instead.
 
 ## No trait objects or operator overloading
 
 There's no `dyn Trait`. Use generics with trait bounds, or an `enum` when you know every case.
 
-Arithmetic operators work only on built-in numbers, so give your own types a method. `==` and `!=` do work once a type has `Eq`, and `<` and the other comparisons work with `Ord`.
+Arithmetic operators like `+` work only on built-in numbers. For your own types, write a method. Comparisons do work on your types: `==` and `!=` once the type has `Eq`, and `<` and the rest once it has `Ord`.
 
 ```blood
 @derive(Copy, Eq, Show)
@@ -115,7 +117,7 @@ There's no `v.iter()` or `m.iter()`, and no `first()` or `last()`:
 
 ## No String type
 
-There's no `String`, `&str` or `Substring`. [`str`](text-bytes) is the owned UTF-8 string and keeps up to 23 bytes inline, a view of part of a string is `view str`, and large text or binary data is built in a `std.bytes.Bytes`.
+There's no `String`, `&str` or `Substring`. [`str`](text-bytes) is the owned UTF-8 string, and it stores up to 23 bytes inline without allocating. When you want to look at part of a string, use a `view str`. Build large text or binary data in a `std.bytes.Bytes`.
 
 ## Known bugs
 

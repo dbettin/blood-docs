@@ -38,9 +38,9 @@ test "a negative radius is refused" {
 
 Start with a sentence that makes sense alone, because `blood map` shows only that one. The rest can be Markdown.
 
-To point at another definition, put its name in double brackets, as in `[[std.sys.Fs.read]]`, which the standard library does throughout. The compiler doesn't check these names, so a typo goes unnoticed.
+To link to another definition, put its name in double brackets: `[[std.sys.Fs.read]]`. The standard library does this throughout. Check the spelling yourself, because the compiler doesn't check these names and won't report a typo.
 
-Describe parameters in the function's comment, because a `///` on a parameter is refused with `syntax_error: misplaced doc`. A `///` above `namespace` is accepted but no command shows it. Describe a package in its `README.md` instead. `//!` is an ordinary comment, and `/* */` isn't part of the language.
+Describe parameters in the function's comment, because a `///` on a parameter is refused with `syntax_error: misplaced doc`. A `///` above `namespace` is accepted but no command shows it. Describe a package in its `README.md` instead. `//!` is read as an ordinary comment. Blood has no `/* */` comments at all.
 
 Code in a doc comment isn't compiled or run. Put examples you want checked in a [test](testing).
 
@@ -68,7 +68,7 @@ blood map 'std.text.*' --docs           # part of std
 blood map shapes.blood --docs           # one file
 ```
 
-Both work on your code, on `std` and on every package you depend on, offline. In an [editor that runs it](editors), `blood lsp` shows the signature and doc comment when you hover over a name.
+Both commands work offline, and they cover `std` and your dependencies as well as your own code. In an [editor that runs it](editors), `blood lsp` shows the signature and doc comment when you hover over a name.
 
 ## Build your own reference
 
@@ -78,7 +78,7 @@ Add `--json` and the same commands print data you can turn into pages:
 blood --json show --docs shapes.Circle
 ```
 
-Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`. `blood --json map --sig --docs` lists every item in its `sigs` array, but with only the first sentence of each comment, and it leaves out the operations inside a service and the methods inside a trait. Use `blood show --sig` for those.
+Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`. `blood --json map --sig --docs` lists every item in its `sigs` array. It keeps only the first sentence of each comment, though. It also skips the operations inside a service and the methods inside a trait; get those from `blood show --sig`.
 
 [`docsgen`](https://github.com/dbettin/blood-docs/tree/main/apps/docsgen) builds the [std](std) pages here this way.
 

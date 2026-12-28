@@ -124,26 +124,26 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
       <p class="sub">Pick a card to read about it. The examples on each page were compiled and tested with Blood {{VERSION}}.</p>
     </div>
     <div class="features">
-      <a class="feature" href="effects.html"><span class="k">effects</span><h3>Typed effects</h3><p>Signatures list the services a function uses. Tests swap them with <code>provide</code>.</p><code class="mini">needs { std.sys.Fs } fails { IoError }</code></a>
-      <a class="feature" href="ownership.html"><span class="k">memory</span><h3>Ownership</h3><p>One writer or many readers. The checker infers where each view points, so you don't write lifetimes.</p><code class="mini">f(x)  f(mut x)  f(move x)</code></a>
-      <a class="feature" href="linear-types.html"><span class="k">memory</span><h3>Linear types</h3><p>Files, tasks and locks must be used up exactly once. Forgetting to close one is a compile error.</p><code class="mini">linear struct Fd { … }</code></a>
-      <a class="feature" href="memory.html"><span class="k">memory</span><h3>Memory</h3><p>There's no garbage collector or hidden reference counting. Strings up to 23 bytes don't allocate, and arenas hold scratch memory.</p><code class="mini">provide { std.mem.Arena } { … }</code></a>
-      <a class="feature" href="refinement-contracts.html"><span class="k">types</span><h3>Refinement types</h3><p>Put a rule on a type. Literals are checked at compile time, and proved bounds drop their run-time checks.</p><code class="mini">type Percent = u64 where self &lt;= 100</code></a>
-      <a class="feature" href="errors.html"><span class="k">errors</span><h3>Typed failures</h3><p>Blood has no exceptions or null. <code>?</code> passes a failure up, <code>??</code> gives a default, <code>catch</code> handles it.</p><code class="mini">try { f()? } catch { E { .. } =&gt; 0 }</code></a>
-      <a class="feature" href="structured-concurrency.html"><span class="k">concurrency</span><h3>Structured concurrency</h3><p><code>race</code>, <code>all</code>, <code>fork</code> and timeouts. A scope always waits for its tasks.</p><code class="mini">race { a(), b() }</code></a>
-      <a class="feature" href="parallelism.html"><span class="k">concurrency</span><h3>Data parallelism</h3><p>Ordered <code>par_map</code>, work stealing and disjoint mutable chunks across a thread pool.</p><code class="mini">std.tasks.par_map(items) { … }</code></a>
-      <a class="feature" href="property-testing.html"><span class="k">testing</span><h3>Property tests</h3><p>Generated input, automatic shrinking, fuzzing and replay tokens, built into <code>blood test</code>.</p><code class="mini">test "…" (seed: u64, mut t: std.Tape)</code></a>
-      <a class="feature" href="model-checking.html"><span class="k">testing</span><h3>Model checking</h3><p>Check a property in every reachable state of a model, or check that a real system matches it.</p><code class="mini">verify.spec(model).explore()</code></a>
-      <a class="feature" href="derive.html"><span class="k">compile time</span><h3>Derive</h3><p>JSON, CLI parsers, HTTP routers and clients, binary codecs and C headers, generated from one type.</p><code class="mini">@derive(std.Json, http.Api)</code></a>
-      <a class="feature" href="comptime.html"><span class="k">compile time</span><h3>Compile-time code</h3><p>Constants computed by running Blood at build time, with step and allocation budgets.</p><code class="mini">@budget(max_steps: 1000)</code></a>
-      <a class="feature" href="cli.html"><span class="k">tooling</span><h3>Incremental checks</h3><p>Checks and tests are cached per function. Only work that could have changed runs again.</p><code class="mini">blood test  ·  blood check</code></a>
-      <a class="feature" href="capabilities.html"><span class="k">security</span><h3>Package permissions</h3><p>A fetched package gets no file, network or C access until your manifest grants it.</p><code class="mini">Dep { name: "http", caps: [.Net] }</code></a>
-      <a class="feature" href="targets.html"><span class="k">platforms</span><h3>Native and wasm</h3><p>macOS, Linux, Windows, iOS, Android and small WebAssembly, from one compiler.</p><code class="mini">blood build --target wasm32</code></a>
-      <a class="feature" href="ffi.html"><span class="k">platforms</span><h3>C interop</h3><p>Call C, export to C, generate headers and talk to Objective-C, with permissions for every symbol.</p><code class="mini">extern service Libc { … }</code></a>
-      <a class="feature" href="native-ui.html"><span class="k">libraries</span><h3>Native UI</h3><p>GPU-drawn windows with controls, layout and animation, plus a terminal UI library.</p><code class="mini">ui.app.run("Prefs", 320.0, 200.0, …)</code></a>
-      <a class="feature" href="tools.html"><span class="k">tools</span><h3>Tools built in Blood</h3><p>bgrep, bfd, bdu, bjq and bawk replace ripgrep, fd, du, jq and awk, with no <code>unsafe</code> and no C.</p><code class="mini">brew install anomalyco/tap/bgrep</code></a>
-      <a class="feature" href="batteries.html"><span class="k">libraries</span><h3>Bundled libraries</h3><p>HTTP, SQL, SQLite in Blood, gRPC, compression, regex, images and about 85 more packages.</p><code class="mini">blood pkg add http</code></a>
-      <a class="feature" href="command-line-apps.html"><span class="k">libraries</span><h3>Command-line apps</h3><p>Describe the flags as a struct and get parsing, help text and error messages.</p><code class="mini">@derive(cli.Command)</code></a>
+      <a class="feature" href="effects.html"><span class="k">effects</span><h3>Typed effects</h3><p>A function's signature lists the services it uses, and a test can swap them out with <code>provide</code>.</p><code class="mini">needs { std.sys.Fs } fails { IoError }</code></a>
+      <a class="feature" href="ownership.html"><span class="k">memory</span><h3>Ownership</h3><p>A value can have one writer or many readers at a time. The compiler works out the rest, so you never write lifetimes.</p><code class="mini">f(x)  f(mut x)  f(move x)</code></a>
+      <a class="feature" href="linear-types.html"><span class="k">memory</span><h3>Linear types</h3><p>An open file or a running task has to be closed or waited for. If you forget, the code doesn't compile.</p><code class="mini">linear struct Fd { … }</code></a>
+      <a class="feature" href="memory.html"><span class="k">memory</span><h3>Memory</h3><p>There's no garbage collector and no hidden reference counting. Short strings don't allocate, and an arena frees scratch values all at once.</p><code class="mini">provide { std.mem.Arena } { … }</code></a>
+      <a class="feature" href="refinement-contracts.html"><span class="k">types</span><h3>Refinement types</h3><p>You can put a rule like "at most 100" on a type. The compiler checks literals itself and skips run-time checks it can prove.</p><code class="mini">type Percent = u64 where self &lt;= 100</code></a>
+      <a class="feature" href="errors.html"><span class="k">errors</span><h3>Typed failures</h3><p>Blood has no exceptions and no null. A function lists its errors, and the caller passes them up with <code>?</code> or handles them.</p><code class="mini">try { f()? } catch { E { .. } =&gt; 0 }</code></a>
+      <a class="feature" href="structured-concurrency.html"><span class="k">concurrency</span><h3>Structured concurrency</h3><p>Start tasks with <code>race</code>, <code>all</code> or <code>fork</code>. The block that started them always waits for them to finish.</p><code class="mini">race { a(), b() }</code></a>
+      <a class="feature" href="parallelism.html"><span class="k">concurrency</span><h3>Data parallelism</h3><p><code>par_map</code> runs a function over a list on every core and gives back the results in order.</p><code class="mini">std.tasks.par_map(items) { … }</code></a>
+      <a class="feature" href="property-testing.html"><span class="k">testing</span><h3>Property tests</h3><p><code>blood test</code> can make up inputs for you, and when one fails it shrinks it to a small case you can read.</p><code class="mini">test "…" (seed: u64, mut t: std.Tape)</code></a>
+      <a class="feature" href="model-checking.html"><span class="k">testing</span><h3>Model checking</h3><p>The checker tries every state a model of your design can reach and shows the steps to any that break a rule.</p><code class="mini">verify.spec(model).explore()</code></a>
+      <a class="feature" href="derive.html"><span class="k">compile time</span><h3>Derive</h3><p>Write <code>@derive</code> above a type and the compiler writes its JSON, command-line or HTTP code.</p><code class="mini">@derive(std.Json, http.Api)</code></a>
+      <a class="feature" href="comptime.html"><span class="k">compile time</span><h3>Compile-time code</h3><p>A <code>const</code> can call ordinary Blood code, and the compiler runs it during the build.</p><code class="mini">@budget(max_steps: 1000)</code></a>
+      <a class="feature" href="cli.html"><span class="k">tooling</span><h3>Incremental checks</h3><p>After an edit, Blood rechecks and retests only the functions the edit could affect.</p><code class="mini">blood test  ·  blood check</code></a>
+      <a class="feature" href="capabilities.html"><span class="k">security</span><h3>Package permissions</h3><p>A package you fetch can't touch files, the network or C until your manifest allows it.</p><code class="mini">Dep { name: "http", caps: [.Net] }</code></a>
+      <a class="feature" href="targets.html"><span class="k">platforms</span><h3>Native and wasm</h3><p>One compiler builds for macOS, Linux, Windows, iOS, Android and WebAssembly.</p><code class="mini">blood build --target wasm32</code></a>
+      <a class="feature" href="ffi.html"><span class="k">platforms</span><h3>C interop</h3><p>Blood calls C and C calls Blood. A package needs permission for each C function it uses.</p><code class="mini">extern service Libc { … }</code></a>
+      <a class="feature" href="native-ui.html"><span class="k">libraries</span><h3>Native UI</h3><p>The <code>ui</code> package draws desktop windows on the GPU, and <code>tui</code> draws in a terminal.</p><code class="mini">ui.app.run("Prefs", 320.0, 200.0, …)</code></a>
+      <a class="feature" href="tools.html"><span class="k">tools</span><h3>Tools built in Blood</h3><p>bgrep, bfd, bdu, bjq and bawk stand in for ripgrep, fd, du, jq and awk. They're written in Blood with no <code>unsafe</code> and no C.</p><code class="mini">brew install anomalyco/tap/bgrep</code></a>
+      <a class="feature" href="batteries.html"><span class="k">libraries</span><h3>Bundled libraries</h3><p>Blood's own repository has HTTP, SQL, a SQLite written in Blood and about 85 more packages.</p><code class="mini">blood pkg add http</code></a>
+      <a class="feature" href="command-line-apps.html"><span class="k">libraries</span><h3>Command-line apps</h3><p>Describe your flags as a struct, and Blood writes the parser and the help text.</p><code class="mini">@derive(cli.Command)</code></a>
     </div>
   </section>
 
@@ -156,8 +156,8 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
     <div class="explainer">
       <div>
         <h3><span class="num">01</span>Swap a service</h3>
-        <p><code>page_size()</code> reads a file, and its caller picks the file system. Choose a provider to see what it returns.</p>
-        <p>The compiler resolves the choice, so it adds no run-time cost. A test doesn't need a temp folder.</p>
+        <p><code>page_size()</code> reads a file, but its caller decides which file system it reads from. Choose one to see what it returns.</p>
+        <p>The compiler settles the choice, so it costs nothing at run time, and a test doesn't need a temp folder.</p>
         <a class="more" href="effects.html">More about effects →</a>
       </div>
       <div class="demo" data-demo>
@@ -238,22 +238,22 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
         </div>
       </div>
       <a class="agent-card" href="with-agents.html#typed-holes"><span class="k">typed holes</span><p>Write <code>?1: u64</code> where code is missing. The compiler prints the type that belongs there and every local in scope.</p></a>
-      <a class="agent-card" href="with-agents.html#edit-test-check"><span class="k">fast loop</span><p><code>blood test</code> reruns only tests whose answers could change. <code>--json</code> gives it output it can parse.</p></a>
-      <a class="agent-card" href="with-agents.html#effects-and-capabilities"><span class="k">bounded changes</span><p><code>needs</code> shows what code can touch, and package grants cap what a new dependency can do.</p></a>
+      <a class="agent-card" href="with-agents.html#edit-test-check"><span class="k">fast loop</span><p><code>blood test</code> reruns only the tests your change could affect, and <code>--json</code> prints results an agent can parse.</p></a>
+      <a class="agent-card" href="with-agents.html#effects-and-capabilities"><span class="k">bounded changes</span><p><code>needs</code> shows what a function can touch. A new dependency can only do what your manifest grants it.</p></a>
     </div>
   </section>
 
   <section class="band">
     <div class="band-head"><h2>Start here</h2></div>
     <div class="features four">
-      <a class="feature" href="install.html"><span class="k">1</span><h3>Install</h3><p>One script on macOS and Linux. Needs Clang 16 or newer.</p></a>
-      <a class="feature" href="first-project.html"><span class="k">2</span><h3>Your first project</h3><p><code>blood new</code>, the test loop, and a 100 KB binary.</p></a>
-      <a class="feature" href="tour.html"><span class="k">3</span><h3>The tour</h3><p>Short lessons with programs you can change and run.</p></a>
+      <a class="feature" href="install.html"><span class="k">1</span><h3>Install</h3><p>One script installs Blood on macOS and Linux. You need Clang 16 or newer.</p></a>
+      <a class="feature" href="first-project.html"><span class="k">2</span><h3>Your first project</h3><p>Make a project with <code>blood new</code>, run its tests and build a 100 KB binary.</p></a>
+      <a class="feature" href="tour.html"><span class="k">3</span><h3>The tour</h3><p>Each short lesson has a program you can change and run in the browser.</p></a>
       <a class="feature" href="playground.html"><span class="k">4</span><h3>Playground</h3><p>Run Blood in your browser before you install anything.</p></a>
       <a class="feature" href="std.html"><span class="k">look up</span><h3>Standard library</h3><p>Every function and type that comes with the compiler, each linked to its source on GitHub.</p></a>
       <a class="feature" href="packages/"><span class="k">find</span><h3>Package search</h3><p>Search about 3,300 Blood packages and read their source.</p></a>
       <a class="feature" href="benchmarks.html"><span class="k">compare</span><h3>Benchmarks</h3><p>Blood timed against ripgrep, jq, simdjson and others, including where it loses.</p></a>
-      <a class="feature" href="cli.html"><span class="k">run</span><h3>blood commands</h3><p>What each command does, with its flags: build, test, run, pkg and the rest.</p></a>
+      <a class="feature" href="cli.html"><span class="k">run</span><h3>blood commands</h3><p>What each <code>blood</code> command does, and its flags.</p></a>
     </div>
   </section>
 </main>

@@ -1,11 +1,11 @@
 ---
 title: Refinement types and contracts
-description: You can write a rule such as "at most 100" into a type, and the compiler removes the check where it can prove the rule holds.
+description: You can attach a rule like "at most 100" to a type. Where the compiler can prove the rule holds, it leaves the check out.
 ---
 
-A refinement type is an ordinary type with a rule attached. A value is checked once, where it enters the type, like the height check at the entrance to a ride. The functions that receive it don't check it again.
+A refinement type is an ordinary type with a rule attached. A value is checked once, at the point where it becomes that type, like the height check at the entrance to a ride. The functions that receive it don't check it again.
 
-A contract puts the same kind of rule on a function. `requires` states what must be true before the call, and `ensures` what must be true of the result.
+A contract puts the same kind of rule on a function. Its `requires` clause states what must be true before the call. An `ensures` clause states what the function promises about its result.
 
 ## Refinement types
 
@@ -29,11 +29,11 @@ test "percent" {
 
 At run time a `Percent` is a plain `u64` with no wrapper. Inside `half`, the compiler knows `p <= 100` and can use that to remove checks.
 
-`half_if_valid` is allowed to pass a plain `u64` to `half` because the `if` guards the call, so the checker can prove `n <= 100` on that path.
+`half_if_valid` can pass a plain `u64` to `half` because the call sits inside `if n <= 100`. On that path the checker can prove the rule holds.
 
 ### When the checker can't prove it
 
-Passing a value the checker knows nothing about gets the call refused:
+If the checker knows nothing about the value you pass, it refuses the call:
 
 ```blood refused=type_mismatch
 pub type Percent = u64 where self <= 100
@@ -43,7 +43,7 @@ pub fn half(p: Percent) -> u64 { p / 2 }
 pub fn unchecked(n: u64) -> u64 { half(n) }
 ```
 
-As the error message says, you can guard the value with an `if`, convert with `Percent(n)`, which traps if the rule fails, or call `Percent.check(n)`, which returns an `Option`:
+The error message lists your options. You can guard the value with an `if`, or convert it with `Percent(n)` (this traps if the rule fails). To handle the failure yourself, call `Percent.check(n)`, which returns an `Option`:
 
 ```blood
 pub type Percent = u64 where self <= 100
@@ -71,10 +71,10 @@ test "too big" { assert half(150) == 75 }
 
 ### Supported rules
 
-The rule is a `bool` expression over `self`. Over unsigned integers the checker reasons about comparisons. Rules on other types, such as `type AbsPath = str where self.starts_with("/")`, are checked where the value is built with `AbsPath(s)`.
+The rule is a `bool` expression over `self`. For unsigned integers, the checker can reason about comparisons. A rule on any other type is checked when you build the value. For `type AbsPath = str where self.starts_with("/")`, that happens in `AbsPath(s)`.
 
 > [!NOTE]
-> A refined `str` has no `.check()` yet, and its methods aren't reachable through the refined type. Build it with `T(s)`.
+> A refined `str` has no `.check()` yet. You also can't reach the `str` methods through the refined type. Build values with `T(s)`.
 
 ## Contracts on functions
 
@@ -95,7 +95,7 @@ test "contracts" {
 }
 ```
 
-A broken `requires` traps with `requires_violation` and blames the caller, naming the call site, while a broken `ensures` traps with `ensures_violation` and blames the function. An `ensures` isn't checked when the function fails.
+When a `requires` doesn't hold, the program traps with `requires_violation` and blames the caller by naming the call site. A false `ensures` traps with `ensures_violation` instead and blames the function itself. If the function fails, its `ensures` isn't checked.
 
 Here `bad3(b)` calls `ceil_div(1, b)`, and `main` calls `bad3(0)`. The program exits with status 101 and prints, before a backtrace:
 
@@ -112,8 +112,8 @@ Contract clauses must be pure `bool` expressions. They work on free functions, b
 
 Blood checks array bounds and integer overflow by default. When refinements, contracts or `if` guards let the compiler prove a check can never fail, it removes the check.
 
-`blood profile ENTRY --static` lists the traps left in a build, and `--prove` counts the checks the compiler proved before code generation (see [Performance](performance)).
+To see which traps are left in a build, run `blood profile ENTRY --static`. Its `--prove` flag counts the checks the compiler proved before code generation (see [Performance](performance)).
 
 ## Limits of contracts
 
-Refinements and contracts catch mistakes at compile time where the checker can see them and at run time everywhere else, but they aren't a general theorem prover. Use [property tests](property-testing) for properties over many inputs and [model checking](model-checking) for properties over every state of a system.
+Refinements and contracts catch a mistake at compile time when the checker can see it. Everywhere else they catch it at run time. They aren't a general theorem prover, though. Use [property tests](property-testing) for properties over many inputs and [model checking](model-checking) for properties over every state of a system.

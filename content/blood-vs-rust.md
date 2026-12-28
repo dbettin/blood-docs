@@ -3,7 +3,7 @@ title: Blood vs Rust
 description: Blood keeps Rust's ownership and drops its lifetimes, but it's pre-alpha and has far fewer libraries.
 ---
 
-If you know Rust, most of Blood will look familiar: it compiles to native code, has no garbage collector and checks ownership while compiling. A Blood signature also lists the files, clocks and sockets a function can touch. The biggest practical difference is age. Rust has been stable since 2015, and Blood is pre-alpha.
+If you know Rust, most of Blood will look familiar: it compiles to native code, has no garbage collector and checks ownership while compiling. A Blood signature also lists what a function can reach outside itself, such as the file system or the clock. The biggest practical difference is age: Rust has been stable since 2015, and Blood is still pre-alpha.
 
 The Rust examples were compiled with Rust 1.100.1 and the Blood examples with {{VERSION}}.
 
@@ -32,9 +32,9 @@ The Rust examples were compiled with Rust 1.100.1 and the Blood examples with {{
 
 ## When to pick Rust
 
-Pick Rust for anything you have to ship or maintain. Its releases are stable, its cryptography libraries have been audited, editors support it well, and there is a crate for most jobs. It runs on far more platforms, and it has trait objects, stored closures and operator overloading, none of which Blood has yet.
+Pick Rust for anything you have to ship or maintain. Its releases are stable and its cryptography libraries have been audited. Editors support it well, there's a crate for most jobs, and it runs on far more platforms. It also has trait objects, stored closures and operator overloading (Blood has none of these yet).
 
-Blood is worth a try if you like the idea of side effects in the signature, or you're tired of waiting for `cargo check`, and you can live with your code breaking between releases. Read [Missing features](missing-features) before you start.
+Try Blood if you want side effects in your signatures or you're tired of waiting for `cargo check`, as long as you can live with your code breaking between releases. Read [Missing features](missing-features) before you start.
 
 </div>
 
@@ -42,7 +42,7 @@ Blood is worth a try if you like the idea of side effects in the signature, or y
 
 ## Lifetimes
 
-The result here could borrow from either argument, and Rust needs a lifetime that says so. Blood works it out from the body.
+Here the result could borrow from either argument. Rust needs a lifetime in the signature to say so, while Blood works it out from the function body.
 
 <div class="vs">
 
@@ -64,7 +64,7 @@ The drawback is that the Blood signature no longer shows which argument the resu
 
 ## Borrowing through a call
 
-`play` keeps a borrow of the name across a call that only changes the score. Rust refuses this because the signature of `advance` borrows the whole struct. Blood knows which fields `advance` changes and accepts it.
+`play` keeps a borrow of the name across a call that only changes the score. Rust refuses this because the signature of `advance` borrows the whole struct. Blood checks which fields `advance` changes instead, so it accepts the code.
 
 <div class="vs">
 
@@ -98,13 +98,13 @@ pub fn play(mut g: Game) -> u64 {
 
 </div>
 
-In Rust you'd write `g.score += 1` in place, or pass only the score to a function. The stricter rule has an advantage, though. You can change the body of `advance` without ever breaking its callers, and in Blood you can't count on that.
+In Rust you'd write `g.score += 1` in place, or pass only the score to a function. The stricter rule has one advantage, though: in Rust you can change the body of `advance` without ever breaking its callers. In Blood you can't count on that.
 
-Rust also refuses a function that returns a borrow from one branch and changes the source in the other. Rust's next borrow checker, Polonius, is meant to allow that and is [being tested on nightly](https://blog.rust-lang.org/2026/08/04/enabling-polonius-alpha-on-nighty). [The ownership rules](ownership-rules) has the Blood version.
+Rust also refuses a function that returns a borrow from one branch and changes the source in the other. Polonius, Rust's next borrow checker, is meant to allow that; it's [being tested on nightly](https://blog.rust-lang.org/2026/08/04/enabling-polonius-alpha-on-nighty). [The ownership rules](ownership-rules) shows the Blood version.
 
 ## Cleanup
 
-Rust closes a file when its owner goes out of scope, and an error from closing it is lost. In Blood, files are [linear values](linear-types). You close them yourself, usually with `defer`, and the program doesn't compile if you forget. Strings, lists and other ordinary values are freed automatically in both.
+Rust closes a file when its owner goes out of scope. Any error from closing it is lost. In Blood, files are [linear values](linear-types), which the compiler makes you finish exactly once. You close them yourself, usually with `defer`. If you forget, the program doesn't compile. Strings, lists and other ordinary values are freed automatically in both.
 
 </div>
 
@@ -112,7 +112,7 @@ Rust closes a file when its owner goes out of scope, and an error from closing i
 
 ## Side effects
 
-Both functions read a file, but only the Blood signature says so. Listing the service also lets the test swap in an empty file system.
+Both functions read a file, but only the Blood signature says so, with `needs { std.sys.Fs }`. Because the file system is listed there, the test can provide an empty one in place of your real disk.
 
 <div class="vs">
 
@@ -142,7 +142,7 @@ test "no file" {
 
 </div>
 
-You can do the same in Rust by writing a trait for the file system and passing it in, but it's up to you where, and the compiler won't point out functions that go straight to `std::fs`. In Blood every function [works this way](effects).
+In Rust you can get the same effect by writing a trait for the file system and passing it in. It's up to you where, though, and the compiler won't point out functions that go straight to `std::fs`. In Blood every function [works this way](effects).
 
 ## Errors
 
@@ -228,11 +228,11 @@ test "both errors reach the caller" {
 
 ## Speed
 
-Blood's [benchmark repository](https://github.com/anomalyco/blood-benchmarks) compares finished tools, compile times, WebAssembly size and a few programs written in both languages. In one of those, which runs 10,000 workflows at once, Blood took 508 ms and 6 MiB, and Rust with Tokio took 557 to 691 ms and 31 MiB. The designs differ, though: the Blood program is a hand-written event loop, and the Rust one starts a task per workflow. The numbers are for a build just after Blood 0.0.17, on a shared cloud VM.
+Blood's [benchmark repository](https://github.com/anomalyco/blood-benchmarks) compares finished tools, compile times, WebAssembly size and a few programs written in both languages. One of those programs runs 10,000 workflows at once. Blood took 508 ms and 6 MiB; Rust with Tokio took 557 to 691 ms and 31 MiB. The designs differ, though: the Blood program is a hand-written event loop, and the Rust one starts a task per workflow. The numbers are for a build just after Blood 0.0.17, on a shared cloud VM.
 
 ### Search
 
-`bgrep` is written in Blood and ripgrep 14 in Rust. Six searches were timed. These three were faster in `bgrep`, and the other three were inconclusive:
+`bgrep` is written in Blood and was compared with ripgrep 14. Of six timed searches, these three were faster in `bgrep`. The other three were inconclusive:
 
 <div class="cmp-time">
 
@@ -261,7 +261,7 @@ This is a generated workspace of 1.045 million lines, built with Blood and with 
 
 </div>
 
-Checking after an edit is much faster in Blood, but Cargo is quicker if you need a new binary after that edit. The exact figures are provisional. They come from two or three runs each on a shared machine, and the packages form one long chain, which is hard on Cargo.
+Checking after an edit is much faster in Blood, but Cargo is quicker if you need a new binary after that edit. Treat the exact figures as provisional, because each comes from two or three runs on a shared machine. The packages also form one long chain, which is hard on Cargo.
 
 ### WebAssembly size
 

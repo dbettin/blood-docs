@@ -1,6 +1,6 @@
 ---
 title: Libraries overview
-description: The standard library comes with the compiler, and blood pkg add installs everything else.
+description: The standard library comes with the compiler. For everything else, run blood pkg add.
 ---
 
 The Blood project keeps about 90 packages of its own, including HTTP, SQL and native UI. Other people publish theirs on GitHub.
