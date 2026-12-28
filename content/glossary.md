@@ -289,4 +289,8 @@ A format for programs that run in a web browser. The [playground](playground) co
 
 Several packages kept in one project, listed in `workspace.blood`. [Several packages in one project](packages#several-packages-in-one-project)
 
+### Wrapping layer
+
+A layer that sits on top of another layer of the same service and changes some of its operations. One can tag every line a library prints. Also called a wrapper or wrapped layer. [Wrapping layers](layers#wrapping-layers)
+
 </div>

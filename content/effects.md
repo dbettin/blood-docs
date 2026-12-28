@@ -145,7 +145,7 @@ Because of `default Greeter.Plain`, a `main` that `needs { Greeter }` gets that 
 
 A `bundle` gives a group of layers one name, so a test can provide them together. Layer names follow the pattern `Service.Kind`. Use `.Live` for the real implementation and `.Memory` for one that keeps its data in memory; pick another name for anything else.
 
-Layers can also hold state, wrap other layers and clean up after themselves. [Layers in depth](layers) shows how.
+Layers can also hold state, wrap other layers and clean up after themselves. [Layers in depth](layers) shows how, including how to [change what a library does](layers#changing-what-a-library-does) without editing it.
 
 ## Effects and errors together
 

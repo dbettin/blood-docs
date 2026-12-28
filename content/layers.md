@@ -5,7 +5,7 @@ description: A layer is one implementation of a service; a provide block chooses
 
 A [service](effects) is a set of operations, like `Notes.save`, that a function can call once it lists the service in `needs`. A layer is one implementation of a service. A `Notes` service might have one layer that keeps notes in memory and another that keeps them in a database; the code that saves a note is the same for both.
 
-A small layer is only a few functions. Bigger layers keep state, or open a connection when their `provide` block starts and close it when the block ends. A layer can also wrap another layer, for example to add logging.
+A small layer is only a few functions. Bigger layers keep state, or open a connection when their `provide` block starts and close it when the block ends. A layer can also [wrap another layer](#wrapping-layers) to change part of what it does, even when both the service and the code using it belong to someone else.
 
 ## State in a layer
 
@@ -60,79 +60,110 @@ pub layer Memory: sql.Db, Sqlite needs { std.sys.Clock } fails { sql.Error } {
 
 That's the in-memory SQLite layer from `pkg/sql`. A layer can't capture a `mut` borrow (`layer_captures_borrow`), because the layer could outlive what it borrowed.
 
-## Wrapping a layer
+## Wrapping layers
 
-When a layer needs the same service it provides, it wraps whichever layer of that service sits beneath it. Write out the operations you want to change, then `..` to pass the rest through:
+A wrapping layer sits on top of another layer of the same service and changes some of its operations. You can wrap services you didn't write, including the ones in `std`. This one puts a tag in front of every line printed with `eprintln`:
+
+```blood title="main.blood"
+layer Tag(name: str): std.sys.Stdio needs { std.sys.Stdio } {
+    fn eprintln(s: str) { std.sys.Stdio.eprintln("[$name] $s") }
+    ..
+}
+
+pub fn main() needs { std.sys.Stdio } {
+    provide { Tag("api"), Tag("db") } {
+        std.sys.Stdio.eprintln("connected")
+    }
+    std.sys.Stdio.eprintln("connected")
+}
+```
+
+```text
+$ blood run
+[api] [db] connected
+connected
+```
+
+`Tag` both provides `std.sys.Stdio` and lists it in `needs`. That makes it a wrapper: when its `eprintln` calls `std.sys.Stdio.eprintln`, the call goes to the layer underneath. The `..` passes every operation you didn't write straight through.
+
+The two tags add up, because `Tag("db")` hands its line to `Tag("api")`. The second line has no tag, since the wrappers stop at the end of the `provide` block.
+
+### Changing what a library does
+
+A wrapper reaches every function called inside the block, even one in a package you can't edit. Suppose `save` below comes from someone else's library. `handle` tags its output with the current request, and `save` stays as it is:
 
 ```blood
-pub service Log {
-    fn write(line: str) -> u64;
-    fn count() -> u64;
-}
-
-pub layer Log.Memory: Log {
-    let lines: Mutex<Vec<str>> = Mutex.new([])
-    fn write(line: str) -> u64 { push_line(lines, line) }
-    fn count() -> u64 { count_lines(lines) }
-}
-
-priv fn push_line(lines: Mutex<Vec<str>>, line: str) -> u64 {
-    lines.with { mut v =>
-        v.push(line.clone())
-        v.len()
-    }
-}
-
-priv fn count_lines(lines: Mutex<Vec<str>>) -> u64 {
-    lines.with { mut v => v.len() }
-}
-
-pub layer Log.Stamped: Log needs { Log, std.sys.Clock } {
-    fn write(line: str) -> u64 { Log.write("[${std.sys.Clock.now()}] $line") }
+layer Tag(name: str): std.sys.Stdio needs { std.sys.Stdio } {
+    fn eprintln(s: str) { std.sys.Stdio.eprintln("[$name] $s") }
     ..
 }
 
-pub layer Log.Upper: Log needs { Log } {
-    fn write(line: str) -> u64 { Log.write("> $line") }
-    ..
+fn save(id: u64) needs { std.sys.Stdio } { std.sys.Stdio.eprintln("saved $id") }
+
+fn handle(id: u64) needs { std.sys.Stdio } {
+    provide { Tag("request $id") } { save(id) }
 }
 
-test "wrapping layers" {
-    provide { std.sys.Clock.Fixed, Log.Memory, Log.Stamped, Log.Upper } {
-        let n = Log.write("hello")
-        assert n == 1 && Log.count() == 1
+test "only the request is tagged" {
+    provide { std.sys.Stdio.Capture } {
+        handle(7)
+        save(8)
+        let printed = std.sys.Stdio.Capture.stderr_text()?
+        assert printed == "[request 7] saved 7\nsaved 8\n"
     }
 }
 ```
 
-Wrapping layers go on top of the base layer wherever the base sits in the list. Among themselves they stack left to right, so the last one you write is closest to the body. In the test above, a write goes through `Log.Upper` first, then `Log.Stamped`, then `Log.Memory`. Layers that take arguments follow the same rule: in `provide { Log.Memory, Log.Tag(2), Log.Tag(3) }`, `Log.Tag(3)` is closest to the body.
+In JavaScript or Python you might replace the library's print function while the program runs, which changes it for all the code in the process. Here only the code inside the block is affected, which is why `save(8)` prints no tag.
 
-Up to 0.0.20, bare names like `Log.Upper` stacked in a fixed order that ignored the order you wrote. If you relied on that order, check your `provide` lists.
+A wrapper has two limits:
+
+- It only sees calls that go through a service. If a library function has no `needs`, there's nothing to wrap.
+- It only changes the operations you write. `Tag` leaves `std.sys.Stdio.write_err_bytes` alone, so text sent that way has no tag.
+
+Blood's own packages come with wrappers for common jobs. [`log.With`](logging#sinks-and-filters) adds fields to every `std.Log` event, [`http.Client.Bearer`](http-sql#calling-other-apis) adds a token to every request, and [`sql.ReadOnly`](http-sql#batches-and-middleware) refuses `exec` calls instead of passing them on.
+
+### Stacking order
+
+The last wrapper in the list is closest to your code, so it runs first. Swapping two wrappers changes the result:
 
 ```blood
-pub service Tag {
-    fn wrap(s: str) -> str;
+layer Tag(name: str): std.sys.Stdio needs { std.sys.Stdio } {
+    fn eprintln(s: str) { std.sys.Stdio.eprintln("[$name] $s") }
+    ..
 }
 
-pub layer Tag.Plain: Tag {
-    fn wrap(s: str) -> str { s.clone() }
-}
-
-pub layer Tag.A: Tag needs { Tag } {
-    fn wrap(s: str) -> str { Tag.wrap("A($s)") }
-}
-
-pub layer Tag.B: Tag needs { Tag } {
-    fn wrap(s: str) -> str { Tag.wrap("B($s)") }
+layer Stamped: std.sys.Stdio needs { std.sys.Stdio, std.sys.Clock } {
+    fn eprintln(s: str) { std.sys.Stdio.eprintln("${std.sys.Clock.now()} $s") }
+    ..
 }
 
 test "the last wrapper runs first" {
-    provide { Tag.Plain, Tag.A, Tag.B } { assert Tag.wrap("x") == "A(B(x))" }
-    provide { Tag.B, Tag.A, Tag.Plain } { assert Tag.wrap("x") == "B(A(x))" }
+    provide { std.sys.Clock.Fixed, std.sys.Stdio.Capture, Stamped, Tag("api") } {
+        std.sys.Stdio.eprintln("saved")
+        assert std.sys.Stdio.Capture.stderr_text()? == "0 [api] saved\n"
+    }
+    provide { std.sys.Clock.Fixed, std.sys.Stdio.Capture, Tag("api"), Stamped } {
+        std.sys.Stdio.eprintln("saved")
+        assert std.sys.Stdio.Capture.stderr_text()? == "[api] 0 saved\n"
+    }
 }
 ```
 
-`Tag.B` is written last in the first `provide`, so it wraps `x` first and `Tag.A` wraps the result.
+`Stamped` shows that a wrapper can need other services too, here the clock.
+
+The base layer, `std.sys.Stdio.Capture` in this test, always goes at the bottom. It doesn't matter where you list it.
+
+Up to 0.0.20, bare names like `Stamped` stacked in a fixed order that ignored the order you wrote. If you relied on that order, check your `provide` lists.
+
+### When a wrapper is refused
+
+| You wrote | Error | Fix |
+|---|---|---|
+| Some of the operations, with no `..` | `layer_service_mismatch`: `layer is missing required op` | Add `..` at the end of the layer |
+| `..`, but the service isn't in the layer's `needs` | `layer_service_mismatch` | Add `needs { S }`, where `S` is the service you're wrapping |
+| `..` in a layer that provides two services | `layer_service_mismatch` | Write one layer for each service |
+| A wrapper with nothing underneath | `missing_provider` | Put a base layer in the same `provide`, or list the service in the function's `needs` |
 
 ## How provide orders layers
 
