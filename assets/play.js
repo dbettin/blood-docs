@@ -1,4 +1,4 @@
-// Playground: POST the source to /api/build, run the returned wasm32-wasip1 module in a worker.
+// The playground: an editor that fills the window beside its output, with a list of examples.
 (() => {
   const EXAMPLES = {
     'Hello': ['Print three greetings', `pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
@@ -49,78 +49,58 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     let total = evens.fold(0u64) { acc, x => acc + x }
     std.sys.Stdio.write_out("squares of evens add up to $total\\n")?
 }`],
-    'Reading a file': ['The compiler says no', `pub fn main() needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    'Reading a file': ['Refused by the compiler', `pub fn main() needs { std.sys.Stdio, std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     std.sys.Stdio.write_out(std.sys.Fs.read_text("/etc/passwd")?)?
 }`],
   }
-  const R = window.BloodRunner
+  const PARTS = [['Basics', ['Hello', 'Pattern matching', 'Comprehensions']], ['Errors', ['Typed failures', 'Overflow traps', 'Reading a file']]]
+  const names = PARTS.flatMap((p) => p[1])
+  const S = window.BloodStage, { esc } = window.BloodRunner
   const $ = (id) => document.getElementById(id)
-  const out = $('play-out'), status = $('play-status'), meta = $('play-meta'), run = $('play-run')
-  const pick = $('play-pick'), name = $('play-name'), list = $('play-list')
-  const names = Object.keys(EXAMPLES)
-  let runId = 0, busy = false
+  const reset = $('play-reset'), name = $('play-name')
 
   // `#tour=errors` was the tour inside the playground.
   if (location.hash.startsWith('#tour=')) { location.replace(`tour/#${location.hash.slice(6)}`); return }
 
-  const ed = R.editor($('play-src'), $('play-hl'), go)
-  const idle = () => { out.textContent = ''; out.className = 'play-out idle'; status.textContent = ''; meta.hidden = true }
-
-  list.innerHTML = names.map((n) => `<button type="button">${R.esc(n)}<small>${R.esc(EXAMPLES[n][0])}</small></button>`).join('')
-  const items = [...list.children]
-  function load(n) {
-    runId++; busy = false; run.disabled = false
-    name.textContent = n
-    items.forEach((b, i) => { if (names[i] === n) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current') })
-    ed.set(EXAMPLES[n][1]); idle()
+  S.theme($('play-theme'))
+  // The program that's open, edits by name and the last program a docs page sent, until the tab closes.
+  const DOCS = 'From the docs'
+  let state = { cur: names[0], drafts: {}, docs: '' }
+  try { state = { ...state, ...JSON.parse(sessionStorage.getItem('play') || '{}') } } catch {}
+  const original = () => (state.cur === DOCS ? state.docs : EXAMPLES[state.cur][1])
+  const keep = () => {
+    if (ed.get() === original()) delete state.drafts[state.cur]; else state.drafts[state.cur] = ed.get()
+    try { sessionStorage.setItem('play', JSON.stringify(state)) } catch {}
   }
-  const close = () => { pick.open = false; pick.querySelector('summary').focus() }
-  list.addEventListener('click', (e) => { const i = items.indexOf(e.target.closest('button')); if (i >= 0) { load(names[i]); close() } })
-  pick.addEventListener('keydown', (e) => {
-    if (e.key === 'Escape' && pick.open) close()
-    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return
-    e.preventDefault()
-    pick.open = true
-    const at = items.indexOf(document.activeElement), d = e.key === 'ArrowDown' ? 1 : -1
-    items[at < 0 ? 0 : (at + d + items.length) % items.length].focus()
+  const { ed, go, stop, clear } = S.program({
+    src: $('play-src'), hl: $('play-hl'), button: $('play-run'), out: $('play-out'), status: $('play-status'),
+    mood: S.mascot($('play-hemo')).mood, onStart: () => keep(),
   })
-  document.addEventListener('click', (e) => { if (!pick.contains(e.target)) pick.open = false })
-  run.addEventListener('click', go)
+  const paintReset = () => { reset.disabled = ed.get() === original() }
+  function load(n) {
+    stop()
+    state.cur = n
+    name.textContent = n
+    ed.set(state.drafts[n] ?? original())
+    paintReset()
+    clear('Press Run to compile this program to WebAssembly and run it here.')
+  }
+
+  const label = (n) => `<span class="tm-title">${esc(n)}<small>${esc(EXAMPLES[n][0])}</small></span>`
+  S.menu($('play-pick'), $('play-menu'), 'Examples', PARTS.map(([part, ns]) => ({ name: part, items: ns.map(label) })), (i) => { keep(); load(names[i]); $('play-src').focus() }, (items) => {
+    items.forEach((b, i) => { if (names[i] === state.cur) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current') })
+  })
+  reset.addEventListener('click', () => { delete state.drafts[state.cur]; load(state.cur); $('play-src').focus() })
+  $('play-src').addEventListener('input', paintReset)
+  addEventListener('pagehide', keep)
 
   // A Run button on a docs page links here with the program after `#code=`.
   const fromHash = decodeURIComponent(location.hash.slice(1))
-  load(names[0])
   if (fromHash.startsWith('code=')) {
-    name.textContent = 'From the docs'
-    items[0].removeAttribute('aria-current')
-    ed.set(fromHash.slice(5))
+    state.docs = fromHash.slice(5)
+    delete state.drafts[DOCS]
     history.replaceState(null, '', location.pathname)
-    setTimeout(go, 0)
-  }
-
-  async function go() {
-    if (busy) return
-    const id = ++runId
-    busy = true; run.disabled = true
-    out.className = 'play-out'; out.textContent = ''; meta.hidden = true
-    status.textContent = 'compiling…'
-    const b = await R.build(ed.get())
-    if (id !== runId) return
-    if (!b.ok) {
-      out.className = 'play-out err'
-      out.textContent = b.text
-      status.textContent = b.refused ? 'refused by the compiler' : 'failed'
-      busy = false; run.disabled = false; return
-    }
-    // R.run hands the bytes to the worker, which leaves this copy empty.
-    const kb = (b.wasm.byteLength / 1024).toFixed(1)
-    status.textContent = 'running…'
-    const r = await R.run(b.wasm, (s) => { if (id === runId) out.textContent += s })
-    if (id !== runId) return
-    if (r.err) { out.textContent += (out.textContent ? '\n' : '') + r.err; out.className = 'play-out err' }
-    status.textContent = r.code === 0 ? 'done' : `exited with ${r.code}`
-    meta.innerHTML = [['compile', `${Math.round(b.ms)} ms`], ['run', `${Math.round(r.ms)} ms`], ['wasm', `${kb} KB`]].map(([k, v]) => `<span>${k} <b>${v}</b></span>`).join('')
-    meta.hidden = false
-    busy = false; run.disabled = false
-  }
+    load(DOCS)
+    go()
+  } else load(state.cur === DOCS || EXAMPLES[state.cur] ? state.cur : names[0])
 })()

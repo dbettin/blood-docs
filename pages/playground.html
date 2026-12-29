@@ -1,27 +1,41 @@
-<main id="main" class="content play-page">
-  <div class="play-top">
-    <div>
-      <h1>Playground</h1>
-      <p class="lede">Write some Blood and run it here. New to it? <a href="tour/">Take the tour</a>.</p>
-    </div>
-  </div>
-  <div class="play-grid">
-    <section class="play-pane" aria-label="Editor">
-      <div class="play-cap">
-        <details class="pick" id="play-pick">
-          <summary><span class="pick-label">Example</span> <span id="play-name"></span></summary>
-          <div class="am-items" id="play-list"></div>
-        </details>
-        <button class="btn primary" id="play-run" type="button">Run <kbd>⌘↵</kbd></button>
+<a class="skip" href="#play-src">Skip to the editor</a>
+<div class="tour">
+  <header class="tour-bar">
+    <a class="brand" href="/" aria-label="Blood docs home">
+      <span class="brand-mark"><span class="brand-hemo" title="Hemo-chan, a character from Blood's website"><img src="{{HEMO_MARK}}" alt="" width="54" height="54"></span>{{LOGO}}</span>
+    </a>
+    <h1 class="tour-name">Playground</h1>
+    <button class="tour-pick" id="play-pick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="play-menu" title="All examples">
+      <span class="tp-title" id="play-name">Hello</span>
+      <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <nav class="tour-links" aria-label="Docs">
+      <a href="introduction.html">Docs</a>
+      <a href="std.html">Std library</a>
+      <a href="tour/">Tour</a>
+      <a class="version" href="changes.html" title="What changed in each release">v{{VERSION}}</a>
+    </nav>
+    <button class="theme-btn" id="play-theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
+  </header>
+  <main class="tour-stage play-stage">
+    <section class="play-pane tour-ed" aria-label="Program">
+      <div class="play-cap tour-cap"><span class="tour-file">main.blood</span>
+        <span class="tour-acts">
+          <button class="tour-reset" id="play-reset" type="button" disabled title="Undo your changes to this program">reset code</button>
+          <button class="btn primary tour-run" id="play-run" type="button">Run <kbd>⌘↵</kbd></button>
+        </span>
       </div>
       <div class="play-editor"><pre class="play-hl" aria-hidden="true"><code id="play-hl"></code></pre><textarea id="play-src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Blood source"></textarea></div>
     </section>
-    <section class="play-pane" aria-label="Output">
-      <div class="play-cap"><span>Output</span><span id="play-status" class="play-status" role="status"></span></div>
-      <pre class="play-out idle" id="play-out" aria-live="polite" data-hint="Press Run to see what it prints."></pre>
-      <div class="play-meta" id="play-meta" hidden></div>
+    <section class="play-pane tour-outp" aria-label="Output">
+      <div class="play-cap tour-cap">output <span id="play-status" class="tour-status" role="status"></span></div>
+      <pre class="play-out tour-out idle" id="play-out" aria-live="polite" data-hint="The playground needs JavaScript."></pre>
+      <div class="play-floor" aria-hidden="true"><div class="lt-mascot" id="play-hemo"></div></div>
     </section>
-  </div>
-  <p class="play-note">The docs server compiles your program with Blood {{VERSION}} and your browser runs it, for up to 5 seconds. Without a <code>main</code>, it runs your <code>test</code> blocks. It can print, but it can't use files, the network, threads or C. For those, <a href="install.html">install Blood</a>.</p>
-</main>
-<script src="assets/runner.js" defer></script>
+  </main>
+  <footer class="tour-foot">
+    <p>Compiled with Blood {{VERSION}} on the docs server and run in your browser, for up to 5 seconds. Files, the network, threads and C need <a href="install.html">Blood on your computer</a>.</p>
+    <p><b>Unofficial Blood docs</b>, not affiliated with the Blood language project · <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a></p>
+  </footer>
+  <div class="tour-menu" id="play-menu" hidden></div>
+</div>

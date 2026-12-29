@@ -8,20 +8,15 @@ window.TourTrack = (root, titles, noun, onPick) => {
       <div class="lt-rail"><div class="lt-fill"></div></div>
       <ol class="lt-dots" aria-label="${noun}s">${titles.map((t, i) => `<li><button type="button" aria-label="${noun} ${i + 1}: ${esc(t)}" title="${i + 1}. ${esc(t)}"><svg viewBox="340 270 344 490" aria-hidden="true"><path d="${DROP}"/></svg></button></li>`).join('')}</ol>
       <svg class="lt-drip" viewBox="340 270 344 490" aria-hidden="true"><path d="${DROP}"/></svg>
-      <div class="lt-mascot" aria-hidden="true">
-        <div class="lt-hop"><div class="lt-body"></div></div>
-        <div class="lt-splash"></div>
-      </div>
+      <div class="lt-mascot" aria-hidden="true"></div>
     </div>
     <div class="lt-count" aria-live="polite" aria-label="${label}"><b>1</b> / ${titles.length}</div>`
   const $ = (s) => root.querySelector(s)
-  const line = $('.lt-line'), dots = $('.lt-dots'), fill = $('.lt-fill'), mascot = $('.lt-mascot'), hop = $('.lt-hop'), count = $('.lt-count b'), drip = $('.lt-drip')
+  const line = $('.lt-line'), dots = $('.lt-dots'), fill = $('.lt-fill'), count = $('.lt-count b'), drip = $('.lt-drip')
   const buttons = [...dots.querySelectorAll('button')]
-  const still = matchMedia('(prefers-reduced-motion: reduce)')
-  let cur = 0, hemo = null
   // Without her rig the current step is still marked on the track.
-  const body = $('.lt-body')
-  ;(window.BloodHemo?.(body) ?? import('./hemo.js').then((m) => m.mount(body))).then((h) => { hemo = h }, () => {})
+  const { still } = window.BloodStage, { hop, mood } = window.BloodStage.mascot($('.lt-mascot'))
+  let cur = 0
   buttons.forEach((b, i) => b.addEventListener('click', () => onPick(i + 1)))
 
   // Moves to step n (from 1). isDone(i) fills the drop of a finished step.
@@ -84,5 +79,5 @@ window.TourTrack = (root, titles, noun, onPick) => {
   addEventListener('resize', place)
   document.fonts?.ready.then(place)
   requestAnimationFrame(() => requestAnimationFrame(() => line.classList.add('ready')))
-  return { paint, hopTo, steer, mascot, hop, cheer: () => hemo?.tap(), splash: $('.lt-splash'), still }
+  return { paint, hopTo, steer, mood }
 }

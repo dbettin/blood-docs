@@ -1,4 +1,5 @@
-/* The tour, a full page of its own: a bar, Hemo-chan's track, then the lesson beside its program.
+/* The tour and the playground, which fill the window. The tour is a bar, Hemo-chan's track, then the
+   lesson beside its program. The playground is a bar, then the program beside its output.
    site.css gives the colours, fonts, buttons and the editor. */
 
 .tour-page { --bar: 58px; }
@@ -6,7 +7,7 @@
 
 /* Bar */
 .tour-bar { position: relative; z-index: 20; height: var(--bar); flex: none; display: flex; align-items: center; gap: 16px; padding: 0 22px; border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--bg) 82%, transparent); backdrop-filter: blur(10px); }
-.tour-name { font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); border-left: 1px solid var(--line-2); padding-left: 12px; }
+.tour-name { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); border-left: 1px solid var(--line-2); padding-left: 12px; }
 .tour-pick { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 360px; margin-left: 6px; padding: 7px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font: 13px var(--mono); cursor: pointer; }
 .tour-pick:hover, .tour-pick[aria-expanded="true"] { border-color: var(--line-2); background: var(--panel-2); }
 .tp-num { font: 400 15px/1 var(--display); color: var(--red-ink); letter-spacing: .02em; }
@@ -54,14 +55,14 @@
 .tour-lesson > * { max-width: 62ch; }
 .tl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
 .tl-big { flex: none; margin: -6px 0 0; font: 400 84px/1.05 var(--display); color: transparent; -webkit-text-stroke: 1px var(--line-2); opacity: .8; letter-spacing: -.01em; pointer-events: none; user-select: none; }
-.tl-eyebrow { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; font: 600 13px/1.2 var(--sans); color: var(--red-ink); }
+.tl-eyebrow { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; font: 500 12px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--red-ink); }
 .tl-part { color: var(--ink-3); }
-.tour-lesson h1 { font: 700 clamp(30px, 3.2vw, 42px)/1.1 var(--sans); letter-spacing: -.025em; margin: 0 0 22px; }
+.tour-lesson h1 { font: 400 clamp(34px, 3.6vw, 52px)/1.02 var(--display); text-transform: uppercase; letter-spacing: .005em; margin: 0 0 22px; }
 .tour-lesson p { font-size: 16px; line-height: 1.75; margin: 0 0 16px; color: var(--ink); }
 .tour-lesson code { font: .92em var(--mono); padding: 1px 6px; border-radius: 3px; background: var(--panel-2); border: 1px solid var(--line); white-space: normal; }
 .tour-lesson a code { color: var(--red-ink); }
 .tl-more { margin-top: 26px; padding-top: 18px; border-top: 1px dashed var(--line-2); }
-.tl-more h2 { margin: 0 0 12px; font: 600 14px/1.2 var(--sans); color: var(--ink); }
+.tl-more h2 { margin: 0 0 12px; font: 500 11px/1 var(--mono); letter-spacing: .18em; text-transform: uppercase; color: var(--ink-3); }
 .tl-more ul { display: flex; flex-wrap: wrap; gap: 8px; list-style: none; margin: 0; padding: 0; }
 .tl-more a { display: inline-flex; align-items: center; gap: 8px; padding: 6px 11px; border: 1px solid var(--line-2); border-radius: 999px; background: var(--panel); color: var(--ink); font: 13px var(--mono); }
 .tl-more a span { color: var(--ink-3); transition: transform .2s; }
@@ -77,7 +78,7 @@
 .tour-keys { font: 12px var(--mono); color: var(--ink-3); }
 
 .tour-code { display: grid; grid-template-rows: minmax(0, 1fr) minmax(170px, 32%); min-height: 0; background: var(--panel); }
-.tour-code .play-pane { min-height: 0; border: 0; border-radius: 0; }
+.tour-stage .play-pane { min-height: 0; border: 0; border-radius: 0; }
 .tour-outp { border-top: 1px solid var(--line) !important; background: var(--bg-2); }
 .tour-outp .play-cap { background: transparent; }
 .tour-cap { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 46px; padding: 6px 10px 6px 18px; }
@@ -99,6 +100,16 @@
 .tour-foot p { margin: 0; }
 .tour-foot b { font-weight: 500; color: var(--ink-2); }
 
+/* The playground: program and output side by side, with Hemo-chan on the floor of the output. */
+.play-stage { grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); border-top: 0; }
+.play-stage .tour-outp { border-top: 0 !important; border-left: 1px solid var(--line) !important; }
+.play-stage .tour-cap { box-sizing: border-box; height: 54px; }
+.tour:has(.play-stage) .tm-panel { left: 262px; }
+.play-floor { flex: none; position: relative; height: 92px; }
+.play-floor::before { content: ""; position: absolute; left: 20px; right: 20px; bottom: 22px; height: 2px; background: var(--line-2); }
+.play-floor .lt-mascot { left: auto; right: 36px; bottom: 15px; margin: 0; width: 72px; height: 72px; }
+.tm-title small { display: block; font-size: 12.5px; color: var(--ink-3); }
+
 /* Slide transitions: out towards where we came from, in from where we're going. */
 .tour-lesson.out-l, .tour-code.out-l { opacity: 0; transform: translateX(-26px); transition: opacity .14s ease-in, transform .14s ease-in; }
 .tour-lesson.out-r, .tour-code.out-r { opacity: 0; transform: translateX(26px); transition: opacity .14s ease-in, transform .14s ease-in; }
@@ -113,13 +124,13 @@
 .tour-menu { position: fixed; inset: 0; z-index: 40; background: rgba(0, 0, 0, .45); backdrop-filter: blur(3px); animation: tm-fade .15s; }
 .tm-panel { position: absolute; top: calc(var(--bar) + 8px); left: 120px; width: min(640px, calc(100vw - 32px)); max-height: calc(100dvh - var(--bar) - 32px); display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line-2); border-radius: 8px; box-shadow: var(--shadow); animation: tm-in .18s cubic-bezier(.2, .8, .2, 1); }
 .tm-head { display: flex; align-items: baseline; gap: 12px; padding: 16px 18px 12px; border-bottom: 1px solid var(--line); }
-.tm-head h2 { margin: 0; font: 700 20px/1.2 var(--sans); letter-spacing: -.015em; }
+.tm-head h2 { margin: 0; font: 400 22px/1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
 .tm-count { font: 12px var(--mono); color: var(--ink-3); }
 .tm-close { margin-left: auto; background: none; border: 0; color: var(--ink-2); font: 22px/1 var(--mono); cursor: pointer; padding: 0 4px; }
 .tm-close:hover { color: var(--ink); }
 .tm-parts { overflow-y: auto; padding: 8px 10px 14px; columns: 2 250px; column-gap: 14px; }
 .tm-parts section { break-inside: avoid; padding-top: 8px; }
-.tm-parts h3 { margin: 0 8px 4px; font: 600 13.5px/1.6 var(--sans); color: var(--ink); }
+.tm-parts h3 { margin: 0 8px 4px; font: 500 11px/1.6 var(--mono); letter-spacing: .16em; text-transform: uppercase; color: var(--ink-3); }
 .tm-parts ol { list-style: none; margin: 0 0 6px; padding: 0; }
 .tm-parts button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 7px 8px; background: none; border: 0; border-radius: var(--radius); color: var(--ink-2); font: 14px var(--sans); text-align: left; cursor: pointer; }
 .tm-parts button:hover, .tm-parts button:focus-visible { background: var(--panel-2); color: var(--ink); }
@@ -153,6 +164,9 @@
   .tl-head { max-width: none; }
   .tour-code { grid-template-rows: auto auto; border-top: 1px solid var(--line); }
   .tour-ed .play-editor { min-height: 340px; }
+  .tour:has(.play-stage) .tm-panel { left: 0; }
+  .play-stage { grid-template-rows: minmax(0, 1fr) auto; }
+  .play-stage .tour-outp { border-left: 0 !important; border-top: 1px solid var(--line) !important; min-height: 230px; }
   .tour-ed .play-editor pre, .tour-ed .play-editor textarea { padding: 14px 16px; font-size: 13px; }
   .tour-outp { min-height: 170px; }
   .tour-keys { display: none; }

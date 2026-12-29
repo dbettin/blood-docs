@@ -175,6 +175,10 @@ The first part of a definition's full name. In `std.text.join` it's `std.text`. 
 
 The part of a function's first line that lists the services it uses, as in `needs { std.sys.Fs }`. [Declaring needs](effects#declaring-needs)
 
+### Null
+
+Blood doesn't have it. A value that may be missing is an `Option`, and the compiler refuses to use one as a plain value. [No null](common-types#no-null)
+
 ## O
 
 ### Option

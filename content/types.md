@@ -115,7 +115,7 @@ test "option" {
 
 `Result<T, E>` holds `.Ok(value)` or `.Err(error)`. Most Blood functions don't return one, though; they [declare `fails { E }`](errors) instead. When you want the outcome of a call as a value, `try f()` turns it into a `Result`.
 
-Common methods are `is_some`, `is_none`, `unwrap_or` and `map`, plus `ok` and `err` on a `Result`. `??` gives a default for `.None`.
+Common methods are `is_some`, `is_none`, `unwrap_or` and `map`, plus `ok` and `err` on a `Result`. `??` gives a default for `.None`. [No null](common-types#no-null) covers struct fields, JSON and what the compiler refuses.
 
 ## Tuples
 

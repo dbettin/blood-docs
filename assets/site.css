@@ -536,7 +536,7 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .fast-tabs button { background: none; border: 0; border-bottom: 2px solid var(--line-2); padding: 0 0 .42em; color: var(--ink-3); font: 500 14px var(--mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: color .15s, border-color .15s; }
 .fast-tabs button:hover { color: var(--ink-2); }
 .fast-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
-.fr { display: grid; grid-template-columns: 20ch minmax(140px, 1fr) 12ch 8.5ch 10ch; gap: 0 1.6ch; align-items: center; min-height: 46px; font-size: 15px; }
+.fr { display: grid; grid-template-columns: minmax(0, 20ch) minmax(140px, 1fr) 10ch 7.5ch 9ch; gap: 0 1.6ch; align-items: center; min-height: 46px; font-size: 15px; }
 .fr-head { color: var(--ink-3); min-height: 34px; }
 .fr-head .fr-key { display: flex; justify-content: space-between; gap: 1ch; white-space: nowrap; overflow: hidden; }
 .fr-head .fr-key b { color: var(--red-ink); font-weight: 400; }
@@ -554,7 +554,7 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .fr-v.fr-blood { color: var(--ink); }
 .fr-note { margin: 14px 0 0; color: var(--ink-3); font-size: 13.5px; }
 .fr-note a { color: var(--red-ink); }
-@media (max-width: 1100px) { .fast { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 1400px) { .fast { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 720px) {
   .fr { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "l gain" "bar bar"; row-gap: 6px; padding: 6px 0; }
   .fr .fr-l { grid-area: l; } .fr .fr-track { grid-area: bar; } .fr .fr-gain { grid-area: gain; } .fr .fr-v { display: none; }
@@ -729,34 +729,10 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 @media (max-width: 720px) { .unofficial { display: none; } }
 
 /* Playground */
-.play-page { max-width: 1240px; }
-.play-page h1 { margin-bottom: 10px; }
-.play-page .lede { margin-bottom: 26px; font-size: 17px; }
-.play-page .play-pane { height: max(440px, calc(100vh - 370px)); }
-.play-page .play-pane, .play-page .play-pane:first-child .play-cap { overflow: visible; }
-.play-page .play-cap { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 54px; padding: 8px 10px 8px 16px; border-radius: var(--radius) var(--radius) 0 0; }
-.play-page .play-pane:first-child .play-cap { padding-left: 8px; }
 .play-cap .btn { padding: 8px 15px; font-size: 13.5px; cursor: pointer; }
 .play-cap .btn kbd { margin-left: 2px; background: transparent; color: inherit; border-color: rgba(255, 255, 255, .45); opacity: .8; }
 .play-cap .btn:disabled { opacity: .55; cursor: progress; }
-.play-status { font: 12.5px var(--mono); color: var(--ink-3); padding-right: 6px; }
-.play-meta { display: flex; flex-wrap: wrap; gap: 6px 22px; padding: 12px 16px; border-top: 1px solid var(--line); font: 12px var(--mono); color: var(--ink-3); }
-.play-meta b { font-weight: 400; color: var(--ink); font-variant-numeric: tabular-nums; }
 .play-out.idle::before { content: attr(data-hint); color: var(--ink-3); }
-.play-note { max-width: 780px; margin: 0; font-size: 14px; line-height: 1.75; color: var(--ink-2); }
-/* The example menu, in the style of "Copy for agent". */
-.pick { position: relative; min-width: 0; }
-.pick summary { list-style: none; display: flex; align-items: center; gap: 10px; padding: 9px 14px; border: 1px solid var(--line-2); border-radius: var(--radius); background: var(--panel); color: var(--ink); font: 13.5px/1.3 var(--mono); cursor: pointer; }
-.pick summary::-webkit-details-marker { display: none; }
-.pick summary::after { content: ""; flex: none; width: 6px; height: 6px; margin-left: 6px; border: solid var(--ink-3); border-width: 0 1.5px 1.5px 0; transform: translateY(-2px) rotate(45deg); transition: transform .15s; }
-.pick[open] summary::after { transform: translateY(1px) rotate(225deg); }
-.pick summary:hover, .pick[open] summary { border-color: var(--ink-3); }
-.pick-label { color: var(--ink-3); }
-.pick .am-items { left: 0; right: auto; width: 290px; max-width: calc(100vw - 60px); padding: 6px; }
-.pick .am-items button { position: relative; padding: 10px 14px 10px 30px; font-size: 13.5px; }
-.pick .am-items small { margin-top: 1px; font-size: 12px; }
-.pick .am-items button[aria-current]::before { content: ""; position: absolute; left: 12px; top: 15px; width: 8px; height: 8px; background: var(--red); border-radius: 0 50% 50% 50%; transform: rotate(45deg); }
-.play-grid { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 14px; margin-bottom: 22px; }
 .play-pane { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); display: flex; flex-direction: column; min-height: 440px; overflow: hidden; }
 .play-cap { font: 12px var(--mono); color: var(--ink-3); padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
 .play-editor { position: relative; flex: 1; }
@@ -767,8 +743,7 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .play-editor textarea::selection { background: var(--red-soft); color: transparent; }
 .play-out { flex: 1; margin: 0; padding: 14px 16px; font: 13.5px/1.6 var(--mono); white-space: pre-wrap; overflow: auto; color: var(--ink); }
 .play-out.err { color: var(--red-ink); }
-@media (max-width: 900px) { .play-grid { grid-template-columns: minmax(0, 1fr); } .play-pane { min-height: 240px; } .play-page .play-pane { height: auto; } .play-page .play-editor { min-height: 360px; } }
-@media (max-width: 480px) { .pick-label { display: none; } }
+@media (max-width: 900px) { .play-pane { min-height: 240px; } }
 figure.code .run { margin-left: auto; font: 500 12px var(--mono); color: var(--red-ink); text-decoration: none; border: 1px solid var(--line-2); border-radius: 3px; padding: 2px 8px; }
 figure.code .run:hover { background: var(--red-soft); color: var(--ink); }
 figure.code :is(.run, .local) + .copy { margin-left: 4px; }
@@ -814,8 +789,6 @@ html.js article:not(.tabbed) .pane ~ .pane { display: none; }
 .hero-hemo canvas { display: block; width: 100%; height: 100%; }
 @keyframes lt-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
 
-.home .play-page { padding: 36px 44px 56px; }
-@media (max-width: 1000px) { .home .play-page { padding: 26px 16px 44px; } }
 
 /* The changelog: a row of versions, then the picked release. */
 .wide .layout { grid-template-columns: 270px minmax(0, 1fr); }

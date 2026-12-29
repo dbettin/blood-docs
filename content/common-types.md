@@ -56,6 +56,62 @@ test "three ways to open an Option" {
 | `o.map(f)` | `f` applied to the value, if there is one |
 | `o.ok_or(e)` | A `Result`, with `e` as the error when it's empty |
 
+### No null
+
+A `str` always holds text and a `u64` always holds a number. Neither can be missing, so you never check for that before you use one. If a value can be missing, its type is `Option`, and you can't pass it where a plain value is expected:
+
+```blood refused=type_mismatch
+pub fn shout(name: str) -> str { "$name!" }
+
+pub fn greet(name: Option<str>) -> str { shout(name) }
+```
+
+This works the other way round too. A function that returns `Option<u64>` has to return `.Some(3)`, because a bare `3` is refused. If you write `null` out of habit, the compiler's error tells you to use `.None`.
+
+A struct field without a default must be set, even when it's an `Option`. Give it `= .None` if people should be able to leave it out:
+
+```blood
+pub struct Contact {
+    name: str
+    email: Option<str> = .None
+}
+
+pub fn label(c: Contact) -> str {
+    match c.email {
+        .Some(e) => "${c.name} <$e>"
+        .None => c.name.clone()
+    }
+}
+
+test "a contact without an email" {
+    assert label(Contact { name: "Ada" }) == "Ada"
+    assert label(Contact { name: "Bo", email: .Some("bo@x.org") }) == "Bo <bo@x.org>"
+}
+```
+
+JSON does have null. An `Option` field reads both `null` and a missing key as `.None`. A field of any other type refuses `null` with `std.json.Bad`:
+
+```blood
+@derive(std.Json)
+pub struct User { name: str, email: Option<str> }
+
+test "null in JSON" {
+    let a = std.json.decode<User>(r#"{"name":"Ada","email":null}"#)?
+    assert a.email is .None
+    let b = std.json.decode<User>(r#"{"name":"Ada"}"#)?
+    assert b.email is .None
+    assert (try std.json.decode<User>(r#"{"name":null}"#)).is_err()
+}
+```
+
+| In another language | In Blood |
+|---|---|
+| `string \| null`, `String?` | `Option<str>` |
+| `x ?? y`, `x ?: y` | `x ?? y` |
+| `x!`, `x!!` | `x.get()?`, which fails with `NotFound` when there is no value |
+| A nullable SQL column | An `Option` field in your [`sql.Row`](http-sql) |
+| A C pointer that may be `NULL` | An `Option` in the [`extern service`](ffi#null) |
+
 ## Result
 
 Blood functions don't usually return a `Result`. They list their errors in [`fails`](errors). When you want to keep the outcome of a call in a variable, put `try` in front of the call. That gives you a `Result<T, E>`:
