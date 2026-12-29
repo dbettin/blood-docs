@@ -121,6 +121,78 @@ test "read a Bytes back" {
 
 If a function only reads bytes, give it a `[u8]` parameter. Build output (or read input) into a `Bytes`, and use a `Vec<u8>` when you return or store the result. The readers in `std.sys` and the JSON writers in `std.json` append to a `Bytes`. `std.compress` appends to a `Vec<u8>`.
 
+## Writing your own tag
+
+A [tagged string](basics#tagged-strings) `tag"a $x b"` is shorthand for a builder. Blood rewrites it to:
+
+```blood show
+{
+    let t = tag.begin(1, 3)
+    t.lit("a ")
+    t.val(x)
+    t.lit(" b")
+    t.finish()
+}
+```
+
+So a tag is any path whose `begin` function is marked `@interpolator`:
+
+- `begin(holes, static_bytes)` gets the number of holes and the byte length of all the literal text, so it can reserve space. It returns the builder.
+- `lit(s)` receives each piece of literal text, in order. There's always one more `lit` call than holes, and some pieces can be empty.
+- `val(v)` receives each hole's value by read. Make it generic over a trait to accept more than one type.
+- `finish()` takes the builder and returns the result. Give it a `fails` row if the string can be refused.
+
+This tag escapes `<`, `>` and `&` in values but not in the text you wrote, and refuses a value that contains a newline:
+
+```blood
+pub struct NewlineInValue { hole: u64 }
+
+pub struct Escaper { out: str, holes_seen: u64, err: Option<NewlineInValue> }
+
+@interpolator
+pub fn esc.begin(holes: u64, static_bytes: u64) -> Escaper {
+    Escaper { out: "", holes_seen: 0, err: .None }
+}
+
+pub fn Escaper.lit(mut b: Escaper, s: str) { b.out.push(s) }
+
+pub fn Escaper.val<T: Show>(mut b: Escaper, v: T) {
+    for c in "$v".chars() {
+        match c {
+            '<' => b.out.push("&lt;"),
+            '>' => b.out.push("&gt;"),
+            '&' => b.out.push("&amp;"),
+            '\n' => if b.err is .None { b.err = .Some(NewlineInValue { hole: b.holes_seen }) },
+            _ => b.out.push_char(c),
+        }
+    }
+    b.holes_seen = b.holes_seen + 1
+}
+
+pub fn Escaper.finish(move b: Escaper) -> str fails { NewlineInValue } {
+    if b.err is .Some(e) { fail e }
+    b.out
+}
+
+test "a custom tag" {
+    let name = "<b>Ada</b>"
+    let n: u64 = 3
+    assert esc"<p>$name has $n & more</p>"? == "<p>&lt;b&gt;Ada&lt;/b&gt; has 3 & more</p>"
+    let r = esc"$n ${"a\nb"}" catch { NewlineInValue { hole } => "refused hole $hole" }
+    assert r == "refused hole 1"
+}
+```
+
+The rewrite calls `lit` and `val` without `?`, so if either has a `fails` row, every use of the tag is refused with `unhandled_failure`. A tag that refuses input records the first error in the builder and fails in `finish`, where the caller's `?` or `catch` applies. `std.url` and `std.sys.ShBuilder` work this way. `sql` keeps the error inside the query and reports it when the query runs.
+
+The rules for `@interpolator`:
+
+- It goes on a top-level function, takes no arguments, and can't go on an `@intrinsic` function.
+- A tag without one is refused with `syntax_error`: "`plain` is not a string interpolator: `plain.begin` is missing `@interpolator`". So is a tag that names a local variable.
+- Tagged strings have no raw form. Use `$$` for a literal dollar sign.
+
+For a tag that builds SQL, see [SQL](sql#parameters-in-sql-strings).
+
 ## UTF-8
 
 ```blood

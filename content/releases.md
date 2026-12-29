@@ -90,21 +90,71 @@ blood rewrite --to 0.0.26 --from 0.0.25 --apply
 > [!WARNING]
 > One change gives no error. In a pattern, `{ LIMIT }` used to compare a field with the constant `LIMIT`. Now it always makes a new local, so the pattern matches anything. Search your patterns for constants and write `{ LIMIT: LIMIT }`.
 
+When a row below says `blood rewrite` renames something, it edits your code for you. For most other changes it only prints a note where you use the name, and you make the edit. It doesn't rename method calls written as `x.method()`, so change those yourself.
+
+The language and the checker:
+
 | Change | What to do |
 |---|---|
-| Blood refuses a project pinned to a version older than 0.0.26. | `blood rewrite --apply` raises the pin for you. Or run `blood toolchain use 0.0.26`. |
 | Naming a package you don't list is refused with `undeclared_dep`, even inside a workspace. | Add it to `deps`, or to `test_deps` if only tests use it. |
 | A package under an `internal/` folder can't be used from outside the folder that holds it. | Move the package, or stop depending on it. |
 | A package that another one lists in `deps` can't be built as a program if its `main` has `needs`. `blood check` doesn't catch this; `blood build` refuses it with `service_wiring`. | Move `main` to a package nothing depends on. |
+| A `view` of `()`, `bool`, an integer or a float now becomes a plain value when a pattern binds it, or when `??` or `?` unwraps it. `if m.get_view(k) is .Some(n)` gives `n: u64`, and `m` is free to change. | Drop the `.to_owned()` calls you needed before. If you want the `view`, ask for it in the expected type. |
+| `x ?? fallback` checks the fallback against the type you asked for, not the narrower type of `x`. Some `??` expressions that were refused now compile. | Nothing to do. |
+| A `for` binder's type must match how the loop yields items. `for x: view [u8] in strs` and `for x: view Pos in mut ys` are refused with `type_mismatch`. | Drop `view` from the binder, or loop over views. |
+| A primitive or a type parameter in a `fails` list, as in `fails { str }`, is refused with `invalid_error_type`. | Declare a `struct` or `enum` for the error. |
+| An `impl` with a type parameter that appears in neither the `Self` type nor a trait argument is refused with `unsupported_type`. | Remove the parameter, or use it in the `Self` type. |
+| An `extern service` function that returns something C can't receive, such as a tuple, `str` or a slice, is refused with `extern_signature`, even if nothing calls it. | Return a scalar, a handle, `std.ffi.CStr` or a flat `@repr(C)` struct. |
+| `@std.Name` needs non-empty text and goes only on enum variants. `@std.Name("")` is refused with `derive_attr`, and so is the attribute on the enum itself or on a field. | Give every `@std.Name` its text, and move it onto the variant. `blood rewrite` notes each derive. |
+| `@derive` for `config.Config`, `http.Query`, `http.ParamValue`, `sql.Table` and `sql.Params` refuses a type with a type parameter that no field uses. | Remove the unused parameter. `blood rewrite` notes each derive. |
+
+`std`:
+
+| Change | What to do |
+|---|---|
 | `std.bytes.Writer` is gone. | Use a `Vec<u8>`. `push_u8(v)` becomes `push(v)`; `push_bytes`, `push_u16_be` and the other number methods keep their names. |
 | `std.sys.FileAdvice` and `std.MmapAdvice` are now both `std.sys.AccessAdvice`. | `blood rewrite` renames them. |
-| `blood daemon` and the `BLOOD_DAEMON` variables are gone. | Delete them from scripts. `check` and `build` already reuse saved results. |
+| `std.compress.gzip.Bits` is now `std.compress.deflate.Bits`. | `blood rewrite` renames it. |
+| `std.hash.Blake3.push_subtree_cv` is gone. | Fold subtree chaining values with `std.hash.blake3_subtree_cv`, `blake3_chunk_cv`, `blake3_parent_cv` and `blake3_parent_root`. |
+| `std.SoA` refuses a field that borrows, such as a `view T` or a `[T]`. | Store owned values in the fields. |
+| 13 generic functions now require `std.Storable` on their type parameters. They include `std.iter.filter_map_fold`, `std.crypto.Secret.from_mut`, `sql.each`, `http.serve_sharded_until` and `verify.Spec.refine`. | Code that passes concrete types that don't borrow is unaffected. A generic function that passes its own type parameters on must add the `std.Storable` bound. `blood rewrite` notes each call. |
+| `std.json.Pull` fails with `Bad` when a token is fused to the end of a string or a container inside another container, as in `[{}x]`. | Fix the input. Values written one after another at the top level still parse. |
+| In `blood test`, a trial that calls `reject()` or `assume(false)` is skipped only if it then returns cleanly. A later failed assert, trap or error fails the trial. | Return right after `reject()` or `assume(false)`. |
+| `wyhash` gives different hashes for the same input. | Recompute any you saved. |
+
+Packages:
+
+| Change | What to do |
+|---|---|
 | `log.otlp` is gone. | Use `otel.http.LogSink`. `blood pkg add otel.http` prints the `Dep` and `Grant` lines you need. |
 | `bitmap.Dense` is gone. | Use `std.BitSet`. |
 | `ui.inbox` is gone. | Nothing replaces it. Remove its `Dep`. |
-| `wyhash` gives different hashes for the same input. | Recompute any you saved. |
 | `kv` can't open files that 0.0.25 wrote. It fails with `Corrupt`. | Export the data with 0.0.25 before you upgrade. |
 | Opening a `terminal` or `tui` app needs `std.sys.Env`. | Add it to `needs`, and `.Env` to the `caps` on the `Dep`. |
+| `terminal.ColorDepth` is now `std.sys.ColorDepth`. | `blood rewrite` renames it. |
+| `pg.Uuid` is now `std.Uuid`, and its `bytes` field is gone. `pg.Bound` is now `std.Bound`, whose variants are `.Included { value }`, `.Excluded { value }` and `.Unbounded`. | `blood rewrite` renames the types. Change `u.to_text()` to `u.text()`, `u.to_param()` to `pg.Param.uuid(u)`, and `.Inclusive(v)` and `.Exclusive(v)` to the new variants. |
+| `walk.RawWalk`, `RawOptions` and `RawEntry` merged into `walk.Walk`, `Options` and `Entry`. Paths in them are now `std.path.OsPath`. | `blood rewrite` renames the types. Change `w.next()` to `w.next_raw()` yourself. The old call still compiles, but it skips file names that aren't UTF-8 and records no error. |
+| `tui.Color` and `vt.PackedColor` are now `ui.tokens.PackedColor`. Its `ansi(idx)` keeps only indices 0 to 15, and `to_term` is gone. | `blood rewrite` renames them. Use `.palette(idx)` for indices from 16, and `terminal.unpack_color(c.raw())` for `to_term`. If you name the type, add a `Dep` on `ui.tokens`. |
+| `http.DuplexFlush` is now `tls.io.Flush`. | `blood rewrite` renames it. If you name it, add a `Dep` on `tls.io`: `blood pkg add tls.io` prints it. |
+| `otel.Compression.None` is now `.Identity`. | Rename it in your code and your `match` arms. `"none"` in environment variables still works. |
+| `audio.write_wav`, `write_wav_i16`, `Score.render_wav` and `Score.render_loop_wav` are gone. `audio` and `audio.sfx` now declare `caps: []`. | Encode with `audio.encode_wav_i24` or `encode_wav_i16`, then write the bytes with `std.sys.Fs.write`. Remove `caps: [.Fs]` from their `Dep` entries. |
+| `arrow.Int32Builder`, `Float64Builder` and the other number builders are gone. | Use `arrow.PrimitiveBuilder<T>`: `arrow.PrimitiveBuilder.new<i32>()` or `with_capacity<i32>(cap)`. The methods keep their names. |
+| `md.Out` is gone. `md.Renderer.feed` and `finish_into` take a `Vec<u8>`. | Use a `Vec<u8>`. `raw(s)` becomes `push_str(s)`, `num(n)` becomes `push_u64(n)`, and `finish()` becomes `into_str_lossy()`. |
+| `image.Format` and `image.Raster` have new `Tga` and `Tiff` variants. | Add arms for them to every `match` that lists all the variants. |
+| `regex.reader` returns `Option<Scanner>` instead of trapping on bad tables. `image.entropy.canonical` returns an `Option`, and `image.jpeg.scaled_dimension` can fail with `std.Overflow`. | Handle the `.None` or the error. |
+
+Commands:
+
+| Change | What to do |
+|---|---|
+| Blood refuses a project pinned to a version older than 0.0.26. | `blood rewrite --apply` raises the pin for you. Or run `blood toolchain use 0.0.26`. |
+| `blood daemon` and the `BLOOD_DAEMON` variables are gone. | Delete them from scripts. `check` and `build` already reuse saved results. |
+| `blood pkg add <path>` names the `Dep` after the target's `Package.name`, not its folder. | Check new `Dep` lines, or pass `--name`. |
+| A `--db` or `BLOOD_DB` store that belongs to another workspace makes every command except `blood load` exit with code 2. | Give each workspace its own store directory. |
+| `blood test --list` only lists the tests. It no longer prepares them, so its output leaves out the preparation details. | Run the tests to see that information. |
+| `blood map` exits with code 1 and `not_found` when a path you name doesn't exist. It used to print nothing and exit 0. | Fix the path, or allow the failure in scripts. |
+
+The release's `api-diff.txt`, next to `UPGRADE.md` in the folder above, lists every package and `std` signature that changed.
 
 ### To 0.0.25
 
