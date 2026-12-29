@@ -137,6 +137,11 @@ The [package index](packages/) has its own server at `https://blood-docs.exe.xyz
 | `get_package` | Returns a package's page: how to add it, the capabilities it asks for, its score and its README |
 | `list_source` | Lists the files of a package's source at the commit the index read |
 | `read_source` | Returns one file of a package's source |
+| `search_api` | Finds types, functions and other items in the API reference of the community packages that have one |
+| `lookup_api` | Returns items by full name, or by the end of one such as `Client.call`: signature, doc comment, fields, methods and example |
+| `read_api` | Returns one package's whole API reference |
+
+The API tools cover community packages whose repositories are listed for an API reference. [Publish a package](packages/publish.html#get-an-api-reference) says how to get a repository listed.
 
 ```sh
 claude mcp add --transport http blood-packages https://blood-docs.exe.xyz/packages/mcp

@@ -1,0 +1,12 @@
+/// `blooddoc.gen`: API docs for any Blood workspace or package, like `cargo doc`. Reads the source
+/// with `blood map` and `blood show`, and writes a page per package with every public item, its
+/// doc comment, its example and its source line, as Markdown and HTML, with a search index and an
+/// llms.txt. `blooddoc_cli` is the command that runs it.
+Package {
+    name: "blooddoc.gen"
+    src: "."
+    deps: [
+        Dep { name: "blooddoc" }
+        Dep { name: "pagelib" }
+    ]
+}

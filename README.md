@@ -49,11 +49,11 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 | Package | What it does |
 |---|---|
 | `pkg/docslib` | Sidebar order, code-block parsing, syntax highlighting and the playground's package, shared by the others |
-| `pkg/blooddoc` | The API reference's layout for std and the package pages, with examples you can run. A package of its own: [its README](pkg/blooddoc/README.md) |
+| `pkg/blooddoc` | API docs for any Blood project, like `cargo doc`: the reference's layout, the generator the std and package pages come from, the `blooddoc` command and MCP tools for agents. Packages of their own: [its README](pkg/blooddoc/README.md) |
 | `pkg/pagelib` | Markdown to HTML, the links on names and the frame around every page, shared with the package site |
 | `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt` and `sitemap.xml` |
 | `apps/docsverify` | Compiles every example and runs its tests |
-| `apps/docsgen` | `std`, `packages`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
+| `apps/docsgen` | `std`, `packages`, `api`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
 | `examples` | The API reference's examples, one file per page, as Blood that builds and runs: `blood run examples.std_time.main` |
 | `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
 | `apps/docsmcp` | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |

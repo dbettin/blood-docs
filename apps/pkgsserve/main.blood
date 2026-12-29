@@ -273,7 +273,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
         std.sys.Stdio.eprintln("pkgsserve: BASE must be a path such as /packages")
         return 2
     }
-    let loaded = try { (load_ids(dist)?, load_book(store)?, load_src(dist, base)?, std.sys.Fs.read_text(std.path.join(dist, "_shell.html"))?, load_entries(dist, base)?) } catch {
+    let loaded = try { (load_ids(dist)?, load_book(store)?, load_src(dist, base)?, std.sys.Fs.read_text(std.path.join(dist, "_shell.html"))?, load_entries(dist, base)?, load_api(dist)?) } catch {
         std.sys.IoError { kind, path } => {
             std.sys.Stdio.eprintln("pkgsserve: cannot read $path (${std.text.show(kind)}); build the site first")
             return 1
@@ -287,7 +287,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
             return 1
         }
     }
-    let (ids, book, pkgs, shell, entries) = loaded
+    let (ids, book, pkgs, shell, entries, api) = loaded
     let limit = std.num.parse_u64(std.sys.Env.var("RATE_LIMIT") ?? "") ?? DEFAULT_LIMIT
     let window = std.num.parse_u64(std.sys.Env.var("RATE_WINDOW") ?? "") ?? DEFAULT_WINDOW
     // The MCP endpoint refuses Host names and browser origins other than loopback and these,
@@ -305,7 +305,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
             http.WorkerLane.None,
             http.Ticker.None,
             http.PipeLane.None,
-            Index(move entries, dist.clone(), src.clone()),
+            Index(move entries, dist.clone(), src.clone(), move api),
             bloody_mcp.http.Hooks.None,
             bloody_mcp.http.Tokens.None,
             bloody_mcp.http.Fanout.None,

@@ -1,0 +1,52 @@
+namespace blooddoc.gen
+
+// Running `blood` and the other tools the generator needs.
+
+/// A command failed or printed something the generator can't read.
+pub struct Failed { pub why: str }
+
+/// The compiler to run: `$BLOOD`, else `blood` on the `PATH`.
+pub fn blood_path() -> str needs { std.sys.Env } {
+    std.sys.Env.var("BLOOD") ?? "blood"
+}
+
+/// The process environment, plus `NO_COLOR=1` when `no_color`.
+pub fn environment(no_color: bool) -> Vec<str> needs { std.sys.Env } {
+    let env: Vec<str> = []
+    for entry in std.os.environ_bytes() {
+        let text = std.text.from_utf8_lossy(entry.view_of())
+        if !no_color || !text.starts_with("NO_COLOR=") { env.push(text) }
+    }
+    if no_color { env.push("NO_COLOR=1") }
+    env
+}
+
+/// The standard output of `blood ARGS` run in `cwd`, as execFileSync returns it: a non-zero
+/// exit fails with the first line of what it printed.
+pub fn run_blood(args: [str], cwd: str, no_color: bool) -> str needs { std.sys.Process, std.sys.Env } fails { std.sys.IoError, Failed } {
+    run_tool(blood_path(), args, cwd, no_color)?
+}
+
+/// `run_blood` for any `program`.
+pub fn run_tool(program: str, args: [str], cwd: str, no_color: bool) -> str needs { std.sys.Process, std.sys.Env } fails { std.sys.IoError, Failed } {
+    let cmd = std.sys.command(program)
+    for a in args { std.sys.arg(mut cmd, a) }
+    std.sys.in_dir(mut cmd, cwd)
+    cmd.stdout = .Capture
+    cmd.stderr = .Capture
+    cmd.env = .Some(environment(no_color))
+    let out = std.sys.Process.run_status(cmd)?
+    let ok = match out.status { .Code { code } => code == 0, _ => false }
+    if !ok {
+        // With --json, blood reports errors on standard output.
+        let said = if out.stderr.trim() == "" { out.stdout.trim() } else { out.stderr.trim() }
+        let line = said.split("\n")[0].clone()
+        fail Failed { why: "$program ${std.text.join(args.to_vec(), " ")} failed: $line" }
+    }
+    out.stdout
+}
+
+/// Writes `text` to `path`.
+pub fn write(path: str, text: str) needs { std.sys.Fs } fails { std.sys.IoError } {
+    std.sys.write_text(path, text)?
+}

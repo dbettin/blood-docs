@@ -264,7 +264,7 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
                 let .Some(part) = found else {
                     return bloody_mcp.CallToolResult.error("'$slug' has no section '$section'. Pass a heading id from a search_docs result, or read the page without `section`.")
                 }
-                bloody_mcp.CallToolResult.text(agent_markdown(part))
+                bloody_mcp.CallToolResult.text(blooddoc.agent_markdown(part))
             },
             "list_pages" => bloody_mcp.CallToolResult.json(PagesResult { sections: docs.sections.clone() }),
             "lookup_std" => {

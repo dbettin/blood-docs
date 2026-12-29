@@ -154,14 +154,15 @@ priv fn push_item(mut md: std.bytes.Bytes, x: Item, of: str, members: str) {
     let held = if of == "" { "" } else { " data-of=\"$of\"" }
     md.push_str("<div class=\"ref-item\" id=\"$id\"$held><a class=\"ref-name\" href=\"#$id\">${x.name}</a>")
     if members != "" { md.push_str("<a class=\"ref-of\" href=\"#of-$id\">$members</a>") }
-    md.push_str("<a class=\"ref-src\" href=\"${x.url}\" target=\"_blank\" rel=\"noopener\" title=\"${x.name} on GitHub\">${x.file} ↗</a></div>\n\n${x.text}")
+    if x.url != "" { md.push_str("<a class=\"ref-src\" href=\"${x.url}\" target=\"_blank\" rel=\"noopener\" title=\"${x.name} on GitHub\">${x.file} ↗</a>") }
+    md.push_str("</div>\n\n${x.text}")
     push_example_md(mut md, x.example)
 }
 
 /// The Markdown of a page's items: a section per kind, sorted by name, then a table of the files
 /// they're in. Each type, trait and service is followed by its methods and operations. The ones
 /// of a type that isn't on the page, such as `str`, keep a section. `file_url` is what a file's
-/// path is appended to.
+/// path is appended to, or "" to leave files and items without links.
 pub fn markdown(items: [Item], file_url: str) -> str {
     let groups: Map<str, Vec<Item>> = Map.new()
     let owners: Set<str> = Set.new()
@@ -226,6 +227,6 @@ pub fn markdown(items: [Item], file_url: str) -> str {
     }
     files.sort_by { f, g => locale_compare(f, g) }
     md.push_str("\n## Files\n\n| File | Items |\n|---|---|\n")
-    for f in files { md.push_str("| [$f]($file_url$f) | ${counts.lookup(f) ?? 0} |\n") }
+    for f in files { md.push_str(if file_url == "" { "| `$f` | ${counts.lookup(f) ?? 0} |\n" } else { "| [$f]($file_url$f) | ${counts.lookup(f) ?? 0} |\n" }) }
     std.text.from_utf8_lossy(md.view_of())
 }

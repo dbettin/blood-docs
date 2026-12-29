@@ -1,18 +1,62 @@
 # blooddoc
 
-API reference pages for Blood code. It's the layout the unofficial [Blood docs](https://blood-docs.exe.xyz) use for std and for the packages on its [package site](../../packages/): Traits first, then types with their methods inside them, then functions and the rest, the order Rust's docs use. Every item gets a card with its signature, its text and its example, and the example runs in the browser. It isn't affiliated with the Blood language project.
+`blooddoc` writes API docs for any Blood package or workspace, the way `cargo doc` does for Rust. Point it at a project and it writes a page per package with every public type and function: its signature, its `///` comment, its example and a link to its line on GitHub. You get the pages as HTML to open in a browser and as Markdown, plus a search index and an `llms.txt`, and `blooddoc mcp` serves them to an agent. The unofficial [Blood docs](https://blood-docs.exe.xyz) use it for std, for Blood's own packages and for community packages on the [package site](../../packages/). It isn't affiliated with the Blood language project.
 
 ![std/time on the docs site](../../docs/assets/blooddoc.png)
 
-## Add it
+| Package | What it does |
+|---|---|
+| `blooddoc` | The page layout: items by kind, each as a card with its example, and an index you can filter. Pure: it needs no capabilities |
+| `blooddoc.gen` | Reads a project with `blood map` and `blood show` and writes its pages. It runs `blood`, `git` and reads and writes files |
+| `blooddoc.mcp` | Search, lookup and read tools over the pages, for a [Bloody MCP](https://github.com/dbettin/bloody-mcp) server |
+| `blooddoc_cli` | The `blooddoc` command |
+
+## Document a project
+
+Build the command once from this repository, then run it on your project:
+
+```sh
+git clone https://github.com/dbettin/blood-docs && cd blood-docs
+blood pkg fetch && blood build blooddoc_cli.main -o blooddoc
+./blooddoc ../mylib
+```
+
+It needs your project's dependencies fetched (`blood pkg fetch` in it) and writes `../mylib/docs/api/`. Open `index.html` there. It refuses to write into a folder that has files it didn't write.
+
+| Flag | What it does |
+|---|---|
+| `OUT` | Where the pages go, after the project's folder. The default is `PROJECT/docs/api` |
+| `--repo URL` | The project on GitHub, for source links and the install command. The default is the git remote `origin` when it is on GitHub |
+| `--rev REV` | The tag or commit those links pin. The default is the checked-out commit |
+| `--examples DIR` | A folder of examples in the project. The default is `examples/api` |
+| `--build URL` | Where an example's Run button sends it to compile, such as a docs site's `/api/build`. Without it there's no Run button |
+| `--markdown` | Write the Markdown, `index.json` and `llms.txt`, but no HTML |
+
+Each package's page starts with what the doc comment above `Package {` in its `package.blood` says, and the command that adds it. The overview has a table of the packages and the README. Folders named `examples`, `tests` or `bench` aren't searched for packages.
+
+## Serve them to an agent
+
+`blooddoc mcp OUT` is an MCP server over stdio for the pages in `OUT`. Add it to your agent like any stdio server:
+
+```sh
+claude mcp add mylib-api -- /path/to/blooddoc mcp /path/to/mylib/docs/api
+```
+
+| Tool | What it returns |
+|---|---|
+| `search_api` | Items whose name or doc has every word of the query, best first, with each signature and first sentence |
+| `lookup_api` | Items by full name, or by the end of one such as `Client.call`: signature, whole doc comment, fields, methods and example |
+| `read_api` | One package's whole page. `index` is the overview |
+
+To give a server of your own the same tools, load the pages with `blooddoc.mcp.add_dir`. List `blooddoc.mcp.tools(...)` next to your tools, and pass a call to `blooddoc.mcp.call`, which returns `.None` for a tool that isn't one of its own. The package site's server at `/packages/mcp` does this for every community package that has an API reference.
+
+## Use the layout on your own pages
 
 ```sh
 blood pkg add github:dbettin/blood-docs --path=pkg/blooddoc --name=blooddoc
 ```
 
 It needs no capabilities. Its one dependency, `docslib`, comes from the same repository.
-
-## Use it
 
 It works in two steps, so the Markdown stays readable for agents and `blood`-style tools, and the HTML gets the layout.
 

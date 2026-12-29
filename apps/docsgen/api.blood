@@ -1,0 +1,99 @@
+namespace docsgen
+
+// API reference pages for the community packages whose repositories data/api-docs.txt lists, in
+// gen/api/OWNER/REPO/ under the package site's folder. Each comes from a clone of the repository
+// at the commit the last scan read, mapped with `blood map` and `blood show` by blooddoc.gen.
+// That runs the compiler's front end on the package, which the scan itself never does, so a
+// repository is only read once someone has added it to the list.
+
+/// The repositories api-docs.txt lists: `owner/repo` lines, with `#` comments and blank lines
+/// skipped. A line that isn't `owner/repo` with safe characters is left out.
+pub fn api_repos(text: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for line in text.lines() {
+        let l = (line[0..line.find("#") ?? line.len()]).trim()
+        if l == "" || out.contains(l) { continue }
+        let parts = l.split("/")
+        if parts.len() != 2 || !parts.all({ p => safe_name(p) }) { continue }
+        out.push(l.clone())
+    }
+    out
+}
+
+/// Whether `s` can be part of a GitHub `owner/repo`: letters, digits, `-`, `_` and `.`, and not
+/// a dot name.
+priv fn safe_name(s: str) -> bool {
+    if s == "" || s.starts_with(".") { return false }
+    for i in 0..s.len() {
+        let c = s.byte(i)
+        if !(blooddoc.gen.is_alnum(c) || c == '-' || c == '_' || c == '.') { return false }
+    }
+    true
+}
+
+/// The commit the last scan read of `repo`, from data/community.json, or "".
+priv fn scanned_rev(listings: [pkglib.Listing], repo: str) -> str {
+    for l in listings { if l.repo == repo && l.rev != "" { return l.rev.clone() } }
+    ""
+}
+
+/// `repo` at `rev` in `dir`, with its dependencies fetched. A clone already at `rev` is kept.
+priv fn checkout(repo: str, rev: str, dir: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, blooddoc.gen.Failed } {
+    let marker = std.path.join(dir, ".blooddoc-rev")
+    if std.sys.Fs.exists(marker)? && (std.sys.Fs.read_text(marker) ?? "") == rev { return }
+    blooddoc.gen.fresh_dir(dir)?
+    let _ = blooddoc.gen.run_tool("git", ["init", "--quiet"], dir, false)?
+    let _ = blooddoc.gen.run_tool("git", ["fetch", "--quiet", "--depth", "1", "https://github.com/$repo.git", rev.clone()], dir, false)?
+    let _ = blooddoc.gen.run_tool("git", ["checkout", "--quiet", "--detach", "FETCH_HEAD"], dir, false)?
+    let _ = blooddoc.gen.run_blood(["pkg", "fetch"], dir, true)?
+    blooddoc.gen.write(marker, rev)?
+}
+
+/// Writes gen/api/ under the package site's folder `site` for the repositories its
+/// data/api-docs.txt lists, cloning them into `work`; returns the summary line. A repository that
+/// fails keeps the pages it had, and the others go on.
+pub fn gen_api(site: str, work: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let list = std.path.join(site, "data/api-docs.txt")
+    let repos = if std.sys.Fs.exists(list)? { api_repos(std.sys.Fs.read_text(list)?) } else { [] }
+    let community = std.path.join(site, "data/community.json")
+    let listings: Vec<pkglib.Listing> = if std.sys.Fs.exists(community)? { std.json.decode<pkglib.Listings>(std.sys.Fs.read_text(community)?)?.packages } else { [] }
+    // Names in std link to the docs' std reference, as on Blood's own package pages.
+    let from = std.path.join(site, "shared")
+    let known = std_links(if std.sys.Fs.exists(from)? { from } else { std.path.join(site, "..") })?
+    let done: u64 = 0
+    let items: u64 = 0
+    for repo in repos {
+        let rev = scanned_rev(listings, repo)
+        if rev == "" {
+            std.sys.Stdio.eprintln("docsgen api: $repo has no scanned package; skipped")
+            continue
+        }
+        let dir = std.path.join(work, repo)
+        let out = std.path.join(std.path.join(site, "gen/api"), repo)
+        let g = try {
+            checkout(repo, rev, dir)?
+            blooddoc.gen.generate(dir, out, blooddoc.gen.Options { repo: "https://github.com/$repo", rev: rev.clone(), examples: "examples/api", known: known.clone() })?
+        } catch {
+            blooddoc.gen.Failed { why } => {
+                std.sys.Stdio.eprintln("docsgen api: $repo: $why")
+                continue
+            }
+            std.sys.IoError { kind, path } => {
+                std.sys.Stdio.eprintln("docsgen api: $repo: ${std.text.show(kind)}: $path")
+                continue
+            }
+            std.Malformed { .. } => {
+                std.sys.Stdio.eprintln("docsgen api: $repo: a file or command output is not valid UTF-8")
+                continue
+            }
+            std.json.Bad { at, expected, .. } => {
+                std.sys.Stdio.eprintln("docsgen api: $repo: bad JSON from blood at byte $at: expected $expected")
+                continue
+            }
+        }
+        for n in g.counts { items += n }
+        done += 1
+        std.sys.Stdio.eprintln("docsgen api: $repo at ${rev[0..std.num.min(rev.len(), 12)]}: ${g.packages.len()} packages")
+    }
+    "wrote API docs for $done of ${repos.len()} repositories ($items items) to gen/api/"
+}

@@ -1,0 +1,17 @@
+# bloody-mcp
+
+> Build Model Context Protocol servers and clients in Blood.
+
+Generated from the source with blood 0.0.26.
+
+- [Overview](index.md): the README and every package.
+
+## Packages
+
+- [bloody_mcp](bloody_mcp.md): The Model Context Protocol (2026-07-28) for servers and clients: the types, request handling and client that every transport shares. 178 public items.
+- [bloody_mcp.ext.apps](bloody_mcp-ext-apps.md): MCP Apps (unofficial, from a draft SEP that may change). Tools that show an HTML view in the client. 9 public items.
+- [bloody_mcp.ext.events](bloody_mcp-ext-events.md): The events extension (unofficial, from a draft SEP that may change), with poll, push and webhook delivery for servers and clients. 66 public items.
+- [bloody_mcp.ext.skills](bloody_mcp-ext-skills.md): The skills extension (unofficial, from a draft SEP that may change), for servers that offer skills and clients that read them. 16 public items.
+- [bloody_mcp.ext.tasks](bloody_mcp-ext-tasks.md): The tasks extension (unofficial, from a draft SEP that may change). A tool call returns at once and the client polls for its result. 19 public items.
+- [bloody_mcp.http](bloody_mcp-http.md): The MCP Streamable HTTP transport (2026-07-28) over Blood's `http` package. 92 public items.
+- [bloody_mcp.stdio](bloody_mcp-stdio.md): MCP over stdin and stdout, for servers run by a client and clients that run a server as a child process. 7 public items.

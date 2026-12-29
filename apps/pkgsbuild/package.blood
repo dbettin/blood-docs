@@ -8,6 +8,7 @@ Package {
         Dep { name: "pkglib" }
         Dep { name: "docslib" }
         Dep { name: "blooddoc" }
+        Dep { name: "blooddoc.gen" }
         Dep { name: "pagelib" }
         Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "c5a040364734a80a847bca44cd63f6c66fcfdd15", path: "pkg/web" }, caps: [] }
         Dep { name: "web_build", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "c5a040364734a80a847bca44cd63f6c66fcfdd15", path: "pkg/web_build" }, caps: [.Fs, .Stdio] }

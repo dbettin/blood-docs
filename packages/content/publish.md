@@ -32,6 +32,31 @@ If the package lives in a folder of a bigger repository, they add `--path DIR`. 
 
 This index looks for repositories in which GitHub's code search finds a `package.blood`. It also picks up any repository with the `blood-lang` topic. Adding that topic is the most reliable way to get listed. Forks and archived repositories are skipped.
 
+## Get an API reference
+
+Your package's page can carry an API reference like the one Blood's own packages have: every public type and function with its signature, its `///` comment, its example and a link to its line on GitHub. Agents can look items up in it with the index's MCP server.
+
+The index makes these pages only for repositories listed in [`packages/data/api-docs.txt`](https://github.com/dbettin/blood-docs/blob/main/packages/data/api-docs.txt), because it runs `blood map` on your code to read it. Open a pull request that adds your `owner/repo` to that file. From then on, the hourly run rebuilds the reference at the commit it scanned.
+
+You can see the same pages before that, on your own machine, with the `blooddoc` command from the [docs' repository](https://github.com/dbettin/blood-docs/tree/main/pkg/blooddoc):
+
+```sh
+git clone https://github.com/dbettin/blood-docs && cd blood-docs
+blood pkg fetch && blood build blooddoc_cli.main -o blooddoc
+./blooddoc ../mylib     # writes ../mylib/docs/api/; open index.html in it
+```
+
+An example for an item is a function in a file under `examples/api/` whose doc comment is the item's full name:
+
+```blood show
+/// mylib.parse
+fn ex_parse() needs { std.sys.Stdio } fails { std.sys.IoError, mylib.Bad } {
+    std.sys.Stdio.write_out("${mylib.parse("1,2")?}\n")?
+}
+```
+
+The page shows the function's body under the item, as the body of a `main` with the same `needs` and `fails`.
+
 ## Raise your score
 
 Points come from a README, doc comments on public items, tests, an example, a release tag, a license and a recent commit. [How scores work](scoring) has the exact rule for each.

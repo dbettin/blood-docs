@@ -1,0 +1,244 @@
+namespace blooddoc.mcp
+
+// API docs that `blooddoc.gen` wrote, for agents over MCP: find an item by name, look it up with
+// its signature, doc comment and example, and read a package's whole page. `tools` and `call`
+// add the tools to a server that has its own; `Server` is a server of its own.
+
+/// One page of API docs: a package's, or a project's overview.
+@derive(Eq, Show)
+pub struct Page {
+    pub slug: str
+    pub title: str
+    pub description: str
+    /// As `blooddoc.gen` wrote it, with the HTML the layout needs.
+    pub markdown: str
+    /// Where the page is on the web, or "".
+    pub url: str
+}
+
+/// One public item: its full name, its page's slug, its HTML id there and what search matches,
+/// its signature and the first paragraph of its doc comment.
+@derive(Eq, Show)
+pub struct Entry {
+    pub name: str
+    pub page: str
+    pub id: str
+    pub text: str
+}
+
+/// A set of API docs in memory, from one or more folders `blooddoc.gen` wrote.
+pub struct Api {
+    pub pages: Vec<Page>
+    pub items: Vec<Entry>
+}
+
+/// No docs yet.
+pub fn empty() -> Api { Api { pages: [], items: [] } }
+
+/// A page's title, its description and its body without the front matter.
+priv fn front(md: str) -> (str, str) {
+    if !md.starts_with("---\n") { return ("", "") }
+    let end = md.find_from("\n---\n", 4) ?? 0
+    let title = ""
+    let description = ""
+    for line in md[4..end].lines() {
+        if line.starts_with("title: ") { title = line[7..line.len()].trim() }
+        if line.starts_with("description: ") { description = line[13..line.len()].trim() }
+    }
+    (title, description)
+}
+
+/// Adds the docs `blooddoc.gen` wrote into `dir`. A page's URL is `web` and its slug, such as
+/// `https://example.com/api/csv.html`; `web` "" leaves pages without one. With `rename`, a page
+/// whose slug it has is called what it maps to, so several projects' docs can share one Api
+/// without their overview pages clashing; pages it leaves out keep their slug.
+pub fn add_dir(mut api: Api, dir: str, web: str, rename: Map<str, str>) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let index = std.json.Cursor.new(std.sys.Fs.read_text(std.path.join(dir, "index.json"))?)
+    let pages = index.field("pages")?
+    while pages.next_elem()? is .Some(p) {
+        let slug = p.as_str()?
+        let md = std.sys.Fs.read_text(std.path.join(dir, "$slug.md"))?
+        let (title, description) = front(md)
+        let name = rename.lookup(slug) ?? slug.clone()
+        api.pages.push(Page { slug: name, title, description, markdown: md, url: if web == "" { "" } else { "$web$slug.html" } })
+    }
+    let items = index.field("items")?
+    while items.next_elem()? is .Some(x) {
+        let url = x.index(1)?.as_str()?
+        let hash = url.find("#") ?? url.len()
+        let path = url[0..hash].clone()
+        let slug = if path.ends_with(".html") { path[0..path.len() - 5].clone() } else { path }
+        let page = rename.lookup(slug) ?? slug.clone()
+        let id = if hash < url.len() { url[hash + 1..url.len()].clone() } else { "" }
+        api.items.push(Entry { name: x.index(0)?.as_str()?, page, id, text: x.index(2)?.as_str()? })
+    }
+}
+
+/// The page with `slug`, or its title, without case.
+pub fn find_page(api: Api, slug: str) -> Option<Page> {
+    let want = std.text.ascii_lower_str(slug.trim().replace(".md", "").replace(".html", ""))
+    for p in api.pages { if std.text.ascii_lower_str(p.slug) == want { return .Some(p.clone()) } }
+    for p in api.pages { if std.text.ascii_lower_str(p.title) == want { return .Some(p.clone()) } }
+    .None
+}
+
+/// How well an item matches the lower-case words of a query, 0 for not at all: each word scores
+/// 8 for the last part of the name (`push` in `std.Vec.push`), 5 for its start, 3 for anywhere in
+/// the name and 1 for the signature or doc.
+pub fn match_score(e: Entry, words: [str]) -> u64 {
+    let name = std.text.ascii_lower_str(e.name)
+    let cut = name.rfind(".") ?? 0
+    let last = if cut == 0 { name.clone() } else { name[cut + 1..name.len()].clone() }
+    let text = std.text.ascii_lower_str(e.text)
+    let total: u64 = 0
+    for w in words {
+        let s: u64 = if last == w { 8 } else if last.starts_with(w) { 5 } else if name.contains(w) { 3 } else if text.contains(w) { 1 } else { 0 }
+        if s == 0 { return 0 }
+        total += s
+    }
+    total
+}
+
+/// The best `limit` items for `query`, best first; ties go to the shorter name.
+pub fn search(api: Api, query: str, limit: u64) -> Vec<Entry> {
+    let words: Vec<str> = []
+    for w in std.text.ascii_lower_str(query).split(" ") { if w.trim() != "" { words.push(w.trim()) } }
+    if words.is_empty() { return [] }
+    let hits: Vec<(u64, u64, u64)> = []
+    for i in 0..api.items.len() {
+        let m = match_score(api.items[i], words)
+        if m > 0 { hits.push((m, api.items[i].name.len(), i)) }
+    }
+    hits.sort_by({ a, b => if a.0 != b.0 { b.0.cmp(a.0) } else if a.1 != b.1 { a.1.cmp(b.1) } else { a.2.cmp(b.2) } })
+    let out: Vec<Entry> = []
+    for h in hits {
+        if out.len() >= limit { break }
+        out.push(api.items[h.2].clone())
+    }
+    out
+}
+
+/// The items `name` names: the one with that full name, or else the ones whose name ends with
+/// it after a dot (`Client.call` finds `bloody_mcp.http.Client.call`).
+pub fn find_items(api: Api, name: str) -> Vec<Entry> {
+    let want = name.trim()
+    let out: Vec<Entry> = []
+    for e in api.items { if e.name == want { out.push(e.clone()) } }
+    if !out.is_empty() { return out }
+    for e in api.items { if e.name.ends_with(".$want") { out.push(e.clone()) } }
+    out
+}
+
+/// One item as Markdown for an agent: its signature, doc comment and example, from its page.
+pub fn item_markdown(api: Api, e: Entry) -> str {
+    let .Some(p) = find_page(api, e.page) else { return "## ${e.name}\n\n${e.text}\n" }
+    let body = blooddoc.item_section(p.markdown, e.id) ?? e.text.clone()
+    let at = if p.url == "" { "" } else { " (${p.url}#${e.id})" }
+    "## ${e.name}\n\nIn `${p.title}`$at.\n\n${blooddoc.agent_markdown(body).trim()}\n"
+}
+
+@derive(std.Json, bloody_mcp.Args)
+priv struct SearchArgs {
+    /// Words in the item's name or doc, such as "client call" or "Options".
+    query: str
+    /// How many results to return.
+    @bloody_mcp.Args(minimum: 1, maximum: 50)
+    limit: u64 = 10
+}
+
+@derive(std.Json, bloody_mcp.Args)
+priv struct LookupArgs {
+    /// An item's full name, such as "bloody_mcp.http.Options", or its end, such as "Client.call".
+    name: str
+}
+
+@derive(std.Json, bloody_mcp.Args)
+priv struct ReadArgs {
+    /// A page's slug or package name from search_api, such as "bloody_mcp.http".
+    page: str
+}
+
+/// The tools' names.
+pub const SEARCH: str = "search_api"
+pub const LOOKUP: str = "lookup_api"
+pub const READ: str = "read_api"
+
+priv fn tool<A: std.Json + bloody_mcp.Args>(name: str, description: str) -> bloody_mcp.Tool {
+    let t = bloody_mcp.Tool.of<A>(name, description)
+    bloody_mcp.Tool {
+        annotations: .Some(bloody_mcp.ToolAnnotations { read_only_hint: .Some(true), idempotent_hint: .Some(true), destructive_hint: .Some(false), open_world_hint: .Some(false) }),
+        ..t
+    }
+}
+
+/// The API docs tools, to list next to a server's own. `what` says whose API it is, such as
+/// "Blood packages'" or "bloody-mcp's".
+pub fn tools(what: str) -> Vec<bloody_mcp.Tool> {
+    [
+        tool<SearchArgs>(SEARCH, "Searches $what API reference for types, functions and other public items by name or doc text, best first. Each result has the item's full name, its page and its signature with the first sentence of its doc. Pass a name to lookup_api for the rest."),
+        tool<LookupArgs>(LOOKUP, "Looks up public items in $what API reference by full name, or by the end of one (\"Client.call\"), and returns each one's exact signature, whole doc comment, fields or methods, and example as Markdown."),
+        tool<ReadArgs>(READ, "Reads one page of $what API reference as Markdown: a package's install command, what it's for, and every public item with its signature and doc. Pages are long; prefer lookup_api for one item. \"index\" is the overview."),
+    ]
+}
+
+/// Answers a call to one of `tools`, or `.None` when `params` names another tool.
+pub fn call(api: Api, params: bloody_mcp.CallToolParams) -> Option<bloody_mcp.CallToolResult> fails { jsonrpc.RpcError } {
+    if params.name == SEARCH {
+        let args: SearchArgs = params.input<SearchArgs>()?
+        let found = search(api, args.query, args.limit)
+        if found.is_empty() { return .Some(bloody_mcp.CallToolResult.text("Nothing in the API reference matches \"${args.query}\". Try fewer or shorter words.")) }
+        let out = "${found.len()} items for \"${args.query}\":\n"
+        for e in found {
+            let page = find_page(api, e.page)
+            out.push("\n- `${e.name}` in ${if page is .Some(p) { p.title.clone() } else { e.page.clone() }}\n  ${e.text}\n")
+        }
+        return .Some(bloody_mcp.CallToolResult.text(out))
+    }
+    if params.name == LOOKUP {
+        let args: LookupArgs = params.input<LookupArgs>()?
+        let found = find_items(api, args.name)
+        if found.is_empty() { return .Some(bloody_mcp.CallToolResult.error("No item is called \"${args.name}\". Use search_api to find its full name.")) }
+        let shown = if found.len() > 5 { found.slice(0, 5) } else { found.clone() }
+        let parts: Vec<str> = []
+        for e in shown { parts.push(item_markdown(api, e)) }
+        let out = std.text.join(parts, "\n")
+        if found.len() > 5 {
+            let rest: Vec<str> = []
+            for i in 5..found.len() { rest.push("`${found[i].name}`") }
+            out.push("\n${found.len() - 5} more: ${std.text.join(rest, ", ")}\n")
+        }
+        return .Some(bloody_mcp.CallToolResult.text(out))
+    }
+    if params.name == READ {
+        let args: ReadArgs = params.input<ReadArgs>()?
+        let found = find_page(api, args.page)
+        if found.is_none() { found = find_page(api, blooddoc.anchor(args.page.trim())) }
+        let .Some(p) = found else {
+            let names: Vec<str> = []
+            for p in api.pages { names.push("`${p.title}`") }
+            return .Some(bloody_mcp.CallToolResult.error("No page \"${args.page}\". The pages are ${std.text.join(names, ", ")}."))
+        }
+        let body = p.markdown[(p.markdown.find_from("\n---\n", 4) ?? 0) + 5..p.markdown.len()].clone()
+        return .Some(bloody_mcp.CallToolResult.text("# ${p.title}\n\n${blooddoc.agent_markdown(body).trim()}\n"))
+    }
+    .None
+}
+
+/// A server for one project's API docs, as `blooddoc mcp` runs it.
+pub layer Server(move api: Api, move name: str): bloody_mcp.Handler {
+    fn info() -> bloody_mcp.ServerInfo {
+        bloody_mcp.ServerInfo {
+            implementation: bloody_mcp.Implementation { name: "$name-api", version: "0.1.0", title: .Some("$name API docs") },
+            capabilities: bloody_mcp.ServerCapabilities {}.with_tools(),
+            instructions: .Some("The API reference of $name, a Blood project, generated from its source. Find an item with search_api, then read its signature, doc and example with lookup_api. read_api returns a whole package's page; \"index\" lists the packages. Copy signatures exactly."),
+        }
+    }
+
+    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListToolsResult fails { jsonrpc.RpcError } {
+        bloody_mcp.ListToolsResult { tools: tools("$name's") }
+    }
+
+    fn call_tool(params: bloody_mcp.CallToolParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
+        call(api, params)? ?? (fail bloody_mcp.unknown_tool(params.name))
+    }
+}

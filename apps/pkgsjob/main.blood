@@ -4,8 +4,9 @@ namespace pkgsjob
 // copies, then swaps each one in. `pkgsjob SITE CHECKOUT CACHE SRC DIST`: SITE is the site folder
 // whose data/ gets rewritten, CHECKOUT Blood's repository at the release tag, CACHE the clone
 // cache, and SRC and DIST the folders pkgsserve serves. Blood's own packages only change with a
-// release, so the job leaves data/blood.json alone. pkgsserve reads DIST when it starts, so
-// restart it afterwards.
+// release, so the job leaves data/blood.json alone. The API pages of the repositories in
+// data/api-docs.txt come from clones in CACHE-api, read with `$BLOOD` (default `blood`).
+// pkgsserve reads DIST when it starts, so restart it afterwards.
 
 const USAGE: str = "usage: pkgsjob SITE CHECKOUT CACHE SRC DIST\n"
 
@@ -75,7 +76,9 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
             std.sys.Stdio.eprintln("pkgsjob: the scan found $after community packages, down from $before, so the site stays as it was")
             return 1
         }
-        if pkgsgen.run(["source", next_site.clone(), next_src.clone(), checkout, cache]) != 0 { return 1 }
+        if pkgsgen.run(["source", next_site.clone(), next_src.clone(), checkout, cache.clone()]) != 0 { return 1 }
+        // API pages for the repositories in data/api-docs.txt. One that fails keeps its old pages.
+        if docsgen.run(["api", next_site.clone(), "$cache-api"]) != 0 { std.sys.Stdio.eprintln("pkgsjob: the API pages weren't refreshed") }
         if pkgsbuild.run([next_site.clone(), next_dist.clone()]) != 0 { return 1 }
         swap_in(next_site, site)?
         swap_in(next_src, src)?

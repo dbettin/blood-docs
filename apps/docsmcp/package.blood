@@ -8,6 +8,7 @@ Package {
     deps: [
         Dep { name: "docslib" }
         Dep { name: "pagelib" }
+        Dep { name: "blooddoc" }
         Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
         Dep { name: "bloody_mcp.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f", path: "pkg/bloody_mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "bloody_mcp.stdio", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f", path: "pkg/bloody_mcp/stdio" }, caps: [.Clock, .Process, .Random, .Scheduler, .Stdio] }

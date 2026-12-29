@@ -1,0 +1,79 @@
+namespace blooddoc.gen
+
+test "signatures read as gen-std.mjs writes them" {
+    assert clean_sig("pub fn r#test( a: u8,\n   b: u8, ) -> u8 ") == "pub fn test(a: u8, b: u8) -> u8"
+}
+
+test "doc references link to the item's page" {
+    let home: Map<str, str> = Map.new()
+    home.insert("std.path.join", "std-path.html#std-path-join")
+    assert link_refs("See [[std.path.join]] and [[std.nope]], not [[a b]].", home) == "See [`std.path.join`](std-path.html#std-path-join) and `std.nope`, not [[a b]]."
+}
+
+test "service operations become items with full names" {
+    let owner = Item { name: "std.sys.Fs", file: "std/sys/fs.blood", kind: "service", sig: "pub service std.sys.Fs", doc: "" }
+    let docs: Map<str, str> = Map.new()
+    docs.insert("read", "Reads it.")
+    let got = read_members(owner, "pub service std.sys.Fs\n  fn read(path: str) -> str\n  priv fn token() -> u64\n  fn r#move()\n", docs)
+    assert got.len() == 2
+    assert got[0] == Item { name: "std.sys.Fs.read", file: "std/sys/fs.blood", kind: "op", sig: "fn std.sys.Fs.read(path: str) -> str", doc: "Reads it." }
+    assert got[1].name == "std.sys.Fs.move" && got[1].sig == "fn std.sys.Fs.move()" && got[1].doc == ""
+}
+
+test "search text is the signature and the doc's first paragraph" {
+    let x = Item { name: "std.a", file: "std/a.blood", kind: "fn", sig: "pub fn a( )", doc: "Calls [[std.b]]\nwith `c`.\n\nMore." }
+    assert search_text(x) == "pub fn a() // Calls std.b with c."
+    x.doc = ""
+    assert search_text(x) == "pub fn a()"
+}
+
+test "source links find a definition by its full name, and a service's operations inside it" {
+    let text = "namespace std.sys;\n\n/// Files.\npub service Fs {\n    fn read(path: str) -> str\n}\n\npub fn std.sys.Fs.exists(p: str) -> bool {\n    fn read_not_this()\n}\npriv linear struct Fd {}\n@derive(std.Eq, Copy) pub shareable service Tty {\n"
+    let lines: Map<str, u64> = Map.new()
+    add_definitions(mut lines, "std/sys/fs.blood", text)
+    let src = Source { repo: "https://github.com/anomalyco/blood", rev: "v1", lines }
+    let file = "https://github.com/anomalyco/blood/blob/v1/std/sys/fs.blood"
+    assert source_url(src, "std/sys/fs.blood", "std.sys.Fs") == "$file#L4"
+    assert source_url(src, "std/sys/fs.blood", "std.sys.Fs.read") == "$file#L5"
+    assert source_url(src, "std/sys/fs.blood", "std.sys.Fs.exists") == "$file#L8"
+    assert source_url(src, "std/sys/fs.blood", "std.sys.Fd") == "$file#L11"
+    assert source_url(src, "std/sys/fs.blood", "std.sys.Tty") == "$file#L12"
+    assert source_url(src, "std/sys/fs.blood", "std.sys.Fs.read_not_this") == file
+}
+
+test "a manifest's doc comment says what the package does, without its name" {
+    let text = "/// `bloody_mcp.http`: the MCP Streamable HTTP transport\n/// over Blood's `http` package.\nPackage {\n    name: \"bloody_mcp.http\"\n}\n"
+    assert manifest_name(text) == "bloody_mcp.http"
+    assert manifest_about(text) == "The MCP Streamable HTTP transport over Blood's `http` package."
+    // A comment that isn't right above `Package` is someone else's.
+    assert manifest_about("/// Old note.\n\n// x\nPackage { name: \"a\" }\n") == ""
+}
+
+test "install commands pin the repository, commit and folder" {
+    let o = Options { repo: "https://github.com/dbettin/bloody-mcp", rev: "abc123", examples: "", known: Map.new() }
+    let p = Package { dir: "pkg/bloody_mcp/http", name: "bloody_mcp.http", about: "" }
+    assert install_command(o, p) == "blood pkg add github:dbettin/bloody-mcp --rev abc123 --path pkg/bloody_mcp/http --name bloody_mcp.http"
+    assert install_command(Options { repo: "", ..o }, p) == ""
+    assert github_path("git@github.com:me/thing.git") == "me/thing" && github_path("https://gitlab.com/me/thing") == ""
+}
+
+test "the overview's summary is the README's first plain paragraph, past an HTML header" {
+    let readme = "<p align=\"center\">\n  <img src=\"a.png\" alt=\"x\">\n</p>\n\n<h1 align=\"center\">Title</h1>\n\n<p align=\"center\">\n  Build <a href=\"https://x\">MCP</a> servers.\n</p>\n\nMore.\n"
+    assert first_paragraph(readme) == "Build MCP servers."
+    assert first_paragraph("# T\n\n[![CI](b.svg)](c)\n\nReads CSV\nfast.\n\nMore.") == "Reads CSV fast."
+}
+
+test "README links that are relative point at the repository" {
+    let o = Options { repo: "https://github.com/me/thing", rev: "v1", examples: "", known: Map.new() }
+    assert readme_markdown("# thing\n\nSee [docs](docs/http.md), [src](pkg/) and [top](#use).\n```blood\nlet x = 1\n```", o) == "See [docs](https://github.com/me/thing/blob/v1/docs/http.md), [src](https://github.com/me/thing/tree/v1/pkg) and [top](#use).\n```blood show\nlet x = 1\n```"
+}
+
+test "the command's arguments" {
+    let a = parse_args(["../thing", "--rev", "v2", "--markdown"])
+    assert a is .Ok(_)
+    let .Ok(got) = a else { return }
+    assert got.project == "../thing" && got.out == "../thing/docs/api" && got.rev == .Some("v2") && got.markdown
+    assert parse_args(["--help"]) == .Err("")
+    assert parse_args(["--rev"]) == .Err("--rev needs a value")
+    assert parse_args(["--nope"]) == .Err("unknown flag --nope")
+}

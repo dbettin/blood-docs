@@ -1,13 +1,14 @@
-/// The pages' Markdown as MCP clients get it: the HTML the site's pages carry for their layout,
-/// such as the std reference's item headers and the diagrams, becomes plain Markdown. Code
-/// blocks stay as they are.
-namespace docsmcp
+namespace blooddoc
+
+// Reference pages as agents get them: the HTML `markdown` writes for the layout, such as item
+// headers, and the HTML a site's other pages carry, such as diagrams, becomes plain Markdown.
+// Code blocks stay as they are.
 
 /// The tags turned into Markdown or dropped. Any other `<`, such as `Vec<T>` in prose, stays.
 const TAGS: [str; 21] = ["a", "b", "strong", "i", "em", "code", "span", "div", "p", "li", "ul", "ol", "details", "summary", "small", "br", "kbd", "figure", "figcaption", "sup", "sub"]
 
 /// The value of attribute `name` in the tag text `tag`, entities decoded, or "".
-pub fn attr(tag: str, name: str) -> str {
+pub fn tag_attr(tag: str, name: str) -> str {
     let key = " $name=\""
     let at = tag.find(key) catch { NotFound => return "" }
     let start = at + key.len()
@@ -57,7 +58,7 @@ pub fn inline_html(line: str) -> str {
                 if name == "code" || name == "kbd" { out.push("`") }
                 else if name == "b" || name == "strong" { out.push("**") }
                 else if name == "a" {
-                    if closing { out.push("](${links.pop() ?? ""})") } else { links.push(attr(tag, "href")); out.push("[") }
+                    if closing { out.push("](${links.pop() ?? ""})") } else { links.push(tag_attr(tag, "href")); out.push("[") }
                 }
                 else if name == "li" { if !closing { out.push("\n- ") } }
                 else if name == "br" { out.push("\n") }
@@ -101,15 +102,15 @@ priv fn ref_item(line: str) -> Vec<str> {
     let out: Vec<str> = ["### `$name`"]
     let src_at = line.find("class=\"ref-src\"") catch { NotFound => return out }
     let open = line[0..src_at].rfind("<a") ?? src_at
-    let href = attr(line[open..line.len()], "href")
+    let href = tag_attr(line[open..line.len()], "href")
     let file = inline_html(inner(line[open..line.len()], "a")).replace(" ↗", "")
     if !href.is_empty() { out.push(""); out.push("Source: [$file]($href)") }
     out
 }
 
 /// A diagram: its label, and its caption when it has one.
-priv fn figure(html: str) -> str {
-    let label = attr(html, "aria-label")
+priv fn figure_text(html: str) -> str {
+    let label = tag_attr(html, "aria-label")
     let caption = inline_html(inner(html, "figcaption"))
     let out = if label.is_empty() { "_Diagram._" } else { "_Diagram: ${label}_" }
     if !caption.is_empty() { out.push(" $caption") }
@@ -127,12 +128,12 @@ pub fn agent_markdown(markdown: str) -> str {
         if fence { lines.push(line.clone()); continue }
         if !fig.is_empty() || t.starts_with("<figure") {
             fig.push("$line\n")
-            if t.contains("</figure>") { lines.push(figure(fig)); fig = "" }
+            if t.contains("</figure>") { lines.push(figure_text(fig)); fig = "" }
             continue
         }
         if t.starts_with("<div class=\"ref-item\"") { for l in ref_item(t) { lines.push(l.clone()) }; continue }
         if t.starts_with("<p class=\"bd-example\"") {
-            let main = attr(t, "data-main")
+            let main = tag_attr(t, "data-main")
             lines.push(if main.is_empty() { "Example:" } else { "Example, as the body of `$main`:" })
             continue
         }
@@ -160,4 +161,18 @@ pub fn agent_markdown(markdown: str) -> str {
     }
     while !out.is_empty() && out[out.len() - 1].is_empty() { let _ = out.pop() ?? "" }
     "${std.text.join(out, "\n")}\n"
+}
+
+/// The part of `markdown`'s output for the item with HTML id `anchor`: its signature block, doc
+/// text and example, up to the next item or heading, or none.
+pub fn item_section(markdown: str, anchor: str) -> Option<str> {
+    let marker = "<div class=\"ref-item\" id=\"$anchor\""
+    let at = markdown.find(marker) catch { NotFound => return .None }
+    let start = markdown.find_from("\n", at) catch { NotFound => return .None }
+    let end = markdown.len()
+    for stop in ["\n<div class=\"ref-", "\n</div>", "\n<p class=\"ref-", "\n## "] {
+        let next = markdown.find_from(stop, start) catch { NotFound => continue }
+        if next < end { end = next }
+    }
+    .Some(markdown[start + 1..end].trim())
 }

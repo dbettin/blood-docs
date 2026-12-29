@@ -218,7 +218,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
         out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Early</div><p>Blood marks this one early, in its package list or the package's own README: it has had the least testing and use, so expect more bugs and changes.</p></aside>\n")
     }
     if l.kind == "community" {
-        out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Not reviewed</div><p>This is someone else's code from GitHub. This site read it as text and never compiled or ran it. Read what it asks for before you add it.</p></aside>\n")
+        out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Not reviewed</div><p>This is someone else's code from GitHub. ${if has_api { "This site never ran it, and read its API with the compiler's <code>blood map</code> for the reference below." } else { "This site read it as text and never compiled or ran it." }} Read what it asks for before you add it.</p></aside>\n")
     }
     out.push_str("<figure class=\"code install\"><figcaption><span class=\"lang\">add it</span><button class=\"copy\" type=\"button\" aria-label=\"Copy command\">copy</button></figcaption><pre><code>")
     docslib.highlight_into(mut out, l.install, "sh")

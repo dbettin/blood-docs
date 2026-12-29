@@ -1,0 +1,303 @@
+namespace blooddoc.gen
+
+// A project's API docs, like `cargo doc`: one page per package in a workspace or package folder,
+// each with every public item, its doc comment, its example and a link to its source, plus an
+// overview with the README, a search index and an llms.txt. Everything is Markdown; html.blood
+// turns it into pages.
+
+/// The file every generated folder holds, which says the folder is the generator's to replace.
+pub const INDEX: str = "index.json"
+
+/// The overview page's slug.
+pub const OVERVIEW: str = "index"
+
+/// What `generate` documents and where its links go.
+pub struct Options {
+    /// The project's repository on GitHub, such as `https://github.com/me/thing`. Source links and
+    /// install commands use it; "" leaves both out.
+    pub repo: str
+    /// The tag or commit links and install commands pin, such as `v1.2.0`.
+    pub rev: str
+    /// A folder of the project with examples, read as `blooddoc.examples` reads a file; "" or a
+    /// missing folder for none.
+    pub examples: str
+    /// Links for names outside the project, such as std's: full name to URL.
+    pub known: Map<str, str>
+}
+
+/// A package of a project: its folder from the project root ("" for the root), its manifest name
+/// and the doc comment above its manifest.
+@derive(Eq, Show)
+pub struct Package {
+    pub dir: str
+    pub name: str
+    pub about: str
+}
+
+/// What `generate` wrote.
+pub struct Generated {
+    /// The project's name: its root package, else its repository's name, else its first package's.
+    pub title: str
+    /// What the README's first paragraph says, or "".
+    pub about: str
+    pub packages: Vec<Package>
+    /// Each package's page slug, in the order of `packages`.
+    pub slugs: Vec<str>
+    /// Public items in each package, in the order of `packages`.
+    pub counts: Vec<u64>
+    /// The `blood --version` that read the source, such as `blood 0.0.26`.
+    pub version: str
+}
+
+/// The `name: "..."` of a package.blood, or "".
+pub fn manifest_name(text: str) -> str {
+    for line in text.lines() {
+        if line.trim().starts_with("//") { continue }
+        let at = line.find("name: \"") catch { NotFound => continue }
+        let end = line.find_from("\"", at + 7) catch { NotFound => return "" }
+        return line[at + 7..end].clone()
+    }
+    ""
+}
+
+/// The `///` comment above `Package {` in a package.blood as one paragraph, without the name in
+/// backticks that often starts it: "`csv`: Reads CSV." is "Reads CSV.".
+pub fn manifest_about(text: str) -> str {
+    let lines: Vec<str> = []
+    for line in text.lines() {
+        let l = line.trim()
+        if l.starts_with("Package") { break }
+        if l.starts_with("///") { lines.push(l[3..l.len()].trim()) } else { lines.clear() }
+    }
+    let about = std.text.join(lines, " ").trim()
+    if about.starts_with("`") {
+        let close = about.find_from("`: ", 1) ?? about.len()
+        if close < about.len() { about = capital(about[close + 3..about.len()].trim()) }
+    }
+    about
+}
+
+priv fn capital(s: str) -> str {
+    if s.is_empty() || !(s.byte(0) >= 'a' && s.byte(0) <= 'z') { return s.clone() }
+    "${std.text.upper(s[0..1])}${s[1..s.len()]}"
+}
+
+/// Folders never searched for packages: tool state, other people's code, and programs that use
+/// the packages rather than being them.
+pub fn skip_dir(name: str) -> bool {
+    name.starts_with(".") || name == "node_modules" || name == "vendor" || name == "target" || name == "dist"
+        || name == "examples" || name == "example" || name == "bench" || name == "benches" || name == "tests" || name.ends_with("_tests")
+}
+
+/// The packages in `dir` of `root` and the folders below it, parents first.
+pub fn find_packages(root: str, dir: str, mut out: Vec<Package>) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    let here = if dir == "" { root.clone() } else { std.path.join(root, dir) }
+    let manifest = std.path.join(here, "package.blood")
+    if std.sys.Fs.exists(manifest)? {
+        let text = std.sys.Fs.read_text(manifest)?
+        let name = manifest_name(text)
+        if name != "" { out.push(Package { dir: dir.clone(), name, about: manifest_about(text) }) }
+    }
+    let names: Vec<str> = []
+    for e in std.sys.Fs.list(here)? { if e.kind is .Dir && !skip_dir(e.name) { names.push(e.name.clone()) } }
+    names.sort()
+    for n in names { find_packages(root, if dir == "" { n } else { "$dir/$n" }, mut out)? }
+}
+
+/// A package's page slug: `bloody_mcp.http` is `bloody_mcp-http`.
+pub fn page_slug(name: str) -> str {
+    blooddoc.anchor(name)
+}
+
+/// `owner/repo` for a GitHub URL such as `https://github.com/owner/repo.git` or
+/// `git@github.com:owner/repo`, or "".
+pub fn github_path(url: str) -> str {
+    let u = url.trim()
+    let rest = if u.starts_with("https://github.com/") { u[19..u.len()].clone() } else if u.starts_with("git@github.com:") { u[15..u.len()].clone() } else { return "" }
+    if rest.ends_with(".git") { rest = rest[0..rest.len() - 4].clone() }
+    if rest.ends_with("/") { rest = rest[0..rest.len() - 1].clone() }
+    if rest.split("/").len() != 2 { return "" }
+    rest
+}
+
+/// The command that adds `p` from the project's GitHub repository at `rev`, or "".
+pub fn install_command(o: Options, p: Package) -> str {
+    let path = github_path(o.repo)
+    if path == "" { return "" }
+    let cmd = "blood pkg add github:$path"
+    if o.rev != "" { cmd.push(" --rev ${o.rev}") }
+    if p.dir != "" { cmd.push(" --path ${p.dir}") }
+    cmd.push(" --name ${p.name}")
+    cmd
+}
+
+/// A README's Markdown for the overview: its title goes, Blood blocks are shown without being
+/// compiled, and relative links point at the repository when there is one.
+pub fn readme_markdown(text: str, o: Options) -> str {
+    let out: Vec<str> = []
+    let fence = false
+    let titled = false
+    for line in text.lines() {
+        if line.trim().starts_with("```") {
+            fence = !fence
+            out.push(if fence && line.trim() == "```blood" { line.replace("```blood", "```blood show") } else { line.clone() })
+        } else if fence {
+            out.push(line.clone())
+        } else if !titled && line.starts_with("# ") {
+            titled = true
+        } else {
+            out.push(relink(line, o))
+        }
+    }
+    trim(std.text.join(out, "\n"))
+}
+
+/// `line` with each `](relative)` link target pointed at the repository.
+priv fn relink(line: str, o: Options) -> str {
+    if o.repo == "" { return line.clone() }
+    let out = ""
+    let at: u64 = 0
+    loop {
+        let open = line.find_from("](", at) catch { NotFound => break }
+        let close = line.find_from(")", open) catch { NotFound => break }
+        let target = line[open + 2..close].clone()
+        out.push(line[at..open + 2])
+        let outside = target.starts_with("#") || target.contains("://") || target.starts_with("mailto:") || target == ""
+        if outside { out.push(target) } else {
+            let path = std.path.normalize(target)
+            let last = path.split("/")[path.split("/").len() - 1].clone()
+            let kind = if last.contains(".") { "blob" } else { "tree" }
+            out.push("${o.repo}/$kind/${if o.rev == "" { "HEAD" } else { o.rev }}/$path")
+        }
+        at = close
+    }
+    out.push(line[at..line.len()])
+    out
+}
+
+/// `s` without its HTML tags.
+pub fn strip_tags(s: str) -> str {
+    let out = ""
+    let at: u64 = 0
+    loop {
+        let open = s.find_from("<", at) catch { NotFound => break }
+        let close = s.find_from(">", open) catch { NotFound => break }
+        out.push(s[at..open])
+        at = close + 1
+    }
+    out.push(s[at..s.len()])
+    out
+}
+
+/// The first paragraph of a README that is plain text: not a heading, a badge, an image or a
+/// list. HTML tags around it, as in a centered header, are dropped.
+pub fn first_paragraph(md: str) -> str {
+    let lines: Vec<str> = []
+    let fence = false
+    for line in md.lines() {
+        if line.trim().starts_with("```") { fence = !fence; continue }
+        if fence { continue }
+        if line.trim().starts_with("<h") {
+            if !lines.is_empty() { break }
+            continue
+        }
+        let l = strip_tags(line).trim()
+        if l == "" {
+            if !lines.is_empty() { break }
+            continue
+        }
+        if l.starts_with("#") || l.starts_with("<") || l.starts_with("[!") || l.starts_with("!") || l.starts_with("|") || l.starts_with("- ") || l.starts_with("* ") || l.starts_with(">") {
+            if !lines.is_empty() { break }
+            continue
+        }
+        lines.push(l.clone())
+    }
+    std.text.join(lines, " ")
+}
+
+/// Empties `out` for a new set of pages, or makes it. A folder that holds anything but a set this
+/// generator wrote is left alone, so a wrong path can't delete someone's files.
+pub fn clear_output(out: str) needs { std.sys.Fs } fails { std.sys.IoError, Failed } {
+    if std.sys.Fs.exists(out)? {
+        let mine = std.sys.Fs.exists(std.path.join(out, INDEX))? || std.sys.Fs.list(out)?.is_empty()
+        if !mine { fail Failed { why: "$out has files the generator didn't write; pass an empty or new folder" } }
+    }
+    fresh_dir(out)?
+}
+
+/// Reads the examples in every `.blood` file under `dir`, by item.
+priv fn add_examples(mut into: Map<str, blooddoc.Example>, dir: str) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    for e in std.sys.Fs.list(dir)? {
+        let path = std.path.join(dir, e.name)
+        if e.kind is .Dir && !e.name.starts_with(".") { add_examples(mut into, path)? } else if e.name.ends_with(".blood") {
+            for (name, ex) in blooddoc.examples(std.sys.Fs.read_text(path)?, "").entries() { into.insert(name.clone(), ex.clone()) }
+        }
+    }
+}
+
+/// Writes the API docs of the project in `root` into `out`, which is emptied first: OVERVIEW.md,
+/// one SLUG.md per package, INDEX and llms.txt. Runs `blood` in `root`, which needs its
+/// dependencies fetched (`blood pkg fetch`).
+pub fn generate(root: str, out: str, o: Options) -> Generated needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.json.Bad, Failed } {
+    if !std.sys.Fs.exists(std.path.join(root, "package.blood"))? && !std.sys.Fs.exists(std.path.join(root, "workspace.blood"))? {
+        fail Failed { why: "$root has no package.blood or workspace.blood; pass the folder of a Blood package or workspace" }
+    }
+    let packages: Vec<Package> = []
+    find_packages(root, "", mut packages)?
+    if packages.is_empty() { fail Failed { why: "no package.blood in $root or the folders below it" } }
+    let version = trim(run_blood(["--version"], root, true)?).split(" (")[0].clone()
+
+    // One map of the whole project; each item belongs to the package whose folder `blood` names.
+    let slug_of: Map<str, str> = Map.new()
+    for p in packages { slug_of.insert(if p.dir == "" { "." } else { p.dir.clone() }, page_slug(p.name)) }
+    let raw = run_blood(["--json", "map", "--sig", "--docs", "--limit", "1000000"], root, false)?
+    let mine: Vec<Item> = []
+    for x in read_items(raw)? { if slug_of.contains(x.module) { mine.push(x.clone()) } }
+    let g = group(add_members(mine, root)?, { x => slug_of.lookup(x.module) ?? "" }, o.known.clone())
+
+    let lines: Map<str, u64> = Map.new()
+    for p in packages { add_tree(mut lines, root, p.dir)? }
+    let src = Source { repo: o.repo.clone(), rev: if o.rev == "" { "HEAD" } else { o.rev.clone() }, lines }
+    let examples: Map<str, blooddoc.Example> = Map.new()
+    let ex_dir = std.path.join(root, o.examples)
+    if o.examples != "" && std.sys.Fs.exists(ex_dir)? { add_examples(mut examples, ex_dir)? }
+
+    let readme_path = std.path.join(root, "README.md")
+    let readme = if std.sys.Fs.exists(readme_path)? { readme_markdown(std.sys.Fs.read_text(readme_path)?, o) } else { "" }
+    let repo_path = github_path(o.repo)
+    let title = if packages[0].dir == "" { packages[0].name.clone() } else if repo_path != "" { repo_path.split("/")[1].clone() } else { packages[0].name.split(".")[0].clone() }
+    let about = first_paragraph(readme)
+
+    clear_output(out)?
+    let slugs: Vec<str> = []
+    let counts: Vec<u64> = []
+    let rows: Vec<str> = []
+    let llms: Vec<str> = []
+    for p in packages {
+        let slug = page_slug(p.name)
+        let xs = g.items.lookup(slug) ?? []
+        let count = count_real(xs.view_of())
+        let md = front_matter(p.name, "${if p.about == "" { "The ${p.name} package." } else { p.about.clone() }} $count public items.")
+        if p.about != "" { md.push("${p.about}\n\n") }
+        let install = install_command(o, p)
+        if install != "" { md.push("```sh\n$install\n```\n\n") }
+        md.push("## API\n\nGenerated with `blood map` and `blood show` from $version. Parameters borrow unless the signature says `mut` or `move`.\n\n")
+        md.push(if xs.is_empty() { "This package has no public items.\n" } else { item_sections(xs, g.home, src, examples) })
+        write(std.path.join(out, "$slug.md"), md)?
+        slugs.push(slug.clone())
+        counts.push(count)
+        rows.push("| [${p.name}]($slug) | ${p.about} | $count |")
+        llms.push("- [${p.name}]($slug.md): ${if p.about == "" { "No description." } else { p.about.clone() }} $count public items.")
+    }
+
+    let overview = front_matter(title, if about == "" { "API docs for $title." } else { about.clone() })
+    if about != "" { overview.push("$about\n\n") }
+    overview.push("## Packages\n\n| Package | What it does | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")
+    if readme != "" { overview.push("## README\n\n$readme\n") }
+    write(std.path.join(out, "$OVERVIEW.md"), overview)?
+    let all: Vec<str> = [OVERVIEW]
+    for s in slugs { all.push(s.clone()) }
+    write_index(out, all, g.rows)?
+    write(std.path.join(out, "llms.txt"), "# $title\n\n> ${if about == "" { "API docs for $title." } else { about.clone() }}\n\nGenerated from the source with $version.\n\n- [Overview]($OVERVIEW.md): the README and every package.\n\n## Packages\n\n${std.text.join(llms, "\n")}\n")?
+    Generated { title, about, packages, slugs, counts, version }
+}

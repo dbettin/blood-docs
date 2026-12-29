@@ -118,7 +118,7 @@ priv fn package_markdown(l: pkglib.Listing, s: pkglib.Score, body: str) -> str {
     if needs_grants(l) { out.push_str("$GRANTS_NOTE\n\n") }
     if l.unaudited { out.push_str("**Careful:** this package is, or builds on, Blood's unaudited cryptography or TLS. Don't use it in production.\n\n") }
     if l.early { out.push_str("**Early:** Blood marks it early, in its package list or the package's own README: the least tested and used.\n\n") }
-    if l.kind == "community" { out.push_str("Community package from GitHub. This site read its source as text and never compiled or ran it.\n\n") }
+    if l.kind == "community" { out.push_str(if body.contains(blooddoc.START) { "Community package from GitHub. This site never ran it, and read its API with the compiler's `blood map` for the reference below.\n\n" } else { "Community package from GitHub. This site read its source as text and never compiled or ran it.\n\n" }) }
     out.push_str("- Source: https://github.com/${l.repo}${if l.path == "" { "" } else { "/tree/${l.rev}/${l.path}" }}\n")
     out.push_str("- Version: ${if l.tag != "" { l.tag.clone() } else if l.older_tag != "" { "commit ${l.rev} (newer than tag ${l.older_tag})" } else { "no tag, commit ${l.rev}" }}\n")
     out.push_str("- License: ${if l.license != "" { l.license.clone() } else { "none detected" }}\n")
@@ -223,6 +223,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
             api.push((name, at, x.index(2)?.as_str()?))
         }
     }
+    add_community_api(root, base, community, mut links, mut items, mut api)?
     let site = pagelib.Site {
         version: pkglib.BLOOD_VERSION,
         pages: links,
@@ -238,6 +239,8 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     if std.sys.Fs.exists(dist)? { std.sys.Fs.remove_tree(dist)? }
     std.sys.Fs.make_dir_all(dist)?
     copy_tree(std.path.join(root, "assets"), std.path.join(dist, "assets"))?
+    // The community API pages as blooddoc.gen wrote them, which the MCP server reads.
+    if std.sys.Fs.exists(std.path.join(root, "gen/api"))? { copy_tree(std.path.join(root, "gen/api"), std.path.join(dist, "api"))? }
     copy_tree(std.path.join(from, "assets/fonts"), std.path.join(dist, "assets/fonts"))?
     for name in ["site.css", "reference.js", "favicon.svg"] {
         let _ = std.sys.Fs.copy_file(std.path.join(from, "assets/$name"), std.path.join(dist, "assets/$name"))?
@@ -272,6 +275,9 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         let href = href_of(base, l)
         let md = "$base/${pkglib.page_path(l)}.md"
         let body = ""
+        // A community package's generated API reference: the site wrote it, so unlike the README
+        // it keeps its HTML.
+        let api_md = community_api(root, l)?
         let doc = pagelib.Doc { slug: pkglib.page_path(l), package: if l.kind == "blood" { l.name.clone() } else { "" } }
         if l.kind == "blood" {
             let (_, _, b) = front(read_text(std.path.join(root, "gen/pkg/${l.page}.md"))?)
@@ -280,10 +286,17 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         } else {
             let readme = std.path.join(root, "data/readme/${l.id}.md")
             body = if std.sys.Fs.exists(readme)? { read_text(readme)? } else { "This package has no README." }
+
             // Nobody here reviewed this README, so its raw HTML is dropped.
             doc.trusted = false
         }
         let r = pagelib.render(site, doc, body)
+        if api_md != "" {
+            let a = pagelib.render(site, pagelib.Doc { slug: doc.slug.clone(), package: l.name.clone() }, api_md)
+            r.html.push("\n${a.html}")
+            for t in a.toc { r.toc.push(t.clone()) }
+            body.push("\n\n$api_md\n")
+        }
         let has_api = r.html.contains(blooddoc.START)
         if has_api {
             // The list of items comes right after the last "API" heading, in the contents too. A

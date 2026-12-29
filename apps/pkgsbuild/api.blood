@@ -1,0 +1,46 @@
+namespace pkgsbuild
+
+// The API reference of community packages, from gen/api/OWNER/REPO/, which `docsgen api` writes
+// with blooddoc.gen for the repositories in data/api-docs.txt. Each package's part goes under its
+// README on its page.
+
+/// The folder of `l`'s repository in gen/api/ under `root`.
+priv fn api_dir(root: str, l: pkglib.Listing) -> str {
+    std.path.join(std.path.join(root, "gen/api"), l.repo)
+}
+
+/// The `## API` part of `l`'s generated page, or "" when its repository has none.
+pub fn community_api(root: str, l: pkglib.Listing) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+    if l.kind != "community" { return "" }
+    let path = std.path.join(api_dir(root, l), "${blooddoc.gen.page_slug(l.name)}.md")
+    if !std.sys.Fs.exists(path)? { return "" }
+    let md = std.sys.Fs.read_text(path)?
+    let at = md.find("\n## API\n") catch { NotFound => return "" }
+    md[at + 1..md.len()].trim()
+}
+
+/// Adds the generated community pages to `links`, by slug, so links between them work, and
+/// their items to `items` for names in code and `api` for the search.
+pub fn add_community_api(root: str, base: str, listings: [pkglib.Listing], mut links: Map<str, str>, mut items: Map<str, str>, mut api: Vec<(str, str, str)>) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    // Each repository's pages, by slug, to the package page they're shown on.
+    let done: Set<str> = Set.new()
+    for l in listings {
+        if l.kind != "community" || done.contains(l.repo) { continue }
+        let index = std.path.join(api_dir(root, l), "index.json")
+        if !std.sys.Fs.exists(index)? { continue }
+        let _ = done.insert(l.repo.clone())
+        let here: Map<str, str> = Map.new()
+        for m in listings { if m.repo == l.repo { here.insert(blooddoc.gen.page_slug(m.name), href_of(base, m)) } }
+        for (slug, href) in here.entries() { links.insert(slug.clone(), href.clone()) }
+        let c = std.json.Cursor.new(std.sys.Fs.read_text(index)?).field("items")?
+        while c.next_elem()? is .Some(x) {
+            let url = x.index(1)?.as_str()?
+            let hash = url.find("#") ?? url.len()
+            let .Some(to) = here.lookup(url[0..hash].clone().replace(".html", "")) else { continue }
+            let name = x.index(0)?.as_str()?
+            let at = "$to${url[hash..url.len()]}"
+            items.insert(name.clone(), at.clone())
+            api.push((name, at, x.index(2)?.as_str()?))
+        }
+    }
+}

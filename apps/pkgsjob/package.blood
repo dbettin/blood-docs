@@ -1,6 +1,7 @@
 /// `pkgsjob`: refreshes the package site in place, for an hourly timer on the host.
 /// `blood run -- SITE CHECKOUT CACHE SRC DIST`. It runs `git` and `gh` through pkgsgen, and never
-/// compiles or runs the packages it reads.
+/// compiles or runs the packages it reads, except that docsgen runs `blood map` on the
+/// repositories in data/api-docs.txt for their API pages.
 Package {
     name: "pkgsjob"
     src: "."
@@ -8,6 +9,7 @@ Package {
     deps: [
         Dep { name: "pkglib" }
         Dep { name: "pkgsgen" }
+        Dep { name: "docsgen", caps: [.Env, .Fs, .Process, .Stdio] }
         Dep { name: "pkgsbuild", caps: [.Fs, .Stdio] }
     ]
 }
