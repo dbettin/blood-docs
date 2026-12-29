@@ -5,7 +5,7 @@
       <span class="brand-mark"><span class="brand-hemo" title="Hemo-chan, a character from Blood's website"><img src="{{HEMO_MARK}}" alt="" width="54" height="54"></span>{{LOGO}}</span>
     </a>
     <h1 class="tour-name">Playground</h1>
-    <button class="tour-pick" id="play-pick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="play-menu" title="All examples">
+    <button class="tour-pick" id="play-pick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="play-menu" title="Examples and your saved programs">
       <span class="tp-title" id="play-name">Hello</span>
       <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
@@ -22,6 +22,8 @@
       <div class="play-cap tour-cap"><span class="tour-file">main.blood</span>
         <span class="tour-acts">
           <button class="tour-reset" id="play-reset" type="button" disabled title="Undo your changes to this program">reset code</button>
+          <button class="btn play-act" id="play-save" type="button" title="Keep this program in this browser (⌘S)"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M4 2.5h8a1 1 0 0 1 1 1v10l-5-3-5 3v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span>Save</span></button>
+          <button class="btn play-act" id="play-share" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="play-sharing" title="Copy a link to this program"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M6.8 9.2a2.8 2.8 0 0 0 4 0l2.2-2.2a2.8 2.8 0 0 0-4-4l-.9.9M9.2 6.8a2.8 2.8 0 0 0-4 0L3 9a2.8 2.8 0 0 0 4 4l.9-.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg><span>Share</span></button>
           <button class="btn primary tour-run" id="play-run" type="button">Run <kbd>⌘↵</kbd></button>
         </span>
       </div>
@@ -37,5 +39,39 @@
     <p>Compiled with Blood {{VERSION}} on the docs server and run in your browser, for up to 5 seconds. Files, the network, threads and C need <a href="install.html">Blood on your computer</a>.</p>
     <p><b>Unofficial Blood docs</b>, not affiliated with the Blood language project · <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a></p>
   </footer>
-  <div class="tour-menu" id="play-menu" hidden></div>
+  <div class="tour-menu" id="play-menu" hidden>
+    <div class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="play-menu-title">
+      <div class="tm-head"><h2 id="play-menu-title">Programs</h2><button type="button" class="tm-close" aria-label="Close">×</button></div>
+      <div class="pl-body">
+        <section class="pl-saved"><h3>Saved in this browser</h3><ol id="play-saved"></ol></section>
+        <div class="tm-parts" id="play-examples"></div>
+      </div>
+    </div>
+  </div>
+  <div class="tour-menu play-dlg" id="play-sharing" hidden>
+    <div class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="play-share-title">
+      <div class="tm-head"><h2 id="play-share-title">Share this program</h2><span class="tm-count" id="play-copied" role="status"></span><button type="button" class="tm-close" aria-label="Close">×</button></div>
+      <div class="pd-body">
+        <p>The link holds the whole program, compressed. Nothing is stored on the docs server, and anyone who opens the link gets this code in their playground.</p>
+        <div class="pd-link"><input id="play-link" type="text" readonly aria-label="Link to this program"><button class="btn primary" id="play-copy-link" type="button">Copy link</button></div>
+        <div class="pd-more">
+          <button class="btn" id="play-copy-md" type="button">Copy as Markdown</button>
+          <button class="btn" id="play-download" type="button">Download <span id="play-file">main.blood</span></button>
+          <button class="btn" id="play-native" type="button" hidden>Send…</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="tour-menu play-dlg" id="play-saving" hidden>
+    <form class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="play-save-title" id="play-save-form">
+      <div class="tm-head"><h2 id="play-save-title">Save program</h2><button type="button" class="tm-close" aria-label="Close">×</button></div>
+      <div class="pd-body">
+        <label class="pd-label" for="play-save-name">Name</label>
+        <input id="play-save-name" type="text" maxlength="80" autocomplete="off" required>
+        <p>It stays in this browser until you delete it. Open it again from the list of programs at the top.</p>
+        <div class="pd-more pd-end"><button class="btn" type="button" id="play-save-cancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+      </div>
+    </form>
+  </div>
+  <div class="play-toast" id="play-toast" role="status" hidden></div>
 </div>

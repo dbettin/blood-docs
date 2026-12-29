@@ -108,6 +108,52 @@
 .play-floor::before { content: ""; position: absolute; left: 20px; right: 20px; bottom: 22px; height: 2px; background: var(--line-2); }
 .play-floor .lt-mascot { left: auto; right: 36px; bottom: 15px; margin: 0; width: 72px; height: 72px; }
 .tm-title small { display: block; font-size: 12.5px; color: var(--ink-3); }
+.play-act { padding: 6px 11px; gap: 6px; font-size: 13px; background: none; color: var(--ink-2); cursor: pointer; }
+.play-act:hover:not(:disabled) { color: var(--ink); border-color: var(--ink-3); filter: none; }
+.play-act:disabled { opacity: .5; cursor: default; }
+.play-act svg { flex: none; }
+
+/* The list of programs: saved ones above the examples, each with rename, duplicate and delete. */
+.pl-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 14px; }
+.pl-body .tm-parts { overflow: visible; padding: 0; }
+.pl-saved { padding: 8px 0 10px; margin-bottom: 2px; border-bottom: 1px solid var(--line); }
+.pl-saved h3 { margin: 0 8px 4px; font: 600 13.5px/1.6 var(--sans); color: var(--ink); }
+.pl-saved ol { list-style: none; margin: 0; padding: 0; }
+.pl-row { display: flex; align-items: center; gap: 4px; border-radius: var(--radius); }
+.pl-row:hover, .pl-row:focus-within { background: var(--panel-2); }
+.pl-open { flex: 1; min-width: 0; display: flex; padding: 7px 8px; background: none; border: 0; border-radius: var(--radius); color: var(--ink-2); font: 14px var(--sans); text-align: left; cursor: pointer; }
+.pl-open:hover, .pl-open:focus-visible { color: var(--ink); }
+.pl-open[aria-current] { color: var(--ink); }
+.pl-row:has([aria-current]) { background: var(--red-soft); }
+.pl-name { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pl-open .tm-title { min-width: 0; }
+.pl-acts { display: flex; gap: 2px; padding-right: 4px; opacity: 0; transition: opacity .12s; }
+.pl-row:hover .pl-acts, .pl-row:focus-within .pl-acts { opacity: 1; }
+.pl-act { display: grid; place-items: center; width: 30px; height: 30px; padding: 0; background: none; border: 0; border-radius: var(--radius); color: var(--ink-3); cursor: pointer; }
+.pl-act:hover, .pl-act:focus-visible { color: var(--ink); background: var(--panel); }
+.pl-act[data-act="delete"]:hover { color: var(--red-ink); }
+.pl-input { flex: 1; min-width: 0; margin: 3px 4px; padding: 6px 8px; font: 14px var(--sans); color: var(--ink); background: var(--bg); border: 1px solid var(--line-2); border-radius: var(--radius); outline: none; }
+.pl-input:focus, .pd-body input:focus { border-color: var(--ink-3); }
+.pl-empty { padding: 4px 8px 6px; font: 13.5px/1.5 var(--sans); color: var(--ink-3); }
+
+/* Share and save dialogs, under the editor's buttons */
+.tour .play-dlg .tm-panel { left: auto; right: 22px; width: min(480px, calc(100vw - 32px)); }
+#play-copied { color: var(--ink-2); }
+.pd-body { padding: 14px 18px 18px; }
+.pd-body p { margin: 0 0 14px; font: 14px/1.55 var(--sans); color: var(--ink-2); }
+.pd-body input { box-sizing: border-box; width: 100%; min-width: 0; padding: 9px 10px; font: 13px var(--mono); color: var(--ink); background: var(--bg-2); border: 1px solid var(--line-2); border-radius: var(--radius); outline: none; }
+#play-save-name { margin-bottom: 10px; font: 14px var(--sans); }
+.pd-label { display: block; margin-bottom: 6px; font: 600 13px var(--sans); color: var(--ink); }
+.pd-link { display: flex; gap: 8px; }
+.pd-more { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.pd-end { justify-content: flex-end; margin-top: 0; }
+.pd-body .btn { flex: none; padding: 8px 14px; font-size: 13px; cursor: pointer; }
+.pd-body .btn:not(.primary) { background: none; }
+.pd-body .btn:not(.primary):hover { border-color: var(--ink-3); filter: none; }
+
+.play-toast { position: fixed; left: 50%; bottom: 24px; z-index: 60; transform: translateX(-50%); display: flex; align-items: center; gap: 16px; max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 8px; background: var(--ink); color: var(--bg); font: 13.5px/1.4 var(--sans); box-shadow: var(--shadow); animation: tm-in .18s; }
+.play-toast button { padding: 0; background: none; border: 0; color: inherit; font: 600 13.5px var(--sans); cursor: pointer; }
+.play-toast button:hover { opacity: .8; }
 
 /* Slide transitions: out towards where we came from, in from where we're going. */
 .tour-lesson.out-l, .tour-code.out-l { opacity: 0; transform: translateX(-26px); transition: opacity .14s ease-in, transform .14s ease-in; }
@@ -170,6 +216,9 @@
   .tour-outp { min-height: 170px; }
   .tm-panel { top: auto; bottom: 0; left: 0; width: 100%; max-height: 82dvh; border-radius: 12px 12px 0 0; border-bottom: 0; animation-name: tm-up; }
   .tm-parts { columns: 1; }
+  .tour .play-dlg .tm-panel { left: 0; right: 0; width: 100%; }
+  .pd-body { padding-bottom: calc(18px + env(safe-area-inset-bottom)); }
+  .pl-open { padding: 10px 8px; }
   .tm-parts button { padding: 10px 8px; }
   .lt-dots button { width: 14px; }
 }
@@ -182,8 +231,15 @@
   .tour-lesson h1 { font-size: 34px; }
   .tour-lesson p { font-size: 15.5px; }
   .tour-foot { padding: 14px 16px 20px; }
+  .play-stage .tour-file { display: none; }
+  .play-stage .tour-cap { padding-left: 12px; }
+  .play-stage .tour-acts { flex: 1; justify-content: flex-end; gap: 8px; }
+  .play-stage .tour-reset { margin-right: auto; white-space: nowrap; }
+  .play-act { padding: 6px 10px; }
+  .play-toast { bottom: calc(16px + env(safe-area-inset-bottom)); }
 }
 @media (max-width: 1000px) and (hover: none) { .tour-run kbd { display: none; } }
+@media (hover: none) { .pl-acts { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) {
   .tour *, .tour *::before, .tour *::after { animation: none !important; transition: none !important; }
 }
