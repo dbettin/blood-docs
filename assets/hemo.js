@@ -47,7 +47,9 @@ function replay(c, cmds, len) {
 }
 
 // Draws her in a canvas that fills `slot`. She watches the mouse and reacts to a click.
-// Returns { tap }, which makes her react. Rejects if the rig can't load.
+// Returns { tap, look, mouth }. tap() makes her react. look({ x, y, near }) has her watch a
+// point, in pixels from her middle, instead of the mouse, until look(null). mouth(open) opens
+// her mouth in a round "o", from 0 to 1. Rejects if the rig can't load.
 // `wasm` is hemo.wasm's address. The pages pass the copy with its hash in the name, which
 // browsers keep; without it the plain file beside this one is used.
 export async function mount(slot, wasm = new URL('hemo.wasm', import.meta.url)) {
@@ -59,8 +61,10 @@ export async function mount(slot, wasm = new URL('hemo.wasm', import.meta.url)) 
   const canvas = document.createElement('canvas'), c = canvas.getContext('2d')
   canvas.setAttribute('aria-hidden', 'true')
   slot.append(canvas)
-  let dx = 0, dy = 0, near = 0, hover = 0, last = 0, visible = true
+  let dx = 0, dy = 0, near = 0, hover = 0, last = 0, visible = true, aim = null
   const tap = () => { if (!still.matches) rig.blood_hemo_tap(performance.now() / 1000) }
+  const look = (at) => { aim = at }
+  const mouth = (open) => rig.blood_hemo_speak(open, .1, open > 0 ? 1 : 0)
   slot.addEventListener('click', tap)
   new IntersectionObserver((es) => { visible = es.at(-1).isIntersecting }).observe(slot)
   addEventListener('pointermove', (e) => {
@@ -89,9 +93,10 @@ export async function mount(slot, wasm = new URL('hemo.wasm', import.meta.url)) 
     c.setTransform(k, 0, 0, k, 30 * k, 40 * k)
     c.clearRect(-30, -40, 160, 160)
     c.lineCap = c.lineJoin = 'round'
-    const len = rig.blood_hemo_step(dt, dx, dy, hover, near, still.matches ? 1 : 0)
+    const len = aim ? rig.blood_hemo_step(dt, aim.x, aim.y, 1, aim.near ?? 0, still.matches ? 1 : 0)
+      : rig.blood_hemo_step(dt, dx, dy, hover, near, still.matches ? 1 : 0)
     replay(c, new Float32Array(rig.memory.buffer, rig.blood_hemo_cmd_ptr() >>> 0, len), len)
   }
   requestAnimationFrame(frame)
-  return { tap }
+  return { tap, look, mouth }
 }

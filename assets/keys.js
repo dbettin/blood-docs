@@ -67,8 +67,9 @@
   const keysHtml = (keys) => keys.map((x) => (x === 'then' ? '<span class="keys-then">then</span>' : `<kbd>${esc(x)}</kbd>`)).join('')
   const label = (keys) => keys.map((x) => ({ '?': 'question mark', '/': 'slash', '[': 'left bracket', ']': 'right bracket', '↑': 'up', '↓': 'down', '←': 'left', '→': 'right', '↵': 'Return', '⌘': 'Command', esc: 'Escape' })[x] || x).join(' ')
 
-  // Drops hang from the top of the dialog; with reduced motion they hang still.
-  const DRIPS = [[6, 7, 18, 4.2, 0], [17, 5, 12, 5.6, 1.9], [29, 9, 28, 3.8, .8], [44, 6, 15, 6.1, 3.2], [58, 8, 24, 4.7, 2.4], [71, 5, 13, 5.2, .3], [83, 10, 30, 4.4, 1.4], [94, 6, 14, 5.9, 3.8]]
+  // Drops hang from the top of the dialog; with reduced motion they hang still. The first hangs
+  // over Hemo-chan and lets no drop fall by itself: she catches the drops that come from it.
+  const DRIPS = [[6, 7, 18, 4.2, 0, 'dry'], [17, 5, 12, 5.6, 1.9], [29, 9, 28, 3.8, .8], [44, 6, 15, 6.1, 3.2], [58, 8, 24, 4.7, 2.4], [71, 5, 13, 5.2, .3], [83, 10, 30, 4.4, 1.4], [94, 6, 14, 5.9, 3.8]]
 
   let root, panel, hemo, back, rows = []
   function build() {
@@ -76,7 +77,7 @@
     root.className = 'keys'; root.hidden = true
     const mark = $('.brand-hemo img')?.getAttribute('src')
     root.innerHTML = `<div class="keys-panel" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="keys-title" aria-describedby="keys-sub">
-      <div class="keys-blood" aria-hidden="true">${DRIPS.map(([x, w, h, d, l]) => `<i style="--x:${x}%;--w:${w}px;--h:${h}px;--d:${d}s;--l:${l}s"></i>`).join('')}</div>
+      <div class="keys-blood" aria-hidden="true">${DRIPS.map(([x, w, h, d, l, dry]) => `<i${dry ? ' class="dry"' : ''} style="--x:${x}%;--w:${w}px;--h:${h}px;--d:${d}s;--l:${l}s"></i>`).join('')}<b class="keys-catch"></b></div>
       <div class="keys-head">
         <div class="keys-hemo" aria-hidden="true" title="Hemo-chan">${mark ? `<img src="${esc(mark)}" alt="" width="76" height="76">` : ''}</div>
         <div class="keys-titles">
@@ -112,14 +113,64 @@
     for (const el of body.children) if (el !== root) el.inert = true
     if (!still.matches) { void panel.offsetWidth; root.classList.add('opening') }
     $('.keys-close', root).focus()
+    aimDrip(); catchLater(true)
   }
   function close() {
     if (!root || root.hidden) return
+    stopCatch()
     root.hidden = true
     for (const el of body.children) el.inert = false
     root.classList.remove('opening')
     rows.forEach((r) => r.classList.remove('lit'))
     if (back?.isConnected) back.focus()
+  }
+
+  // Every so often a drop falls from the drip above Hemo-chan, and she looks up and catches it
+  // in her mouth, like a snowflake on a tongue. Never with reduced motion, nor before she has
+  // loaded. MOUTH is where her mouth is in her box. She opens it to 0.58: past 0.6 the rig sings.
+  const MOUTH = [.5, .6], FALL = 2200, CAUGHT = .78
+  let catchTimer = 0, steps = [], moves = []
+  const catchLater = (first) => { clearTimeout(catchTimer); catchTimer = setTimeout(drop, (first ? 2500 : 9000) + Math.random() * 6000) }
+  // Hangs the dry drip, and the drop that grows from it, right above her mouth.
+  function aimDrip() {
+    const slot = $('.keys-hemo', root), x = `${slot.offsetLeft + slot.offsetWidth * MOUTH[0]}px`
+    $('.keys-blood i.dry', root).style.left = $('.keys-catch', root).style.left = x
+  }
+  function stopCatch() {
+    clearTimeout(catchTimer); steps.forEach(clearTimeout); steps = []
+    moves.forEach((m) => m.cancel()); moves = []
+    hemo?.look(null); hemo?.mouth(0)
+  }
+  function drop() {
+    catchLater()
+    const slot = $('.keys-hemo', root), canvas = $('canvas', slot), bead = $('.keys-catch', root)
+    if (still.matches || !hemo || document.hidden || !canvas) return
+    aimDrip()
+    // She stretches up about 3px to meet it, and it lands just inside her lips.
+    const y = slot.offsetTop + slot.offsetHeight * MOUTH[1] - bead.offsetTop - bead.offsetHeight / 2 - 1
+    // The drop swells at the drip's end, stretches, lets go and falls, and is gone in her mouth.
+    // She looks up and stretches as it swells, opens her mouth before it lets go, and gulps.
+    moves = [bead.animate([
+      { opacity: 1, transform: 'translateY(8px) scale(.2)' },
+      { opacity: 1, transform: 'translateY(9px) scale(.9, 1)', offset: .38 },
+      { opacity: 1, transform: 'translateY(11px) scale(.8, 1.3)', offset: .5, easing: 'cubic-bezier(.5, 0, .9, .5)' },
+      { opacity: 1, transform: `translateY(${y}px) scale(.85, 1.15)`, offset: CAUGHT },
+      { opacity: 0, transform: `translateY(${y + 2}px) scale(.3)`, offset: CAUGHT + .02 },
+      { opacity: 0, transform: `translateY(${y + 2}px) scale(.3)` },
+    ], { duration: FALL }), canvas.animate([
+      { transform: 'none' },
+      { transform: 'translateY(-2px) scale(.97, 1.04)', offset: .3, easing: 'ease-in-out' },
+      { transform: 'translateY(-2px) scale(.97, 1.04)', offset: CAUGHT },
+      { transform: 'scale(1.05, .95)', offset: CAUGHT + .05 },
+      { transform: 'none', offset: CAUGHT + .14 },
+      { transform: 'none' },
+    ], { duration: FALL })]
+    // A barely open mouth keeps her own idle moves, like a hop, from starting during the catch.
+    hemo.mouth(.01)
+    const at = (t, f) => steps.push(setTimeout(f, t * FALL))
+    at(.05, () => hemo.look({ x: 0, y: -3 * slot.offsetHeight }))
+    at(.3, () => hemo.mouth(.58))
+    at(CAUGHT, () => { hemo.mouth(0); hemo.look(null) })
   }
 
   // Lights the rows for a key you press while the dialog is open.
@@ -217,11 +268,13 @@
 .keys-blood { position: absolute; inset: 0 0 auto; height: 7px; background: linear-gradient(var(--red), color-mix(in srgb, var(--red) 82%, #000)); pointer-events: none; z-index: 2; }
 .keys-blood i { position: absolute; top: 4px; left: var(--x); width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); background: var(--red); border-radius: 0 0 999px 999px; transform-origin: top; animation: keys-ooze var(--d) ease-in-out var(--l) infinite; }
 .keys-blood i::after { content: ""; position: absolute; left: 50%; top: calc(100% - var(--w) * .55); width: var(--w); height: calc(var(--w) * 1.2); margin-left: calc(var(--w) / -2); background: var(--red); border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; opacity: 0; animation: keys-fall var(--d) ease-in var(--l) infinite; }
+.keys-blood i.dry::after { content: none; }
 @keyframes keys-ooze { 0%, 100% { transform: scaleY(.55); } 55% { transform: scaleY(1); } 70% { transform: scaleY(.7); } }
+.keys-catch { position: absolute; top: 3px; left: 0; width: 6px; height: 8px; margin-left: -3px; background: var(--red); border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; box-shadow: 0 0 0 1px color-mix(in srgb, var(--red) 45%, #000), inset 1px 1px 0 rgba(255, 255, 255, .45); opacity: 0; transform-origin: 50% 0; }
 @keyframes keys-fall { 0%, 52% { opacity: 0; transform: translateY(0) scale(.6); } 56% { opacity: 1; transform: translateY(0) scale(1); } 82% { opacity: 1; transform: translateY(48px) scale(.9, 1.15); } 90%, 100% { opacity: 0; transform: translateY(62px) scale(1.4, .3); } }
 .keys-head { display: flex; align-items: center; gap: 14px; padding: 26px 22px 14px; border-bottom: 1px solid var(--line); }
 .keys-hemo { position: relative; flex: none; width: 76px; height: 76px; margin: -10px -4px -8px -8px; cursor: pointer; }
-.keys-hemo :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.keys-hemo :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; transform-origin: 50% 85%; }
 .keys-hemo:has(canvas) img { visibility: hidden; }
 .keys-titles { flex: 1; min-width: 0; }
 .keys-head h2 { margin: 0; font: 500 clamp(22px, 3.6vw, 26px)/1.15 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
@@ -266,6 +319,7 @@
 @media (prefers-reduced-motion: reduce) {
   .keys.opening .keys-panel, .keys-blood i, .keys-blood i::after, .keys-row.lit kbd { animation: none !important; }
   .keys-blood i { transform: scaleY(.8); }
+  .keys-catch { display: none; }
 }
 @media (forced-colors: active) { .keys-row.lit { outline: 2px solid Highlight; } }
 `
