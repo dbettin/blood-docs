@@ -29,3 +29,19 @@ test "a labelled release note becomes a label with one item per sentence" {
     let notes = "- **`pkg/tls` fixes:** adds `a. B`. `pkg/quic` needs e.g. more. Done.\n- plain. Line."
     assert split_items(notes) == "- **`pkg/tls` fixes**\n  - Adds `a. B`.\n  - `pkg/quic` needs e.g. more.\n  - Done.\n- plain. Line."
 }
+
+priv fn source_paths(slug: str, file: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for x in sources_for(slug, file) { out.push(x.path.clone()) }
+    out
+}
+
+test "View source lists the files that make each kind of page" {
+    let mcp = source_paths("mcp", "content/mcp.md")
+    assert mcp[0] == "content/mcp.md"
+    assert mcp.contains("apps/docsmcp/sdk.blood") && mcp.contains("pkg/pagelib/frame.blood")
+    assert source_paths("std-sys-fs", "gen/std/std-sys-fs.md").contains("examples/std/sys_fs.blood")
+    assert source_paths("blood-guide", "gen/agents/blood-guide.md").contains("apps/docsgen/guide.blood")
+    assert source_paths("tour", "")[0] == "data/tour-lessons.json"
+    assert source_paths("", "")[0] == "home.html"
+}

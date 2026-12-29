@@ -163,3 +163,18 @@ test "agent_markdown turns the site's HTML into Markdown and leaves code alone" 
     assert out.contains("A `Vec<T>` and Vec<T> &amp; more.")
     assert !out.contains("\n\n\n") && !out.contains("ref-")
 }
+
+test "view_source finds a page in the spellings a link uses" {
+    let docs = sample()
+    docs.sources = [
+        SourcePage { page: "home", title: "Home page", url: "", files: [SourceRef { label: "Home page", path: "home.html" }] },
+        SourcePage { page: "tour", title: "A tour of Blood", url: "tour/", files: [] },
+        SourcePage { page: "packages/package", title: "Package site: package", url: "packages/", files: [] },
+    ]
+    for name in ["", "/", "home", "index.html"] { assert (source_page(docs, name) ?? docs.sources[1]).page == "home" }
+    for name in ["tour", "/tour/", "tour.html#3"] { assert (source_page(docs, name) ?? docs.sources[0]).page == "tour" }
+    assert source_page(docs, "packages/package") is .Some(_)
+    assert source_page(docs, "effects") is .None
+    let md = sources_markdown(docs.sources[0])
+    assert md.contains("- Home page: `home.html` (https://github.com/dbettin/blood-docs/blob/main/home.html)")
+}

@@ -25,6 +25,8 @@ pub struct Shell {
     pub foot: str = ""
     pub search_label: str = "Search"
     pub search_hint: str = "Search: effects, race, csv, @derive…"
+    /// The files behind the page, for the View source dialog; none hides its button.
+    pub sources: Vec<SourceFile> = []
 }
 
 /// The address of `to`, a docs page or a part of the package site, on the page `s`.
@@ -49,6 +51,8 @@ pub struct Assets {
 // The search button's magnifier and the theme button's sun.
 priv const SEARCH_ICON: str = r##"<svg viewBox="0 0 20 20" width="15" height="15" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M13 13l4.5 4.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>"##
 priv const SUN_ICON: str = r##"<svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg>"##
+/// The View source button's angle brackets.
+priv const CODE_ICON: str = r##"<svg viewBox="0 0 20 20" width="17" height="17" aria-hidden="true"><path d="M7 5.5 2.5 10 7 14.5M13 5.5l4.5 4.5-4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>"##
 priv const GITHUB_ICON: str = r##"<svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path fill="currentColor" d="M8 0c4.42 0 8 3.58 8 8a8.013 8.013 0 0 1-5.45 7.59c-.4.08-.55-.17-.55-.38 0-.27.01-1.13.01-2.2 0-.75-.25-1.23-.54-1.48 1.78-.2 3.65-.88 3.65-3.95 0-.88-.31-1.59-.82-2.15.08-.2.36-1.02-.08-2.12 0 0-.67-.22-2.2.82-.64-.18-1.32-.27-2-.27-.68 0-1.36.09-2 .27-1.53-1.03-2.2-.82-2.2-.82-.44 1.1-.16 1.92-.08 2.12-.51.56-.82 1.28-.82 2.15 0 3.06 1.86 3.75 3.64 3.95-.23.2-.44.55-.51 1.07-.46.21-1.61.55-2.33-.66-.15-.24-.6-.83-1.23-.82-.67.01-.27.38.01.53.34.19.73.9.82 1.13.16.45.68 1.31 2.69.94 0 .67.01 1.3.01 1.49 0 .21-.15.45-.55.38A7.995 7.995 0 0 1 0 8c0-4.42 3.58-8 8-8Z"/></svg>"##
 
 // Sets the theme before the page paints, and keeps the sidebar's scroll and open folds
@@ -218,6 +222,9 @@ priv fn top_bar(mut v: web.View<web.NoMsg>, s: Shell, hemo_mark: str, logo: str)
             v.class("top-links"); v.aria_label("Site")
             v.a("${s.docs}changes.html") { v => v.class("version"); v.title_attr("What changed in each release"); v.text("v${s.version}") }
             top_links(mut v, s)
+            if !s.sources.is_empty() {
+                v.button { v => v.class("src-btn"); v.type_attr("button"); v.aria_label("View source"); v.title_attr("View source"); v.aria("haspopup", "dialog"); raw(mut v, CODE_ICON) }
+            }
             v.button { v => v.class("theme-btn"); v.type_attr("button"); v.aria_label("Switch light or dark theme"); raw(mut v, SUN_ICON) }
         }
     }
@@ -307,12 +314,14 @@ priv fn head(s: Shell, a: Assets) -> web.Head {
 }
 
 /// A page with no top bar, sidebar or footer, for a page that draws its own, such as the tour.
-/// It still sets the theme before painting, and `window.BloodHemo` loads Hemo-chan.
+/// It still sets the theme before painting, `window.BloodHemo` loads Hemo-chan, and the page's
+/// files go in for its own View source button.
 pub fn bare(s: Shell, a: Assets, body: (mut web.View<web.NoMsg>) -> ()) -> web.Document {
     let v = web.View.new<web.NoMsg>()
     raw(mut v, THEME_JS)
     raw(mut v, HEMO_JS.replace("{{JS}}", a.hemo_js).replace("{{WASM}}", a.hemo_wasm))
     body(mut v)
+    raw(mut v, source_script(s.sources))
     let d = web.Document.from_view(head(s, a), v)
     d.body_class = s.body_class.clone()
     d
@@ -336,6 +345,7 @@ pub fn frame(s: Shell, a: Assets, logo: str, nav: [docslib.Section], titles: Map
     }
     foot_nav(mut v, s)
     search_box(mut v, s)
+    raw(mut v, source_script(s.sources))
     let d = web.Document.from_view(move h, v)
     d.body_class = s.body_class.clone()
     d

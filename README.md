@@ -28,6 +28,7 @@
 - **The whole standard library,** generated from the compiler and searchable down to single functions.
 - **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
 - **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. Agents can search the docs, read the tour, and compile and run Blood with it. [`/mcp.html`](https://blood-docs.exe.xyz/mcp.html) has the setup.
+- **View source on every page.** The `</>` button in the top bar lists the files that make the page, from its Markdown to the Blood code that builds and serves it, highlighted and linked to GitHub. The MCP server's `view_source` tool returns the same files.
 - **A package index** in [`packages/`](packages/): search, a page and a score for each of over 3,000 Blood packages, their source, ratings and its own MCP server.
 - **Built with Blood.** The tools that build, test, serve and update the site are written in it.
 
@@ -51,7 +52,7 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 | `pkg/docslib` | Sidebar order, code-block parsing, syntax highlighting and the playground's package, shared by the others |
 | `pkg/blooddoc` | The API reference's layout for std and the package pages, with examples you can run. A package of its own: [its README](pkg/blooddoc/README.md) |
 | `pkg/pagelib` | Markdown to HTML, the links on names and the frame around every page, shared with the package site |
-| `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt` and `sitemap.xml` |
+| `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt`, `sitemap.xml` and the View source copies in `source/` |
 | `apps/docsverify` | Compiles every example and runs its tests |
 | `apps/docsgen` | `std`, `packages`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
 | `examples` | The API reference's examples, one file per page, as Blood that builds and runs: `blood run examples.std_time.main` |

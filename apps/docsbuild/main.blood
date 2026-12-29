@@ -7,14 +7,16 @@ namespace docsbuild
 priv const ORIGIN: str = "https://blood-docs.exe.xyz"
 
 /// The files in assets/ a page can ask for. web_build gives each a name with its hash.
-priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "keys.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
+priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "keys.js", "source.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
 
-/// The files of a page that runs `names` after site.js, and keys.js, the keyboard shortcuts. `js` maps each script and Hemo-chan's
-/// files to their hashed URLs.
+/// The files of a page that runs `names` after site.js, then keys.js, the keyboard shortcuts, and
+/// source.js, the View source dialog. `js` maps each script and Hemo-chan's files to their hashed
+/// URLs.
 priv fn files(css: str, js: Map<str, str>, names: [str]) -> pagelib.Assets {
     let all: Vec<str> = [js.lookup("site.js") ?? ""]
     for name in names { all.push(js.lookup(name) ?? "") }
     all.push(js.lookup("keys.js") ?? "")
+    all.push(js.lookup("source.js") ?? "")
     pagelib.Assets { dir: "/assets/", css: [css.clone()], scripts: all, hemo_mark: js.lookup("hemo-mark.png") ?? "", hemo_js: js.lookup("hemo.js") ?? "", hemo_wasm: js.lookup("hemo.wasm") ?? "" }
 }
 
@@ -145,14 +147,17 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     let modules = std.path.join(root, "gen/std/modules.md")
     let abouts = module_abouts(if std.sys.Fs.exists(modules)? { read_text(modules)? } else { "" })
     let index: Vec<Entry> = []
+    let sources: Vec<SourcePage> = []
     for i in 0..pages.len() {
         let page = pages[i]
         let route = "/${page.slug}.html"
         let title = "${page.title} · Blood docs"
-        let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "${page.slug}.md", version: version.clone() }
+        let srcs = existing(root, sources_for(page.slug, page.file))
+        sources.push(SourcePage { page: page.slug.clone(), title: page.title.clone(), url: docslib.page_href(page.slug), files: srcs.clone() })
+        let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "${page.slug}.md", version: version.clone(), sources: srcs }
         if page.slug == "tour" || page.slug == "playground" {
             let is_tour = page.slug == "tour"
-            let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "keys.js"] } else { ["runner.js", "stage.js", "play.js", "keys.js"] }
+            let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "keys.js", "source.js"] } else { ["runner.js", "stage.js", "play.js", "keys.js", "source.js"] }
             let app_js: Vec<str> = []
             for name in names { app_js.push(js.lookup(name) ?? "") }
             let a = pagelib.Assets { dir: "/assets/", css: [css.clone(), tour_css.clone()], scripts: app_js, hemo_mark: js.lookup("hemo-mark.png") ?? "", hemo_js: js.lookup("hemo.js") ?? "", hemo_wasm: js.lookup("hemo.wasm") ?? "" }
@@ -221,10 +226,18 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     let home = read_text(std.path.join(root, "home.html"))?.replace("{{VERSION}}", version)
     let body = home_body("$home$bench_data", logo)
     let description = "Documentation for Blood, a fast systems language with typed effects, ownership without lifetimes and built-in verification."
-    ws.add_page("/", pagelib.frame(pagelib.Shell { title: "Blood docs", description, current: "", version: version.clone(), body_class: "home" }, files(css, js, ["fast.js", "demos.js"]), logo, nav, titles) { v => raw(mut v, body) })
+    let home_files = existing(root, sources_for("", ""))
+    sources.push(SourcePage { page: "home", title: "Home page", url: "", files: home_files.clone() })
+    // The package site's pages link these copies too.
+    for kind in pagelib.PACKAGE_PAGES {
+        sources.push(SourcePage { page: "packages/$kind", title: "Package site: $kind", url: "packages/", files: existing(root, pagelib.package_sources(kind)) })
+    }
+    ws.add_page("/", pagelib.frame(pagelib.Shell { title: "Blood docs", description, current: "", version: version.clone(), body_class: "home", sources: home_files }, files(css, js, ["fast.js", "demos.js"]), logo, nav, titles) { v => raw(mut v, body) })
 
     let rep = ws.build()?
-    pack_large(dist, rep, ["assets/search.json"])?
+    let large = write_sources(root, dist, sources)?
+    large.push("assets/search.json")
+    pack_large(dist, rep, large)?
     pages.len()
 }
 

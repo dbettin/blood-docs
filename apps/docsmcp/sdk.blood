@@ -8,7 +8,7 @@ pub const URI_PREFIX: str = "blood-docs://"
 pub const LLMS_URI: str = "blood-docs://llms.txt"
 pub const TOUR_URI: str = "blood-docs://tour/"
 
-priv const INSTRUCTIONS: str = "Unofficial docs for the Blood programming language, with a compiler you can run. Start with `search_docs` for a topic or `lookup_std` for a std function or type, then `read_page` for a page or one section of it. `list_pages` is the table of contents. To check code, send it to `run_code`: it compiles and runs in a sandbox, and compiler errors come back as text. The tour teaches the language in short lessons, each with a program: `list_lessons`, `read_lesson`, `run_lesson`. Blood changes between releases: prefer these docs over memory, copy signatures exactly, and run code before you trust it."
+priv const INSTRUCTIONS: str = "Unofficial docs for the Blood programming language, with a compiler you can run. Start with `search_docs` for a topic or `lookup_std` for a std function or type, then `read_page` for a page or one section of it. `list_pages` is the table of contents. To check code, send it to `run_code`: it compiles and runs in a sandbox, and compiler errors come back as text. The tour teaches the language in short lessons, each with a program: `list_lessons`, `read_lesson`, `run_lesson`. `view_source` shows the code behind a page of the site, this server's own included. Blood changes between releases: prefer these docs over memory, copy signatures exactly, and run code before you trust it."
 
 priv const SEARCH_DESC: str = "Searches the Blood docs (guides, language reference and every std reference item) and returns the best matches, best first: title, area, page and section (pass both to read_page), url on the docs site and an excerpt around the match. Titles count more than text, and every word of the query must appear; when no page has all of them, the results with the most of them come back and say so. Use short keyword queries such as \"provide layer\", \"read_text\" or \"linear types\"."
 priv const READ_DESC: str = "Returns one docs page as Markdown, with its code examples, or one section of it. `slug` is a page name from list_pages or the `page` of a search_docs result (\"effects\", \"effects.md\" and \"effects.html#swap-a-service-in-a-test\" all work). `section` is a heading id or std item, such as the `section` of a search result or \"std.sys.Fs.read_text\". A page too long to return whole comes back as an outline of its sections. Links such as (cli.md#run) are other pages: pass them to read_page as they are."
@@ -17,6 +17,7 @@ priv const STD_DESC: str = "Looks up Blood standard library items by name and re
 priv const RUN_DESC: str = "Compiles a Blood program with the docs' Blood release and runs it, as the playground on the docs site does. Send a whole file: a `pub fn main()`, or `test` blocks, which run in order. The program may print with std.sys.Stdio; it gets no files, network, clock, threads or C code, at most 128 MB of memory and 5 seconds. Returns status (ok, exit, compile_error, timeout, output_limit, trap, unavailable), exit_code, stdout and stderr (64 KB each at most), and the compiler's errors when it doesn't compile, with line numbers in your code. `packages` adds up to 4 of Blood's own packages, such as \"csv\" or \"toml\"."
 priv const LESSONS_DESC: str = "Lists the lessons of the tour of Blood in order, by part: number, id and title. Each lesson is a few paragraphs and a short program."
 priv const LESSON_DESC: str = "Returns one tour lesson as Markdown: its text, its program, what the program prints, and the docs pages to read next. `lesson` is its id (\"ownership\") or number (\"13\"). The text often suggests a change to make; try it with run_lesson."
+priv const SOURCE_DESC: str = "Shows the source behind a page of the docs site: the files of github.com/dbettin/blood-docs that make it, such as its Markdown, the Blood code that builds or serves it and its scripts, with a GitHub link for each. Pass `page` for the list: a slug from list_pages, \"home\", \"tour\", \"playground\", or a package site page (\"packages/home\", \"packages/package\", \"packages/src\"). This MCP server's own code is under \"mcp\". Pass `path`, a file from a list such as \"apps/docsmcp/sdk.blood\", for its text. The site's View source button shows the same files."
 priv const RUN_LESSON_DESC: str = "Runs a tour lesson's program, as run_code does, and says whether its output matches what the lesson expects. Pass `code` to run your own version of the lesson's program instead, such as the change its text suggests."
 
 @derive(std.Json, bloody_mcp.Args)
@@ -51,6 +52,14 @@ priv struct RunArgs {
     code: str
     /// Blood's own packages the program uses, e.g. ["csv"]; at most 4.
     packages: Vec<str> = []
+}
+
+@derive(std.Json, bloody_mcp.Args)
+priv struct SourceArgs {
+    /// The page, e.g. "mcp", "effects", "home", "tour" or "packages/package". Empty when `path` is given.
+    page: str = ""
+    /// A file the page's list names, e.g. "apps/docsmcp/sdk.blood". Empty for the list.
+    path: str = ""
 }
 
 @derive(std.Json, bloody_mcp.Args)
@@ -235,6 +244,7 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
                 tool<NoArgs>("list_lessons", LESSONS_DESC, true),
                 tool<LessonArgs>("read_lesson", LESSON_DESC, true),
                 tool<RunLessonArgs>("run_lesson", RUN_LESSON_DESC, true),
+                tool<SourceArgs>("view_source", SOURCE_DESC, true),
             ],
         }
     }
@@ -318,6 +328,27 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
                     },
                     .Err(why) => bloody_mcp.CallToolResult.error(why),
                 }
+            },
+            "view_source" => {
+                let args: SourceArgs = params.input<SourceArgs>()?
+                if docs.sources.is_empty() { return bloody_mcp.CallToolResult.error("this build of the docs has no source index") }
+                let path = args.path.trim()
+                if !path.is_empty() {
+                    // Only a file some page lists: the server reads nothing else.
+                    let .Some(text) = docs.texts.lookup(path) else {
+                        return bloody_mcp.CallToolResult.error("no page lists '$path'. Call view_source with a `page` to see its files, e.g. {\"page\": \"mcp\"}.")
+                    }
+                    let head = "`$path`, ${docslib.line_count(text)} lines, from ${pagelib.SOURCE_REPO}$path\n\n"
+                    let ext = path[(path.rfind(".") ?? path.len()) + 1..path.len()].clone()
+                    if text.len() > MAX_PAGE {
+                        return bloody_mcp.CallToolResult.text("$head${fenced(ext, text[0..std.text.floor_char_boundary(text, MAX_PAGE)].clone())}\nThe file goes on past ${MAX_PAGE / 1000} kB. The rest is at /source/$path.txt on the docs site.\n")
+                    }
+                    return bloody_mcp.CallToolResult.text("$head${fenced(ext, text)}")
+                }
+                let .Some(p) = source_page(docs, args.page) else {
+                    return bloody_mcp.CallToolResult.error("no page '${args.page}'. Pass a slug from list_pages, \"home\", \"tour\", \"playground\" or \"packages/package\".")
+                }
+                both(sources_markdown(p), p)
             },
             _ => fail bloody_mcp.unknown_tool(params.name),
         }

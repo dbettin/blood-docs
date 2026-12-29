@@ -1,6 +1,7 @@
 namespace docslib
 
-// Small tokenizers for the languages the docs show: Blood, shell, Rust, Zig and plain text.
+// Small tokenizers for the languages the docs show: Blood, shell, Rust, Zig, Go, TypeScript,
+// Markdown (source.blood) and plain text.
 // Each step names the regex it replaces.
 
 /// Appends `s` with `&`, `<` and `>` escaped.
@@ -474,7 +475,9 @@ pub fn other_into(mut out: std.bytes.Bytes, s: [u8], lang: str) {
             e = std.bytes.find_byte(s, i, s.len(), '\n')
             span(mut out, "com", s[i..e])
         } else if c == '"' || (c == '`' && (lang == "go" || lang == "ts")) {
-            while e < s.len() && s[e] != c { e += if s[e] == '\\' { 2 } else { 1 } }
+            // A TypeScript or JavaScript quote ends at the line's end, so a `"` in a regex
+            // doesn't color the rest of the file.
+            while e < s.len() && s[e] != c && !(lang == "ts" && c != '`' && s[e] == '\n') { e += if s[e] == '\\' { 2 } else { 1 } }
             e = std.num.min(e + 1, s.len())
             span(mut out, "str", s[i..e])
         } else if c == '\'' && lang == "rust" && i + 2 < s.len() && is_alpha(s[i + 1]) && s[i + 2] != '\'' {
@@ -482,7 +485,7 @@ pub fn other_into(mut out: std.bytes.Bytes, s: [u8], lang: str) {
             while e < s.len() && is_word(s[e]) { e += 1 }
             span(mut out, "attr", s[i..e])
         } else if c == '\'' {
-            while e < s.len() && s[e] != '\'' { e += if s[e] == '\\' { 2 } else { 1 } }
+            while e < s.len() && s[e] != '\'' && !(lang == "ts" && s[e] == '\n') { e += if s[e] == '\\' { 2 } else { 1 } }
             e = std.num.min(e + 1, s.len())
             span(mut out, "str", s[i..e])
         } else if starts_at(s, i, b"#[") {
@@ -513,6 +516,7 @@ pub fn highlight_into(mut out: std.bytes.Bytes, code: [u8], lang: str) {
     if lang == "blood" { blood_into(mut out, code) }
     else if lang == "sh" || lang == "shell" || lang == "console" { shell_into(mut out, code) }
     else if lang == "rust" || lang == "zig" || lang == "go" || lang == "ts" { other_into(mut out, code, lang) }
+    else if lang == "md" || lang == "markdown" { md_into(mut out, code) }
     else { push_escaped(mut out, code) }
 }
 

@@ -1,0 +1,65 @@
+/// The source behind each page for the `view_source` tool: the files of the site's repository
+/// that make it, from `dist/source/index.json`, and their text from `dist/source/PATH.txt`. The
+/// docs build writes both; it is the list the View source button shows on the site.
+namespace docsmcp
+
+/// One file behind a page.
+@derive(std.Json)
+pub struct SourceRef {
+    /// What the file does for the page, such as "Page text" or "MCP tools".
+    pub label: str
+    pub path: str
+    pub url: str = ""
+    pub github: str = ""
+}
+
+/// A page and the files behind it. `page` is a docs slug, "home", or a kind of package site page
+/// such as "packages/package".
+@derive(std.Json)
+pub struct SourcePage {
+    pub page: str
+    pub title: str
+    pub url: str
+    pub files: Vec<SourceRef>
+}
+
+/// The pages and the text of every file they name, or none when the build has no source/ folder.
+pub fn load_sources(dist: str) -> (Vec<SourcePage>, Map<str, str>) needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let texts: Map<str, str> = Map.new()
+    let index = std.path.join(dist, "source/index.json")
+    if !(std.sys.Fs.exists(index)?) { return ([], texts) }
+    let pages = std.json.decode<Vec<SourcePage>>(std.sys.Fs.read_text(index)?)?
+    for p in pages {
+        for f in p.files {
+            if texts.lookup(f.path) is .Some(_) { continue }
+            texts.insert(f.path.clone(), std.sys.Fs.read_text(std.path.join(dist, "source/${f.path}.txt"))?)
+        }
+    }
+    (pages, texts)
+}
+
+/// The entry for `name`: a slug as `read_page` takes it ("mcp", "mcp.html"), "home" (or "" and
+/// "/"), "tour", "/tour/", or a package site kind such as "packages/package".
+pub fn source_page(docs: Docs, name: str) -> Option<view SourcePage> {
+    let s = name.trim()
+    if s.starts_with("/") { s = s[1..s.len()].clone() }
+    s = s[0..s.find("#") ?? s.len()].clone()
+    if s.ends_with("/") { s = s[0..s.len() - 1].clone() }
+    if s.ends_with(".md") { s = s[0..s.len() - 3].clone() } else if s.ends_with(".html") { s = s[0..s.len() - 5].clone() }
+    if s == "" || s == "index" { s = "home" }
+    for i in 0..docs.sources.len() {
+        if docs.sources[i].page == s { return docs.sources.get_view(i) }
+    }
+    .None
+}
+
+/// Where a file of the repository is on GitHub.
+pub fn github_of(f: SourceRef) -> str { if f.github != "" { f.github.clone() } else { "${pagelib.SOURCE_REPO}${f.path}" } }
+
+/// A page's files as Markdown: each one's label, path and GitHub link.
+pub fn sources_markdown(p: SourcePage) -> str {
+    let out = "# Source of ${p.title}\n\nThese files of github.com/dbettin/blood-docs make the page${if p.url == "" { "" } else { " ${p.url}" }}, the most specific first. Pass a `path` to view_source for its text.\n\n"
+    for f in p.files { out.push("- ${f.label}: `${f.path}` (${github_of(f)})\n") }
+    if p.page == "tour" || p.page == "playground" { out.push("\nOn the site, View source also shows the program in the editor. read_lesson gives a lesson's program.\n") }
+    out
+}
