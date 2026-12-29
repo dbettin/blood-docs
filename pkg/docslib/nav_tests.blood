@@ -13,12 +13,9 @@ test "a std module no topic lists still shows up" {
     assert got[1].0 == "More" && got[1].1[0] == "std-brand_new"
 }
 
-test "each fold follows a page of its section and folds only pages of it" {
+test "each fold follows the last page of its section" {
     for sec in nav() {
-        for f in sec.folds {
-            std.test.assert_msg(sec.pages.contains(f.after), f.label)
-            for slug in f.pages { std.test.assert_msg(sec.pages.contains(slug), slug) }
-        }
+        for f in sec.folds { std.test.assert_msg(sec.pages[sec.pages.len() - 1] == f.after, f.label) }
     }
 }
 
@@ -31,12 +28,17 @@ test "packages go under their topics in the Included packages order, each topic 
     assert got[2].0 == "Brand new"
 }
 
-test "nav_with fills the std modules and packages folds of Libraries" {
-    for sec in nav_with(["std-vec", "std-json"], [("csv", "Data formats")]) {
-        if !sec.is_ref { continue }
-        assert sec.pages.contains("std-vec") && sec.pages.contains("std-json")
-        let filled: u64 = 0
-        for f in sec.folds { if f.label == "std modules" || f.label == "Blood packages" { filled += f.topics.len() } }
-        assert filled == 3
+test "nav_with files every std module and package under a topic, and builds every module page" {
+    let mods = ["std-vec", "std-json", "std-brand_new"]
+    let pages: Set<str> = Set.new()
+    let shown: Map<str, str> = Map.new()
+    for sec in nav_with(mods, [("csv", "Data formats"), ("http", "Networking")]) {
+        for slug in sec.pages { let _ = pages.insert(slug.clone()) }
+        for f in sec.folds { for (_, slugs) in f.topics { for slug in slugs { shown.insert(slug.clone(), sec.title.clone()) } } }
     }
+    for slug in mods {
+        std.test.assert_msg(pages.contains(slug), slug)
+        std.test.assert_msg((shown.lookup(slug) ?? "") == "Standard library", slug)
+    }
+    for href in ["packages/p/csv.html", "packages/p/http.html"] { std.test.assert_msg((shown.lookup(href) ?? "") == "Blood's packages", href) }
 }

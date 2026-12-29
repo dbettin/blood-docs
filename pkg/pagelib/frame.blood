@@ -111,30 +111,18 @@ priv fn nav_list(mut v: web.View<web.NoMsg>, s: Shell, pages: [str], titles: Map
     }
 }
 
-/// A fold of the sidebar: its pages, then each topic as a fold of its own. It starts open when it
-/// holds the current page, and a fold of topics also on the page it follows, such as the std
-/// modules on the std page.
+/// A fold of the sidebar: its heading, then each topic as a list the reader opens and closes. A
+/// topic starts open when it holds the current page.
 priv fn fold(mut v: web.View<web.NoMsg>, s: Shell, f: docslib.Fold, titles: Map<str, str>) {
-    let n = f.pages.len()
-    let here = f.pages.contains(s.current) || (s.current == f.after && !f.topics.is_empty())
-    for (_, slugs) in f.topics {
-        n += slugs.len()
-        if slugs.contains(s.current) { here = true }
-    }
-    if n == 0 { return }
-    v.details { v =>
-        v.class("ref-topic")
-        v.attr("data-fold", f.label)
-        v.bool_attr("open", here)
-        v.summary { v => v.text(f.label); v.span { v => v.class("ref-count"); v.text("$n") } }
-        if !f.pages.is_empty() { v.ul { v => nav_list(mut v, s, f.pages, titles, [], []) } }
-        for (topic, slugs) in f.topics {
-            v.details { v =>
-                v.class("ref-topic")
-                v.bool_attr("open", slugs.contains(s.current))
-                v.summary { v => v.text(topic); v.span { v => v.class("ref-count"); v.text("${slugs.len()}") } }
-                v.ul { v => nav_list(mut v, s, slugs, titles, [], []) }
-            }
+    if f.topics.is_empty() { return }
+    v.div { v => v.class("nav-sub fold-head"); v.text(f.label) }
+    for (topic, slugs) in f.topics {
+        v.details { v =>
+            v.class("ref-topic")
+            v.attr("data-fold", "${f.label}: $topic")
+            v.bool_attr("open", slugs.contains(s.current))
+            v.summary { v => v.text(topic); v.span { v => v.class("ref-count"); v.text("${slugs.len()}") } }
+            v.ul { v => nav_list(mut v, s, slugs, titles, [], []) }
         }
     }
 }
@@ -155,7 +143,6 @@ priv fn side_nav(mut v: web.View<web.NoMsg>, s: Shell, nav: [docslib.Section], t
                     v.div { v => v.class("nav-title"); raw(mut v, section_icon(sec.title)); v.text(sec.title) }
                     let folded: Set<str> = Set.new()
                     for f in sec.folds {
-                        for slug in f.pages { let _ = folded.insert(slug.clone()) }
                         for (_, slugs) in f.topics { for slug in slugs { let _ = folded.insert(slug.clone()) } }
                     }
                     let pages: Vec<str> = []
@@ -258,7 +245,7 @@ priv fn foot_nav(mut v: web.View<web.NoMsg>, s: Shell) {
                     v.text("Site source")
                 }
             }
-            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
+            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Libraries"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
             foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub")])
         }
