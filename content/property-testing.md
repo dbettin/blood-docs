@@ -80,7 +80,7 @@ prop "a line costs at least its unit price" (l: Line) where l.qty > 0 {
 }
 ```
 
-A parameter can be any type you can draw. A `where` clause skips the cases that don't fit, but keep it loose: a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts. `@trials(n)` sets the number of cases, and `blood test --trials N` overrides it for one run. `@seed(n)` fixes the seed. A failing `prop` shrinks and prints a `rerun` line the same way a `test` does. It runs on the VM and can't use `--engine native`.
+A parameter can be any type you can draw. A `where` clause skips the cases that don't fit, but keep it loose: a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts. `@trials(n)` sets the number of cases, and `blood test --trials N` overrides it for one run. `@seed(n)` fixes the seed. Unlike a tape test, a `prop` runs as native code by default. A failing case then prints its seed and a `rerun` line with `--seeds`, but it isn't shrunk. Run it with `--engine vm` to shrink the case and get a `bt1_` token for `--replay`.
 
 When one draw depends on another, use a `test` with a tape instead, as the vault example does.
 
