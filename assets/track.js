@@ -64,7 +64,7 @@ window.TourTrack = (root, titles, noun, onPick) => {
   function steer(area, step) {
     document.addEventListener('keydown', (e) => {
       if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return
-      if (e.target.closest('textarea, input, select, [contenteditable]') || document.querySelector('.search:not([hidden])')) return
+      if (e.target.closest('textarea, input, select, [contenteditable]') || document.querySelector('.tour-menu:not([hidden])')) return
       if (e.key === 'ArrowLeft') { e.preventDefault(); step(-1) }
       if (e.key === 'ArrowRight') { e.preventDefault(); step(1) }
     })

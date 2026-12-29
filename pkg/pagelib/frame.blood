@@ -91,7 +91,7 @@ priv fn nav_list(mut v: web.View<web.NoMsg>, s: Shell, pages: [str], titles: Map
         let .Some(title) = titles.lookup(slug) else { continue }
         for g in groups { if g.0 == slug { v.li { v => v.class("nav-sub"); v.text(g.1) } } }
         v.li { v =>
-            v.a("${s.docs}$slug.html") { v =>
+            v.a("${s.docs}${docslib.page_href(slug)}") { v =>
                 if slug == s.current { v.aria("current", "page") }
                 let label = docslib.nav_label(slug, title)
                 if label != title { v.title_attr(title) }
@@ -221,7 +221,7 @@ priv fn foot_nav(mut v: web.View<web.NoMsg>, s: Shell) {
                     v.text("Site source")
                 }
             }
-            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour.html", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
+            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}with-agents.html#connect-over-mcp", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
             foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub")])
         }
@@ -246,8 +246,8 @@ priv fn search_box(mut v: web.View<web.NoMsg>, s: Shell) {
     }
 }
 
-/// A whole page for web_build: the frame around what `body` draws.
-pub fn frame(s: Shell, a: Assets, logo: str, nav: [docslib.Section], titles: Map<str, str>, body: (mut web.View<web.NoMsg>) -> ()) -> web.Document {
+/// The `<head>` every page shares.
+priv fn head(s: Shell, a: Assets) -> web.Head {
     let h = web.Head.new(s.title)
     h.description = s.description.clone()
     h.meta("generator", "Unofficial Blood docs, not affiliated with the Blood language project")
@@ -260,7 +260,24 @@ pub fn frame(s: Shell, a: Assets, logo: str, nav: [docslib.Section], titles: Map
     h.alternate(s.llms, "text/plain", "llms.txt")
     if s.md != "" { h.alternate(s.md, "text/markdown", "") }
     for js in a.scripts { h.module_script(js) }
+    h
+}
 
+/// A page with no top bar, sidebar or footer, for a page that draws its own, such as the tour.
+/// It still sets the theme before painting, and `window.BloodHemo` loads Hemo-chan.
+pub fn bare(s: Shell, a: Assets, body: (mut web.View<web.NoMsg>) -> ()) -> web.Document {
+    let v = web.View.new<web.NoMsg>()
+    raw(mut v, THEME_JS)
+    raw(mut v, HEMO_JS.replace("{{JS}}", a.hemo_js).replace("{{WASM}}", a.hemo_wasm))
+    body(mut v)
+    let d = web.Document.from_view(head(s, a), v)
+    d.body_class = s.body_class.clone()
+    d
+}
+
+/// A whole page for web_build: the frame around what `body` draws.
+pub fn frame(s: Shell, a: Assets, logo: str, nav: [docslib.Section], titles: Map<str, str>, body: (mut web.View<web.NoMsg>) -> ()) -> web.Document {
+    let h = head(s, a)
     let v = web.View.new<web.NoMsg>()
     raw(mut v, THEME_JS)
     // blood-web has no attributes on <body> other than class and style.

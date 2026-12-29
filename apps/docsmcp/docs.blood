@@ -197,7 +197,7 @@ pub fn terms_of(query: str) -> Vec<str> {
 /// The slug of the page an entry's URL points into.
 pub fn url_page(u: str) -> str {
     let path = u[0..u.find("#") ?? u.len()].clone()
-    if path.ends_with(".html") { path[0..path.len() - 5].clone() } else { path }
+    if path.ends_with(".html") { path[0..path.len() - 5].clone() } else if path.ends_with("/") { path[0..path.len() - 1].clone() } else { path }
 }
 
 /// Up to `limit` entries matching `query`, best first; ties keep the site's order.

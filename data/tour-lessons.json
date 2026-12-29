@@ -1,9 +1,24 @@
 [
  {
   "id": "hello",
+  "part": "Basics",
   "title": "Hello, Blood",
   "doc": "first-project",
   "docTitle": "Your first project",
+  "refs": [
+   [
+    "blood run",
+    "cli#run"
+   ],
+   [
+    "std.sys.Stdio",
+    "std-sys#std-sys-Stdio"
+   ],
+   [
+    "Effects",
+    "effects-overview"
+   ]
+  ],
   "text": [
    "A program starts at `pub fn main()`. This one prints. Anything that reaches outside the program has to be in its signature, so `main` declares `needs { std.sys.Stdio }`.",
    "Writing to the terminal can fail too, and `fails { std.sys.IoError }` declares that. The `?` after each call passes a failure up instead of handling it here. Press Run to see the output."
@@ -18,9 +33,20 @@
  },
  {
   "id": "let",
+  "part": "Basics",
   "title": "Values and types",
   "doc": "basics",
   "docTitle": "Basics",
+  "refs": [
+   [
+    "Common types",
+    "common-types"
+   ],
+   [
+    "std.num",
+    "std-num"
+   ]
+  ],
   "text": [
    "`let` makes a variable, and you can assign to it again later. Blood usually works out the type for you. A bare number like `3` could be any integer type, though, so give it one: `let count: u64 = 3`.",
    "If arithmetic goes past the end of a type, the program stops. To see it, make `count` a `u8` and add 255 to it instead of 1."
@@ -40,9 +66,20 @@
  },
  {
   "id": "strings",
+  "part": "Basics",
   "title": "Strings",
   "doc": "text-bytes",
   "docTitle": "Text and bytes",
+  "refs": [
+   [
+    "std.text",
+    "std-text"
+   ],
+   [
+    "Common types",
+    "common-types"
+   ]
+  ],
   "text": [
    "Put values into a string with `$name`, or `${expr}` for anything longer than a name.",
    "`+` doesn't work on strings. To build up a longer one, start with an empty string and `push` onto it. The methods you'd expect are there, including `split`, `trim`, `replace` and `contains`."
@@ -64,10 +101,93 @@
   "expect": "hi Ada, you have 8 messages\nhi Bo, you have 8 messages\ncolors: red black red (3)\n"
  },
  {
+  "id": "loops",
+  "part": "Basics",
+  "title": "Loops and Vec",
+  "doc": "control-flow",
+  "docTitle": "Control flow",
+  "refs": [
+   [
+    "Vec",
+    "std-vec"
+   ],
+   [
+    "std.iter",
+    "std-iter"
+   ]
+  ],
+  "text": [
+   "`for` goes through a `Vec`, an array or a range such as `1..4`. When you're building a new `Vec`, a comprehension does it in one line, with an `if` to filter.",
+   "`loop` can carry values from one round to the next. `continue(...)` passes the new ones, and `break` returns the result."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let xs: Vec<u64> = [1, 2, 3, 4, 5, 6]",
+   "    let total: u64 = 0",
+   "    for x in xs { total += x }",
+   "    std.sys.Stdio.write_out(\"total: $total\\n\")?",
+   "",
+   "    let squares = [x * x for x in xs if x % 2 == 0]",
+   "    std.sys.Stdio.write_out(\"even squares: ${squares.len()}, last ${squares[2]}\\n\")?",
+   "",
+   "    let sum = loop (i: u64 = 0, acc: u64 = 0) {",
+   "        if i > 10 { break acc }",
+   "        continue(i + 1, acc + i)",
+   "    }",
+   "    std.sys.Stdio.write_out(\"0 to 10 adds up to $sum\\n\")?",
+   "}"
+  ],
+  "expect": "total: 21\neven squares: 3, last 36\n0 to 10 adds up to 55\n"
+ },
+ {
+  "id": "closures",
+  "part": "Basics",
+  "title": "Closures",
+  "doc": "functions",
+  "docTitle": "Functions and closures",
+  "refs": [
+   [
+    "std.iter",
+    "std-iter"
+   ],
+   [
+    "std.sort",
+    "std-sort"
+   ]
+  ],
+  "text": [
+   "Write a closure in braces and pass it straight to the call that uses it, as in `xs.retain { x => x > 1 }`. `sort_by` and `fold` take one too.",
+   "You can't store a closure in a variable yet."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let xs: Vec<u64> = [5, 1, 4, 9, 2]",
+   "    xs.sort_by { a, b => b.cmp(a) }",
+   "    std.sys.Stdio.write_out(\"largest first: ${xs[0]}\\n\")?",
+   "    xs.retain { x => x > 2 }",
+   "    std.sys.Stdio.write_out(\"kept ${xs.len()}\\n\")?",
+   "    let total = xs.fold(0u64) { acc, x => acc + x }",
+   "    std.sys.Stdio.write_out(\"sum of kept: $total\\n\")?",
+   "}"
+  ],
+  "expect": "largest first: 9\nkept 3\nsum of kept: 18\n"
+ },
+ {
   "id": "structs",
+  "part": "Types",
   "title": "Structs",
   "doc": "types",
   "docTitle": "Types",
+  "refs": [
+   [
+    "Derive",
+    "derive"
+   ],
+   [
+    "Pattern matching",
+    "patterns"
+   ]
+  ],
   "text": [
    "A struct groups named fields. Any field can have a default value. To copy a struct with a few changes, write the fields you're changing and then `..p` for the rest.",
    "`@derive` writes the routine code for you. Here `Show` lets you print the value with `$p`, and `Eq` gives you `==`."
@@ -88,9 +208,20 @@
  },
  {
   "id": "enums",
+  "part": "Types",
   "title": "Enums and match",
   "doc": "patterns",
   "docTitle": "Pattern matching",
+  "refs": [
+   [
+    "Types",
+    "types"
+   ],
+   [
+    "Control flow",
+    "control-flow"
+   ]
+  ],
   "text": [
    "An enum value is one of several variants. Each variant can carry its own data, and `match` runs the branch for whichever one you have.",
    "A `match` has to cover every variant, so when you add one later, the compiler lists the places you still need to handle it. You can write `.Circle(1)` without the enum's name wherever the type is already known."
@@ -120,9 +251,20 @@
  },
  {
   "id": "option",
+  "part": "Types",
   "title": "Option",
   "doc": "types",
   "docTitle": "Types",
+  "refs": [
+   [
+    "std.option",
+    "std-option"
+   ],
+   [
+    "Errors",
+    "errors"
+   ]
+  ],
   "text": [
    "Blood has no null. A value that might be missing is an `Option`: either `.Some(x)` or `.None`. You have to deal with `.None` before you can use what's inside.",
    "Often a default is enough: `x ?? 0`. To check for a value and unpack it at the same time, use `is .Some(w)`."
@@ -146,10 +288,67 @@
   "expect": "hello, anon\nfirst word: blood\n"
  },
  {
+  "id": "generics",
+  "part": "Types",
+  "title": "Generics and traits",
+  "doc": "generics-traits",
+  "docTitle": "Generics and traits",
+  "refs": [
+   [
+    "Derive",
+    "derive"
+   ],
+   [
+    "std.ord",
+    "std-ord"
+   ]
+  ],
+  "text": [
+   "A generic function works for any type that meets its bounds, here `<T: Area>`. The compiler makes a separate copy for each type you use, so calls don't go through a table at run time.",
+   "A trait lists the operations a type has to provide. It can also supply a default body, which a type may leave as it is."
+  ],
+  "code": [
+   "pub trait Area {",
+   "    fn area(s: Self) -> u64;",
+   "    fn describe(s: Self) -> str { \"area ${s.area()}\" }",
+   "}",
+   "",
+   "pub struct Square { side: u64 }",
+   "pub struct Rect { w: u64, h: u64 }",
+   "",
+   "impl Area for Square { fn area(s: Self) -> u64 { s.side * s.side } }",
+   "impl Area for Rect { fn area(s: Self) -> u64 { s.w * s.h } }",
+   "",
+   "fn total<T: Area>(xs: [T]) -> u64 {",
+   "    let t: u64 = 0",
+   "    for x in xs { t += x.area() }",
+   "    t",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let squares: Vec<Square> = [Square { side: 2 }, Square { side: 3 }]",
+   "    std.sys.Stdio.write_out(\"squares: ${total(squares)}\\n\")?",
+   "    std.sys.Stdio.write_out(\"${Rect { w: 2, h: 5 }.describe()}\\n\")?",
+   "}"
+  ],
+  "expect": "squares: 13\narea 10\n"
+ },
+ {
   "id": "errors",
+  "part": "Errors and effects",
   "title": "Typed failures",
   "doc": "errors",
   "docTitle": "Errors",
+  "refs": [
+   [
+    "std.result",
+    "std-result"
+   ],
+   [
+    "Effects overview",
+    "effects-overview"
+   ]
+  ],
   "text": [
    "There are no exceptions. A function lists the errors it can raise in `fails`, and `fail` returns early with one of them.",
    "The caller can pass the error up with `?`, replace it with a default using `??`, or handle it on the spot with `try` and `catch`. Ignoring it doesn't compile."
@@ -175,9 +374,24 @@
  },
  {
   "id": "needs",
+  "part": "Errors and effects",
   "title": "Effects: needs",
   "doc": "effects",
   "docTitle": "Effects",
+  "refs": [
+   [
+    "std.sys.Clock",
+    "std-sys#std-sys-Clock"
+   ],
+   [
+    "Test layers",
+    "testing#test-layers"
+   ],
+   [
+    "Capabilities",
+    "capabilities"
+   ]
+  ],
   "text": [
    "`stamp` reads the clock, so its signature says `needs { std.sys.Clock }`. Without that line it couldn't read the clock. Files and sockets work the same way.",
    "The caller chooses which clock it gets. Here `main` uses `provide` to pass one that always reads zero. A test would do the same to get the same answer on every run."
@@ -198,9 +412,20 @@
  },
  {
   "id": "services",
+  "part": "Errors and effects",
   "title": "Your own services",
   "doc": "effects",
   "docTitle": "Effects",
+  "refs": [
+   [
+    "Layers in depth",
+    "layers"
+   ],
+   [
+    "Test layers",
+    "testing#test-layers"
+   ]
+  ],
   "text": [
    "You can declare services of your own. A `service` lists operations without bodies, and a `layer` fills in the bodies. `provide` chooses which layer the code inside its block uses.",
    "The compiler settles that choice, so each call goes straight to the layer with no lookup at run time. Swap `Greeter.Plain` for `Greeter.Loud` in `main` and run it again."
@@ -235,9 +460,20 @@
  },
  {
   "id": "ownership",
+  "part": "Memory",
   "title": "Ownership",
   "doc": "ownership",
   "docTitle": "Ownership",
+  "refs": [
+   [
+    "Ownership rules",
+    "ownership-rules"
+   ],
+   [
+    "Memory overview",
+    "memory-overview"
+   ]
+  ],
   "text": [
    "A function can only read its parameters unless they're marked `mut` or `move`. You repeat the word where you call it, so you can see at the call which arguments might change.",
    "`move` gives the value away. Use `tags` again after `move tags` and read the error you get."
@@ -263,10 +499,61 @@
   "expect": "tags: 2\nconsumed 2\n"
  },
  {
+  "id": "linear",
+  "part": "Memory",
+  "title": "Linear types",
+  "doc": "linear-types",
+  "docTitle": "Linear types",
+  "refs": [
+   [
+    "Ownership",
+    "ownership"
+   ],
+   [
+    "Channels and sync",
+    "channels-sync"
+   ]
+  ],
+  "text": [
+   "A `linear` value has to be used up exactly once, like a rental car you have to return. A `Ticket` is used up when `close` takes it with `move` and takes it apart.",
+   "Change `${later.close()}` to `${later.id}` and run it. The compiler refuses the program with `linear_not_consumed`, because nothing closes `later`. Open files, tasks and channels in the standard library are linear for the same reason."
+  ],
+  "code": [
+   "pub linear struct Ticket { id: u64 }",
+   "",
+   "pub fn Ticket.open(id: u64) -> Ticket { Ticket { id } }",
+   "",
+   "pub fn Ticket.close(move t: Ticket) -> u64 {",
+   "    let Ticket { id } = move t",
+   "    id",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let t = Ticket.open(7)",
+   "    let id = t.close()",
+   "    std.sys.Stdio.write_out(\"closed ticket $id\\n\")?",
+   "    let later = Ticket.open(8)",
+   "    std.sys.Stdio.write_out(\"closed ticket ${later.close()}\\n\")?",
+   "}"
+  ],
+  "expect": "closed ticket 7\nclosed ticket 8\n"
+ },
+ {
   "id": "refinement",
+  "part": "Correctness",
   "title": "Refinement types",
   "doc": "refinement-contracts",
   "docTitle": "Refinement types and contracts",
+  "refs": [
+   [
+    "Contracts",
+    "refinement-contracts#contracts-on-functions"
+   ],
+   [
+    "Types",
+    "types"
+   ]
+  ],
   "text": [
    "`Percent` is a `u64` that has to be 100 or less. At run time it's still a plain `u64`.",
    "The compiler checks literals itself, so `half(150)` won't compile. For a number that arrives while the program is running, `Percent.check` returns an `Option`. Try both."
@@ -288,95 +575,99 @@
   "expect": "half of 80 is 40\n42: half is 21\n420: not a percent\n"
  },
  {
-  "id": "loops",
-  "title": "Loops and Vec",
-  "doc": "control-flow",
-  "docTitle": "Control flow",
+  "id": "contracts",
+  "part": "Correctness",
+  "title": "Contracts",
+  "doc": "refinement-contracts",
+  "docTitle": "Refinement types and contracts",
+  "refs": [
+   [
+    "Diagnostics",
+    "diagnostics"
+   ],
+   [
+    "Model checking",
+    "model-checking"
+   ]
+  ],
   "text": [
-   "`for` goes through a `Vec`, an array or a range such as `1..4`. When you're building a new `Vec`, a comprehension does it in one line, with an `if` to filter.",
-   "`loop` can carry values from one round to the next. `continue(...)` passes the new ones, and `break` returns the result."
+   "`requires` says what has to be true when a function is called. `ensures` says what the function promises about its result, and the closure's parameter is that result.",
+   "A call that breaks a `requires` with constant arguments doesn't compile: try `cars(7, 0)`. When the value only turns up at run time, the check runs then and stops the program at that call. Add `0` to `seats` to see it."
   ],
   "code": [
+   "fn cars(people: u64, seats: u64) -> u64 requires seats > 0 {",
+   "    (people + seats - 1) / seats",
+   "}",
+   "",
+   "fn gap(a: u64, b: u64) -> u64 ensures { r => r <= a || r <= b } {",
+   "    if a > b { a - b } else { b - a }",
+   "}",
+   "",
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
-   "    let xs: Vec<u64> = [1, 2, 3, 4, 5, 6]",
-   "    let total: u64 = 0",
-   "    for x in xs { total += x }",
-   "    std.sys.Stdio.write_out(\"total: $total\\n\")?",
-   "",
-   "    let squares = [x * x for x in xs if x % 2 == 0]",
-   "    std.sys.Stdio.write_out(\"even squares: ${squares.len()}, last ${squares[2]}\\n\")?",
-   "",
-   "    let sum = loop (i: u64 = 0, acc: u64 = 0) {",
-   "        if i > 10 { break acc }",
-   "        continue(i + 1, acc + i)",
+   "    std.sys.Stdio.write_out(\"3 and 10 are ${gap(3, 10)} apart\\n\")?",
+   "    let seats: Vec<u64> = [4, 3]",
+   "    for s in seats {",
+   "        std.sys.Stdio.write_out(\"7 people, $s seats a car: ${cars(7, s)} cars\\n\")?",
    "    }",
-   "    std.sys.Stdio.write_out(\"0 to 10 adds up to $sum\\n\")?",
    "}"
   ],
-  "expect": "total: 21\neven squares: 3, last 36\n0 to 10 adds up to 55\n"
+  "expect": "3 and 10 are 7 apart\n7 people, 4 seats a car: 2 cars\n7 people, 3 seats a car: 3 cars\n"
  },
  {
-  "id": "closures",
-  "title": "Closures",
-  "doc": "functions",
-  "docTitle": "Functions and closures",
+  "id": "tests",
+  "part": "Correctness",
+  "title": "Tests",
+  "doc": "testing",
+  "docTitle": "Testing",
+  "refs": [
+   [
+    "Property testing",
+    "property-testing"
+   ],
+   [
+    "Model checking",
+    "model-checking"
+   ],
+   [
+    "std.test",
+    "std-test"
+   ]
+  ],
   "text": [
-   "Write a closure in braces and pass it straight to the call that uses it, as in `xs.retain { x => x > 1 }`. `sort_by` and `fold` take one too.",
-   "You can't store a closure in a variable yet."
+   "A `test` block sits in the same file as the code it checks. `blood test` runs the tests, and only the ones your change could affect.",
+   "This program has no `main`, so the tour runs its tests and prints how each one went. Remove `.trim()` from `slug` and run it again to see a test fail."
   ],
   "code": [
-   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
-   "    let xs: Vec<u64> = [5, 1, 4, 9, 2]",
-   "    xs.sort_by { a, b => b.cmp(a) }",
-   "    std.sys.Stdio.write_out(\"largest first: ${xs[0]}\\n\")?",
-   "    xs.retain { x => x > 2 }",
-   "    std.sys.Stdio.write_out(\"kept ${xs.len()}\\n\")?",
-   "    let total = xs.fold(0u64) { acc, x => acc + x }",
-   "    std.sys.Stdio.write_out(\"sum of kept: $total\\n\")?",
-   "}"
-  ],
-  "expect": "largest first: 9\nkept 3\nsum of kept: 18\n"
- },
- {
-  "id": "generics",
-  "title": "Generics and traits",
-  "doc": "generics-traits",
-  "docTitle": "Generics and traits",
-  "text": [
-   "A generic function works for any type that meets its bounds, here `<T: Area>`. The compiler makes a separate copy for each type you use, so calls don't go through a table at run time.",
-   "A trait lists the operations a type has to provide. It can also supply a default body, which a type may leave as it is."
-  ],
-  "code": [
-   "pub trait Area {",
-   "    fn area(s: Self) -> u64;",
-   "    fn describe(s: Self) -> str { \"area ${s.area()}\" }",
+   "fn slug(title: str) -> str {",
+   "    title.trim().lower().replace(\" \", \"-\")",
    "}",
    "",
-   "pub struct Square { side: u64 }",
-   "pub struct Rect { w: u64, h: u64 }",
-   "",
-   "impl Area for Square { fn area(s: Self) -> u64 { s.side * s.side } }",
-   "impl Area for Rect { fn area(s: Self) -> u64 { s.w * s.h } }",
-   "",
-   "fn total<T: Area>(xs: [T]) -> u64 {",
-   "    let t: u64 = 0",
-   "    for x in xs { t += x.area() }",
-   "    t",
+   "test \"spaces become dashes\" {",
+   "    assert slug(\"Hello Blood\") == \"hello-blood\"",
    "}",
    "",
-   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
-   "    let squares: Vec<Square> = [Square { side: 2 }, Square { side: 3 }]",
-   "    std.sys.Stdio.write_out(\"squares: ${total(squares)}\\n\")?",
-   "    std.sys.Stdio.write_out(\"${Rect { w: 2, h: 5 }.describe()}\\n\")?",
+   "test \"spaces at the ends go\" {",
+   "    assert slug(\"  Tour \") == \"tour\"",
    "}"
   ],
-  "expect": "squares: 13\narea 10\n"
+  "expect": "test spaces become dashes ... ok\ntest spaces at the ends go ... ok\n"
  },
  {
   "id": "derive",
+  "part": "Compile time",
   "title": "Code from types",
   "doc": "derive",
   "docTitle": "Derive",
+  "refs": [
+   [
+    "std.json",
+    "std-json"
+   ],
+   [
+    "Compile-time code",
+    "comptime"
+   ]
+  ],
   "text": [
    "`@derive(std.Json)` writes a JSON encoder and decoder for the type while compiling.",
    "The text you decode might not match, so `decode` can fail, and this program catches that. Change `7` to `\"seven\"` in the second string to see the message."
@@ -398,10 +689,69 @@
   "expect": "{\"id\":1,\"name\":\"Ada\"}\nuser 7 is Bo\n"
  },
  {
+  "id": "comptime",
+  "part": "Compile time",
+  "title": "Compile-time code",
+  "doc": "comptime",
+  "docTitle": "Compile-time code",
+  "refs": [
+   [
+    "Derive",
+    "derive"
+   ],
+   [
+    "Performance",
+    "performance"
+   ]
+  ],
+  "text": [
+   "A `const` can call an ordinary function. The compiler runs it during the build and stores the result in the program. Working out `fib(90)` costs nothing when the program runs.",
+   "Blood has no separate macro language. Compile-time code can't use services such as files or the clock, so a build gives the same result on every machine. A runaway loop in a `const` stops the build with `invalid_const_expression` instead of hanging it."
+  ],
+  "code": [
+   "fn fib(n: u64) -> u64 {",
+   "    loop (i: u64 = 0, a: u64 = 0, b: u64 = 1) {",
+   "        if i == n { break a }",
+   "        continue(i + 1, b, a + b)",
+   "    }",
+   "}",
+   "",
+   "fn squares() -> [u64; 6] {",
+   "    let t: [u64; 6] = [0; 6]",
+   "    for i in 0..6 { t[i] = i * i }",
+   "    t",
+   "}",
+   "",
+   "const FIB_90: u64 = fib(90)",
+   "const SQUARES: [u64; 6] = squares()",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    std.sys.Stdio.write_out(\"fib(90) = $FIB_90\\n\")?",
+   "    std.sys.Stdio.write_out(\"5 squared is ${SQUARES[5]}\\n\")?",
+   "}"
+  ],
+  "expect": "fib(90) = 2880067194370816120\n5 squared is 25\n"
+ },
+ {
   "id": "all",
+  "part": "Concurrency",
   "title": "Two tasks at once",
   "doc": "structured-concurrency",
   "docTitle": "Structured concurrency",
+  "refs": [
+   [
+    "Concurrency overview",
+    "concurrency-overview"
+   ],
+   [
+    "Parallelism",
+    "parallelism"
+   ],
+   [
+    "std.tasks",
+    "std-tasks"
+   ]
+  ],
   "text": [
    "`all` runs both blocks as tasks and waits for both. The results come back in the order you wrote the blocks. If one task fails, `all` cancels the other, so nothing is left running.",
    "`provide` picks how tasks run. In the browser they take turns on one thread. In a real program, `PoolTasks` spreads them over your cores."
@@ -423,13 +773,70 @@
   "expect": "food 12, books 35\n"
  },
  {
-  "id": "next",
-  "title": "Where to next",
-  "doc": "testing",
-  "docTitle": "Testing",
+  "id": "channels",
+  "part": "Concurrency",
+  "title": "Channels",
+  "doc": "channels-sync",
+  "docTitle": "Channels and sync",
+  "refs": [
+   [
+    "std.sync",
+    "std-sync"
+   ],
+   [
+    "Structured concurrency",
+    "structured-concurrency"
+   ]
+  ],
   "text": [
-   "That's the end of the tour. Each lesson has a link to the docs page about its subject.",
-   "To write tests, which don't run in the browser, [install Blood](install) and make a project with `blood new hello`. [Testing](testing) starts there, and [Property testing](property-testing) shows how Blood can generate the inputs for you."
+   "A `Channel` passes values from one task to another, first in, first out. `Channel.new(0)` makes one with no size limit. `fork` starts the producer as a task inside the `scope`.",
+   "When the producer closes the channel, `recv` fails once the channel is empty, and the `while` loop ends. The task handle and the channel are both linear. The code has to `join` the task and `release` the channel, or it won't compile."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let total = provide { std.tasks.Tasks.Deterministic } {",
+   "        let ch: std.sync.Channel<u64> = std.sync.Channel.new(0)",
+   "        let sum = scope {",
+   "            let producer = fork {",
+   "                for i in 1..=10u64 { ch.send(i) }",
+   "                std.sync.Channel.close(ch)",
+   "            }",
+   "            let got: u64 = 0",
+   "            while (try ch.recv()).ok() is .Some(v) { got += v }",
+   "            std.tasks.Task.join_ok(move producer)",
+   "            got",
+   "        }",
+   "        std.sync.Channel.release(move ch)",
+   "        sum",
+   "    }",
+   "    std.sys.Stdio.write_out(\"received 1 to 10, total $total\\n\")?",
+   "}"
+  ],
+  "expect": "received 1 to 10, total 55\n"
+ },
+ {
+  "id": "next",
+  "part": "Next steps",
+  "title": "Where to next",
+  "doc": "install",
+  "docTitle": "Install",
+  "refs": [
+   [
+    "Your first project",
+    "first-project"
+   ],
+   [
+    "Playground",
+    "playground"
+   ],
+   [
+    "Packages",
+    "packages-overview"
+   ]
+  ],
+  "text": [
+   "That's the end of the tour. Every lesson links to the docs pages about its subject, and the [playground](playground) runs any program you write.",
+   "To build something on your own machine, [install Blood](install) and make a project with `blood new hello`. [Capabilities](capabilities) explains how a package gets access to files and the network. [Property testing](property-testing) shows how Blood can generate test inputs for you."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",

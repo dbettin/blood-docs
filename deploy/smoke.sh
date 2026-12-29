@@ -1,6 +1,6 @@
 #!/bin/sh
 # usage: deploy/smoke.sh DOCSMCP   Run from the site folder, after docsbuild.
-# Starts the server and checks a page, a playground build and an MCP search.
+# Starts the server and checks a page, the tour, a playground build and an MCP search.
 set -eu
 port=${PORT:-4321}; u=http://localhost:$port; dir=$(mktemp -d)
 export PLAY_DIR="$dir/play" BLOOD="${BLOOD:-$(command -v blood)}"
@@ -13,11 +13,12 @@ printf 'Package {\n    name: "play"\n    entry: "play.main"\n    caps: [.Stdio]\
 { echo 'namespace play'; cat "$dir/main.blood"; } > "$dir/warm/main.blood"
 (cd "$dir/warm" && "$BLOOD" build play.main --target wasm32-wasip1 -o play.wasm)
 
-"$1" site "$port" dist & server=$!
+TOUR_HOSTS=tour.localhost "$1" site "$port" dist & server=$!
 trap 'kill $server; rm -rf "$dir"' EXIT
 for i in $(seq 50); do curl -sf -o /dev/null "$u/" && break; sleep 0.2; done
 
 curl -sf "$u/conventions.html" | grep -q 'Project conventions'; echo "page ok"
+curl -sf "$u/tour/" | grep -q 'id="tour-data"'; curl -sf -H 'Host: tour.localhost' "$u/" | grep -q 'id="tour-data"'; echo "tour ok"
 curl -sf --data-binary "@$dir/main.blood" "$u/api/build" | head -c 4 | od -An -c | grep -q 'a   s   m'; echo "playground ok"
 curl -sf "$u/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: search_docs' \

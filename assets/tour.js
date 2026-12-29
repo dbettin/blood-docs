@@ -1,18 +1,41 @@
-// The tour: one lesson per slide, lessons from data/tour-lessons.json (embedded by the build).
+// The tour: one lesson at a time, from data/tour-lessons.json (embedded by the build). It runs at
+// /tour/ on the docs, and as the home page of the host names in docsmcp's $TOUR_HOSTS.
 (() => {
   const R = window.BloodRunner
   const L = JSON.parse(document.getElementById('tour-data').textContent)
   const $ = (id) => document.getElementById(id)
+  const { esc, inline } = R
+  const two = (n) => String(n).padStart(2, '0')
+
+  // On the docs' own host the docs are beside the tour. Anywhere else, links go to the address
+  // the build wrote in, $DOCS_URL.
+  const docs = location.pathname.startsWith('/tour/') ? '/' : document.querySelector('[data-docs]').dataset.docs.replace(/\/?$/, '/')
+  // `testing#test-layers` is testing.html#test-layers.
+  const href = (slug) => docs + slug.replace(/^([a-z0-9-]+)/, '$1.html')
+  for (const a of document.querySelectorAll('a[data-doc]')) a.href = docs + a.dataset.doc
+
+  $('tour-theme').addEventListener('click', () => {
+    const root = document.documentElement, t = root.dataset.theme === 'dark' ? 'light' : 'dark'
+    root.dataset.theme = t
+    try { localStorage.setItem('theme', t) } catch {}
+  })
+
   const lesson = $('learn-lesson'), code = $('learn-code'), out = $('learn-out'), status = $('learn-status')
   const runBtn = $('learn-run'), resetBtn = $('learn-reset'), prev = $('learn-prev'), next = $('learn-next')
+  const pick = $('tour-pick'), menu = $('tour-menu')
   const ed = R.editor($('learn-src'), $('learn-hl'), go)
   const original = L.map((l) => l.code.join('\n'))
-  const drafts = original.slice()
+  // Edits last until the tab closes; reset code puts the lesson's program back.
+  let saved = {}
+  try { saved = JSON.parse(sessionStorage.getItem('tour-drafts') || '{}') } catch {}
+  const drafts = L.map((l, i) => saved[l.id] ?? original[i])
+  const keep = () => {
+    const d = {}
+    L.forEach((l, i) => { if (drafts[i] !== original[i]) d[l.id] = drafts[i] })
+    try { sessionStorage.setItem('tour-drafts', JSON.stringify(d)) } catch {}
+  }
   let done = new Set()
   try { done = new Set(JSON.parse(localStorage.getItem('learn-done') || '[]')) } catch {}
-
-  const { esc, inline } = R
-
 
   let cur = 0, swap = 0, runId = 0, busy = false
   // #3, a lesson's id, or the page it covers, which the old written tour used as its anchors.
@@ -26,19 +49,71 @@
   const { mascot, hop, splash, still } = track
   const paintTrack = () => track.paint(cur, (i) => done.has(L[i].id))
 
+  // The list of lessons, by part, with a filled drop for each one that ran.
+  const parts = []
+  L.forEach((l, i) => { const p = parts.at(-1); if (p?.name === l.part) p.items.push(i); else parts.push({ name: l.part, items: [i] }) })
+  menu.innerHTML = `<div class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="tm-title">
+    <div class="tm-head"><h2 id="tm-title">Lessons</h2><span class="tm-count" id="tm-count"></span><button type="button" class="tm-close" aria-label="Close">×</button></div>
+    <div class="tm-parts">${parts.map((p) => `<section><h3>${esc(p.name)}</h3><ol>${p.items.map((i) =>
+      `<li><button type="button" data-n="${i + 1}"><span class="tm-num">${two(i + 1)}</span><span class="tm-title">${esc(L[i].title)}</span><i class="tm-drop"></i></button></li>`).join('')}</ol></section>`).join('')}</div>
+  </div>`
+  const items = [...menu.querySelectorAll('[data-n]')]
+  const paintMenu = () => {
+    items.forEach((b, i) => {
+      const ran = done.has(L[i].id)
+      b.classList.toggle('done', ran)
+      b.setAttribute('aria-label', `${i + 1}. ${L[i].title}${ran ? ', ran' : ''}`)
+      if (i + 1 === cur) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current')
+    })
+    $('tm-count').textContent = `${done.size} of ${L.length} run`
+  }
+  const openMenu = () => {
+    paintMenu(); menu.hidden = false; pick.setAttribute('aria-expanded', 'true')
+    const b = items[cur - 1]; b.scrollIntoView({ block: 'nearest' }); b.focus()
+  }
+  const closeMenu = (focus = true) => {
+    if (menu.hidden) return
+    menu.hidden = true; pick.setAttribute('aria-expanded', 'false')
+    if (focus) pick.focus()
+  }
+  pick.addEventListener('click', () => (menu.hidden ? openMenu() : closeMenu()))
+  menu.addEventListener('click', (e) => {
+    const b = e.target.closest('[data-n]')
+    if (b) { closeMenu(false); goto(+b.dataset.n); lesson.focus({ preventScroll: true }); return }
+    if (e.target === menu || e.target.closest('.tm-close')) closeMenu()
+  })
+  menu.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') { e.preventDefault(); closeMenu() }
+    const at = items.indexOf(document.activeElement)
+    if (at >= 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus() }
+    // Tab stays inside the list while it's open.
+    if (e.key === 'Tab') {
+      const f = [...menu.querySelectorAll('button')], first = f[0], last = f.at(-1)
+      if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+      else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+    }
+  })
+
   function render(n) {
     const l = L[n - 1]
-    lesson.innerHTML = `<div class="learn-num">Lesson ${String(n).padStart(2, '0')}</div>
-      <h2>${esc(l.title)}</h2>
-      ${l.text.map((p) => `<p>${inline(p)}</p>`).join('')}
-      <p class="learn-more"><a href="${l.doc}.html">More in ${esc(l.docTitle)} →</a></p>`
+    const links = [[l.docTitle, l.doc, true], ...(l.refs || [])]
+    lesson.innerHTML = `<header class="tl-head"><div>
+        <div class="tl-eyebrow"><span>Lesson ${two(n)}</span><span class="tl-part">${esc(l.part)}</span></div>
+        <h1>${esc(l.title)}</h1>
+      </div><span class="tl-big" aria-hidden="true">${two(n)}</span></header>
+      ${l.text.map((p) => `<p>${inline(p, docs)}</p>`).join('')}
+      <nav class="tl-more" aria-label="Read more"><h2>Read more</h2><ul>${links.map(([t, s, main]) =>
+        `<li${main ? ' class="main"' : ''}><a href="${href(s)}">${esc(t)}<span aria-hidden="true">→</span></a></li>`).join('')}</ul></nav>`
     ;[...lesson.children].forEach((c, i) => c.style.setProperty('--i', i))
+    lesson.scrollTop = 0
     ed.set(drafts[n - 1])
     resetBtn.disabled = drafts[n - 1] === original[n - 1]
-    out.textContent = ''; out.className = 'play-out learn-out idle'; out.dataset.hint = 'Press Run to compile this program to WebAssembly and run it here.'
+    out.textContent = ''; out.className = 'play-out tour-out idle'; out.dataset.hint = 'Press Run to compile this program to WebAssembly and run it here.'
     status.textContent = ''
     prev.disabled = n === 1
     next.querySelector('span').textContent = n === L.length ? 'Playground' : 'Next'
+    $('tp-num').textContent = two(n)
+    $('tp-title').textContent = l.title
     document.title = `${l.title} · Tour · Blood docs`
   }
 
@@ -46,7 +121,7 @@
   function show(n) {
     if (n === cur) return
     const dir = cur === 0 ? 0 : Math.sign(n - cur), from = cur
-    if (cur) drafts[cur - 1] = ed.get()
+    if (cur) { drafts[cur - 1] = ed.get(); keep() }
     cur = n
     runId++; busy = false; runBtn.disabled = false; typer.stop(); mood('')
     paintTrack()
@@ -104,12 +179,15 @@
     if (busy) return
     const id = ++runId, n = cur
     busy = true; runBtn.disabled = true
-    typer.stop(); out.textContent = ''; out.className = 'play-out learn-out'
+    drafts[n - 1] = ed.get(); keep()
+    typer.stop(); out.textContent = ''; out.className = 'play-out tour-out'
     status.textContent = 'compiling…'; mood('busy')
+    // On a phone the output is below the editor.
+    if (matchMedia('(max-width: 1000px)').matches) out.closest('.play-pane').scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' })
     const b = await R.build(ed.get())
     if (id !== runId) return
     if (!b.ok) {
-      out.className = 'play-out learn-out err'; out.textContent = b.text
+      out.className = 'play-out tour-out err'; out.textContent = b.text
       status.textContent = b.refused ? 'refused by the compiler' : 'failed'
       mood('sad'); busy = false; runBtn.disabled = false; return
     }
@@ -132,11 +210,12 @@
   }
 
   runBtn.addEventListener('click', go)
-  resetBtn.addEventListener('click', () => { drafts[cur - 1] = original[cur - 1]; const c = cur; cur = 0; show(c); $('learn-src').focus() })
+  resetBtn.addEventListener('click', () => { drafts[cur - 1] = original[cur - 1]; keep(); const c = cur; cur = 0; show(c); $('learn-src').focus() })
   $('learn-src').addEventListener('input', () => { resetBtn.disabled = ed.get() === original[cur - 1] })
   prev.addEventListener('click', () => goto(cur - 1))
-  next.addEventListener('click', () => { if (cur === L.length) location.href = 'playground.html'; else goto(cur + 1) })
+  next.addEventListener('click', () => { if (cur === L.length) location.href = href('playground'); else goto(cur + 1) })
   addEventListener('hashchange', () => show(fromHash()))
+  addEventListener('pagehide', () => { if (cur) { drafts[cur - 1] = ed.get(); keep() } })
   track.steer($('learn-text'), (d) => goto(cur + d))
 
   show(fromHash())

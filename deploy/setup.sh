@@ -1,7 +1,8 @@
 #!/bin/bash
 # usage: sudo bash setup.sh   Installs or updates the docs site on a Linux machine with systemd,
 # from /tmp/deploy.tar.xz, which deploy/pack.sh makes. `docsrelease` installs the compiler and
-# builds the pages, now and every hour after. Set DOCS_HOSTS below to the site's host name.
+# builds the pages, now and every hour after. Set DOCS_HOSTS below to the site's host name. To serve
+# the tour as the home page of its own name, point that name here and add TOUR_HOSTS=tour.example.com.
 set -eu
 H=/var/lib/blood-docs; R=/opt/blood-docs; S=$H/state
 id blooddocs >/dev/null 2>&1 || useradd --system --home-dir $H --create-home --shell /usr/sbin/nologin blooddocs

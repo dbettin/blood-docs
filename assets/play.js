@@ -61,7 +61,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   let runId = 0, busy = false
 
   // `#tour=errors` was the tour inside the playground.
-  if (location.hash.startsWith('#tour=')) { location.replace(`tour.html#${location.hash.slice(6)}`); return }
+  if (location.hash.startsWith('#tour=')) { location.replace(`tour/#${location.hash.slice(6)}`); return }
 
   const ed = R.editor($('play-src'), $('play-hl'), go)
   const idle = () => { out.textContent = ''; out.className = 'play-out idle'; status.textContent = ''; meta.hidden = true }
