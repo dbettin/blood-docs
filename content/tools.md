@@ -222,6 +222,7 @@ These are complete programs, each with its own README and build steps.
 | Example | What it shows |
 |---|---|
 | [`examples/c-library`](https://github.com/anomalyco/blood/tree/HEAD/examples/c-library) | Calling a small C library, with a callback from C into Blood |
+| [`examples/c-host`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/c-host) | The other direction: a C program that links a Blood static library and calls it from four threads, with a callback and a trap check |
 | [`examples/easyracer`](https://github.com/anomalyco/blood/tree/HEAD/examples/easyracer) | All 15 [EasyRacer](https://github.com/jamesward/easyracer) structured-concurrency scenarios |
 | [`examples/llm-gateway`](https://github.com/anomalyco/blood/tree/HEAD/examples/llm-gateway) | A streaming LLM reverse proxy on `pkg/http`, with a 1,024-stream self-test |
 | [`bench/everyday/todobackend`](https://github.com/anomalyco/blood/tree/HEAD/bench/everyday/todobackend) | A Todo-Backend REST API with HTMX fragments, on `http.App` and SQLite |

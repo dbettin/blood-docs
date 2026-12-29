@@ -177,6 +177,18 @@ Comparing unsigned integers of different widths works without a conversion: `i <
 
 `popcount`, `leading_zeros`, `trailing_zeros`, `rotate_left`, `rotate_right`, `reverse_bits`, `swap_bytes`, `saturating_add`, `mul_wide` and similar are methods on the integer types. `>>` is arithmetic on signed integers and logical on unsigned ones.
 
+### Fused multiply-add
+
+The compiler never fuses `a * b + c` into one instruction, in any build mode. It rounds twice, so a float result is the same on every target. When you want a single rounding, or the hardware FMA instruction, call `std.f64.fma(a, b, c)` (or `std.f32.fma`):
+
+```blood
+test "fma rounds once" {
+    let a: f64 = 0.1
+    assert a * 10.0 - 1.0 == 0.0
+    assert std.f64.fma(a, 10.0, -1.0) != 0.0
+}
+```
+
 ## Operators
 
 From tightest to loosest:
@@ -228,6 +240,24 @@ test "escapes" {
     assert "\x41\u{E9}" == "Aé"
     let quote: u8 = '\''
     assert quote == 39
+}
+```
+
+A block string also drops the newline right before the closing `"""`. To end the text with a newline, leave an empty line above the closing `"""`:
+
+```blood
+test "block strings" {
+    let name = "Ada"
+    let s = """
+        hi $name
+          indented
+        """
+    assert s == "hi Ada\n  indented"
+    let t = """
+        one
+
+        """
+    assert t == "one\n"
 }
 ```
 

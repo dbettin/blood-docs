@@ -108,14 +108,20 @@ test "reuse a buffer" {
 
 ## The allocator
 
-Each thread keeps the small blocks it frees and reuses them. After a burst of allocations a thread holds on to part of its peak. It gives everything back when it exits. Larger blocks go to the system allocator.
+Each thread keeps the small blocks it frees and reuses them. It gives everything back when it exits.
+
+| Block size | Where it goes |
+|---|---|
+| Up to 4 KiB | Per-thread free lists, holding at most about 202 KiB per thread |
+| 32 and 64 bytes | 16 KiB slabs. After a burst, an ordinary thread keeps up to a quarter of its peak, within 4 to 64 MiB. A pool worker keeps 512 KiB between batches and 128 KiB when idle. |
+| Larger | Straight to the system allocator |
 
 These environment variables help find memory bugs:
 
 | Variable | Effect |
 |---|---|
 | `BLOOD_RT_SCRUB=1` | Fills freed memory with `0xDD` and checks it before reuse |
-| `BLOOD_RT_NOCACHE=1` | Sends every allocation to the system allocator, for ASan, `leaks` and Instruments |
+| `BLOOD_RT_NOCACHE=1` | Sends every allocation to the system allocator, for ASan, `leaks` and Instruments. `--asan` turns it on for you on Linux and macOS. |
 | `BLOOD_RT_GUARD=1` | Puts allocations next to guard pages |
 
 `blood test` and `blood build` also accept `--asan`, `--tsan` and `--ubsan`.

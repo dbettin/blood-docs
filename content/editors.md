@@ -58,7 +58,25 @@ If nothing happens, run `:checkhealth vim.lsp`. When Neovim can't find the compi
 
 This setup was tested with Blood 0.0.26 and Neovim 0.13.0. A type error showed up while the change was still unsaved. Hover, go to definition, the file's symbols and folding also worked.
 
-For highlighting, add the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood). Blood's [Neovim notes](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/nvim/README.md#2-tree-sitter-highlighting-and-folds) have the `nvim-treesitter` lines for both of its branches. Once those are in, `:TSInstall blood` builds the grammar. The mirror still holds the grammar from Blood 0.0.19, so newer syntax such as trailing closures without parentheses and `let assert` can highlight wrongly. For the current grammar, run `npx tree-sitter generate` in `editors/tree-sitter/` of a Blood checkout at v{{VERSION}} and point the same lines at that folder, as the notes show. The same notes show how to install Blood's indentation rules.
+For highlighting, add the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood). Blood's [Neovim notes](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/nvim/README.md#2-tree-sitter-highlighting-and-folds) have the `nvim-treesitter` lines for both of its branches. Once those are in, `:TSInstall blood` builds the grammar. The mirror still holds the grammar from Blood 0.0.19, so newer syntax such as trailing closures without parentheses and `let assert` can highlight wrongly. For the current grammar, run `npx tree-sitter generate` in `editors/tree-sitter/` of a Blood checkout at v{{VERSION}} and point the same lines at that folder, as the notes show.
+
+### Indentation and comments with lazy.nvim
+
+Blood's `editors/nvim` folder adds indentation, `//` comments for `gc` and `gq`, and the Tree-sitter queries. With lazy.nvim, add this plugin spec:
+
+```lua title="lua/plugins/blood.lua"
+return {
+  "anomalyco/blood",
+  tag = "v{{VERSION}}",
+  config = function(plugin)
+    local dir = plugin.dir .. "/editors/nvim"
+    vim.opt.rtp:append(dir)
+    vim.cmd.source(dir .. "/ftdetect/blood.lua")
+  end,
+}
+```
+
+The lazy.nvim snippet in Blood's Neovim README at 0.0.26 doesn't work as written: lazy.nvim has no `rtp` option, so Neovim never loads the folder's indentation and comment settings.
 
 ## VS Code and compatible editors
 

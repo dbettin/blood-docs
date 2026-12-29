@@ -99,6 +99,13 @@ Package {
 
 A name is 1 to 128 characters: ASCII letters, digits, `_`, `-`, and `.` between parts. Each part starts with a letter or `_`. A part can't be `_` alone or a Windows device name such as `con` or `nul`, because no file could have that name on Windows.
 
+A package you fetch with `.Blood` or `.Git` has stricter rules. Each part must match `[a-z][a-z0-9_]*`: lower-case ASCII letters, digits and `_`, starting with a letter. Its first part also can't be a name Blood reserves, such as `std`, `core`, `blood`, `cli`, `str` or `u64`. `blood pkg lock` refuses either one:
+
+```text
+pkg: package.lock: a fetched package cannot be called 'Geo': its name must be lower-case ASCII words, like 'url' or 'url.parse'
+pkg: package.lock: a fetched package cannot be called 'core': 'core' is reserved
+```
+
 ## Dep
 
 ```blood show

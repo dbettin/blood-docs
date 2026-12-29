@@ -110,4 +110,11 @@ On macOS and Linux you can put this `#!` line at the top of the script, mark the
 
 In a script, `std.os.args()[0]` is the first argument after `--`. It isn't the script's name. Reading the arguments needs `std.sys.Env`.
 
+A script sees only `std`. `blood run file.blood` doesn't load the packages of the project around it, even when `package.blood` lists them, so a call such as `csv.count_rows` fails with `unbound_name: csv`.
+
+A script inside a package folder is also part of that package. `blood check` and `blood test` load every `.blood` file in the folder and its subfolders, scripts included. Two scripts that each declare `pub fn main()` without a `namespace` line give a `duplicate_definition` error, because both define `main`. You have two ways out:
+
+- Start each script with its own `namespace`, such as `namespace hello.scripts.report`. The package then checks it, and `blood run hello.scripts.report.main` runs it with the package's dependencies.
+- List the scripts in the manifest's `unloaded` field, as in `unloaded: ["scripts/*.blood"]`, so the package skips them.
+
 Next, try the [tour](tour), a set of short lessons whose programs you can edit and run in the browser.

@@ -51,7 +51,7 @@ Each package name links to its folder in the Blood repository at v{{VERSION}}, w
 - [`gguf`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/gguf) *(early)*: GGUF model headers, metadata and tensor tables
 - [`html`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/html) *(early)*: Escapes HTML, CSS, JavaScript and URLs for where they appear, with `html"..."` strings that escape what you interpolate
 - [`md`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/md): Markdown and GFM to HTML or terminal text
-- [`mermaid`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mermaid): Mermaid diagrams, laid out and exported as SVG
+- [`mermaid`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mermaid): Mermaid flowcharts, pie charts, and sequence, state and class diagrams, laid out and exported as SVG. `render_text` draws a diagram as plain text for a terminal, with box-drawing characters or ASCII, and `to_text` does the same for a diagram you already laid out
 - [`msgpack`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/msgpack) *(early)*: MessagePack encoding and decoding
 - [`parquet`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/parquet) *(early)*: Reads Apache Parquet files
 - [`pdf`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pdf) *(alpha)*: Reads, splits and merges PDFs, and extracts raw text
@@ -88,12 +88,12 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 
 - [`grpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/grpc): gRPC clients and servers
 - [`http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http): [HTTP/1.1 and HTTP/2 clients and servers](http), routing, OpenAPI, SSE and WebSockets
-- [`http.h3`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/h3) *(early)*: HTTP/3 over `quic`
+- [`http.h3`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/h3) *(early)*: HTTP/3 clients and servers over `quic`, with QPACK and HTTP/3 datagrams. It has no server push, priorities or 0-RTT requests yet
 - [`http.tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/tls): HTTPS for `http` clients
 - [`jsonrpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/jsonrpc) *(early)*: JSON-RPC 2.0 messages, clients and servers
 - [`jwt`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/jwt) *(early)*: Signs and verifies JSON Web Tokens
 - [`mcp`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp) *(early)*: Model Context Protocol servers, and [`mcp.stdio`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mcp/stdio) to run one over standard I/O
-- [`quic`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/quic) *(early)*: QUIC through ngtcp2 and OpenSSL
+- [`quic`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/quic) *(early)*: QUIC v1 through ngtcp2 and OpenSSL, on macOS and Linux only. It has no 0-RTT, client certificates, Retry tokens or client connection migration yet, and one `Server` runs on one socket and one thread
 - [`tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls): TLS 1.3 and certificate checks, without sockets
 - [`tls.io`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/io): TLS 1.3 over sockets
 - [`tls.openssl`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tls/openssl) *(early)*: A TLS client on OpenSSL 3, Linux only
@@ -117,7 +117,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 - [`decimal`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/decimal) *(early)*: Exact decimal arithmetic for money
 - [`graph`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/graph) *(early)*: Graphs, traversals and shortest paths
 - [`kmeans`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/kmeans): K-means clustering
-- [`math`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/math): 2D and 3D vectors, matrices and quaternions
+- [`math`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/math): 2D and 3D vectors, matrices and quaternions in `f32`, with `f64` versions in `DVec2`, `DVec3`, `DVec4`, `DMat3`, `DMat4` and `DQuat`
 - [`math.tex`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/math/tex): Parses and lays out LaTeX math
 - [`pool`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pool): Bounded pools for connections and other resources
 - [`ratelimit`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ratelimit) *(early)*: Token-bucket and GCRA rate limits
@@ -164,7 +164,7 @@ Hashes, SHA-2, AES-GCM, ChaCha20 and Ed25519 are in `std.hash` and `std.crypto`.
 - [`ffv1`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/ffv1) *(early)*: Reads and writes FFV1 lossless video frames
 - [`flac`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/flac) *(early)*: Reads and writes FLAC audio
 - [`gpu`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/gpu): Building blocks for GPU hosts, with a simulator for tests
-- [`image`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/image): Decodes, resizes and encodes images
+- [`image`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/image): Decodes, resizes and encodes PNG, JPEG, GIF, WebP, BMP, QOI, PPM, TGA and TIFF. `png_decode_16` and `tiff_decode_16` keep 16-bit samples in an `Image16`, and `png_encode_16` and `tiff_encode_16` write them
 - [`image.cabi`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/image/cabi): `image` for C and WebAssembly
 - [`materials`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/materials): Twenty OpenPBR materials and procedural surfaces
 - [`motion`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/motion): Springs, easing curves and sequences

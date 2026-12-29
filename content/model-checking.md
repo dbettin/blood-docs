@@ -229,6 +229,58 @@ A struct can derive it too. Its diagram is the one for its field whose type deri
 
 `Spec.render_statechart` draws the model as the checker explored it. A state the checker never reached is marked `unreachable` only when the result is `Proved`. If the run hit a limit first, the note says `unvisited within bound`.
 
+## Checking that random runs reach the interesting cases
+
+A random campaign that passes may never have tried the case you care about. `verify.ReachTracker` records named checks across all the trials of a `verify.simulate` run, then fails the run if a promise about coverage wasn't kept. `simulate` gives each trial a fresh tape and a fresh tracker. Your closure returns `verify.Check.Pass`, `verify.Check.Reject`, or `verify.Check.fail(op, kind, detail)` for a failure of its own.
+
+| Call | Fails |
+|---|---|
+| `rt.always(name, cond)` | At once if `cond` is false, and at the end if it never ran |
+| `rt.always_or_unreachable(name, cond)` | At once if `cond` is false |
+| `rt.sometimes(name, cond)` | At the end if `cond` was never true |
+| `rt.reachable(name)` | At the end if no trial got there |
+| `rt.unreachable(name)` | At once, when a trial gets there |
+| `rt.maximize(name, v)`, `rt.minimize(name, v)` | Never; they keep the highest or lowest value seen |
+
+An immediate failure stops the campaign and shrinks that trial to a `bt1_` token, like a `Check.Fail`. End-of-run failures have no single failing trial, so the detail names the seed and trial count to rerun instead. Observations from rejected trials are dropped.
+
+Use `simulate_with` to pass your own tracker and read it afterwards. `rt.expect(kind, name)` declares a check before any trial runs, so a branch no trial enters still fails at the end instead of passing unnoticed:
+
+```blood
+pub fn backoff(attempt: u64) -> u64 {
+    if attempt >= 6 { 64 } else { 1u64 << attempt }
+}
+
+test "backoff stays under the cap and sometimes reaches it" {
+    let rt = verify.ReachTracker.new()
+    rt.expect(.Reachable, "gave up")
+    let proof = verify.simulate_with("backoff", .{ seed: 1, trials: 64 }, mut rt) { mut t, mut rt =>
+        let attempt = t.pick(10)
+        let d = backoff(attempt)
+        let _ = rt.always("under the cap", d <= 64)
+        let _ = rt.sometimes("at the cap", d == 64)
+        let _ = rt.maximize("delay", d.to_i64())
+        if attempt == 9 { rt.reachable("gave up") }
+        verify.Check.Pass
+    }
+    assert proof is verify.Proof.Sampled { .. }
+    assert rt.watermark("delay") is .Some(verify.Watermark { best: 64, .. })
+    rt.assert_all()
+}
+
+test "a cap no trial reaches fails the run" {
+    let proof = verify.simulate("backoff", .{ seed: 1, trials: 64 }) { mut t, mut rt =>
+        let _ = rt.sometimes("at the cap", backoff(t.pick(5)) == 64)
+        verify.Check.Pass
+    }
+    assert proof is verify.Proof.Violated { .. }
+}
+```
+
+The second test only draws attempts 0 to 4, so the delay never reaches 64. Its detail reads `backoff: sometimes 'at the cap' was never true across 64 evaluation(s) (seed=1, 64 trials)`. `rt.assert_all()` fails the test with every broken check, and `rt.summary()` lists each check's hits, like `sometimes at the cap: hits=64 true=30 false=34` for the first test. `rt.merge(other)` adds one tracker's observations to another.
+
+The tracker works with `simulate` and `simulate_with`. `explore` and `Spec.campaign` don't take one.
+
 ## Running models with blood test
 
 A model is ordinary Blood code, and `blood test` runs and caches it like any other test. When the model and the code it checks stop agreeing, CI fails.

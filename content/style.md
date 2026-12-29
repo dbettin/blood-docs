@@ -95,11 +95,66 @@ A few rules cover how names fit together:
 
 - The path is the first word: `csv.parse_row`, `sql.Error`. Don't repeat it in the name, as in `csv.CsvParser`.
 - Four type names have fixed meanings. `Error` is a recoverable failure. `Options` holds per-call choices with defaults, while `Config` holds long-lived settings. `Context` carries data for one request. Spell them out instead of writing `Opts`, `Cfg` or `Ctx`.
-- Name a service with a plain noun, as in `service Fs` (never `FsService`). Name a layer for how it behaves: `std.sys.Net.Live`, `std.sys.Clock.Fixed`.
+- Name a service with a plain noun, as in `service Fs` (never `FsService`). Name a layer for how it behaves, from the list in [Layer names](#layer-names).
 - A helper type that serves one other type goes under that type's name as a companion, as in `Record.Kind`.
 - Put the representation before the encoding: `std.bytes.load_u32_le`.
 
 `blood lint` checks names against this vocabulary if you turn it on with `{"lexicon": true}` in `blood-lint.json`.
+
+### Word order
+
+When a name needs more than a verb, the extra words go in a fixed order. Leave out the slots you don't need:
+
+| Slot | For example |
+|---|---|
+| attempt | `try_` |
+| verb | `read`, `find`, `get`, `as`, `sort` |
+| selector | `first`, `last`, `next`, `all` |
+| object | `header`, `byte`, `line` |
+| representation | `u32`, `str`, `bytes` |
+| encoding | `le`, `be`, `utf8`, `hex` |
+| position | `at`, `from`, `until`, `in` |
+| strategy | `by`, `by_key`, `with` |
+| safety | `unchecked`, `raw` |
+| mode | `mut`, `into` |
+
+So `std.bytes.load_u32_le` is verb, representation, encoding, and `std.Vec.sort_by_key` is verb, strategy. A trailing `_into` writes into a sink you pass; a leading `into_` consumes the receiver.
+
+### Strict twins and optional setters
+
+Some functions fail closed: on bad input they return something harmless and carry on. `html.attr` drops an `onclick` attribute rather than render it. When callers also need to hear about the problem, add a twin with the `_strict` suffix that declares `fails`. Don't name it `try_*` or `*_checked`, and don't add a `_strict` name when there's no lenient default beside it.
+
+A setter that should do nothing when its value is `.None` ends in `_if_some`:
+
+```blood
+test "a strict twin fails where the default drops" {
+    assert html.attr("onclick", "go()").is_empty()
+    let r = try html.attr_strict("onclick", "go()")
+    assert r is .Err(.InvalidAttr(_))
+    assert html.attr_if_some("title", .None) is .None
+}
+```
+
+### No `None` variant
+
+Don't give a new enum a variant called `None`. With leading-dot syntax, `.None` already means `Option.None`, and readers can't tell the two apart. Use `Option<T>`, or a domain word such as `Absent`, `Hidden` or `Clamp`. Layers are different: `.None` is a normal layer name, described next.
+
+### Layer names
+
+A layer is named `Service.Impl`, as in `std.sys.Clock.Fixed`. A package built around one service can use a flat name instead, such as `tls.Unaudited` (Blood's unaudited TLS layer). The last word comes from a short list:
+
+| Suffix | Means | Example |
+|---|---|---|
+| `.Live` | Real resources | `std.sys.Net.Live` |
+| `.Memory` | Kept in memory | `std.sys.Dns.Memory` |
+| `.None` | A default that does nothing | `http.SseHub.None` |
+| `.Denied` | Refuses every request | `std.sys.Caps.Denied` |
+| `.Fixed` | Returns set values | `std.sys.Random.Fixed` |
+| `.Test` | Driven by a test | `std.sys.Clock.Test` |
+| `.Null`, `.Empty` | Reads nothing and discards writes / holds no data | `std.sys.Stdio.Null`, `std.sys.Env.Empty` |
+| `.Stub`, `.Sim`, `.Retry` | Canned answers / a simulation / a wrapper that retries | `http.Client.Stub`, `http.Client.Retry` |
+
+Don't invent `Provider`, `Backend` or `*Service` names. Group layers with a composite `layer Name = { A, B }`, and provide a single layer by its own name. [Layers](layers) shows how to write them.
 
 ## Casing and layout
 
@@ -115,6 +170,8 @@ A few rules cover how names fit together:
 ## Visibility
 
 Mark what you export `pub` and what you hide `priv`, on items and fields. Today an unmarked item is public. Sibling files in the same package and namespace can call each other's private free functions by short name, but a private method stays in its file.
+
+Sometimes a helper has to be `pub` without being part of your API: child namespaces of your package share it, or code your `@derive` generates calls it from the user's package. By convention, such helpers go in `namespace <pkg>.internal`, in a plain `internal/` folder of the package, and carry no stability promise. Blood 0.0.26 doesn't enforce this: another package can still call them, so the name is the only warning. Don't call another package's `.internal` functions. This is separate from an `internal/` folder holding its own `package.blood`, which [Package format](package-format#files) covers and which Blood does enforce.
 
 ## Builder-style APIs
 

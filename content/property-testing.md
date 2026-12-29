@@ -41,7 +41,7 @@ It found the bug with 535 rows, then shrank it to 1 row: `page_count(1)` is 0. T
 | `t.uint_span(lo, hi)`, `t.int_span(lo, hi)` | A number in a range |
 | `t.bytes(max)`, `t.ascii(max)`, `t.utf8(max)` | Bytes or text up to `max` long |
 | `t.vec(max) { mut t => ... }` | A list built from drawn elements |
-| `t.assume(cond)` | Throws the case away if `cond` is false |
+| `t.assume(cond)` | Throws the case away if `cond` is false ([see below](property-testing#throwing-a-case-away)) |
 
 `@derive(std.Draw)` lets `draw` produce values of your own type:
 
@@ -83,6 +83,25 @@ prop "a line costs at least its unit price" (l: Line) where l.qty > 0 {
 A parameter can be any type you can draw. A `where` clause skips the cases that don't fit, but keep it loose: a 500-trial `prop` whose filter let through 1 case in 250 failed after 5,000 attempts. `@trials(n)` sets the number of cases, and `blood test --trials N` overrides it for one run. `@seed(n)` fixes the seed. A failing `prop` shrinks and prints a `rerun` line the same way a `test` does. It runs on the VM and can't use `--engine native`.
 
 When one draw depends on another, use a `test` with a tape instead, as the vault example does.
+
+## Throwing a case away
+
+`t.reject()` marks the current case as rejected, and `t.assume(cond)` does the same when `cond` is false. In a `prop`, `std.Gen.reject()` does it for the tape you can't see. None of them stops the test. `blood test` skips a rejected case only when the test then returns cleanly. If a rejected case goes on to fail an `assert`, return an error or trap, the test fails as usual and Blood reports that case like any other failure, with its replay token. So return right after you reject:
+
+```blood
+pub fn half(n: u64) -> u64 { n / 2 }
+
+test "halving an even number and doubling it gives it back" (seed: u64, mut t: std.Tape) {
+    let n = t.pick(1000)
+    t.assume(n % 2 == 0)
+    if t.rejected { return }
+    assert half(n) * 2 == n
+}
+```
+
+Without the `if t.rejected { return }` line, the first odd `n` fails the test with `assertion_failed`.
+
+`verify.property` is different: a rejected case is counted as rejected even when the closure returns `false`. A failed `assert` or a trap inside the closure still fails the test. If every case is rejected, the result is `Unknown` and the test fails, because nothing was checked.
 
 ## A bank vault
 

@@ -48,7 +48,41 @@ blood --json check
 
 The report is one JSON object with `ok` and `diagnostics`. `diagnostics` is a sorted list of the same strings you'd see in the terminal. In each string the code is the word after `rejected`, and a script or an agent can match on it. If `blood` can't find or read the project, it prints `{"ok": false, "error": "no_project", ...}` and exits with status 2.
 
-`--all-errors` reports every refused definition instead of stopping at the first error in each.
+`--all-errors` reports every refused definition instead of stopping at the first error in each. A command that's refused before it checks anything, such as one with an unknown flag, prints an `error` code instead; [Exit status and error codes](cli#exit-status-and-error-codes) lists them.
+
+### The diagnostic schema
+
+Blood also has a structured form of a diagnostic, the type `ws.Diagnostic` in `std`. The language server builds its diagnostics from it, and you can use it to store or pass diagnostics as JSON in your own tools. `blood --json check` doesn't print it in 0.0.26; it prints the strings above.
+
+| Field | Type | Holds |
+|---|---|---|
+| `code` | `str` | The code, such as `type_mismatch` |
+| `stage` | `ws.Stage` | The stage that refused it: `load`, `sig`, `check`, `contract`, `expand`, `access`, `lower`, `solve` or `lint` |
+| `severity` | `ws.Severity` | `Error` (the default), `Warning` or `Advice` |
+| `symbol` | `Option<str>` | The definition, such as `app.half` |
+| `message` | `str` | The sentence after the code |
+| `span` | `Option<ws.FileSpan>` | `file`, 1-based `line` and `col`, byte offsets `byte_lo` to `byte_hi` (end excluded) and the source `snippet`, each optional |
+| `notes` | `Vec<str>` | Extra lines |
+| `fix` | `Option<str>` | A suggested fix |
+| `blocked_callers` | `u32` | How many callers this error holds back |
+
+```blood
+test "a diagnostic as JSON" {
+    let d = ws.Diagnostic {
+        code: "type_mismatch"
+        stage: .Check
+        symbol: .Some("app.half")
+        message: "expected `u64`, found `str`"
+        span: .Some(ws.FileSpan { file: .Some("main.blood"), line: .Some(4), col: .Some(13) })
+    }
+    let wire = std.json.encode(d)
+    assert wire.contains("\"stage\":\"check\"") && wire.contains("\"severity\":\"Error\"")
+    assert wire.contains("\"line\":4") && wire.contains("\"byte_lo\":null")
+    assert std.json.decode<ws.Diagnostic>(wire)? == d
+}
+```
+
+`stage` is written in lowercase, but `severity` keeps its capital letter. Empty optional fields are written as `null`. Two command outputs reuse parts of the schema: each finding of `blood --json lint` has a `span` shaped like `ws.FileSpan` (with its own lowercase `severity`), and `blood --json test --trace` reports the run's last steps as `ws.TraceStep` and its frames, with their locals, as `ws.TraceFrame`.
 
 ## Typed holes
 
@@ -63,6 +97,17 @@ When you don't know yet what goes in a spot, write `?1: T` there. `blood check` 
 ```
 
 An agent can read that list to see which values the function has to work with at that point.
+
+You can name a hole instead of numbering it. Write `$want: u64`, or plain `$want` to let the hole take its type from how the value is used. The message then says `$want : u64` instead of `$h1 : u64`, which helps when a function has several holes:
+
+```blood refused=typed_hole
+fn half(n: u64) -> u64 {
+    let k = $want: u64
+    k / 2
+}
+```
+
+A hole has one `$`. `$$want` is a `syntax_error`.
 
 ## Runtime traps and exit codes
 

@@ -46,6 +46,43 @@ A new body for `price` doesn't recheck `subtotal`, because `subtotal` only relie
 
 Changing the signature of `price` rechecks its direct callers. It doesn't recheck `receipt`, because `receipt` depends only on the signature of `subtotal`, which is the same as before.
 
+## Tests that rerun every time
+
+`blood test` [caches a test's result](testing) only when the test is deterministic. A test that reaches the host, such as one that provides `std.sys.Host` to read a file, is `HostEffectful`: it runs every time, even when nothing changed.
+
+`str.clear()` puts a test in that group too. It empties the string in place with low-level runtime operations that Blood can't prove deterministic, so any test that reaches it stops being cached. In code that should stay cacheable, start a fresh string instead, or use `std.bytes.Bytes`, whose `clear()` only sets its length to zero:
+
+```blood
+pub fn joined_clear(words: Vec<str>) -> u64 {
+    let buf: str = "start"
+    buf.clear()
+    for w in words { buf.push(w) }
+    buf.len()
+}
+
+pub fn joined_fresh(words: Vec<str>) -> u64 {
+    let buf: str = ""
+    for w in words { buf.push(w) }
+    buf.len()
+}
+
+pub fn joined_bytes(words: Vec<str>) -> u64 {
+    let buf = std.bytes.Bytes.new()
+    buf.push_str("start")
+    buf.clear()
+    for w in words { buf.push_str(w) }
+    buf.len()
+}
+
+test "clear" { assert joined_clear(["ab", "c"]) == 3 }
+
+test "fresh" { assert joined_fresh(["ab", "c"]) == 3 }
+
+test "bytes" { assert joined_bytes(["ab", "c"]) == 3 }
+```
+
+Run `blood test` twice and the second run reports `cached=2`: only the `clear` test ran again. `blood --json test` gives each test a `tier`, here `HostEffectful` for `clear` and `Pure` for the other two, with `cached` true or false.
+
 ## How Blood knows when to stop
 
 In Blood the signature of every function, private ones included, has its parameters, its return type, the [services it needs](effects) and the [errors it can fail with](errors). If you add a print to a function that doesn't declare `needs { std.sys.Stdio }`, the compiler reports the error in that function. The compiler doesn't have to look at the callers, because the change can't reach them until the signature changes too.

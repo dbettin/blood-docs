@@ -157,6 +157,71 @@ Blood has no `unsafe` keyword. To see the bounds checks and traps a hot loop sti
 
 ## SIMD and parallel loops
 
-`std.simd` has fixed-width vectors such as `u8x32` with `load_slice` and `store_slice`. For data-parallel loops, [`std.tasks.par_for_chunks_mut`](parallelism) splits a slice into chunks and runs them on the threads of the task pool. Pad atomics that different threads write with `std.sync.CachePadded<T>` so they don't share a cache line.
+`std.simd` has fixed-width vectors such as `u8x32` with `load_slice` and `store_slice`. The wide integer lanes include `u32x16`, `u64x2`, `u64x4` and `u64x8`. Each has `splat`, `load`, `load_slice`, `store_slice`, `popcount`, `rotate_left`, `wrapping_add`, `sat_add`, `select` and reductions such as `reduce_add`. An out-of-range `lane`, `load` or `store` traps like any index.
+
+This counts the set bits in a slice of words, four words at a time:
+
+```blood
+fn count_bits(words: [u64]) -> u64 {
+    let acc = std.simd.u64x4.splat(0)
+    let i: u64 = 0
+    while i + 4 <= words.len() {
+        acc = acc.wrapping_add(std.simd.u64x4.load_slice(words, i).popcount())
+        i += 4
+    }
+    let total = acc.reduce_add()
+    for w in words[i..] { total += w.popcount() }
+    total
+}
+
+test "counts bits four words at a time" {
+    let words: Vec<u64> = [255, 1, 0, 3, 7]
+    assert count_bits(words) == 8 + 1 + 0 + 2 + 3
+}
+```
+
+For data-parallel loops, [`std.tasks.par_for_chunks_mut`](parallelism) splits a slice into chunks and runs them on the threads of the task pool. Pad atomics that different threads write with `std.sync.CachePadded<T>` so they don't share a cache line.
+
+## Working with raw bits
+
+`std.BitSet` stores its bits as little-endian `u64` words: bit `i` lives in word `i >> 6`, at bit `i & 63`. `words()` borrows those words, so you can hand them to a SIMD loop like `count_bits` above, write them to a file or hash them. `BitSet.from_words` builds a set from words you already have. It trims trailing zero words, and returns `None` when the set would be larger than `std.BitSet.MAX_WORDS` (16,777,216 words).
+
+```blood
+#> fn count_bits(words: [u64]) -> u64 {
+#>     let acc = std.simd.u64x4.splat(0)
+#>     let i: u64 = 0
+#>     while i + 4 <= words.len() {
+#>         acc = acc.wrapping_add(std.simd.u64x4.load_slice(words, i).popcount())
+#>         i += 4
+#>     }
+#>     let total = acc.reduce_add()
+#>     for w in words[i..] { total += w.popcount() }
+#>     total
+#> }
+test "bitset words round trip" {
+    let s = std.BitSet.new()
+    let _ = s.set(3)
+    let _ = s.set(130)
+    assert s.words().len() == 3
+    assert count_bits(s.words()) == 2
+
+    let words: Vec<u64> = [9, 0, 0]
+    let t = std.BitSet.from_words(words) ?? std.BitSet.new()
+    assert t.words().len() == 1
+    assert t.get(0) && t.get(3)
+}
+```
+
+For whole numbers of any size, `std.bigint.BigInt` has `is_power_of_two`, which is `false` for zero and negatives, and `trailing_zeros`, which returns `None` for zero:
+
+```blood
+test "powers of two" {
+    let x = std.bigint.BigInt.from_u64(1).shl(100)
+    assert x.is_power_of_two()
+    assert x.trailing_zeros() == .Some(100)
+    assert !std.bigint.BigInt.from_u64(12).is_power_of_two()
+    assert std.bigint.BigInt.zero().trailing_zeros() == .None
+}
+```
 
 The [benchmarks](benchmarks) page compares Blood with Rust and C.
