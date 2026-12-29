@@ -30,28 +30,7 @@ The **Copy for agent** menu on each page copies the page as Markdown, copies a s
 
 ## Connect over MCP
 
-Agents can also search and read these docs through the [MCP](https://modelcontextprotocol.io) server at `/mcp` on this site. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), a community project that's also unaffiliated with the Blood team. Agents get four read-only tools:
-
-| Tool | What it does |
-|---|---|
-| `search_docs` | Searches every page and section heading, best matches first |
-| `read_page` | Returns one page as Markdown, by slug, such as `effects` |
-| `list_pages` | Lists every page by section, with a one-line summary |
-| `lookup_std` | Finds a std item, such as `std.Vec.push`, and returns its signature and docs |
-
-Each page is also an MCP resource named `blood-docs://<slug>`. The index is `blood-docs://llms.txt`. Add the server to your client's config, using this site's address:
-
-```json
-{
-  "mcpServers": {
-    "blood-docs": { "type": "http", "url": "https://<this site>/mcp" }
-  }
-}
-```
-
-The [package index](packages/) has its own server at `/packages/mcp`, with `search_packages`, `get_package`, `list_source` and `read_source`. Add it the same way.
-
-The server implements MCP 2026-07-28. Older versions of the protocol opened a session with `initialize`, and the server refuses clients that still do. To run it locally instead, clone the [site's repository](https://github.com/dbettin/blood-docs), run `blood build docsmcp.main -o docsmcp` at its root, then run `docsmcp stdio dist` as a stdio server.
+Agents can also search these docs, read the tour and run Blood programs through the [MCP](https://modelcontextprotocol.io) server at `/mcp`. It's written in Blood with the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), a community project that's also unaffiliated with the Blood team. [MCP server](mcp) has the setup for Amp, Claude Code, Cursor, VS Code and Codex, and every tool the server has. The [package index](packages/) has a server of its own at `/packages/mcp`.
 
 ## Edit, test, check
 
