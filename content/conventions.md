@@ -80,8 +80,7 @@ Add a child package when part of the code needs something the rest shouldn't hav
 
 - When three or more files share a prefix, such as `parse_row.blood`, `parse_field.blood` and `parse_quote.blood`, move them into a folder `parse/`. If the folder needs a front file, put `parse.blood` beside it.
 - Don't create `util/`, `misc/`, `helpers/` or `common/`. Inside a subfolder, don't repeat its name in a file, as in `parse/parse.blood`.
-- Aim for about 15 source files in a folder, not counting tests. Blood's own CI fails above 60.
-- Split a file when it mixes ideas, whatever its length.
+- Split a file when it mixes ideas, whatever its length. Blood sets no limit on how many files a folder holds.
 
 ## Tests and doc comments
 

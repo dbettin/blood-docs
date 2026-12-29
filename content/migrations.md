@@ -74,7 +74,7 @@ Add `--apply` to write the changes. It refuses to run when Git has uncommitted c
 | `.Rename { from, to }` | Renames a public item and every use of it. If the item is in your workspace, its definition moves too |
 | `.Replace { pattern, to }` | Rewrites each expression that matches `pattern`. `$x`, `$y` and so on stand for any expression and carry over to `to` |
 | `.Note { symbol, message }` | Changes nothing, and prints `message` next to every use of `symbol` |
-| `.Pass { pass: "NAME" }` | Runs one of the built-in passes that `blood rewrite --list` shows |
+| `.Pass { name: "NAME" }` | Runs one of the built-in passes that `blood rewrite --list` shows |
 
 A rule can add `origin:` to say where the old name lives: `.Workspace` for your own code, `.Std`, `.Blood` for the packages that ship with Blood, or `.Git` for a Git dependency. When you rename something you don't own (say, a dependency function that was renamed upstream), Blood changes only your calls to it.
 
@@ -112,4 +112,4 @@ The `to` field names the version the file brings code up to. With `bridge: true`
 
 - `blood rewrite` with a file, `--pass` or `--to` runs on Linux and macOS. On Windows it exits with status 2.
 - If the new name of a `.Rename` already exists, Blood can't move the definition. It says so in a note and still points every caller at the existing item. Read the notes before you add `--apply`, and run `blood check` afterwards.
-- It doesn't edit `package.blood`. If a rename moves code into a package you don't depend on yet, add it with `blood pkg add`.
+- Your rules don't edit `package.blood`. If a rename moves code into a package you don't depend on yet, add it with `blood pkg add`. Only `--to` raises the `toolchain:` pin (unless you pass `--in`), and the `drop-batches` pass removes `batches:` entries that do nothing.

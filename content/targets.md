@@ -201,7 +201,7 @@ blood build mylib --target ios-sim-arm64 --emit staticlib -o libmylib-sim.a
 
 Build one archive per slice and add them to your Xcode project. On the Linux test machine the Apple targets failed: `ios-arm64` stopped with "no iphoneos SDK found; install Xcode or set BLOOD_IOS_SDK", even for `--emit ir`, and `macos-arm64` failed at the link.
 
-On macOS, programs need 15.0 or newer by default. Set `MACOSX_DEPLOYMENT_TARGET=14.0` to go lower.
+On macOS, programs need 15.0 or newer by default. Set `MACOSX_DEPLOYMENT_TARGET=14.4` to go lower. 14.4 is the floor: Blood ignores lower values and keeps 15.0.
 
 ### Android
 

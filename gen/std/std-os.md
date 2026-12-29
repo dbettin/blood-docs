@@ -3,7 +3,7 @@ title: std/os
 description: Operating system calls: file descriptors, processes, signals, errno.
 ---
 
-`std/os` has 593 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/os` has 573 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
@@ -1746,37 +1746,6 @@ pub enum std.os.WinFdKind { Null, File, Pipe, Dir, Socket }
 ```
 
 Descriptor kind stored in a Windows descriptor slot.
-
-<div class="ref-item" id="std-rt-WinFlockEntry"><a class="ref-name" href="#std-rt-WinFlockEntry">std.rt.WinFlockEntry</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L649" target="_blank" rel="noopener" title="std.rt.WinFlockEntry on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub enum std.rt.WinFlockEntry { Entered (WinFlockState), AlreadyHeld, Busy }
-```
-
-Outcome of attempting to enter a slot's serialized whole-file lock transition gate.
-
-- `Entered (WinFlockState)`: Caller owns the slot's transition gate and must call `wfd_flock_end_raw` once while keeping its `WinFdPin` live.
-- `AlreadyHeld`: The slot was idle and already held the requested `want` mode; no gate was acquired.
-- `Busy`: Another thread holds the gate and the caller requested `TryOnly`.
-
-<div class="ref-item" id="std-rt-WinFlockState"><a class="ref-name" href="#std-rt-WinFlockState">std.rt.WinFlockState</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L632" target="_blank" rel="noopener" title="std.rt.WinFlockState on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub enum std.rt.WinFlockState { Unlocked, Shared, Exclusive }
-```
-
-Whole-file sentinel lock mode currently held by one open Windows `File` descriptor slot.
-
-<div class="ref-item" id="std-rt-WinFlockWait"><a class="ref-name" href="#std-rt-WinFlockWait">std.rt.WinFlockWait</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L640" target="_blank" rel="noopener" title="std.rt.WinFlockWait on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub enum std.rt.WinFlockWait { Block, TryOnly }
-```
-
-How a caller responds when another thread is mid-transition on the same descriptor slot.
-
-- `Block`: Blocking `Shared`, `Exclusive`, or `Unlock`: park until the in-flight transition ends.
-- `TryOnly`: Non-blocking `SharedNonBlocking` or `ExclusiveNonBlocking`: return `Busy` immediately.
 
 
 ## Services
@@ -4146,150 +4115,6 @@ let stx = std.os.zero_statx()
 std.sys.Stdio.write_out("size ${stx.size}, mode ${stx.mode}, mask ${stx.mask}\n")?
 ```
 
-<div class="ref-item" id="std-rt-net_wait_slice_ns"><a class="ref-name" href="#std-rt-net_wait_slice_ns">std.rt.net_wait_slice_ns</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/net.blood#L373" target="_blank" rel="noopener" title="std.rt.net_wait_slice_ns on GitHub">std/os/net.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.net_wait_slice_ns(began_ns: u64, pool_ns: u64) -> u64 fails { std.os.Errno }
-```
-
-Step-uncounted body of `std.net_wait_slice_ns` for `std.rt` callers waiting on a live
-overlapped operation (avoids counted `std.num` callees).
-
-<div class="ref-item" id="std-rt-wfd_alloc_raw"><a class="ref-name" href="#std-rt-wfd_alloc_raw">std.rt.wfd_alloc_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L372" target="_blank" rel="noopener" title="std.rt.wfd_alloc_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_alloc_raw(kind_tag: u64, handle: u64, flags: u32) -> i32 fails { std.os.Errno }
-```
-
-<div class="ref-item" id="std-rt-wfd_aux_cas_raw"><a class="ref-name" href="#std-rt-wfd_aux_cas_raw">std.rt.wfd_aux_cas_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L620" target="_blank" rel="noopener" title="std.rt.wfd_aux_cas_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_aux_cas_raw(slot_addr: u64, aux_handle: u64) -> (u64, bool)
-```
-
-Publishes `aux_handle` into `WinFdSlot.aux_reserved` (`0 -> aux_handle`, `AcqRel`/`Acquire`).
-Returns `(current_value, won)`. Caller MUST hold a live `WinFdPin` on `slot_addr`.
-
-<div class="ref-item" id="std-rt-wfd_aux_load_raw"><a class="ref-name" href="#std-rt-wfd_aux_load_raw">std.rt.wfd_aux_load_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L612" target="_blank" rel="noopener" title="std.rt.wfd_aux_load_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_aux_load_raw(slot_addr: u64) -> u64
-```
-
-Loads `WinFdSlot.aux_reserved` (`slot_addr + 16`) with `Acquire` ordering. Caller MUST hold a
-live `WinFdPin` on `slot_addr`.
-
-<div class="ref-item" id="std-rt-wfd_close_raw"><a class="ref-name" href="#std-rt-wfd_close_raw">std.rt.wfd_close_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L441" target="_blank" rel="noopener" title="std.rt.wfd_close_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_close_raw(raw: i32) fails { std.os.Errno }
-```
-
-<div class="ref-item" id="std-rt-wfd_flock_begin_raw"><a class="ref-name" href="#std-rt-wfd_flock_begin_raw">std.rt.wfd_flock_begin_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L692" target="_blank" rel="noopener" title="std.rt.wfd_flock_begin_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_flock_begin_raw(slot_addr: u64, wait: WinFlockWait, want: Option<WinFlockState>) -> WinFlockEntry
-```
-
-Enters the per-slot whole-file lock transition gate at `slot_addr + 28`, or returns
-`AlreadyHeld` without acquiring the gate when the slot is idle and already holds `want`.
-Caller MUST hold a live `WinFdPin` on `slot_addr` across the entire wait and until after
-`wfd_flock_end_raw`. The transition gate is local to this slot; unrelated slots do not share
-it. Contended waits yield any `PoolTasks` runnable token and slice via `park_point`.
-
-<div class="ref-item" id="std-rt-wfd_flock_end_raw"><a class="ref-name" href="#std-rt-wfd_flock_end_raw">std.rt.wfd_flock_end_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L730" target="_blank" rel="noopener" title="std.rt.wfd_flock_end_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_flock_end_raw(slot_addr: u64, next: WinFlockState)
-```
-
-Publishes `next` as the slot's held whole-file lock mode, releases the transition gate, and
-wakes any parked waiters on `slot_addr + 28`. Caller MUST hold the gate from
-`wfd_flock_begin_raw` and keep its `WinFdPin` live until after this call returns.
-
-<div class="ref-item" id="std-rt-wfd_open_count"><a class="ref-name" href="#std-rt-wfd_open_count">std.rt.wfd_open_count</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L558" target="_blank" rel="noopener" title="std.rt.wfd_open_count on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_open_count() -> u64
-```
-
-Counts every currently live or closing (not yet finalized) slot in the Windows descriptor
-table. Used by descriptor-leak checks; runs in `namespace std.rt` without OS syscalls.
-
-<div class="ref-item" id="std-rt-wfd_pin_raw"><a class="ref-name" href="#std-rt-wfd_pin_raw">std.rt.wfd_pin_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L391" target="_blank" rel="noopener" title="std.rt.wfd_pin_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_pin_raw(raw: i32) -> (u64, u64, u64, u32, u64) fails { std.os.Errno }
-```
-
-Pins slot `raw`, returning `(slot_addr, fd_idx, kind_tag, flags, handle)`.
-
-<div class="ref-item" id="std-rt-wfd_set_flags_raw"><a class="ref-name" href="#std-rt-wfd_set_flags_raw">std.rt.wfd_set_flags_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L517" target="_blank" rel="noopener" title="std.rt.wfd_set_flags_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_set_flags_raw(raw: i32, flags: u32) fails { std.os.Errno }
-```
-
-<div class="ref-item" id="std-rt-wfd_slot_gen_raw"><a class="ref-name" href="#std-rt-wfd_slot_gen_raw">std.rt.wfd_slot_gen_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L522" target="_blank" rel="noopener" title="std.rt.wfd_slot_gen_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_slot_gen_raw(raw: i32) -> u32
-```
-
-<div class="ref-item" id="std-rt-wfd_slot_matches_socket_gen"><a class="ref-name" href="#std-rt-wfd_slot_matches_socket_gen">std.rt.wfd_slot_matches_socket_gen</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L539" target="_blank" rel="noopener" title="std.rt.wfd_slot_matches_socket_gen on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_slot_matches_socket_gen(raw: i32, expected_gen: u32) -> bool
-```
-
-Returns `true` iff descriptor `raw` is currently an open (non-closing) `WinFdKind.Socket`
-slot whose generation equals `expected_gen`. Used by `Poll.Live` around `WSAPoll` to prevent
-stale-`SOCKET` ABA after a registered descriptor is closed without deregistering.
-
-<div class="ref-item" id="std-rt-wfd_unpin_raw"><a class="ref-name" href="#std-rt-wfd_unpin_raw">std.rt.wfd_unpin_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L430" target="_blank" rel="noopener" title="std.rt.wfd_unpin_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_unpin_raw(slot_addr: u64, fd_idx: u64)
-```
-
-<div class="ref-item" id="std-rt-wfd_update_flags_raw"><a class="ref-name" href="#std-rt-wfd_update_flags_raw">std.rt.wfd_update_flags_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L481" target="_blank" rel="noopener" title="std.rt.wfd_update_flags_raw on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wfd_update_flags_raw(raw: i32, set_mask: u32, clear_mask: u32) fails { std.os.Errno }
-```
-
-Atomically clears `clear_mask` and sets `set_mask` within the `WIN_FD_FLAG_*` bits of open
-descriptor `raw` in a single CAS loop on `WinFdSlot.state`, preserving unrelated flag bits.
-
-<div class="ref-item" id="std-rt-win_fd_is_cloexec"><a class="ref-name" href="#std-rt-win_fd_is_cloexec">std.rt.win_fd_is_cloexec</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L586" target="_blank" rel="noopener" title="std.rt.win_fd_is_cloexec on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.win_fd_is_cloexec(raw: i32) -> bool fails { std.os.Errno }
-```
-
-Checks whether Windows descriptor `raw` has `HANDLE_FLAG_INHERIT` cleared (i.e. close-on-exec)
-via `GetHandleInformation`. Fails `EBADF` if `raw` is not a live kernel handle slot.
-
-<div class="ref-item" id="std-rt-win_nt_resolve"><a class="ref-name" href="#std-rt-win_nt_resolve">std.rt.win_nt_resolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L795" target="_blank" rel="noopener" title="std.rt.win_nt_resolve on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.win_nt_resolve() -> (u64, u64)
-```
-
-Lazily resolves and caches `NtCreateFile`, `NtSetInformationFile`, `NtQueryInformationFile`,
-and `RtlNtStatusToDosError` from `ntdll.dll` in `RtRoot[ROOT_WIN_NT_*]` using
-`GetModuleHandleA` + `GetProcAddress` (zero extra `.lib` link dependency). Returns
-`(nt_create_file_fp, rtl_ntstatus_to_dos_error_fp)`.
-
-<div class="ref-item" id="std-rt-win_nt_set_info_resolve"><a class="ref-name" href="#std-rt-win_nt_set_info_resolve">std.rt.win_nt_set_info_resolve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood#L864" target="_blank" rel="noopener" title="std.rt.win_nt_set_info_resolve on GitHub">std/os/win_fd_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.win_nt_set_info_resolve() -> (u64, u64)
-```
-
-Returns the cached `(nt_set_information_file_fp, rtl_ntstatus_to_dos_error_fp)` `ntdll.dll`
-entry points initialized once by `std.rt.win_nt_resolve`.
-
 
 ## Constants
 
@@ -6480,7 +6305,7 @@ std.sys.Stdio.write_out("X_OK = ${std.os.X_OK}\n")?
 
 ## Trait implementations
 
-<p class="ref-impls"><code id="std-os-Eq_for_BorrowedDirFd">std.Eq for std.os.BorrowedDirFd</code> <code id="std-os-Eq_for_BorrowedFd">std.Eq for std.os.BorrowedFd</code> <code id="std-os-Eq_for_CpuArch">std.Eq for std.os.CpuArch</code> <code id="std-os-Eq_for_DirPin">std.Eq for std.os.DirPin</code> <code id="std-os-Eq_for_Errno">std.Eq for std.os.Errno</code> <code id="std-os-Eq_for_KtlsCipher">Eq for std.os.KtlsCipher</code> <code id="std-os-Eq_for_KtlsDir">Eq for std.os.KtlsDir</code> <code id="std-os-Eq_for_KtlsOutcome">Eq for std.os.KtlsOutcome</code> <code id="std-os-Eq_for_KtlsRecv">Eq for std.os.KtlsRecv</code> <code id="std-os-Eq_for_Os">std.Eq for std.os.Os</code> <code id="std-os-Eq_for_RawDirent">std.Eq for std.os.RawDirent</code> <code id="std-os-Eq_for_UnixPeer">std.Eq for std.os.UnixPeer</code> <code id="std-os-Eq_for_WinFdKind">std.Eq for std.os.WinFdKind</code> <code id="std-os-Hash_for_Os">std.Hash for std.os.Os</code> <code id="std-os-Ord_for_Os">std.Ord for std.os.Os</code> <code id="std-os-Pack_for_Os">bind.Pack for std.os.Os</code> <code id="std-os-Show_for_BorrowedDirFd">std.Show for std.os.BorrowedDirFd</code> <code id="std-os-Show_for_BorrowedFd">std.Show for std.os.BorrowedFd</code> <code id="std-os-Show_for_DirPin">std.Show for std.os.DirPin</code> <code id="std-os-Show_for_Errno">std.Show for std.os.Errno</code> <code id="std-os-Show_for_KtlsCipher">Show for std.os.KtlsCipher</code> <code id="std-os-Show_for_KtlsDir">Show for std.os.KtlsDir</code> <code id="std-os-Show_for_KtlsOutcome">Show for std.os.KtlsOutcome</code> <code id="std-os-Show_for_Os">std.Show for std.os.Os</code> <code id="std-os-Show_for_RawDirent">std.Show for std.os.RawDirent</code> <code id="std-os-Show_for_UnixPeer">std.Show for std.os.UnixPeer</code> <code id="std-os-Show_for_WinFdKind">std.Show for std.os.WinFdKind</code> <code id="std-rt-Eq_for_WinFlockEntry">Eq for std.rt.WinFlockEntry</code> <code id="std-rt-Eq_for_WinFlockState">Eq for std.rt.WinFlockState</code> <code id="std-rt-Eq_for_WinFlockWait">Eq for std.rt.WinFlockWait</code> <code id="std-rt-Show_for_WinFlockEntry">Show for std.rt.WinFlockEntry</code> <code id="std-rt-Show_for_WinFlockState">Show for std.rt.WinFlockState</code> <code id="std-rt-Show_for_WinFlockWait">Show for std.rt.WinFlockWait</code></p>
+<p class="ref-impls"><code id="std-os-Eq_for_BorrowedDirFd">std.Eq for std.os.BorrowedDirFd</code> <code id="std-os-Eq_for_BorrowedFd">std.Eq for std.os.BorrowedFd</code> <code id="std-os-Eq_for_CpuArch">std.Eq for std.os.CpuArch</code> <code id="std-os-Eq_for_DirPin">std.Eq for std.os.DirPin</code> <code id="std-os-Eq_for_Errno">std.Eq for std.os.Errno</code> <code id="std-os-Eq_for_KtlsCipher">Eq for std.os.KtlsCipher</code> <code id="std-os-Eq_for_KtlsDir">Eq for std.os.KtlsDir</code> <code id="std-os-Eq_for_KtlsOutcome">Eq for std.os.KtlsOutcome</code> <code id="std-os-Eq_for_KtlsRecv">Eq for std.os.KtlsRecv</code> <code id="std-os-Eq_for_Os">std.Eq for std.os.Os</code> <code id="std-os-Eq_for_RawDirent">std.Eq for std.os.RawDirent</code> <code id="std-os-Eq_for_UnixPeer">std.Eq for std.os.UnixPeer</code> <code id="std-os-Eq_for_WinFdKind">std.Eq for std.os.WinFdKind</code> <code id="std-os-Hash_for_Os">std.Hash for std.os.Os</code> <code id="std-os-Ord_for_Os">std.Ord for std.os.Os</code> <code id="std-os-Pack_for_Os">bind.Pack for std.os.Os</code> <code id="std-os-Show_for_BorrowedDirFd">std.Show for std.os.BorrowedDirFd</code> <code id="std-os-Show_for_BorrowedFd">std.Show for std.os.BorrowedFd</code> <code id="std-os-Show_for_DirPin">std.Show for std.os.DirPin</code> <code id="std-os-Show_for_Errno">std.Show for std.os.Errno</code> <code id="std-os-Show_for_KtlsCipher">Show for std.os.KtlsCipher</code> <code id="std-os-Show_for_KtlsDir">Show for std.os.KtlsDir</code> <code id="std-os-Show_for_KtlsOutcome">Show for std.os.KtlsOutcome</code> <code id="std-os-Show_for_Os">std.Show for std.os.Os</code> <code id="std-os-Show_for_RawDirent">std.Show for std.os.RawDirent</code> <code id="std-os-Show_for_UnixPeer">std.Show for std.os.UnixPeer</code> <code id="std-os-Show_for_WinFdKind">std.Show for std.os.WinFdKind</code></p>
 
 
 ## Files
@@ -6498,7 +6323,7 @@ std.sys.Stdio.write_out("X_OK = ${std.os.X_OK}\n")?
 | [std/os/fd/pin_pool.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/os/fd/pin_pool.blood) | 10 |
 | [std/os/fd/statx.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/os/fd/statx.blood) | 14 |
 | [std/os/ktls.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/os/ktls.blood) | 21 |
-| [std/os/net.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/os/net.blood) | 90 |
+| [std/os/net.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/os/net.blood) | 89 |
 | [std/os/poll.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/os/poll.blood) | 121 |
 | [std/os/unix.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/os/unix.blood) | 16 |
-| [std/os/win_fd_table.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood) | 30 |
+| [std/os/win_fd_table.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/os/win_fd_table.blood) | 11 |

@@ -3,7 +3,7 @@ title: std/sync
 description: Shared, Mutex, Channel, atomics and other synchronization.
 ---
 
-`std/sync` has 215 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/sync` has 166 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
@@ -14,39 +14,6 @@ description: Shared, Mutex, Channel, atomics and other synchronization.
 ```blood sig
 pub struct std.Pinned
 ```
-
-<div class="ref-item" id="std-rt-BorrowBacking"><a class="ref-name" href="#std-rt-BorrowBacking">std.rt.BorrowBacking</a><a class="ref-of" href="#of-std-rt-BorrowBacking">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L47" target="_blank" rel="noopener" title="std.rt.BorrowBacking on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub struct std.rt.BorrowBacking<T>
-```
-
-A `Vec`'s items as [`std.rt.borrow_backing_at`](std-sync.html#std-rt-borrow_backing_at) lends them: where the first one lives and
-how many there are. Sealed (std realm, Law S3/S4): [`std.rt.vec_backing`](std-sync.html#std-rt-vec_backing) is the only way to
-fill one and [`std.rt.empty_backing`](std-sync.html#std-rt-empty_backing) the only empty one, so no caller mints a backing from
-an integer, and its address never leaves `std.rt`.
-
-<div class="ref-members" id="of-std-rt-BorrowBacking">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-rt-BorrowBacking-len" data-of="std.rt.BorrowBacking"><a class="ref-name" href="#std-rt-BorrowBacking-len">std.rt.BorrowBacking.len</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L63" target="_blank" rel="noopener" title="std.rt.BorrowBacking.len on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.BorrowBacking.len<T: ?Discard>(b: std.rt.BorrowBacking<T>) -> u64
-```
-
-How many items `b` lends: zero for [`std.rt.empty_backing`](std-sync.html#std-rt-empty_backing).
-
-<div class="ref-item" id="std-rt-BorrowBacking-same" data-of="std.rt.BorrowBacking"><a class="ref-name" href="#std-rt-BorrowBacking-same">std.rt.BorrowBacking.same</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L66" target="_blank" rel="noopener" title="std.rt.BorrowBacking.same on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.BorrowBacking.same<T: ?Discard>(a: std.rt.BorrowBacking<T>, b: std.rt.BorrowBacking<T>) -> bool
-```
-
-Whether `a` and `b` lend the same items.
-
-</div>
 
 <div class="ref-item" id="std-sync-Atomic"><a class="ref-name" href="#std-sync-Atomic">std.sync.Atomic</a><a class="ref-of" href="#of-std-sync-Atomic">10 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L15" target="_blank" rel="noopener" title="std.sync.Atomic on GitHub">std/sync/atomic.blood ↗</a></div>
 
@@ -398,7 +365,7 @@ pub struct std.sync.InboxSignal
 ```
 
 A cross-thread handle that fires one inbox source: `Portable` and `Shareable` through its sealed
-[`std.rt.AtomicCell`](std-sys.html#std-rt-AtomicCell) (one reference to the inbox's cell), non-copy and non-discard, so every
+`std.rt.AtomicCell` (one reference to the inbox's cell), non-copy and non-discard, so every
 handle is spent with `InboxSignal.release`; `InboxSignal.share` mints another. Firing an
 inbox the slot has since removed (or closed) is a no-op.
 
@@ -1359,358 +1326,6 @@ What a `WaitSource` watches.
 
 ## Functions
 
-<div class="ref-item" id="std-rt-atomic_addr"><a class="ref-name" href="#std-rt-atomic_addr">std.rt.atomic_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L88" target="_blank" rel="noopener" title="std.rt.atomic_addr on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.atomic_addr<T: std.Copy>(a: Atomic<T>) -> u64
-```
-
-Std-realm address-based primitives (Law S3/S4: blocked from `Realm.User`, shared across `std`).
-
-<div class="ref-item" id="std-rt-atomic_cas_at"><a class="ref-name" href="#std-rt-atomic_cas_at">std.rt.atomic_cas_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L92" target="_blank" rel="noopener" title="std.rt.atomic_cas_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.atomic_cas_at<T: std.Copy>(addr: u64, expected: T, desired: T, ok: Ordering, fail_order: Ordering) -> (T, bool)
-```
-
-<div class="ref-item" id="std-rt-atomic_fetch_add_at"><a class="ref-name" href="#std-rt-atomic_fetch_add_at">std.rt.atomic_fetch_add_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L93" target="_blank" rel="noopener" title="std.rt.atomic_fetch_add_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.atomic_fetch_add_at<T: std.Copy>(addr: u64, val: T, order: Ordering) -> T
-```
-
-<div class="ref-item" id="std-rt-atomic_fetch_or_at"><a class="ref-name" href="#std-rt-atomic_fetch_or_at">std.rt.atomic_fetch_or_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L95" target="_blank" rel="noopener" title="std.rt.atomic_fetch_or_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.atomic_fetch_or_at<T: std.Copy>(addr: u64, val: T, order: Ordering) -> T
-```
-
-<div class="ref-item" id="std-rt-atomic_fetch_sub_at"><a class="ref-name" href="#std-rt-atomic_fetch_sub_at">std.rt.atomic_fetch_sub_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L94" target="_blank" rel="noopener" title="std.rt.atomic_fetch_sub_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.atomic_fetch_sub_at<T: std.Copy>(addr: u64, val: T, order: Ordering) -> T
-```
-
-<div class="ref-item" id="std-rt-atomic_load_at"><a class="ref-name" href="#std-rt-atomic_load_at">std.rt.atomic_load_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L89" target="_blank" rel="noopener" title="std.rt.atomic_load_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.atomic_load_at<T: std.Copy>(addr: u64, order: Ordering) -> T
-```
-
-<div class="ref-item" id="std-rt-atomic_store_at"><a class="ref-name" href="#std-rt-atomic_store_at">std.rt.atomic_store_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L90" target="_blank" rel="noopener" title="std.rt.atomic_store_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.atomic_store_at<T: std.Copy>(addr: u64, val: T, order: Ordering)
-```
-
-<div class="ref-item" id="std-rt-atomic_swap_at"><a class="ref-name" href="#std-rt-atomic_swap_at">std.rt.atomic_swap_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L91" target="_blank" rel="noopener" title="std.rt.atomic_swap_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.atomic_swap_at<T: std.Copy>(addr: u64, val: T, order: Ordering) -> T
-```
-
-<div class="ref-item" id="std-rt-borrow_backing_at"><a class="ref-name" href="#std-rt-borrow_backing_at">std.rt.borrow_backing_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L73" target="_blank" rel="noopener" title="std.rt.borrow_backing_at on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.borrow_backing_at<T: ?Discard, O: ?Discard>(owner: O, b: std.rt.BorrowBacking<T>, idx: u64) -> view T from { owner }
-```
-
-Item `idx` of `b`, lent in place for as long as `owner` lives, never copied. Traps on an
-empty backing or an index past its length. The caller guarantees the `Vec` behind `b`
-outlives `owner` and is never moved or written meanwhile.
-
-<div class="ref-item" id="std-rt-cell_alloc"><a class="ref-name" href="#std-rt-cell_alloc">std.rt.cell_alloc</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L13" target="_blank" rel="noopener" title="std.rt.cell_alloc on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cell_alloc(bytes: u64) -> u64
-```
-
-Std-realm heap cell allocation primitives (Law S3/S4: sealed from `Realm.User`).
-
-<div class="ref-item" id="std-rt-cell_free"><a class="ref-name" href="#std-rt-cell_free">std.rt.cell_free</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L14" target="_blank" rel="noopener" title="std.rt.cell_free on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cell_free(addr: u64)
-```
-
-<div class="ref-item" id="std-rt-cell_load_at"><a class="ref-name" href="#std-rt-cell_load_at">std.rt.cell_load_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L103" target="_blank" rel="noopener" title="std.rt.cell_load_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cell_load_at<T: ?Discard>(addr: u64) -> T
-```
-
-<div class="ref-item" id="std-rt-cell_store_at"><a class="ref-name" href="#std-rt-cell_store_at">std.rt.cell_store_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L105" target="_blank" rel="noopener" title="std.rt.cell_store_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cell_store_at<T: ?Discard>(addr: u64, move val: T)
-```
-
-<div class="ref-item" id="std-rt-empty_backing"><a class="ref-name" href="#std-rt-empty_backing">std.rt.empty_backing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L50" target="_blank" rel="noopener" title="std.rt.empty_backing on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.empty_backing<T: ?Discard>() -> std.rt.BorrowBacking<T>
-```
-
-The backing that lends nothing: every [`std.rt.borrow_backing_at`](std-sync.html#std-rt-borrow_backing_at) on it traps.
-
-<div class="ref-item" id="std-rt-io_slot_bind"><a class="ref-name" href="#std-rt-io_slot_bind">std.rt.io_slot_bind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/io_slot.blood#L394" target="_blank" rel="noopener" title="std.rt.io_slot_bind on GitHub">std/sync/io_slot.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.io_slot_bind(mut s: IoSlot, page: u64, slot: u64) -> bool
-```
-
-Binds `s` to slot `slot` of pool page `page` (`std.rt.pool_ioslot_set_bind_on`), unbinding any
-earlier binding first. `false` (left unbound) when that slot is already bound or out of range.
-
-<div class="ref-item" id="std-rt-mutex_lock_at"><a class="ref-name" href="#std-rt-mutex_lock_at">std.rt.mutex_lock_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L230" target="_blank" rel="noopener" title="std.rt.mutex_lock_at on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_lock_at(state_a: u64, owner_a: u64)
-```
-
-<div class="ref-item" id="std-rt-mutex_lock_no_hint_at"><a class="ref-name" href="#std-rt-mutex_lock_no_hint_at">std.rt.mutex_lock_no_hint_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L238" target="_blank" rel="noopener" title="std.rt.mutex_lock_no_hint_at on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_lock_no_hint_at(state_a: u64, owner_a: u64)
-```
-
-Hint-free, non-allocating runtime mutex acquisition for unwind paths (including VM-reachable
-cancel-hub recovery in `std.tasks`): never calls `enter_blocking` or `pool_block_hint`, while
-still trapping deterministically on same-thread re-entry and `MUTEX_POISONED`.
-
-<div class="ref-item" id="std-rt-mutex_lock_raw"><a class="ref-name" href="#std-rt-mutex_lock_raw">std.rt.mutex_lock_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L161" target="_blank" rel="noopener" title="std.rt.mutex_lock_raw on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_lock_raw(state_a: u64)
-```
-
-Unhooked 3-state futex lock over a `u32` word for runtime internals (lockdep, future
-deterministic scheduler). Never touches `owner_tid`, scheduler hints, or lockdep; traps
-deterministically on `MUTEX_POISONED` (left by a trap an enclosing `@export` frame caught
-while linked via [`std.rt.mutex_raw_try_lock_linked`](std-sync.html#std-rt-mutex_raw_try_lock_linked) or [`std.rt.mutex_raw_swap_lock_linked`](std-sync.html#std-rt-mutex_raw_swap_lock_linked)).
-
-<div class="ref-item" id="std-rt-mutex_raw_swap_lock_linked"><a class="ref-name" href="#std-rt-mutex_raw_swap_lock_linked">std.rt.mutex_raw_swap_lock_linked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L595" target="_blank" rel="noopener" title="std.rt.mutex_raw_swap_lock_linked on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_raw_swap_lock_linked(state_a: u64, node_a: u64, depth: u64) -> (bool, u64)
-```
-
-Swaps `MUTEX_LOCKED_CONTENDED` into raw word `state_a` and, when the prior state was
-`MUTEX_UNLOCKED` or `MUTEX_POISONED`, links `node_a` (when `depth != 0`) in one uncounted unit.
-Same `(node_a, depth)` and unlock-pairing preconditions as [`std.rt.mutex_raw_try_lock_linked`](std-sync.html#std-rt-mutex_raw_try_lock_linked).
-
-<div class="ref-item" id="std-rt-mutex_raw_try_lock_linked"><a class="ref-name" href="#std-rt-mutex_raw_try_lock_linked">std.rt.mutex_raw_try_lock_linked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L583" target="_blank" rel="noopener" title="std.rt.mutex_raw_try_lock_linked on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_raw_try_lock_linked(state_a: u64, node_a: u64, depth: u64) -> (bool, u64)
-```
-
-Attempts `MUTEX_UNLOCKED -> MUTEX_LOCKED` on raw word `state_a` and, on success, links
-`node_a` (when `depth != 0`) inside one uncounted unit. `(node_a, depth)` must come from an
-enclosing [`std.rt.mutex_unwind_slot`](std-sync.html#std-rt-mutex_unwind_slot) with no active link (never `node_a == 0` when
-`depth != 0`); pair a `true` return with [`std.rt.mutex_raw_unlock_linked`](std-sync.html#std-rt-mutex_raw_unlock_linked).
-
-<div class="ref-item" id="std-rt-mutex_raw_unlock_linked"><a class="ref-name" href="#std-rt-mutex_raw_unlock_linked">std.rt.mutex_raw_unlock_linked</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L603" target="_blank" rel="noopener" title="std.rt.mutex_raw_unlock_linked on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_raw_unlock_linked(state_a: u64, tok: u64)
-```
-
-Unlinks `tok` and releases raw lock word `state_a` inside one uncounted unit.
-
-<div class="ref-item" id="std-rt-mutex_try_lock_at"><a class="ref-name" href="#std-rt-mutex_try_lock_at">std.rt.mutex_try_lock_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L332" target="_blank" rel="noopener" title="std.rt.mutex_try_lock_at on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_try_lock_at(state_a: u64, owner_a: u64) -> bool
-```
-
-<div class="ref-item" id="std-rt-mutex_unlock_at"><a class="ref-name" href="#std-rt-mutex_unlock_at">std.rt.mutex_unlock_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L364" target="_blank" rel="noopener" title="std.rt.mutex_unlock_at on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_unlock_at(state_a: u64, owner_a: u64)
-```
-
-<div class="ref-item" id="std-rt-mutex_unlock_raw"><a class="ref-name" href="#std-rt-mutex_unlock_raw">std.rt.mutex_unlock_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L199" target="_blank" rel="noopener" title="std.rt.mutex_unlock_raw on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_unlock_raw(state_a: u64)
-```
-
-Releases a lock acquired with [`std.rt.mutex_lock_raw`](std-sync.html#std-rt-mutex_lock_raw).
-
-<div class="ref-item" id="std-rt-mutex_unwind_enter"><a class="ref-name" href="#std-rt-mutex_unwind_enter">std.rt.mutex_unwind_enter</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L467" target="_blank" rel="noopener" title="std.rt.mutex_unwind_enter on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_unwind_enter(node_a: u64) -> u64
-```
-
-Links `node_a` (a caller-frame `MutexUnwindNode`'s address) at this thread's
-held-critical-section head and returns the previous head, the token
-[`std.rt.mutex_unwind_leave`](std-sync.html#std-rt-mutex_unwind_leave) restores. Skips TLS linking when `depth == 0` (no enclosing
-`@export` trap-unwind frame, matching `std.tasks`) or under the VM.
-
-<div class="ref-item" id="std-rt-mutex_unwind_leave"><a class="ref-name" href="#std-rt-mutex_unwind_leave">std.rt.mutex_unwind_leave</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L478" target="_blank" rel="noopener" title="std.rt.mutex_unwind_leave on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_unwind_leave(token: u64)
-```
-
-Pops back to `token`, the head [`std.rt.mutex_unwind_enter`](std-sync.html#std-rt-mutex_unwind_enter) reported: this section's `T` is
-written back, so the trap-unwind guard must no longer poison it.
-
-<div class="ref-item" id="std-rt-mutex_unwind_slot"><a class="ref-name" href="#std-rt-mutex_unwind_slot">std.rt.mutex_unwind_slot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L559" target="_blank" rel="noopener" title="std.rt.mutex_unwind_slot on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_unwind_slot<R: ?Discard>(body: (u64, u64) -> R from { body } fails E) -> R fails E
-```
-
-Allocates a blank caller-frame `MutexUnwindNode` and passes `(node_a, depth)` to `body`
-(`node_a == 0` when `depth == 0`) for use with [`std.rt.mutex_raw_try_lock_linked`](std-sync.html#std-rt-mutex_raw_try_lock_linked),
-[`std.rt.mutex_raw_swap_lock_linked`](std-sync.html#std-rt-mutex_raw_swap_lock_linked), and [`std.rt.mutex_raw_unlock_linked`](std-sync.html#std-rt-mutex_raw_unlock_linked). Callers must hold
-at most one active link per `node_a`, must not reuse `depth` inside a nested `@export` frame,
-and must pair every winning acquire with `defer std.rt.mutex_raw_unlock_linked` before `body`
-exits.
-
-<div class="ref-item" id="std-rt-mutex_with_at"><a class="ref-name" href="#std-rt-mutex_with_at">std.rt.mutex_with_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood#L541" target="_blank" rel="noopener" title="std.rt.mutex_with_at on GitHub">std/sync/mutex.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mutex_with_at<R: ?Discard>(state_a: u64, owner_a: u64, body: () -> R from { body } fails E) -> R fails E
-```
-
-Runs `body` under the raw `(state_a, owner_a)` mutex with acquire+link and unlink+unlock fused
-in uncounted helpers, so a trap caught by an enclosing `@export` frame always poisons the lock.
-
-<div class="ref-item" id="std-rt-park_u32"><a class="ref-name" href="#std-rt-park_u32">std.rt.park_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L100" target="_blank" rel="noopener" title="std.rt.park_u32 on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.park_u32(addr: u64, expected: u32)
-```
-
-<div class="ref-item" id="std-rt-park_u32_raw"><a class="ref-name" href="#std-rt-park_u32_raw">std.rt.park_u32_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L97" target="_blank" rel="noopener" title="std.rt.park_u32_raw on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.park_u32_raw(addr: u64, expected: u32)
-```
-
-Unhooked futex primitives for runtime internals (lockdep, once latches, deterministic scheduler).
-
-<div class="ref-item" id="std-rt-rt_slice_mut_at"><a class="ref-name" href="#std-rt-rt_slice_mut_at">std.rt.rt_slice_mut_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L104" target="_blank" rel="noopener" title="std.rt.rt_slice_mut_at on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.rt_slice_mut_at<T>(addr: u64) -> [T]
-```
-
-<div class="ref-item" id="std-rt-shared_atomic_addr"><a class="ref-name" href="#std-rt-shared_atomic_addr">std.rt.shared_atomic_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L399" target="_blank" rel="noopener" title="std.rt.shared_atomic_addr on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.shared_atomic_addr<T: std.Copy>(s: Shared<Atomic<T>>) -> u64
-```
-
-The boxed atomic's address (std realm): CAS/load/store without a lock.
-
-<div class="ref-item" id="std-rt-shared_clone_at"><a class="ref-name" href="#std-rt-shared_clone_at">std.rt.shared_clone_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L416" target="_blank" rel="noopener" title="std.rt.shared_clone_at on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.shared_clone_at<T: ?Discard + std.Portable + std.Shareable>(raw: u64) -> Shared<T>
-```
-
-<div class="ref-item" id="std-rt-shared_mutex_clone_at"><a class="ref-name" href="#std-rt-shared_mutex_clone_at">std.rt.shared_mutex_clone_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L433" target="_blank" rel="noopener" title="std.rt.shared_mutex_clone_at on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.shared_mutex_clone_at<T: std.Portable>(raw: u64) -> Shared<Mutex<T>>
-```
-
-<div class="ref-item" id="std-rt-shared_mutex_raw_ptr"><a class="ref-name" href="#std-rt-shared_mutex_raw_ptr">std.rt.shared_mutex_raw_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L432" target="_blank" rel="noopener" title="std.rt.shared_mutex_raw_ptr on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.shared_mutex_raw_ptr<T: std.Portable>(s: Shared<Mutex<T>>) -> u64
-```
-
-<div class="ref-item" id="std-rt-shared_off_for"><a class="ref-name" href="#std-rt-shared_off_for">std.rt.shared_off_for</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L85" target="_blank" rel="noopener" title="std.rt.shared_off_for on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.shared_off_for(align: u64) -> u64
-```
-
-Where `T` starts in its aligned box: past the count word, rounded up to its alignment.
-This is the one definition of `Shared<T>`'s payload offset: the box allocators here and in
-`std.rt` use it at run time, and `compiler/llvm/llvm_type_glue.blood` calls it at compile time
-for the drop glue's payload `getelementptr`, so a box's payload can never move in one place only.
-Tiny, so `@inline(always)` folds it across `--lto=off` units.
-
-<div class="ref-item" id="std-rt-shared_raw_ptr"><a class="ref-name" href="#std-rt-shared_raw_ptr">std.rt.shared_raw_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L415" target="_blank" rel="noopener" title="std.rt.shared_raw_ptr on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.shared_raw_ptr<T: ?Discard + std.Portable + std.Shareable>(s: Shared<T>) -> u64
-```
-
-Std-realm raw address bridge for `par_map` workers (Law S3/S4: sealed from `Realm.User`).
-
-<div class="ref-item" id="std-rt-shared_with_at"><a class="ref-name" href="#std-rt-shared_with_at">std.rt.shared_with_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L419" target="_blank" rel="noopener" title="std.rt.shared_with_at on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.shared_with_at<T: ?Discard + std.Portable + std.Shareable, R>(raw: u64, f: |T| -> R from { f }) -> R
-```
-
-Borrows the payload at `raw` without touching the refcount (std realm). The caller must
-hold a live `Shared<T>` for `raw` across the call, e.g. one pinned per worker round.
-
-<div class="ref-item" id="std-rt-sink_clone_at"><a class="ref-name" href="#std-rt-sink_clone_at">std.rt.sink_clone_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/channel.blood#L384" target="_blank" rel="noopener" title="std.rt.sink_clone_at on GitHub">std/sync/channel.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.sink_clone_at<T: ?Discard + std.Portable>(chan_a: u64) -> Sink<T>
-```
-
-<div class="ref-item" id="std-rt-sink_from_raw"><a class="ref-name" href="#std-rt-sink_from_raw">std.rt.sink_from_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/channel.blood#L308" target="_blank" rel="noopener" title="std.rt.sink_from_raw on GitHub">std/sync/channel.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.sink_from_raw<T: ?Discard + std.Portable>(raw: SinkRaw) -> Sink<T>
-```
-
-<div class="ref-item" id="std-rt-sink_into_raw"><a class="ref-name" href="#std-rt-sink_into_raw">std.rt.sink_into_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/channel.blood#L307" target="_blank" rel="noopener" title="std.rt.sink_into_raw on GitHub">std/sync/channel.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.sink_into_raw<T: ?Discard + std.Portable>(move s: Sink<T>) -> SinkRaw
-```
-
-Std-realm raw `Sink` conversions (Law S3/S4: blocked from `Realm.User` to prevent type confusion).
-`into_raw` hands the sink's reference to the raw handle and `from_raw` takes it back;
-`clone_at` adds a reference.
-
-<div class="ref-item" id="std-rt-vec_backing"><a class="ref-name" href="#std-rt-vec_backing">std.rt.vec_backing</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood#L57" target="_blank" rel="noopener" title="std.rt.vec_backing on GitHub">std/sync/shared.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.vec_backing<T: ?Discard>(v: Vec<T>) -> std.rt.BorrowBacking<T>
-```
-
-`v`'s items, for [`std.rt.borrow_backing_at`](std-sync.html#std-rt-borrow_backing_at) while `v` is neither moved out of its heap
-block nor written. Empty for an empty `v`, and under the BIR VM, whose values have no raw
-address: a caller then keeps its owned path.
-
-<div class="ref-item" id="std-rt-wake_all_u32"><a class="ref-name" href="#std-rt-wake_all_u32">std.rt.wake_all_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L102" target="_blank" rel="noopener" title="std.rt.wake_all_u32 on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wake_all_u32(addr: u64)
-```
-
-<div class="ref-item" id="std-rt-wake_all_u32_raw"><a class="ref-name" href="#std-rt-wake_all_u32_raw">std.rt.wake_all_u32_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L99" target="_blank" rel="noopener" title="std.rt.wake_all_u32_raw on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wake_all_u32_raw(addr: u64)
-```
-
-<div class="ref-item" id="std-rt-wake_one_u32"><a class="ref-name" href="#std-rt-wake_one_u32">std.rt.wake_one_u32</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L101" target="_blank" rel="noopener" title="std.rt.wake_one_u32 on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wake_one_u32(addr: u64)
-```
-
-<div class="ref-item" id="std-rt-wake_one_u32_raw"><a class="ref-name" href="#std-rt-wake_one_u32_raw">std.rt.wake_one_u32_raw</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L98" target="_blank" rel="noopener" title="std.rt.wake_one_u32_raw on GitHub">std/sync/atomic.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.wake_one_u32_raw(addr: u64)
-```
-
 <div class="ref-item" id="std-sync-fence"><a class="ref-name" href="#std-sync-fence">std.sync.fence</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood#L29" target="_blank" rel="noopener" title="std.sync.fence on GitHub">std/sync/atomic.blood ↗</a></div>
 
 ```blood sig
@@ -1963,16 +1578,16 @@ before `_longjmp` and poisons every section the skipped `defer` would have unloc
 
 | File | Items |
 |---|---|
-| [std/sync/atomic.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood) | 34 |
+| [std/sync/atomic.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/atomic.blood) | 17 |
 | [std/sync/barrier.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/barrier.blood) | 4 |
 | [std/sync/cache_padded.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/cache_padded.blood) | 4 |
-| [std/sync/channel.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/channel.blood) | 40 |
+| [std/sync/channel.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/channel.blood) | 37 |
 | [std/sync/flight.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/flight.blood) | 8 |
-| [std/sync/io_slot.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/io_slot.blood) | 25 |
+| [std/sync/io_slot.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/io_slot.blood) | 24 |
 | [std/sync/latch.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/latch.blood) | 9 |
-| [std/sync/mutex.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood) | 34 |
+| [std/sync/mutex.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/mutex.blood) | 21 |
 | [std/sync/pinned.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/pinned.blood) | 1 |
 | [std/sync/semaphore.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/semaphore.blood) | 10 |
-| [std/sync/shared.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood) | 32 |
+| [std/sync/shared.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/shared.blood) | 17 |
 | [std/sync/wait_any.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/wait_any.blood) | 7 |
 | [std/sync/wait_flag.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/sync/wait_flag.blood) | 7 |

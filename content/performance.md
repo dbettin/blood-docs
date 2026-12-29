@@ -13,7 +13,7 @@ To compare old and new code, run both on the same machine and change one thing a
 | The assembly for a function | `blood profile ENTRY --fn NAME --asm` |
 | What allocates, and what's still live at exit | `blood profile ENTRY --alloc`, `--heap-live` |
 | The bounds checks and traps that are left | `blood profile ENTRY --static` |
-| Whether a program got slower | `--save TAG` now, `--compare TAG` later. It exits 2 when instructions, allocations or copies go up |
+| Whether a program got slower | `--save TAG` now, `--compare TAG` later. It exits 2 when instructions, allocations or copies go up, and 1 when no benchmark matches the saved run |
 | The faster of two programs | `--against CMD` runs them in pairs (`--runs` even, 6 or more) |
 | How many checks the compiler removed | `blood profile ENTRY --prove` |
 | What runs most in a PGO profile | `blood profile --profdata PATH` (counts, not time) |

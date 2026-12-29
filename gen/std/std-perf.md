@@ -3,7 +3,7 @@ title: std/perf
 description: Clocks, allocation counters, benchmarks and statistics.
 ---
 
-`std/perf` has 139 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/perf` has 137 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
@@ -1358,18 +1358,6 @@ Reaps child `pid` with `wait4(2)` (retrying `EINTR`) and returns its exit status
 Fails `ENOSYS` on Windows and WASM where POSIX `wait4(2)` does not exist, and `EPERM` when the
 active `std.sys.Process` layer is not [`std.sys.SystemProcess`](std-sys.html#std-sys-SystemProcess).
 
-<div class="ref-item" id="std-rt-perf_self_fd_release"><a class="ref-name" href="#std-rt-perf_self_fd_release">std.rt.perf_self_fd_release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/perf.blood#L1877" target="_blank" rel="noopener" title="std.rt.perf_self_fd_release on GitHub">std/perf.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.perf_self_fd_release(count: u32)
-```
-
-<div class="ref-item" id="std-rt-perf_self_fd_try_acquire"><a class="ref-name" href="#std-rt-perf_self_fd_try_acquire">std.rt.perf_self_fd_try_acquire</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/perf.blood#L1863" target="_blank" rel="noopener" title="std.rt.perf_self_fd_try_acquire on GitHub">std/perf.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.perf_self_fd_try_acquire(want: u32) -> bool
-```
-
 
 ## Constants
 
@@ -1438,7 +1426,7 @@ Most slots (`num_cmds * rounds`) `build_abba_schedule` allocates for one schedul
 
 | File | Items |
 |---|---|
-| [std/perf.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/perf.blood) | 56 |
+| [std/perf.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/perf.blood) | 54 |
 | [std/perf/bench.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/perf/bench.blood) | 23 |
 | [std/perf/epoch_lock.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/perf/epoch_lock.blood) | 14 |
 | [std/perf/paired.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/perf/paired.blood) | 19 |

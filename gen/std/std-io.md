@@ -1,6 +1,6 @@
 ---
 title: std/io
-description: Buffered line readers over file descriptors.
+description: Line readers for stdin and file descriptors, and buffered stdout.
 ---
 
 `std/io` has 40 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.

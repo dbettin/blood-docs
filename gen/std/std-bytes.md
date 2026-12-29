@@ -3,7 +3,7 @@ title: std/bytes
 description: std.bytes.Bytes and Reader: building and parsing binary data and text.
 ---
 
-`std/bytes` has 252 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/bytes` has 251 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
@@ -2774,16 +2774,6 @@ std.sys.Stdio.write_out("héllo is valid\n")?
 try { std.bytes.validate_utf8(b"abc\x80def")? } catch { e => { std.sys.Stdio.write_out("abc\\x80def: $e\n")? } }
 ```
 
-<div class="ref-item" id="std-rt-win_read_at_into"><a class="ref-name" href="#std-rt-win_read_at_into">std.rt.win_read_at_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/bytes.blood#L1734" target="_blank" rel="noopener" title="std.rt.win_read_at_into on GitHub">std/bytes.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.win_read_at_into(raw: i32, at: u64, len: u64, mut into: std.bytes.Bytes) -> u64 fails { std.os.Errno }
-```
-
-Appends up to `len` bytes from `raw` at `at` directly into `into`'s spare tail on Windows
-(backing `SystemFs.read_at`). Rejects `at > MAX_FILE_LEN` with `EINVAL` and clamps `len` to
-`MAX_FILE_LEN - at` before reserving.
-
 <div class="ref-item" id="std-store_u24_be"><a class="ref-name" href="#std-store_u24_be">std.store_u24_be</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/bytes.blood#L1134" target="_blank" rel="noopener" title="std.store_u24_be on GitHub">std/bytes.blood ↗</a></div>
 
 ```blood sig
@@ -3250,7 +3240,7 @@ and resets `v.len()` to `0`, keeping `cap`.
 
 | File | Items |
 |---|---|
-| [std/bytes.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/bytes.blood) | 182 |
+| [std/bytes.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/bytes.blood) | 181 |
 | [std/bytes/cursor.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/bytes/cursor.blood) | 25 |
 | [std/bytes/ops.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/bytes/ops.blood) | 30 |
 | [std/bytes/set.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/bytes/set.blood) | 15 |
