@@ -3,7 +3,7 @@ title: What Blood protects
 description: Blood checks memory safety and package permissions at compile time. It's pre-alpha, though: the checker has known gaps and the cryptography is unaudited.
 ---
 
-Blood is designed so that safe code can't corrupt memory and a dependency can't reach your files or the network unless you let it. The checker is early pre-alpha, though. It still accepts some unsafe programs. Blood's authors also say not to use its cryptography or TLS in production. Most of these details come from Blood's [security policy](https://github.com/anomalyco/blood/blob/v{{VERSION}}/.github/SECURITY.md) for 0.0.24.
+Blood is designed so that safe code can't corrupt memory and a dependency can't reach your files or the network unless you let it. The checker is early pre-alpha, though. It still accepts some unsafe programs. Blood's authors also say not to use its cryptography or TLS in production. Most of these details come from Blood's [security policy](https://github.com/anomalyco/blood/blob/v{{VERSION}}/.github/SECURITY.md) for 0.0.26.
 
 | Area | What Blood does | What it doesn't do |
 |---|---|---|

@@ -40,7 +40,7 @@ The standard library, [`std`](std), covers JSON, gzip, Deflate and Zstandard, ha
 > [!WARNING]
 > Packages marked *early* have had the least testing and use. Expect more bugs and API changes in them. Nobody has audited Blood's cryptography or TLS: `std.crypto`, BLAKE3 in `std.hash`, `tls`, `crypto`, `bls`, `kzg`, `merkle`, `secp256k1`, and anything built on them, such as `jwt`. Don't use them in production.
 
-Each package name links to its folder in the Blood repository at v{{VERSION}}, where most have a README. The groups and the *early* marks follow [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/pkg/README.md). A name with a dot, such as `sql.sqlite`, is a separate package that you add on its own.
+Each package name links to its folder in the Blood repository at v{{VERSION}}, where most have a README. The groups and the *early* marks follow [`pkg/README.md`](https://github.com/anomalyco/blood/blob/v{{VERSION}}/pkg/README.md). The *alpha* marks come from the packages' own READMEs. A name with a dot, such as `sql.sqlite`, is a separate package that you add on its own.
 
 ## Data formats
 
@@ -54,7 +54,7 @@ Each package name links to its folder in the Blood repository at v{{VERSION}}, w
 - [`mermaid`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/mermaid): Mermaid diagrams, laid out and exported as SVG
 - [`msgpack`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/msgpack) *(early)*: MessagePack encoding and decoding
 - [`parquet`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/parquet) *(early)*: Reads Apache Parquet files
-- [`pdf`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pdf): Reads, splits and merges PDFs, and extracts raw text
+- [`pdf`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pdf) *(alpha)*: Reads, splits and merges PDFs, and extracts raw text
 - [`proto`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/proto): Protobuf encoding and decoding
 - [`proto.gen`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/proto/gen): Protobuf code generation
 - [`semver`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/semver) *(early)*: Semantic versions and version requirements
@@ -106,7 +106,7 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 - [`grammar`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/grammar): Constrains model output to a JSON Schema, regex or EBNF grammar
 - [`regex`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/regex): Regular expressions
 - [`syntax`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/syntax): A fast lexer for highlighting ten languages
-- [`tree_sitter`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tree_sitter): Runs Tree-sitter grammars, with incremental edits
+- [`tree_sitter`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/tree_sitter) *(alpha)*: Runs Tree-sitter grammars, with incremental edits. It reads grammars only as prebuilt `.bstb` tables, and Blood ships no tool to make them
 
 ## Collections and numbers
 
@@ -170,7 +170,7 @@ Hashes, SHA-2, AES-GCM, ChaCha20 and Ed25519 are in `std.hash` and `std.crypto`.
 - [`motion`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/motion): Springs, easing curves and sequences
 - [`noise`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/noise): Seeded procedural noise
 - [`shader`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/shader): WGSL fragment shaders that also run on the CPU
-- [`svg`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/svg): Parses SVG and draws it on the CPU
+- [`svg`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/svg) *(alpha)*: Parses SVG and draws it on the CPU
 - [`time`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/time): Time zones
 - [`timeline`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/timeline): Frame and shutter timing for video
 

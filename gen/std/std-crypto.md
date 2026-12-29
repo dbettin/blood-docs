@@ -3,7 +3,7 @@ title: std/crypto
 description: SHA-1/2/3, BLAKE2, AES-GCM, ChaCha20-Poly1305, Ed25519, X25519, HMAC, HKDF, Argon2. Unaudited.
 ---
 
-`std/crypto` has 405 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/crypto` has 404 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
@@ -3384,22 +3384,6 @@ returning on both success and failure. Callers wanting to avoid returning secret
 `fails` (or copying into a linear `Secret`) should prefer this function over
 `x25519_shared`.
 
-<div class="ref-item" id="std-rt-crypto_volatile_zero_vec_u8"><a class="ref-name" href="#std-rt-crypto_volatile_zero_vec_u8">std.rt.crypto_volatile_zero_vec_u8</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/crypto/secret.blood#L287" target="_blank" rel="noopener" title="std.rt.crypto_volatile_zero_vec_u8 on GitHub">std/crypto/secret.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.crypto_volatile_zero_vec_u8(mut v: Vec<u8>)
-```
-
-Overwrites the entire backing allocation `[0..cap)` of `v` (including spare tail bytes left
-behind by `pop`, `truncate`, or `clear`) via `std.mem.volatile_zero` with zero reallocation,
-then truncates `v` to length `0`.
-
-Under the BIR VM (`std.perf.steps() != 0`), raw memory loads (`rt_load_u64`) are unavailable
-and `heap_grow_bytes` zeroes any re-exposed capacity automatically, so the VM path zeroes
-`[0..len)` via `std.mem.volatile_zero` and truncates to `0`. Natively `std.perf.steps()`
-emits constant `0`, so LLVM `-O3` folds the VM branch away completely and zeroes `[0..cap)`
-in place with zero heap allocations.
-
 
 ## Constants
 
@@ -3922,7 +3906,7 @@ X25519 scalar, public key, and shared-secret length in bytes (RFC 7748 §5).
 | [std/crypto/pbkdf2.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/crypto/pbkdf2.blood) | 10 |
 | [std/crypto/redacted.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/crypto/redacted.blood) | 6 |
 | [std/crypto/scrypt.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/crypto/scrypt.blood) | 18 |
-| [std/crypto/secret.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/crypto/secret.blood) | 26 |
+| [std/crypto/secret.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/crypto/secret.blood) | 25 |
 | [std/crypto/sha1.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/crypto/sha1.blood) | 11 |
 | [std/crypto/sha256.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/crypto/sha256.blood) | 11 |
 | [std/crypto/sha3.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/crypto/sha3.blood) | 91 |

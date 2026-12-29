@@ -3,7 +3,7 @@ title: std/hot
 description: Hot reloading of code into a running host.
 ---
 
-`std/hot` has 70 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/hot` has 43 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
@@ -80,17 +80,6 @@ Name `qualified` the way every generation of an image names it: BLAKE3 of the pa
 bytes as four little-endian words. Naming allocates nothing and reads no address.
 
 </div>
-
-<div class="ref-item" id="std-rt-HotCellHeader"><a class="ref-name" href="#std-rt-HotCellHeader">std.rt.HotCellHeader</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L358" target="_blank" rel="noopener" title="std.rt.HotCellHeader on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub struct std.rt.HotCellHeader { magic: u64, gen: u64, size: u64, align: u64 }
-```
-
-What stands in a cell before its payload; a handle opens the cell only if every word matches.
-`magic` is `HOT_SLOT_LIVE_MAGIC` in every live cell, shared or not, and becomes
-`HOT_SLOT_DEAD_MAGIC` just before the cell is freed. `@repr(C)`: a cell outlives a hot reload,
-so both images have to agree where each word stands.
 
 
 ## Enums
@@ -372,220 +361,6 @@ same-thread `box_put`/`try_box_put` cannot replace the value or return the slot 
 right before publishing `IDLE`) so a trapped callback transitions `BUSY -> TAKEN` (owned by
 this thread) instead of stranding the slot `BUSY`.
 
-<div class="ref-item" id="std-rt-hot_cell_wipe"><a class="ref-name" href="#std-rt-hot_cell_wipe">std.rt.hot_cell_wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L654" target="_blank" rel="noopener" title="std.rt.hot_cell_wipe on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_cell_wipe(at: u64, len: u64)
-```
-
-Volatile-zeroes the `len` payload bytes of a retiring cell at `at`, so the allocator never
-gets back a block still holding a moved-out value's bytes. The BIR VM has no raw byte slices,
-so the wipe is skipped there, as in `str_zeroize`.
-
-<div class="ref-item" id="std-rt-hot_current_tid"><a class="ref-name" href="#std-rt-hot_current_tid">std.rt.hot_current_tid</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L50" target="_blank" rel="noopener" title="std.rt.hot_current_tid on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_current_tid() -> u64
-```
-
-<div class="ref-item" id="std-rt-hot_gen_next"><a class="ref-name" href="#std-rt-hot_gen_next">std.rt.hot_gen_next</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L106" target="_blank" rel="noopener" title="std.rt.hot_gen_next on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_gen_next(gen: u64) -> u64
-```
-
-The next generation of a released slot: only the 20-bit slot generation advances, so the image
-tag every handle of this table carries never changes. It never wraps: past `HOT_SLOT_GEN_MAX`
-it answers the image tag with slot generation `0`, the retired sentinel no handle is minted
-with, and `hot_slot_release` parks the slot there instead of recycling it.
-
-<div class="ref-item" id="std-rt-hot_img_tag"><a class="ref-name" href="#std-rt-hot_img_tag">std.rt.hot_img_tag</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L86" target="_blank" rel="noopener" title="std.rt.hot_img_tag on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_img_tag(tbase: u64) -> u64
-```
-
-The 28-bit image tag of the table at `tbase`: SplitMix64 over the table's own address and the
-calling image's `RtRoot` address. Two independently loaded `--cdylib` images have disjoint
-`RtRoot`s and disjoint `mmap` tables, so their tags differ; hot-reload `--dylib` generations
-behind one host root share both and so share a tag. `0` means "no tag", so a folded zero
-becomes `1`.
-
-<div class="ref-item" id="std-rt-hot_raw_from_leased"><a class="ref-name" href="#std-rt-hot_raw_from_leased">std.rt.hot_raw_from_leased</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L644" target="_blank" rel="noopener" title="std.rt.hot_raw_from_leased on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_raw_from_leased(entry: u64, gen: u64) -> u64
-```
-
-Reconstruct the `(gen << 16) | slot` handle of an active lease before retiring its cell.
-
-<div class="ref-item" id="std-rt-hot_slot_busy_taken"><a class="ref-name" href="#std-rt-hot_slot_busy_taken">std.rt.hot_slot_busy_taken</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L563" target="_blank" rel="noopener" title="std.rt.hot_slot_busy_taken on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_busy_taken(gen: u64) -> (u64, u64)
-```
-
-Returns `((gen << HOT_GEN_SHIFT) | HOT_STATE_BUSY, (gen << HOT_GEN_SHIFT) | HOT_STATE_TAKEN)`
-so `std.hot`'s unwind node states the tag-word encoding once.
-
-<div class="ref-item" id="std-rt-hot_slot_claim"><a class="ref-name" href="#std-rt-hot_slot_claim">std.rt.hot_slot_claim</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L518" target="_blank" rel="noopener" title="std.rt.hot_slot_claim on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_claim(raw: u64, expected_state: u64, off: u64, size: u64, align: u64, box_tag: (u64, u64)) -> u64
-```
-
-Trapping claim: `Invalid` and `Busy` alike fold into `0`, so every caller keeps its trap or
-`Option.None` exactly as before while [`hot_slot_claim_status`] carries the three-way answer
-[`std.hot.try_box_claim`] reports.
-
-<div class="ref-item" id="std-rt-hot_slot_claim_and_link"><a class="ref-name" href="#std-rt-hot_slot_claim_and_link">std.rt.hot_slot_claim_and_link</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L596" target="_blank" rel="noopener" title="std.rt.hot_slot_claim_and_link on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_claim_and_link(entry: u64, gen: u64, node_a: u64, depth: u64) -> (bool, u64)
-```
-
-Attempts the `IDLE -> BUSY` `AcqRel`/`Acquire` CAS for `(entry, gen)` and, on success when
-`depth != 0 && node_a != 0`, fills the 5-word caller-frame unwind node at `node_a` and links it
-onto [`std.hot.TLS_HELD_HOT_LEASE`](std-hot.html#std-hot-TLS_HELD_HOT_LEASE), returning `(true, prev_head)`. When `depth != 0`, reads
-[`std.hot.TLS_HOT_LEASE_UNWIND_ABI`](std-hot.html#std-hot-TLS_HOT_LEASE_UNWIND_ABI) and refuses before the CAS on any ABI mismatch so neither
-the slot nor [`std.hot.TLS_HELD_HOT_LEASE`](std-hot.html#std-hot-TLS_HELD_HOT_LEASE) is touched. On CAS failure or mismatch returns
-`(false, std.hot.HOT_LEASE_UNWIND_SKIP)`.
-
-Matched by `SymbolHash` in `compiler.unit_name_is_step_uncounted` (never step-counted, even
-inside a `@budget(max_steps)` cone); `@cold` emits `cold noinline` and prevents leaf mirroring.
-Uses direct `@intrinsic`s only (`rt_tls_addr` plus `rt_load_u64`/`rt_store_u64`) under
-`@overflow(wrap)` with zero helper calls so no out-of-line `StepCount.Shared` check,
-heap/copy check, or trap can intervene between the CAS and the TLS publish.
-
-<div class="ref-item" id="std-rt-hot_slot_claim_status"><a class="ref-name" href="#std-rt-hot_slot_claim_status">std.rt.hot_slot_claim_status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L508" target="_blank" rel="noopener" title="std.rt.hot_slot_claim_status on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_claim_status(raw: u64, expected_state: u64, off: u64, size: u64, align: u64, box_tag: (u64, u64)) -> u64
-```
-
-The one claim core: validate `raw` from `expected_state` (`1=IDLE` or `2=TAKEN`), CAS it into
-`BUSY (3)`, and answer `HOT_CLAIM_INVALID`, `HOT_CLAIM_BUSY`, or the aligned cell pointer.
-
-<div class="ref-item" id="std-rt-hot_slot_finish_put"><a class="ref-name" href="#std-rt-hot_slot_finish_put">std.rt.hot_slot_finish_put</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L662" target="_blank" rel="noopener" title="std.rt.hot_slot_finish_put on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_finish_put(raw: u64)
-```
-
-Publishes `IDLE` after `box_put`, resetting `owner_tid` back to `HOT_OWNER_ANY` for shared
-handles so another thread may claim it next with full `Release`/`Acquire` synchronization.
-
-<div class="ref-item" id="std-rt-hot_slot_lease_idle"><a class="ref-name" href="#std-rt-hot_slot_lease_idle">std.rt.hot_slot_lease_idle</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L489" target="_blank" rel="noopener" title="std.rt.hot_slot_lease_idle on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_lease_idle(raw: u64, off: u64, size: u64, align: u64, tag_lo: u64, tag_hi: u64) -> (u64, u64)
-```
-
-Inline uncontended `SHARED` `IDLE` fast path returning `(status_or_ptr, entry)`, with unwind
-tracking disabled (`depth == 0`).
-
-<div class="ref-item" id="std-rt-hot_slot_lease_idle_scoped"><a class="ref-name" href="#std-rt-hot_slot_lease_idle_scoped">std.rt.hot_slot_lease_idle_scoped</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L440" target="_blank" rel="noopener" title="std.rt.hot_slot_lease_idle_scoped on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_lease_idle_scoped(raw: u64, off: u64, size: u64, align: u64, tag_lo: u64, tag_hi: u64, node_a: u64, depth: u64) -> (u64, u64, u64)
-```
-
-Inline uncontended `SHARED` `IDLE` fast path returning `(status_or_ptr, entry, tok)`:
-1 Acquire load of `entry`, branchless same-cache-line shape/tag validation (so wrong-type
-probers never flip `entry` to `BUSY`), 1 `AcqRel` CAS (or `hot_slot_claim_and_link` when
-`depth != 0`), and the cell-header check (rolling back via
-`hot_slot_unclaim_and_unlink` if `tok != HOT_LEASE_UNWIND_SKIP`).
-
-<div class="ref-item" id="std-rt-hot_slot_lease_status"><a class="ref-name" href="#std-rt-hot_slot_lease_status">std.rt.hot_slot_lease_status</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L495" target="_blank" rel="noopener" title="std.rt.hot_slot_lease_status on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_lease_status(raw: u64, expected_state: u64, off: u64, size: u64, align: u64, tag_lo: u64, tag_hi: u64) -> (u64, u64)
-```
-
-<div class="ref-item" id="std-rt-hot_slot_leased_ok"><a class="ref-name" href="#std-rt-hot_slot_leased_ok">std.rt.hot_slot_leased_ok</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L542" target="_blank" rel="noopener" title="std.rt.hot_slot_leased_ok on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_leased_ok(raw: u64, entry: u64, ptr: u64, gen: u64, off: u64, size: u64, align: u64, box_tag: (u64, u64)) -> bool
-```
-
-Re-verifies an active `BUSY` lease before a scoped borrow restores its payload and publishes
-`IDLE`: checks handle/table bounds, matching `entry` and `gen`, `BUSY` state, slot metadata,
-owner invariant (`HOT_OWNER_ANY` for shared, `hot_self_tid()` for thread-pinned), cached `ptr`,
-and the 32-byte cell header.
-
-<div class="ref-item" id="std-rt-hot_slot_mark_taken"><a class="ref-name" href="#std-rt-hot_slot_mark_taken">std.rt.hot_slot_mark_taken</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L526" target="_blank" rel="noopener" title="std.rt.hot_slot_mark_taken on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_mark_taken(raw: u64)
-```
-
-Stamps the claiming thread as the active taker and publishes `TAKEN`, so only this thread
-can call `box_put` while the value is checked out (including for shared `Portable` handles).
-
-<div class="ref-item" id="std-rt-hot_slot_peek_ptr"><a class="ref-name" href="#std-rt-hot_slot_peek_ptr">std.rt.hot_slot_peek_ptr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L701" target="_blank" rel="noopener" title="std.rt.hot_slot_peek_ptr on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_peek_ptr(raw: u64) -> u64
-```
-
-<div class="ref-item" id="std-rt-hot_slot_peek_state"><a class="ref-name" href="#std-rt-hot_slot_peek_state">std.rt.hot_slot_peek_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L719" target="_blank" rel="noopener" title="std.rt.hot_slot_peek_state on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_peek_state(raw: u64) -> u64
-```
-
-<div class="ref-item" id="std-rt-hot_slot_publish"><a class="ref-name" href="#std-rt-hot_slot_publish">std.rt.hot_slot_publish</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L253" target="_blank" rel="noopener" title="std.rt.hot_slot_publish on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_publish(slot: u64, gen: u64, ptr: u64, size: u64, align: u64, box_tag: (u64, u64), shared: bool) -> u64
-```
-
-Writes the slot's metadata and publishes `(gen << HOT_GEN_SHIFT) | slot` in `IDLE`, answering
-that handle. `0` is only reachable for a slot outside the published table, which a bound
-`hot_slot_reserve` never returns — the base lands in `ROOT_HOT_TBL_BASE` once and is never
-reset — so every published handle names a live slot by construction.
-
-<div class="ref-item" id="std-rt-hot_slot_release"><a class="ref-name" href="#std-rt-hot_slot_release">std.rt.hot_slot_release</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L679" target="_blank" rel="noopener" title="std.rt.hot_slot_release on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_release(raw: u64)
-```
-
-Clears the slot's metadata, publishes it `FREE` at `hot_gen_next`, and recycles it onto the
-free list — or, when that next generation is the retired sentinel, leaves it off the list so the
-table never hands it out again.
-
-<div class="ref-item" id="std-rt-hot_slot_reserve"><a class="ref-name" href="#std-rt-hot_slot_reserve">std.rt.hot_slot_reserve</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L234" target="_blank" rel="noopener" title="std.rt.hot_slot_reserve on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_reserve() -> (u64, u64)
-```
-
-<div class="ref-item" id="std-rt-hot_slot_unclaim_and_unlink"><a class="ref-name" href="#std-rt-hot_slot_unclaim_and_unlink">std.rt.hot_slot_unclaim_and_unlink</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L634" target="_blank" rel="noopener" title="std.rt.hot_slot_unclaim_and_unlink on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_unclaim_and_unlink(entry: u64, gen: u64, tok: u64)
-```
-
-Restores [`std.hot.TLS_HELD_HOT_LEASE`](std-hot.html#std-hot-TLS_HELD_HOT_LEASE) to `tok` (when `tok != std.hot.HOT_LEASE_UNWIND_SKIP`)
-immediately before publishing `IDLE` for `(entry, gen)` with `Release` ordering.
-
-Unlinking before publishing `IDLE` ensures a trap after another thread re-claims the same
-`(entry, gen)` cannot see a stale node and clobber its `BUSY` lease to `TAKEN`. Matched by
-`SymbolHash` in `compiler.unit_name_is_step_uncounted` and kept `@cold` (`cold noinline`, never
-mirrored as a leaf), calling only direct `@intrinsic`s (`rt_tls_addr` and `rt_store_u64`)
-under `@overflow(wrap)` so no out-of-line `StepCount.Shared` check, heap/copy check, or trap
-can intervene between the TLS restore and the `IDLE` store.
-
-<div class="ref-item" id="std-rt-hot_slot_unclaim_leased"><a class="ref-name" href="#std-rt-hot_slot_unclaim_leased">std.rt.hot_slot_unclaim_leased</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L571" target="_blank" rel="noopener" title="std.rt.hot_slot_unclaim_leased on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.hot_slot_unclaim_leased(entry: u64, gen: u64)
-```
-
-Only for a linear lease: this generation is still exclusively `BUSY`, `entry` is the
-immutable slot address, and `gen` is the verified 48-bit generation carried from claim.
-
 
 ## Constants
 
@@ -683,44 +458,10 @@ pub const std.hot.TLS_HOT_LEASE_UNWIND_ABI: u64
 ignores `TLS_HELD_HOT_LEASE`; tracked scoped-borrow claims refuse to flip a slot `BUSY` or
 read/write `TLS_HELD_HOT_LEASE` unless this word equals `HOT_LEASE_UNWIND_ABI`.
 
-<div class="ref-item" id="std-rt-HOT_CLAIM_BUSY"><a class="ref-name" href="#std-rt-HOT_CLAIM_BUSY">std.rt.HOT_CLAIM_BUSY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L38" target="_blank" rel="noopener" title="std.rt.HOT_CLAIM_BUSY on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.HOT_CLAIM_BUSY: u64
-```
-
-[`hot_slot_claim_status`] answer: the handle is live and of this exact type, but its value is
-checked out right now — by this thread, or by any thread for a shared `Portable` handle.
-
-<div class="ref-item" id="std-rt-HOT_CLAIM_INVALID"><a class="ref-name" href="#std-rt-HOT_CLAIM_INVALID">std.rt.HOT_CLAIM_INVALID</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L35" target="_blank" rel="noopener" title="std.rt.HOT_CLAIM_INVALID on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.HOT_CLAIM_INVALID: u64
-```
-
-[`hot_slot_claim_status`] answer: the handle is not a live, matching, reachable slot. Far below
-every aligned cell address, which the slot header puts at `>= 32`.
-
-<div class="ref-item" id="std-rt-HOT_SLOT_DEAD_MAGIC"><a class="ref-name" href="#std-rt-HOT_SLOT_DEAD_MAGIC">std.rt.HOT_SLOT_DEAD_MAGIC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L43" target="_blank" rel="noopener" title="std.rt.HOT_SLOT_DEAD_MAGIC on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.HOT_SLOT_DEAD_MAGIC: u64
-```
-
-Marks a cell that is being freed (`HotCellHeader`), and a slot whose box is gone.
-
-<div class="ref-item" id="std-rt-HOT_SLOT_LIVE_MAGIC"><a class="ref-name" href="#std-rt-HOT_SLOT_LIVE_MAGIC">std.rt.HOT_SLOT_LIVE_MAGIC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood#L40" target="_blank" rel="noopener" title="std.rt.HOT_SLOT_LIVE_MAGIC on GitHub">std/hot/rt.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.HOT_SLOT_LIVE_MAGIC: u64
-```
-
-Marks a live cell (`HotCellHeader`), and the slot of a box that belongs to one thread.
-
 
 ## Trait implementations
 
-<p class="ref-impls"><code id="std-hot-Eq_for_FnToken">impl&lt;F> std.Eq for std.hot.FnToken&lt;F></code> <code id="std-hot-Hash_for_FnToken">impl&lt;F> std.Hash for std.hot.FnToken&lt;F></code> <code id="std-hot-Show_for_FnToken">impl&lt;F> std.Show for std.hot.FnToken&lt;F></code> <code id="std-rt-Eq_for_HotCellHeader">std.Eq for std.rt.HotCellHeader</code></p>
+<p class="ref-impls"><code id="std-hot-Eq_for_FnToken">impl&lt;F> std.Eq for std.hot.FnToken&lt;F></code> <code id="std-hot-Hash_for_FnToken">impl&lt;F> std.Hash for std.hot.FnToken&lt;F></code> <code id="std-hot-Show_for_FnToken">impl&lt;F> std.Show for std.hot.FnToken&lt;F></code></p>
 
 
 ## Files
@@ -728,4 +469,3 @@ Marks a live cell (`HotCellHeader`), and the slot of a box that belongs to one t
 | File | Items |
 |---|---|
 | [std/hot.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/hot.blood) | 43 |
-| [std/hot/rt.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/hot/rt.blood) | 27 |

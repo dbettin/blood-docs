@@ -91,7 +91,7 @@ test "writes into a scratch folder" {
 }
 ```
 
-A failed `assert` or a trap skips `defer` and cleanup. `blood test` gives each native test that touches the host its own temp directory (mode `0700` on Linux and macOS). When the test ends, it deletes that directory along with any folders made under it. A folder you make somewhere else with `new_in` is removed only if the code returns or fails normally.
+A failed `assert` or a trap skips `defer` and cleanup. `blood test` gives native tests that touch the host a temp directory (mode `0700` on Linux and macOS). In 0.0.26, tests that run in parallel can share one, so give each test's files their own names. Blood's next release gives each test a directory of its own. When the test ends, it deletes that directory along with any folders made under it. A folder you make somewhere else with `new_in` is removed only if the code returns or fails normally.
 
 ## Debugging output
 

@@ -3,22 +3,11 @@ title: std/tasks
 description: Tasks, pools, par_map, race, timeouts and cancellation.
 ---
 
-`std/tasks` has 108 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/tasks` has 66 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
 ## Structs
-
-<div class="ref-item" id="std-rt-SlicePin"><a class="ref-name" href="#std-rt-SlicePin">std.rt.SlicePin</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2934" target="_blank" rel="noopener" title="std.rt.SlicePin on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub struct std.rt.SlicePin<T> { slice: [T] }
-```
-
-A mutable slice pool tasks reach by the pin's address ([`std.rt.slice_pin_addr`](std-tasks.html#std-rt-slice_pin_addr)), each through
-a part of it no other task holds, as `par_for_chunks_mut` hands out its chunks. Its owner keeps
-the pin and the slice's storage alive, and reaches the slice only by that address, until every
-task given it has ended.
 
 <div class="ref-item" id="std-tasks-Cancelled"><a class="ref-name" href="#std-tasks-Cancelled">std.tasks.Cancelled</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L10" target="_blank" rel="noopener" title="std.tasks.Cancelled on GitHub">std/tasks.blood ↗</a></div>
 
@@ -35,7 +24,7 @@ pub struct std.tasks.CancelSource
 Standalone, cross-scope cancellation source backed by a refcounted, heap-pinned `CancelHub`.
 
 Unlike `ScopeFrame`, a `CancelSource` is not tied to one lexical `scope { ... }`: it is
-`Portable + Shareable` (through its sealed [`std.rt.AtomicCell`](std-sys.html#std-rt-AtomicCell)), non-`Copy`, and non-discard
+`Portable + Shareable` (through its sealed `std.rt.AtomicCell`), non-`Copy`, and non-discard
 (linear), with no parent hub so it may safely outlive any scope that created it. Call
 `CancelSource.share` to mint an independent owning handle for another task, thread, channel,
 or scope, and spend every handle with `CancelSource.close`; closing one handle does not cancel
@@ -219,7 +208,7 @@ without joining. It sets the scope's cancel flag and fires its cancel hub (and a
 scopes), waking this task and sibling tasks or fibers parked on cancellation-aware waits such as
 `sleep` (which fails with `Cancelled`) or a blocking `Channel` `recv`/`send` (which answers
 as if closed while leaving the channel open, outside a native `defer`; see
-[`std.rt.park_cancel`](std-tasks.html#std-rt-park_cancel)). A job that has already finished normally has its payload dropped here
+`std.rt.park_cancel`). A job that has already finished normally has its payload dropped here
 (an interrupted box is freed without a payload); one still running drops its payload and frees
 its box when it ends, and the scope's exit waits for it.
 Dropping the outcome needs `T` and `E` to be `Discard` (the implicit bound of an unmarked `fn`
@@ -233,7 +222,7 @@ pub fn std.tasks.Task.id<T: ?Discard, E>(t: Task<T, E>) -> u64
 
 Returns `t`'s identifier without blocking or consuming `t`.
 
-Under native `PoolTasks` and [`std.rt.OffPoolTasks`](std-tasks.html#std-rt-OffPoolTasks), each fork gets a distinct, non-zero,
+Under native `PoolTasks` and `std.rt.OffPoolTasks`, each fork gets a distinct, non-zero,
 never-recycled 62-bit id (unique across concurrent, sequential, and nested scopes, and separate
 from the body's lazily minted `job_id`). Under `Tasks.Deterministic`, each fork gets its VM
 fiber id, or a 1-based per-scope sequence number when run inline natively. Custom `Tasks`
@@ -307,17 +296,6 @@ execution under exhaustion, a blocking or long-running body cannot be preempted 
 task.
 
 
-## Enums
-
-<div class="ref-item" id="std-rt-ScopeExit"><a class="ref-name" href="#std-rt-ScopeExit">std.rt.ScopeExit</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L245" target="_blank" rel="noopener" title="std.rt.ScopeExit on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-enum std.rt.ScopeExit { Cancel, Drain }
-```
-
-- `Drain`: A parallel dispatch joins without cancelling at submission's end. Its subtree still inherits caller cancellation and can be woken on a trap.
-
-
 ## Services
 
 <div class="ref-item" id="std-tasks-Tasks"><a class="ref-name" href="#std-tasks-Tasks">std.tasks.Tasks</a><a class="ref-of" href="#of-std-tasks-Tasks">12 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L526" target="_blank" rel="noopener" title="std.tasks.Tasks on GitHub">std/tasks.blood ↗</a></div>
@@ -358,7 +336,7 @@ Native `PoolTasks` uses the CPU count and host or container thread limits
 The first call initializes the pool without starting carriers. Dead slots and spawn
 failures can lower the ceiling. `BLOOD_THREADS` and CPU quotas only affect `Tasks.width`.
 Wasm and pools unable to start a carrier return `1`. `Tasks.Deterministic` and VM
-fibers return `64`; native [`std.rt.OffPoolTasks`](std-tasks.html#std-rt-OffPoolTasks) returns `std.rt.blocking_width`.
+fibers return `64`; native `std.rt.OffPoolTasks` returns `std.rt.blocking_width`.
 
 For blocking work, choose a modest `scope(max_concurrency = N)` or fixed worker count.
 Each carrier reserves an 8 MiB stack. Leave slots for the caller and long-lived tasks.
@@ -433,7 +411,7 @@ Native `PoolTasks` defaults to the available CPU count; `BLOOD_THREADS` (a decim
 ignored and fall back to the CPU count. When `BLOOD_THREADS` is unset or ignored, Linux
 CPU quotas can also reduce it. A parked task lends its token to another worker while a
 carrier slot is available. `Tasks.Deterministic`, VM fibers and Wasm return `1`. Native
-[`std.rt.OffPoolTasks`](std-tasks.html#std-rt-OffPoolTasks) returns `std.rt.blocking_width`.
+`std.rt.OffPoolTasks` returns `std.rt.blocking_width`.
 
 <div class="ref-item" id="std-tasks-Tasks-yield_now" data-of="std.tasks.Tasks"><a class="ref-name" href="#std-tasks-Tasks-yield_now">std.tasks.Tasks.yield_now</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L541" target="_blank" rel="noopener" title="std.tasks.Tasks.yield_now on GitHub">std/tasks.blood ↗</a></div>
 
@@ -445,46 +423,6 @@ fn std.tasks.Tasks.yield_now(frame: ScopeFrame) -> u64
 
 
 ## Layers
-
-<div class="ref-item" id="std-rt-OffPoolTasks"><a class="ref-name" href="#std-rt-OffPoolTasks">std.rt.OffPoolTasks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2344" target="_blank" rel="noopener" title="std.rt.OffPoolTasks on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub layer std.rt.OffPoolTasks: Tasks
-```
-
-Internal off-pool blocking OS-thread scheduler layer (sealed to `std`/`compiler` via `std.rt.*`,
-retained for non-stealing joins across stack-held OS locks such as comptime lockfiles and
-internal off-pool tests; public callers use `PoolTasks`): native forks run on cached OS threads outside `PoolTasks`
-(`std.rt.blocking_fork`, even when `cpu_count() == 1`), with zero threads spawned until first
-use and zero 64 KiB Chase-Lev rings. Waits park on `park_u32` (`std.rt.blocking_wait`).
-
-A job is not promised a thread of its own. `fork`:
-- queues it and wakes a worker when an idle one is free for it;
-- below the pool's cap, queues it and starts a worker when a unit of the shared OS-thread budget
-  is free;
-- below the cap with no unit free, runs it on the producer before returning when no blocking
-  worker exists or the producer itself runs a blocking job (a worker, or a job run inline);
-  any other producer queues it behind the busy workers, owed a worker once a unit frees;
-- at the cap (the queue not full), queues it behind the busy workers, from any producer, nested
-  forks included;
-- with the queue full (`std.rt.BLOCKING_QUEUE_CAP`), runs it on the producer before returning;
-- when the worker started for it fails to start, leaves it queued if idle workers are free for
-  every queued job (or a worker already took it), and otherwise takes it back unrun and runs it
-  on the producer before returning (a job is never dropped, nor run twice).
-A join, a scope exit or a fork waiting for a `max_concurrency` slot runs one of its own queued
-children on the waiting thread once the pool is starved: more jobs queued than idle workers,
-with every worker the budget allows busy or after a failed start.
-
-So a job must not depend on its producer returning from `fork`: below the cap with no idle
-worker and no unit free, when no blocking worker exists or the producer runs a blocking job
-itself; with the queue full; or when its worker fails to start and it is taken back unrun (no
-worker took it and idle workers are not free for every queued job), it runs on the producer
-before `fork` returns. And under a finite thread budget (a single worker at a budget of 2 or a cap of
-1, say), a busy worker must not wait on a channel or other outside signal for another queued job
-nobody joins while the producer waits on that worker instead of joining: no thread is left to
-run the queued job, and only a join, a scope exit or a fork waiting for a `max_concurrency` slot
-runs it on the waiting thread.
-Under the BIR VM's cooperative fibers it runs as `Tasks.Deterministic`.
 
 <div class="ref-item" id="std-tasks-PoolTasks"><a class="ref-name" href="#std-tasks-PoolTasks">std.tasks.PoolTasks</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2043" target="_blank" rel="noopener" title="std.tasks.PoolTasks on GitHub">std/tasks.blood ↗</a></div>
 
@@ -531,293 +469,6 @@ a fiber. Natively, forks run inline on the calling thread; `width()` is always `
 
 
 ## Functions
-
-<div class="ref-item" id="std-rt-cancel_coop_arm"><a class="ref-name" href="#std-rt-cancel_coop_arm">std.rt.cancel_coop_arm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1516" target="_blank" rel="noopener" title="std.rt.cancel_coop_arm on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_coop_arm(arm_a: u64) -> (u8, u64)
-```
-
-Arms `arm_a` on the calling thread's innermost scope hub, honoring native interruption masking.
-
-<div class="ref-item" id="std-rt-cancel_coop_register"><a class="ref-name" href="#std-rt-cancel_coop_register">std.rt.cancel_coop_register</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1494" target="_blank" rel="noopener" title="std.rt.cancel_coop_register on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_coop_register(tok: CancelToken, arm_a: u64) -> (u8, u64)
-```
-
-Links an unlinked, ready `WaitArm` (`arm_a`) onto `tok`'s `CancelHub.coop_waiters` `WaitLine`.
-Returns `(CANCEL_COOP_LINKED, hub_a)` on success (pass `hub_a` to [`std.rt.cancel_coop_unregister`](std-tasks.html#std-rt-cancel_coop_unregister)
-before retiring), or `(status, 0)` otherwise.
-
-<div class="ref-item" id="std-rt-cancel_coop_unregister"><a class="ref-name" href="#std-rt-cancel_coop_unregister">std.rt.cancel_coop_unregister</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1529" target="_blank" rel="noopener" title="std.rt.cancel_coop_unregister on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_coop_unregister(hub_a: u64, arm_a: u64)
-```
-
-Idempotently unlinks `arm_a` from `hub_a`'s `coop_waiters` line. Skips `hub.lock` only when
-`std.rt.wait_arm_is_detached` observes `WAIT_ARM_DETACHED_BIT` with `Acquire`. Callers must
-keep `hub_a` alive across this call and run `std.rt.wait_round_retire` before reusing `arm_a`.
-
-<div class="ref-item" id="std-rt-cancel_hub_meta_addr"><a class="ref-name" href="#std-rt-cancel_hub_meta_addr">std.rt.cancel_hub_meta_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L962" target="_blank" rel="noopener" title="std.rt.cancel_hub_meta_addr on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_hub_meta_addr(addr: u64) -> u64
-```
-
-Recovering a trap skips every normal defer in the jumped-over stack. Signal the
-whole subtree first: a parked waiter sleeps on its own word, not the cancel cell.
-
-<div class="ref-item" id="std-rt-cancel_poll_arm"><a class="ref-name" href="#std-rt-cancel_poll_arm">std.rt.cancel_poll_arm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1411" target="_blank" rel="noopener" title="std.rt.cancel_poll_arm on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_poll_arm(node: CancelWaitNode) -> bool
-```
-
-Links `node` on the calling thread's innermost scope hub; `false` once that scope (or an
-enclosing one) is cancelled, with nothing linked. Pair with [`std.rt.cancel_wait_unregister`](std-tasks.html#std-rt-cancel_wait_unregister).
-
-<div class="ref-item" id="std-rt-cancel_poll_node"><a class="ref-name" href="#std-rt-cancel_poll_node">std.rt.cancel_poll_node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1407" target="_blank" rel="noopener" title="std.rt.cancel_poll_node on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_poll_node(wake_cell: u64) -> CancelWaitNode
-```
-
-A wait node a native fire answers by signalling the [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) wake cell at `wake_cell`.
-
-<div class="ref-item" id="std-rt-cancel_poll_trackable"><a class="ref-name" href="#std-rt-cancel_poll_trackable">std.rt.cancel_poll_trackable</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1404" target="_blank" rel="noopener" title="std.rt.cancel_poll_trackable on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_poll_trackable() -> bool
-```
-
-Whether a [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live) wait may arm a wait node: not inside an `@export` frame, whose
-trap unwind would have to unlink it, so such a wait re-checks its scope in short slices instead.
-
-<div class="ref-item" id="std-rt-cancel_scope_state"><a class="ref-name" href="#std-rt-cancel_scope_state">std.rt.cancel_scope_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1368" target="_blank" rel="noopener" title="std.rt.cancel_scope_state on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_scope_state() -> u8
-```
-
-Whether the calling thread runs inside a task scope ([`std.rt.exchange_scope`](std-tasks.html#std-rt-exchange_scope)'s token), and
-whether that scope or an enclosing one is cancelled. Always `NONE` under the BIR VM
-(`std.perf.steps() != 0`, avoiding `fibers_active()`'s probe spawn so `Fibers.rng` stays
-untouched and pure callers do not acquire `fiber_spawn`/`fiber_join` edges in `fiber_case`,
-which would mark them `vm_only` and block native scrub runs).
-
-<div class="ref-item" id="std-rt-cancel_wait_futex_node"><a class="ref-name" href="#std-rt-cancel_wait_futex_node">std.rt.cancel_wait_futex_node</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1083" target="_blank" rel="noopener" title="std.rt.cancel_wait_futex_node on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_wait_futex_node(futex_u32_addr: u64) -> CancelWaitNode
-```
-
-Std-realm cancellation wait primitives shared with `std.sync.Channel` (`0 B` heap).
-
-<div class="ref-item" id="std-rt-cancel_wait_register"><a class="ref-name" href="#std-rt-cancel_wait_register">std.rt.cancel_wait_register</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1153" target="_blank" rel="noopener" title="std.rt.cancel_wait_register on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_wait_register(tok: CancelToken, node: CancelWaitNode) -> bool
-```
-
-<div class="ref-item" id="std-rt-cancel_wait_unregister"><a class="ref-name" href="#std-rt-cancel_wait_unregister">std.rt.cancel_wait_unregister</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1160" target="_blank" rel="noopener" title="std.rt.cancel_wait_unregister on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_wait_unregister(node: CancelWaitNode)
-```
-
-Idempotent: unlinks `node` in O(1) if it is still on its hub, waits out a fire still waking it,
-then takes it off this thread's trap-unwind chain (last, so a trap mid-unlink still finds it).
-Once this returns no thread touches the node.
-
-<div class="ref-item" id="std-rt-cancel_wait_unwind"><a class="ref-name" href="#std-rt-cancel_wait_unwind">std.rt.cancel_wait_unwind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1338" target="_blank" rel="noopener" title="std.rt.cancel_wait_unwind on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.cancel_wait_unwind()
-```
-
-Host trap recovery (`std.rt.scope_unwind`): `@__blood_export_unwind` has already lowered
-`TLS_EXPORT_DEPTH` below the frame it pops, so every chained node tagged deeper sits in a dead
-frame whose `defer` never ran. Any node interrupted inside a lock/unlink critical section
-(`CANCEL_UNWIND_LOCKING_BIT`) is recovered first so an out-of-LIFO unwind never inherits and
-releases a hub lock while another node on this thread is mid-splice. Each node is popped from
-`TLS_CANCEL_WAIT` only after its idempotent detach finishes, so re-entry never drops a lock or
-double-unlocks.
-
-<div class="ref-item" id="std-rt-exchange_scope"><a class="ref-name" href="#std-rt-exchange_scope">std.rt.exchange_scope</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L571" target="_blank" rel="noopener" title="std.rt.exchange_scope on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.exchange_scope(next: Option<CancelToken>) -> CancelToken
-```
-
-This thread's (in the VM, this fiber's) dynamic cancellation chain. Never a provider
-or a frame: a helper can inherit cancellation but cannot close or fork on its caller.
-
-<div class="ref-item" id="std-rt-fibers_active"><a class="ref-name" href="#std-rt-fibers_active">std.rt.fibers_active</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1909" target="_blank" rel="noopener" title="std.rt.fibers_active on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.fibers_active() -> bool
-```
-
-Whether execution runs on the BIR VM's cooperative fiber scheduler.
-Natively `std.perf.steps()` lowers to `0`, skipping the probe closure; under the VM,
-`fiber_spawn` returns a non-zero fiber id when cooperative fibers are active (and initializes
-the fiber runtime so subsequent `park_u32` calls succeed) and `0` otherwise.
-
-<div class="ref-item" id="std-rt-fire_native_tree"><a class="ref-name" href="#std-rt-fire_native_tree">std.rt.fire_native_tree</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L956" target="_blank" rel="noopener" title="std.rt.fire_native_tree on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.fire_native_tree(hub_a: u64, recovering_tid: u64)
-```
-
-A trap may have interrupted this thread inside the same top-down walk. Inherit
-its locks rather than recursively acquiring them, then release on the way out.
-Waiters are detached under the locks and woken after all of them are released.
-
-<div class="ref-item" id="std-rt-par_worker_mask"><a class="ref-name" href="#std-rt-par_worker_mask">std.rt.par_worker_mask</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2481" target="_blank" rel="noopener" title="std.rt.par_worker_mask on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-fn std.rt.par_worker_mask(count: u64) -> u64
-```
-
-<div class="ref-item" id="std-rt-park_cancel"><a class="ref-name" href="#std-rt-park_cancel">std.rt.park_cancel</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1461" target="_blank" rel="noopener" title="std.rt.park_cancel on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.park_cancel(addr: u64, expect: u32, timeout_ns: std.Option<u64>) -> bool
-```
-
-`std.rt.park_point` for a wait that a cancel may end. Returns `false`, without parking, once the
-calling thread's scope (or an enclosing one) is cancelled. A cancel that comes during the park adds
-one to the word at `addr` and wakes everyone parked there, so callers look again after each return.
-
-<div class="ref-item" id="std-rt-pool_live_drain"><a class="ref-name" href="#std-rt-pool_live_drain">std.rt.pool_live_drain</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2094" target="_blank" rel="noopener" title="std.rt.pool_live_drain on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.pool_live_drain(live_addr: u64) -> u8
-```
-
-Waits until the `PoolTasks` scope at `live_addr` has no child left, trapped or not, then
-clears the trap bit on `live_addr` alone (not any enclosing or child scope word) so this
-scope's exit does not re-raise it: that trap, `0` when
-none. Once it returns, no child of the scope can touch what it captured. Returns `0` at once
-for no address and under the VM's fibers, whose scope exit itself parks until every child ends.
-
-<div class="ref-item" id="std-rt-pool_live_state"><a class="ref-name" href="#std-rt-pool_live_state">std.rt.pool_live_state</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2083" target="_blank" rel="noopener" title="std.rt.pool_live_state on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.pool_live_state(live_addr: u64) -> (u64, u8)
-```
-
-The live word of the `PoolTasks` scope at `live_addr` (from [`std.rt.task_live_addr`](std-tasks.html#std-rt-task_live_addr)): its
-live children and the first trap one of them recorded (`0` when none has), so an owner waiting
-on its children's messages tells a trapped child from a slow one. `(0, 0)` for no address and
-under the VM's fibers, where [`std.rt.task_live_addr`](std-tasks.html#std-rt-task_live_addr) returns `0`.
-
-<div class="ref-item" id="std-rt-pool_task_drop_drained"><a class="ref-name" href="#std-rt-pool_task_drop_drained">std.rt.pool_task_drop_drained</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2124" target="_blank" rel="noopener" title="std.rt.pool_task_drop_drained on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.pool_task_drop_drained(move t: Task<(), NoError>) needs { Tasks }
-```
-
-Retires a task forked with `fork { .. }` once its scope has no child left
-([`std.rt.pool_live_drain`](std-tasks.html#std-rt-pool_live_drain)): a finished one as `Task.join` does, and the box of one that
-trapped before it published freed here, unless an exported scope tracks it and its exit frees
-it. Under the VM's fibers, where no drain waits, it cancels the task (`Task.cancel`).
-
-<div class="ref-item" id="std-rt-pool_task_try_reap"><a class="ref-name" href="#std-rt-pool_task_try_reap">std.rt.pool_task_try_reap</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2114" target="_blank" rel="noopener" title="std.rt.pool_task_try_reap on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.pool_task_try_reap(move t: Task<(), NoError>) -> Option<Task<(), NoError>>
-```
-
-A task forked with `fork { .. }`, back while its job has not published, or retired without
-waiting once it has, its outcome box released as `Task.join` releases it.
-
-<div class="ref-item" id="std-rt-recover_cancel_hub"><a class="ref-name" href="#std-rt-recover_cancel_hub">std.rt.recover_cancel_hub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L971" target="_blank" rel="noopener" title="std.rt.recover_cancel_hub on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.recover_cancel_hub(addr: u64)
-```
-
-<div class="ref-item" id="std-rt-recover_hub_slot"><a class="ref-name" href="#std-rt-recover_hub_slot">std.rt.recover_hub_slot</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L977" target="_blank" rel="noopener" title="std.rt.recover_hub_slot on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-fn std.rt.recover_hub_slot(hs: CancelHubSlot)
-```
-
-hand: re-borrow until atomic reads project through a view.
-
-<div class="ref-item" id="std-rt-retire_cancel_hub"><a class="ref-name" href="#std-rt-retire_cancel_hub">std.rt.retire_cancel_hub</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1006" target="_blank" rel="noopener" title="std.rt.retire_cancel_hub on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.retire_cancel_hub(hs: CancelHubSlot)
-```
-
-<div class="ref-item" id="std-rt-slice_elem_mut_at"><a class="ref-name" href="#std-rt-slice_elem_mut_at">std.rt.slice_elem_mut_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2942" target="_blank" rel="noopener" title="std.rt.slice_elem_mut_at on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.slice_elem_mut_at<T: std.Portable>(pin_addr: u64, idx: u64, f: |mut T| -> () from {})
-```
-
-Runs `f` on element `idx` of the slice pinned at `pin_addr` in place, never moving it: the
-caller alone holds that element until it hands `idx` on. Traps `requires_violation` past the end.
-
-<div class="ref-item" id="std-rt-slice_elem_swap_at"><a class="ref-name" href="#std-rt-slice_elem_swap_at">std.rt.slice_elem_swap_at</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2952" target="_blank" rel="noopener" title="std.rt.slice_elem_swap_at on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.slice_elem_swap_at<T: std.Portable + std.Storable>(pin_addr: u64, idx: u64, move val: T) -> T
-```
-
-Puts `val` in element `idx` of the slice pinned at `pin_addr` and returns what it held: the
-caller alone holds that element. Traps `requires_violation` past the end.
-
-<div class="ref-item" id="std-rt-slice_pin_addr"><a class="ref-name" href="#std-rt-slice_pin_addr">std.rt.slice_pin_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2936" target="_blank" rel="noopener" title="std.rt.slice_pin_addr on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.slice_pin_addr<T>(pin: std.rt.SlicePin<T>) -> u64
-```
-
-The address of `pin`, a local that must outlive every task given it.
-
-<div class="ref-item" id="std-rt-task_live_addr"><a class="ref-name" href="#std-rt-task_live_addr">std.rt.task_live_addr</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L2075" target="_blank" rel="noopener" title="std.rt.task_live_addr on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.task_live_addr<T: ?Discard, E>(t: Task<T, E>) -> u64
-```
-
-The `live` word address of the native `PoolTasks` or [`std.rt.OffPoolTasks`](std-tasks.html#std-rt-OffPoolTasks) scope that
-spawned `t`, or `0` for untagged handles (such as `Tasks.Deterministic`), under the BIR VM,
-and for handles without a readied scope hub.
-
-<div class="ref-item" id="std-rt-vm_wait_arm"><a class="ref-name" href="#std-rt-vm_wait_arm">std.rt.vm_wait_arm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1950" target="_blank" rel="noopener" title="std.rt.vm_wait_arm on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.vm_wait_arm(wake_a: u64, timeout_ns: u64) -> u64
-```
-
-Arms a virtual-clock timer fiber that wakes `wake_a` after `timeout_ns` nanoseconds unless
-disarmed first via [`std.rt.vm_wait_disarm`](std-tasks.html#std-rt-vm_wait_disarm). Caller must have verified
-`std.rt.fibers_active()` and must keep `wake_a` live until `vm_wait_disarm` returns.
-When `fiber_now() + timeout_ns >= std.u64.MAX`, returns an opaque untimed handle without allocating a cell or spawning a timer fiber.
-
-<div class="ref-item" id="std-rt-vm_wait_disarm"><a class="ref-name" href="#std-rt-vm_wait_disarm">std.rt.vm_wait_disarm</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1979" target="_blank" rel="noopener" title="std.rt.vm_wait_disarm on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.vm_wait_disarm(cell: u64)
-```
-
-Disarms a timer from [`std.rt.vm_wait_arm`](std-tasks.html#std-rt-vm_wait_arm) and drops the waiter's reference. Once this
-returns, the timer fiber will never read or wake `wake_a`.
-
-<div class="ref-item" id="std-rt-vm_wait_park"><a class="ref-name" href="#std-rt-vm_wait_park">std.rt.vm_wait_park</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1965" target="_blank" rel="noopener" title="std.rt.vm_wait_park on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.vm_wait_park(cell: u64, wake_a: u64, expected: u32) -> bool
-```
-
-Parks the calling VM fiber on `wake_a` while `*wake_a == expected`, returning `false`
-without parking once the armed timer has started firing or expired.
 
 <div class="ref-item" id="std-tasks-all_n"><a class="ref-name" href="#std-tasks-all_n">std.tasks.all_n</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L3593" target="_blank" rel="noopener" title="std.tasks.all_n on GitHub">std/tasks.blood ↗</a></div>
 
@@ -1051,7 +702,7 @@ pub fn std.tasks.scope_cancelled() -> bool
 ```
 
 Whether the calling thread runs inside a cancelled native task scope (or has a cancelled
-ancestor scope), matching [`std.rt.cancel_scope_state`](std-tasks.html#std-rt-cancel_scope_state), [`std.sync.wait_any`](std-sync.html#std-sync-wait_any), and
+ancestor scope), matching `std.rt.cancel_scope_state`, [`std.sync.wait_any`](std-sync.html#std-sync-wait_any), and
 [`std.sys.Poll.Live`](std-sys.html#std-sys-Poll-Live). Always `false` outside a scope and under the BIR VM.
 
 <div class="ref-item" id="std-tasks-scope_token"><a class="ref-name" href="#std-tasks-scope_token">std.tasks.scope_token</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L581" target="_blank" rel="noopener" title="std.tasks.scope_token on GitHub">std/tasks.blood ↗</a></div>
@@ -1088,64 +739,6 @@ check cancellation and otherwise return immediately. Uses `CancelToken.wait_time
 
 
 ## Constants
-
-<div class="ref-item" id="std-rt-CANCEL_COOP_CANCELLED"><a class="ref-name" href="#std-rt-CANCEL_COOP_CANCELLED">std.rt.CANCEL_COOP_CANCELLED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1488" target="_blank" rel="noopener" title="std.rt.CANCEL_COOP_CANCELLED on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.CANCEL_COOP_CANCELLED: u8
-```
-
-<div class="ref-item" id="std-rt-CANCEL_COOP_LINKED"><a class="ref-name" href="#std-rt-CANCEL_COOP_LINKED">std.rt.CANCEL_COOP_LINKED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1487" target="_blank" rel="noopener" title="std.rt.CANCEL_COOP_LINKED on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.CANCEL_COOP_LINKED: u8
-```
-
-<div class="ref-item" id="std-rt-CANCEL_COOP_NONE"><a class="ref-name" href="#std-rt-CANCEL_COOP_NONE">std.rt.CANCEL_COOP_NONE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1486" target="_blank" rel="noopener" title="std.rt.CANCEL_COOP_NONE on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.CANCEL_COOP_NONE: u8
-```
-
-Status returned by [`std.rt.cancel_coop_register`](std-tasks.html#std-rt-cancel_coop_register) and [`std.rt.cancel_coop_arm`](std-tasks.html#std-rt-cancel_coop_arm).
-Inside a native `@export` frame, cooperative arms are not linked and callers receive
-[`std.rt.CANCEL_COOP_SLICE`](std-tasks.html#std-rt-CANCEL_COOP_SLICE) so they re-check in bounded slices instead of leaking across `_longjmp`.
-
-<div class="ref-item" id="std-rt-CANCEL_COOP_SLICE"><a class="ref-name" href="#std-rt-CANCEL_COOP_SLICE">std.rt.CANCEL_COOP_SLICE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1489" target="_blank" rel="noopener" title="std.rt.CANCEL_COOP_SLICE on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.CANCEL_COOP_SLICE: u8
-```
-
-<div class="ref-item" id="std-rt-CANCEL_SCOPE_CANCELLED"><a class="ref-name" href="#std-rt-CANCEL_SCOPE_CANCELLED">std.rt.CANCEL_SCOPE_CANCELLED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1361" target="_blank" rel="noopener" title="std.rt.CANCEL_SCOPE_CANCELLED on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.CANCEL_SCOPE_CANCELLED: u8
-```
-
-<div class="ref-item" id="std-rt-CANCEL_SCOPE_LIVE"><a class="ref-name" href="#std-rt-CANCEL_SCOPE_LIVE">std.rt.CANCEL_SCOPE_LIVE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1360" target="_blank" rel="noopener" title="std.rt.CANCEL_SCOPE_LIVE on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.CANCEL_SCOPE_LIVE: u8
-```
-
-<div class="ref-item" id="std-rt-CANCEL_SCOPE_NONE"><a class="ref-name" href="#std-rt-CANCEL_SCOPE_NONE">std.rt.CANCEL_SCOPE_NONE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L1359" target="_blank" rel="noopener" title="std.rt.CANCEL_SCOPE_NONE on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.CANCEL_SCOPE_NONE: u8
-```
-
-[`std.rt.cancel_scope_state`](std-tasks.html#std-rt-cancel_scope_state)'s answers for the calling thread's innermost dynamic scope.
-
-<div class="ref-item" id="std-rt-SCOPE_CANCELLED"><a class="ref-name" href="#std-rt-SCOPE_CANCELLED">std.rt.SCOPE_CANCELLED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L585" target="_blank" rel="noopener" title="std.rt.SCOPE_CANCELLED on GitHub">std/tasks.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.SCOPE_CANCELLED: u64
-```
-
-A cancel cell's value once its scope is cancelled or has exited. Before that it holds the
-parent's cancel address, which is a cell address or 0 and never 1. A failing arm of an `all`
-compares the two itself (`c_mark_error` in `compiler/check/conc.blood`).
 
 <div class="ref-item" id="std-tasks-TASK_BOX_CANCELLED"><a class="ref-name" href="#std-tasks-TASK_BOX_CANCELLED">std.tasks.TASK_BOX_CANCELLED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood#L323" target="_blank" rel="noopener" title="std.tasks.TASK_BOX_CANCELLED on GitHub">std/tasks.blood ↗</a></div>
 
@@ -1206,4 +799,4 @@ Where the payload starts: past the state word, at the 16 bytes `rt_alloc` aligns
 
 | File | Items |
 |---|---|
-| [std/tasks.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood) | 108 |
+| [std/tasks.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/tasks.blood) | 66 |

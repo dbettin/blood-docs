@@ -3,7 +3,7 @@ title: std/asserts
 description: assert_eq, expect and the Asserts service blood test provides.
 ---
 
-`std/asserts` has 14 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/asserts` has 13 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
@@ -43,18 +43,6 @@ native code it writes the diagnostic to stderr and calls `_exit(1)` (see `BirOp.
 
 
 ## Functions
-
-<div class="ref-item" id="std-rt-test_skip"><a class="ref-name" href="#std-rt-test_skip">std.rt.test_skip</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/asserts.blood#L59" target="_blank" rel="noopener" title="std.rt.test_skip on GitHub">std/asserts.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.test_skip(reason: str)
-```
-
-Unspecialized, `@cold` skip leaf matched by `compiler.TEST_SKIP_SYM` in both the BIR VM and
-native backends. Internal to `std.rt` (`Realm.Std` / `Realm.Compiler` only; not public stdlib
-API). Kept free of `needs` so `close_symbol` emits one fixed `SymbolHash` instead of a
-per-provider `std.test.skip#<hash>` specialization. Callers must enter through
-[`std.test.skip`](std-asserts.html#std-test-skip), which requires `needs { std.test.Asserts }` and rejects blank reasons first.
 
 <div class="ref-item" id="std-test-assert_eq"><a class="ref-name" href="#std-test-assert_eq">std.test.assert_eq</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/asserts.blood#L123" target="_blank" rel="noopener" title="std.test.assert_eq on GitHub">std/asserts.blood ↗</a></div>
 
@@ -159,4 +147,4 @@ To discard only one generated input and keep running trials, call [`std.Gen.reje
 
 | File | Items |
 |---|---|
-| [std/asserts.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/asserts.blood) | 14 |
+| [std/asserts.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/asserts.blood) | 13 |

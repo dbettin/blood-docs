@@ -98,7 +98,6 @@ blood rewrite --to 0.0.26 --from 0.0.25 --apply
 | A package that another one lists in `deps` can't be built as a program if its `main` has `needs`. `blood check` doesn't catch this; `blood build` refuses it with `service_wiring`. | Move `main` to a package nothing depends on. |
 | `std.bytes.Writer` is gone. | Use a `Vec<u8>`. `push_u8(v)` becomes `push(v)`; `push_bytes`, `push_u16_be` and the other number methods keep their names. |
 | `std.sys.FileAdvice` and `std.MmapAdvice` are now both `std.sys.AccessAdvice`. | `blood rewrite` renames them. |
-| `test` is a reserved word. | Write `r#test`, or pick another name. |
 | `blood daemon` and the `BLOOD_DAEMON` variables are gone. | Delete them from scripts. `check` and `build` already reuse saved results. |
 | `log.otlp` is gone. | Use `otel.http.LogSink`. `blood pkg add otel.http` prints the `Dep` and `Grant` lines you need. |
 | `bitmap.Dense` is gone. | Use `std.BitSet`. |
@@ -225,7 +224,7 @@ Open a release to see its main changes.
 - On Linux, two new packages, `tls.openssl` and `crypto.openssl`, use OpenSSL 3 instead of Blood's own unaudited code. Both are marked early.
 - `brotli` can compress as well as decompress.
 - `otel.http` and `otel.grpc` send traces, metrics and logs to an OpenTelemetry collector.
-- `std` has `NonEmptyVec`, a vector that always holds at least one item, and `std.cell.Cell`, for changing a value you've only borrowed.
+- `std` has `NonEmptyVec`, a vector that always holds at least one item, and `Option.cloned`, which turns an `Option<view T>` into an owned `Option<T>`.
 - Property tests can run as native code.
 - A running program can [load new code](targets#hot-reload).
 

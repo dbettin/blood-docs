@@ -213,7 +213,6 @@ These have no releases, so build them from a checkout of the Blood repository.
 
 | Tool | What it does |
 |---|---|
-| [`blood-suggest`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/tools/blood-suggest) | Tries local names at a [typed hole](diagnostics#typed-holes) in a copy of your project, and suggests one if only that one passes the tests |
 | [`blood-swift`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/tools/blood-swift) | Generates a Swift 6 package from a Blood package's C exports |
 
 ## Larger examples
