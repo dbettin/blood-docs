@@ -38,7 +38,7 @@ People talk about Blood on the [official Discord](https://discord.gg/blood-lang)
 | [Blood by Example](https://bloodbyexample.com) | Annotated programs, from Hello World through ownership, effects, concurrency and HTTP |
 | [Blood Guide](https://mlgent.dev/blood-guide/) | The `blood guide` cards as a searchable website, rebuilt every day |
 
-None of these sites is part of this one. Their code isn't tested here. The [package search](packages/) reads awesome-blood too, so any package it links can be found there.
+None of these sites is part of this one. Their code isn't tested here. The [package search](packages/) reads awesome-blood too, so most packages it links are listed there.
 
 ## MCP servers
 
