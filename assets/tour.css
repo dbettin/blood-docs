@@ -50,7 +50,8 @@
 .lt-splash { position: absolute; left: 50%; bottom: 8px; }
 .lt-splash i { position: absolute; left: -3px; bottom: 3px; width: 6px; height: 6px; border-radius: 50% 50% 50% 0; background: var(--red); transform: rotate(var(--a)) translateX(0); opacity: 0; animation: lt-splash .6s cubic-bezier(.2, .7, .3, 1) .12s; }
 @keyframes lt-splash { 0% { opacity: 1; transform: rotate(var(--a)) translateX(4px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.4); } }
-.lt-count { font: 13px var(--mono); color: var(--ink-3); white-space: nowrap; padding-bottom: 1px; }
+/* Wide enough for "26.3 / 26", so the track keeps its width in a deep dive. */
+.lt-count { min-width: 96px; text-align: right; font: 13px var(--mono); color: var(--ink-3); white-space: nowrap; padding-bottom: 1px; }
 .lt-count b { font: 500 22px/1 var(--mono); color: var(--ink); margin-right: 2px; }
 
 /* Lesson and program side by side, filling the window */
@@ -280,7 +281,7 @@
 }
 @keyframes tm-up { from { transform: translateY(30px); opacity: 0; } }
 @media (max-width: 600px) {
-  .lt-dots button { width: 10px; height: 12px; margin-bottom: 3px; }
+  .lt-dots button { width: 8px; height: 12px; margin-bottom: 3px; }
   .lt-dots svg { width: 7px; height: 10px; margin: -5px 0 0 -3.5px; }
   .lt-pips { gap: 1px; margin-top: 2px; }
   .lt-pips i { width: 3px; height: 3px; }
