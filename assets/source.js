@@ -18,6 +18,7 @@
   const root = document.createElement('div')
   root.className = 'srcd'; root.hidden = true
   root.innerHTML = `<div class="srcd-panel" role="dialog" aria-modal="true" aria-labelledby="srcd-title" aria-describedby="srcd-sub">
+    <div class="srcd-blood" aria-hidden="true">${[[7, 5, 16, 5.2, 0], [19, 8, 26, 6.4, 1.1], [34, 4, 12, 4.6, 2.3], [58, 7, 22, 7.1, .6], [76, 5, 15, 5.8, 1.8], [91, 9, 30, 6.9, 3]].map(([x, w, h, d, l]) => `<i style="--x:${x}%;--w:${w}px;--h:${h}px;--d:${d}s;--l:-${l}s"></i>`).join('')}</div>
     <div class="srcd-head">
       <div class="srcd-titles"><h2 id="srcd-title">View source</h2><p id="srcd-sub">The files that make this page. Pick one to read it.</p></div>
       <button type="button" class="srcd-close" aria-label="Close"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M3.5 3.5l9 9M12.5 3.5l-9 9" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></button>
@@ -199,7 +200,11 @@
 .srcd-panel { width: min(1180px, 100%); height: min(820px, calc(100dvh - 32px)); display: flex; flex-direction: column; background: var(--panel); color: var(--ink); border: 1px solid var(--line-2); border-radius: 12px; box-shadow: var(--shadow); overflow: hidden; overscroll-behavior: contain; font-family: var(--sans); }
 .srcd.opening .srcd-panel { animation: srcd-in .22s cubic-bezier(.2, .9, .3, 1.1); }
 @keyframes srcd-in { from { opacity: 0; transform: translateY(10px) scale(.98); } }
-.srcd-head { display: flex; align-items: flex-start; gap: 14px; padding: 18px 20px 14px; border-bottom: 1px solid var(--line); }
+.srcd-panel { position: relative; }
+.srcd-blood { position: absolute; inset: 0 0 auto; height: 6px; background: linear-gradient(var(--red), color-mix(in srgb, var(--red) 80%, #000)); pointer-events: none; z-index: 2; }
+.srcd-blood i { position: absolute; top: 3px; left: var(--x); width: var(--w); height: var(--h); margin-left: calc(var(--w) / -2); background: var(--red); border-radius: 0 0 999px 999px; transform-origin: top; animation: srcd-ooze var(--d) ease-in-out var(--l) infinite; }
+@keyframes srcd-ooze { 0%, 100% { transform: scaleY(.6); } 55% { transform: scaleY(1); } 70% { transform: scaleY(.75); } }
+.srcd-head { position: relative; display: flex; align-items: flex-start; gap: 14px; padding: 26px 20px 14px; border-bottom: 1px solid var(--line); }
 .srcd-titles { flex: 1; min-width: 0; }
 .srcd-head h2 { margin: 0; font: 500 24px/1.15 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
 .srcd-head p { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
@@ -220,10 +225,12 @@
 .srcd-acts :is(a, button) { font: 12px/1 var(--mono); color: var(--ink-2); background: transparent; border: 1px solid var(--line-2); border-radius: 5px; padding: 7px 10px; cursor: pointer; text-decoration: none; white-space: nowrap; }
 .srcd-acts :is(a, button):hover { color: var(--ink); background: var(--panel-2); text-decoration: none; }
 .srcd-body { flex: 1; min-height: 0; overflow: auto; background: var(--bg-2); }
+.srcd-body:has(.src-view) { background: var(--code-bg); }
 .srcd-body:focus-visible { outline-offset: -2px; }
 .srcd-body .src-view { display: grid; grid-template-columns: auto minmax(0, 1fr); min-width: max-content; border: 0; border-radius: 0; background: none; overflow: visible; }
 .srcd-body .src-view pre { margin: 0; padding: 14px 16px; font: 13px/1.6 var(--mono); background: none; border: 0; border-radius: 0; overflow: visible; white-space: pre; tab-size: 4; }
-.srcd-body .src-view .ln { text-align: right; color: var(--ink-3); background: none; user-select: none; padding-right: 12px; border-right: 1px solid var(--line); }
+.srcd-body .src-view { min-height: 100%; }
+.srcd-body .src-view .ln { text-align: right; user-select: none; padding-right: 12px; }
 .srcd-body code { background: none; border: 0; padding: 0; font: inherit; color: inherit; }
 .srcd-body .src-list { list-style: none; margin: 14px 16px; padding: 0; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); }
 .srcd-body .src-list li + li { border-top: 1px solid var(--line); }
@@ -233,7 +240,7 @@
 @media (max-width: 760px) {
   .srcd { padding: 0; align-items: flex-end; }
   .srcd-panel { height: calc(100dvh - 24px); border-radius: 14px 14px 0 0; border-bottom: 0; }
-  .srcd-head { padding: 14px 14px 10px; }
+  .srcd-head { padding: 22px 14px 10px; }
   .srcd-head h2 { font-size: 21px; }
   .srcd-head p { font-size: 13px; }
   .srcd-main { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
@@ -246,7 +253,7 @@
   .srcd-body .src-view pre { font-size: 12px; padding: 12px 10px; }
   .srcd-body { padding-bottom: env(safe-area-inset-bottom); }
 }
-@media (prefers-reduced-motion: reduce) { .srcd.opening .srcd-panel { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .srcd.opening .srcd-panel, .srcd-blood i { animation: none; } }
 @media (forced-colors: active) { .srcd-files [aria-selected="true"] { outline: 2px solid Highlight; } }
 `
   document.head.append(css)

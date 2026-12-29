@@ -152,7 +152,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         let page = pages[i]
         let route = "/${page.slug}.html"
         let title = "${page.title} · Blood docs"
-        let srcs = existing(root, sources_for(page.slug, page.file))
+        let srcs = existing(root, sources_for(page.slug, page.file, page.body, version))
         sources.push(SourcePage { page: page.slug.clone(), title: page.title.clone(), url: docslib.page_href(page.slug), files: srcs.clone() })
         let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "${page.slug}.md", version: version.clone(), sources: srcs }
         if page.slug == "tour" || page.slug == "playground" {
@@ -226,7 +226,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     let home = read_text(std.path.join(root, "home.html"))?.replace("{{VERSION}}", version)
     let body = home_body("$home$bench_data", logo)
     let description = "Documentation for Blood, a fast systems language with typed effects, ownership without lifetimes and built-in verification."
-    let home_files = existing(root, sources_for("", ""))
+    let home_files = existing(root, sources_for("", "", "", version))
     sources.push(SourcePage { page: "home", title: "Home page", url: "", files: home_files.clone() })
     // The package site's pages link these copies too.
     for kind in pagelib.PACKAGE_PAGES {

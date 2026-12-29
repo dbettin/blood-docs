@@ -130,7 +130,7 @@ A program can have a `pub fn main()`, or `test` blocks, which run in order. Prog
 
 ## View source
 
-Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the playground and the tour, the first file is the program in the editor. On a package page, the first is the package's own source.
+Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the playground and the tour, the first file is the program in the editor. On a package page, the first is the package's own source. A std module page starts with the std files its items come from, and the HTTP, SQL and gRPC guides start with their package. Those files come from the [package index's source browser](packages/src/std/), which has Blood's standard library next to every package.
 
 `view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/docsmcp/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/docsmcp/sdk.blood.txt](source/apps/docsmcp/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
 

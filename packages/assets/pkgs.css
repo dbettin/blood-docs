@@ -114,9 +114,9 @@
 .src-list a:hover::before { transform: rotate(45deg) scale(1.4); background: var(--red); }
 .src-list small { margin-left: auto; color: var(--ink-3); font-size: 12px; }
 .src-list li.pkg small { color: var(--red-ink); border: 1px solid var(--line-2); border-radius: 3px; padding: 2px 6px; }
-.src-view { display: grid; grid-template-columns: auto minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); overflow: hidden; }
+.src-view { display: grid; grid-template-columns: auto minmax(0, 1fr); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
 .src-view pre { margin: 0; padding: 14px 0; font: 13.5px/1.6 var(--mono); border: 0; border-radius: 0; background: none; }
-.src-view .ln { padding: 14px 10px 14px 14px; text-align: right; color: var(--ink-3); user-select: none; border-right: 1px solid var(--line); background: var(--bg-2); }
+.src-view .ln { padding: 14px 10px 14px 14px; text-align: right; user-select: none; }
 .src-view .ln a { color: inherit; }
 .src-view .ln a:target, .src-view .ln a:hover { color: var(--red-ink); text-decoration: none; }
 .src-view .code { overflow-x: auto; padding-left: 16px; padding-right: 16px; }

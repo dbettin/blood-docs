@@ -31,7 +31,8 @@ pub fn load_sources(dist: str) -> (Vec<SourcePage>, Map<str, str>) needs { std.s
     let pages = std.json.decode<Vec<SourcePage>>(std.sys.Fs.read_text(index)?)?
     for p in pages {
         for f in p.files {
-            if texts.lookup(f.path) is .Some(_) { continue }
+            // A file from the package site's source browser has no copy here.
+            if f.url != "" || texts.lookup(f.path) is .Some(_) { continue }
             texts.insert(f.path.clone(), std.sys.Fs.read_text(std.path.join(dist, "source/${f.path}.txt"))?)
         }
     }
@@ -59,7 +60,10 @@ pub fn github_of(f: SourceRef) -> str { if f.github != "" { f.github.clone() } e
 /// A page's files as Markdown: each one's label, path and GitHub link.
 pub fn sources_markdown(p: SourcePage) -> str {
     let out = "# Source of ${p.title}\n\nThese files of github.com/dbettin/blood-docs make the page${if p.url == "" { "" } else { " ${p.url}" }}, the most specific first. Pass a `path` to view_source for its text.\n\n"
-    for f in p.files { out.push("- ${f.label}: `${f.path}` (${github_of(f)})\n") }
+    for f in p.files {
+        let note = if f.url == "" { "" } else if f.path.starts_with("std/") { ", Blood's standard library: lookup_std gives its signatures" } else { ", a package: the package index's MCP server reads it with read_source" }
+        out.push("- ${f.label}: `${f.path}` (${github_of(f)}$note)\n")
+    }
     if p.page == "tour" || p.page == "playground" { out.push("\nOn the site, View source also shows the program in the editor. read_lesson gives a lesson's program.\n") }
     out
 }
