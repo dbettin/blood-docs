@@ -33,6 +33,7 @@ https://blood-lang.org and belongs to its authors.
 READMEs and source files of community packages (data/readme/ and the source
 browser) belong to their authors, under the licenses in their repositories.
 
-Of the fonts in assets/fonts/, Anton and IBM Plex Mono are under the SIL Open
-Font License 1.1. The OpenMono fonts come from https://blood-lang.org, like
-the rest of the site's look, and belong to their authors.
+The fonts in assets/fonts/ (OpenMono, Anton and IBM Plex Mono) are under the
+SIL Open Font License 1.1. Their copyright notices and the license are in
+assets/fonts/OFL.txt. The OpenMono fonts come from https://blood-lang.org, like
+the rest of the site's look.
