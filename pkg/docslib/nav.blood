@@ -74,7 +74,7 @@ priv fn section(title: str, pages: [str]) -> Section {
 /// The sidebar sections. The builds use `nav_with`, which adds the std modules and packages.
 pub fn nav() -> Vec<Section> {
     [
-        section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground", "glossary"]),
+        section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground"]),
         Section {
             title: "Language"
             pages: ["basics", "control-flow", "functions", "common-types", "types", "patterns", "text-bytes", "generics-traits", "refinement-contracts", "derive", "comptime"]
@@ -105,7 +105,7 @@ pub fn nav() -> Vec<Section> {
         section("Releases", ["changes", "releases", "migrations", "changelog"]),
         section("Rules and limits", ["style", "conventions", "security", "missing-features"]),
         section("Compare", ["blood-vs-rust", "blood-vs-zig", "blood-vs-go", "blood-vs-effect"]),
-        Section { title: "This site", pages: ["about"], in_sidebar: false },
+        Section { title: "This site", pages: ["about", "glossary"], in_sidebar: false },
     ]
 }
 
