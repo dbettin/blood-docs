@@ -60,7 +60,7 @@ test "json both ways" {
 }
 ```
 
-The `@std.Json` attributes on a field change how it's written. If you don't want to map the JSON to a type, use `std.json.Cursor` to walk a document without allocating. There's also `std.json.Doc` for tree access and `std.json.Pull` for streaming.
+The `@std.Json` attributes on a field change how it's written. If you don't want to map the JSON to a type, [JSON](json) shows `std.json.Value`, `Doc`, `Cursor`, `Pull`, `Framer` and `Writer`.
 
 Some options go on a field or variant. Others go on the type itself, on their own line under `@derive`. You can write a true/false option bare: `@std.Json(default)` means `default: true`.
 

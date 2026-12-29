@@ -114,6 +114,64 @@ Each release ships its upgrade notes next to the compiler, in `~/.blood/toolchai
 
 A project can [pin a compiler version](packages#compiler-version). When you run `blood` inside it, Blood switches to that version and downloads it if you don't have it, though the download doesn't work on Windows yet. Blood {{VERSION}} refuses to run in a project pinned to anything older. Update the pin with `blood toolchain use {{VERSION}}`.
 
+## Using Blood in CI
+
+On GitHub Actions, Blood's `setup-blood` action installs the compiler your project pins with `toolchain:` in `workspace.blood` or `package.blood`, and caches it between runs. It runs on Linux x86-64 and macOS arm64 runners. You still install Clang yourself.
+
+The action's package cache points at `~/.cache/blood/pkgs`, but since 0.0.23 Blood keeps fetched packages in `~/.cache/blood/v1/pkgs`, so that cache restores nothing. Cache the right folder with `actions/cache`, as this workflow does. It also keeps `~/.cache/blood/objs`, the compiled objects Blood can reuse:
+
+```yaml
+name: CI
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Install Clang
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq clang lld
+
+      - id: blood
+        uses: anomalyco/blood/.github/actions/setup-blood@v{{VERSION}}
+
+      - name: Cache Blood packages and objects
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/blood/v1/pkgs
+            ~/.cache/blood/objs
+          key: blood-${{ runner.os }}-${{ steps.blood.outputs.version }}-${{ hashFiles('**/package.lock') }}
+          restore-keys: |
+            blood-${{ runner.os }}-${{ steps.blood.outputs.version }}-
+
+      - run: blood pkg fetch
+      - run: blood check
+      - run: blood test
+```
+
+The `@v{{VERSION}}` tag picks the action's own code; the compiler version still comes from your pin. If you set `BLOOD_CACHE_DIR`, Blood uses that folder instead of `~/.cache/blood` and keeps packages in its `v1/pkgs`, so cache that path. It has to be outside the checkout. For a private repository or private packages, pass `token: ${{ secrets.GITHUB_TOKEN }}` (or a token that can read them) to the action. It signs `gh` in on the runner, so use it only on runners that are thrown away after the job, as GitHub's own are.
+
+Without a terminal, Blood doesn't download a missing pinned compiler: it stops and tells you to run `blood toolchain install`. The action installs the pinned version, so this only matters if you install Blood another way. Set `BLOOD_TOOLCHAIN_AUTO=1` to let Blood download it. `blood pkg fetch --frozen` works only from the cache and never runs `git`.
+
+A fresh clone starts with an empty store, so the first `blood check` in a job rebuilds what the cached objects don't cover. Blood can keep a store in a folder you name with `BLOOD_DB`, a setting Blood plans to remove. If you use it, put it outside the checkout and give each workspace its own folder, because since 0.0.26 a store that belongs to another workspace makes the command exit 2.
+
+Instead of the action, you can run the install script, as this site's own CI does. It reads the pin from `workspace.blood`:
+
+```yaml
+      - name: Install the Blood version workspace.blood pins
+        run: |
+          version=$(sed -n 's/.*toolchain: "\(.*\)".*/\1/p' workspace.blood)
+          curl -fsSL "https://raw.githubusercontent.com/anomalyco/blood/v$version/tools/install/install.sh" -o "$RUNNER_TEMP/install.sh"
+          sh "$RUNNER_TEMP/install.sh" --version "$version"
+          echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
+```
+
 ## Editor support
 
 Neovim can use `blood lsp`, the language server in the compiler, for errors, hover and go to definition. Zed and VS Code have highlighting only. [Editor support](editors) has the setup for each one.

@@ -174,7 +174,7 @@ The codes are in the same order as the compiler's own list in `compiler/ir/codes
 | `moved_read_param` | moving out of a read parameter | write `move` on the parameter, or copy it |
 | `invalid_repr` | a `@repr` the type cannot take | match the shape `@repr` requires |
 | `jump_out_of_defer` | a jump out of a `defer` action, including early return via `Option` or `Result` `?` | let the body fall through |
-| `effect_kind_mismatch` | a `needs` entry that names something that is not a service | name a service or a service bundle (never a layer, value or plain fn) |
+| `effect_kind_mismatch` | a `needs` entry that names something that is not a service | name a service or a composite layer (never a single layer, value or plain fn) |
 | `loop_move_capture` | a closure in a loop captures a value the loop moves | copy it, or restructure the capture |
 | `block_expand` | a `provide`, `defer` or `scope` block whose expansion was refused | read the inner fault |
 | `missing_runtime` | the program calls into the runtime and the link found none of it | write the definition as a fn, or move it to a .blood file the build loads |

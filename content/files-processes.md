@@ -205,6 +205,77 @@ test "standard input and output" {
 
 `std.sys.Env.var(name)` reads an environment variable as an `Option`, and `std.os.args()` returns the command line. For anything more than a couple of arguments, use [the `cli` library](command-line-apps).
 
+### Reading lines
+
+`std.io.StdinLineReader` reads standard input one line at a time and needs only `Stdio`. `next_line` returns the line without its `\n`, or `.None` at the end of the input. It also drops a `\r` just before the `\n`, so Windows line endings read the same as Unix ones. A last line with no `\n` still comes back as a line.
+
+Every reader has a limit on line length, so a huge or broken input can't fill your memory. `Options.default()` allows 1 MiB. `Options.bounded(max)` allows `max` bytes, not counting the line ending. A longer line fails with `std.io.TooLong { max }`. After that the reader stays failed and every later call fails the same way, so stop reading. `line()` gives the number of the line it would read next, which is the bad line after a failure:
+
+```blood
+fn number_lines() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {
+    let r = std.io.StdinLineReader.new(std.io.Options.bounded(8))
+    try {
+        loop {
+            match r.next_line()? {
+                .Some(line) => std.sys.Stdio.write_out("${r.line() - 1}: $line\n")?,
+                .None => break,
+            }
+        }
+    } catch {
+        std.io.TooLong { max } => std.sys.Stdio.eprintln("line ${r.line()} is longer than $max bytes"),
+        _ => ?
+    }
+}
+
+test "read lines until the end of the input" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed_text("one\r\ntwo\nthree")
+        number_lines()?
+        assert std.sys.Stdio.Capture.stdout_text()? == "1: one\n2: two\n3: three\n"
+    }
+}
+
+test "a line past the limit stops the reader" {
+    provide { std.sys.Stdio.Capture } {
+        std.sys.Stdio.Capture.feed_text("ok\nmuch too long\nok\n")
+        number_lines()?
+        assert std.sys.Stdio.Capture.stdout_text()? == "1: ok\n"
+        assert std.sys.Stdio.Capture.stderr_text()? == "line 2 is longer than 8 bytes\n"
+    }
+}
+```
+
+A line that isn't valid UTF-8 fails `next_line` with `std.Malformed`, but the reader moves past it and the next call reads the next line. `next_line_bytes` returns the raw bytes instead and never checks them.
+
+To read lines from a file or a pipe, `std.io.FdLineReader.new(fd, label, opts)` does the same over a `std.os.Fd` and needs `Fs` instead of `Stdio`. It's linear, because it owns the descriptor: close it with `close` or `close_quiet`. For a descriptor you've made non-blocking, `try_next_line_bytes` returns a `std.io.LineRead`: `.Line { bytes }`, `.NeedMore` when nothing is ready yet (it keeps the partial line for the next call), or `.Eof`.
+
+### Buffered output
+
+Each `Stdio.write_out` is one write to the operating system. When a program prints many short lines, those writes cost more than the work. `std.io.StdoutWriter` collects the text in a buffer and writes it out in 64 KiB pieces. Use it for output in a loop, such as a filter that prints a line for every line it reads. Use plain `write_out` for a few lines, or for progress a person waits to see, since buffered text doesn't appear until the buffer fills or you flush it.
+
+`write_str` adds text. `write_with` hands you the buffer itself, so you can build a line in place, with calls such as `push_u64` and `push_byte`, without making a `str` first. `flush` writes out what's buffered. `finish` flushes and uses up the writer. A `StdoutWriter` isn't linear, so the compiler won't remind you: call `finish` before you return, or the end of your output is lost.
+
+```blood
+fn squares(n: u64) needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let out = std.io.StdoutWriter.new()
+    for i in 1..=n {
+        out.write_with(|mut b: std.bytes.Bytes| { b.push_u64(i * i); b.push_byte('\n') })?
+    }
+    out.write_str("done\n")?
+    out.finish()?
+}
+
+test "many lines through one buffer" {
+    provide { std.sys.Stdio.Capture } {
+        squares(1000)?
+        let text = std.sys.Stdio.Capture.stdout_text()?
+        assert text.starts_with("1\n4\n9\n") && text.ends_with("1000000\ndone\n")
+    }
+}
+```
+
+`StdoutWriter.with_capacity(cap)` sets a different buffer size; with 0 every write goes straight out. Call `flush` yourself when the output must appear now, for example before you ask the user a question.
+
 ## Sockets
 
 `std.sys.Net` has TCP and UDP. A server calls `listen` to get a listening socket and `accept` to wait for a client. A client opens a connection with `connect`. Both sides move bytes with `send` and `recv_upto`. Every socket is a linear `std.os.Fd`, so you have to close it with `Net.close` or `close_quiet`.

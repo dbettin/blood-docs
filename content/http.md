@@ -201,6 +201,288 @@ Each error in a handler's `fails` list turns into a response status. The failure
 | `std.sys.IoError` | 500 |
 | Your own error type | Whatever its `impl http.Status` says |
 
+## Beyond Api
+
+`Notes.Http.contract().openapi()` returns the API's OpenAPI 3.1 document as JSON text, ready to serve from a route of your own. Everything else in this section works below `http.Api`.
+
+`http.App` answers each request with one buffered response. For streams, upgrades and middleware, write an `http.Exchange` layer instead. Its `handle` returns an `http.Outcome`: `.Reply(response)`, `.Sse { .. }` for an event stream, `.Upgrade { .. }` for a protocol switch, `.Pull { .. }` for a body you write in pieces, or `.Abort`. Its other hooks have defaults. `check_head` sees each request before its body is read, `on_send` sees every response head before it goes out, and `on_close` runs when an exchange ends. `http.Exchange.FromApp` turns an `http.App` into an `Exchange`.
+
+A middleware layer wraps the `Exchange` under it. It overrides the hooks it needs, and a trailing `..` passes every other hook to the layer underneath. `http.TestServer` runs an `Exchange` in memory, the way `http.call` runs an `App`:
+
+```blood
+#> layer Hello: http.App {
+#>     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } { b.add(.Get, "/", 0)? }
+#>     fn handle(mut req: http.Request) -> http.Response {
+#>         if http.unmatched_response(req) is .Some(answer) { return answer }
+#>         http.Response.text(200, "hello\n")
+#>     }
+#> }
+layer Stamp: http.Exchange needs { http.Exchange } {
+    fn on_send(meta: http.RequestMeta, mut head: http.ResponseHead) {
+        let _ = try head.headers.set("X-Served-By", "blood")
+        http.Exchange.on_send(meta, mut head)
+    }
+    ..
+}
+
+test "every response gets the header" {
+    provide { Hello, http.Exchange.FromApp, Stamp } {
+        let srv = http.TestServer.new()?
+        let res = srv.get("/")
+        assert res.body_text()? == "hello\n"
+        assert res.header("x-served-by") == .Some("blood")
+        assert srv.get("/missing").header("x-served-by") == .Some("blood")
+    }
+}
+```
+
+`on_send` doesn't run for the refusals the parser sends itself, such as `400`, `413` and `431`.
+
+### Server-sent events
+
+Register a stream route with `b.add_stream(...)` and answer it with `.Sse { head: http.ResponseHead.sse() }`. The connection then stays open as a `text/event-stream`. To send events, subscribe the connection to a topic in `http.SseHub` and publish to that topic from anywhere, for example from another task:
+
+```blood
+layer Feed: http.Exchange needs { http.SseHub } {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add_stream(.Get, "/events", 0)?
+    }
+
+    fn handle(meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        if http.unmatched_response(req) is .Some(answer) { return .Reply(answer) }
+        let _ = http.SseHub.subscribe(meta.conn_id, "news")
+        .Sse { head: http.ResponseHead.sse() }
+    }
+}
+
+fn announce(text: str) -> u64 needs { http.SseHub } {
+    http.SseHub.publish("news", http.SseFrame { event: "note", data: text.clone() })
+}
+
+test "the events route opens a stream" {
+    provide { http.SseHub.MemoryWithKey(std.crypto.SipKey.from_bytes([7; 16]), http.SseHubConfig {}), Feed } {
+        let res = http.TestServer.new()?.get("/events")
+        assert res.status == 200
+        assert res.header("content-type") == .Some("text/event-stream")
+    }
+}
+```
+
+`main` provides `http.SseHub.Memory(http.SseHubConfig {})` around the server, so the server and `announce` share one hub. The default, `http.SseHub.None`, drops every event, and its `subscribe` returns `false`. A hub serves one server at a time. `SseHubConfig` caps the frames queued per connection and the number of topics.
+
+To write events into bytes yourself, use `http.SseWriter`. A line break in a value never starts a field of its own. `patch_elements` writes a [Datastar](https://data-star.dev) `datastar-patch-elements` frame from an `html.Html` fragment (see [Returning HTML](#returning-html)):
+
+```blood
+test "SseWriter writes one frame per event" {
+    let tx = std.bytes.Bytes.new()
+    let w = http.SseWriter.begin(mut tx, 200, b"")
+    w.event(mut tx, "note", "7", "first\nsecond")
+    w.keepalive(mut tx)
+    w.finish()
+    let text = tx.to_str()?
+    assert std.text.contains(text, "Content-Type: text/event-stream")
+    assert text.ends_with("event: note\nid: 7\ndata: first\ndata: second\n\n: keepalive\n\n")
+}
+```
+
+The client side reads streams with `http.HttpStream.next_sse` and `http.stream_request_sse`.
+
+### WebSockets
+
+The client is `http.WsConn`. `connect` dials a `ws://` or `wss://` URL. Like the HTTP client, it refuses cleartext and private addresses unless `WsDialConfig` allows them. Deadlines are `std.sys.Clock.now()` readings in nanoseconds. `WsConn` is [linear](linear-types), so it must be closed:
+
+```blood show
+pub fn main() fails { http.WsConnError, std.sys.IoError } {
+    provide { std.sys.Host, http.DnsLookup } {
+        let ws = http.WsConn.connect("wss://echo.example.com/socket", [], .None, http.WsDialConfig {})?
+        defer ws.close(http.WsClose.normal(), 1_000)
+        let deadline = std.sys.Clock.now() + 5_000_000_000
+        ws.send_text("hello", deadline)?
+        while ws.next_event(deadline)? is .Some(event) {
+            if event is .Message(.Text(text)) {
+                std.sys.Stdio.write_out("$text\n")?
+                break
+            }
+        }
+    }
+}
+```
+
+`next_event` answers pings and close frames for you. `http.WsClient` is the same protocol without a socket: you feed it bytes and send what it queues.
+
+The server side is lower level, and there's no server WebSocket type yet. An `Exchange` answers the handshake with `.Upgrade { head }`, a `101` head whose `Sec-WebSocket-Accept` header is `http.websocket_accept_key(key)` for the request's `Sec-WebSocket-Key`. `Exchange.on_upgrade` then receives the connection as an `http.DetachedConn`, and you read and write frames on it with `ws_decode_frame` and `ws_encode_frame`:
+
+```blood
+test "the handshake key and a frame round trip" {
+    assert http.websocket_accept_key("dGhlIHNhbXBsZSBub25jZQ==") == "s3pPLMBiTxaQ9kYGzzhZRbK+xOo="
+    let bytes = http.ws_encode_frame(true, http.WS_OPCODE_TEXT, b"hi", .None)
+    match http.ws_decode_frame(bytes.view_of(), 1024) {
+        .Frame { frame, consumed } => assert frame.opcode == http.WS_OPCODE_TEXT && frame.payload.len() == 2 && consumed == 4,
+        _ => assert false,
+    }
+}
+```
+
+The handshake uses `std.crypto`, unaudited like the TLS, even over plain `ws://`.
+
+### Cookies and forms
+
+`http.Cookie.sign` signs a value with a keyed BLAKE3 tag, and `verify` gives the value back only when the tag matches your secret. `Cookie.format` writes a `Set-Cookie` value. By default it adds `HttpOnly`, `Secure`, `SameSite=Lax` and `Path=/`, and it returns `.None` for a name or value containing `;`, CR or LF instead of writing a header someone could inject into. `Cookie.get` reads one cookie from a `Cookie` header, and `http.Form.parse` decodes an `application/x-www-form-urlencoded` body:
+
+```blood
+test "a signed session cookie and a form" {
+    let secret = b"a long random server secret"
+    let signed = http.Cookie.sign(secret, "user=7")
+    assert http.Cookie.verify(secret, signed) == .Some("user=7")
+    assert http.Cookie.verify(b"another secret", signed) is .None
+    assert http.Cookie.format("sid", signed, http.CookieOptions {}) == .Some("sid=$signed; Path=/; SameSite=Lax; Secure; HttpOnly")
+    assert http.Cookie.format("sid", "a;b", http.CookieOptions {}) is .None
+    assert http.Cookie.get("theme=dark; sid=abc", "sid") == .Some("abc")
+
+    let fields = http.Form.parse("name=Ada+Lovelace&lang=en")
+    assert http.Form.get_cloned(fields, "name") == .Some("Ada Lovelace")
+}
+```
+
+Keep the secret out of the source, for example in an environment variable. With `http.Api` you rarely call these yourself: `@http.cookies` and `@http.form` read the request for you (see [Routes and request parameters](#routes-and-request-parameters)).
+
+On the client, `http.CookieJar` stores cookies by domain and path and checks `Secure`, `__Secure-` and `__Host-`. You pass the time in seconds, so a test can control it. `http.Client.Cookies` puts a jar in front of the client:
+
+```blood
+test "the jar sends a Secure cookie over HTTPS only" {
+    let jar = http.CookieJar.with_key(std.crypto.SipKey.from_bytes([1; 16]))
+    assert jar.store_set_cookie("example.com", "/", true, "sid=abc; Path=/; Secure", 100)
+    assert jar.cookie_header("example.com", "/account", true, 100) == .Some("sid=abc")
+    assert jar.cookie_header("example.com", "/account", false, 100) is .None
+}
+```
+
+Outside tests, make the jar with `http.CookieJar.new()`, which draws its key from `std.sys.Random`.
+
+### Returning HTML
+
+The `html` package, which `http` depends on, writes HTML with `html"..."`. That's a [tagged string](basics#tagged-strings): each `$value` is escaped for where it lands, so text from a user can't add tags. `http.Response.html` sends the result as `text/html; charset=utf-8`. To use `html"..."` in your own code, add the package with `blood pkg add html`:
+
+```blood show
+test "interpolated text is escaped" {
+    let name = "<b>Ada</b>"
+    let page = html"<p>Hello $name</p>"
+    assert page.as_str() == "<p>Hello &lt;b&gt;Ada&lt;/b&gt;</p>"
+    let res = http.Response.html(200, page)
+    assert res.content_type == "text/html; charset=utf-8"
+}
+```
+
+`html"..."` never fails. A value it can't place safely, such as a `javascript:` URL in an `href`, comes out as `about:invalid` or as nothing. `html.strict"..."?` fails with an `html.Error` instead. [Text and bytes](text-bytes) covers plain strings.
+
+### Serving HTTPS and HTTP/2
+
+`http.BoundServer.bind` binds a port and returns a `BoundServer` with a `ServerHandle`. `run_tls` and `run_tls_on_signals` serve an `Exchange` over TLS 1.3. Wrap an `App` with `http.Exchange.FromApp`, and in `main` provide the server's other services, which do nothing by default:
+
+```blood show
+pub fn main() fails { std.sys.IoError, http.RouteConflict, tls.ServerConfigError } {
+    provide { std.sys.Host, Site, http.Exchange.FromApp, http.Ticker.None, http.SseHub.None, http.WorkerLane.None, http.PipeLane.None } {
+        let signals = std.sys.Signals.open([.Int, .Term])?
+        defer signals.close() ?? ()
+        let chain = std.sys.Fs.read("/etc/app/fullchain.pem")?
+        let key = std.sys.Fs.read("/etc/app/key.pem")?
+        let identity = tls.ServerIdentity.from_pem(chain.view_of(), key.view_of(), ["app.example.com"])?
+        let tls_server = tls.TlsServer.from_config(tls.ServerConfig { identities: [identity], alpn: ["http/1.1"] })?
+        let (server, handle) = try {
+            http.BoundServer.bind(http.ServerConfig { addr: http.ANY_ADDR, port: 8443 })?
+        } catch {
+            e => { tls_server.close(); fail e },
+        }
+        defer handle.release()
+        server.run_tls_on_signals(move tls_server, signals)?
+    }
+}
+```
+
+This needs `blood pkg add tls` as well. `TlsServer` is linear, so the `catch` closes it when binding fails. The handle is shareable: pass `handle.share()` to another task to read `port()`, call `shutdown()`, or `wait()` for the end. Bind port `0` and `handle.port()` tells you the port the system picked. `server.run()` serves plain HTTP the same way.
+
+`run_tls` speaks HTTP/1.1 only. For HTTP/2, set `alpn: ["h2", "http/1.1"]` and accept each connection with `http.accept_tls(fd, server, config, deadline)`. It returns `.Http2 { peer }`, an `H2Socket` you answer streams on, or `.Http1 { peer }` for a client without `h2`. `H2Socket.accept` serves HTTP/2 without TLS to clients that know to expect it. Both are a lower level than `BoundServer`: you run the accept loop yourself.
+
+The TLS is Blood's own, in `pkg/tls`, and nobody has audited it. It has no TLS 1.2 and doesn't check whether a certificate was revoked.
+
+### Unix sockets
+
+`BoundServer.bind_unix(path, config)` listens on a Unix-domain socket instead of a port, for a server behind a local proxy. Serve it with `run_unix` or `run_unix_on_signals`. Blood doesn't remove the socket file, so delete a stale one before binding:
+
+```blood show
+pub fn main() fails { std.sys.IoError, http.RouteConflict } {
+    provide { std.sys.Host, Site, http.Exchange.FromApp, http.Ticker.None, http.SseHub.None, http.WorkerLane.None, http.PipeLane.None } {
+        let path = "/run/app/http.sock"
+        std.sys.Fs.remove(path) ?? ()
+        let (server, handle) = http.BoundServer.bind_unix(path, http.ServerConfig {})?
+        defer handle.release()
+        server.run_unix()?
+    }
+}
+```
+
+`run_tls` on a Unix socket fails with `IoKind.Invalid`.
+
+### Limits and load shedding
+
+`http.Config` sets the request limits, in `ServeOptions.config` or `ServerConfig.config`. A request over a limit gets its status without reaching your code:
+
+| Field | Default | Over the limit |
+|---|---|---|
+| `max_body` | 1 MiB | `413` |
+| `max_head` | 8 KiB | `414` for a long target, otherwise `431` |
+| `max_headers` | 32 | `431` |
+| `idle_ms` | 60 s for a whole request to arrive | Connection closed |
+| `max_requests` | Unlimited per connection | Connection closed after the last |
+
+`max_conns` in `ServeOptions` and `ServerConfig` caps open connections. Past it, the server closes new ones, or with `queue_at_cap: true` in `Config` stops accepting until one frees up.
+
+`check_head` refuses a request before its body is read. When a client sends `Expect: 100-continue`, the server answers `100 Continue` only after `check_head` lets the request through, so a refused client never sends the body:
+
+```blood
+layer Upload: http.Exchange {
+    fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
+        b.add(.Post, "/upload", 0)?
+    }
+
+    fn check_head(_meta: http.RequestMeta, req: http.Request) -> http.ExchangeHeadVerdict {
+        if req.header("Authorization") is .None {
+            return .Reply(http.Response.text(401, "sign in first\n"))
+        }
+        .Proceed
+    }
+
+    fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
+        if http.unmatched_response(req) is .Some(answer) { return .Reply(answer) }
+        .Reply(http.Response.text(201, "got ${req.body_bytes().len()} bytes\n"))
+    }
+}
+
+test "limits and 100-continue" {
+    provide { Upload } {
+        let srv = http.TestServer.new(http.Config { max_body: 8 })?
+        let ok = srv.call(http.TestReq.post("/upload").bearer("t0ken").expect_continue().body_text("hello"))
+        assert ok.status == 201 && ok.saw_continue
+        let anon = srv.call(http.TestReq.post("/upload").expect_continue().body_text("hello"))
+        assert anon.status == 401 && !anon.saw_continue
+        assert srv.call(http.TestReq.post("/upload").bearer("t0ken").body_text("far too long")).status == 413
+    }
+}
+```
+
+The server runs every connection on one thread, so slow work such as a database call or password hashing would stall the others. Move it to a worker pool: register the route with `b.add_with_plan(method, path, id, .Worker { max_bytes: .None })`, implement `http.WorkerHandler`, create an `http.WorkerPool` with `WorkerPool.new(http.WorkerConfig { .. })`, fork `pool.run()` in a [scope](structured-concurrency), and provide `http.WorkerLane.FromPool(pool)` around the server. When the pool already has `offload.max_in_flight` requests (64 by default), the next one gets `503 Service Unavailable` with `Retry-After: 1` at once instead of waiting. `WorkerPool.new` fails with `WorkerLimitExceeded` when you ask for more workers than `WorkerPool.max_workers()`.
+
+To shed your own work the same way, use an `http.OffloadGate`. `http.Overloaded` answers `503` as a failure in a handler, like the errors in [Error status codes](#error-status-codes):
+
+```blood
+test "a full gate sheds with 503" {
+    let gate = http.OffloadGate.new(http.OffloadOptions { max_in_flight: 0 })
+    defer gate.release()
+    let status = try { gate.try_run<u16>({ => 200 })? } catch { e => e.to_response().status }
+    assert status == 503
+}
+```
+
 ## Calling other APIs
 
 The HTTP client is a service too, so a test can provide a stub that returns canned responses. The code that fetches doesn't change:
@@ -254,7 +536,7 @@ test "layers wrap the client" {
 
 In the `provide` list, put `Decompress` after the base client and before `Redirects`, so each redirect hop asks for compression on its own and you get decoded bytes.
 
-The `http` package also has cookies, forms, HTML and WebSockets.
+For server-sent events, WebSockets, cookies, forms, HTML pages and serving HTTPS, see [Beyond Api](#beyond-api).
 
 > [!WARNING]
 > HTTPS runs on Blood's own TLS 1.3, which nobody has audited. Don't use it in production yet.

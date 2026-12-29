@@ -42,7 +42,9 @@ A `workspace.blood` at the top of a project groups its packages. Members depend 
 Workspace { members: ["app", "pkg/*"] }
 ```
 
-A command run at the root covers every member unless you name what to check or test. [Project conventions](conventions) shows how Blood's own repository arranges its members.
+A command run at the root covers every member unless you name what to check or test.
+
+Keep programs and libraries in separate members. A member that another member lists in `deps` is a library, and since 0.0.26 its `main` is no longer a program root, even if its `entry` names it: `main` gets no system services from `needs`, so `blood run` and `blood build` refuse it with `service_wiring`. [Which `main` gets the system services](effects#which-main-gets-the-system-services) has the full rule. [Project conventions](conventions) shows how Blood's own repository arranges its members.
 
 ## blood pkg
 

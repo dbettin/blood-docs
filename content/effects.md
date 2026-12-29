@@ -72,6 +72,25 @@ fn report() -> str needs { std.sys.Fs, std.sys.Clock } {
 
 Usually only `main` and your tests use `provide` for system services. Every other function lists what it uses in `needs` and leaves the choice to its caller. When `main` lists a `std.sys` service in its `needs`, it gets the real layer. `std.tasks.Tasks` has no default layer, so `main` has to [provide a pool](structured-concurrency#running-tasks) for it.
 
+### Which `main` gets the system services
+
+Only a program root gets layers from its `needs` or may write `provide { std.sys.Host }`. A function is a program root when both of these hold:
+
+- It's a top-level `pub fn main()` with no parameters and no type parameters, such as `app.main` or `app.tools.main`. A method such as `Config.main` and an `@export` function don't count.
+- Its package is a root: no other workspace member lists it in `deps`, or the root `package.blood` sets `entry` to it.
+
+Any other function lists what it uses in `needs` and lets a root or a test provide it. A helper that provides `std.sys.Host` itself is refused with `service_wiring`:
+
+```blood refused=service_wiring
+pub fn greet() {
+    provide { std.sys.Host } { std.sys.Stdio.eprintln("hi") }
+}
+```
+
+The message reads "`std.sys.Host` is the whole machine, and only a program root grants it". A `main` with parameters and `needs` is refused when you build or run it. Read the command line with `std.os.args()` instead.
+
+Since 0.0.26, a workspace member that another member depends on isn't a root, even if its `entry` names its `main`. Its `main` gets no layers from `needs` and can't provide `std.sys.Host`. A `main` there that lists `needs` still passes `blood check`, but `blood run tool.main` and `blood build` refuse it with `service_wiring`: "a non-root package's `main` cannot carry `needs` as a binary entry". Move the program into its own member that depends on the library, as in [several packages in one project](packages#several-packages-in-one-project).
+
 ## The system services
 
 | Service | Covers | Test layers |
@@ -85,7 +104,7 @@ Usually only `main` and your tests use `provide` for system services. Every othe
 | `std.sys.Process` | Running other programs (see [Files and processes](files-processes)) | `Process.Test` |
 | `std.tasks.Tasks` | Concurrency | `Tasks.Deterministic`, `PoolTasks` |
 
-`std.sys.Host` is a bundle of the stateless system services. Writing `provide { std.sys.Host }` in `main` counts only the ones the body uses. In a signature, list the narrowest service that works.
+`std.sys.Host` is a composite layer of the stateless system services. Writing `provide { std.sys.Host }` in `main` counts only the ones the body uses. In a signature, list the narrowest service that works.
 
 ### Control a test layer
 
@@ -159,7 +178,7 @@ pub fn welcome(name: str) -> str needs { Greeter, std.sys.Clock } {
     "${Greeter.greet(name)} at ${std.sys.Clock.now()}"
 }
 
-pub bundle Quiet = { std.sys.Clock.Fixed, Greeter.Plain }
+pub layer Quiet = { std.sys.Clock.Fixed, Greeter.Plain }
 
 test "pick layers" {
     provide { Quiet } { assert welcome("ada") == "hi ada at 0" }
@@ -185,7 +204,7 @@ Because of `default Greeter.Plain`, a `main` that `needs { Greeter }` gets that 
 
 In the other cases, and for a service with no default such as `std.tasks.Tasks`, leave the service out of `main`'s `needs` and provide the layer in its body. If you don't, the checker refuses the program with `service_wiring`.
 
-A `bundle` gives a group of layers one name, so a test can provide them together. A signature can list a bundle in `needs` too, which counts as listing every service its layers provide. Layer names follow the pattern `Service.Kind`. Use `.Live` for the real implementation and `.Memory` for one that keeps its data in memory; pick another name for anything else.
+A composite layer, written `layer Name = { ... }`, gives a group of layers one name, so a test can provide them together. A signature can list one in `needs` too, which counts as listing every service its layers provide. Older code and some error messages call this a bundle and write `bundle Name = { ... }`; both spellings work. Layer names follow the pattern `Service.Kind`. Use `.Live` for the real implementation and `.Memory` for one that keeps its data in memory; pick another name for anything else.
 
 Layers can also hold state, wrap other layers and clean up after themselves. [Layers in depth](layers) shows how, including how to [change what a library does](layers#changing-what-a-library-does) without editing it.
 

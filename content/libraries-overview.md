@@ -22,7 +22,8 @@ The Blood project keeps about 90 packages of its own, including HTTP, SQL and na
 | An HTTP API | [`http`](http) | Blood's own |
 | A SQL database | [`sql`](sql) | Blood's own |
 | A window, or an app in the terminal | [`ui`, `tui`](native-ui) | Blood's own |
-| CSV, TOML, regex, images | [Included packages](batteries) | Blood's own |
+| CSV, TOML, regex, Markdown, YAML, XML | [CSV, TOML, regex and Markdown](text-formats) | Blood's own |
+| Images, compression and other formats | [Included packages](batteries) | Blood's own |
 | Anything else | [Search the packages](packages/) | Both |
 
 Blood has no imports. Write the full name where you use it, as in `std.text.join(parts, ", ")` or `csv.parse_row`.

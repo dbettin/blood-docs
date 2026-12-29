@@ -96,6 +96,8 @@ When you remove a value, the last value moves into the gap. That changes the ord
 
 ## JSON
 
+`@derive(std.Json)` gives a type a JSON form, and `std.json.encode` and `std.json.decode` convert it. A failed decode gives `std.json.Bad`.
+
 ```blood
 @derive(std.Json, Eq, Show)
 pub struct Point { x: i64, y: i64 }
@@ -108,7 +110,7 @@ test "json round trip" {
 }
 ```
 
-To read a few fields without decoding the whole document, use `std.json.Cursor`. `std.json.format_pretty` adds indentation. A failed decode gives `std.json.Bad`.
+For JSON without a fixed shape, big documents, streams and pretty printing, see [JSON](json).
 
 ## Files, processes and other services
 

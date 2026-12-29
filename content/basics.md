@@ -245,6 +245,49 @@ test "building text" {
 
 A `str` of up to 23 bytes is stored inline and never allocates. [Text and bytes](text-bytes) covers the rest of the string API.
 
+### Tagged strings
+
+A name right before the opening quote makes a tagged string: `tag"..."` or `tag"""..."""`. The tag decides what each `$value` becomes, so it can escape the value, check it, or keep it apart from the text. The text you write is passed through as trusted.
+
+| Tag | Builds | Holes become | Fails with |
+|---|---|---|---|
+| `std.url"..."` | A URL `str` | Percent-encoded for their part of the URL | `std.Malformed` |
+| `std.sys.ShBuilder"..."` | A `std.sys.Command`, run with no shell | One argument each, never split | `std.sys.ShError` |
+| `sql"..."` | A query | Bound parameters, see [SQL](sql#parameters-in-sql-strings) | Never. Errors surface when the query runs |
+| `html"..."` | `html.Html` | Escaped for where they appear | Never. `html.strict"..."` fails with `html.Error` |
+
+`sql` and `html` come from packages. A plain `"https://.../$name"` doesn't encode `name`, so use `std.url` for URLs you pass to the [HTTP client](http#calling-other-apis).
+
+```blood
+test "tagged strings escape their holes" {
+    let id = "a b/c"
+    let url = std.url"https://example.com/users/$id?q=${"x&y"}"?
+    assert url == "https://example.com/users/a%20b%2Fc?q=x%26y"
+
+    let msg = "fix: it's done; rm -rf /"
+    let cmd = std.sys.ShBuilder"git commit -m $msg"?
+    assert cmd.program == "git"
+    assert cmd.args.len() == 3
+    assert cmd.args[2] == msg
+}
+```
+
+A tag that can fail reports the error when the string is complete, so `?`, `??`, `try` and `catch` apply to the whole tagged string. Since 0.0.26, a postfix `catch` adds the `?` for you:
+
+```blood
+test "a tagged string that fails" {
+    let url = std.url"" catch { std.Malformed { .. } => "no url" }
+    assert url == "no url"
+    let why = try { std.sys.ShBuilder"ls | wc"?.program } catch {
+        std.sys.ShError.ShellMetachar { at, .. } => "metachar at $at"
+        _ => "other"
+    }
+    assert why == "metachar at 3"
+}
+```
+
+`$$` is still a literal dollar sign, and there's no raw form: `r"..."` takes no tag. To make a tag of your own, see [Writing your own tag](text-bytes#writing-your-own-tag).
+
 ## Visibility
 
 Mark what other packages may use with `pub`, and what stays inside with `priv`.
