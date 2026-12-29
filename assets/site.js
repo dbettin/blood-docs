@@ -215,6 +215,9 @@
   $('.search-btn')?.addEventListener('click', open)
   input?.addEventListener('input', run)
   search?.addEventListener('click', (e) => { if (e.target === search) close() })
+  // A result on this page only moves to its heading, under the box, so following any result closes it.
+  // A click that opens a new tab leaves it open.
+  list?.addEventListener('click', (e) => { if (e.target.closest('a[href]') && !(e.metaKey || e.ctrlKey || e.shiftKey)) close() })
   document.addEventListener('keydown', (e) => {
     if (!search) return
     if (search.hidden) {
@@ -224,7 +227,7 @@
     if (e.key === 'Escape') close()
     else if (e.key === 'ArrowDown') { e.preventDefault(); move(1) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) }
-    else if (e.key === 'Enter') { const a = $('li.sel a', list); if (a?.href) location.href = a.href }
+    else if (e.key === 'Enter') { const a = $('li.sel a', list); if (a?.href) { close(); location.href = a.href } }
   })
 
   // Home: install tabs

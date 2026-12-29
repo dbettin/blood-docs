@@ -284,6 +284,9 @@
   $('.search-btn')?.addEventListener('click', open)
   input?.addEventListener('input', run)
   search?.addEventListener('click', (e) => { if (e.target === search) close() })
+  // A result on this page only moves to its entry, under the box, so following any result closes it.
+  // A click that opens a new tab leaves it open.
+  results?.addEventListener('click', (e) => { if (e.target.closest('a[href]') && !(e.metaKey || e.ctrlKey || e.shiftKey)) close() })
   document.addEventListener('keydown', (e) => {
     if (!search) return
     if (search.hidden) {
@@ -293,6 +296,6 @@
     if (e.key === 'Escape') close()
     else if (e.key === 'ArrowDown') { e.preventDefault(); move(1) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) }
-    else if (e.key === 'Enter') { const a = $$('li:not(.more)', results)[sel]?.querySelector('a[href]'); if (a) location.href = a.href }
+    else if (e.key === 'Enter') { const a = $$('li:not(.more)', results)[sel]?.querySelector('a[href]'); if (a) { close(); location.href = a.href } }
   })
 })()
