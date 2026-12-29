@@ -30,10 +30,10 @@ jobs:
 
       - name: Install wasmtime, which runs programs for the MCP server
         run: |
-          curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v40.0.0/wasmtime-v40.0.0-x86_64-linux.tar.xz -o "$RUNNER_TEMP/wasmtime.tar.xz"
-          echo "cbf4cc21d78c53bbde2bc8d3b37c97cec84e63044fa2e4b793afab1b831dc67f  $RUNNER_TEMP/wasmtime.tar.xz" | sha256sum -c -
+          curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v48.0.12/wasmtime-v48.0.12-x86_64-linux.tar.xz -o "$RUNNER_TEMP/wasmtime.tar.xz"
+          echo "192000198d9ea5b543d4a4d8623fe222ac6648ee75537cb040a0677334d128d3  $RUNNER_TEMP/wasmtime.tar.xz" | sha256sum -c -
           tar -C "$RUNNER_TEMP" -xJf "$RUNNER_TEMP/wasmtime.tar.xz"
-          sudo install -m 755 "$RUNNER_TEMP/wasmtime-v40.0.0-x86_64-linux/wasmtime" /usr/local/bin/wasmtime
+          sudo install -m 755 "$RUNNER_TEMP/wasmtime-v48.0.12-x86_64-linux/wasmtime" /usr/local/bin/wasmtime
 
       - name: Install the Blood version workspace.blood pins
         run: |

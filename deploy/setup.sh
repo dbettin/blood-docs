@@ -9,7 +9,7 @@ id blooddocs >/dev/null 2>&1 || useradd --system --home-dir $H --create-home --s
 rm -rf $R.new; mkdir -p $R.new; tar -C $R.new --no-same-owner -xJf /tmp/deploy.tar.xz; chmod -R a+rX $R.new
 # wasmtime runs the programs MCP clients send to run_code, with no files or network. It's pinned and
 # checked here, before anything changes, so a failed download leaves the live site as it was.
-WT=v40.0.0; WT_SHA256=cbf4cc21d78c53bbde2bc8d3b37c97cec84e63044fa2e4b793afab1b831dc67f
+WT=v48.0.12; WT_SHA256=192000198d9ea5b543d4a4d8623fe222ac6648ee75537cb040a0677334d128d3
 curl -fsSL "https://github.com/bytecodealliance/wasmtime/releases/download/$WT/wasmtime-$WT-x86_64-linux.tar.xz" -o /tmp/wasmtime.tar.xz
 echo "$WT_SHA256  /tmp/wasmtime.tar.xz" | sha256sum -c --quiet -
 tar -C /tmp -xJf /tmp/wasmtime.tar.xz; install -m 755 "/tmp/wasmtime-$WT-x86_64-linux/wasmtime" $R.new/bin/wasmtime; rm -rf /tmp/wasmtime.tar.xz "/tmp/wasmtime-$WT-x86_64-linux"
