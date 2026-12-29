@@ -16,7 +16,8 @@ test "js_number prints a literal as String(Number(literal))" {
 }
 
 test "slugify and uri_component match build.mjs" {
-    assert pagelib.slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "don-39-t-use-rusts-x"
+    assert pagelib.slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "dont-use-rusts-x"
+    assert pagelib.slugify(pagelib.esc("How it's built")) == pagelib.slugify(std.bytes.of_str("How it's built"))
     assert pagelib.slugify("-A-") == "a"
     assert pagelib.uri_component("let s = \"ü\" + (x)*~!_.-\n") == "let%20s%20%3D%20%22%C3%BC%22%20%2B%20(x)*~!_.-%0A"
 }
