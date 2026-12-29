@@ -4,8 +4,26 @@ namespace pkgsgen
 // each one's default branch (shallow) into a cache folder and scans it as text. Nothing from these
 // repositories is compiled or run.
 
-/// Repositories with more packages than this hold generated or vendored ones and are left out.
-priv const MAX_PER_REPO: u64 = 40
+/// Repositories with more packages to list than this hold generated ones and are left out.
+priv const MAX_PER_REPO: u64 = 100
+
+/// A repository holding this many packages named like Blood's own has a copy of Blood in it.
+priv const BLOOD_COPY: u64 = 20
+
+/// Why the site leaves out the repository cloned at `dir` that holds the packages in `found`, or
+/// "" when it lists them. `blood` names Blood's own packages.
+pub fn left_out(found: Vec<(str, Manifest)>, dir: str, blood: Set<str>) -> str {
+    let copied: u64 = 0
+    let listed: u64 = 0
+    for (path, m) in found {
+        if blood.contains(m.name) { copied += 1 }
+        // A program in a folder is part of the repository's tooling and isn't listed.
+        if !(m.program && path != dir) { listed += 1 }
+    }
+    if copied >= BLOOD_COPY { return "it holds a copy of Blood" }
+    if listed > MAX_PER_REPO { return "$listed packages, more than $MAX_PER_REPO" }
+    ""
+}
 
 /// What GitHub says about one repository.
 pub struct RepoFacts {
@@ -381,12 +399,15 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
     std.sys.Stdio.eprintln("pkgsgen: ${names.len()} candidate repositories")
     let facts = repo_facts(names)?
 
-    // Blood's own packages that are, or build on, unaudited cryptography.
+    // Blood's own packages by name, and the ones that are, or build on, unaudited cryptography.
+    let blood: Set<str> = Set.new()
     let unaudited: Set<str> = Set.new()
     let blood_path = std.path.join(root, "data/blood.json")
     if std.sys.Fs.exists(blood_path)? {
         let all: pkglib.Listings = std.json.decode(std.sys.Fs.read_text(blood_path)?)?
         for l in all.packages {
+            let _ = blood.insert(l.name.clone())
+            for m in l.members { let _ = blood.insert(m.clone()) }
             if !l.unaudited { continue }
             let _ = unaudited.insert(l.name.clone())
             for m in l.members { let _ = unaudited.insert(m.clone()) }
@@ -418,7 +439,9 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
         }
         let found: Vec<(str, Manifest)> = []
         find_manifests(dir, mut found)?
-        if found.is_empty() || found.len() > MAX_PER_REPO {
+        let why = if found.is_empty() { "" } else { left_out(found, dir, blood) }
+        if why != "" { std.sys.Stdio.eprintln("pkgsgen: skipping ${f.full}: $why") }
+        if found.is_empty() || why != "" {
             empty_clone(dir)?
             continue
         }
