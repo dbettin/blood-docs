@@ -85,7 +85,7 @@ pub fn nav() -> Vec<Section> {
         section("Memory", ["memory-overview", "ownership", "ownership-rules", "linear-types", "memory"]),
         section("Concurrency", ["concurrency-overview", "structured-concurrency", "parallelism", "channels-sync"]),
         section("Testing", ["testing-overview", "testing", "property-testing", "model-checking", "simulation"]),
-        section("Compiler", ["compiler-overview", "cli", "incremental", "diagnostics", "debugging", "content-addressing"]),
+        section("Compiler", ["compiler-overview", "cli", "incremental", "llvm", "diagnostics", "debugging", "content-addressing"]),
         Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("${PACKAGES_URL}scoring.html", "Package scores"), ("${PACKAGES_URL}publish.html", "Publish a package")] },
         Section {
             title: "Libraries"
@@ -295,6 +295,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "model-checking" => "Model checking",
         "debugging" => "Debugging",
         "content-addressing" => "Content addressing",
+        "llvm" => "LLVM and Clang",
         "packages" => "Using packages",
         "batteries" => "Included packages",
         "native-ui" => "Native UI",

@@ -36,6 +36,7 @@ A program that traps prints the file, the line and the call stack. To step throu
 |---|---|
 | [blood commands](cli) | Look up a command or a flag |
 | [Incremental compilation](incremental) | See how a check after an edit stays fast |
+| [LLVM and Clang](llvm) | See what LLVM does in a build and what you need installed |
 | [Compiler errors](diagnostics) | Look up an error code and its fix |
 | [Debugging](debugging) | Step through a program and read a stack trace |
 | [Content addressing](content-addressing) | See how Blood names code by its hash |

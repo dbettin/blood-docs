@@ -25,9 +25,7 @@ const TABLE: [u64; 4] = squares()
 test "constants" { assert FIB_50 == 12586269025 && TABLE[3] == 9 }
 ```
 
-Blood has no macro language and no constant-only subset. A lookup table or a parsed config file comes from an ordinary function like these. The compiler runs it in Blood's interpreter, or uses a cached native build that gives the same result.
-
-Native builds are used only on Linux x86-64, macOS arm64 and Windows x86-64; other hosts always interpret. Even on those three, the compiler uses a native library only if one is already cached. Set `BLOOD_COMPTIME_NATIVE=1` to build the missing library first, or `BLOOD_COMPTIME_NATIVE=0` to always interpret. `BLOOD_COMPTIME_DIFF=1` runs the code both ways and refuses the build if the results differ.
+Blood has no macro language and no constant-only subset. A lookup table or a parsed config file comes from an ordinary function like these. The compiler runs it in Blood's interpreter, the same [VM](llvm#engines) that `blood test --engine vm` uses. Since 0.0.23 it never compiles compile-time code to native code.
 
 To keep builds reproducible, compile-time code can't use services. Those are the sets of operations a function lists in `needs` to reach files, the network or the clock.
 

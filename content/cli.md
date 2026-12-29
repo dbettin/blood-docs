@@ -460,6 +460,8 @@ You can put these before or after the verb:
 | Variable | Effect |
 |---|---|
 | `BLOOD_CC` | The Clang to use |
+| `BLOOD_LIBLLVM` | The libLLVM to compile with in process. See [LLVM and Clang](llvm#libllvm-or-clang) |
+| `BLOOD_RELEASE_CC`, `BLOOD_DEV_CC` | `clang` or `libllvm`, for optimized and `--dev` builds |
 | `BLOOD_LLVM_BIN` | The folder to take LLVM tools from, before the usual places |
 | `BLOOD_CPU` | The CPU to build for, such as `generic` or `x86-64-v4` |
 | `BLOOD_THREADS` | Width of the `PoolTasks` thread pool in your program, `1` to `4096`. Other values fall back to the CPU count |
@@ -468,7 +470,6 @@ You can put these before or after the verb:
 | `BLOOD_DB` | Deprecated, like `--db`: the store folder |
 | `BLOOD_CACHE_DIR` | Another folder for the whole cache: an absolute path outside the checkout. [Using Blood in CI](install#using-blood-in-ci) caches it |
 | `BLOOD_CACHE_MAX_GB` | The size limit for the cache, 10 GiB unless you change it. `0`, `off` or `none` turns pruning off |
-| `BLOOD_COMPTIME_NATIVE=0\|1` | Where native compile-time runs are supported: `0` always interprets, `1` builds a missing native library first. See [Compile-time code](comptime) |
 | `BLOOD_TOOLCHAIN` | Override the pinned compiler; `local` ignores the pin. Also the only way to run a pin older than the compiler |
 | `BLOOD_TOOLCHAIN_AUTO=0` | Don't download a pinned compiler automatically |
 | `BLOOD_TOOLCHAIN_REPO`, `BLOOD_RELEASE_REPO` | The GitHub repository compilers come from. See [Using packages](packages#environment) |
