@@ -126,10 +126,12 @@ pre.bd-ex-code code { font: inherit; background: none; border: 0; padding: 0; wh
   .bd-index tr { display: block; padding: 4px 0; border-top: 1px solid var(--bd-line); }
   .bd-index td { display: block; padding: 3px 14px; border: 0; }
   .bd-index td:first-child { width: auto; }
+  .bd-impls :is(table, tbody, tr, th, td) { display: block; }
+  .bd-impls th { width: auto; padding: 10px 0 2px; border-bottom: 0; }
+  .bd-impls td { padding: 0 0 8px; }
   .bd-item { padding: 15px 14px; border-radius: 10px; }
   .bd-src { margin-left: 0; width: 100%; }
   pre.bd-ex-code { font-size: 12.5px; }
-  .bd-impls th { width: 120px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .bd-item, .bd-m > details, .bd-ex-out pre span, .bd-tri { animation: none !important; transition: none !important; }

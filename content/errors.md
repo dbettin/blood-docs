@@ -5,6 +5,20 @@ description: A function lists the errors it can raise. Each caller has to handle
 
 Blood has two kinds of error. A **failure** is something your program should expect and handle, like a missing file. A **trap** stops the program. An index out of range is a bug, and it traps.
 
+A failure is an ordinary value, a struct or an enum, that a function raises with `fail`. Its signature lists the types it can raise in `fails`, and the compiler checks that every caller deals with them:
+
+<figure class="ov" aria-label="A failure is raised with fail, passed up with a question mark, and handled with catch. If nobody catches it, the program exits with status 1.">
+<ol class="ov-steps"><li><b>Raise</b><code>fail .Empty</code><span><code>digit</code> stops and returns the error</span></li><li><b>Pass up</b><code>digit(s)?</code><span>Each caller passes it on, or handles it</span></li><li><b>Handle</b><code>.Empty =&gt; "empty"</code><span>A <code>catch</code> arm turns it into a value</span></li><li class="end"><b>Or exit</b><span>If it reaches the top, the program prints it and exits with 1</span></li></ol>
+</figure>
+
+| You write | What happens to a failure | Use it when |
+|---|---|---|
+| `f()?` | Passed up to your caller | Your caller should decide |
+| `f() ?? fallback` | Replaced by `fallback` | Any failure means "use the default" |
+| `try { .. } catch { .. }` | Handled per error type or variant | Each error needs its own answer |
+| `f() catch { .. }` | The same, for one call | One call, short arms |
+| `try f()` | Turned into a `Result` or `Option` value | You want to store or return the outcome |
+
 ## Declare what can fail
 
 `parse_small` fails with a `ParseError` on an empty or malformed string and with `TooBig` on a number over 100. Its signature names both types in `fails`:
@@ -64,7 +78,21 @@ test "question mark" {
 }
 ```
 
-On an `Option` or `Result` value, `?` returns `.None` or `.Err(e)` early when the function returns the same kind of value.
+`?` also works on a `Result` value. In a function that returns a `Result` with the same error type, it returns the `.Err(e)` early. In a function with a `fails` list, it raises `e` as a failure. On an `Option`, `?` only works in a function that returns an `Option`, and it returns `.None`.
+
+```blood
+pub struct Bad {}
+
+pub fn half(r: Result<u64, Bad>) -> u64 fails { Bad } { r? / 2 }
+
+pub fn twice(r: Result<u64, Bad>) -> Result<u64, Bad> { .Ok(r? * 2) }
+
+test "question mark on a Result" {
+    assert half(.Ok(8))? == 4
+    assert (half(.Err(Bad {})) ?? 0) == 0
+    assert twice(.Ok(3)) is .Ok(6)
+}
+```
 
 ## Fallbacks with ??
 
@@ -115,10 +143,68 @@ test "try catch" {
 
 A `catch` must cover every failure the `try` block can raise. For an enum error, that means naming each variant. You can join patterns with `|`, even across error types. To handle only some of them, end with `_ => ?` to pass the rest on, or with `_ => value` to replace them.
 
+An arm can have a guard, `if` followed by a condition. The guard must only read values. It can't assign, `move`, fail or call a function with `needs` (`invalid_pattern_guard`):
+
+```blood
+pub enum ParseError {
+    Empty
+    Bad(u8)
+}
+
+pub fn digit(s: str) -> u64 fails { ParseError } {
+    if s.is_empty() { fail .Empty }
+    let c = s.byte(0)
+    if c < '0' || c > '9' { fail .Bad(c) }
+    (c - '0').to_u64()
+}
+
+pub fn kind(s: str) -> str {
+    try { "digit ${digit(s)?}" } catch {
+        ParseError.Bad(c) if c >= 'a' && c <= 'z' => "lowercase"
+        ParseError.Bad(_) => "other"
+        ParseError.Empty => "empty"
+    }
+}
+
+test "catch with a guard" {
+    assert kind("7") == "digit 7"
+    assert kind("q") == "lowercase"
+    assert kind("Q") == "other"
+}
+```
+
 A last arm `e => ...` catches whatever the earlier arms didn't. If what's left is a single type that has `Show`, you can print it with `"$e"`. If several types are left, all you can do with `e` is `fail e` again.
 
 > [!TIP]
 > The linter warns when a catch-all throws an error away silently (`SilentCatch`, `EmptyCatchSwallow`). Name the errors you expect and pass the rest on.
+
+### catch after one call
+
+For a single call, write `catch` straight after it. Separate short arms with commas. The `catch` has to start on the same line as the call, or Blood reads it as a new statement:
+
+```blood
+pub enum ParseError {
+    Empty
+    Bad(u8)
+}
+
+pub fn digit(s: str) -> u64 fails { ParseError } {
+    if s.is_empty() { fail .Empty }
+    let c = s.byte(0)
+    if c < '0' || c > '9' { fail .Bad(c) }
+    (c - '0').to_u64()
+}
+
+pub fn digit_or(s: str) -> u64 {
+    digit(s) catch { ParseError.Empty => 0, ParseError.Bad(_) => 99 }
+}
+
+test "postfix catch" {
+    assert digit_or("4") == 4
+    assert digit_or("") == 0
+    assert digit_or("x") == 99
+}
+```
 
 ### try without catch
 
@@ -208,3 +294,21 @@ When a trap fires, `blood test` prints `blood trap: <code>` and a built program 
 | `use_after_free`, `double_free` | A run-time [ownership](ownership) check failed |
 
 Traps skip `defer`. Anything that can happen when the program is used correctly should be a failure instead.
+
+## When the checker refuses
+
+| Error | What happened | Fix |
+|---|---|---|
+| `unhandled_failure` | A call can fail, and the function neither handles it nor lists it in `fails` | Add `?` and the type to `fails`, or handle it with `??` or `catch` |
+| `invalid_error_type` | `fails` names something that isn't a struct or enum, such as `str` | Declare a struct or enum for the error |
+| `unreachable_catch_arm` | An arm can never match, often a `_ =>` after arms that cover everything | Delete the arm |
+| `invalid_pattern_guard` | A guard changes something or calls a function with `needs` | Move that work into the arm's body |
+| `jump_out_of_defer` | A `defer` uses `?` or `return` | Handle the failure inside the `defer` |
+
+Coming from a language that throws strings, you might write this:
+
+```blood refused=invalid_error_type
+pub fn port(s: str) -> u64 fails { str } {
+    fail "not a port"
+}
+```

@@ -7,6 +7,12 @@ An effect is anything a function does besides working out its answer, like readi
 
 A **service** is a named set of operations, such as the file operations in `std.sys.Fs`. A **layer** is one implementation of a service. Think of a wall socket: the lamp works the same whether the power behind it comes from the grid or a battery. Because your code only calls the service, a test can put its own layer behind it.
 
+<figure class="ov ov-wire" aria-label="report needs a file system and a clock. main gets the real ones, and a test provides in-memory and fixed ones.">
+<div><b>main</b><div class="fn">report()</div><ul><li><code>std.sys.Fs</code><code>SystemFs</code></li><li><code>std.sys.Clock</code><code>Clock.Live</code></li></ul></div>
+<div><b>test</b><div class="fn">report()</div><ul><li><code>std.sys.Fs</code><code>MemFs</code></li><li><code>std.sys.Clock</code><code>Clock.Fixed</code></li></ul></div>
+<figcaption>The left column is what <code>report</code> lists in <code>needs</code>. The right column is the layer each caller picked. <code>report</code> itself is the same in both.</figcaption>
+</figure>
+
 ## Declaring needs
 
 ```blood show
@@ -71,9 +77,9 @@ Usually only `main` and your tests use `provide` for system services. Every othe
 | Service | Covers | Test layers |
 |---|---|---|
 | `std.sys.Fs` | Files and folders | `MemFs`, `Fs.Empty` |
-| `std.sys.Clock` | Wall and monotonic time | `Clock.Fixed`, `Clock.Test` (you move time) |
+| `std.sys.Clock` | Wall and monotonic time | `Clock.Fixed` (always 0), `Clock.Test` (you move time) |
 | `std.sys.Stdio` | stdin, stdout, stderr | `Stdio.Capture`, `Stdio.Null`, `Stdio.BrokenPipe`, `Stdio.Full` |
-| `std.sys.Env` | Environment variables and arguments | `Env.Test` |
+| `std.sys.Env` | Environment variables and arguments | `Env.Test`, `Env.Fixed(map)`, `Env.Empty`, `Env.Overlay(patch)` |
 | `std.sys.Random` | Random numbers | `Random.Fixed` |
 | `std.sys.Net`, `Dns`, `Poll` | Sockets, name lookup, readiness | `std.sim.NetEnv`, `Dns.Memory` |
 | `std.sys.Process` | Running other programs (see [Files and processes](files-processes)) | `Process.Test` |
@@ -103,6 +109,31 @@ test "capture stdout" {
     provide { std.sys.Stdio.Capture } {
         shout("hey")?
         assert std.text.from_utf8_lossy(std.sys.Stdio.Capture.stdout_bytes()) == "hey!\n"
+    }
+}
+```
+
+`Env.Fixed` serves the variables in a map you pass it, and `Env.Empty` has none. `Env.Overlay` is a [wrapping layer](layers#wrapping-layers): it changes a few variables and reads the rest from the layer underneath.
+
+```blood
+pub fn greeting() -> str needs { std.sys.Env } {
+    let name = std.sys.Env.var("USER_NAME") ?? "stranger"
+    let lang = std.sys.Env.var("LANG") ?? "none"
+    "hello $name ($lang)"
+}
+
+test "fixed and overlaid environments" {
+    let base = std.sys.EnvMap.from([("USER_NAME", "ada"), ("LANG", "en")])?
+    provide { std.sys.Env.Fixed(move base) } {
+        assert greeting() == "hello ada (en)"
+    }
+    let host = std.sys.EnvMap.from([("USER_NAME", "ada"), ("LANG", "en")])?
+    let patch = std.sys.EnvPatch.new().set("USER_NAME", "lin")?.unset("LANG")
+    provide { std.sys.Env.Fixed(move host), std.sys.Env.Overlay(move patch) } {
+        assert greeting() == "hello lin (none)"
+    }
+    provide { std.sys.Env.Empty } {
+        assert greeting() == "hello stranger (none)"
     }
 }
 ```
@@ -141,11 +172,44 @@ pub fn main() -> u8 needs { Greeter, std.sys.Stdio } {
 }
 ```
 
-Because of `default Greeter.Plain`, a `main` that `needs { Greeter }` gets that layer without writing `provide`. Tests still have to pick a layer. The default only works if `main` can build it: the layer must have no parameters and no `let`, `defer` or `errdefer` steps, and it can't fail. To use any other layer, leave the service out of `main`'s `needs` and provide the layer in its body. If you don't, the checker refuses the program with `service_wiring`. The same goes for a service with no default, such as `std.tasks.Tasks`.
+Because of `default Greeter.Plain`, a `main` that `needs { Greeter }` gets that layer without writing `provide`. Every `std.sys` service has a default this way. Tests never get a default and always pick a layer.
 
-A `bundle` gives a group of layers one name, so a test can provide them together. Layer names follow the pattern `Service.Kind`. Use `.Live` for the real implementation and `.Memory` for one that keeps its data in memory; pick another name for anything else.
+`main` can build a default layer only if it's simple enough:
+
+| The default layer | `main` gets it from `needs`? |
+|---|---|
+| Has only operations | Yes |
+| Takes parameters, such as `Tag(name)` | No |
+| Has `let`, `defer` or `errdefer` steps | No |
+| Can fail while it's built | No |
+
+In the other cases, and for a service with no default such as `std.tasks.Tasks`, leave the service out of `main`'s `needs` and provide the layer in its body. If you don't, the checker refuses the program with `service_wiring`.
+
+A `bundle` gives a group of layers one name, so a test can provide them together. A signature can list a bundle in `needs` too, which counts as listing every service its layers provide. Layer names follow the pattern `Service.Kind`. Use `.Live` for the real implementation and `.Memory` for one that keeps its data in memory; pick another name for anything else.
 
 Layers can also hold state, wrap other layers and clean up after themselves. [Layers in depth](layers) shows how, including how to [change what a library does](layers#changing-what-a-library-does) without editing it.
+
+## When the checker refuses
+
+| Error | What happened | Fix |
+|---|---|---|
+| `service_wiring` | A function calls a service it doesn't list in `needs`, or provides a system service it doesn't hold | List the service in `needs`, or provide it in `main` or the test |
+| `effect_kind_mismatch` | `needs` names a layer, a value or a function | Name the service: `needs { Greeter }`, not `needs { Greeter.Plain }` |
+| `missing_provider` | A layer in a `provide` needs a service nothing provides | Add a layer for that service to the same `provide` |
+| `ambiguous_provider` | One `provide` gets the same service twice | Keep one, or pick with `Service = Layer` |
+| `provider_cycle` | Layers need each other in a loop | Pass a value as a layer parameter instead of a service |
+| `layer_service_mismatch` | A layer is missing an operation, or has one the service doesn't declare | Write the missing operation, or end a wrapper with `..` |
+
+[Layers in depth](layers#how-provide-orders-layers) has examples of the layer errors. This is the `effect_kind_mismatch` case:
+
+```blood refused=effect_kind_mismatch
+pub service Greeter { fn greet(name: str) -> str; }
+pub layer Greeter.Plain: Greeter { fn greet(name: str) -> str { "hi $name" } }
+
+pub fn welcome() -> str needs { Greeter.Plain } {
+    Greeter.greet("ada")
+}
+```
 
 ## Effects and errors together
 
@@ -163,6 +227,8 @@ fn load(path: str) -> Config needs { std.sys.Fs } fails { std.sys.IoError, Parse
 | Mocks | A test layer implements the whole service, so it can't drift from the interface. |
 | Algebraic effects (Koka, Effekt) | Services are effects whose operations return normally. There are no resumable continuations. |
 | Go interfaces, Rust traits | Like passing a trait object to every function, except that you don't write the argument and there's no dynamic dispatch. |
+
+A service can also be an `extern service`, whose operations are C functions. [Calling C](ffi#declaring-c-functions) shows how.
 
 ## Package permissions
 

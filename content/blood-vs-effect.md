@@ -365,7 +365,7 @@ Only Blood catches a connection used after it's closed; the error is `use_after_
 
 ## Resources in layers
 
-A `Layer` built with `Layer.effect` can acquire a resource, such as a database pool, and release it when the program or test that provided it ends. In a Blood layer you write `let` and `defer` steps. The `let` steps run when the layer's `provide` block starts, and the `defer` steps run when it ends. [Layers in depth](layers#state-in-a-layer) has an example.
+A `Layer` built with `Layer.effect` can acquire a resource, such as a database pool, and release it when the program or test that provided it ends. In a Blood layer you write `let` and `defer` steps. The `let` steps run when the layer's `provide` block starts, and the `defer` steps run when it ends. [Layers in depth](layers#parameters-setup-and-cleanup) has an example.
 
 </div>
 

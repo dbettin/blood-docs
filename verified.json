@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
-  "at": "2026-12-28T21:52:21.222Z",
+  "at": "2026-12-29T02:45:46.579Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -397,6 +397,11 @@
       "kind": "check",
       "tests": 2
     },
+    "effects-1f6e1c5a82": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "effects-5b1f1d7344": {
       "ok": true,
       "kind": "check",
@@ -412,12 +417,27 @@
       "kind": "check",
       "tests": 1
     },
+    "errors-da52f1099c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "errors-cd2777f703": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
     "errors-20f812134e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "errors-cb4807a048": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "errors-7b5d912964": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -638,6 +658,26 @@
       "tests": 1
     },
     "layers-7f27c02c2a": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "layers-285c557b04": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "layers-0d3070823c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "layers-fd03f6fcc1": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "layers-5837a052b7": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1193,6 +1233,13 @@
         "service_wiring"
       ]
     },
+    "effects-63d9e22381": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "effect_kind_mismatch"
+      ]
+    },
     "errors-cc95d2d616": {
       "ok": true,
       "kind": "refused",
@@ -1200,11 +1247,25 @@
         "unhandled_failure"
       ]
     },
+    "errors-60d3415cdf": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "invalid_error_type"
+      ]
+    },
     "functions-258cf868cb": {
       "ok": true,
       "kind": "refused",
       "codes": [
         "unsupported closure"
+      ]
+    },
+    "layers-f9f6d83db8": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "provider_cycle"
       ]
     },
     "linear-types-882e905c35": {
