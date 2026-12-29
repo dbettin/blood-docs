@@ -222,7 +222,7 @@
 .keys-hemo :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .keys-hemo:has(canvas) img { visibility: hidden; }
 .keys-titles { flex: 1; min-width: 0; }
-.keys-head h2 { margin: 0; font: 700 clamp(20px, 3.6vw, 24px)/1.15 var(--sans); letter-spacing: -.01em; color: var(--ink); }
+.keys-head h2 { margin: 0; font: 500 clamp(22px, 3.6vw, 26px)/1.15 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
 .keys-head p { margin: 5px 0 0; font-size: 14px; color: var(--ink-2); }
 .keys kbd { display: inline-block; min-width: 1.9em; padding: 3px 6px; font: 600 12px/1 var(--mono); text-align: center; color: var(--ink); background: var(--panel-2); border: 1px solid var(--line-2); border-bottom-width: 2px; border-radius: 5px; }
 .keys-head p kbd { min-width: 0; padding: 2px 5px; font-size: 11px; }
@@ -256,7 +256,7 @@
 @media (max-width: 560px) {
   .keys { align-items: flex-end; padding: 0; }
   .keys-panel { max-height: 88dvh; border-radius: 14px 14px 0 0; border-bottom: 0; }
-  .keys-head { padding: 22px 16px 12px; gap: 10px; }
+  .keys-head { padding: 36px 16px 12px; gap: 10px; }
   .keys-hemo { width: 60px; height: 60px; }
   .keys-body { padding: 4px 16px; }
   .keys-foot { padding: 10px 16px calc(14px + env(safe-area-inset-bottom)); }
