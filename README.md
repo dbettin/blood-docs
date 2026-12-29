@@ -24,7 +24,7 @@
 </p>
 
 - **Tested examples.** 272 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
-- **A tour you can run.** 22 short lessons, from `main` to channels, each with a program you can edit and run in the browser as WebAssembly. The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The playground works the same way.
+- **A tour you can run.** 26 short lessons, from `main` to channels and property tests, and 28 deep dives for readers who want more on a topic, each with a program you can edit and run in the browser as WebAssembly. The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The playground works the same way.
 - **The whole standard library,** generated from the compiler and searchable down to single functions.
 - **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
 - **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. Agents can search the docs, read the tour, and compile and run Blood with it. [`/mcp.html`](https://blood-docs.exe.xyz/mcp.html) has the setup.

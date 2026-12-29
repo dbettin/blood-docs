@@ -32,6 +32,11 @@
 .lt-dots button:hover path, .lt-dots button.past path, .lt-dots button[aria-current] path { stroke: var(--red); }
 .lt-dots button.done path { fill: var(--red); stroke: var(--red); }
 .lt-dots button[aria-current] svg { transform: scale(1.2); }
+.lt-dots li { position: relative; }
+/* A pip under a drop for each of its deep lessons, filled once it ran. */
+.lt-pips { position: absolute; top: 100%; left: 50%; display: flex; gap: 2px; margin-top: 3px; transform: translateX(-50%); pointer-events: none; }
+.lt-pips i { width: 4px; height: 4px; border-radius: 50%; background: var(--line-2); transition: background .3s; }
+.lt-pips i.done { background: var(--red); }
 .lt-drip { position: absolute; left: -3px; bottom: -4px; width: 6px; height: 9px; opacity: 0; pointer-events: none; transform-origin: 50% 0; }
 .lt-drip path { fill: var(--red); }
 .lt-mascot { position: absolute; left: 0; bottom: 10px; width: 64px; height: 64px; margin-left: -32px; transform: translateX(var(--x, 0)); pointer-events: none; }
@@ -57,6 +62,7 @@
 .tl-big { flex: none; margin: -6px 0 0; font: 500 72px/1.05 var(--mono); color: transparent; -webkit-text-stroke: 1px var(--line-2); opacity: .8; pointer-events: none; user-select: none; }
 .tl-eyebrow { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; font: 500 13px/1.2 var(--sans); color: var(--red-ink); }
 .tl-part { color: var(--ink-3); }
+.tl-big.sub { font-size: 56px; }
 .tour-lesson h1 { font: 500 clamp(26px, 2.4vw, 32px)/1.25 var(--cond); letter-spacing: .04em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; margin: 0 0 22px; }
 .tour-lesson p { font-size: 16px; line-height: 1.75; margin: 0 0 16px; color: var(--ink); }
 .tour-lesson code { font: .92em var(--mono); padding: 1px 6px; border-radius: 3px; background: var(--panel-2); border: 1px solid var(--line); white-space: normal; }
@@ -68,6 +74,17 @@
 .tl-more a code { font: 13.5px/1.4 var(--mono); padding: 0; border: 0; background: none; color: inherit; }
 .tl-more a:hover { text-decoration: none; border-color: var(--ink-3); background: var(--panel-2); }
 .tl-more .main { grid-column: 1 / -1; }
+/* Go deeper: the deep lessons that branch off a main lesson. */
+.tl-deep { margin-top: 30px; padding: 14px 14px 10px; border: 1px solid var(--line); border-left: 2px solid var(--red); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 70%, transparent); }
+.tl-deep h2 { margin: 0 0 6px 6px; font: 500 14px/1.2 var(--sans); color: var(--ink-2); }
+.tl-deep ol { list-style: none; margin: 0; padding: 0; }
+.tl-deep ol a { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: var(--radius); color: var(--ink); font: 500 14.5px/1.35 var(--sans); }
+.tl-deep ol a:hover { text-decoration: none; background: var(--panel-2); }
+.tl-deep ol a[aria-current] { background: var(--red-soft); }
+.tl-deep ol a[aria-current] .tm-num { color: var(--red-ink); }
+.tl-deep ol a .tm-num { min-width: 4ch; font-size: 13px; }
+.tl-deep ol a.done .tm-drop { background: var(--red); border-color: var(--red); }
+.tl-back { display: inline-block; margin: 6px 0 2px 6px; font: 13px var(--mono); color: var(--red-ink); }
 .tl-more .main a { border-color: transparent; background: var(--red-soft); color: var(--red-ink); font-weight: 600; }
 .tl-more .main a:hover { border-color: transparent; background: color-mix(in srgb, var(--red) 22%, transparent); }
 
@@ -213,6 +230,9 @@
 .tm-title { flex: 1; }
 .tm-drop { width: 8px; height: 8px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); border: 1.5px solid var(--line-2); }
 .tm-parts button.done .tm-drop { background: var(--red); border-color: var(--red); }
+/* A deep lesson sits indented under its main lesson. */
+.tm-parts button.deep { padding-left: 30px; font-size: 13.5px; }
+.tm-parts .tm-sub { font-size: 12.5px; min-width: 4ch; }
 @keyframes tm-fade { from { opacity: 0; } }
 @keyframes tm-in { from { opacity: 0; transform: translateY(-6px); } }
 
@@ -238,6 +258,7 @@
   .tour-text { border-right: 0; padding: 24px 18px 16px; overflow: visible; }
   .tour-lesson { overflow: visible; }
   .tl-big { font-size: 64px; }
+  .tl-big.sub { font-size: 48px; }
   .tl-head { max-width: none; }
   .tour-code { grid-template-rows: auto auto; border-top: 1px solid var(--line); }
   .tour-ed .play-editor { min-height: 340px; }
@@ -261,6 +282,8 @@
 @media (max-width: 600px) {
   .lt-dots button { width: 10px; height: 12px; margin-bottom: 3px; }
   .lt-dots svg { width: 7px; height: 10px; margin: -5px 0 0 -3.5px; }
+  .lt-pips { gap: 1px; margin-top: 2px; }
+  .lt-pips i { width: 3px; height: 3px; }
   .lt-mascot { bottom: 11px; width: 52px; height: 52px; margin-left: -26px; }
   .lt-count b { font-size: 22px; }
   .tour-lesson h1 { font-size: 34px; }
