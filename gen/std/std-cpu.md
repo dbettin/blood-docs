@@ -1,6 +1,6 @@
 ---
 title: std/cpu
-description: AVX-512 feature checks for the CPU a program runs on.
+description: AVX-512 and AES feature checks for the CPU a program runs on.
 ---
 
 `std/cpu` has 7 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.

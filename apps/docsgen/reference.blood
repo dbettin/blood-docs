@@ -1,6 +1,7 @@
 namespace docsgen
 
-// The standard library reference in gen/std/, from `blood --json map --sig --docs 'std.*'`, plus
+// The standard library reference in gen/std/, from `blood --json map --sig --docs 'std.*'` (and the
+// `bind`, `cli` and `ws` namespaces std also holds), plus
 // `blood --json show` for what map leaves out: whole doc
 // comments, service operations, trait methods, fields and variants.
 //
@@ -23,13 +24,15 @@ priv fn about_pairs() -> Vec<(str, str)> {
         ("arena", "std.mem.Arena: scratch memory freed all at once when a provide block ends."),
         ("asserts", "assert_eq, expect and the Asserts service blood test provides."),
         ("bigint", "Arbitrary-precision integers."),
+        ("bind", "bind.Pack: a compact binary codec for structs and enums."),
         ("bit", "BitFlags: fieldless enums as bit masks, plus bit sets."),
         ("bits", "Bit tricks on integers: counts, rotations, masks."),
         ("btree", "BTreeMap and BTreeSet, ordered by std.Ord."),
         ("bytes", "std.bytes.Bytes and Reader: building and parsing binary data and text."),
         ("cell", "Cell: a value you can change through a borrow, on one thread."),
+        ("cli", "Command-line parsing: @derive(cli.Command), cli.Value, help, completions and test helpers."),
         ("compress", "gzip, Deflate, zlib and Zstandard."),
-        ("cpu", "AVX-512 feature checks for the CPU a program runs on."),
+        ("cpu", "AVX-512 and AES feature checks for the CPU a program runs on."),
         ("copy", "The Copy, Clone and related marker traits."),
         ("core", "The Show trait and min, max, clamp."),
         ("crypto", "SHA-1/2/3, BLAKE2, AES-GCM, ChaCha20-Poly1305, Ed25519, X25519, HMAC, HKDF, Argon2. Unaudited."),
@@ -42,7 +45,7 @@ priv fn about_pairs() -> Vec<(str, str)> {
         ("hash_fast", "FNV, CRC-32 hardware paths and the Hasher trait."),
         ("heap", "BinaryHeap, a priority queue."),
         ("hot", "Hot reloading of code into a running host."),
-        ("io", "Buffered line readers over file descriptors."),
+        ("io", "Line readers for stdin and file descriptors, and buffered stdout."),
         ("iter", "Ranges and the Iter trait."),
         ("json", "JSON encoding, decoding, cursors and pretty printing."),
         ("log", "std.Log: structured logging as a service."),
@@ -82,6 +85,7 @@ priv fn about_pairs() -> Vec<(str, str)> {
         ("uuid", "UUIDs."),
         ("vec", "Vec, VecDeque and vector algorithms."),
         ("worklist", "IdSet and dense ID worklists for graph algorithms."),
+        ("ws", "The compiler's diagnostic and trace types, the shape of `blood --json` diagnostics."),
     ]
 }
 
@@ -282,8 +286,9 @@ pub fn group(items: Vec<Item>, prefix: str, move known: Map<str, str>) -> Groupe
     let rows: Vec<str> = []
     for x in items {
         let a = area(x.file)
-        // std/rt is the runtime the compiler calls into.
-        if a == "rt" { continue }
+        // std/rt and std.rt.* are the runtime the compiler calls into, wherever they're declared;
+        // `.internal.` names, such as cli.internal, are std's own.
+        if a == "rt" || x.name.starts_with("std.rt.") || x.name.contains(".internal.") { continue }
         let url = "$prefix-$a.html#${blooddoc.anchor(x.name)}"
         let row = "["
         push_json_str(mut row, x.name)
@@ -328,7 +333,7 @@ pub fn fresh_dir(out: str) needs { std.sys.Fs } fails { std.sys.IoError } {
 /// Writes gen/std/ under `root` from the compiler run in `project`; returns the summary line.
 pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError, std.Malformed, std.json.Bad, Failed } {
     let version = trim(run_blood(["--version"], project, true)?).split(" (")[0].clone()
-    let raw = run_blood(["--json", "map", "--sig", "--docs", "std.*", "--limit", "100000"], project, false)?
+    let raw = run_blood(["--json", "map", "--sig", "--docs", "std.*", "bind.*", "cli.*", "ws.*", "--limit", "100000"], project, false)?
     let g = group(add_members(read_items(raw)?, project)?, "std", Map.new())
     let out = std.path.join(std.path.join(root, "gen"), "std")
     let abouts: Map<str, str> = Map.new()
@@ -355,7 +360,7 @@ pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Proce
     let list = "## Every module\n\n"
     list.push("std has $total public items in $version, and each one links to its source on GitHub.\n\n")
     list.push("| Module | What's there | Items |\n|---|---|---|\n${std.text.join(rows, "\n")}\n\n")
-    list.push("Left out: `std/rt`, the runtime the compiler calls into. Programs don't call it directly.\n")
+    list.push("Left out: `std/rt` and the other `std.rt` items, the runtime the compiler calls into, and `cli.internal`, which the `cli` derives use. Programs don't call them directly.\n")
     write(std.path.join(out, "modules.md"), list)?
     write_index(out, slugs, g.rows)?
     "wrote ${g.areas.len()} area pages and modules.md ($total items) to gen/std/"

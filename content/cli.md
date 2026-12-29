@@ -260,7 +260,7 @@ blood map --smells               # size, depth and fan-out per folder
 | `--outline` | Items in file order |
 | `--kind fn\|type\|trait\|impl\|test` | Only one kind of item |
 | `--names` | Names only |
-| `--all` | Include private items |
+| `--all` | List every match. With `--sig`, print all of them in full instead of a short index once there are more than 40 |
 | `--limit N` | At most N results |
 
 `map` and `show` cover `std`, every workspace member and the packages you've added.
@@ -272,12 +272,13 @@ blood show std.text.join                     # source
 blood show --sig std.text.join               # signature
 blood show --docs std.sys.Fs.write_atomic    # signature and docs
 blood show --callers app.parse_row           # who calls it
+blood show --callers --all app.parse_row     # and who calls those, all the way up
 blood show --callers --kind types app.Row    # where a type is used
 blood show --expanded app.Config             # the code its @derive writes
 blood show std.Vec std.Map                   # several at once
 ```
 
-Ask for several names in one call, since each call opens the store again. `--all` includes private items.
+Ask for several names in one call, since each call opens the store again. `--all` only works with `--callers`.
 
 ## profile
 
@@ -298,7 +299,7 @@ Ask for several names in one call, since each call opens the store again. `--all
 | `--bytes N` | Input size, to report throughput |
 | `--allow-exit CODES` | Exit codes that don't count as failure |
 | `--no-checksum`, `--sums TSV` | Skip comparing outputs, or check them against pinned checksums |
-| `--save TAG`, `--compare TAG` | Keep a run; later, exit 2 if instructions, allocations or copies went up |
+| `--save TAG`, `--compare TAG` | Keep a run; later, exit 2 if instructions, allocations or copies went up, or 1 if no benchmark matches the saved run |
 | `--profdata PATH` | Read a PGO profile: which code ran most (counts, not time) |
 | `--bin PATH`, `--cdylib`, `--release` | Profile a prebuilt binary or a library; build optimized |
 | `--limit N`, `--target TRIPLE` | Rows to show; another platform |

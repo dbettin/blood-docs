@@ -88,12 +88,12 @@ priv fn std_topics() -> Vec<(str, Vec<str>)> {
         ("Text", ["bytes", "text", "unicode", "utf16"]),
         ("Collections", ["algebra", "btree", "heap", "map", "slice", "slot_map", "soa", "sort", "vec", "worklist"]),
         ("Numbers", ["bigint", "bit", "bits", "math", "num", "parse", "rand"]),
-        ("Data formats", ["compress", "enc", "json", "mime", "url", "uuid"]),
-        ("Files and system", ["fs_ops", "io", "log", "os", "path", "sys", "time"]),
+        ("Data formats", ["bind", "compress", "enc", "json", "mime", "url", "uuid"]),
+        ("Files and system", ["cli", "fs_ops", "io", "log", "os", "path", "sys", "time"]),
         ("Concurrency", ["sync", "tasks"]),
         ("Testing", ["asserts", "draw", "gen", "sim", "tape", "test"]),
         ("Hashing and crypto", ["crypto", "hash", "hash_fast"]),
-        ("Low level", ["arena", "cpu", "ffi", "hot", "mem", "meta", "perf", "simd"]),
+        ("Low level", ["arena", "cpu", "ffi", "hot", "mem", "meta", "perf", "simd", "ws"]),
     ]
 }
 

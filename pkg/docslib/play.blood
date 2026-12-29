@@ -4,12 +4,12 @@ namespace docslib
 // A program can add some of Blood's own packages with the header `X-Blood-Deps: csv, toml`, which
 // is how the package pages' examples run. Only names from a fixed list get into the manifest.
 
-/// Blood's own packages a playground program may add: the ones in `pkg/` of Blood 0.0.24 whose
+/// Blood's own packages a playground program may add: the ones in `pkg/` of Blood 0.0.26 whose
 /// `package.blood`, and their deps', ask for no capabilities and no C code (`ffi`). The server
 /// fetches them when it's deployed, since it builds offline.
-pub const PLAY_DEPS: [str; 57] = [
-    "abi", "ansi", "arrow", "binfmt", "bitmap", "blas", "brotli", "cache", "cbor", "color",
-    "csv", "decimal", "ffv1", "flac", "fuzzy", "gguf", "gpu", "graph", "html", "image",
+pub const PLAY_DEPS: [str; 59] = [
+    "abi", "ansi", "arrow", "audio", "binfmt", "bitmap", "blas", "brotli", "cache", "cbor", "color",
+    "crypto", "csv", "decimal", "ffv1", "flac", "fuzzy", "gguf", "gpu", "graph", "html", "image",
     "jsonrpc", "jwt", "lua", "lz4", "materials", "math", "mcp", "md", "merkle", "mermaid",
     "metrics", "motion", "msgpack", "noise", "parquet", "pdf", "pool", "proto", "ratelimit", "rational",
     "regex", "semver", "shader", "sketch", "snappy", "svg", "syntax", "tar", "timeline", "toml",

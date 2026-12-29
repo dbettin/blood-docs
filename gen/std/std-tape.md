@@ -3,47 +3,11 @@ title: std/tape
 description: std.Tape: recorded random input for property tests and replay.
 ---
 
-`std/tape` has 77 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/tape` has 51 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
 ## Structs
-
-<div class="ref-item" id="std-rt-PropSlot"><a class="ref-name" href="#std-rt-PropSlot">std.rt.PropSlot</a><a class="ref-of" href="#of-std-rt-PropSlot">2 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L634" target="_blank" rel="noopener" title="std.rt.PropSlot on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub struct std.rt.PropSlot { kind: std.rt.PropSlot.Kind, zero_probe: bool, exact: bool, error_tag: u16, nonce: u64, trial: u64, seed: u64, accepted: u64, rejected: u64 }
-```
-
-One property-test progress record as stored in a 64-byte regular-file slot (v2 layout):
-`magic` (0..8), `meta` (8..16: `kind` in byte 8, `flags` in byte 9, `error_tag` in bytes 10..12,
-`version` in bytes 12..16), `nonce` (16..24), `trial` (24..32), `seed` (32..40), `accepted`
-(40..48), `rejected` (48..56), and `mix64(fnv1a(buf[0..56]))` checksum (56..64).
-`error_tag` is `0` when absent or a 1-based `fails` variant tag.
-
-<div class="ref-members" id="of-std-rt-PropSlot">
-
-<p class="ref-sub">Methods</p>
-
-<div class="ref-item" id="std-rt-PropSlot-decode" data-of="std.rt.PropSlot"><a class="ref-name" href="#std-rt-PropSlot-decode">std.rt.PropSlot.decode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L690" target="_blank" rel="noopener" title="std.rt.PropSlot.decode on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.PropSlot.decode(bytes: [u8]) -> PropSlot fails { std.Malformed }
-```
-
-Decodes one 64-byte progress slot, checking its length, magic, checksum, version, flags, and
-kind. Any malformed byte fails `std.Malformed` at the offending byte offset.
-
-<div class="ref-item" id="std-rt-PropSlot-encode" data-of="std.rt.PropSlot"><a class="ref-name" href="#std-rt-PropSlot-encode">std.rt.PropSlot.encode</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L662" target="_blank" rel="noopener" title="std.rt.PropSlot.encode on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.PropSlot.encode(slot: PropSlot) -> [u8; 64]
-```
-
-Encodes `slot` as 64 little-endian bytes: magic, meta (version, error_tag, flags, kind), nonce,
-trial, seed, accepted, rejected, and a `mix64(fnv1a(...))` checksum over the first 56 bytes.
-
-</div>
 
 <div class="ref-item" id="std-Tape"><a class="ref-name" href="#std-Tape">std.Tape</a><a class="ref-of" href="#of-std-Tape">20 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L37" target="_blank" rel="noopener" title="std.Tape on GitHub">std/tape.blood ↗</a></div>
 
@@ -464,16 +428,6 @@ draw at `len_slot`, so a shrink pass can delete the element in a single try.
 
 ## Enums
 
-<div class="ref-item" id="std-rt-PropSlot-Kind"><a class="ref-name" href="#std-rt-PropSlot-Kind">std.rt.PropSlot.Kind</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L626" target="_blank" rel="noopener" title="std.rt.PropSlot.Kind on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub enum std.rt.PropSlot.Kind { Active, Done, Drift, Error }
-```
-
-Lifecycle state of a progress slot: an active trial (seed-only if the worker terminates
-abruptly), a completed campaign, a strict-replay drift detected at trial close, or a
-harness-side property-loop error.
-
 <div class="ref-item" id="std-tape-ShrinkCursor-Stage"><a class="ref-name" href="#std-tape-ShrinkCursor-Stage">std.tape.ShrinkCursor.Stage</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape/shrink.blood#L22" target="_blank" rel="noopener" title="std.tape.ShrinkCursor.Stage on GitHub">std/tape/shrink.blood ↗</a></div>
 
 ```blood sig
@@ -504,66 +458,6 @@ replays a mutated prefix and clamps a draw past its width; a user's `bt1_` witne
 ```blood sig
 fn std.parse_token_u64(token: str, start: u64, end: u64) -> u64 fails { std.Malformed, std.Overflow }
 ```
-
-<div class="ref-item" id="std-rt-prop_slot_close"><a class="ref-name" href="#std-rt-prop_slot_close">std.rt.prop_slot_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L918" target="_blank" rel="noopener" title="std.rt.prop_slot_close on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.prop_slot_close(handle: u64)
-```
-
-Closes the boxed descriptor at `handle`, frees its cell, and ignores close errors. `0u64` is a
-safe no-op; any non-zero `handle` must be a live, uniquely owned handle returned by
-`std.rt.prop_slot_open` and must never be reused or closed again afterward.
-
-<div class="ref-item" id="std-rt-prop_slot_open"><a class="ref-name" href="#std-rt-prop_slot_open">std.rt.prop_slot_open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L855" target="_blank" rel="noopener" title="std.rt.prop_slot_open on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.prop_slot_open(path_cstr: u64) -> u64
-```
-
-Opens (creating or truncating) the progress-slot file named by the readable NUL-terminated
-C-string at `path_cstr`, returning an opaque heap-boxed `std.os.Fd` handle or `0u64` on any
-error. `path_cstr` must point to a readable NUL-terminated non-empty path; opening uses
-`O_NOFOLLOW`, so a final-component symlink is never truncated. A returned non-zero handle is
-uniquely owned and must be closed at most once via `std.rt.prop_slot_close`.
-
-<div class="ref-item" id="std-rt-prop_slot_write"><a class="ref-name" href="#std-rt-prop_slot_write">std.rt.prop_slot_write</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L871" target="_blank" rel="noopener" title="std.rt.prop_slot_write on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.prop_slot_write(handle: u64, kind: u8, flags: u8, nonce: u64, trial: u64, seed: u64, accepted: u64, rejected: u64) -> u8
-```
-
-Writes one 64-byte `PropSlot` at offset `0` of the open slot `handle`. Returns `0u8` when all
-64 bytes are written, else `1u8` for a null handle, invalid `kind`/`flags`, or short or failed
-write; the boxed descriptor stays owned by `handle` in every case. Any non-zero `handle` must
-be a live, uniquely owned handle returned by `std.rt.prop_slot_open`.
-
-<div class="ref-item" id="std-rt-prop_tape_close"><a class="ref-name" href="#std-rt-prop_tape_close">std.rt.prop_tape_close</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L836" target="_blank" rel="noopener" title="std.rt.prop_tape_close on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.prop_tape_close(ptr: u64) -> u8
-```
-
-Moves the `std.Tape` out of its heap cell, frees the cell, drops the tape, and returns a
-status bitmask: `PROP_TAPE_CLOSE_REJECTED` (1) when the rejection mark was set, and for a
-`StrictReplay` tape exactly one of `PROP_TAPE_CLOSE_EXACT` (4) when every draw was read without drift or
-`PROP_TAPE_CLOSE_DRIFTED` (2) otherwise; non-`StrictReplay` tapes set neither exactness bit.
-`0u64` is a safe no-op returning `0u8`; any non-zero `ptr` must be a live, uniquely owned
-handle returned by `std.rt.prop_tape_open` and must never be reused or closed again afterward.
-
-<div class="ref-item" id="std-rt-prop_tape_open"><a class="ref-name" href="#std-rt-prop_tape_open">std.rt.prop_tape_open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L794" target="_blank" rel="noopener" title="std.rt.prop_tape_open on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.prop_tape_open(seed: u64, mode: u8, token_cstr: u64) -> u64
-```
-
-Allocates and initializes a `std.Tape` according to `mode`, returning its heap cell address, or
-`0u64` for an invalid mode, null/oversized/invalid-UTF-8 replay token, or malformed `bt1_`
-token. The tape's mode is `fresh_biased(seed)`, `zeros()`, `fresh(seed)`, or
-`replaying_strict(draws)`. This is the compiler-only `std.rt` ABI: when `mode` is
-`PROP_TAPE_MODE_REPLAY`, `token_cstr` must be `0u64` or point to a readable NUL-terminated
-buffer. A returned non-zero handle is uniquely owned and must be closed at most once via
-`std.rt.prop_tape_close`.
 
 <div class="ref-item" id="std-tape-check_exact"><a class="ref-name" href="#std-tape-check_exact">std.tape.check_exact</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L143" target="_blank" rel="noopener" title="std.tape.check_exact on GitHub">std/tape.blood ↗</a></div>
 
@@ -672,156 +566,14 @@ VM materialization mirrors `bias_edges`, `zeros_only`, and `tracing` one-way fro
 tape on entry (see `tape_materialize` in `compiler/eval/vm_fibers/tape_wire.blood`).
 
 
-## Constants
-
-<div class="ref-item" id="std-rt-PROP_SLOT_BYTES"><a class="ref-name" href="#std-rt-PROP_SLOT_BYTES">std.rt.PROP_SLOT_BYTES</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L602" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_BYTES on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_BYTES: u64
-```
-
-Size in bytes of the little-endian progress-slot record.
-
-<div class="ref-item" id="std-rt-PROP_SLOT_ERROR_EXIT"><a class="ref-name" href="#std-rt-PROP_SLOT_ERROR_EXIT">std.rt.PROP_SLOT_ERROR_EXIT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L614" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_ERROR_EXIT on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_ERROR_EXIT: u8
-```
-
-Exit code emitted by the native `-p` loop when writing a terminal `Error` or `Drift` progress
-slot fails, so the runner distinguishes failed status publication from a stale `Active` trial
-exiting with code 2.
-
-<div class="ref-item" id="std-rt-PROP_SLOT_FLAG_EXACT"><a class="ref-name" href="#std-rt-PROP_SLOT_FLAG_EXACT">std.rt.PROP_SLOT_FLAG_EXACT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L618" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_FLAG_EXACT on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_FLAG_EXACT: u8
-```
-
-Flag bit recording that a strict-replay trial confirmed exact tape consumption before exit.
-
-<div class="ref-item" id="std-rt-PROP_SLOT_FLAG_ZERO_PROBE"><a class="ref-name" href="#std-rt-PROP_SLOT_FLAG_ZERO_PROBE">std.rt.PROP_SLOT_FLAG_ZERO_PROBE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L616" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_FLAG_ZERO_PROBE on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_FLAG_ZERO_PROBE: u8
-```
-
-Flag bit recording that the zero-probe trial ran.
-
-<div class="ref-item" id="std-rt-PROP_SLOT_KIND_ACTIVE"><a class="ref-name" href="#std-rt-PROP_SLOT_KIND_ACTIVE">std.rt.PROP_SLOT_KIND_ACTIVE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L604" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_KIND_ACTIVE on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_KIND_ACTIVE: u8
-```
-
-Kind byte for an in-progress property trial (yields a seed-only witness if the child dies).
-
-<div class="ref-item" id="std-rt-PROP_SLOT_KIND_DONE"><a class="ref-name" href="#std-rt-PROP_SLOT_KIND_DONE">std.rt.PROP_SLOT_KIND_DONE</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L606" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_KIND_DONE on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_KIND_DONE: u8
-```
-
-Kind byte for a completed property campaign.
-
-<div class="ref-item" id="std-rt-PROP_SLOT_KIND_DRIFT"><a class="ref-name" href="#std-rt-PROP_SLOT_KIND_DRIFT">std.rt.PROP_SLOT_KIND_DRIFT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L608" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_KIND_DRIFT on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_KIND_DRIFT: u8
-```
-
-Kind byte for a strict-replay drift detected at trial close.
-
-<div class="ref-item" id="std-rt-PROP_SLOT_KIND_ERROR"><a class="ref-name" href="#std-rt-PROP_SLOT_KIND_ERROR">std.rt.PROP_SLOT_KIND_ERROR</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L610" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_KIND_ERROR on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_KIND_ERROR: u8
-```
-
-Kind byte for a harness-side property-loop error (e.g. tape open or slot write failure).
-
-<div class="ref-item" id="std-rt-PROP_SLOT_MAGIC"><a class="ref-name" href="#std-rt-PROP_SLOT_MAGIC">std.rt.PROP_SLOT_MAGIC</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L598" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_MAGIC on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_MAGIC: u64
-```
-
-Magic word at byte 0 of a 64-byte property-test progress slot: little-endian encoding of
-ASCII `BLDPSLOT`.
-
-<div class="ref-item" id="std-rt-PROP_SLOT_VERSION"><a class="ref-name" href="#std-rt-PROP_SLOT_VERSION">std.rt.PROP_SLOT_VERSION</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L600" target="_blank" rel="noopener" title="std.rt.PROP_SLOT_VERSION on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_SLOT_VERSION: u32
-```
-
-Format version (schema stamp) stored in bits 32..64 of the meta word of a progress slot.
-
-<div class="ref-item" id="std-rt-PROP_TAPE_CLOSE_DRIFTED"><a class="ref-name" href="#std-rt-PROP_TAPE_CLOSE_DRIFTED">std.rt.PROP_TAPE_CLOSE_DRIFTED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L730" target="_blank" rel="noopener" title="std.rt.PROP_TAPE_CLOSE_DRIFTED on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_TAPE_CLOSE_DRIFTED: u8
-```
-
-Status bit returned by `std.rt.prop_tape_close` when a `StrictReplay` tape drifted.
-
-<div class="ref-item" id="std-rt-PROP_TAPE_CLOSE_EXACT"><a class="ref-name" href="#std-rt-PROP_TAPE_CLOSE_EXACT">std.rt.PROP_TAPE_CLOSE_EXACT</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L732" target="_blank" rel="noopener" title="std.rt.PROP_TAPE_CLOSE_EXACT on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_TAPE_CLOSE_EXACT: u8
-```
-
-Status bit returned by `std.rt.prop_tape_close` when a `StrictReplay` tape read every draw without drift.
-
-<div class="ref-item" id="std-rt-PROP_TAPE_CLOSE_REJECTED"><a class="ref-name" href="#std-rt-PROP_TAPE_CLOSE_REJECTED">std.rt.PROP_TAPE_CLOSE_REJECTED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L728" target="_blank" rel="noopener" title="std.rt.PROP_TAPE_CLOSE_REJECTED on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_TAPE_CLOSE_REJECTED: u8
-```
-
-Status bit returned by `std.rt.prop_tape_close` when the tape was marked rejected.
-
-<div class="ref-item" id="std-rt-PROP_TAPE_MODE_FRESH"><a class="ref-name" href="#std-rt-PROP_TAPE_MODE_FRESH">std.rt.PROP_TAPE_MODE_FRESH</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L724" target="_blank" rel="noopener" title="std.rt.PROP_TAPE_MODE_FRESH on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_TAPE_MODE_FRESH: u8
-```
-
-Fresh uniform `Explore` tape.
-
-<div class="ref-item" id="std-rt-PROP_TAPE_MODE_FRESH_BIASED"><a class="ref-name" href="#std-rt-PROP_TAPE_MODE_FRESH_BIASED">std.rt.PROP_TAPE_MODE_FRESH_BIASED</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L720" target="_blank" rel="noopener" title="std.rt.PROP_TAPE_MODE_FRESH_BIASED on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_TAPE_MODE_FRESH_BIASED: u8
-```
-
-Fresh `Explore` tape with boundary bias enabled.
-
-<div class="ref-item" id="std-rt-PROP_TAPE_MODE_REPLAY"><a class="ref-name" href="#std-rt-PROP_TAPE_MODE_REPLAY">std.rt.PROP_TAPE_MODE_REPLAY</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L726" target="_blank" rel="noopener" title="std.rt.PROP_TAPE_MODE_REPLAY on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_TAPE_MODE_REPLAY: u8
-```
-
-Strict replay tape decoded from a `bt1_` token.
-
-<div class="ref-item" id="std-rt-PROP_TAPE_MODE_ZEROS"><a class="ref-name" href="#std-rt-PROP_TAPE_MODE_ZEROS">std.rt.PROP_TAPE_MODE_ZEROS</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood#L722" target="_blank" rel="noopener" title="std.rt.PROP_TAPE_MODE_ZEROS on GitHub">std/tape.blood ↗</a></div>
-
-```blood sig
-pub const std.rt.PROP_TAPE_MODE_ZEROS: u8
-```
-
-Fresh `Explore` tape probing the all-zero choice tape.
-
-
 ## Trait implementations
 
-<p class="ref-impls"><code id="std-Eq_for_TokenDraw">Eq for std.TokenDraw</code> <code id="std-rt-Eq_for_PropSlot">std.Eq for std.rt.PropSlot</code> <code id="std-rt-PropSlot-Eq_for_Kind">std.Eq for std.rt.PropSlot.Kind</code> <code id="std-rt-PropSlot-Show_for_Kind">std.Show for std.rt.PropSlot.Kind</code> <code id="std-rt-Show_for_PropSlot">std.Show for std.rt.PropSlot</code> <code id="std-tape-Eq_for_Note">std.Eq for std.tape.Note</code> <code id="std-tape-Show_for_Note">std.Show for std.tape.Note</code> <code id="std-tape-ShrinkCursor-Eq_for_Stage">std.Eq for std.tape.ShrinkCursor.Stage</code> <code id="std-tape-ShrinkCursor-Eq_for_Stats">std.Eq for std.tape.ShrinkCursor.Stats</code> <code id="std-tape-ShrinkCursor-Show_for_Stage">std.Show for std.tape.ShrinkCursor.Stage</code> <code id="std-tape-ShrinkCursor-Show_for_Stats">std.Show for std.tape.ShrinkCursor.Stats</code></p>
+<p class="ref-impls"><code id="std-Eq_for_TokenDraw">Eq for std.TokenDraw</code> <code id="std-tape-Eq_for_Note">std.Eq for std.tape.Note</code> <code id="std-tape-Show_for_Note">std.Show for std.tape.Note</code> <code id="std-tape-ShrinkCursor-Eq_for_Stage">std.Eq for std.tape.ShrinkCursor.Stage</code> <code id="std-tape-ShrinkCursor-Eq_for_Stats">std.Eq for std.tape.ShrinkCursor.Stats</code> <code id="std-tape-ShrinkCursor-Show_for_Stage">std.Show for std.tape.ShrinkCursor.Stage</code> <code id="std-tape-ShrinkCursor-Show_for_Stats">std.Show for std.tape.ShrinkCursor.Stats</code></p>
 
 
 ## Files
 
 | File | Items |
 |---|---|
-| [std/tape.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood) | 62 |
+| [std/tape.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/tape.blood) | 36 |
 | [std/tape/shrink.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/tape/shrink.blood) | 15 |

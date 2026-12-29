@@ -3,7 +3,7 @@ title: std/mem
 description: Memory: size_of, take, replace, swap, Box and arenas.
 ---
 
-`std/mem` has 73 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
+`std/mem` has 71 public items in blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.
 
 <div class="ref-start"></div>
 
@@ -706,26 +706,6 @@ pub fn std.mmap_table.verify_slice(bytes: [u8], hdr: std.MmapTableHeader) fails 
 
 Verifies the 32-byte BLAKE3 footer checksum over `bytes[0..footer_off]`.
 
-<div class="ref-item" id="std-rt-mem_replace"><a class="ref-name" href="#std-rt-mem_replace">std.rt.mem_replace</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/mem.blood#L53" target="_blank" rel="noopener" title="std.rt.mem_replace on GitHub">std/mem.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.mem_replace<T: std.Storable + ?Discard>(mut place: T, move value: T) -> T
-```
-
-Uncounted in-place replacement shared by [`std.mem.replace`](std-mem.html#std-mem-replace) and `std.rt` callers.
-
-<div class="ref-item" id="std-rt-read_map_into_view"><a class="ref-name" href="#std-rt-read_map_into_view">std.rt.read_map_into_view</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/std/mem/mmap_table.blood#L754" target="_blank" rel="noopener" title="std.rt.read_map_into_view on GitHub">std/mem/mmap_table.blood ↗</a></div>
-
-```blood sig
-pub fn std.rt.read_map_into_view(move m: std.ReadMap) -> std.rt.ReadView
-```
-
-Internal bridge (`std.rt.*`, excluded from public `std.sig`) converting an OS-mapped linear
-`std.ReadMap` into a generation-checked `std.rt.ReadView` for `compiler/store` and
-`compiler/ingest`. Traps with `requires_violation` on an in-memory `ReadMap` (use
-[`std.MmapTableBacking.from_map`](std-mem.html#std-MmapTableBacking-from_map) to keep `.Mem` bytes, or `std.rt.ReadView.empty` for an
-empty view).
-
 
 ## Methods
 
@@ -773,8 +753,8 @@ The items as a mutable slice without copying when unique.
 
 | File | Items |
 |---|---|
-| [std/mem.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/mem.blood) | 11 |
+| [std/mem.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/mem.blood) | 10 |
 | [std/mem/box.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/mem/box.blood) | 9 |
 | [std/mem/buf_view_of.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/mem/buf_view_of.blood) | 4 |
-| [std/mem/mmap_table.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/mem/mmap_table.blood) | 48 |
+| [std/mem/mmap_table.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/mem/mmap_table.blood) | 47 |
 | [std/mem/zeroable.blood](https://github.com/anomalyco/blood/blob/v0.0.26/std/mem/zeroable.blood) | 1 |

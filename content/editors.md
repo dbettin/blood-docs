@@ -58,7 +58,7 @@ If nothing happens, run `:checkhealth vim.lsp`. When Neovim can't find the compi
 
 This setup was tested with Blood 0.0.26 and Neovim 0.13.0. A type error showed up while the change was still unsaved. Hover, go to definition, the file's symbols and folding also worked.
 
-For highlighting, add the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood). Blood's [Neovim notes](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/nvim/README.md#2-tree-sitter-highlighting-and-folds) have the `nvim-treesitter` lines for both of its branches. Once those are in, `:TSInstall blood` builds the grammar. The same notes show how to install Blood's indentation rules.
+For highlighting, add the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood). Blood's [Neovim notes](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/nvim/README.md#2-tree-sitter-highlighting-and-folds) have the `nvim-treesitter` lines for both of its branches. Once those are in, `:TSInstall blood` builds the grammar. The mirror still holds the grammar from Blood 0.0.19, so newer syntax such as trailing closures without parentheses and `let assert` can highlight wrongly. For the current grammar, run `npx tree-sitter generate` in `editors/tree-sitter/` of a Blood checkout at v{{VERSION}} and point the same lines at that folder, as the notes show. The same notes show how to install Blood's indentation rules.
 
 ## VS Code and compatible editors
 
@@ -102,7 +102,7 @@ You get highlighting, matching brackets, indentation and the outline panel. Zed 
 
 If your editor lets you name a language server's command, use `blood lsp`. It talks over standard input and output. Some editors add `--stdio` to the command, which works since 0.0.26.
 
-For highlighting in Sublime Text, copy [one file](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/sublime/README.md#install). Editors and highlighters that read TextMate grammars, such as Shiki, can load [`blood.tmLanguage.json`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/editors/textmate). For editors that use Tree-sitter, take the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood).
+For highlighting in Sublime Text, copy [one file](https://github.com/anomalyco/blood/blob/v{{VERSION}}/editors/sublime/README.md#install). Editors and highlighters that read TextMate grammars, such as Shiki, can load [`blood.tmLanguage.json`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/editors/textmate). For editors that use Tree-sitter, take the [Tree-sitter grammar](https://github.com/anomalyco/tree-sitter-blood). That mirror is still at Blood 0.0.19; the current grammar is in [`editors/tree-sitter`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/editors/tree-sitter), where you generate the parser yourself.
 
 ## What the language server can't do yet
 

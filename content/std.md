@@ -127,9 +127,9 @@ A [service](effects) is a set of operations, such as file access, that a functio
 
 Each also has [test layers](testing#test-layers), versions for tests that keep everything in memory: `std.sys.MemFs`, `Clock.Test`, `Stdio.Capture`, `Env.Test`, `Random.Fixed`.
 
-## AVX-512 detection
+## CPU feature detection
 
-`std.cpu`, new in 0.0.21, tells you whether the machine your program is running on supports AVX-512, so you can pick a faster code path. `has_avx512_v4()` checks for the x86-64-v4 base. `has_avx512_vnni()`, `has_avx512_vbmi2()` and `has_avx512_bitalg()` check for the extensions. Each returns `false` wherever the code can't run safely. That means other architectures, macOS x86-64, builds that target a baseline CPU or turn the feature off, the VM and the direct native backend. The result depends on the machine, so a `const` initializer can't call these functions, and neither can other compile-time code such as a deriver.
+`std.cpu`, new in 0.0.21, tells you whether the machine your program is running on supports AVX-512 or AES instructions, so you can pick a faster code path. `has_avx512_v4()` checks for the x86-64-v4 base. `has_avx512_vnni()`, `has_avx512_vbmi()`, `has_avx512_vbmi2()` and `has_avx512_bitalg()` check for the extensions. `has_aes()` checks for AES-NI, and `has_vaes()` for 256-bit VAES, which doesn't need AVX-512; check `has_avx512_v4() && has_vaes()` for the 512-bit form. Each returns `false` wherever the code can't run safely. That means other architectures, macOS x86-64, builds that target a baseline CPU or turn the feature off, the VM and the direct native backend. The result depends on the machine, so a `const` initializer can't call these functions, and neither can other compile-time code such as a deriver.
 
 ```blood
 test "the extensions include the base" {

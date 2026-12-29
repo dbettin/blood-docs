@@ -73,7 +73,7 @@ blood pkg add verify --test                        # into test_deps
 | `--dry-run` | Show the change without writing it |
 | `--offline` | Use only the local cache |
 
-When a package needs capabilities you haven't granted, `add` changes nothing, prints the lines to paste and exits 3. `--caps` covers only the `Dep` line, so you still paste the grants yourself. Adding `sql.sqlite` with blood 0.0.24 printed this:
+When a package needs capabilities you haven't granted, `add` changes nothing, prints the lines to paste and exits 3. `--caps` covers only the `Dep` line, so you still paste the grants yourself. Adding `sql.sqlite` with blood 0.0.26 printed this:
 
 ```text
 pkg: authority approval required (no files modified)
@@ -127,11 +127,12 @@ The hashes are shortened here, but Blood prints them in full.
 ```text
 $ blood pkg info http
 http 0.1.0
-  source: https://github.com/anomalyco/blood.git, tag=v0.0.24, rev=41b020de0f82, path=pkg/http, blake3:3b9ff866…
+  source: https://github.com/anomalyco/blood.git, tag=v0.0.26, rev=5e39bf1df33b, path=pkg/http, blake3:4132cdf3…
   deps: [html, schedule, tls, tls.io]
+  test_deps: [verify]
   caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler]
   allow_ffi: false
-  cached: ~/.cache/blood/v1/pkgs/3b9ff866…
+  cached: ~/.cache/blood/v1/pkgs/4132cdf3…
 ```
 
 ## Publishing
@@ -151,7 +152,7 @@ Others add it with `blood pkg add github:you/mylib@v0.1.0`, plus `--path` for a 
 Since 0.0.23, each release refuses a pin older than itself, and the command exits 2:
 
 ```text
-blood: ./package.blood pins Blood 0.0.23, which is older than the minimum allowed checkout pin 0.0.24; raise the pin, or set BLOOD_TOOLCHAIN=0.0.23 (or BLOOD_TOOLCHAIN=local) if you trust this checkout
+blood: ./package.blood pins Blood 0.0.23, which is older than the minimum allowed checkout pin 0.0.26; raise the pin, or set BLOOD_TOOLCHAIN=0.0.23 (or BLOOD_TOOLCHAIN=local) if you trust this checkout
 ```
 
 To raise the pin, run `blood toolchain use {{VERSION}}`. Check the version you pass, because `blood toolchain use` writes an older one without complaint. Set `BLOOD_TOOLCHAIN` only for a checkout you trust. When the version changes, caches rebuild on their own.
