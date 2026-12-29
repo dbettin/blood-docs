@@ -203,7 +203,12 @@
       const r = await BloodRunner.run(b.wasm, (s) => { out.textContent += s })
       if (r.err) out.textContent += (out.textContent ? '\n' : '') + r.err
       end(r.code === 0 ? `done in ${Math.round(b.ms + r.ms)} ms` : `exited with ${r.code}`, r.code !== 0)
-    } catch { runner = null; end('The docs server could not be reached.', true) } finally { delete fig.dataset.busy; out.removeAttribute('aria-busy'); reveal() }
+    } catch { runner = null; end('The docs server could not be reached.', true) } finally {
+      delete fig.dataset.busy; out.removeAttribute('aria-busy')
+      // Someone who scrolled away while it compiled stays where they are.
+      const at = box.getBoundingClientRect()
+      if (at.bottom > 0 && at.top < innerHeight) reveal()
+    }
   })
 
   // On-this-page highlighting
