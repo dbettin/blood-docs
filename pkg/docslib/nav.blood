@@ -3,12 +3,11 @@ namespace docslib
 // The sidebar, in reading order. Each slug is a file in content/.
 // Pages with a file in pages/ instead of content/ are built from custom HTML.
 
-/// One sidebar section. `is_ref` marks the one `nav_with` adds the std modules and packages to.
+/// One sidebar section.
 @derive(Eq, Show)
 pub struct Section {
     pub title: str
     pub pages: Vec<str>
-    pub is_ref: bool = false
     /// Links after the first page, as (URL, label), to pages of the package site.
     pub links: Vec<(str, str)> = []
     /// Small headings inside the section, as (slug, heading): each goes above the page it names.
@@ -17,25 +16,24 @@ pub struct Section {
     pub also: Vec<(str, str)> = []
     /// False for pages only the footer links to.
     pub in_sidebar: bool = true
-    /// Lists the reader opens and closes, each after the page it names.
+    /// Topics the reader opens and closes, under a small heading, after the page each names.
     pub folds: Vec<Fold> = []
 }
 
-/// A list in the sidebar the reader opens and closes, after the page `after`. `pages` are docs
-/// pages. `topics` folds its entries again by topic: std module pages, or package pages, which
-/// start with `PACKAGES_URL`. `nav_with` fills the topics.
+/// The topics of the std modules or of Blood's own packages, under the small heading `label`,
+/// after the page `after`. Each topic is a list the reader opens and closes. Package pages start
+/// with `PACKAGES_URL`. `nav_with` fills the topics.
 @derive(Eq, Show)
 pub struct Fold {
     pub label: str
     pub after: str
-    pub pages: Vec<str> = []
     pub topics: Vec<(str, Vec<str>)> = []
 }
 
 /// The fold `nav_with` puts the std module pages in.
-priv const STD_MODULES: str = "std modules"
+priv const STD_MODULES: str = "Modules"
 /// The fold `nav_with` puts Blood's own packages in.
-priv const PACKAGES: str = "Blood packages"
+priv const PACKAGES: str = "Packages"
 
 /// A page built from pages/SLUG.html. `script` is its asset; empty means the benchmarks page,
 /// which embeds the benchmark data instead.
@@ -87,16 +85,19 @@ pub fn nav() -> Vec<Section> {
         section("Testing", ["testing-overview", "testing", "property-testing", "model-checking", "simulation"]),
         section("Compiler", ["compiler-overview", "cli", "incremental", "llvm", "diagnostics", "debugging", "content-addressing"]),
         Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("${PACKAGES_URL}scoring.html", "Package scores"), ("${PACKAGES_URL}publish.html", "Publish a package")] },
+        // The overview of both sections below; the footer links to it.
+        Section { title: "Libraries", pages: ["libraries-overview"], in_sidebar: false },
         Section {
-            title: "Libraries"
-            pages: ["libraries-overview", "std", "files-processes", "json", "logging", "dates-random-hashing", "command-line-apps", "batteries", "native-ui", "http", "sql", "text-formats", "retries", "grpc"]
-            is_ref: true
-            folds: [
-                Fold { label: STD_MODULES, after: "std" },
-                Fold { label: "std guides", after: "std", pages: ["files-processes", "json", "logging", "dates-random-hashing", "command-line-apps"] },
-                Fold { label: PACKAGES, after: "batteries" },
-                Fold { label: "package guides", after: "batteries", pages: ["native-ui", "http", "sql", "text-formats", "retries", "grpc"] },
-            ]
+            title: "Standard library"
+            pages: ["std", "files-processes", "json", "logging", "dates-random-hashing", "command-line-apps"]
+            groups: [("files-processes", "Guides")]
+            folds: [Fold { label: STD_MODULES, after: "command-line-apps" }]
+        },
+        Section {
+            title: "Blood's packages"
+            pages: ["batteries", "native-ui", "http", "sql", "text-formats", "retries", "grpc"]
+            groups: [("native-ui", "Guides")]
+            folds: [Fold { label: PACKAGES, after: "grpc" }]
         },
         section("Performance", ["benchmarks", "tools", "performance"]),
         section("Cross-compile", ["targets", "webassembly"]),
@@ -109,25 +110,25 @@ pub fn nav() -> Vec<Section> {
     ]
 }
 
-/// `nav` with the std module pages `modules`, such as `std-json`, at the end of Libraries in
-/// `std_groups` order, and both by topic in its folds: the modules, and Blood's own `packages` as
-/// (name, topic).
+/// `nav` with the std module pages `modules`, such as `std-json`, at the end of Standard library
+/// in `std_groups` order, and by topic in its fold, and Blood's own `packages`, as (name, topic),
+/// by topic in the fold of Blood's packages.
 pub fn nav_with(modules: [str], packages: [(str, str)]) -> Vec<Section> {
     let out: Vec<Section> = []
     let by_topic = std_groups(modules)
     for sec in nav() {
         let s = sec.clone()
-        if s.is_ref {
-            for (_, slugs) in by_topic { for slug in slugs { s.pages.push(slug.clone()) } }
-            let folds: Vec<Fold> = []
-            for f in s.folds {
-                let g = f.clone()
-                if g.label == STD_MODULES { g.topics = by_topic.clone() }
-                if g.label == PACKAGES { g.topics = package_groups(packages) }
-                folds.push(g)
+        let folds: Vec<Fold> = []
+        for f in s.folds {
+            let g = f.clone()
+            if g.label == STD_MODULES {
+                g.topics = by_topic.clone()
+                for (_, slugs) in by_topic { for slug in slugs { s.pages.push(slug.clone()) } }
             }
-            s.folds = folds
+            if g.label == PACKAGES { g.topics = package_groups(packages) }
+            folds.push(g)
         }
+        s.folds = folds
         out.push(s)
     }
     out
@@ -261,7 +262,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "targets" => "Targets",
         "ffi" => "C, ObjC, Java",
         "webassembly" => "WebAssembly",
-        "std" => "Standard library",
+        "std" | "batteries" => "Overview",
         "incremental" => "Incremental builds",
         "diagnostics" => "Compiler errors",
         "command-line-apps" => "CLI apps",
@@ -297,7 +298,6 @@ pub fn nav_label(slug: str, title: str) -> str {
         "content-addressing" => "Content addressing",
         "llvm" => "LLVM and Clang",
         "packages" => "Using packages",
-        "batteries" => "Included packages",
         "native-ui" => "Native UI",
         "http" => "HTTP APIs",
         "sql" => "SQL",
