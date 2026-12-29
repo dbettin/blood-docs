@@ -155,6 +155,8 @@ test "comprehension" {
 
 `e.name` needs `.clone()` because the new list owns its own copy of each name. Write `for x in move xs` to move the items out of `xs` instead.
 
+### Filtering with patterns
+
 The filter can be an [`is` test](patterns#is), and the item can use the names it binds. `&&` chains a second pattern onto the first:
 
 ```blood
@@ -194,6 +196,8 @@ test "filter with patterns" {
 
 The `.Login` event fails the first pattern and `"hey!"` fails the second, so neither reaches the item.
 
+### Patterns, nesting and sets
+
 After `for` comes a pattern, as in a `for` loop, so `for (name, score) in pairs` takes each tuple apart. The item can be any expression, including an `if`, a `match` or another comprehension. Give the result a `Set` type and the comprehension fills a set instead:
 
 ```blood
@@ -213,6 +217,8 @@ test "patterns, nesting and sets" {
     assert unique.len() == 2
 }
 ```
+
+### One for per comprehension
 
 A comprehension has one `for`. Python's `[x + y for x in xs for y in ys]` is a syntax error. To flatten, nest the comprehension inside a loop and append each result:
 

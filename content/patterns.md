@@ -3,6 +3,22 @@ title: Pattern matching
 description: The compiler refuses a match that misses a case.
 ---
 
+A pattern describes the shape of a value. Blood checks a value against it and pulls out the parts it names. The compiler makes sure a `match` covers every case.
+
+## Where patterns go
+
+Every place below takes the [kinds of pattern](#kinds-of-pattern) this page lists.
+
+| Where | Looks like | Can it miss? |
+|---|---|---|
+| [`match`](#match) | `match s { .Dot => 0, .Circle(r) => r }` | Yes, but the arms together must cover every value |
+| [`is`](#is) | `if o is .Some(v) { v } else { 0 }` | Yes, it gives `false` |
+| [`while`](#while-is) | `while (try stack.pop()).ok() is .Some(x) { .. }` | Yes, the loop stops |
+| [`let else`](#let-else) | `let .Some(v) = o else { return 0 }` | Yes, the `else` runs |
+| [`let` and `for`](#patterns-in-let-and-for) | `let (a, b) = pair`, `for (k, v) in pairs` | No |
+| [Comprehensions](control-flow#comprehensions) | `[v for o in xs if o is .Some(v)]` | The `if` can, the `for` pattern can't |
+| [`catch`](errors#try-and-catch) | `catch { NotFound { .. } => 0 }` | Yes, but the arms must cover every failure |
+
 ## match
 
 `match` tries its arms from the top and runs the first one whose pattern fits. Every possible value needs an arm. A `_` arm catches whatever the earlier arms leave.
@@ -31,13 +47,145 @@ test "match" {
 }
 ```
 
-`match` is an expression: you can return its value or bind it with `let`. In a pattern, `{ w, h }` binds fields by name; `{ a, .. }` binds `a` and skips the other fields.
+`match` is an expression: you can return its value or bind it with `let`. [Expressions](basics#expressions) shows the other forms that give values.
 
-That holds even if a constant has the same name. `{ LIMIT }` makes a new local called `LIMIT` and matches anything. To compare the field with the constant, write `{ LIMIT: LIMIT }`. Before 0.0.26 the short form compared, and nothing warns you about the change.
+## Kinds of pattern
 
-A guard is the `if ...` after a pattern, and it can only read. If a guard assigns, moves, fails or calls a function that has `needs`, the compiler refuses it with `invalid_pattern_guard`.
+The same kinds work in every place a [pattern can go](#where-patterns-go). A pattern can test the value, take it apart into names, or both.
 
-Patterns can be variants, literals, constants, tuples, nested patterns and alternatives joined with `|`. Blood has no range or slice patterns. Use a guard for those, as in `.Circle(r) if r == 0`.
+### Wildcards and names
+
+`_` matches anything and binds nothing. A plain name such as `n` also matches anything, and binds the value to `n` for the arm. Write `_` for a part you don't use.
+
+### Literals
+
+Integers, negative numbers included, character literals, `true` and `false`, and `str` literals all work as patterns. Floats don't: `1.0 =>` is refused with `unsupported_pattern`. Compare a float in a guard instead.
+
+```blood
+pub fn kind(c: u8) -> str {
+    match c {
+        ',' | ';' => "separator"
+        '0' => "zero"
+        _ => "other"
+    }
+}
+
+pub fn sign_word(n: i64) -> str {
+    match n {
+        -1 => "minus one"
+        0 => "zero"
+        _ => "other"
+    }
+}
+
+pub fn answer(word: str) -> bool {
+    match word {
+        "y" | "yes" => true
+        _ => false
+    }
+}
+
+test "literal patterns" {
+    assert kind(';') == "separator" && kind('0') == "zero"
+    assert sign_word(-1) == "minus one"
+    assert answer("yes") && !answer("no")
+}
+```
+
+### Constants
+
+A `const` name in a pattern compares against the constant's value, as `LIMIT =>` does here. Inside braces the rule differs, as [Struct and variant fields](#struct-and-variant-fields) explains.
+
+```blood
+pub const LIMIT: u64 = 10
+
+pub fn at_limit(n: u64) -> bool {
+    match n {
+        LIMIT => true
+        _ => false
+    }
+}
+
+test "const patterns" { assert at_limit(10) && !at_limit(9) }
+```
+
+### Variants
+
+`.Empty` matches a variant with no data. The leading dot means "a variant of the type being matched", and the full path `Shape.Empty` works too. A variant with data takes patterns for it. You can write them by position, `.Circle(r)`, even when the variant names its fields, or by name, `.Rect { w, h }`.
+
+### Struct and variant fields
+
+Inside braces, `w` alone binds the field `w` to a name `w`. `w: width` binds it to `width` instead. `w: 2` matches only when the field is 2. `..` skips the fields you don't name. A struct takes the same patterns in `match` and `let`, written with its type name, as in `Size { w, .. }`.
+
+```blood
+pub enum Shape {
+    Circle { r: u64 }
+    Rect { w: u64, h: u64 }
+    Empty
+}
+
+pub struct Size { w: u64, h: u64 }
+
+pub fn describe(s: Shape) -> str {
+    match s {
+        .Rect { w: 0, .. } => "flat"
+        .Rect { w: width, h } => "${width}x$h"
+        .Circle(r) => "r=$r"
+        Shape.Empty => "empty"
+    }
+}
+
+pub fn is_square(s: Size) -> bool {
+    let Size { w, h } = s
+    w == h
+}
+
+test "field patterns" {
+    assert describe(.Rect { w: 0, h: 5 }) == "flat"
+    assert describe(.Rect { w: 3, h: 4 }) == "3x4"
+    assert describe(.Circle { r: 2 }) == "r=2"
+    assert is_square(Size { w: 2, h: 2 })
+}
+```
+
+A short field name binds even if a constant has the same name. `{ LIMIT }` makes a new local called `LIMIT` and matches anything. To compare the field with the constant, write `{ LIMIT: LIMIT }`. Before 0.0.26 the short form compared, and nothing warns you about the change.
+
+### Tuples
+
+`(a, b)` takes a tuple apart, and `_` skips a slot. A tuple pattern has to list every slot: `(a, ..)` is a syntax error. To match on two values at once, put them in a tuple, as in `match (a, b) { (.Some(x), .Some(y)) => x + y, _ => 0 }`.
+
+### Nested patterns
+
+Any pattern can sit inside another. `.Some(.Some(3))` tests both layers and the number at once, and `Outer { inner: Size { w, h } }` reaches two structs down.
+
+### Alternatives
+
+`|` joins patterns, and the arm runs if any of them fits. When the alternatives bind names, each one must bind the same names with the same types, as in `.Circle(n) | .Square(n)`.
+
+### Guards
+
+A guard is the `if ...` after a pattern in a `match` arm, as in `.Rect { w, h } if w == h`. The arm runs only if the pattern fits and the guard is true. A guard can only read. If it assigns, moves, fails or calls a function that has `needs`, the compiler refuses it with `invalid_pattern_guard`.
+
+### Patterns Blood doesn't have
+
+| You might write | Instead |
+|---|---|
+| A range, `1..=5 =>` | A guard: `n if n >= 1 && n <= 5 =>` |
+| A slice, `[first, ..rest]` | Check `len()` and index |
+| A binding with `@`, `x @ .Some(_)` | Match the parts and rebuild, or keep the original name |
+| A float literal, `1.0 =>` | A guard: `x if x == 1.0 =>` |
+| A pattern as a function parameter, `fn f((a, b): (u64, u64))` | Take the tuple and use `let (a, b) = pair` |
+
+The first three are syntax errors, and the message names the replacement:
+
+```blood refused=syntax_error
+pub fn small(n: u64) -> bool {
+    match n {
+        1..=5 => true
+        _ => false
+    }
+}
+```
 
 ## is
 
@@ -60,6 +208,8 @@ test "is" {
 ```
 
 Put `is` on the left of `&&` if you want to use its bindings on the right side, as `v < 1000` does. After `!(x is .Some(v)) ||` you can use `v` too, because the right side runs only when the pattern matched. Prefer `if x is ...` to a two-arm `match` that returns a `bool`.
+
+### while is
 
 `while` takes a pattern too. On an empty stack, `stack.pop()` fails with `NotFound`. `try` turns that failure into a `Result`, and `.ok()` turns the `Result` into an `Option`:
 
@@ -158,7 +308,7 @@ test "what is can test" {
 }
 ```
 
-`is` doesn't take a tuple. `(a, b) is (.Some(_), .Some(_))` is refused with `invalid_operator`, so put the tuple in a `match` instead: `match (a, b) { (.Some(x), .Some(y)) => x + y, _ => 0 }`. `is` binds tighter than `&&`, `||` and `??`, and looser than `==`.
+`is` doesn't take a tuple or a struct. `(a, b) is (.Some(_), .Some(_))` is refused with `invalid_operator`. Put the tuple in a `match` instead: `match (a, b) { (.Some(x), .Some(y)) => x + y, _ => 0 }`. `is` binds tighter than `&&`, `||` and `??`, and looser than `==`.
 
 ## let else
 

@@ -250,6 +250,8 @@ test "everything gives a value" {
 
 `break i` gives the loop its value. A bare `break` or `return`, an assignment and a `for` or `while` loop all give `()`. A `;` after the last expression doesn't change the value: `{ 5u64; }` is still a `u64`.
 
+### Exits inside expressions
+
 `return`, `fail`, `break` and `continue` can stand where a value goes, because they leave before anything needs the value:
 
 ```blood
@@ -273,6 +275,8 @@ test "exits inside expressions" {
     assert (first_word("") ?? "none") == "none"
 }
 ```
+
+### Branches must agree
 
 Every branch of an `if` or `match` has to give the same type. An `if` without `else` gives `()`, so it can't be the value of a function that returns a number. The compiler refuses this with `type_mismatch`:
 

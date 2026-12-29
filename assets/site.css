@@ -131,6 +131,8 @@ kbd { font: 11px/1 var(--mono); border: 1px solid var(--line-2); border-bottom-w
 .anchor { position: absolute; margin-left: -1.1em; opacity: 0; color: var(--ink-3); font-weight: 400; text-decoration: none !important; }
 h3 .anchor { position: static; margin: 0 .35em 0 -1.05em; }
 h2:hover .anchor, h3:hover .anchor { opacity: 1; }
+/* Phones can't hover, so they always show the link to each section. */
+@media (hover: none) { .anchor { opacity: .5; } }
 h2 .anchor { left: auto; top: 0; margin-left: -1.2em; }
 /* :where, so a class on the paragraph can restyle it. */
 :where(.content) p { color: var(--ink); margin: 0 0 16px; }
