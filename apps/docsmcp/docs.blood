@@ -12,7 +12,7 @@ pub struct Entry {
 }
 
 /// A page with a Markdown copy at `dist/<slug>.md`. `markdown` is the file as the site serves
-/// it, and `text` the same as plain Markdown for MCP clients (markdown.blood).
+/// it, and `text` the same as plain Markdown for MCP clients (blooddoc.agent_markdown).
 pub struct Page {
     pub slug: str
     pub title: str

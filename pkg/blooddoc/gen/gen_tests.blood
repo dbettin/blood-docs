@@ -77,3 +77,23 @@ test "the command's arguments" {
     assert parse_args(["--rev"]) == .Err("--rev needs a value")
     assert parse_args(["--nope"]) == .Err("unknown flag --nope")
 }
+
+/// `x`'s card as the package site builds a community page: the Markdown is the site's, so it's
+/// rendered as trusted.
+priv fn community_page(x: Item, trusted: bool) -> str {
+    let site = pagelib.Site { version: "", pages: Map.new(), verified: Map.new(), runnable: Set.new(), names: pagelib.Names { docs: "", items: Map.new(), modules: Set.new(), commands: Set.new(), codes: Set.new() } }
+    let md = "${blooddoc.START}\n\n${item_sections([x.clone()], Map.new(), Source { repo: "", rev: "", lines: Map.new() }, Map.new(), trusted)}"
+    blooddoc.page(pagelib.render(site, pagelib.Doc { slug: "evil" }, md).html, blooddoc.Options { prefixes: ["evil."], build: "/api/build", assets: "" })
+}
+
+test "a community project's comments and signatures add no HTML to its page" {
+    let doc = "Hello <script>alert(1)</script> and <img src=x onerror=alert(2)>.\n\n<div onclick=\"alert(3)\">x</div>\n\n[click](javascript:alert(4)) and <a href=\"javascript:alert(5)\">y</a>\n\n<!-- /untrusted -->\n\n<b onmouseover=\"alert(6)\">b</b>\n\n<div class=\"ref-item\" id=\"std-x\"><iframe src=\"//evil.example\"></iframe></div>"
+    // A raw string in a default can hold a fence of its own.
+    let x = Item { name: "evil.hello", file: "lib.blood", kind: "fn", sig: "pub fn evil.hello(x: str = r#\"\n````\n<script>alert(7)</script>\"#) -> str", doc }
+    let html = community_page(x, false)
+    for bad in ["<script", "<img", "<iframe", "<b ", "onclick", "javascript:", "id=\"std-x\""] { assert !html.contains(bad) }
+    assert html.contains("id=\"evil-hello\"") && html.contains("Hello alert(1) and .")
+    assert html.contains("&lt;script&gt;alert(7)")
+    // Blood's own comments keep their HTML.
+    assert community_page(x, true).contains("<div onclick=\"alert(3)\">")
+}

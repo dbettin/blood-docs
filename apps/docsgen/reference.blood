@@ -114,7 +114,7 @@ pub fn gen_std(root: str, project: str) -> str needs { std.sys.Fs, std.sys.Proce
         let count = blooddoc.gen.count_real(xs.view_of())
         let md = blooddoc.gen.front_matter("std/$a", about)
         md.push("`std/$a` has $count public items in $version. Parameters borrow unless the signature says `mut` or `move`. `blood show --docs NAME` prints the same text offline.\n\n")
-        md.push(blooddoc.gen.item_sections(xs.clone(), g.home, src, blooddoc.gen.read_examples(std.path.join(root, "examples/std/$a.blood"), "")?))
+        md.push(blooddoc.gen.item_sections(xs.clone(), g.home, src, blooddoc.gen.read_examples(std.path.join(root, "examples/std/$a.blood"), "")?, true))
         blooddoc.gen.write(std.path.join(out, "std-$a.md"), md)?
         rows.push("| [std/$a](std-$a) | $about | $count |")
         slugs.push("std-$a")

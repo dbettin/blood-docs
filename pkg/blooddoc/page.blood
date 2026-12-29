@@ -296,7 +296,10 @@ pub fn page(html: str, o: Options) -> str {
     let raw = std.bytes.Bytes.new()
     loop {
         let at = std.bytes.find_byte(h, i, h.len(), '<')
+        // A card is the marker with its name link before the marker closes; other HTML that looks
+        // like one is copied as it is.
         let item = docslib.starts_at(h, at, b"<div class=\"ref-item\" id=\"")
+            && docslib.find_from(h, at, b"class=\"ref-name\"") < docslib.find_from(h, at, b"</div>")
         let heading = docslib.starts_at(h, at, b"<h2 id=\"")
         let owner = docslib.starts_at(h, at, b"<p class=\"ref-owner\" id=\"")
         let members = docslib.starts_at(h, at, b"<div class=\"ref-members\"")

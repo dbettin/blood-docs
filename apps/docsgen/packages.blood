@@ -161,7 +161,7 @@ pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Pro
             md.push("${readme_body(std.sys.Fs.read_text(readme)?, p.dir, i > 0, tag)}\n\n")
         }
         md.push("## API\n\nGenerated with `blood map` and `blood show` from blood $version. Parameters borrow unless the signature says `mut` or `move`.\n\n")
-        md.push(blooddoc.gen.item_sections(xs.clone(), g.home, src, examples))
+        md.push(blooddoc.gen.item_sections(xs.clone(), g.home, src, examples, true))
         blooddoc.gen.write(std.path.join(out, "pkg-$a.md"), md)?
         rows.push("| [$top](pkg-$a) | $about | $count |")
         slugs.push("pkg-$a")

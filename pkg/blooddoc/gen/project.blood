@@ -278,18 +278,18 @@ pub fn generate(root: str, out: str, o: Options) -> Generated needs { std.sys.Fs
         let xs = g.items.lookup(slug) ?? []
         let count = count_real(xs.view_of())
         let md = front_matter(p.name, "${if p.about == "" { "The ${p.name} package." } else { p.about.clone() }} $count public items.")
-        if p.about != "" { md.push("${p.about}\n\n") }
+        if p.about != "" { md.push(untrusted(p.about)) }
         let install = install_command(o, p)
-        if install != "" { md.push("```sh\n$install\n```\n\n") }
+        if install != "" { md.push("${blooddoc.fence(install)}sh\n$install\n${blooddoc.fence(install)}\n\n") }
         md.push("## API\n\nGenerated with `blood map` and `blood show` from $version. Parameters borrow unless the signature says `mut` or `move`.\n\n")
         // An example adds its item's package, which Run asks the compile server for by name.
         let mine: Map<str, blooddoc.Example> = Map.new()
         for x in xs { if examples.lookup(x.name) is .Some(e) { mine.insert(x.name.clone(), blooddoc.Example { dep: p.name.clone(), add: install.clone(), ..e }) } }
-        md.push(if xs.is_empty() { "This package has no public items.\n" } else { item_sections(xs, g.home, src, mine) })
+        md.push(if xs.is_empty() { "This package has no public items.\n" } else { item_sections(xs, g.home, src, mine, false) })
         write(std.path.join(out, "$slug.md"), md)?
         slugs.push(slug.clone())
         counts.push(count)
-        rows.push("| [${p.name}]($slug) | ${p.about} | $count |")
+        rows.push("| [${p.name}]($slug) | ${p.about.replace("<", "&lt;").replace("|", "\\|")} | $count |")
         llms.push("- [${p.name}]($slug.md): ${if p.about == "" { "No description." } else { p.about.clone() }} $count public items.")
     }
 

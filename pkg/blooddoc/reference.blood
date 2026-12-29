@@ -147,8 +147,8 @@ priv fn push_example_md(mut md: std.bytes.Bytes, e: Example) {
     if e.add != "" { md.push_str(" data-add=\"${attr_escape(e.add)}\"") }
     if e.top != "" { md.push_str(" data-top") }
     md.push_str(">Example</p>\n\n")
-    if e.top != "" { md.push_str("```blood show\n${e.top}\n```\n\n") }
-    md.push_str("```blood show\n${e.body}\n```\n\n")
+    if e.top != "" { md.push_str("${fence(e.top)}blood show\n${e.top}\n${fence(e.top)}\n\n") }
+    md.push_str("${fence(e.body)}blood show\n${e.body}\n${fence(e.body)}\n\n")
 }
 
 /// An item's Markdown. `of` is the type, trait or service whose entry it's in, or "".
@@ -232,4 +232,17 @@ pub fn markdown(items: [Item], file_url: str) -> str {
     md.push_str("\n## Files\n\n| File | Items |\n|---|---|\n")
     for f in files { md.push_str(if file_url == "" { "| `$f` | ${counts.lookup(f) ?? 0} |\n" } else { "| [$f]($file_url$f) | ${counts.lookup(f) ?? 0} |\n" }) }
     std.text.from_utf8_lossy(md.view_of())
+}
+
+/// A code fence for `code`: three backticks, or one more than the longest run of them in `code`,
+/// so that no line of it can end the block.
+pub fn fence(code: str) -> str {
+    let b: [u8] = code
+    let longest: u64 = 0
+    let run: u64 = 0
+    for c in b {
+        run = if c == '`' { run + 1 } else { 0 }
+        if run > longest { longest = run }
+    }
+    "`".repeat(std.num.max(3, longest + 1))
 }
