@@ -1,11 +1,12 @@
 // The track above the tour: a small blood drop per step, and Hemo-chan, who hops between them.
-window.TourTrack = (root, titles, noun, onPick) => {
+// branches[i] is how many deep lessons step i has; each gets a pip under its drop.
+window.TourTrack = (root, titles, noun, onPick, branches = []) => {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
   const DROP = 'M 494.75 307.37 A 20 20 0 0 1 529.25 307.37 L 648.24 509.99 A 158 158 0 1 1 375.76 509.99 Z'
   root.innerHTML = `
     <div class="lt-line">
       <div class="lt-rail"><div class="lt-fill"></div></div>
-      <ol class="lt-dots">${titles.map((t, i) => `<li><button type="button" aria-label="${noun} ${i + 1}: ${esc(t)}" title="${i + 1}. ${esc(t)}"><svg viewBox="340 270 344 490" aria-hidden="true"><path d="${DROP}"/></svg></button></li>`).join('')}</ol>
+      <ol class="lt-dots">${titles.map((t, i) => `<li><button type="button" aria-label="${noun} ${i + 1}: ${esc(t)}" title="${i + 1}. ${esc(t)}"><svg viewBox="340 270 344 490" aria-hidden="true"><path d="${DROP}"/></svg></button>${branches[i] ? `<span class="lt-pips" aria-hidden="true">${'<i></i>'.repeat(branches[i])}</span>` : ''}</li>`).join('')}</ol>
       <svg class="lt-drip" viewBox="340 270 344 490" aria-hidden="true"><path d="${DROP}"/></svg>
       <div class="lt-mascot" aria-hidden="true"></div>
     </div>
@@ -14,27 +15,30 @@ window.TourTrack = (root, titles, noun, onPick) => {
   const $ = (s) => root.querySelector(s)
   const line = $('.lt-line'), dots = $('.lt-dots'), fill = $('.lt-fill'), count = $('.lt-count b'), drip = $('.lt-drip'), said = $('[role="status"]')
   const buttons = [...dots.querySelectorAll('button')]
+  const pips = [...dots.children].map((li) => [...li.querySelectorAll('.lt-pips i')])
   // Without her rig the current step is still marked on the track.
   const { still } = window.BloodStage, { hop, mood } = window.BloodStage.mascot($('.lt-mascot'))
   let cur = 0
   buttons.forEach((b, i) => b.addEventListener('click', () => onPick(i + 1)))
 
-  // Moves to step n (from 1). isDone(i) fills the drop of a finished step.
-  function paint(n, isDone) {
+  // Moves to step n (from 1). isDone(i) fills the drop of a finished step, and pipDone(i, k) the
+  // pip of its deep lesson k. label is what the counter shows, such as 10.2 in a deep lesson.
+  function paint(n, isDone, pipDone = () => false, label = n, title = titles[n - 1]) {
     cur = n
     buttons.forEach((b, i) => {
       b.classList.toggle('done', isDone(i))
+      pips[i].forEach((p, k) => p.classList.toggle('done', pipDone(i, k)))
       b.classList.toggle('past', i + 1 < n)
       if (i + 1 === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current')
     })
-    count.textContent = n
+    count.textContent = label
     // A screen reader hears where it is, without the whole lesson read again.
-    said.textContent = `${noun} ${n} of ${titles.length}: ${titles[n - 1]}`
+    said.textContent = `${noun} ${label} of ${titles.length}: ${title}`
     place()
   }
   function place() {
     if (!cur) return
-    const b = buttons[cur - 1], x = b.offsetLeft + b.offsetWidth / 2
+    const b = buttons[cur - 1], x = b.parentElement.offsetLeft + b.offsetLeft + b.offsetWidth / 2
     line.style.setProperty('--x', `${x}px`)
     fill.style.width = `${x}px`
   }

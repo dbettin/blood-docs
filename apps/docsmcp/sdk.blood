@@ -15,7 +15,7 @@ priv const READ_DESC: str = "Returns one docs page as Markdown, with its code ex
 priv const LIST_DESC: str = "Lists every docs page by section, in reading order, as JSON: each section's name and its pages' slug, title and one-line summary. Call this to see what the docs cover before reading pages."
 priv const STD_DESC: str = "Looks up Blood standard library items by name and returns each one's exact signature and doc comment as Markdown, from the generated std reference. Accepts a full name (\"std.sys.Fs.read_text\"), a partial one (\"Fs.read_text\", \"read_text\", \"Vec.sort_by\") or a fragment; exact names come first, then suffix matches, then names containing the text. Shows up to 5 items in full and lists the rest."
 priv const RUN_DESC: str = "Compiles a Blood program with the docs' Blood release and runs it, as the playground on the docs site does. Send a whole file: a `pub fn main()`, or `test` blocks, which run in order. The program may print with std.sys.Stdio; it gets no files, network, clock, threads or C code, at most 128 MB of memory and 5 seconds. Returns status (ok, exit, compile_error, timeout, output_limit, trap, unavailable), exit_code, stdout and stderr (64 KB each at most), and the compiler's errors when it doesn't compile, with line numbers in your code. `packages` adds up to 4 of Blood's own packages, such as \"csv\" or \"toml\"."
-priv const LESSONS_DESC: str = "Lists the lessons of the tour of Blood in order, by part: number, id and title. Each lesson is a few paragraphs and a short program."
+priv const LESSONS_DESC: str = "Lists the lessons of the tour of Blood in order, by part: number, id and title. Each lesson is a few paragraphs and a short program. Deep dives, numbered like 10.1, follow the main lesson they go further on."
 priv const LESSON_DESC: str = "Returns one tour lesson as Markdown: its text, its program, what the program prints, and the docs pages to read next. `lesson` is its id (\"ownership\") or number (\"13\"). The text often suggests a change to make; try it with run_lesson."
 priv const RUN_LESSON_DESC: str = "Runs a tour lesson's program, as run_code does, and says whether its output matches what the lesson expects. Pass `code` to run your own version of the lesson's program instead, such as the change its text suggests."
 
@@ -55,13 +55,13 @@ priv struct RunArgs {
 
 @derive(std.Json, bloody_mcp.Args)
 priv struct LessonArgs {
-    /// The lesson's id, such as "ownership", or its number, such as "13".
+    /// The lesson's id, such as "ownership", or its number, such as "13" or "10.1".
     lesson: str
 }
 
 @derive(std.Json, bloody_mcp.Args)
 priv struct RunLessonArgs {
-    /// The lesson's id, such as "ownership", or its number, such as "13".
+    /// The lesson's id, such as "ownership", or its number, such as "13" or "10.1".
     lesson: str
     /// Your own version of the lesson's program. Empty to run the lesson's own.
     code: str = ""
@@ -285,12 +285,13 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
             "list_lessons" => {
                 if docs.lessons.is_empty() { return bloody_mcp.CallToolResult.error("this build of the docs has no tour lessons") }
                 let refs: Vec<LessonRef> = []
-                let text = "The tour of Blood has ${docs.lessons.len()} lessons. Read one with read_lesson and its id or number.\n"
+                let mains = main_count(docs.lessons)
+                let text = "The tour of Blood has $mains lessons and ${docs.lessons.len() - mains} deep dives. A deep dive such as 10.1 follows lesson 10 and goes further into its topic. Read one with read_lesson and its id or number.\n"
                 let part = ""
                 for l in docs.lessons {
                     if l.part != part { part = l.part.clone(); text.push("\n## $part\n\n") }
-                    text.push("${l.number}. ${l.title} (`${l.id}`)\n")
-                    refs.push(LessonRef { number: l.number, id: l.id.clone(), part: l.part.clone(), title: l.title.clone() })
+                    text.push("${if l.under.is_empty() { "" } else { "  - " }}${l.label}. ${l.title} (`${l.id}`)\n")
+                    refs.push(LessonRef { number: l.number, label: l.label.clone(), under: l.under.clone(), id: l.id.clone(), part: l.part.clone(), title: l.title.clone() })
                 }
                 both(text, LessonsResult { lessons: refs })
             },
@@ -300,8 +301,8 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
                     return bloody_mcp.CallToolResult.error("no lesson '${args.lesson}'. list_lessons shows each lesson's id and number.")
                 }
                 let l = docs.lessons[i]
-                let next = if i + 1 < docs.lessons.len() { "\nNext: lesson ${l.number + 1}, `${docs.lessons[i + 1].id}`.\n" } else { "\nThis is the last lesson.\n" }
-                bloody_mcp.CallToolResult.text("${lesson_markdown(l, docs.lessons.len())}$next")
+                let next = if i + 1 < docs.lessons.len() { "\nNext: ${docs.lessons[i + 1].label}, `${docs.lessons[i + 1].id}`.\n" } else { "\nThis is the last lesson.\n" }
+                bloody_mcp.CallToolResult.text("${lesson_markdown(l, main_count(docs.lessons))}$next")
             },
             "run_lesson" => {
                 let args: RunLessonArgs = params.input<RunLessonArgs>()?
@@ -346,8 +347,8 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
             resources.push(bloody_mcp.Resource {
                 uri: "${TOUR_URI}${l.id}",
                 name: "tour/${l.id}",
-                title: .Some("Tour ${l.number}: ${l.title}"),
-                description: .Some("Lesson ${l.number} of the tour of Blood, part \"${l.part}\"."),
+                title: .Some("Tour ${l.label}: ${l.title}"),
+                description: .Some(if l.under.is_empty() { "Lesson ${l.number} of the tour of Blood, part \"${l.part}\"." } else { "Deep dive ${l.label} of the tour of Blood, after lesson ${l.number}, part \"${l.part}\"." }),
                 mime_type: .Some("text/markdown"),
             })
         }
@@ -360,7 +361,7 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
             let id = params.uri[TOUR_URI.len()..params.uri.len()].clone()
             if !is_slug(id) { fail bloody_mcp.resource_not_found(params.uri) }
             let .Some(i) = find_lesson(docs.lessons, id) else { fail bloody_mcp.resource_not_found(params.uri) }
-            lesson_markdown(docs.lessons[i], docs.lessons.len())
+            lesson_markdown(docs.lessons[i], main_count(docs.lessons))
         } else {
             let name = params.uri[URI_PREFIX.len()..params.uri.len()].clone()
             // Only a bare slug: `blood-docs://effects`, not `effects.md` or a path.

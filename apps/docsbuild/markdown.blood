@@ -125,15 +125,23 @@ pub fn playground_markdown(page: Page) -> str {
     "# ${page.title}\n\n> ${page.description}\n\nThe playground page sends a program to the docs server, which compiles it with `blood build --target wasm32-wasip1` in a package with `caps: [.Stdio]` and no C symbols. The browser runs the module in a worker. Save keeps a program in the browser's local storage. Share copies a link with the program compressed after `#z=`; the server stores nothing. To run Blood yourself, install it: see [Install](install.md).\n"
 }
 
-/// The tour as Markdown, from data/tour-lessons.json: one section per lesson.
+/// The tour as Markdown, from data/tour-lessons.json: one section per lesson, deep dives included.
 pub fn tour_markdown(page: Page, lessons: str, known: Set<str>) -> str fails { std.json.Bad } {
     let out = std.bytes.Bytes.new()
     out.push_str("# ${page.title}\n\n> ${page.description}\n\n$UNOFFICIAL\n\nOn the site you can edit each program and run it in the browser.\n")
     let all = std.json.Cursor.new(lessons)
     let n: u64 = 0
+    let deep: u64 = 0
     while all.next_elem()? is .Some(l) {
-        n += 1
-        out.push_str("\n## $n. ${text(l, "title")?}\n\n")
+        // A deep dive follows its main lesson and is numbered from it: 10.1, 10.2.
+        if (l.opt_str("under")? ?? "").is_empty() {
+            n += 1
+            deep = 0
+        } else {
+            deep += 1
+        }
+        let num = if deep == 0 { "$n" } else { "$n.$deep" }
+        out.push_str("\n## $num. ${text(l, "title")?}\n\n")
         let paras: Vec<str> = []
         let ps = l.field("text")?
         while ps.next_elem()? is .Some(p) { paras.push(p.as_str()?) }
