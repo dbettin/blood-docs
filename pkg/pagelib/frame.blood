@@ -221,7 +221,7 @@ priv fn foot_nav(mut v: web.View<web.NoMsg>, s: Shell) {
                     v.text("Site source")
                 }
             }
-            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour.html", "Tour"), ("${d}playground.html", "Playground"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
+            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour.html", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}with-agents.html#connect-over-mcp", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
             foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub")])
         }
