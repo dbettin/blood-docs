@@ -7,7 +7,7 @@ A pattern describes the shape of a value. Blood checks a value against it and pu
 
 ## Where patterns go
 
-Every place below takes the [kinds of pattern](#kinds-of-pattern) this page lists.
+You can use a pattern in any of these places. [Kinds of pattern](#kinds-of-pattern) says which ones each place takes.
 
 | Where | Looks like | Can it miss? |
 |---|---|---|
@@ -51,7 +51,7 @@ test "match" {
 
 ## Kinds of pattern
 
-The same kinds work in every place a [pattern can go](#where-patterns-go). A pattern can test the value, take it apart into names, or both.
+A pattern can test the value, take it apart into names, or both. `match` and `let else` take every kind below. `is` and `while` take all but a tuple or a struct, and those still work inside a variant, as in `o is .Some((1, _))`. A plain `let` or `for` takes only patterns that can't miss.
 
 ### Wildcards and names
 
@@ -176,7 +176,7 @@ A guard is the `if ...` after a pattern in a `match` arm, as in `.Rect { w, h } 
 | A float literal, `1.0 =>` | A guard: `x if x == 1.0 =>` |
 | A pattern as a function parameter, `fn f((a, b): (u64, u64))` | Take the tuple and use `let (a, b) = pair` |
 
-The first three are syntax errors, and the message names the replacement:
+The compiler refuses all five. For a range, a slice or a float, the message also tells you what to write instead:
 
 ```blood refused=syntax_error
 pub fn small(n: u64) -> bool {
