@@ -115,6 +115,9 @@
 
 /* The list of programs: saved ones above the examples, each with rename, duplicate and delete. */
 #play-menu .tm-panel { border-color: var(--line); border-radius: 14px; }
+#play-menu .tm-head { align-items: center; }
+#play-menu .tm-close { margin-left: 6px; }
+.pl-new { margin-left: auto; gap: 7px; padding: 7px 13px; font-size: 13px; cursor: pointer; }
 .pl-body { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 10px 14px; }
 .pl-body .tm-parts { overflow: visible; padding: 0; }
 .pl-saved { padding: 8px 0 10px; margin-bottom: 2px; border-bottom: 1px solid var(--line); }

@@ -70,13 +70,16 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   // first, read again before each change in case another tab changed them.
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) ?? sessionStorage.getItem(k) ?? 'null') } catch { return null } }
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
-  const DOCS = 'From the docs', LINK = 'From a link'
+  const DOCS = 'From the docs', LINK = 'From a link', NEW = 'New program'
+  const BLANK = `pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    std.sys.Stdio.write_out("hello\\n")?
+}`
   let state = { cur: names[0], drafts: {}, docs: '', link: '', linkName: '', ...read('play') }
   let saved = read('play-saved') ?? []
   const savedOf = (k) => (k.startsWith('s:') ? saved.find((p) => p.id === k.slice(2)) : undefined)
   const title = (k) => (k.startsWith('s:') ? savedOf(k)?.name ?? 'Untitled' : k === LINK ? state.linkName || LINK : k)
-  const original = (k = state.cur) => (k === DOCS ? state.docs : k === LINK ? state.link : k.startsWith('s:') ? savedOf(k)?.code ?? '' : EXAMPLES[k]?.[1] ?? '')
-  const exists = (k) => k === DOCS || k === LINK || !!savedOf(k) || !!EXAMPLES[k]
+  const original = (k = state.cur) => (k === DOCS ? state.docs : k === NEW ? BLANK : k === LINK ? state.link : k.startsWith('s:') ? savedOf(k)?.code ?? '' : EXAMPLES[k]?.[1] ?? '')
+  const exists = (k) => k === DOCS || k === NEW || k === LINK || !!savedOf(k) || !!EXAMPLES[k]
   const keep = () => {
     if (ed.get() === original()) delete state.drafts[state.cur]; else state.drafts[state.cur] = ed.get()
     write('play', state)
@@ -123,7 +126,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6)
   const saving = $('play-saving'), saveName = $('play-save-name')
   const saveDlg = S.dialog(saveBtn, saving, () => {
-    saveName.value = state.cur === DOCS ? 'Untitled' : title(state.cur)
+    saveName.value = state.cur === DOCS || state.cur === NEW ? 'Untitled' : title(state.cur)
     const code = ed.get().replace(/\n+$/, ''), shown = code.split('\n').slice(0, 6).join('\n')
     $('play-save-code').innerHTML = highlight(shown)
     $('play-save-lines').textContent = `${lines(code)}${shown.length < code.length ? ', the first 6 shown' : ''}`
@@ -210,6 +213,16 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     })
     input.addEventListener('blur', () => finish(true))
   }
+  // A new program replaces the last one you started and didn't save, with a way back.
+  $('play-new').addEventListener('click', () => {
+    keep()
+    const draft = state.drafts[NEW]
+    delete state.drafts[NEW]
+    load(NEW); menu.close(false); src.focus()
+    const s = src.value.lastIndexOf('hello')
+    src.setSelectionRange(s, s + 5)
+    if (draft !== undefined) toast('Started a new program', 'Undo', () => { state.drafts[NEW] = draft; if (state.cur === NEW) load(NEW); else write('play', state) })
+  })
   menuEl.addEventListener('click', (e) => {
     const o = e.target.closest('[data-open]')
     if (o) { open(o.dataset.open); return }
@@ -258,7 +271,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   const squeeze = (s, how) => new Response(new Blob([s]).stream().pipeThrough(how))
   const pack = async (code) => b64(new Uint8Array(await squeeze(code, new CompressionStream('deflate-raw')).arrayBuffer()))
   const unpack = (z) => squeeze(Uint8Array.from(atob(z.replace(/-/g, '+').replace(/_/g, '/')), (c) => c.charCodeAt(0)), new DecompressionStream('deflate-raw')).text()
-  const shareName = () => (state.cur === DOCS || state.cur === LINK && !state.linkName ? '' : title(state.cur))
+  const shareName = () => (state.cur === DOCS || state.cur === NEW || state.cur === LINK && !state.linkName ? '' : title(state.cur))
   async function link() {
     const base = location.origin + location.pathname, code = ed.get(), n = shareName()
     if (!window.CompressionStream) return `${base}#code=${encodeURIComponent(code)}`
