@@ -289,10 +289,20 @@ pub fn build_response(play: Play, body: [u8], deps_header: str) -> http.Response
     }
 }
 
+/// The file a host name's home page is. The names in `tour_hosts` get the tour, so that a name
+/// such as `tour.example.com` opens it; every other path is the same file as on the docs.
+pub fn home_for(path: str, host: str, tour_hosts: [str]) -> str {
+    if path != "/index.html" { return path.clone() }
+    let name = std.text.ascii_lower_str(host.split(":")[0].trim())
+    for h in tour_hosts { if std.text.ascii_lower_str(h) == name { return "/tour/index.html" } }
+    path.clone()
+}
+
 /// A file from `dist` for `req`, or the not-found page.
-fn static_response(dist: str, req: http.Request) -> http.Response needs { std.sys.Fs } {
+fn static_response(dist: str, req: http.Request, tour_hosts: [str]) -> http.Response needs { std.sys.Fs } {
     let accept = req.header("accept") ?? ""
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
+    path = home_for(path, req.header("host") ?? "", tour_hosts)
     if path.contains("\u{0}") { return not_found() }
     // docsbuild writes a compressed copy beside large files.
     if !path.ends_with(".gz") && (req.header("accept-encoding") ?? "").contains("gzip") {
@@ -311,7 +321,7 @@ const ROUTE_BUILD: u32 = 1
 /// a compile never holds up the site. Wraps the MCP endpoint (the `http.Exchange` beneath it):
 /// its routes are registered and requests for `mcp_path` go to it. (The package answers 400
 /// before this for targets it refuses, such as a `%2F` or a malformed `%` escape in the path.)
-pub layer SiteFiles(move dist: str, move mcp_path: str): http.Exchange needs { http.Exchange, std.sys.Fs } {
+pub layer SiteFiles(move dist: str, move mcp_path: str, move tour_hosts: Vec<str>): http.Exchange needs { http.Exchange, std.sys.Fs } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         http.Exchange.routes(mut b)?
         b.add_with_plan(.Post, "/api/build", ROUTE_BUILD, http.BodyPlan.Worker { max_bytes: .Some(MAX_BODY) })?
@@ -319,7 +329,7 @@ pub layer SiteFiles(move dist: str, move mcp_path: str): http.Exchange needs { h
 
     fn handle(meta: http.RequestMeta, mut req: http.Request, body: http.CompletedBody) -> http.Outcome {
         if std.text.from_utf8_lossy(req.path()) == mcp_path { return http.Exchange.handle(meta, mut req, body) }
-        .Reply(static_response(dist, req))
+        .Reply(static_response(dist, req, tour_hosts))
     }
 
     ..
@@ -329,7 +339,7 @@ pub layer SiteFiles(move dist: str, move mcp_path: str): http.Exchange needs { h
 pub layer PlayBuilds(move dist: str, move play: Play): http.WorkerHandler needs { std.sys.Fs, std.sys.Process } {
     fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
         // Builds only for the exact URL; with a query it looks for a file.
-        if !req.query().is_empty() { return .Reply(static_response(dist, req)) }
+        if !req.query().is_empty() { return .Reply(static_response(dist, req, [])) }
         .Reply(build_response(play, req.body_bytes(), req.header("x-blood-deps") ?? ""))
     }
 }

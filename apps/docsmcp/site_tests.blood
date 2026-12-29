@@ -12,6 +12,16 @@ test "site paths resolve safely" {
     assert site_path("/.env", "")? == "/.env.html"
 }
 
+test "a tour host name gets the tour as its home page" {
+    let tours = ["tour.example.com"]
+    assert home_for("/index.html", "tour.example.com", tours) == "/tour/index.html"
+    assert home_for("/index.html", "Tour.Example.com:8000", tours) == "/tour/index.html"
+    assert home_for("/index.html", "docs.example.com", tours) == "/index.html"
+    assert home_for("/index.html", "tour.example.com.evil", tours) == "/index.html"
+    assert home_for("/basics.html", "tour.example.com", tours) == "/basics.html"
+    assert home_for("/index.html", "tour.example.com", []) == "/index.html"
+}
+
 test "traversal stays inside the site folder" {
     assert site_path("/../../etc/passwd", "")? == "/etc/passwd.html"
     assert site_path("/%2e%2e/%2e%2e/etc/passwd", "")? == "/etc/passwd.html"

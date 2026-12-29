@@ -3,8 +3,8 @@
 window.BloodRunner = (() => {
   const KW = /\b(namespace|pub|priv|fn|struct|enum|type|where|service|layer|provide|needs|fails|fail|try|catch|match|if|else|is|let|for|in|while|loop|continue|break|return|test|assert|mut|move|view|linear|impl|trait|const|defer|true|false)\b/
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
-  // `code` and [text](slug) in lesson text.
-  const inline = (s) => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([a-z0-9-]+)\)/g, '<a href="$2.html">$1</a>')
+  // `code` and [text](slug) in lesson text; `base` is where the docs pages are.
+  const inline = (s, base = '') => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\[([^\]]+)\]\(([a-z0-9-]+)\)/g, `<a href="${base}$2.html">$1</a>`)
   function highlight(text) {
     return text.split(/("(?:[^"\\]|\\.)*"|\/\/[^\n]*|\b\d[\d_]*(?:\.\d+)?(?:[iuf]\d+)?\b|@\w+|\b[A-Z]\w*\b|\b\w+\b)/g).map((t) => {
       if (!t) return ''

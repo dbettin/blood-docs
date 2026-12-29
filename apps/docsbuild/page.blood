@@ -32,7 +32,7 @@ priv fn page_head(mut v: web.View<web.NoMsg>, page: Page) {
 
 priv fn pager_link(mut v: web.View<web.NoMsg>, cls: str, label: str, page: Option<view Page>) {
     if page is .Some(p) {
-        v.a("${p.slug}.html") { v => v.class(cls); v.span { v => v.text(label) }; v.text(p.title) }
+        v.a(docslib.page_href(p.slug)) { v => v.class(cls); v.span { v => v.text(label) }; v.text(p.title) }
     } else {
         v.span { _v => () }
     }

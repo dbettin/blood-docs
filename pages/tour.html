@@ -1,36 +1,53 @@
-<main id="main" class="content learn-page">
-  <div class="page-head">
-    <div class="eyebrow">Start · Tour</div>
-    <a class="learn-alt" href="tour.md">Read it as one page →</a>
-  </div>
-  <div class="learn-track" id="learn-track"></div>
-  <div class="learn-stage" id="learn-stage">
-    <section class="learn-text" id="learn-text">
-      <div class="learn-lesson" id="learn-lesson" aria-live="polite">
-        <noscript><p>This tour needs JavaScript. You can also <a href="tour.md">read it as one page</a>.</p></noscript>
-      </div>
-      <nav class="learn-nav" aria-label="Previous and next lesson">
+<a class="skip" href="#learn-lesson">Skip to the lesson</a>
+<div class="tour" data-docs="{{DOCS}}">
+  <header class="tour-bar">
+    <a class="brand" href="{{DOCS}}/" data-doc="" aria-label="Blood docs home">
+      <span class="brand-mark"><span class="brand-hemo" title="Hemo-chan, a character from Blood's website"><img src="{{HEMO_MARK}}" alt="" width="54" height="54"></span>{{LOGO}}</span>
+    </a>
+    <span class="tour-name">Tour</span>
+    <button class="tour-pick" id="tour-pick" type="button" aria-haspopup="dialog" aria-expanded="false" aria-controls="tour-menu" title="All lessons">
+      <span class="tp-num" id="tp-num">01</span><span class="tp-title" id="tp-title">Lessons</span>
+      <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true"><path d="M2.5 4.5 6 8l3.5-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <nav class="tour-links" aria-label="Docs">
+      <a href="{{DOCS}}/introduction.html" data-doc="introduction.html">Docs</a>
+      <a href="{{DOCS}}/std.html" data-doc="std.html">Std library</a>
+      <a href="{{DOCS}}/playground.html" data-doc="playground.html">Playground</a>
+      <a class="version" href="{{DOCS}}/changes.html" data-doc="changes.html" title="What changed in each release">v{{VERSION}}</a>
+    </nav>
+    <button class="theme-btn" id="tour-theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
+  </header>
+  <div class="tour-track" id="learn-track"></div>
+  <main class="tour-stage">
+    <section class="tour-text" id="learn-text" aria-label="Lesson">
+      <article class="tour-lesson" id="learn-lesson" aria-live="polite" tabindex="-1">
+        <noscript><p>This tour needs JavaScript. You can also <a href="{{DOCS}}/tour.md">read it as one page</a>.</p></noscript>
+      </article>
+      <nav class="tour-nav" aria-label="Previous and next lesson">
         <button class="btn" id="learn-prev" type="button">← <span>Previous</span></button>
-        <span class="learn-keys"><kbd>←</kbd> <kbd>→</kbd></span>
+        <span class="tour-keys"><kbd>←</kbd> <kbd>→</kbd></span>
         <button class="btn primary" id="learn-next" type="button"><span>Next</span> →</button>
       </nav>
     </section>
-    <section class="learn-code" id="learn-code">
-      <div class="play-pane learn-ed">
-        <div class="play-cap learn-cap"><span>main.blood</span>
-          <span class="learn-acts">
-            <button class="learn-reset" id="learn-reset" type="button" disabled title="Put back the lesson's code">reset code</button>
-            <button class="btn primary learn-run" id="learn-run" type="button">Run <kbd>⌘↵</kbd></button>
+    <section class="tour-code" id="learn-code" aria-label="Program">
+      <div class="play-pane tour-ed">
+        <div class="play-cap tour-cap"><span class="tour-file">main.blood</span>
+          <span class="tour-acts">
+            <button class="tour-reset" id="learn-reset" type="button" disabled title="Put back the lesson's code">reset code</button>
+            <button class="btn primary tour-run" id="learn-run" type="button">Run <kbd>⌘↵</kbd></button>
           </span>
         </div>
         <div class="play-editor"><pre class="play-hl" aria-hidden="true"><code id="learn-hl"></code></pre><textarea id="learn-src" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Blood source"></textarea></div>
       </div>
-      <div class="play-pane learn-outp">
-        <div class="play-cap">output <span id="learn-status" class="learn-status" role="status"></span></div>
-        <pre class="play-out learn-out" id="learn-out"></pre>
+      <div class="play-pane tour-outp">
+        <div class="play-cap tour-cap">output <span id="learn-status" class="tour-status" role="status"></span></div>
+        <pre class="play-out tour-out" id="learn-out"></pre>
       </div>
     </section>
-  </div>
-</main>
-<script src="assets/runner.js" defer></script>
-<script src="assets/track.js" defer></script>
+  </main>
+  <footer class="tour-foot">
+    <p><b>Unofficial Blood docs</b>, not affiliated with or endorsed by the Blood language project. Hemo-chan is a character from Blood's website.</p>
+    <p><a href="{{DOCS}}/tour.md" data-doc="tour.md">Read the tour as one page</a> · <a href="https://github.com/dbettin/blood-docs" target="_blank" rel="noopener">Site source</a></p>
+  </footer>
+  <div class="tour-menu" id="tour-menu" hidden></div>
+</div>

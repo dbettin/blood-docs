@@ -143,7 +143,11 @@ pub fn tour_markdown(page: Page, lessons: str, known: Set<str>) -> str fails { s
         let cs = l.field("code")?
         while cs.next_elem()? is .Some(c) { lines.push(c.as_str()?) }
         out.push_str(std.text.join(lines, "\n"))
-        out.push_str("\n```\n\nMore in [${text(l, "docTitle")?}](${text(l, "doc")?}).\n")
+        out.push_str("\n```\n\nMore in [${text(l, "docTitle")?}](${text(l, "doc")?})")
+        let see: Vec<str> = []
+        let rs = l.field("refs")?
+        while rs.next_elem()? is .Some(r) { see.push("[${r.index(0)?.as_str()?}](${r.index(1)?.as_str()?})") }
+        out.push_str(if see.is_empty() { ".\n" } else { ". See also ${std.text.join(see, ", ")}.\n" })
     }
     pagelib.to_text(md_links(out.view_of(), known))
 }

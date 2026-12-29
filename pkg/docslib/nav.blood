@@ -117,6 +117,10 @@ pub fn std_groups(slugs: [str]) -> Vec<(str, Vec<str>)> {
     out
 }
 
+/// The address of the docs page `slug`, from the top of the site. The tour is a page of its own
+/// without the sidebar, in `tour/`, so that another host name can serve it as its home page.
+pub fn page_href(slug: str) -> str { if slug == "tour" { "tour/" } else { "$slug.html" } }
+
 /// Whether `slug` is a generated std module page, such as `std-json`.
 pub fn is_module(slug: str) -> bool { slug.starts_with("std-") }
 

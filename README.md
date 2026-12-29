@@ -24,7 +24,7 @@
 </p>
 
 - **Tested examples.** 257 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
-- **A tour you can run.** 17 short lessons, each with a program you can edit and run in the browser as WebAssembly. The playground works the same way.
+- **A tour you can run.** 22 short lessons, from `main` to channels, each with a program you can edit and run in the browser as WebAssembly. The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The playground works the same way.
 - **The whole standard library,** generated from the compiler and searchable down to single functions.
 - **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
 - **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`.
@@ -80,6 +80,8 @@ It sets up the server on port 8000 and an [hourly job](#keeping-up-with-blood) t
 To run the server on its own, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
 
 Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine. Pages on those hosts can call it from a browser.
+
+The tour is at `/tour/` on the docs. To serve it as the home page of its own name, such as `tour.example.com`, point that name at the same server and add it to `TOUR_HOSTS`, separated by commas like `DOCS_HOSTS`. A request for `/` on that name gets the tour, and every other path is the same file as on the docs. Run and the stylesheets work because they come from the same server. The tour's links to the docs go to `$DOCS_URL` at build time, `https://blood-docs.exe.xyz` by default. On `/tour/` they stay on the docs' own host.
 
 ## Keeping up with Blood
 
