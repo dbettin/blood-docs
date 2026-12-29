@@ -64,8 +64,10 @@ if(y!==null)s.scrollTop=+y
 const b=s.getBoundingClientRect(),seen=c=>{const r=c.getBoundingClientRect();return r.top>=b.top&&r.bottom<=b.bottom}
 if(cs.length&&!cs.some(seen))s.scrollTop=cs[0].offsetTop-s.clientHeight/2
 const m=document.querySelector('.menu-btn'),k=document.body.classList
-m.addEventListener('click',()=>m.setAttribute('aria-expanded',String(k.toggle('nav-open'))))
-s.parentElement.addEventListener('click',e=>{if(k.contains('nav-open')&&!e.target.closest('.sidebar')){k.remove('nav-open');m.setAttribute('aria-expanded','false')}})
+const shut=f=>{k.remove('nav-open');m.setAttribute('aria-expanded','false');m.setAttribute('aria-label','Open navigation');if(f)m.focus()}
+m.addEventListener('click',()=>{if(k.contains('nav-open'))return shut();k.add('nav-open');m.setAttribute('aria-expanded','true');m.setAttribute('aria-label','Close navigation');(s.querySelector('[aria-current]')||s.querySelector('a'))?.focus({preventScroll:true})})
+s.parentElement.addEventListener('click',e=>{if(k.contains('nav-open')&&!e.target.closest('.sidebar'))shut()})
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&k.contains('nav-open'))shut(s.contains(document.activeElement))})
 for(const f of fs)f.addEventListener('toggle',()=>{o=o.filter(x=>x!==f.dataset.fold);if(f.open)o.push(f.dataset.fold);try{sessionStorage.setItem('nav-folds',JSON.stringify(o))}catch{}})
 addEventListener('pagehide',()=>{try{sessionStorage.setItem('nav-y',s.scrollTop)}catch{}})})()</script>"##
 
@@ -140,6 +142,7 @@ priv fn fold(mut v: web.View<web.NoMsg>, s: Shell, f: docslib.Fold, titles: Map<
 priv fn side_nav(mut v: web.View<web.NoMsg>, s: Shell, nav: [docslib.Section], titles: Map<str, str>) {
     v.aside { v =>
         v.class("sidebar")
+        v.id("site-nav")
         v.aria_label("Docs")
         v.nav { v =>
             v.div { v => v.class("side-links"); top_links(mut v, s) }
@@ -185,7 +188,7 @@ priv fn top_bar(mut v: web.View<web.NoMsg>, s: Shell, hemo_mark: str, logo: str)
     v.header { v =>
         v.class("topbar")
         v.button { v =>
-            v.class("menu-btn"); v.type_attr("button"); v.aria_label("Open navigation"); v.aria("expanded", "false")
+            v.class("menu-btn"); v.type_attr("button"); v.aria_label("Open navigation"); v.aria("expanded", "false"); v.aria("controls", "site-nav")
             for _ in 0..3 { v.span { _v => () } }
         }
         v.a("${s.docs}index.html") { v =>
@@ -210,7 +213,7 @@ priv fn top_bar(mut v: web.View<web.NoMsg>, s: Shell, hemo_mark: str, logo: str)
             v.kbd { v => v.text("/") }
         }
         v.nav { v =>
-            v.class("top-links"); v.aria_label("External")
+            v.class("top-links"); v.aria_label("Site")
             v.a("${s.docs}changes.html") { v => v.class("version"); v.title_attr("What changed in each release"); v.text("v${s.version}") }
             top_links(mut v, s)
             v.button { v => v.class("theme-btn"); v.type_attr("button"); v.aria_label("Switch light or dark theme"); raw(mut v, SUN_ICON) }
@@ -265,8 +268,14 @@ priv fn search_box(mut v: web.View<web.NoMsg>, s: Shell) {
         v.class("search"); v.hidden(true)
         v.div { v =>
             v.class("search-panel"); v.role("dialog"); v.aria("modal", "true"); v.aria_label("Search")
-            v.input { v => v.type_attr("search"); v.placeholder(s.search_hint); v.attr("autocomplete", "off"); v.attr("spellcheck", "false") }
-            v.ol { v => v.class("search-results") }
+            // A combobox over a listbox: the arrow keys move through the results while typing goes on.
+            v.input { v =>
+                v.type_attr("search"); v.placeholder(s.search_hint); v.aria_label(s.search_label); v.attr("autocomplete", "off"); v.attr("spellcheck", "false")
+                v.role("combobox"); v.aria("expanded", "false"); v.aria("controls", "search-results"); v.aria("autocomplete", "list")
+            }
+            v.ol { v => v.class("search-results"); v.id("search-results"); v.role("listbox"); v.aria_label("Results") }
+            v.p { v => v.class("search-note"); v.hidden(true) }
+            v.p { v => v.class("sr-only"); v.role("status") }
             v.div { v =>
                 v.class("search-hint")
                 for (key, what) in [("↑", ""), ("↓", " move "), ("↵", " open "), ("esc", " close")] {

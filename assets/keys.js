@@ -107,12 +107,15 @@
     if (!root) build()
     back = document.activeElement
     root.hidden = false
+    // The page behind can't be reached while the dialog is open, by Tab or by a screen reader.
+    for (const el of body.children) if (el !== root) el.inert = true
     if (!still.matches) { void panel.offsetWidth; root.classList.add('opening') }
     $('.keys-close', root).focus()
   }
   function close() {
     if (!root || root.hidden) return
     root.hidden = true
+    for (const el of body.children) el.inert = false
     root.classList.remove('opening')
     rows.forEach((r) => r.classList.remove('lit'))
     if (back?.isConnected) back.focus()

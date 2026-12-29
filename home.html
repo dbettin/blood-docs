@@ -7,7 +7,7 @@
     <p class="warn unofficial-note"><b>unofficial docs.</b> a community project, not affiliated with or endorsed by the Blood language project. the official site is <a href="https://blood-lang.org" target="_blank" rel="noopener">blood-lang.org</a>.</p>
     <p class="warn"><b>early pre-alpha.</b> no backward compatibility before 1.0. cryptography and TLS are unaudited.</p>
     <div class="install">
-      <div class="tabs" role="tablist">
+      <div class="tabs" role="tablist" aria-label="Install with">
         <button role="tab" aria-selected="true" data-tab="agent">Agent</button>
         <button role="tab" aria-selected="false" data-tab="term">Terminal</button>
       </div>
@@ -42,9 +42,9 @@ blood new hello && cd hello && blood test</pre><button class="copy" type="button
       <a class="fast-more" href="model-checking.html#an-airlock">more about the airlock ↗</a>
     </div>
     <div class="fast-body">
-      <div class="fast-tabs" role="tablist" aria-label="Version">
-        <button role="tab" type="button" aria-selected="true" data-v="bug">bug</button>
-        <button role="tab" type="button" aria-selected="false" data-v="fixed">fixed</button>
+      <div class="fast-tabs" role="group" aria-label="Version">
+        <button type="button" aria-pressed="true" data-v="bug">bug</button>
+        <button type="button" aria-pressed="false" data-v="fixed">fixed</button>
         <button type="button" class="replay" data-replay>replay</button>
       </div>
       <p class="demo-note">an airlock. its doors must never both be open. compare the two versions.</p>
@@ -84,9 +84,9 @@ test "both doors must never be open together" {
       <a class="fast-more" href="property-testing.html#a-bank-vault">more about the vault ↗</a>
     </div>
     <div class="fast-body">
-      <div class="fast-tabs" role="tablist" aria-label="Input">
-        <button role="tab" type="button" aria-selected="true" data-v="fail">failure</button>
-        <button role="tab" type="button" aria-selected="false" data-v="min">minimal repro</button>
+      <div class="fast-tabs" role="group" aria-label="Input">
+        <button type="button" aria-pressed="true" data-v="fail">failure</button>
+        <button type="button" aria-pressed="false" data-v="min">minimal repro</button>
         <button type="button" class="replay" data-replay>play</button>
       </div>
       <p class="demo-note">a bank vault. a locked balance must never decrease. press play.</p>

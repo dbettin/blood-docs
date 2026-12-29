@@ -3,11 +3,16 @@
 window.BloodStage = (() => {
   const still = matchMedia('(prefers-reduced-motion: reduce)')
 
+  // The button's name says what pressing it does.
   function theme(button) {
+    const root = document.documentElement
+    const label = () => button.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} theme`)
+    label()
     button.addEventListener('click', () => {
-      const root = document.documentElement, t = root.dataset.theme === 'dark' ? 'light' : 'dark'
+      const t = root.dataset.theme === 'dark' ? 'light' : 'dark'
       root.dataset.theme = t
       try { localStorage.setItem('theme', t) } catch {}
+      label()
     })
   }
 
@@ -78,23 +83,24 @@ window.BloodStage = (() => {
     })
   }
 
-  // Types output in over a short time; with reduced motion it appears at once.
+  // Types output in over a short time; with reduced motion it appears at once. The pane is busy
+  // while it types, so a screen reader reads the output once, when it's all there.
   function typer(out) {
     let queue = '', raf = 0, rate = 2, onIdle = null
     const tick = () => {
       const k = Math.max(rate, 1)
       out.textContent += queue.slice(0, k); queue = queue.slice(k)
       out.scrollTop = out.scrollHeight
-      if (queue) raf = requestAnimationFrame(tick); else { raf = 0; out.classList.remove('typing'); onIdle?.() }
+      if (queue) raf = requestAnimationFrame(tick); else { raf = 0; out.classList.remove('typing'); out.removeAttribute('aria-busy'); onIdle?.() }
     }
     return {
       push(s) {
         if (still.matches) { out.textContent += s; return }
         queue += s; rate = Math.ceil(queue.length / 40)
-        if (!raf) { out.classList.add('typing'); raf = requestAnimationFrame(tick) }
+        if (!raf) { out.classList.add('typing'); out.setAttribute('aria-busy', 'true'); raf = requestAnimationFrame(tick) }
       },
       done: () => new Promise((r) => { if (!raf) r(); else onIdle = () => { onIdle = null; r() } }),
-      stop() { cancelAnimationFrame(raf); raf = 0; queue = ''; out.classList.remove('typing') },
+      stop() { cancelAnimationFrame(raf); raf = 0; queue = ''; out.classList.remove('typing'); out.removeAttribute('aria-busy') },
     }
   }
 

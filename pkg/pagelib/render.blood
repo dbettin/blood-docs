@@ -231,7 +231,7 @@ priv fn heading(mut w: Writer, site: Site, mut inlines: md.Inlines, level: u64, 
     }
     if level == 2 || level == 3 { w.toc.push(TocEntry { depth: level, id: id.clone(), html: to_text(html) }) }
     if level == 1 { return }
-    w.out.push_str("<h$level id=\"$id\"><a class=\"anchor\" href=\"#$id\" aria-hidden=\"true\">#</a>")
+    w.out.push_str("<h$level id=\"$id\"><a class=\"anchor\" href=\"#$id\" aria-hidden=\"true\" tabindex=\"-1\">#</a>")
     w.out.push_bytes(html.view_of())
     w.out.push_str("</h$level>\n")
 }

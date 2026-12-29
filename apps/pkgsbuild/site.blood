@@ -298,7 +298,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
             r.toc = toc
         }
         let whose = if l.readme_from_root { "The README of the whole repository, " } else { "From " }
-        let readme_note = if l.kind == "community" { "<h2 id=\"readme\"><a class=\"anchor\" href=\"#readme\" aria-hidden=\"true\">#</a>README</h2>\n<p class=\"from\">$whose<a href=\"https://github.com/${pagelib.esc(l.repo)}\" target=\"_blank\" rel=\"noopener\">${pagelib.esc(l.repo)}</a> at its default branch. Images and HTML in it are left out.</p>\n" } else { "" }
+        let readme_note = if l.kind == "community" { "<h2 id=\"readme\"><a class=\"anchor\" href=\"#readme\" aria-hidden=\"true\" tabindex=\"-1\">#</a>README</h2>\n<p class=\"from\">$whose<a href=\"https://github.com/${pagelib.esc(l.repo)}\" target=\"_blank\" rel=\"noopener\">${pagelib.esc(l.repo)}</a> at its default branch. Images and HTML in it are left out.</p>\n" } else { "" }
         let article = "${package_head(base, l, s, md, pages, has_api)}$readme_note${fix_relative(blooddoc.page(r.html, blooddoc.Options { prefixes: ["${l.name}."], build: "/api/build", assets: "$base/assets/" }), l)}\n${score_table(base, s)}"
         let toc: Vec<pagelib.TocEntry> = []
         for t in r.toc { toc.push(t.clone()) }

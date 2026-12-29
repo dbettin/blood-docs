@@ -18,15 +18,24 @@ window.BloodRunner = (() => {
     }).join('') + '\n'
   }
 
-  // A textarea over a highlighted <code>. Tab indents, ⌘/Ctrl+Enter calls onRun.
+  // A textarea over a highlighted <code>. Tab indents, ⌘/Ctrl+Enter calls onRun. Escape, then Tab,
+  // moves on from the editor, so the keyboard is never stuck in it; a screen reader is told so.
   function editor(src, hl, onRun) {
     const paint = () => { hl.innerHTML = highlight(src.value) }
     src.addEventListener('input', paint)
     src.addEventListener('scroll', () => { hl.parentElement.scrollTop = src.scrollTop; hl.parentElement.scrollLeft = src.scrollLeft })
+    const hint = document.createElement('span')
+    hint.id = `${src.id}-keys`; hint.hidden = true
+    hint.textContent = 'Tab indents. To leave the editor, press Escape, then Tab. Command or Control and Enter runs the program.'
+    src.after(hint)
+    src.setAttribute('aria-describedby', hint.id)
+    let leaving = false
     src.addEventListener('keydown', (e) => {
-      if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '    ') }
+      if (e.key === 'Tab' && !leaving && !e.altKey && !e.ctrlKey && !e.metaKey) { e.preventDefault(); if (!e.shiftKey) document.execCommand('insertText', false, '    ') }
       if (e.key === 'Enter' && (e.metaKey || e.ctrlKey)) { e.preventDefault(); onRun() }
+      if (!['Shift', 'Alt', 'Control', 'Meta'].includes(e.key)) leaving = e.key === 'Escape'
     })
+    src.addEventListener('blur', () => { leaving = false })
     return { get: () => src.value, set: (v) => { src.value = v; src.scrollTop = 0; src.scrollLeft = 0; paint() } }
   }
 

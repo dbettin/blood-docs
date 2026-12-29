@@ -3,16 +3,37 @@
   const $$ = (s, el = document) => [...el.querySelectorAll(s)]
   const root = document.documentElement
 
-  // Theme
-  $('.theme-btn')?.addEventListener('click', () => {
+  // Theme. The button's name says what pressing it does.
+  const themeBtn = $('.theme-btn')
+  const themeLabel = () => themeBtn?.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} theme`)
+  themeLabel()
+  themeBtn?.addEventListener('click', () => {
     const next = root.dataset.theme === 'dark' ? 'light' : 'dark'
     root.dataset.theme = next
     try { localStorage.setItem('theme', next) } catch {}
+    themeLabel()
   })
 
-  // Mobile menu
+  // What a screen reader should hear after a button that only changes its own text, such as copy.
+  const sayer = document.createElement('div')
+  sayer.className = 'sr-only'; sayer.setAttribute('role', 'status')
+  document.body.append(sayer)
+  const say = (text) => { sayer.textContent = ''; setTimeout(() => { sayer.textContent = text }, 50) }
+
+  // Code blocks and tables wider than the page take focus, so the keyboard can scroll them too.
+  const scrollers = () => $$('.content pre, .content .table-wrap').forEach((el) => {
+    const wide = el.scrollWidth > el.clientWidth + 1
+    if (wide && !el.hasAttribute('tabindex')) { el.tabIndex = 0; el.dataset.scrolls = '' }
+    else if (!wide && 'scrolls' in el.dataset) { el.removeAttribute('tabindex'); el.removeAttribute('data-scrolls') }
+  })
+  let scrollWait = 0
+  const rescan = () => { clearTimeout(scrollWait); scrollWait = setTimeout(scrollers, 150) }
+  addEventListener('resize', rescan)
+  document.addEventListener('toggle', rescan, true)
+  addEventListener('load', scrollers)
+
   // Copy buttons
-  const flash = (btn, text = 'copied') => { const old = (btn.dataset.label ||= btn.textContent); btn.textContent = text; clearTimeout(btn.flashing); btn.flashing = setTimeout(() => (btn.textContent = old), 1200) }
+  const flash = (btn, text = 'copied') => { const old = (btn.dataset.label ||= btn.textContent); btn.textContent = text; say(text === 'select' ? 'Copying was blocked. Select the text to copy it.' : text); clearTimeout(btn.flashing); btn.flashing = setTimeout(() => (btn.textContent = old), 1200) }
   document.addEventListener('click', (e) => {
     const btn = e.target.closest('.copy')
     if (!btn) return
@@ -161,7 +182,7 @@
     if (!box) {
       box = document.createElement('div')
       box.className = 'run-box'
-      box.innerHTML = '<div class="run-bar"><span class="run-status" role="status"></span><a>Edit in the playground</a><button type="button">close</button></div><pre class="run-out"></pre>'
+      box.innerHTML = '<div class="run-bar"><span class="run-status" role="status"></span><a>Edit in the playground</a><button type="button">close</button></div><pre class="run-out" aria-live="polite"></pre>'
       $('a', box).href = link.href
       $('button', box).addEventListener('click', () => { box.hidden = true; link.focus() })
       fig.append(box)
@@ -169,6 +190,7 @@
     box.hidden = false
     const out = $('.run-out', box), status = $('.run-status', box)
     out.textContent = ''; box.className = 'run-box'; status.textContent = 'compiling…'
+    out.setAttribute('aria-busy', 'true')
     const end = (text, bad) => { status.textContent = text; box.classList.toggle('bad', !!bad) }
     try {
       await load()
@@ -178,7 +200,7 @@
       const r = await BloodRunner.run(b.wasm, (s) => { out.textContent += s })
       if (r.err) out.textContent += (out.textContent ? '\n' : '') + r.err
       end(r.code === 0 ? `done in ${Math.round(b.ms + r.ms)} ms` : `exited with ${r.code}`, r.code !== 0)
-    } catch { runner = null; end('The docs server could not be reached.', true) } finally { delete fig.dataset.busy }
+    } catch { runner = null; end('The docs server could not be reached.', true) } finally { delete fig.dataset.busy; out.removeAttribute('aria-busy') }
   })
 
   // On-this-page highlighting
@@ -196,17 +218,24 @@
     onScroll()
   }
 
-  // Search
+  // Search: a dialog over the page, with a combobox. Tab stays in it, Escape closes it, focus goes
+  // back to what opened it, and the page behind is inert. A screen reader hears how many matched.
   const search = $('.search')
   const input = $('.search input')
   const list = $('.search-results')
+  const note = $('.search-note')
+  const status = $('.search [role="status"]')
   let index = null
   let sel = 0
+  let opener = null
+  let saying = 0
   const SHOWN = 40
   const open = async () => {
+    opener = document.activeElement
     search.hidden = false
+    for (const el of document.body.children) if (el !== search) el.inert = true
     input.value = ''
-    list.innerHTML = ''
+    show([], '')
     input.focus()
     if (index) return
     const es = await fetch('assets/search.json').then((r) => r.json()).catch(() => [])
@@ -217,16 +246,39 @@
     index = index.concat(ps.map((e) => ({ ...e, s: `Package · ${e.s}`, lt: e.t.toLowerCase(), lx: e.x.toLowerCase(), ls: '', less: e.s.startsWith('Community') ? 24 : 1 })))
     run()
   }
-  const close = () => { search.hidden = true }
+  // `back` is false when a result was followed, so focus goes where the link leads.
+  const close = (back = true) => {
+    if (search.hidden) return
+    search.hidden = true
+    for (const el of document.body.children) el.inert = false
+    if (back) opener?.focus?.()
+  }
   const escHtml = (s) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c])
   const mark = (text, words) => {
     let out = escHtml(text)
     for (const w of words) out = out.replace(new RegExp(w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'ig'), (m) => `<mark>${m}</mark>`)
     return out
   }
+  // Puts the first SHOWN of `scored` in the list, says how many there are once typing pauses, and
+  // notes when there are more or none. `q` is "" before anything is typed.
+  const show = (scored, q, words = []) => {
+    sel = 0
+    list.innerHTML = scored.slice(0, SHOWN).map(([, e], i) => {
+      const at = e.lx.indexOf(words[0])
+      const snip = at > 40 ? '…' + e.x.slice(at - 30, at + 110) : e.x.slice(0, 140)
+      return `<li role="none"><a role="option" id="sr-${i}" tabindex="-1" aria-selected="${i === 0}" href="${e.u}"><span class="where">${escHtml(e.s)}</span><br>${mark(e.t, words)}<span class="snip">${mark(snip, words)}</span></a></li>`
+    }).join('')
+    note.hidden = !q || (scored.length > 0 && scored.length <= SHOWN)
+    note.innerHTML = scored.length ? `${scored.length - SHOWN} more. Add a word to narrow it down.` : 'No results. Try a keyword such as <b>needs</b>, <b>linear</b> or <b>fork</b>.'
+    input.setAttribute('aria-expanded', String(scored.length > 0))
+    if (scored.length) input.setAttribute('aria-activedescendant', 'sr-0'); else input.removeAttribute('aria-activedescendant')
+    clearTimeout(saying)
+    status.textContent = ''
+    if (q) saying = setTimeout(() => { const n = scored.length; status.textContent = n ? `${n} result${n === 1 ? '' : 's'}${n > SHOWN ? `, the first ${SHOWN} shown` : ''}` : 'No results' }, 600)
+  }
   const run = () => {
     const q = input.value.trim().toLowerCase()
-    if (!q || !index) { list.innerHTML = ''; return }
+    if (!q || !index) { show([], ''); return }
     const words = q.split(/\s+/).filter(Boolean)
     const scored = []
     for (const e of index) {
@@ -249,19 +301,15 @@
       if (score) scored.push([score + (e.u.includes('#') ? 0 : 2) - (e.less || 0), e])
     }
     scored.sort((a, b) => b[0] - a[0])
-    sel = 0
-    list.innerHTML = scored.slice(0, SHOWN).map(([, e], i) => {
-      const at = e.lx.indexOf(words[0])
-      const snip = at > 40 ? '…' + e.x.slice(at - 30, at + 110) : e.x.slice(0, 140)
-      return `<li${i === 0 ? ' class="sel"' : ''}><a href="${e.u}"><span class="where">${escHtml(e.s)}</span><br>${mark(e.t, words)}<span class="snip">${mark(snip, words)}</span></a></li>`
-    }).join('') + (scored.length > SHOWN ? `<li class="more">${scored.length - SHOWN} more. Add a word to narrow it down.</li>` : '') || '<li><a><span class="snip">No results. Try a keyword such as <b>needs</b>, <b>linear</b> or <b>fork</b>.</span></a></li>'
+    show(scored, q, words)
   }
   const move = (d) => {
-    const items = $$('li:not(.more)', list)
+    const items = $$('[role="option"]', list)
     if (!items.length) return
-    items[sel]?.classList.remove('sel')
+    items[sel].setAttribute('aria-selected', 'false')
     sel = (sel + d + items.length) % items.length
-    items[sel].classList.add('sel')
+    items[sel].setAttribute('aria-selected', 'true')
+    input.setAttribute('aria-activedescendant', items[sel].id)
     items[sel].scrollIntoView({ block: 'nearest' })
   }
   $('.search-btn')?.addEventListener('click', open)
@@ -269,26 +317,39 @@
   search?.addEventListener('click', (e) => { if (e.target === search) close() })
   // A result on this page only moves to its heading, under the box, so following any result closes it.
   // A click that opens a new tab leaves it open.
-  list?.addEventListener('click', (e) => { if (e.target.closest('a[href]') && !(e.metaKey || e.ctrlKey || e.shiftKey)) close() })
+  list?.addEventListener('click', (e) => { if (e.target.closest('a[href]') && !(e.metaKey || e.ctrlKey || e.shiftKey)) close(false) })
   document.addEventListener('keydown', (e) => {
     if (!search) return
     if (search.hidden) {
-      if ((e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)) { e.preventDefault(); open() }
+      if ((e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)) { e.preventDefault(); open() }
       return
     }
-    if (e.key === 'Escape') close()
+    if (e.key === 'Escape') { e.preventDefault(); close() }
+    else if (e.key === 'Tab') { e.preventDefault(); input.focus() }
     else if (e.key === 'ArrowDown') { e.preventDefault(); move(1) }
     else if (e.key === 'ArrowUp') { e.preventDefault(); move(-1) }
-    else if (e.key === 'Enter') { const a = $('li.sel a', list); if (a?.href) { close(); location.href = a.href } }
+    else if (e.key === 'Enter') { const a = $('[aria-selected="true"]', list); if (a?.href) { e.preventDefault(); close(false); location.href = a.href } }
   })
 
-  // Home: install tabs
-  $$('.tabs').forEach((tabs) => {
-    tabs.addEventListener('click', (e) => {
-      const b = e.target.closest('button')
-      if (!b) return
-      $$('button', tabs).forEach((x) => x.setAttribute('aria-selected', String(x === b)))
-      $$('.tab-panel', tabs.parentElement).forEach((p) => (p.hidden = p.dataset.tab !== b.dataset.tab))
+  // Home: install tabs, with the arrow keys moving between them.
+  $$('.tabs').forEach((tabs, n) => {
+    const bs = $$('button', tabs), panels = $$('.tab-panel', tabs.parentElement)
+    const pick = (b) => {
+      bs.forEach((x) => { x.setAttribute('aria-selected', String(x === b)); x.tabIndex = x === b ? 0 : -1 })
+      panels.forEach((p) => (p.hidden = p.dataset.tab !== b.dataset.tab))
+    }
+    bs.forEach((b) => {
+      const p = panels.find((x) => x.dataset.tab === b.dataset.tab)
+      b.id = `inst-${n}-${b.dataset.tab}`; p.id = `${b.id}-panel`
+      b.setAttribute('aria-controls', p.id); p.setAttribute('role', 'tabpanel'); p.setAttribute('aria-labelledby', b.id)
+    })
+    pick(bs.find((b) => b.getAttribute('aria-selected') === 'true') || bs[0])
+    tabs.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) pick(b) })
+    tabs.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0
+      if (!d) return
+      const b = bs[(bs.indexOf(document.activeElement) + d + bs.length) % bs.length]
+      pick(b); b.focus()
     })
   })
 
@@ -306,6 +367,8 @@
     chips.forEach((c) => c.addEventListener('click', () => pick(c)))
     if (chips[0]) pick(chips[0])
   })
+
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches
 
   // Home: shrinking animation
   const shrink = $('.shrink')
@@ -325,8 +388,9 @@
       timer = setInterval(() => { i++; if (i >= steps.length) { clearInterval(timer); return } draw(i) }, 420)
     }
     btn?.addEventListener('click', play)
-    new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { play(); o.disconnect() } }, { threshold: 0.4 }).observe(shrink)
-    draw(0)
+    // With reduced motion it shows the whole shrink at once, and Run draws it again.
+    if (still) draw(steps.length - 1)
+    else { new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { play(); o.disconnect() } }, { threshold: 0.4 }).observe(shrink); draw(0) }
   }
 
   // Home: race timeline (simulated clock, 10 ms ≈ 300 ms of animation)
@@ -341,7 +405,7 @@
       cancelAnimationFrame(raf)
       lanes.forEach((l) => { l.classList.remove('won', 'cancelled'); $('.fill', l).style.width = '0'; $('.st', l).textContent = 'running' })
       out.innerHTML = '&nbsp;'
-      const start = performance.now()
+      const start = performance.now() - (still ? 1e6 : 0)
       const scale = 30
       const tick = (now) => {
         const ms = Math.min(40, (now - start) / scale)

@@ -6,8 +6,8 @@ pub const CSS: str = r##"/* blooddoc: API reference pages. https://github.com/db
 :root {
   --bd-bg: var(--bg, #0a0a0a); --bd-card: var(--panel, #141414); --bd-well: var(--bg-2, #0f0f0f); --bd-chip: var(--panel-2, #1a1a1a);
   --bd-line: var(--line, #242424); --bd-line-2: var(--line-2, #333);
-  --bd-ink: var(--ink, #ededed); --bd-ink-2: var(--ink-2, #a8a8a8); --bd-ink-3: var(--ink-3, #6e6e6e);
-  --bd-link: var(--red-ink, #ff4d66); --bd-ok: var(--ok, #5fd18b); --bd-ok-soft: var(--ok-soft, rgba(95, 209, 139, .12)); --bd-bad: var(--red-ink, #ff4d66);
+  --bd-ink: var(--ink, #ededed); --bd-ink-2: var(--ink-2, #a8a8a8); --bd-ink-3: var(--ink-3, #8f8f8f);
+  --bd-link: var(--red-ink, #ff5c73); --bd-ok: var(--ok, #5fd18b); --bd-ok-soft: var(--ok-soft, rgba(95, 209, 139, .12)); --bd-bad: var(--red-ink, #ff5c73);
   --bd-mono: var(--mono, ui-monospace, Menlo, monospace); --bd-sans: var(--sans, var(--bd-mono)); --bd-cond: var(--cond, var(--bd-mono));
   --bd-trait: #c08bff; --bd-struct: #ff6b80; --bd-enum: #ff9a5c; --bd-type: #e7c35a; --bd-fn: #5fb8ff; --bd-const: #7bd88f; --bd-service: #5fd3c8;
   --bd-shadow: 0 1px 0 rgba(255, 255, 255, .03) inset, 0 8px 24px rgba(0, 0, 0, .28);
@@ -27,7 +27,8 @@ pub const CSS: str = r##"/* blooddoc: API reference pages. https://github.com/db
 .bd-glance { margin: 0 0 8px; border-radius: 12px; background: var(--bd-card); box-shadow: var(--bd-shadow); overflow: hidden; }
 .bd-glance-top { display: grid; gap: 12px; padding: 14px; }
 .bd-filter { width: 100%; font: 14px var(--bd-mono); color: var(--bd-ink); background: var(--bd-well); border: 1px solid var(--bd-line); border-radius: 8px; padding: 9px 12px; }
-.bd-filter:focus { outline: none; border-color: var(--bd-line-2); }
+.bd-filter:focus { outline: none; border-color: var(--bd-ink-3); }
+.bd-sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .bd-chips { display: flex; flex-wrap: wrap; gap: 6px 16px; }
 .bd-chip { display: flex; align-items: center; gap: 7px; font: 13px var(--bd-mono); color: var(--bd-ink-2); text-decoration: none !important; }
 .bd-chip .bd-kind { font-size: 12px; letter-spacing: .02em; text-transform: none; color: var(--bd-ink-2); }
