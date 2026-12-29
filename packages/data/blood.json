@@ -1,5 +1,5 @@
 {
-  "made": "2026-12-28T19:58:49.013676931Z",
+  "made": "2026-12-29T17:13:25.613054737Z",
   "packages": [
     {
       "id": "abi",
@@ -1854,7 +1854,7 @@
       "name": "pdf",
       "about": "Reads, splits and merges PDFs, and extracts raw text.",
       "category": "Data formats",
-      "early": false,
+      "early": true,
       "unaudited": false,
       "repo": "anomalyco/blood",
       "path": "pkg/pdf",
@@ -2453,7 +2453,7 @@
       "name": "svg",
       "about": "Parses SVG and draws it on the CPU.",
       "category": "Graphics, audio and time",
-      "early": false,
+      "early": true,
       "unaudited": false,
       "repo": "anomalyco/blood",
       "path": "pkg/svg",
@@ -2732,7 +2732,7 @@
       "name": "tree_sitter",
       "about": "Runs Tree-sitter grammars, with incremental edits.",
       "category": "Text and search",
-      "early": false,
+      "early": true,
       "unaudited": false,
       "repo": "anomalyco/blood",
       "path": "pkg/tree_sitter",
