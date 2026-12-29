@@ -81,7 +81,7 @@ priv fn raw(mut v: web.View<web.NoMsg>, html: str) {
 
 /// The links of the top bar, also shown at the top of the sidebar on phones.
 priv fn top_links(mut v: web.View<web.NoMsg>, s: Shell) {
-    let links: [(str, str)] = [("std.html", "Std library"), (docslib.PACKAGES_URL, "Packages"), ("playground.html", "Playground"), ("benchmarks.html", "Benchmarks"), ("mcp.html", "MCP")]
+    let links: [(str, str)] = [("std.html", "Std library"), (docslib.PACKAGES_URL, "Packages"), ("playground.html", "Playground"), ("mcp.html", "MCP")]
     for (to, label) in links {
         v.a(at(s, to)) { v =>
             // The MCP link stays in the top bar on small screens, where the others move to the sidebar.
