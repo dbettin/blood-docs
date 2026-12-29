@@ -77,9 +77,11 @@ priv fn raw(mut v: web.View<web.NoMsg>, html: str) {
 
 /// The links of the top bar, also shown at the top of the sidebar on phones.
 priv fn top_links(mut v: web.View<web.NoMsg>, s: Shell) {
-    let links: [(str, str)] = [("std.html", "Std library"), (docslib.PACKAGES_URL, "Packages"), ("playground.html", "Playground"), ("benchmarks.html", "Benchmarks")]
+    let links: [(str, str)] = [("std.html", "Std library"), (docslib.PACKAGES_URL, "Packages"), ("playground.html", "Playground"), ("benchmarks.html", "Benchmarks"), ("mcp.html", "MCP")]
     for (to, label) in links {
         v.a(at(s, to)) { v =>
+            // The MCP link stays in the top bar on small screens, where the others move to the sidebar.
+            if to == "mcp.html" { v.class("top-mcp"); v.title_attr("Connect an agent to these docs over MCP") }
             if to == "${s.current}.html" || (to == docslib.PACKAGES_URL && s.current.starts_with(to)) { v.aria("current", "page") }
             v.text(label)
         }
@@ -257,7 +259,7 @@ priv fn foot_nav(mut v: web.View<web.NoMsg>, s: Shell) {
                 }
             }
             foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
-            foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}with-agents.html#connect-over-mcp", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
+            foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
             foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub")])
         }
     }

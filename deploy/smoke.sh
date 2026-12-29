@@ -1,6 +1,7 @@
 #!/bin/sh
 # usage: deploy/smoke.sh DOCSMCP   Run from the site folder, after docsbuild.
-# Starts the server and checks a page, the tour, a playground build and an MCP search.
+# Starts the server and checks a page, the tour, a playground build, an MCP search and an MCP run,
+# which needs wasmtime on the PATH or in $WASMTIME.
 set -eu
 port=${PORT:-4321}; u=http://localhost:$port; dir=$(mktemp -d)
 export PLAY_DIR="$dir/play" BLOOD="${BLOOD:-$(command -v blood)}"
@@ -24,3 +25,7 @@ curl -sf "$u/mcp" -H 'Content-Type: application/json' -H 'Accept: application/js
   -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: search_docs' \
   -d '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search_docs","arguments":{"query":"linear types"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"smoke","version":"1"}}}}' |
   grep -q 'linear-types'; echo "mcp ok"
+curl -sf "$u/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+  -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: run_lesson' \
+  -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"run_lesson","arguments":{"lesson":"hello"},"_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{},"io.modelcontextprotocol/clientInfo":{"name":"smoke","version":"1"}}}}' |
+  grep -q '"matches_expected":true'; echo "mcp run ok"

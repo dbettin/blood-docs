@@ -85,9 +85,9 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host, std.tasks.Tasks, http.SseHub
         try {
             if networked {
                 std.sys.Stdio.eprintln("docsmcp: ${docs.pages.len()} pages; serving MCP at http://0.0.0.0:$port/mcp")
-                serve_http(move docs, port, hosts)?
+                serve_http(move docs, port, hosts, site.play_from_env())?
             } else {
-                serve_stdio(move docs)?
+                serve_stdio(move docs, site.play_from_env())?
             }
             ""
         } catch {

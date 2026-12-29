@@ -27,7 +27,7 @@
 - **A tour you can run.** 22 short lessons, from `main` to channels, each with a program you can edit and run in the browser as WebAssembly. The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The playground works the same way.
 - **The whole standard library,** generated from the compiler and searchable down to single functions.
 - **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
-- **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`.
+- **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. Agents can search the docs, read the tour, and compile and run Blood with it. [`/mcp.html`](https://blood-docs.exe.xyz/mcp.html) has the setup.
 - **A package index** in [`packages/`](packages/): search, a page and a score for each of over 3,000 Blood packages, their source, ratings and its own MCP server.
 - **Built with Blood.** The tools that build, test, serve and update the site are written in it.
 
@@ -56,7 +56,7 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 | `apps/docsgen` | `std`, `packages`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
 | `examples` | The API reference's examples, one file per page, as Blood that builds and runs: `blood run examples.std_time.main` |
 | `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
-| `apps/docsmcp` | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`) |
+| `apps/docsmcp` | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
 
 Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `pagelib.frame` draws the top bar, sidebar and footer with its views, and its `web_build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `pagelib.render` and `blooddoc`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
 
@@ -77,7 +77,7 @@ sh deploy/pack.sh
 
 It sets up the server on port 8000 and an [hourly job](#keeping-up-with-blood) that follows Blood's releases. Pushing to GitHub doesn't deploy anything: [CI](.github/workflows/ci.yml) only tests the tools and examples, builds the site, and checks that it's served.
 
-To run the server on its own, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
+To run the server on its own, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. The MCP server's `run_code` and `run_lesson` tools run the compiled program with [wasmtime](https://wasmtime.dev): `$WASMTIME` or `wasmtime` on the `PATH`. Without it, they compile the program and say they can't run it. `deploy/setup.sh` installs a pinned wasmtime next to the server. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
 
 Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine. Pages on those hosts can call it from a browser.
 

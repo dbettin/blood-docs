@@ -1,0 +1,163 @@
+/// The pages' Markdown as MCP clients get it: the HTML the site's pages carry for their layout,
+/// such as the std reference's item headers and the diagrams, becomes plain Markdown. Code
+/// blocks stay as they are.
+namespace docsmcp
+
+/// The tags turned into Markdown or dropped. Any other `<`, such as `Vec<T>` in prose, stays.
+const TAGS: [str; 21] = ["a", "b", "strong", "i", "em", "code", "span", "div", "p", "li", "ul", "ol", "details", "summary", "small", "br", "kbd", "figure", "figcaption", "sup", "sub"]
+
+/// The value of attribute `name` in the tag text `tag`, entities decoded, or "".
+pub fn attr(tag: str, name: str) -> str {
+    let key = " $name=\""
+    let at = tag.find(key) catch { NotFound => return "" }
+    let start = at + key.len()
+    let end = tag.find_from("\"", start) catch { NotFound => return "" }
+    unescape(tag[start..end].clone())
+}
+
+/// The tag that opens at `at` in `line`: its name, whether it closes, and the index past its
+/// `>`. `.None` when it isn't one of TAGS.
+priv fn tag_at(line: str, at: u64) -> Option<(str, bool, u64)> {
+    let i = at + 1
+    let closing = i < line.len() && line.byte(i) == '/'
+    if closing { i += 1 }
+    let start = i
+    while i < line.len() && line.byte(i) >= 'a' && line.byte(i) <= 'z' { i += 1 }
+    if i == start || i >= line.len() { return .None }
+    let c = line.byte(i)
+    if c != '>' && c != ' ' && c != '/' { return .None }
+    let name = line[start..i].clone()
+    if !TAGS.to_vec().contains(name) { return .None }
+    let end = line.find_from(">", i) catch { NotFound => return .None }
+    .Some((name, closing, end + 1))
+}
+
+/// One line with inline HTML as Markdown: `<code>` becomes backticks, `<b>` bold, `<a href>`
+/// a link, `<li>` a list item, and wrappers such as `<div>` and `<span>` go. Text in backticks
+/// is left alone.
+pub fn inline_html(line: str) -> str {
+    let out = ""
+    let links: Vec<str> = []
+    let in_code = false
+    let changed = false
+    let i: u64 = 0
+    let n = line.len()
+    while i < n {
+        let c = line.byte(i)
+        if c == '`' {
+            in_code = !in_code
+            out.push("`")
+            i += 1
+            continue
+        }
+        if c == '<' && !in_code {
+            if tag_at(line, i) is .Some((name, closing, end)) {
+                let tag = line[i..end].clone()
+                changed = true
+                if name == "code" || name == "kbd" { out.push("`") }
+                else if name == "b" || name == "strong" { out.push("**") }
+                else if name == "a" {
+                    if closing { out.push("](${links.pop() ?? ""})") } else { links.push(attr(tag, "href")); out.push("[") }
+                }
+                else if name == "li" { if !closing { out.push("\n- ") } }
+                else if name == "br" { out.push("\n") }
+                else if name == "span" && closing { out.push(" ") }
+                // A note such as `Yes<small>Bloodier</small>` in a table cell.
+                else if name == "small" { out.push(if closing { ")" } else { " (" }) }
+                i = end
+                continue
+            }
+        }
+        let to = i + 1
+        while to < n && !line.is_char_boundary(to) { to += 1 }
+        out.push(line[i..to])
+        i = to
+    }
+    // A line with no tag of TAGS, such as prose with `Vec<T>`, stays as it was.
+    if !changed { return line.clone() }
+    // An empty link, such as an icon, leaves only its target, and dropped tags leave spaces.
+    let indent: u64 = 0
+    while indent < out.len() && out.byte(indent) == ' ' { indent += 1 }
+    let body = out[indent..out.len()].clone()
+    while body.contains("  ") { body = body.replace("  ", " ") }
+    body = body.replace("[ ", "[").replace(" ](", "](").replace("[](", "(").replace("()", "").replace("( ", "(")
+    unescape("${out[0..indent]}$body").trim_end()
+}
+
+/// The text inside `<tag ...>` and `</tag>` in `html`, or "".
+priv fn inner(html: str, tag: str) -> str {
+    let at = html.find("<$tag") catch { NotFound => return "" }
+    let start = html.find_from(">", at) catch { NotFound => return "" }
+    let end = html.find_from("</$tag>", start) catch { NotFound => return "" }
+    html[start + 1..end].clone()
+}
+
+/// The std reference's header line for an item, as a heading with the item's name and a link
+/// to its source.
+priv fn ref_item(line: str) -> Vec<str> {
+    let class_at = line.find("class=\"ref-name\"") ?? 0
+    let name_at = line[0..class_at].rfind("<a") ?? 0
+    let name = inline_html(inner(line[name_at..line.len()], "a"))
+    let out: Vec<str> = ["### `$name`"]
+    let src_at = line.find("class=\"ref-src\"") catch { NotFound => return out }
+    let open = line[0..src_at].rfind("<a") ?? src_at
+    let href = attr(line[open..line.len()], "href")
+    let file = inline_html(inner(line[open..line.len()], "a")).replace(" ↗", "")
+    if !href.is_empty() { out.push(""); out.push("Source: [$file]($href)") }
+    out
+}
+
+/// A diagram: its label, and its caption when it has one.
+priv fn figure(html: str) -> str {
+    let label = attr(html, "aria-label")
+    let caption = inline_html(inner(html, "figcaption"))
+    let out = if label.is_empty() { "_Diagram._" } else { "_Diagram: ${label}_" }
+    if !caption.is_empty() { out.push(" $caption") }
+    out
+}
+
+/// `markdown` with the site's HTML as plain Markdown, and no runs of blank lines.
+pub fn agent_markdown(markdown: str) -> str {
+    let lines: Vec<str> = []
+    let fence = false
+    let fig = ""
+    for line in markdown.lines() {
+        let t = line.trim()
+        if t.starts_with("```") { fence = !fence; lines.push(line.clone()); continue }
+        if fence { lines.push(line.clone()); continue }
+        if !fig.is_empty() || t.starts_with("<figure") {
+            fig.push("$line\n")
+            if t.contains("</figure>") { lines.push(figure(fig)); fig = "" }
+            continue
+        }
+        if t.starts_with("<div class=\"ref-item\"") { for l in ref_item(t) { lines.push(l.clone()) }; continue }
+        if t.starts_with("<p class=\"bd-example\"") {
+            let main = attr(t, "data-main")
+            lines.push(if main.is_empty() { "Example:" } else { "Example, as the body of `$main`:" })
+            continue
+        }
+        if t.starts_with("<p class=\"ref-impls\"") {
+            let names: Vec<str> = []
+            let rest = t.clone()
+            while (try rest.find("<code")).ok() is .Some(at) {
+                names.push("`${inline_html(inner(rest[at..rest.len()], "code"))}`")
+                rest = rest[(rest.find_from("</code>", at) ?? rest.len() - 7) + 7..rest.len()].clone()
+            }
+            lines.push("Implements ${std.text.join(names, ", ")}.")
+            continue
+        }
+        if t.starts_with("<p class=\"ref-sub\"") || t.starts_with("<p class=\"ref-owner\"") {
+            lines.push("**${inline_html(t)}**")
+            continue
+        }
+        lines.push(if line.contains("<") { inline_html(line) } else { line.clone() })
+    }
+    // Wrappers that leave nothing behind leave blank lines; keep one between blocks.
+    let out: Vec<str> = []
+    for l in lines {
+        if l.trim().is_empty() && (out.is_empty() || out[out.len() - 1].is_empty()) { continue }
+        out.push(if l.trim().is_empty() { "" } else { l.clone() })
+    }
+    while !out.is_empty() && out[out.len() - 1].is_empty() { let _ = out.pop() ?? "" }
+    "${std.text.join(out, "\n")}\n"
+}

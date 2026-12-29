@@ -28,6 +28,13 @@ jobs:
           sudo ln -sf /usr/bin/ld.lld-19 /usr/local/bin/ld.lld
           sudo ln -sf /usr/bin/wasm-ld-19 /usr/local/bin/wasm-ld
 
+      - name: Install wasmtime, which runs programs for the MCP server
+        run: |
+          curl -fsSL https://github.com/bytecodealliance/wasmtime/releases/download/v40.0.0/wasmtime-v40.0.0-x86_64-linux.tar.xz -o "$RUNNER_TEMP/wasmtime.tar.xz"
+          echo "cbf4cc21d78c53bbde2bc8d3b37c97cec84e63044fa2e4b793afab1b831dc67f  $RUNNER_TEMP/wasmtime.tar.xz" | sha256sum -c -
+          tar -C "$RUNNER_TEMP" -xJf "$RUNNER_TEMP/wasmtime.tar.xz"
+          sudo install -m 755 "$RUNNER_TEMP/wasmtime-v40.0.0-x86_64-linux/wasmtime" /usr/local/bin/wasmtime
+
       - name: Install the Blood version workspace.blood pins
         run: |
           version=$(sed -n 's/.*toolchain: "\(.*\)".*/\1/p' workspace.blood)
@@ -60,7 +67,7 @@ jobs:
       - name: Build the site
         run: blood run docsbuild.main
 
-      - name: Serve it and ask for a page, a playground build and an MCP search
+      - name: Serve it and ask for a page, a playground build, an MCP search and an MCP run
         run: |
           blood build docsmcp.main -o "$RUNNER_TEMP/docsmcp"
           sh deploy/smoke.sh "$RUNNER_TEMP/docsmcp"

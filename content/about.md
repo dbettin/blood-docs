@@ -34,10 +34,10 @@ Agents can look things up in the docs and the package index through these two se
 
 | Address | What an agent can do |
 |---|---|
-| `https://blood-docs.exe.xyz/mcp` | Search and read these docs, and look up any std item |
+| `https://blood-docs.exe.xyz/mcp` | Search and read these docs and the tour, look up any std item, and compile and run a program |
 | `https://blood-docs.exe.xyz/packages/mcp` | Search the package index and read a package's source |
 
-Both are read-only. They speak the 2026-07-28 version of the [MCP specification](https://modelcontextprotocol.io) over Streamable HTTP, so a client that uses an older version can't connect yet. [Working with agents](with-agents#connect-over-mcp) has the setup.
+Neither changes anything on the server. The docs server runs programs in a WebAssembly sandbox with no files or network, for 5 seconds at most. Both speak the 2026-07-28 version of the [MCP specification](https://modelcontextprotocol.io) over Streamable HTTP, so a client that uses an older version can't connect yet. [MCP server](mcp) has the setup.
 
 ## How it's built
 

@@ -7,6 +7,12 @@ set -eu
 H=/var/lib/blood-docs; R=/opt/blood-docs; S=$H/state
 id blooddocs >/dev/null 2>&1 || useradd --system --home-dir $H --create-home --shell /usr/sbin/nologin blooddocs
 rm -rf $R.new; mkdir -p $R.new; tar -C $R.new --no-same-owner -xJf /tmp/deploy.tar.xz; chmod -R a+rX $R.new
+# wasmtime runs the programs MCP clients send to run_code, with no files or network. It's pinned and
+# checked here, before anything changes, so a failed download leaves the live site as it was.
+WT=v40.0.0; WT_SHA256=cbf4cc21d78c53bbde2bc8d3b37c97cec84e63044fa2e4b793afab1b831dc67f
+curl -fsSL "https://github.com/bytecodealliance/wasmtime/releases/download/$WT/wasmtime-$WT-x86_64-linux.tar.xz" -o /tmp/wasmtime.tar.xz
+echo "$WT_SHA256  /tmp/wasmtime.tar.xz" | sha256sum -c --quiet -
+tar -C /tmp -xJf /tmp/wasmtime.tar.xz; install -m 755 "/tmp/wasmtime-$WT-x86_64-linux/wasmtime" $R.new/bin/wasmtime; rm -rf /tmp/wasmtime.tar.xz "/tmp/wasmtime-$WT-x86_64-linux"
 # The old server keeps running until the end, so nothing may restart it on the way.
 systemctl stop blood-docs-restart.path blood-docs-release.timer blood-docs-release.service 2>/dev/null || true
 # New sources get a fresh try at a release whose examples failed, and a fresh build.
@@ -54,7 +60,7 @@ Wants=network-online.target
 [Service]
 User=blooddocs
 WorkingDirectory=/var/lib/blood-docs/state
-Environment=DOCS_HOSTS=blood-docs.exe.xyz PACKAGES_PORT=8100 HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1
+Environment=DOCS_HOSTS=blood-docs.exe.xyz PACKAGES_PORT=8100 HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime
 ExecStart=/opt/blood-docs/bin/docsmcp site 8000 dist
 Restart=always
 RestartSec=2
