@@ -1099,6 +1099,8 @@ figure.code .copy { margin-left: auto; }
 .mcp-clients .ed-icon { width: var(--w, 20px); height: var(--h, 20px); margin: var(--m, 0); background: var(--c, currentColor); }
 article:has(.mcp-clients) h3:is(#amp, #claude-code, #cursor, #vs-code, #codex, #other-clients) { display: flex; align-items: center; gap: 10px; }
 article:has(.mcp-clients) h3:is(#amp, #claude-code, #cursor, #vs-code, #codex, #other-clients)::after { content: ""; order: -1; flex: none; width: var(--w, 20px); height: var(--h, 20px); margin: var(--m, 0); background: var(--c, currentColor); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+/* The icon takes the place of the # link, and the copy-link button does its job. */
+article:has(.mcp-clients) h3:is(#amp, #claude-code, #cursor, #vs-code, #codex, #other-clients) .anchor { display: none; }
 .mcp-clients .ed-icon:is(.cursor, .vscode), article:has(.mcp-clients) h3:is(#cursor, #vs-code)::after { -webkit-mask: none; mask: none; background: var(--img) center / contain no-repeat; }
 @media (max-width: 620px) { .mcp-clients .ed-head .ed-icon { width: calc(var(--w, 20px) * .9); height: calc(var(--h, 20px) * .9); margin: calc(var(--m, 0px) * .9); } }
 .ed-icon.json, article:has(.mcp-clients) h3#other-clients { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1'/%3E%3C/svg%3E"); }
