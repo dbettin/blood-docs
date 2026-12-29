@@ -120,12 +120,30 @@ priv fn figure_text(html: str) -> str {
 /// `markdown` with the site's HTML as plain Markdown, and no runs of blank lines.
 pub fn agent_markdown(markdown: str) -> str {
     let lines: Vec<str> = []
-    let fence = false
+    // The backticks that opened the code block being read, or "".
+    let fence = ""
     let fig = ""
+    // Between docslib's untrusted marks, lines that look like the site's HTML aren't read as it.
+    let untrusted = false
     for line in markdown.lines() {
         let t = line.trim()
-        if t.starts_with("```") { fence = !fence; lines.push(line.clone()); continue }
-        if fence { lines.push(line.clone()); continue }
+        if fence.is_empty() && t.starts_with("```") {
+            let n: u64 = 0
+            while n < t.len() && t.byte(n) == '`' { n += 1 }
+            fence = t[0..n].clone()
+            lines.push(line.clone())
+            continue
+        }
+        if !fence.is_empty() {
+            if t.starts_with(fence) && t.replace("`", "").is_empty() { fence = "" }
+            lines.push(line.clone())
+            continue
+        }
+        if t == docslib.UNTRUSTED_START || t == docslib.UNTRUSTED_END {
+            untrusted = t == docslib.UNTRUSTED_START
+            continue
+        }
+        if untrusted { lines.push(line.clone()); continue }
         if !fig.is_empty() || t.starts_with("<figure") {
             fig.push("$line\n")
             if t.contains("</figure>") { lines.push(figure_text(fig)); fig = "" }
@@ -163,11 +181,26 @@ pub fn agent_markdown(markdown: str) -> str {
     "${std.text.join(out, "\n")}\n"
 }
 
+/// Whether byte `at` of `markdown` is between docslib's untrusted marks.
+priv fn untrusted_at(markdown: str, at: u64) -> bool {
+    let from: u64 = 0
+    loop {
+        let open = markdown.find_from(docslib.UNTRUSTED_START, from) catch { NotFound => return false }
+        if open >= at { return false }
+        let close = markdown.find_from(docslib.UNTRUSTED_END, open) catch { NotFound => return true }
+        if close > at { return true }
+        from = close + 1
+    }
+}
+
 /// The part of `markdown`'s output for the item with HTML id `anchor`: its signature block, doc
 /// text and example, up to the next item or heading, or none.
 pub fn item_section(markdown: str, anchor: str) -> Option<str> {
-    let marker = "<div class=\"ref-item\" id=\"$anchor\""
+    let marker = "\n<div class=\"ref-item\" id=\"$anchor\""
     let at = markdown.find(marker) catch { NotFound => return .None }
+    // A doc comment can hold a line like the marker; skip the ones between untrusted marks.
+    while untrusted_at(markdown, at) { at = markdown.find_from(marker, at + 1) catch { NotFound => return .None } }
+    at += 1
     let start = markdown.find_from("\n", at) catch { NotFound => return .None }
     let end = markdown.len()
     for stop in ["\n<div class=\"ref-", "\n</div>", "\n<p class=\"ref-", "\n## "] {

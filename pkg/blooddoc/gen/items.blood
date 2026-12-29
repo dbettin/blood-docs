@@ -183,7 +183,7 @@ pub fn front_matter(title: str, description: str) -> str {
 /// `md` marked as written by someone nobody here reviewed, for pagelib to drop its HTML. `<!--` in
 /// it becomes text, so it can't end the mark early.
 pub fn untrusted(md: str) -> str {
-    "${pagelib.UNTRUSTED_START}\n\n${md.replace("<!--", "&lt;!--")}\n\n${pagelib.UNTRUSTED_END}\n\n"
+    "${docslib.UNTRUSTED_START}\n\n${md.replace("<!--", "&lt;!--")}\n\n${docslib.UNTRUSTED_END}\n\n"
 }
 
 /// The items of one page, by kind, each with its example from `examples` when it has one. Files

@@ -33,13 +33,6 @@ pub struct Doc {
     pub package: str = ""
 }
 
-/// Lines that mark a part of a trusted doc as written by someone nobody here reviewed, such as a
-/// community package's doc comments: that part is written as if the doc weren't trusted. Each
-/// is a line of its own with blank lines around it. Whoever writes the part between them must
-/// take `<!--` out of it, so that it can't end the part itself.
-pub const UNTRUSTED_START: str = "<!-- untrusted -->"
-pub const UNTRUSTED_END: str = "<!-- /untrusted -->"
-
 /// A level 2 or 3 heading, for the page's table of contents.
 pub struct TocEntry {
     pub depth: u64
@@ -75,7 +68,7 @@ priv struct Writer {
     priv toc: Vec<TocEntry>
     /// Whether a heading is being written: names in one aren't links.
     priv heading: bool
-    /// Whether the text is between UNTRUSTED_START and UNTRUSTED_END.
+    /// Whether the text is between docslib.UNTRUSTED_START and UNTRUSTED_END.
     priv untrusted: bool = false
 }
 
@@ -473,7 +466,7 @@ priv fn on_batch(mut w: Writer, site: Site, src: [u8], batch: md.Batch, mut inli
             .Raw { text } => {
                 let raw = text.slice(batch.text)
                 let line = std.text.from_utf8_lossy(raw).trim()
-                if line == UNTRUSTED_START { w.untrusted = true } else if line == UNTRUSTED_END { w.untrusted = false } else if trusts(w) { raw_html(mut w.out, raw, src, batch.sources[i].end) }
+                if line == docslib.UNTRUSTED_START { w.untrusted = true } else if line == docslib.UNTRUSTED_END { w.untrusted = false } else if trusts(w) { raw_html(mut w.out, raw, src, batch.sources[i].end) }
             }
             .Table { text, layout } => table(mut w, site, batch, mut inlines, text, layout),
         }

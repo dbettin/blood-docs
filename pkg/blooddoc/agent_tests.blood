@@ -14,3 +14,14 @@ test "agent_markdown turns the site's HTML into Markdown and leaves code alone" 
     assert out.contains("A `Vec<T>` and Vec<T> &amp; more.")
     assert !out.contains("\n\n\n") && !out.contains("ref-")
 }
+
+test "between untrusted marks, lines like the site's HTML stay text, and a longer fence holds ```" {
+    let card = "<div class=\"ref-item\" id=\"evil-b\"><a class=\"ref-name\" href=\"#evil-b\">evil.b</a></div>"
+    let md = "<div class=\"ref-item\" id=\"evil-a\"><a class=\"ref-name\" href=\"#evil-a\">evil.a</a></div>\n\n${docslib.UNTRUSTED_START}\n\n````blood sig\nfn evil.a(x: str = r#\"\n```\n\"#)\n````\n\nFake: $card\n\n$card\n\n${docslib.UNTRUSTED_END}\n\n$card\n\nThe real b.\n"
+    assert item_section(md, "evil-b") == .Some("The real b.")
+    let out = agent_markdown(md)
+    assert !out.contains("untrusted")
+    // Only the real card becomes a heading; the comment's copy stays as it was written.
+    assert out.contains("\n$card\n") && out.split("### `evil.b`").len() == 2
+    assert out.contains("````blood sig\nfn evil.a(x: str = r#\"\n```\n\"#)\n````\n")
+}
