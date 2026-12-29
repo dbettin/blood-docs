@@ -166,7 +166,7 @@ Any pattern can sit inside another. `.Some(.Some(3))` tests both layers and the 
 
 A guard is the `if ...` after a pattern in a `match` arm, as in `.Rect { w, h } if w == h`. The arm runs only if the pattern fits and the guard is true. A guard can only read. If it assigns, moves, fails or calls a function that has `needs`, the compiler refuses it with `invalid_pattern_guard`.
 
-### Patterns Blood doesn't have
+### Missing patterns
 
 | You might write | Instead |
 |---|---|

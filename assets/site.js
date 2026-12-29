@@ -42,6 +42,24 @@
     navigator.clipboard?.writeText(src.innerText.replace(/\n$/, '')).then(() => flash(btn), () => flash(btn, 'select'))
   })
 
+  // A button after each heading copies the address of its section.
+  const linkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
+  for (const h of $$('.content :is(h2, h3)[id]')) {
+    const b = document.createElement('button')
+    b.type = 'button'; b.className = 'copy-link'; b.innerHTML = linkIcon
+    b.setAttribute('aria-label', `Copy link to ${h.textContent.replace(/^#/, '')}`)
+    h.append(b)
+  }
+  document.addEventListener('click', (e) => {
+    const b = e.target.closest('.copy-link')
+    if (!b) return
+    const id = b.closest('[id]').id
+    const url = `${location.origin}${location.pathname}#${id}`
+    history.replaceState(null, '', `#${id}`)
+    const done = (ok) => { b.dataset.done = ok ? 'copied' : 'blocked'; say(ok ? 'Link copied' : 'Copying was blocked'); clearTimeout(b.flashing); b.flashing = setTimeout(() => delete b.dataset.done, 1400) }
+    navigator.clipboard ? navigator.clipboard.writeText(url).then(() => done(true), () => done(false)) : done(false)
+  })
+
   // Agent actions: copy the page as Markdown, or a prompt that points an agent at it
   document.addEventListener('click', async (e) => {
     const btn = e.target.closest('[data-act]')
