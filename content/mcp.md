@@ -141,3 +141,68 @@ The [package index](packages/) has its own server at `https://blood-docs.exe.xyz
 ```sh
 claude mcp add --transport http blood-packages https://blood-docs.exe.xyz/packages/mcp
 ```
+
+## Build your own server
+
+Both servers are written in Blood with [Bloody MCP](https://github.com/dbettin/bloody-mcp), an MIT-licensed SDK for MCP servers and clients. It's a community project, unaffiliated with the Blood team. It passes the official conformance suite for MCP 2026-07-28 and serves over stdio or Streamable HTTP, with OAuth 2.1 on both sides.
+
+Add the SDK and its stdio transport to a project:
+
+```sh
+blood pkg add github:dbettin/bloody-mcp --branch=main --path=pkg/bloody_mcp --name=bloody_mcp \
+  --caps=.Clock --caps=.Random --caps=.Scheduler
+blood pkg add jsonrpc
+blood pkg add github:dbettin/bloody-mcp --branch=main --path=pkg/bloody_mcp/stdio --name=bloody_mcp.stdio \
+  --caps=.Clock --caps=.Process --caps=.Random --caps=.Scheduler --caps=.Stdio
+```
+
+A server is a layer that implements `bloody_mcp.Handler`. This one has a single tool, and `bloody_mcp.Args` writes the tool's input schema from `ForecastArgs`:
+
+```blood show title="weather.blood"
+namespace weather
+
+@derive(std.Json, bloody_mcp.Args)
+priv struct ForecastArgs {
+    /// The city to forecast.
+    city: str
+}
+
+priv layer Weather: bloody_mcp.Handler {
+    fn info() -> bloody_mcp.ServerInfo {
+        bloody_mcp.ServerInfo {
+            implementation: bloody_mcp.Implementation { name: "weather", version: "1.0.0" },
+            capabilities: bloody_mcp.ServerCapabilities {}.with_tools(),
+        }
+    }
+
+    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListToolsResult fails { jsonrpc.RpcError } {
+        bloody_mcp.ListToolsResult { tools: [bloody_mcp.Tool.of<ForecastArgs>("forecast", "Gets the forecast for a city")] }
+    }
+
+    fn call_tool(params: bloody_mcp.CallToolParams, mut ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
+        match params.name {
+            "forecast" => {
+                let args: ForecastArgs = params.input<ForecastArgs>()?
+                bloody_mcp.CallToolResult.text("Sunny in ${args.city}")
+            },
+            _ => fail bloody_mcp.unknown_tool(params.name),
+        }
+    }
+}
+
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
+    provide { std.tasks.PoolTasks, Weather } { bloody_mcp.stdio.serve()? }
+}
+```
+
+The other packages add what a bigger server needs. Their install commands are in the SDK's [installation guide](https://github.com/dbettin/bloody-mcp/blob/main/docs/installation.md).
+
+| Package | What it has |
+|---|---|
+| `bloody_mcp` | The protocol types, `Handler` for servers and `Client` for clients |
+| `bloody_mcp.stdio` | The stdio transport |
+| `bloody_mcp.http` | The Streamable HTTP server and client, with OAuth |
+| `bloody_mcp.ext.tasks` | Tool calls that finish later |
+| `bloody_mcp.ext.skills` | Skill folders a server offers to the client's model |
+| `bloody_mcp.ext.events` | Events by polling, push stream or webhook |
+| `bloody_mcp.ext.apps` | Tools with a user interface |
