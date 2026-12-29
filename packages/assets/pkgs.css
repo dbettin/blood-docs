@@ -51,7 +51,8 @@
 .score-lines .bar { display: inline-block; width: 46px; height: 6px; margin-right: 9px; border-radius: 3px; background: linear-gradient(90deg, var(--red) calc(var(--w) * 1%), var(--line) 0); vertical-align: middle; }
 
 /* Browse page. */
-.browse { max-width: 1180px; margin: 0 auto; padding: 46px 28px 70px; }
+/* The same padding as a docs page, so the list starts where an article would. */
+.browse { max-width: 1180px; margin: 0 auto; padding: 44px 56px 80px; }
 .pk-hero { position: relative; margin-bottom: 30px; }
 .pk-hero h1 { font: 700 clamp(36px, 4.4vw, 54px)/1.08 var(--sans); letter-spacing: -.03em; margin: 0 0 18px; }
 .pk-hero .lede { max-width: 760px; }
@@ -88,10 +89,8 @@
 @keyframes rise { from { opacity: 0; transform: translateY(6px); } }
 .empty { text-align: center; color: var(--ink-3); padding: 40px 0; }
 
-@media (max-width: 760px) {
-  .pk-grades { grid-template-columns: 1fr; }
-  .browse { padding: 30px 16px 50px; }
-}
+@media (max-width: 860px) { .browse { padding: 30px 20px 60px; } }
+@media (max-width: 760px) { .pk-grades { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 
 /* Source browser. */
