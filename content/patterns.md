@@ -91,6 +91,75 @@ test "is copies a scalar" {
 }
 ```
 
+### Chaining patterns
+
+The right side of `&&` can be another `is` that takes apart a name the left side bound. Here the first pattern pulls `body` out of a post, and the second one reads a command out of `body`:
+
+```blood
+pub enum Event {
+    Login { user: str }
+    Post { user: str, body: str }
+}
+
+pub enum Cmd { Join(str), Say(str) }
+
+pub fn parse_cmd(body: str) -> Cmd {
+    if body.starts_with("/join ") { .Join(body[6..].clone()) } else { .Say(body.clone()) }
+}
+
+pub fn announce(event: Event) -> str {
+    if event is .Post { user, body } && parse_cmd(body) is .Join(room) {
+        return "$user → #$room"
+    }
+    ""
+}
+
+test "is chains" {
+    assert announce(.Post { user: "sam", body: "/join dev" }) == "sam → #dev"
+    assert announce(.Post { user: "ada", body: "hey!" }) == ""
+    assert announce(.Login { user: "max" }) == ""
+}
+```
+
+Rust writes the same test as `if let Post { user, body } = event && let Join(room) = parse_cmd(body)`. In Blood the value comes first and the pattern after it, in the order the line runs. The same chain works as the filter of a [comprehension](control-flow#comprehensions).
+
+Names bound by `is` exist only where the pattern is known to have matched. The `else` branch and the right side of `||` can't use them, and neither can the code after `if !(x is .Some(v)) { return }`. The compiler refuses each with `unbound_name`:
+
+```blood refused=unbound_name
+pub fn first_or_one(o: Option<u64>) -> u64 {
+    if o is .Some(v) { v } else { v + 1 }
+}
+```
+
+To keep a name for the rest of the block, use [`let else`](#let-else).
+
+### What is can test
+
+| Pattern | Example |
+|---|---|
+| A variant, with or without names | `o is .Some(v)`, `d is .Left` |
+| Alternatives, which must all bind the same names | `d is .Left \| .Right`, `s is .Circle(n) \| .Square(n)` |
+| A nested pattern | `o is .Some(.Some(3))` |
+| A number, a `str` literal or a `const` | `n is 3`, `word is "stop"`, `n is LIMIT` |
+
+```blood
+pub enum Shape { Circle(u64), Square(u64), Empty }
+
+pub const LIMIT: u64 = 3
+
+test "what is can test" {
+    let s: Shape = .Square(4)
+    assert s is .Circle(n) | .Square(n) && n == 4
+    let nested: Option<Option<u64>> = .Some(.Some(3))
+    assert nested is .Some(.Some(3))
+    let n: u64 = 3
+    assert n is LIMIT && !(n is 4)
+    assert "stop" is "stop"
+}
+```
+
+`is` doesn't take a tuple. `(a, b) is (.Some(_), .Some(_))` is refused with `invalid_operator`, so put the tuple in a `match` instead: `match (a, b) { (.Some(x), .Some(y)) => x + y, _ => 0 }`. `is` binds tighter than `&&`, `||` and `??`, and looser than `==`.
+
 ## let else
 
 `let ... else` binds a pattern for the rest of the block. If the pattern doesn't fit, the `else` block runs instead. It has to leave with `return`, `break`, `continue` or `fail`:
@@ -104,6 +173,37 @@ pub fn port(text: str) -> u64 {
 test "let else" {
     assert port("example.com:8080") == 8080
     assert port("example.com") == 80
+}
+```
+
+## Patterns in let and for
+
+A plain `let` and a `for` take a pattern too, as long as it can't miss. A tuple or a struct always matches, so you can take it apart where you bind it:
+
+```blood
+@derive(Copy)
+pub struct Point { x: i64, y: i64 }
+
+test "let and for take patterns" {
+    let (n, word) = (2u64, "two")
+    assert n == 2 && word == "two"
+
+    let Point { x, y } = Point { x: 1, y: 2 }
+    assert x + y == 3
+
+    let points: Vec<Point> = [Point { x: 1, y: 2 }, Point { x: 3, y: 4 }]
+    let total: i64 = 0
+    for Point { x, y } in points { total += x * y }
+    assert total == 14
+}
+```
+
+A variant can miss. `let .Some(v) = o` is refused with `refutable_let`, so add an `else` or use `match`:
+
+```blood refused=refutable_let
+pub fn unwrap(o: Option<u64>) -> u64 {
+    let .Some(v) = o
+    v
 }
 ```
 

@@ -19,7 +19,9 @@ A Blood file holds functions, types and tests side by side, with no imports and 
 | [Enum](types#enums) | `enum Shape { Dot, Circle(u64) }` | Each variant can carry its own data |
 | [Match](patterns) | `match s { .Dot => 0, .Circle(r) => r }` | The compiler refuses a match that misses a case |
 | [Condition](control-flow) | `if n > 9 { "big" } else { "small" }` | It gives back a value |
+| [Pattern test](patterns#is) | `if x is .Some(v) { v } else { 0 }` | Gives a `bool`, and `v` exists inside the branch |
 | [Loop](control-flow#for) | `for x in xs { total += x }` | Borrows each item and leaves the list as it was |
+| [Comprehension](control-flow#comprehensions) | `[x * 2 for x in xs if x > 1]` | Builds a new `Vec` from a loop and a filter |
 | [List and map](std#collections) | `let xs: Vec<u64> = [1, 2]` | `Vec` is the list, and `Map` and `Set` need no import either |
 | [Missing value](types) | `let n = found ?? 0` | `Option` holds a value or nothing, and `??` fills the gap. There's no null |
 | [Error](errors) | `fn load() -> str fails { TooBig }` | The signature lists what can go wrong, and `?` passes it on |
@@ -207,6 +209,80 @@ From tightest to loosest:
 | Assign | `=` and compound forms |
 
 `==` and `!=` use the `Eq` trait, and the other comparisons use `Ord`. Implement those traits and your own types work with these operators. Arithmetic operators can't be overloaded.
+
+## Expressions
+
+Almost everything in Blood gives back a value. A block's value is its last expression. A function body is a block too, so a function returns its last line without `return`. You can put an `if`, `match`, `loop` or `try ... catch` on the right of `let`:
+
+```blood
+pub fn size(n: u64) -> str {
+    let label = match n {
+        0 => "none"
+        1 | 2 => "few"
+        _ => "many"
+    }
+    label
+}
+
+test "everything gives a value" {
+    let area = {
+        let w: u64 = 3
+        let h: u64 = 4
+        w * h
+    }
+    assert area == 12
+
+    let parity = if area % 2 == 0 { "even" } else { "odd" }
+    assert parity == "even" && size(2) == "few"
+
+    let i: u64 = 0
+    let first_square = loop {
+        i += 1
+        if i * i > 50 { break i }
+    }
+    assert first_square == 8
+
+    let empty: Vec<u64> = []
+    let top = try { empty.pop()? } catch { NotFound { .. } => 0 }
+    assert top == 0
+}
+```
+
+`break i` gives the loop its value. A bare `break` or `return`, an assignment and a `for` or `while` loop all give `()`. A `;` after the last expression doesn't change the value: `{ 5u64; }` is still a `u64`.
+
+`return`, `fail`, `break` and `continue` can stand where a value goes, because they leave before anything needs the value:
+
+```blood
+pub fn double(o: Option<u64>) -> u64 {
+    let n = o ?? return 0
+    n * 2
+}
+
+pub fn first_word(text: str) -> str fails { NotFound } {
+    let words = text.split(" ")
+    let word = match words.get_cloned(0) {
+        .Some(w) if w != "" => w
+        _ => fail NotFound {}
+    }
+    word
+}
+
+test "exits inside expressions" {
+    assert double(.None) == 0 && double(.Some(4)) == 8
+    assert (first_word("hi there") ?? "") == "hi"
+    assert (first_word("") ?? "none") == "none"
+}
+```
+
+Every branch of an `if` or `match` has to give the same type. An `if` without `else` gives `()`, so it can't be the value of a function that returns a number. The compiler refuses this with `type_mismatch`:
+
+```blood refused=type_mismatch
+pub fn bonus(score: u64) -> u64 {
+    if score > 90 { 10 }
+}
+```
+
+[Control flow](control-flow) has the loops, and [Pattern matching](patterns) has `match` and `is`.
 
 ## Strings
 
