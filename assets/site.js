@@ -45,7 +45,7 @@
   // Headings with an apostrophe used to get ids such as #how-it-39-s-built. An old link like
   // that lands on the new id, #how-its-built.
   const oldId = () => {
-    const id = decodeURIComponent(location.hash.slice(1))
+    const id = location.hash.slice(1)
     if (!id || document.getElementById(id)) return
     const fixed = id.replace(/-39-/g, '').replace(/(^39-|-39$)/g, '')
     const h = fixed !== id && document.getElementById(fixed)

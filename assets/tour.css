@@ -75,7 +75,7 @@
 .tl-more a:hover { text-decoration: none; border-color: var(--ink-3); background: var(--panel-2); }
 .tl-more .main { grid-column: 1 / -1; }
 /* Go deeper: the deep lessons that branch off a main lesson. */
-.tl-deep { margin-top: 30px; padding: 14px 14px 10px; border: 1px solid var(--line); border-left: 2px solid var(--red); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 70%, transparent); }
+.tl-deep { margin-top: 30px; padding: 14px 14px 10px; border: 1px solid var(--line); border-radius: var(--radius); background: color-mix(in srgb, var(--panel) 70%, transparent); }
 .tl-deep h2 { margin: 0 0 6px 6px; font: 500 14px/1.2 var(--sans); color: var(--ink-2); }
 .tl-deep ol { list-style: none; margin: 0; padding: 0; }
 .tl-deep ol a { display: flex; align-items: center; gap: 12px; padding: 8px 6px; border-radius: var(--radius); color: var(--ink); font: 500 14.5px/1.35 var(--sans); }
