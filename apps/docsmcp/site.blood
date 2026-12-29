@@ -11,9 +11,11 @@ const COMPILE_TIMEOUT_NS: u64 = 25_000_000_000
 const LIMITS: [str; 3] = ["--cpu=20", "--as=3221225472", "--"]
 /// Builds and MCP requests running or waiting at once; the server answers 503 past this.
 pub const MAX_BUILDS: u64 = 8
-/// The threads that run builds and MCP requests. Builds take turns, so the others can answer
-/// MCP searches while one compiles.
-pub const WORKERS: u64 = 3
+/// Builds running or waiting for their turn; past this a build is refused as busy.
+const MAX_QUEUE: u64 = 4
+/// The threads that run builds and MCP requests. A waiting build holds its thread, so there are
+/// two more than MAX_QUEUE to answer MCP searches while programs compile.
+pub const WORKERS: u64 = MAX_QUEUE + 2
 const TOO_SLOW: str = "compile stopped: it took too much time or memory"
 const MAX_LOG: u64 = 1048576
 const NOT_FOUND: str = "<p>Not found. <a href=\"/\">Back to the docs</a></p>"
@@ -221,7 +223,7 @@ fn utf16_len(s: str) -> u64 {
 pub struct Play { pub dir: str, pub blood: str, pub env: Vec<str>, pub wasmtime: str = "wasmtime" }
 
 /// The result of one playground build.
-pub enum Built { Wasm(Vec<u8>), Refused(str) }
+pub enum Built { Wasm(Vec<u8>), Refused(str), Busy }
 
 /// The most a program run for an MCP client may write to stdout, and to stderr.
 pub const MAX_OUTPUT: u64 = 65536
@@ -247,8 +249,9 @@ pub struct Run {
     pub ms: u64 = 0
 }
 
-/// What a run for an MCP client produced: the compiler's refusal, or the run.
-pub enum Ran { Refused(str), Finished(Run) }
+/// What a run for an MCP client produced: the compiler's refusal, the run, or `Busy` when
+/// MAX_QUEUE builds are ahead of it.
+pub enum Ran { Refused(str), Finished(Run), Busy }
 
 /// Builds and runs one program at a time. The playground's page and MCP clients share the play
 /// folder, and a compile can use most of the server's memory.
@@ -259,11 +262,15 @@ pub shareable service Builder {
     fn run(code: str, deps: [str]) -> Ran fails { std.sys.IoError }
 }
 
-/// The builder for `play`, with one lock around each build and run.
+/// The builder for `play`, with one lock around each build and run, and at most MAX_QUEUE of them
+/// running or waiting for it.
 pub layer Builds(move play: Play): Builder needs { std.sys.Fs, std.sys.Process } {
     let lock: std.sync.Mutex<u64> = std.sync.Mutex.new(0)
+    let queued: std.sync.Atomic<u64> = std.sync.Atomic.new(0u64)
 
     fn build(code: str, deps: [str]) -> Built fails { std.sys.IoError } {
+        defer { let _ = queued.fetch_sub(1, .Relaxed) }
+        if queued.fetch_add(1, .Relaxed) >= MAX_QUEUE { return .Busy }
         lock.with { mut n =>
             n += 1
             compile(play, code, deps)?
@@ -271,11 +278,14 @@ pub layer Builds(move play: Play): Builder needs { std.sys.Fs, std.sys.Process }
     }
 
     fn run(code: str, deps: [str]) -> Ran fails { std.sys.IoError } {
+        defer { let _ = queued.fetch_sub(1, .Relaxed) }
+        if queued.fetch_add(1, .Relaxed) >= MAX_QUEUE { return .Busy }
         lock.with { mut n =>
             n += 1
             match compile(play, code, deps)? {
                 .Refused(log) => .Refused(log),
                 .Wasm(_) => .Finished(run_wasm(play)?),
+                .Busy => .Busy,
             }
         }
     }
@@ -426,6 +436,7 @@ pub fn build_response(body: [u8], deps_header: str) -> http.Response needs { Bui
         err => return http.Response.text(500, "could not prepare the build: ${std.text.show(err)}")
     }
     match built {
+        .Busy => http.Response.text(503, "the compiler is busy; try again in a few seconds").with_header("retry-after", "10"),
         .Refused(log) => http.Response.bytes(422, std.bytes.of_str(log)).with_content_type("text/plain; charset=utf-8"),
         .Wasm(wasm) => http.Response.bytes(200, move wasm).with_content_type("application/wasm").with_header("cache-control", "no-store"),
     }

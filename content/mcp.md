@@ -125,7 +125,7 @@ Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs:/
 | What it can use | `std.sys.Stdio` only: no files, network, clock, threads or C code |
 | Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex` |
 
-A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the playground. Builds take turns, so a run can wait a few seconds while someone else's compiles.
+A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the playground. Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` says the compiler is busy, and the agent has to try again.
 
 ## The package index
 

@@ -191,14 +191,6 @@ pub fn outline(p: Page) -> str {
     out
 }
 
-/// The run a `Builder` made, as run_code returns it.
-priv fn run_result(ran: site.Ran) -> RunResult {
-    match ran {
-        .Refused(log) => RunResult { status: "compile_error", exit_code: -1, stdout: "", stderr: "", compiler: log.trim() },
-        .Finished(r) => RunResult { status: r.status.clone(), exit_code: r.exit_code, stdout: r.stdout.clone(), stderr: r.stderr.clone(), note: r.note.clone(), ms: r.ms },
-    }
-}
-
 /// Builds and runs `code` with `packages`, or says why it won't.
 priv fn run_program(code: str, packages: [str]) -> Result<RunResult, str> needs { site.Builder } {
     if code.trim().is_empty() { return .Err("`code` is empty; send a whole program with a `pub fn main()` or `test` blocks.") }
@@ -209,7 +201,11 @@ priv fn run_program(code: str, packages: [str]) -> Result<RunResult, str> needs 
     let ran = site.Builder.run(code, deps) catch {
         err => return .Err("the server could not build the program: ${std.text.show(err)}")
     }
-    .Ok(run_result(ran))
+    match ran {
+        .Refused(log) => .Ok(RunResult { status: "compile_error", exit_code: -1, stdout: "", stderr: "", compiler: log.trim() }),
+        .Finished(r) => .Ok(RunResult { status: r.status.clone(), exit_code: r.exit_code, stdout: r.stdout.clone(), stderr: r.stderr.clone(), note: r.note.clone(), ms: r.ms }),
+        .Busy => .Err("the compiler is busy with other programs. Try again in a few seconds."),
+    }
 }
 
 /// A tool result with `text` for the model and `value` as its structured content.
