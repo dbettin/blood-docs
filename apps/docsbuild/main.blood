@@ -7,13 +7,14 @@ namespace docsbuild
 priv const ORIGIN: str = "https://blood-docs.exe.xyz"
 
 /// The files in assets/ a page can ask for. web_build gives each a name with its hash.
-priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
+priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "keys.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
 
-/// The files of a page that runs `names` after site.js. `js` maps each script and Hemo-chan's
+/// The files of a page that runs `names` after site.js, and keys.js, the keyboard shortcuts. `js` maps each script and Hemo-chan's
 /// files to their hashed URLs.
 priv fn files(css: str, js: Map<str, str>, names: [str]) -> pagelib.Assets {
     let all: Vec<str> = [js.lookup("site.js") ?? ""]
     for name in names { all.push(js.lookup(name) ?? "") }
+    all.push(js.lookup("keys.js") ?? "")
     pagelib.Assets { dir: "/assets/", css: [css.clone()], scripts: all, hemo_mark: js.lookup("hemo-mark.png") ?? "", hemo_js: js.lookup("hemo.js") ?? "", hemo_wasm: js.lookup("hemo.wasm") ?? "" }
 }
 
@@ -151,7 +152,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "${page.slug}.md", version: version.clone() }
         if page.slug == "tour" || page.slug == "playground" {
             let is_tour = page.slug == "tour"
-            let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js"] } else { ["runner.js", "stage.js", "play.js"] }
+            let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "keys.js"] } else { ["runner.js", "stage.js", "play.js", "keys.js"] }
             let app_js: Vec<str> = []
             for name in names { app_js.push(js.lookup(name) ?? "") }
             let a = pagelib.Assets { dir: "/assets/", css: [css.clone(), tour_css.clone()], scripts: app_js, hemo_mark: js.lookup("hemo-mark.png") ?? "", hemo_js: js.lookup("hemo.js") ?? "", hemo_wasm: js.lookup("hemo.wasm") ?? "" }

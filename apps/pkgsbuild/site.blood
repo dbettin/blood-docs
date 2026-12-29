@@ -249,7 +249,8 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     let ws = pages_into(dist, base)
     let files = Files {
         css: [ws.add_asset("site.css", std.path.join(from, "assets/site.css"))?, ws.add_asset("pkgs.css", std.path.join(root, "assets/pkgs.css"))?],
-        js: ws.add_asset("pkgs.js", std.path.join(root, "assets/pkgs.js"))?,
+        // keys.js is the docs' keyboard shortcuts and their `?` dialog.
+        js: [ws.add_asset("pkgs.js", std.path.join(root, "assets/pkgs.js"))?, ws.add_asset("keys.js", std.path.join(from, "assets/keys.js"))?],
         hemo_mark: ws.add_asset("hemo-mark.png", std.path.join(from, "assets/hemo-mark.png"))?,
         hemo_js: ws.add_asset("hemo.js", std.path.join(from, "assets/hemo.js"))?,
         hemo_wasm: ws.add_asset("hemo.wasm", std.path.join(from, "assets/hemo.wasm"))?,

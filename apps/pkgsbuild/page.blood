@@ -19,10 +19,10 @@ pub struct Shell {
     pub updated: str = ""
 }
 
-/// The site's stylesheets, its script and Hemo-chan's files, as web_build named them.
+/// The site's stylesheets, its scripts and Hemo-chan's files, as web_build named them.
 pub struct Files {
     pub css: Vec<str>
-    pub js: str
+    pub js: Vec<str>
     pub hemo_mark: str
     pub hemo_js: str
     pub hemo_wasm: str
@@ -51,7 +51,7 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         search_label: "Search packages"
         search_hint: "Search: csv, http, sqlite, Cursor…"
     }
-    let a = pagelib.Assets { dir: "${s.base}/assets/", css: f.css.clone(), scripts: [f.js.clone()], base: s.base.clone(), hemo_mark: f.hemo_mark.clone(), hemo_js: f.hemo_js.clone(), hemo_wasm: f.hemo_wasm.clone() }
+    let a = pagelib.Assets { dir: "${s.base}/assets/", css: f.css.clone(), scripts: f.js.clone(), base: s.base.clone(), hemo_mark: f.hemo_mark.clone(), hemo_js: f.hemo_js.clone(), hemo_wasm: f.hemo_wasm.clone() }
     let d = pagelib.frame(frame, a, logo, nav, titles, body)
     d.head.alternate("${s.base}/packages.json", "application/json", "Every package as JSON")
     d
