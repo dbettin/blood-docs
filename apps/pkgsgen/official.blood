@@ -1,7 +1,8 @@
 namespace pkgsgen
 
 // Blood's own packages: one listing per folder of pkg/ in a checkout of Blood's repository at the
-// release tag, with the description, category and "early" mark from pkg/README.md.
+// release tag, with the description, category and "early" mark from pkg/README.md. A package
+// whose own README says its status is alpha is marked early too.
 
 priv const BLOOD_REPO: str = "anomalyco/blood"
 
@@ -34,6 +35,18 @@ pub fn read_abouts(readme: str) -> Map<str, About> {
         }
     }
     out
+}
+
+/// Whether a package's README says it's alpha on a `**Status:**` line near its top, as pdf, svg and
+/// tree_sitter do while pkg/README.md doesn't mark them early.
+pub fn readme_says_alpha(readme: str) -> bool {
+    let n: u64 = 0
+    for line in readme.lines() {
+        if n == 12 { break }
+        n += 1
+        if line.starts_with("**Status:**") && line.contains("alpha") { return true }
+    }
+    false
 }
 
 /// The packages the README's warning calls unaudited: the backticked names on the line that says
@@ -139,7 +152,7 @@ pub fn gen_blood(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Proces
             name: top.name.clone(),
             about: if about is .Some(a) { a.text.clone() } else { top.doc.clone() },
             category: if about is .Some(a) { a.category.clone() } else { "" },
-            early: if about is .Some(a) { a.early } else { false },
+            early: (if about is .Some(a) { a.early } else { false }) || readme_says_alpha(readme_text),
             unaudited: flagged,
             repo: BLOOD_REPO,
             path: "pkg/${e.name}",

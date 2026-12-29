@@ -47,6 +47,44 @@ test "memory notes" {
 
 Operations can read layer state directly. To change it, keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so the example does its work in helpers like `save_in`, which take the state as a parameter.
 
+## Mutable state in a layer
+
+An operation sees the layer's `let` fields through a shared view, so `n += 1` on a plain `let n: u64` field is refused with `cannot_mutate_immutable_borrow`. For a small value, such as a counter, a simulated clock or the seed of a random number generator, keep it in a `std.cell.Cell<T>`. `get` returns a copy of the value, `set(x)` stores a new one, and `replace(x)` stores a new one and returns the old one. A `Cell` takes no lock, and it only holds values that copy as plain bits, such as numbers and `bool`.
+
+```blood
+pub service Ids { fn next() -> u64; }
+
+pub layer Ids.Counter(start: u64): Ids {
+    let n: std.cell.Cell<u64> = std.cell.Cell.new(start)
+    fn next() -> u64 { n.replace(n.get() + 1) }
+}
+
+test "a counting layer" {
+    provide { Ids.Counter(100) } {
+        assert Ids.next() == 100
+        assert Ids.next() == 101
+    }
+    provide { Ids.Counter(100) } { assert Ids.next() == 100 }
+}
+```
+
+Each `provide` builds a new layer, so the second block starts counting from 100 again.
+
+A `Cell` works only in one thread. If the service is marked `shareable`, worker threads may call the layer at the same time, and a `Cell` field is refused with `layer_service_mismatch`. Use a `Mutex`, as in [State in a layer](#state-in-a-layer), or a `std.sync.Atomic` there instead:
+
+```blood refused=layer_service_mismatch
+pub shareable service Hits { fn bump() -> u64; }
+
+pub layer Hits.Counter: Hits {
+    let n: std.cell.Cell<u64> = std.cell.Cell.new(0)
+    fn bump() -> u64 { n.replace(n.get() + 1) + 1 }
+}
+
+test "count hits" {
+    provide { Hits.Counter } { assert Hits.bump() == 1 }
+}
+```
+
 ## Parameters, setup and cleanup
 
 A layer can take parameters, like a function. It takes each one by `view` or by `move`. A `mut` parameter is refused with `layer_captures_borrow`, because the layer could outlive what it borrowed. For state the layer changes, use a `Mutex` as `Notes.Memory` does.

@@ -80,6 +80,9 @@ When a check fails while the program runs, Blood stops it at that operation inst
 | `step_budget_exceeded`, `heap_budget_exceeded`, `buffer_copy_budget_exceeded` | Going over an `@budget` |
 | `arena_out_of_memory` | An arena or buffer asked for more than it can hold |
 | `deadlock` | Taking locks in an order that could deadlock, with `BLOOD_RT_LOCKDEP=1` set |
+| `callback_off_thread` | C calling a Blood [callback](ffi) that captures values or can fail without its context: from a thread other than the one making the C call it was passed to, or with a `NULL` context pointer |
+| `host_depth_limit` | [Compile-time code](comptime#fixed-limits) nesting more than 4,096 calls. It reaches you as an `invalid_const_expression` error |
+| `host_memory_limit`, `host_step_limit` | Reserved names that nothing raises in 0.0.26 |
 
 Converting between integer types never traps. A value that doesn't fit wraps around: with `let n: i64 = -4`, `n.to_u64()` is 18446744073709551612. If you don't want that, limit the value first, for example with `std.num.max(n, 0).to_u64()` or `std.num.clamp(n, 0, 255).to_u8()`. Floats behave differently. A float converted to an integer stops at the type's smallest or largest value (NaN gives 0).
 

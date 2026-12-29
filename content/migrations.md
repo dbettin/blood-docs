@@ -74,11 +74,33 @@ Add `--apply` to write the changes. It refuses to run when Git has uncommitted c
 | `.Rename { from, to }` | Renames a public item and every use of it. If the item is in your workspace, its definition moves too |
 | `.Replace { pattern, to }` | Rewrites each expression that matches `pattern`. `$x`, `$y` and so on stand for any expression and carry over to `to` |
 | `.Note { symbol, message }` | Changes nothing, and prints `message` next to every use of `symbol` |
-| `.Pass { name: "NAME" }` | Runs one of the built-in passes that `blood rewrite --list` shows |
+| `.Pass { name: "NAME" }` | Runs one of the [built-in passes](#built-in-passes). Add `from_before: "X.Y.Z"` to run it only when upgrading from a version older than X.Y.Z. For a file you pass yourself, give that version with `--from` |
 
 A rule can add `origin:` to say where the old name lives: `.Workspace` for your own code, `.Std`, `.Blood` for the packages that ship with Blood, or `.Git` for a Git dependency. When you rename something you don't own (say, a dependency function that was renamed upstream), Blood changes only your calls to it.
 
-Whatever order you list the rules in, Blood runs renames and notes first, then replacements, then passes. Write `.Replace` patterns with the new names, because they run against the renamed code.
+Besides `rules`, a `Migration` takes three optional fields. `schema_version` is `1`, the only format there is, and any other value is refused. `to` names the release the file brings code up to, and `bridge: true` makes `--to` stop there. [Shipping a file with a library](#shipping-a-file-with-a-library) shows both.
+
+Whatever order you list the rules in, Blood runs them in this order:
+
+1. The `drop-batches` pass, which edits `package.blood` before Blood reads the workspace.
+2. `.Rename` and `.Note`.
+3. `.Replace`, on the renamed code. Write its patterns with the new names.
+4. The `leading-dot` pass, which needs type checking.
+5. The other passes, which only change syntax.
+
+## Built-in passes
+
+`blood rewrite --list` prints the passes, and `blood rewrite --pass NAME` runs one. Each pass is safe to run twice: the second run changes nothing.
+
+| Pass | Does |
+|---|---|
+| `namespace-semicolon` | Removes the `;` at the end of a `namespace` line |
+| `explicit-visibility` | Adds `pub` to top-level items and struct fields that have no `pub` or `priv`. It skips `test` and `impl` items, and fields of a `priv struct` |
+| `bare-match-variant` | Drops empty `{}` and `{ .. }` after a leading-dot variant in `match`, `is` and `let ... else` patterns |
+| `leading-dot` | Shortens `Enum.Variant` to `.Variant` where the code still type-checks afterwards |
+| `callable-type` | Rewrites old closure types such as `\|A\| -> R` as `A -> R`, and drops the parentheses around a single parameter type |
+| `attribute-syntax` | Rewrites `@target(os = "linux")` as `@target(os: "linux")`, and drops empty `()` after an attribute |
+| `drop-batches` | New in 0.0.26. Removes a `batches:` field from `package.blood` when it selects the same files as leaving it out, and keeps the rest of the file's formatting and comments |
 
 Blood won't rename a method like `cart.Cart.total` when code calls it as `c.total()`, because it can't yet tell which type the receiver has. Instead the command names the call and writes nothing. Rename the method yourself, or change the call to `Cart.total(c)` and run it again.
 
@@ -107,6 +129,23 @@ blood pkg update money
 Keep the file somewhere that isn't part of the user's package, or it won't compile. Blood's own files for each release are in [`releases/migrations`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/releases/migrations).
 
 The `to` field names the version the file brings code up to. With `bridge: true`, `blood rewrite --to` stops at that release before it applies later ones. `--to` can also read names that a release removed. A file you pass yourself can't.
+
+## Upgrading to a new release
+
+`blood rewrite --to VERSION` applies every migration file that ships with the compiler, from the version you're on up to VERSION, and raises the `toolchain:` pin. To go from a 0.0.25 pin to 0.0.26:
+
+```sh
+BLOOD_TOOLCHAIN=local blood pkg update
+git commit -am "Update package.lock for 0.0.26"
+BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.26           # preview
+BLOOD_TOOLCHAIN=local blood rewrite --to 0.0.26 --apply
+```
+
+- Run `blood pkg update` first. Blood's own packages are locked to the release's tag, so a `package.lock` from the older release stops even the preview, with exit 1: ``package.lock: `csv` exceeds its package.blood edge: the ref pin (expected refs/tags/v0.0.26 for toolchain 0.0.26; run blood pkg update)``.
+- Commit `package.lock` before `--apply`. `--apply` refuses to run on uncommitted changes, and the updated lock is one.
+- Since 0.0.26, a pin older than 0.0.26 exits 2 unless you set `BLOOD_TOOLCHAIN`. `BLOOD_TOOLCHAIN=local` runs the compiler you invoked instead. Once the pin is 0.0.26 you don't need it.
+- `--to` reads the starting version from the `toolchain:` pin in the root `package.blood` or `workspace.blood`, and nowhere else. If that manifest has no pin, pass `--from VERSION`. Pass `--from` too if you already raised the pin with `blood toolchain use`.
+- `--to` applies each release's file in order, from the one after the starting version up to the target. It stops early at a `bridge: true` release, and runs a release with `.Replace` rules on its own.
 
 ## Limits
 

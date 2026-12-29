@@ -117,6 +117,10 @@ There's no `v.iter()` or `m.iter()`, and no `first()` or `last()`:
 | `v.first()` | `v.get_view(0)` |
 | `v.remove(0)` in a loop | `std.VecDeque`, or reverse once and `pop` |
 
+## No lazy iterator chains
+
+There's no `.iter().map().filter()` chain that runs lazily. A struct can't hold a capturing closure yet, so `std.Iter` has no `Map` or `Filter` adapters. Use a comprehension `[f(x) for x in xs if keep(x)]`, a `for` loop, or `std.iter.filter_map_fold` to filter, transform and fold in one pass without an intermediate `Vec`. You can still [write your own iterator](control-flow#writing-your-own-iterator) and walk it with `for`.
+
 ## No String type
 
 There's no `String`, `&str` or `Substring`. [`str`](text-bytes) is the owned UTF-8 string, and it stores up to 23 bytes inline without allocating. When you want to look at part of a string, use a `view str`. Build large text or binary data in a `std.bytes.Bytes`.

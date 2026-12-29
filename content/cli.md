@@ -338,7 +338,7 @@ blood rewrite --to 0.0.26 --from 0.0.25 --apply   # make the changes
 blood rewrite --pass explicit-visibility          # preview one kind of change
 ```
 
-`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` runs the rules that ship with a release. Only 0.0.24 and 0.0.26 have any so far. Run `blood pkg update` before it. `blood rewrite --list` names the passes. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
+`--in DIR` limits it to one folder. `--allow-dirty` lets it run when Git has uncommitted changes. `--to` runs the rules that ship with a release. Only 0.0.24 and 0.0.26 have any so far. Run `blood pkg update` before it. `blood rewrite --list` names the passes, and [Built-in passes](migrations#built-in-passes) says what each one does. One of them, `explicit-visibility`, marks every unmarked item `pub`, so look afterwards for any you want `priv`. [Upgrading to a new release](migrations#upgrading-to-a-new-release) lists what `--to` needs from your checkout. To apply renames and rewrites you write yourself, put them in a file and run `blood rewrite FILE` ([Migration files](migrations) has the format).
 
 ## load
 
@@ -407,9 +407,9 @@ You can put these before or after the verb:
 | `--color WHEN`, `--no-color` | Colors |
 | `--frozen` | Use `package.lock` as it is and stay off the network. Before 0.0.24 this did what `--read-only-store` does now |
 | `--read-only-store` | Don't read edits from disk; refuse if a file changed |
-| `--db DIR` | Use another store |
-| `--slot NAME` | Use a separate, named store for this checkout |
-| `--store-branch NAME` | The branch name a store belongs to, `main` by default. A store has one, and any other name is refused, so pass a new `--db DIR` with it. `blood test` doesn't take this flag |
+| `--slot NAME` | Use a separate, named store for this checkout. Can't be combined with `--db` or `BLOOD_DB` |
+| `--db DIR` | Deprecated: use `--slot`, or `BLOOD_CACHE_DIR` to move the whole cache. Uses the store in DIR. Since 0.0.26, a store another workspace uses exits 2, except with `blood load`, which rebinds it to this checkout |
+| `--store-branch NAME` | The branch name a store belongs to, `main` by default. A store has one, and any other name is refused, so pass a new `--slot NAME` with it. `blood test` doesn't take this flag |
 | `--all-errors` | Every error, not just the first in each function |
 | `--self-profile`, `--self-profile-json`, `--self-profile-trace FILE` | Time each stage of the command itself |
 
@@ -423,8 +423,8 @@ You can put these before or after the verb:
 | `BLOOD_THREADS` | Width of the `PoolTasks` thread pool in your program, `1` to `4096`. Other values fall back to the CPU count |
 | `BLOOD_JOBS` | Compiler worker count |
 | `BLOOD_OBJ_CACHE=0` | Turn off the object cache |
-| `BLOOD_DB` | The store folder, like `--db` |
-| `BLOOD_CACHE_DIR` | Another folder for the whole cache: an absolute path outside the checkout |
+| `BLOOD_DB` | Deprecated, like `--db`: the store folder |
+| `BLOOD_CACHE_DIR` | Another folder for the whole cache: an absolute path outside the checkout. [Using Blood in CI](install#using-blood-in-ci) caches it |
 | `BLOOD_CACHE_MAX_GB` | The size limit for the cache, 10 GiB unless you change it. `0`, `off` or `none` turns pruning off |
 | `BLOOD_COMPTIME_NATIVE=0\|1` | Where native compile-time runs are supported: `0` always interprets, `1` builds a missing native library first. See [Compile-time code](comptime) |
 | `BLOOD_TOOLCHAIN` | Override the pinned compiler; `local` ignores the pin. Also the only way to run a pin older than the compiler |

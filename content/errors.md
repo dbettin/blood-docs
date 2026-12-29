@@ -206,6 +206,46 @@ test "postfix catch" {
 }
 ```
 
+A postfix `catch` covers its whole operand, arguments included. In `small(digit(s)?) catch { ... }`, a failure of `digit(s)?` lands in the same `catch` as a failure of `small`. To catch only the outer call, bind the arguments first:
+
+```blood
+#> pub enum ParseError {
+#>     Empty
+#>     Bad(u8)
+#> }
+#>
+#> pub fn digit(s: str) -> u64 fails { ParseError } {
+#>     if s.is_empty() { fail .Empty }
+#>     let c = s.byte(0)
+#>     if c < '0' || c > '9' { fail .Bad(c) }
+#>     (c - '0').to_u64()
+#> }
+pub struct TooBig {}
+
+pub fn small(n: u64) -> u64 fails { TooBig } {
+    if n > 5 { fail TooBig {} }
+    n
+}
+
+pub fn both(s: str) -> u64 {
+    small(digit(s)?) catch { _ => 0 }       // catches TooBig and ParseError
+}
+
+pub fn outer_only(s: str) -> u64 fails { ParseError } {
+    let d = digit(s)?                       // ParseError goes to the caller
+    small(d) catch { TooBig {} => 5 }
+}
+
+test "catch covers the arguments" {
+    assert both("8") == 0
+    assert both("x") == 0
+    assert outer_only("8")? == 5
+    assert (try outer_only("x")).is_err()
+}
+```
+
+For the same reason, `small(digit(s)?) catch { TooBig {} => 5 }` is refused with `non_exhaustive_match`, because the `catch` must also handle `ParseError`, or pass it on with `_ => ?`.
+
 ### try without catch
 
 `try f()` or `try { ... }` without a `catch` turns a call that fails with one error type into a `Result` value. When the call can fail in several ways and you only care whether it worked, declare the result as an `Option`:

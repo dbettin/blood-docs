@@ -105,6 +105,98 @@ test "lock a file while you change it" {
 
 To release the lock yourself, use `Fs.lock_path(path)`, which returns a linear `Fs.Lock`. `try_lock_path` returns `.None` instead of waiting. `lock_path_within` waits, but gives up after a timeout. The in-memory layers never wait for a lock: in a test, asking for one that's already held gets `WouldBlock`.
 
+## Walking a directory tree
+
+`std.fs_ops.walk_dir(root)` returns every entry below `root` as a `WalkEntry` with `path`, `is_dir` and `depth` (1 for a direct child). The order is fixed: depth first, a directory before its contents, and each directory's children by name. `root` itself isn't an entry. Symlinks are listed but never followed, so a link back up the tree can't make the walk loop.
+
+```blood
+test "walk a tree" {
+    provide { std.sys.MemFs } {
+        std.sys.Fs.make_dir_all("site/posts")?
+        std.sys.write_text("site/index.md", "home")?
+        std.sys.write_text("site/posts/one.md", "1")?
+        let report = std.fs_ops.walk_dir_report("site")?
+        let lines: Vec<str> = []
+        for e in report.entries { lines.push("${e.depth} ${e.path} ${e.is_dir}") }
+        assert lines == ["1 site/index.md false", "1 site/posts true", "2 site/posts/one.md false"]
+        assert report.skipped.len() == 0
+    }
+}
+```
+
+If `root` can't be listed, the walk fails with `IoError`. A directory further down that can't be listed (no permission, or deleted mid-walk) is skipped instead. `walk_dir` drops those silently. `walk_dir_report` returns a `WalkReport` whose `skipped` names them, so you can tell the user which parts of the tree went unread.
+
+## Temporary files
+
+`std.fs_ops.TempFile.create(prefix)` creates an empty file in the system's temporary directory (`TMPDIR`, else `/tmp`), named `.<prefix>.blood-tmp-` plus the process ID and a random number, which only you can read or write. It needs `Env` to find that directory. A `TempFile` is linear: you end it with `remove`, which closes and deletes it, or `close`, which keeps the file at `path()`. `write_all` appends bytes.
+
+```blood
+test "a scratch file that cleans up after itself" {
+    provide { std.sys.Env.Empty, std.sys.MemFs } {
+        std.sys.Fs.make_dir_all(std.sys.temp_dir())?
+        let path = {
+            let t = std.fs_ops.TempFile.create("report")?
+            defer std.fs_ops.TempFile.remove(move t)
+            t.write_all("draft")?
+            assert std.sys.Fs.read_text(t.path())? == "draft"
+            t.path()
+        }
+        assert path.starts_with("/tmp/.report.")
+        assert !std.sys.Fs.exists(path)?
+    }
+}
+```
+
+A `prefix` containing `/`, `\` or NUL fails with `Invalid`. `remove` ignores errors, so it's safe in a `defer`. `std.fs_ops.ensure_parent(path)` creates the missing directories above `path`, but it calls the OS directly: it needs `std.os.Libc` rather than `Fs`, so an in-memory layer doesn't apply to it. Prefer `Fs.make_dir_all` in code you want to test in memory.
+
+## Walking with .gitignore rules
+
+The `walk` package is the walker behind Blood's own `bgrep` and `bfd` tools. It skips what `.ignore` files exclude, and inside a Git repository also what `.gitignore` and `.git/info/exclude` exclude. It skips hidden entries unless you set `hidden: true`, and records a directory it can't read in `all_errors()` instead of stopping. Its `package.blood` asks for `.Env` and `.Fs`, and it uses one foreign function on macOS, so your dependency needs `Dep { name: "walk", caps: [.Env, .Fs], allow_ffi: true }`. Its README is `pkg/walk/README.md` in the Blood repository.
+
+```blood show
+fn count_files(root: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } {
+    let w = walk.Walk.new(walk.Options.from_strs([root.clone()]))
+    let n: u64 = 0
+    loop {
+        match w.next() {
+            .Some(e) => if e.kind is .File { n += 1 },
+            .None => break,
+        }
+    }
+    for bad in w.all_errors() { std.sys.Stdio.eprintln("could not read $bad") }
+    n
+}
+```
+
+`Walk.next` works through `Fs` and leaves out names that aren't valid UTF-8. `Walk.next_raw` reads the directories itself, keeps those names, and also needs `std.os.Libc`. Don't mix the two on one `Walk`. In 0.0.26, `RawWalk` was merged into `Walk`. If you used `RawWalk.next()`, call `next_raw()` now: `next()` still compiles, but it's the `Fs` version.
+
+## Watching files for changes
+
+The `watch` package reports what changes under a directory tree, using inotify on Linux, FSEvents on macOS and `ReadDirectoryChangesW` on Windows. Your dependency needs `caps: [.Clock, .Env, .Fs]` and `allow_ffi: true`, and `next_batch` also needs `std.os.Libc`. A `Watch` is linear, so close it in a `defer`. `next_batch` waits up to the number of milliseconds you give it and fills a list of `Event` values, each with a `path` and a `kind` of `Create`, `Update` or `Delete`. By default, changes to one path within 50 ms are merged into one event, keeping the last kind. `Config.ignore` takes `.gitignore`-style rules. Its README is `pkg/watch/README.md`.
+
+```blood show
+fn watch_tree(root: str) needs { std.os.Libc, std.sys.Fs, std.sys.Clock, std.sys.Stdio } fails { std.sys.IoError } {
+    let cfg = watch.Config { ignore: ["target", "*.tmp"], ..watch.Config.new() }
+    let w = watch.Watch.open(move cfg)?
+    defer watch.Watch.close(move w)
+    let _ = w.attach(root)
+    let batch: Vec<watch.Event> = []
+    loop {
+        let _ = w.next_batch(mut batch, 1000)?
+        for e in batch {
+            match e.kind {
+                .Create => std.sys.Stdio.write_out("created ${e.path}\n")?,
+                .Update => std.sys.Stdio.write_out("changed ${e.path}\n")?,
+                .Delete => std.sys.Stdio.write_out("deleted ${e.path}\n")?,
+            }
+        }
+        batch.clear()
+    }
+}
+```
+
+When the operating system drops events, `take_overflow` hands you the affected roots, and you have to rescan them yourself.
+
 ## Running other programs
 
 `std.sys.command(program)` makes a `std.sys.Command`. By default it captures the program's standard output and standard error. Add arguments one at a time with `std.sys.arg`. Nothing goes through a shell, so spaces in an argument are safe. `Process.run` waits for the program to finish and returns its `Output`:
@@ -182,6 +274,23 @@ test "a fake process layer" {
 ```
 
 `Process.self_path()` returns the path of the running program, and `pid()` returns its process ID. `exit(code)` ends the program, though most programs return an exit code from `main` instead ([Errors](errors#main-and-exit-codes) shows how).
+
+## Running interactive programs
+
+Some programs behave differently when their output isn't a terminal: a shell shows no prompt, and a program that asks for a password wants a terminal to ask on. The `pty` package runs a program behind a pseudo-terminal, so it sees a real terminal. It works on Linux, macOS and Windows (through ConPTY), and its README is `pkg/pty/README.md`. It ships C code for Linux and macOS, so the dependency is `Dep { name: "pty", allow_ffi: true }` and your package declares `ffi: Ffi {}`. Provide `pty.PtySys` and `std.os.Libc` in `main`.
+
+```blood show
+fn ask_shell() -> str needs { pty.PtySys, std.os.Libc } fails { std.sys.IoError, std.Malformed } {
+    let p = pty.Pty.spawn("sh", [], pty.SpawnOptions.new(pty.WinSize.new(24, 80)))?
+    defer { let _ = pty.Pty.close(move p) }
+    p.write_all("echo hi from a terminal; exit\n")?
+    let out = std.bytes.Bytes.new()
+    while p.read_within(mut out, std.time.seconds(2))? > 0 {}
+    out.to_str()?.clone()
+}
+```
+
+`Pty.spawn` returns a linear `Pty`, which you end with `close` or `kill_and_close`. Both return an `ExitStatus`. `read_within` appends what the program printed, including the echo of what you typed, and returns 0 once the program has exited. It fails with `TimedOut` if nothing arrives in time. `resize` changes the window size, `signal` sends `Interrupt` and the like, and `line_mode` tells you when the program has turned echo off to read a password.
 
 ## Standard input and output
 
@@ -311,6 +420,60 @@ test "a client and a server on the in-memory network" {
 Listening on port 0 picks any free port, and `local_port` returns its number. `ListenOptions` sets `backlog`, `reuse_addr`, `reuse_port` and `v6_only`. For UDP, make a socket with `Net.socket(family, .Datagram)`, `bind` it, and use `send_to` and `recv_from`. DNS lookups go through a separate service, `std.sys.Dns`.
 
 To wait on many sockets in one thread, register each one's descriptor with `std.sys.Poll` under a token. `wait` then returns the ones that are ready. It uses epoll on Linux and kqueue on macOS. Most programs don't need this; they're better served by the [`http`](http) package, or by [tasks](structured-concurrency) that each block on one connection.
+
+## Unix-domain sockets
+
+For programs on the same machine, `std.sys.Unix` opens sockets named by a file path instead of a port. `listen(path, backlog)`, `connect(path)` and `accept(listener)` work like their `Net` versions, and the sockets they return are ordinary `std.os.Fd` values that you `send`, `recv_upto` and close through `std.sys.Net`. `pair()` gives you two sockets already connected to each other, with no path at all. `peer(fd)` returns the user and group IDs, and on Linux the process ID, of the program at the other end, so a server can check who's asking. `std.sys.Host` includes the real layer, `std.sys.Unix.Live`. It works on Linux and macOS. On Windows and WebAssembly, every call fails.
+
+```blood
+test "a connected pair of sockets" {
+    provide { std.sys.Unix.Live, std.sys.Net.Live } {
+        let (a, b) = std.sys.Unix.pair()?
+        defer std.sys.Net.close_quiet(move a)
+        defer std.sys.Net.close_quiet(move b)
+        std.sys.Net.send(a, "ping")?
+        let rx = std.bytes.Bytes.with_capacity(16)
+        let _ = std.sys.Net.recv_upto(b, mut rx, 16)?
+        assert rx.to_str()? == "ping"
+        let who = std.sys.Unix.peer(b)?
+        assert std.os.current_euid() == .Some(who.uid())
+    }
+}
+
+fn hello_over(path: str) -> str needs { std.sys.Unix, std.sys.Net } fails { std.sys.IoError, std.Malformed } {
+    let listener = std.sys.Unix.listen(path, 4)?
+    defer std.sys.Net.close_quiet(move listener)
+    let client = std.sys.Unix.connect(path)?
+    defer std.sys.Net.close_quiet(move client)
+    let server = std.sys.Unix.accept(listener)?
+    defer std.sys.Net.close_quiet(move server)
+    std.sys.Net.send(client, "hello")?
+    let rx = std.bytes.Bytes.with_capacity(16)
+    let _ = std.sys.Net.recv_upto(server, mut rx, 16)?
+    rx.to_str()?.clone()
+}
+
+test "listen on a path" {
+    provide { std.sys.Unix.Live, std.sys.Net.Live, std.sys.SystemFs } {
+        let path = "/tmp/blood-docs-files.sock"
+        std.sys.Fs.remove(path) ?? ()
+        let got = hello_over(path)?
+        std.sys.Fs.remove(path)?
+        assert got == "hello"
+    }
+}
+```
+
+`listen` never deletes anything. If a file already exists at `path`, it fails, so remove the old one first, and remove yours after closing the listener. `listen_with_mode(path, backlog, mode)` sets the socket file's permissions as it's created, which is how you keep other users out. `connect` fails with `NotFound` when there's no file, and with `Other { code: ECONNREFUSED }` when nothing is listening on it. A write to a socket whose other end has closed fails with `BrokenPipe` instead of killing the program. `pair_nonblocking()` is `pair` with both ends non-blocking.
+
+## Faster file and socket calls
+
+A few calls trade safety or portability for speed. Each has a condition you have to meet:
+
+- On Linux, `std.sys.Uring.open(listener)` sets up io_uring for a listening socket (it takes the `NativeSocketFd` that `Net.native_fd` returns). It returns `.None` on other systems, and also on Linux when seccomp or an old kernel blocks io_uring, so always keep a fallback to `std.sys.Poll`.
+- `Net.connect_start(addr)` starts a TCP connection without waiting. It returns `.Connected { fd }` or `.InProgress { fd }`. For `InProgress`, wait until the socket is writable, for example with `Poll`, then call `Net.connect_finish(fd)`.
+- `Fs.mmap_ro_os` and `Fs.mmap_ro_fd` are only safe for files nobody else writes while you read them. For a file another process may change, use `Fs.mmap_shm_ro_fd`, which returns a `std.SharedReadMap` that you read through atomic loads.
+- `std.os.SyncMode.Ordered` flushes faster than `.Stable`. On Linux it's `fdatasync`. On macOS it only keeps writes in order, so a power cut can still lose the last ones. Use `.Stable` when the data must survive one.
 
 ## In main
 

@@ -72,3 +72,10 @@ test "unaudited: the warning's names and everything listed under Cryptography, n
     assert !u.contains("csv")
     assert !u.contains("std.crypto")
 }
+
+test "a README's alpha status line marks the package early, wherever else alpha appears" {
+    assert readme_says_alpha("# svg\n\n**Status:** alpha · `caps: []`\n")
+    assert readme_says_alpha("# pdf\n\n**Status:** `alpha` (early / foundational subset)\n")
+    assert !readme_says_alpha("# csv\n\n**Status:** stable\n\nSorts alpha before beta.\n")
+    assert !readme_says_alpha("# x\n\nThe alpha channel is kept.\n")
+}

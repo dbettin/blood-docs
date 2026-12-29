@@ -9,12 +9,13 @@ A Blood package is a folder with a `package.blood` in it. The file holds the pac
 
 | Section | Fields |
 |---|---|
-| [package.blood](#package-blood) | `name` `version` `entry` `src` `deps` `test_deps` `caps` `test_caps` `grants` `ffi` `batches` `unloaded` `toolchain` `trust` |
+| [package.blood](#package-blood) | `name` `version` `entry` `src` `deps` `test_deps` `caps` `test_caps` `grants` `ffi` `windows` `batches` `unloaded` `toolchain` `trust` |
 | [Dep](#dep) | `name` `source` `caps` `allow_ffi` `allow_callbacks` |
 | [Git sources](#git-sources) | `url` `tag` `branch` `rev` `path` `version` `hash` |
 | [Grant](#grant) | `via` `caps` `allow_ffi` `allow_callbacks` |
 | [Capabilities](#capabilities) | `.Fs` `.Net` `.Process` `.Env` `.Stdio` `.Tty` `.Clock` `.Random` `.Db` `.Scheduler` |
 | [Ffi and Link](#ffi-and-link) | `symbols` `common` `macos` `linux` `windows` `c_sources` `include_dirs` `c_flags` `libs` `lib_dirs` `frameworks` `ld_flags` |
+| [Windows](#windows-executable-details) | `icon` `product` `description` `company` `copyright` |
 | [Batch](#batch) | `name` `include` `exclude` `marks` |
 | [workspace.blood](#workspace-blood) | `members` `toolchain` `grants` `default` |
 | [package.lock](#package-lock) | `schema_version` `root_digest` `deps` |
@@ -79,7 +80,7 @@ Package {
 | Field | Type | Default | Means |
 |---|---|---|---|
 | `name` | `str` | required | The [package's name](#names) |
-| `version` | `str` | `"0.1.0"` | Its version, as `"X.Y.Z"` |
+| `version` | `str` | `"0.1.0"` | Its version, as `"X.Y.Z"`. A Windows build needs each part to be at most 65535 |
 | `entry` | `str` | none | The function `blood run` and `blood build` start, such as `"app.main"` |
 | `src` | `str` | `""` | A subfolder holding the sources, inside the package |
 | `deps` | `[Dep]` | `[]` | [Dependencies](#dep) |
@@ -88,6 +89,7 @@ Package {
 | `test_caps` | `[Cap]` | not set | Extra [capabilities](#capabilities) for its tests |
 | `grants` | `[Grant]` | `[]` | [Approvals](#grant) for dependencies of dependencies. Only the root manifest's count |
 | `ffi` | `Ffi` | none | The [C symbols](#ffi-and-link) it may call or export, and how to link them |
+| `windows` | `Windows` | none | The [icon and file details](#windows-executable-details) of a Windows program built from this package |
 | `batches` | `[Batch]` | code, then tests | [Which files load together](#batch), in order |
 | `unloaded` | `[str]` | `[]` | Patterns for `.blood` files in the folder that shouldn't load |
 | `toolchain` | `str` | `""` | The [compiler version](packages#compiler-version). Goes in `workspace.blood` instead when there is one |
@@ -207,9 +209,43 @@ A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 | `c_flags` | `-I`, `-D`, `-U`, `-W`, `-O` and `-std=` flags, plus `-fPIC`, `-fobjc-arc`, `-fno-objc-arc`, `-fno-strict-aliasing`, `-fno-common`, `-fsigned-char`, `-funsigned-char`, `-pthread`, `-fvisibility=hidden`, `-ffp-contract=off`, `-fno-fast-math`, `-fwrapv`, `-ffunction-sections`, `-fdata-sections`, `-fno-unwind-tables`, `-fno-asynchronous-unwind-tables`, `-fno-exceptions`, `-fno-rtti`, `-g` and `-w`. They apply to this package's C only |
 | `libs`, `lib_dirs` | Libraries to link, such as `"z"`, and folders to look in |
 | `frameworks` | Apple frameworks |
-| `ld_flags` | `-L`, `-Wl,-rpath,`, `-pthread`, `--export-memory` and `--allow-undefined` |
+| `ld_flags` | `-L`, `-Wl,-rpath,`, `-pthread`, `--export-memory` and `--allow-undefined`. In `windows` only, also `-Wl,/SUBSYSTEM:WINDOWS` and `-Wl,/DELAYLOAD:<name>.dll` |
 
 Blood refuses any other flag, because some compiler and linker flags can run code or write files. Write each flag as one string: `"-Iinclude"`, not `"-I", "include"`. Paths are relative to the package and can't leave it. The one exception: `-I`, `-L` and `-rpath` may name `/usr/include`, `/usr/lib`, their `/usr/local` versions, or Homebrew's under `/opt/homebrew`.
+
+The two Windows linker flags are for desktop programs. `-Wl,/SUBSYSTEM:WINDOWS` builds a program that starts without a console window. `-Wl,/DELAYLOAD:<name>.dll` loads that DLL the first time the program calls into it, instead of at startup. The name must be a bare file name ending in `.dll`, such as `"-Wl,/DELAYLOAD:dwmapi.dll"`. In `common`, `linux` or `macos`, Blood refuses both.
+
+## Windows executable details
+
+Every Windows program Blood builds carries the package's `name` and `version` in its file properties. That's why a Windows build refuses a version with a part above 65535: `invalid package version '70000.0.0' for Windows VERSIONINFO`. To add an icon and the other details Explorer shows, set `windows` in the package that holds the program's `entry`:
+
+```blood show title="package.blood"
+Package {
+    name: "notes"
+    version: "1.4.0"
+    entry: "notes.main"
+    windows: Windows {
+        icon: "assets/notes.ico"
+        product: "Notes"
+        description: "Notes for Windows"
+        company: "Example Co"
+        copyright: "Copyright (c) 2026 Example Co"
+    }
+    ffi: Ffi {
+        windows: Link { ld_flags: ["-Wl,/SUBSYSTEM:WINDOWS"] }
+    }
+}
+```
+
+| `Windows` field | Means |
+|---|---|
+| `icon` | An `.ico` file inside the package, with at most 64 images and 4 MiB |
+| `product` | Product name |
+| `description` | File description |
+| `company` | Company name |
+| `copyright` | Copyright notice |
+
+Every field is optional, but one you write can't be empty, and each text is at most 512 UTF-16 code units. `windows` needs no `ffi` and no resource compiler. Other targets ignore it. A missing icon file fails the Windows link with `file not found`.
 
 ## Batch
 

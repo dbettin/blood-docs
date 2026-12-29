@@ -48,6 +48,19 @@ On an ordinary function, `@budget` is checked at run time instead, and going ove
 | `max_heap_allocs` | Heap allocations |
 | `max_buffer_copies` | Copies of buffers |
 
+### Fixed limits
+
+Two more limits apply to every `const`, and `@budget` can't raise them. Compile-time code can build at most 64 MiB of strings, buffers and other data in total, counting what it has already thrown away. Past that, the error says `VM byte cap spent (67108864)`. And calls can nest at most 4,096 deep, so deep recursion fails with `host_depth_limit`:
+
+```blood refused=invalid_const_expression
+pub fn depth(n: u64) -> u64 { if n == 0 { 0 } else { 1 + depth(n - 1) } }
+
+@budget(max_steps: 500_000_000)
+const DEEP: u64 = depth(5000)
+```
+
+`depth(4000)` works. For deeper data, write the function as a loop.
+
 ## Derives
 
 `@derive` runs a Blood function at compile time. That function receives the shape of your type and returns the code to add. [Derive](derive#writing-a-deriver) shows how to write one.
@@ -80,3 +93,52 @@ match std.os.target() {
     _ => use_poll()
 }
 ```
+
+### Code that exists on some systems
+
+`@target(os: ...)` marks code that only exists on the systems you list: `"linux"`, `"macos"`, `"windows"` or `"wasm"`. Repeat `os:` for more than one. It goes on an `extern service`, one of its operations, an [`@export` or `@c_fn`](ffi#exporting-blood-to-c) function, or a [test](testing). Ordinary code stays portable and branches on `std.os.target()`, and a `@target` test checks each branch on its own system:
+
+```blood
+pub fn line_ending() -> str {
+    match std.os.target() {
+        .Windows => "\r\n"
+        _ => "\n"
+    }
+}
+
+@target(os: "windows")
+test "Windows ends lines with CRLF" { assert line_ending() == "\r\n" }
+
+@target(os: "linux", os: "macos")
+test "Linux and macOS end lines with LF" { assert line_ending() == "\n" }
+```
+
+On an ordinary function, Blood refuses `@target` with `unsupported_type`:
+
+```blood refused=unsupported_type
+@target(os: "linux")
+pub fn only_on_linux() -> u64 { 1 }
+```
+
+Call a `@target` service from portable code through a `match` on `std.os.target()`. On a build for another system, the branch disappears and the call goes with it, so this program also builds for Windows and WebAssembly:
+
+```blood show title="main.blood"
+@target(os: "linux", os: "macos")
+extern service Pid {
+    fn getpid() -> i32 = "getpid"
+}
+
+pub fn pid() -> i32 needs { Pid } { Pid.getpid() }
+
+pub fn main() needs { std.sys.Stdio } {
+    provide { Pid } {
+        let p = match std.os.target() {
+            .Linux | .MacOs => pid()
+            _ => 0
+        }
+        std.sys.Stdio.write_out("pid $p\n") ?? ()
+    }
+}
+```
+
+The package lists the symbol, as in `ffi: Ffi { symbols: ["getpid"] }`. Blood prunes each function on its own. If a call to `getpid` can still be reached on Windows, for example when `main` calls `pid()` outside the `match`, `blood build --target windows-x64` refuses it with `emit`: `foreign symbol 'getpid' is @target(os = "linux", os = "macos") and reachable on x86_64-pc-windows-msvc`. `blood check` doesn't catch this; only a build for that target does. An `@export` or `@c_fn` function built for a system outside its list isn't exported, and its body becomes a trap.

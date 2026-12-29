@@ -190,6 +190,8 @@ LIB="$X/crt/lib/x86_64;$X/sdk/lib/um/x86_64;$X/sdk/lib/ucrt/x86_64" \
 
 Name the output `app.exe` yourself. The older SDK version in the command is there because xwin 0.7.0 refused the default one (`unable to find x86_64 headers for Win11SDK_10.0.26100`). Like every x86-64 target, `windows-x64` builds for AVX2 CPUs unless you set `BLOOD_CPU`. `windows-arm64` wasn't tried for these docs. Upstream describes it as cross-compiled and checked for its ABI, but never run on real hardware.
 
+A Windows program gets its file version from the package's `version`, so each part must be at most 65535. To give it an icon, product name and other file details, set [`windows`](package-format#windows-executable-details) in `package.blood`. For a desktop program that shouldn't open a console window, add `-Wl,/SUBSYSTEM:WINDOWS` to [`ffi.windows.ld_flags`](package-format#ffi-and-link). `-Wl,/DELAYLOAD:<name>.dll` is allowed there too.
+
 ### macOS and Apple devices
 
 Apple targets build on a Mac with Xcode or the Command Line Tools. Blood gets each SDK from `xcrun`. To use a different one, set `BLOOD_MACOSX_SDK`, `BLOOD_IOS_SDK`, `BLOOD_IOS_SIMULATOR_SDK`, `BLOOD_MACCATALYST_SDK`, `BLOOD_TVOS_SDK`, `BLOOD_TVOS_SIMULATOR_SDK`, `BLOOD_XROS_SDK`, `BLOOD_XROS_SIMULATOR_SDK`, `BLOOD_WATCHOS_SDK` or `BLOOD_WATCHOS_SIMULATOR_SDK` to its path.

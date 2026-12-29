@@ -65,6 +65,39 @@ test "for else" {
 }
 ```
 
+## Writing your own iterator
+
+`for` walks slices, arrays and `Vec`s directly. For anything else, write a value that implements `std.Iter<T>`: its `next` returns `.Some(item)` for each step and `.None` when it's done. Ranges like `0..4` work this way, and so does your own type:
+
+```blood
+pub struct Countdown { n: u64 }
+
+impl std.Iter<u64> for Countdown {
+    fn next(mut s: Self) -> Option<u64> {
+        if s.n == 0 { return .None }
+        s.n -= 1
+        .Some(s.n + 1)
+    }
+}
+
+test "for over a custom iterator" {
+    let seen: Vec<u64> = []
+    for x in (Countdown { n: 3 }) { seen.push(x) }
+    let want: Vec<u64> = [3, 2, 1]
+    assert seen == want
+}
+```
+
+There are no lazy adapters like `Map` or `Filter`, because a struct can't hold a closure that captures variables yet. To filter and transform in one pass, use a [comprehension](#comprehensions), a `for` loop, or `std.iter.filter_map_fold`, which keeps, transforms and folds a slice without building a `Vec` in between:
+
+```blood
+test "filter, map and fold in one pass" {
+    let xs: [u64; 5] = [1, 2, 3, 4, 5]
+    let sum = std.iter.filter_map_fold(xs, 0, { x => x % 2 == 1 }, { x => x * x }, { move acc, move y => acc + y })
+    assert sum == 35
+}
+```
+
 ## while
 
 ```blood

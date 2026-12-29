@@ -100,6 +100,21 @@ test "wrapping hash step" {
 | `BLOOD_THREADS=N` | Width of the task pool, `1` to `4096`, up to `Tasks.carrier_limit()`. `0` or an invalid value falls back to the CPU count |
 | `BLOOD_JOBS=N`, `BLOOD_OBJ_CACHE=0` | Compiler workers; turn off the object cache |
 
+### Profile-guided optimization
+
+PGO takes four steps: build an instrumented program, run it on typical input, merge the raw profiles, and build again with the merged profile:
+
+```sh
+blood build app.main --pgo generate -o app-gen
+./app-gen                                   # writes default_*.profraw here
+llvm-profdata-19 merge -o merged.profdata *.profraw
+blood build app.main --pgo use=merged.profdata -o app
+```
+
+`--pgo generate=DIR` writes the `.profraw` files to `DIR` instead of the current folder. Blood doesn't ship `llvm-profdata`. Blood compiles through your Clang, so the merge needs the `llvm-profdata` from the same LLVM release as that Clang: `llvm-profdata-19` for `clang-19`, as above. With Apple's Clang on macOS, run `xcrun llvm-profdata merge` instead of Homebrew's. If the versions don't match, `--pgo use=` fails and the error names the `llvm-profdata` to use. Passing an unmerged `.profraw` to `--pgo use=` fails the same way.
+
+`blood profile --profdata PATH` shows which functions ran most. It takes a `.profdata` file, a `.profraw` file or a folder of them, and merges raw files itself. It finds an `llvm-profdata` near your Clang or on your `PATH`. To pick a specific one, set `BLOOD_LLVM_BIN` to the folder that holds it, such as `BLOOD_LLVM_BIN=/usr/lib/llvm-19/bin`.
+
 ## Avoiding copies
 
 Blood never adds hidden reference counting or copy-on-write. Some calls do clone, though, because their signature returns an owned value. Each of these has a form that borrows instead:

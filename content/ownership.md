@@ -85,6 +85,26 @@ pub fn first_len(mut v: Vec<str>) -> u64 {
 }
 ```
 
+### Views of numbers and bools
+
+A pattern, or `??` and `?` on an `Option` or other enum, copies a view of `()`, a `bool`, an integer or a float into a plain value. The borrow ends right there, so you can change the map in the next line:
+
+```blood
+pub fn bump(mut counts: Map<str, u64>, word: str) {
+    let n = counts.get_view(word) ?? 0
+    counts.insert(word.clone(), n + 1)
+}
+
+test "scalar views become values" {
+    let counts: Map<str, u64> = Map.new()
+    bump(mut counts, "a")
+    bump(mut counts, "a")
+    assert (counts.get_view("a") ?? 0u64) == 2
+}
+```
+
+The value stays a view when you ask for one: a `let n: view u64` annotation, an expected type of `view u64`, a binding that is lent on as a view, or `for x in mut xs`. Refined types such as `std.text.Char`, `str`, slices and `@derive(Copy)` structs stay views too.
+
 ## Where views come from
 
 The values a view may point into are called its origins. A function can return a view of its parameters. The caller's arguments then stay borrowed for as long as it uses the result:
@@ -119,7 +139,7 @@ test "clone is visible" {
 }
 ```
 
-To get an owner from a view, use `.to_owned()` for a `view T`, or `.to_vec()` for a slice.
+To get an owner from a view, use `.to_owned()` for a `view T`, or `.to_vec()` for a slice. A view of a number or `bool` that comes out of a pattern, `??` or `?` is already a plain value ([views of numbers and bools](ownership#views-of-numbers-and-bools)).
 
 Most of the time you borrow: pass a plain parameter, or keep a view with `v[i]` or `get_view`. If the caller is done with a value, move it. You often don't have to write `move`, because the last use of a local moves it automatically. Copy with `.clone()`, `.to_owned()` or `.to_vec()` only when neither works.
 

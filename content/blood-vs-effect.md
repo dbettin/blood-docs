@@ -26,7 +26,7 @@ The Effect examples use Effect 4.2.2 and TypeScript 7.1 with `@effect/vitest`. T
 | Concurrency | Tasks on a pool of threads, across every core | Fibers taking turns on one JavaScript thread |
 | Cancelling | At the task's next sleep, wait or check | Between any two steps of an effect |
 | Resources | Linear types and `defer` | `acquireRelease` and `Scope` |
-| Retries | [`pkg/schedule`](https://github.com/anomalyco/blood/tree/HEAD/pkg/schedule) | `Schedule` |
+| Retries | [`pkg/schedule`](https://github.com/anomalyco/blood/tree/HEAD/pkg/schedule), see [Retries and cron](retries) | `Schedule` |
 | Code style | Plain function bodies with `?` | `Effect.gen` with `yield*`, or `pipe` |
 | Packages | About 90 in the Blood repository, added with `blood pkg add` | npm, plus Effect's own schema, HTTP, SQL, RPC and tracing modules |
 

@@ -185,6 +185,52 @@ test "a patch updates only the fields it was given" {
 
 `sql.migrate` runs each new version in its own transaction and records it, with a checksum, in `schema_migrations`. It returns how many versions it applied. If you change a migration that has already run, `sql.migrate` fails with `MigrationMismatch`. Migrations only go forward. Versions must be positive and ascending, and only one migrator may run at a time. A script with its own `BEGIN` or `COMMIT` fails with `Usage`.
 
+## Rebuilding a SQLite table in a migration
+
+SQLite can't change most column definitions in place, so you rebuild the table: create a new one, copy the rows, drop the old one and rename. While the old table is gone, rows that point at it break their foreign keys. SQLite ignores `PRAGMA foreign_keys` inside a transaction, so since 0.0.26 `sql.migrate` handles it for you. Start the migration with `PRAGMA foreign_keys = OFF` and, if you like, end it with `PRAGMA foreign_keys = ON`:
+
+```blood
+test "a migration rebuilds a table with foreign keys off" {
+    provide { std.sys.Clock.Live, sql.sqlite.Memory } {
+        let migrations: Vec<sql.Migration> = [
+            sql.Migration { version: 1, name: "create", up: "
+                CREATE TABLE users(id INTEGER PRIMARY KEY, name TEXT);
+                CREATE TABLE orders(id INTEGER PRIMARY KEY, user_id INTEGER NOT NULL REFERENCES users(id));
+                INSERT INTO users(id, name) VALUES (1, 'Ada');
+                INSERT INTO orders(id, user_id) VALUES (10, 1);
+            " },
+            sql.Migration { version: 2, name: "users_name_not_null", up: "
+                PRAGMA foreign_keys = OFF;
+                CREATE TABLE users_new(id INTEGER PRIMARY KEY, name TEXT NOT NULL DEFAULT '');
+                INSERT INTO users_new(id, name) SELECT id, coalesce(name, '') FROM users;
+                DROP TABLE users;
+                ALTER TABLE users_new RENAME TO users;
+                PRAGMA foreign_keys = ON;
+            " },
+        ]
+        assert sql.migrate(migrations)? == 2
+        assert sql.scalar<i64>("SELECT count(*) FROM orders JOIN users ON users.id = orders.user_id", [])? == 1
+
+        let orphan: Vec<sql.Migration> = [
+            sql.Migration { version: 3, name: "drop_users", up: "PRAGMA foreign_keys = OFF; DELETE FROM users" },
+        ]
+        assert (try sql.migrate(orphan)) is .Err(sql.Error.ForeignKeyViolation)
+
+        let mid_way: Vec<sql.Migration> = [
+            sql.Migration { version: 3, name: "bad", up: "DELETE FROM orders; PRAGMA foreign_keys = OFF" },
+        ]
+        assert (try sql.migrate(mid_way)) is .Err(sql.Error.Usage)
+        assert (try sql.exec("DELETE FROM missing", [])) is .Err(sql.Error.Usage)
+    }
+}
+```
+
+`sql.migrate` strips the pragmas from the script and runs the rest in a write transaction opened by `sql.Db.begin_with_foreign_keys`, which sets foreign keys for that transaction only and restores the previous setting afterwards. The checksum still covers the script as you wrote it. When the migration turns foreign keys from on to off, `sql.migrate` runs `PRAGMA foreign_key_check` just before commit. If any row in the database points at a missing parent, the migration rolls back and fails with `ForeignKeyViolation`.
+
+The setter must be the first statement, written `PRAGMA foreign_keys = OFF` or `PRAGMA main.foreign_keys = OFF` (`ON`, `true`, `1` and the like also work). The only other one allowed is a final `ON` after a leading `OFF`. Any other `PRAGMA foreign_keys` setter in a pending migration, such as one in the middle of the script or a second one, fails with `Usage` before any pending migration runs. Reading the setting with `PRAGMA foreign_keys` is fine. Migrations that have already run aren't checked again.
+
+If you wrote your own `sql.Db` layer without `..`, it has to implement `begin_with_foreign_keys` for these migrations to work. The default fails with `Usage`, and so does `sql.ReadOnly`. Layers that forward with `..` pass it through.
+
 ## Batches and middleware
 
 `sql.batch()` queues several queries and runs them in order with one call to the database layer. You must run or discard a batch; the compiler rejects code that drops one without doing either. On SQLite a batch isn't atomic, so use `b.run_in(tx)` inside a transaction when it must be all or nothing.
@@ -206,6 +252,104 @@ These layers wrap the database layer you provide:
 | `sql.QueryBudget(max)` | Caps the number of queries in its scope |
 | `sql.SlowLog(threshold_ms)` | Logs queries that take at least `threshold_ms` to `std.Log` under `sql.slow` |
 
+## Using PostgreSQL directly
+
+`sql.pg` is built on the `pg` package, a PostgreSQL wire-protocol client you can also use on its own. Reach for it when you need what `sql.Db` doesn't offer: pipelines, `COPY`, `LISTEN` and `NOTIFY`, or PostgreSQL types such as `uuid`. Like `sql.pg`, it uses Blood's early, unaudited TLS and cryptography, so don't use it in production.
+
+Add it with `blood pkg add pg`, which prints the `Dep` and `Grant` lines it needs. `pg.connect(config)` opens one `pg.Conn`. A connection is linear, so you must end it with `c.close()`. Its methods fail with `pg.Error`, and a server error arrives as `pg.Error.Server(srv)`.
+
+```blood show
+pub fn main() -> u8 needs { std.sys.Net, std.sys.Dns, std.sys.Poll, std.sys.Clock, std.sys.Random, std.sys.TlsRoots } {
+    let config = pg.Config { host: "localhost", user: "app", password: "secret", database: "app" }
+    let .Ok(c) = (try pg.connect(config)) else { return 1 }
+    let ok = (try pipeline(mut c)).is_ok()
+    c.close()
+    if ok { 0 } else { 1 }
+}
+```
+
+`pg.Config.from_url("postgres://...")` reads the same settings from a URL.
+
+### Pipelines
+
+A `pg.Pipeline` sends several statements in one round trip, behind a single `Sync`. `c.run_pipeline(move p)` returns one `pg.PipelineResult` per statement, in order:
+
+```blood show
+fn pipeline(mut c: pg.Conn) -> i64 needs { std.sys.Net, std.sys.Poll } fails { pg.Error } {
+    let p = pg.Pipeline.new()
+    p.add_exec("INSERT INTO events(kind) VALUES ($1)", [pg.Param.text("signup")])
+    p.add_exec("INSERT INTO events(kind) VALUES ($1)", [pg.Param.text("login")])
+    p.add_query("SELECT count(*) FROM events", [])
+    let results = c.run_pipeline(move p)?
+    let total: i64 = 0
+    for r in results {
+        match r {
+            .Exec { rows_affected } => total += rows_affected,
+            .Query(_) => (),
+            .Error(srv) => fail pg.Error.Server(srv.clone()),
+            .Aborted => (),
+        }
+    }
+    total
+}
+```
+
+Without an explicit `BEGIN`, PostgreSQL runs the whole pipeline as one implicit transaction. If a statement fails, its slot is `.Error(srv)`, the statements after it are `.Aborted`, and the earlier ones roll back even though their slots say `.Exec` or `.Query`. A pipeline is linear too: run it or call `p.discard()`.
+
+### Bulk loading with `COPY`
+
+`c.copy_in_chunks(sql, chunks)` runs a `COPY ... FROM STDIN` and returns the number of rows loaded:
+
+```blood show
+fn copy_rows(mut c: pg.Conn) -> u64 needs { std.sys.Net, std.sys.Poll } fails { pg.Error } {
+    c.copy_in_chunks("COPY events(kind) FROM STDIN", [std.bytes.of_str("signup\nlogin\n")])?
+}
+```
+
+To stream data without holding it all in memory, use `c.copy_in(sql, |mut buf| ...)`, which calls your function for each chunk until it returns `false`. If the function fails, the `COPY` is cancelled and its error comes back to you. `pg.CopyIn.open` gives you a writer to push chunks into yourself. `c.copy_out(sql, |chunk| ...)` and `c.copy_out_chunks(sql)` read a `COPY ... TO STDOUT`.
+
+### Listening for notifications
+
+`c.listen(channel)` subscribes the connection, and `c.notify(channel, payload)` sends a notification. `c.poll_notification()` returns the next `pg.Notification` that has arrived, or `None` at once if there isn't one. It never waits for the network:
+
+```blood show
+fn listen(mut c: pg.Conn) -> Vec<str> needs { std.sys.Net, std.sys.Poll } fails { pg.Error } {
+    c.listen("jobs")?
+    c.notify("jobs", "42")?
+    let got: Vec<str> = []
+    while c.poll_notification()? is .Some(n) {
+        got.push(n.payload)
+    }
+    got
+}
+```
+
+The connection keeps at most `max_queued_notifications` waiting (1024 by default) and drops the oldest past that. `c.dropped_notifications()` counts how many it dropped.
+
+### Prepared statements and UUIDs
+
+`c.query(sql, params, stmt_id, prepare)` and `c.exec(...)` take a statement id. With a non-zero id and `.Auto`, the connection prepares the statement once and reuses it, keeping up to `max_cached_stmts` (128 by default). Use `0` and `.None` for a one-off statement. The id is only a lookup key: a reused id with different SQL runs unprepared instead of running the wrong statement.
+
+Since 0.0.26, UUIDs are `std.Uuid`. Pass one with `pg.Param.uuid(u)` and read one back with `pg.decode_uuid(text)`. Result cells are raw text bytes, or `None` for `NULL`:
+
+```blood show
+const EVENT_BY_ID: u64 = 1u64
+
+fn cached(mut c: pg.Conn, id: std.Uuid) -> pg.QueryResult needs { std.sys.Net, std.sys.Poll } fails { pg.Error } {
+    c.query("SELECT kind FROM events WHERE id = $1", [pg.Param.uuid(id)], EVENT_BY_ID, .Auto)?
+}
+
+fn read_id(r: pg.QueryResult) -> std.Uuid fails { pg.Error } {
+    let .Some(cell) = r.rows[0][0].clone() else { fail pg.Error.Codec("null id") }
+    let s = try { std.text.from_utf8(cell)? } catch { std.Malformed { .. } => fail pg.Error.Codec("bad utf-8") }
+    pg.decode_uuid(s)?
+}
+```
+
+After you change the schema at runtime, call `c.clear_stmt_cache()`. `DISCARD ALL` and `DEALLOCATE` clear it for you. Other typed parameters include `pg.Jsonb`, `pg.Timestamptz`, `pg.Date`, `pg.Numeric`, `pg.Bytea`, `pg.IntArray` and `pg.TextArray`, each with a `to_param()`.
+
+`Config.max_pipeline_rx_bytes` caps how much the connection buffers from the server while it is still sending a query, pipeline or `COPY`. The default is 64 MiB. Since 0.0.26, `0` means a cap of zero bytes, not the default. Set `65536` to get the old 64 KiB cap.
+
 ## Errors and limits
 
 | `sql.Error` | Meaning |
@@ -218,7 +362,7 @@ These layers wrap the database layer you provide:
 | `Decode` | A value or row didn't match the target type |
 | `Transaction` | The transaction is closed, unknown or broken |
 | `MigrationMismatch { version }` | An applied migration changed |
-| `Usage` | The call was used wrongly |
+| `Usage` | The call was used wrongly. On SQLite this includes a query on a table, column, index, view or trigger that doesn't exist |
 | `Internal` | An unexpected failure, such as a corrupt SQLite file or a full disk |
 
 - `sql.sqlite.Open` can lose the last few commits on power loss. Run `sql.sqlite.Sqlite.pragma_exec("synchronous = FULL")` after opening to flush every commit, at some cost in speed.
