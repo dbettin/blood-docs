@@ -287,7 +287,7 @@ priv fn head(s: Shell, a: Assets) -> web.Head {
     h.view_transitions = false
     h.favicon_svg("${a.dir}favicon.svg")
     h.preload_font("${a.dir}fonts/openmono-kinky-400.woff2")
-    h.preload_font("${a.dir}fonts/anton.woff2")
+    h.preload_font("${a.dir}fonts/openmono-cond-500.woff2")
     for css in a.css { h.stylesheet(css) }
     h.alternate(s.llms, "text/plain", "llms.txt")
     if s.md != "" { h.alternate(s.md, "text/markdown", "") }
