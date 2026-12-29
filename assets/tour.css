@@ -27,7 +27,7 @@
 .lt-dots li { margin: 0; }
 .lt-dots button { display: block; width: 18px; height: 18px; padding: 0; border: 0; background: none; cursor: pointer; position: relative; }
 .lt-dots svg { position: absolute; left: 50%; top: 50%; width: 10px; height: 14px; margin: -8px 0 0 -5px; overflow: visible; transition: transform .25s; }
-.lt-dots path { fill: var(--bg); stroke: var(--line-2); stroke-width: 56; stroke-linejoin: round; transition: fill .3s, stroke .3s; }
+.lt-dots path { fill: var(--bg); stroke: color-mix(in srgb, var(--ink-3) 75%, var(--bg)); stroke-width: 56; stroke-linejoin: round; transition: fill .3s, stroke .3s; }
 .lt-dots button:hover svg { transform: scale(1.25); }
 .lt-dots button:hover path, .lt-dots button.past path, .lt-dots button[aria-current] path { stroke: var(--red); }
 .lt-dots button.done path { fill: var(--red); stroke: var(--red); }
@@ -151,6 +151,7 @@
 .pd-body { padding: 14px 20px 20px; }
 .pd-field { display: flex; align-items: center; gap: 6px; padding: 5px; border: 1px solid var(--line-2); border-radius: 10px; background: var(--bg-2); transition: border-color .15s, box-shadow .15s; }
 .pd-field:focus-within { border-color: var(--red-line); box-shadow: 0 0 0 3px var(--red-soft); }
+.pd-form { display: contents; }
 .pd-field input { flex: 1; min-width: 0; padding: 6px 4px 6px 8px; font: 13px var(--mono); color: var(--ink); background: none; border: 0; outline: none; text-overflow: ellipsis; }
 #play-save-name { font: 15px var(--sans); }
 .pd-field input::selection { background: var(--red-soft); color: var(--ink); }
@@ -225,7 +226,9 @@
 }
 @media (max-width: 1000px) {
   .tour-bar { gap: 10px; padding: 0 12px 0 16px; }
-  .tour-name, .tour-links { display: none; }
+  .tour-links { display: none; }
+  /* The playground's name is its heading, so it stays for screen readers. */
+  .tour-name { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .tour-pick { flex: 1; max-width: none; margin-left: 4px; }
   .theme-btn { margin-left: auto; }
   .tour-track { padding: 2px 18px 10px; gap: 14px; }

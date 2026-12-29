@@ -16,7 +16,7 @@
     const start = () => { const n = ++run; play(root, mode, () => n !== run) }
     tabs.forEach((b) => b.addEventListener('click', () => {
       mode = b.dataset.v
-      tabs.forEach((t) => t.setAttribute('aria-selected', String(t === b)))
+      tabs.forEach((t) => t.setAttribute('aria-pressed', String(t === b)))
       start()
     }))
     root.querySelector('[data-replay]').addEventListener('click', start)

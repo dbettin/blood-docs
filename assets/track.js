@@ -1,18 +1,18 @@
 // The track above the tour: a small blood drop per step, and Hemo-chan, who hops between them.
 window.TourTrack = (root, titles, noun, onPick) => {
   const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/"/g, '&quot;')
-  const label = noun.toLowerCase()
   const DROP = 'M 494.75 307.37 A 20 20 0 0 1 529.25 307.37 L 648.24 509.99 A 158 158 0 1 1 375.76 509.99 Z'
   root.innerHTML = `
     <div class="lt-line">
       <div class="lt-rail"><div class="lt-fill"></div></div>
-      <ol class="lt-dots" aria-label="${noun}s">${titles.map((t, i) => `<li><button type="button" aria-label="${noun} ${i + 1}: ${esc(t)}" title="${i + 1}. ${esc(t)}"><svg viewBox="340 270 344 490" aria-hidden="true"><path d="${DROP}"/></svg></button></li>`).join('')}</ol>
+      <ol class="lt-dots">${titles.map((t, i) => `<li><button type="button" aria-label="${noun} ${i + 1}: ${esc(t)}" title="${i + 1}. ${esc(t)}"><svg viewBox="340 270 344 490" aria-hidden="true"><path d="${DROP}"/></svg></button></li>`).join('')}</ol>
       <svg class="lt-drip" viewBox="340 270 344 490" aria-hidden="true"><path d="${DROP}"/></svg>
       <div class="lt-mascot" aria-hidden="true"></div>
     </div>
-    <div class="lt-count" aria-live="polite" aria-label="${label}"><b>1</b> / ${titles.length}</div>`
+    <div class="lt-count" aria-hidden="true"><b>1</b> / ${titles.length}</div>
+    <p class="sr-only" role="status"></p>`
   const $ = (s) => root.querySelector(s)
-  const line = $('.lt-line'), dots = $('.lt-dots'), fill = $('.lt-fill'), count = $('.lt-count b'), drip = $('.lt-drip')
+  const line = $('.lt-line'), dots = $('.lt-dots'), fill = $('.lt-fill'), count = $('.lt-count b'), drip = $('.lt-drip'), said = $('[role="status"]')
   const buttons = [...dots.querySelectorAll('button')]
   // Without her rig the current step is still marked on the track.
   const { still } = window.BloodStage, { hop, mood } = window.BloodStage.mascot($('.lt-mascot'))
@@ -28,6 +28,8 @@ window.TourTrack = (root, titles, noun, onPick) => {
       if (i + 1 === n) b.setAttribute('aria-current', 'step'); else b.removeAttribute('aria-current')
     })
     count.textContent = n
+    // A screen reader hears where it is, without the whole lesson read again.
+    said.textContent = `${noun} ${n} of ${titles.length}: ${titles[n - 1]}`
     place()
   }
   function place() {

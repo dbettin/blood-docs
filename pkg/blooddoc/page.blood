@@ -86,6 +86,24 @@ priv fn text_of(h: [u8]) -> str {
     unescape(std.text.from_utf8_lossy(out.view_of()))
 }
 
+/// `html` without its `<a>` tags, for a `<summary>`, which a link inside would fight for focus.
+priv fn unlinked(html: str) -> str {
+    let h: [u8] = html
+    let out = std.bytes.Bytes.with_capacity(h.len())
+    let i: u64 = 0
+    while i < h.len() {
+        let open = i + 2 < h.len() && h[i] == '<' && h[i + 1] == 'a' && (h[i + 2] == ' ' || h[i + 2] == '>')
+        let close = i + 3 < h.len() && h[i] == '<' && h[i + 1] == '/' && h[i + 2] == 'a' && h[i + 3] == '>'
+        if open || close {
+            i = std.bytes.find_byte(h, i, h.len(), '>') + 1
+        } else {
+            out.push_byte(h[i])
+            i += 1
+        }
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
 /// The value of the attribute `key` (as `key="`) in the tag at `at`, or "".
 priv fn attr(h: [u8], at: u64, key: str) -> str {
     let close = std.bytes.find_byte(h, at, h.len(), '>')
@@ -216,7 +234,7 @@ priv fn push_entry(mut out: std.bytes.Bytes, ents: [Entry], k: u64, kind: str, o
             let (msig, mdoc) = split_sig(y.body)
             let one = first_sentence(mdoc)
             out.push_str("<li class=\"bd-m\" id=\"${y.id}\" data-n=\"${attr_escape(std.text.ascii_lower_str(y.name))}\"><details><summary><code class=\"bd-msig\">${short_sig(msig, x.name, o.prefixes)}</code>")
-            if one != "" { out.push_str("<span class=\"bd-one\">$one</span>") }
+            if one != "" { out.push_str("<span class=\"bd-one\">${unlinked(one)}</span>") }
             out.push_str("</summary><div class=\"bd-mbody\">$msig")
             if mdoc != "" { out.push_str("<div class=\"bd-doc\">$mdoc</div>") }
             if y.ex is .Some(e) { push_example(mut out, e, o.build) }

@@ -17,6 +17,12 @@ pub const JS: str = r##"// blooddoc: API reference pages. https://github.com/dbe
   const rows = $$('.bd-index tr', glance)
   const cards = $$('.bd-item')
   box.hidden = false
+  // What a screen reader hears: how many items the filter left, and what a button just did.
+  const said = document.createElement('p')
+  said.className = 'bd-sr'; said.setAttribute('role', 'status')
+  box.after(said)
+  let saying = 0
+  const say = (text, wait = 0) => { clearTimeout(saying); said.textContent = ''; saying = setTimeout(() => { said.textContent = text }, wait || 50) }
   box.addEventListener('input', () => {
     const words = box.value.toLowerCase().split(/\s+/).filter(Boolean)
     const hit = (n) => words.every((w) => n.includes(w))
@@ -25,6 +31,8 @@ pub const JS: str = r##"// blooddoc: API reference pages. https://github.com/dbe
       const own = hit(c.dataset.n) || $$('.bd-m', c).some((m) => hit(m.dataset.n))
       c.classList.toggle('bd-hide', words.length > 0 && !own)
     }
+    const n = rows.filter((r) => !r.classList.contains('bd-hide')).length
+    if (words.length) say(n ? `${n} of ${rows.length} items` : 'Nothing matches', 600); else say('')
   })
   box.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') { box.value = ''; box.dispatchEvent(new Event('input')) }
@@ -94,9 +102,12 @@ pub const JS: str = r##"// blooddoc: API reference pages. https://github.com/dbe
     out.hidden = false
   }
 
+  // The output box shows as the build starts, so a screen reader is listening when the result lands.
   const run = async (ex, button) => {
     if (button.classList.contains('bd-busy')) return
     button.classList.add('bd-busy')
+    const box = $('.bd-ex-out', ex)
+    if (box.hidden) { $('pre', box).replaceChildren(); $('.bd-ex-meta', box).textContent = 'compiling…'; box.hidden = false }
     const t0 = performance.now()
     try {
       const headers = ex.dataset.dep ? { 'X-Blood-Deps': ex.dataset.dep } : {}
@@ -122,7 +133,7 @@ pub const JS: str = r##"// blooddoc: API reference pages. https://github.com/dbe
     if (b.matches('.bd-ex-run')) return run(ex, b)
     if (b.matches('.bd-ex-copy')) {
       try { await navigator.clipboard.writeText(program(ex)) } catch { return }
-      b.textContent = 'Copied'; b.classList.add('bd-done')
+      b.textContent = 'Copied'; b.classList.add('bd-done'); say('Copied')
       setTimeout(() => { b.textContent = 'Copy'; b.classList.remove('bd-done') }, 1200)
       return
     }

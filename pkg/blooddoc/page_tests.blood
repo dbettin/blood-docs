@@ -11,7 +11,7 @@ priv fn figure(code: str) -> str { "<figure class=\"code\"><figcaption><span cla
 
 priv fn rendered() -> str {
     let bag = "${head("std-Bag", "std.Bag", "", "1 method")}${sig("pub struct std.Bag")}<p>A bag. It holds <code>u8</code>s.</p>\n"
-    let push = "${head("std-Bag-push", "std.Bag.push", " data-of=\"std.Bag\"", "")}${sig("pub fn std.Bag.push(mut b: std.Bag, x: u8) needs { std.sys.Clock }")}<p>Adds <code>x</code>. Then more.</p>\n<p class=\"bd-example\" data-main=\"pub fn main() needs { std.sys.Stdio }\">Example</p>\n${figure("let b = 1")}"
+    let push = "${head("std-Bag-push", "std.Bag.push", " data-of=\"std.Bag\"", "")}${sig("pub fn std.Bag.push(mut b: std.Bag, x: u8) needs { std.sys.Clock }")}<p>Adds <a href=\"#std-u8\"><code>x</code></a>. Then more.</p>\n<p class=\"bd-example\" data-main=\"pub fn main() needs { std.sys.Stdio }\">Example</p>\n${figure("let b = 1")}"
     let members = "<div class=\"ref-members\" id=\"of-std-Bag\">\n<p class=\"ref-sub\">Methods</p>\n$push<div class=\"table-wrap\"><table></table></div>\n</div>\n"
     let sink = "${head("std-Sink", "std.Sink", "", "")}${sig("pub trait std.Sink")}<p class=\"bd-example\" data-main=\"pub fn main()\" data-dep=\"csv\" data-top>Example</p>\n${figure("struct S {}")}${figure("let s = S {}")}"
     let owner = "<p class=\"ref-owner\" id=\"of-std-u8\">std.u8</p>\n${head("std-u8-half", "std.u8.half", "", "")}${sig("pub fn std.u8.half(x: u8) -&gt; u8")}"
@@ -51,6 +51,8 @@ test "a type's card holds its methods, each with a short signature and first sen
     assert out.contains("<code class=\"bd-msig\"><span class=\"t-fn\">push</span>(")
     assert !out.contains("bd-msig\">pub")
     assert out.contains("<span class=\"bd-one\">Adds <code>x</code>.</span>")
+    // A summary holds no links, which would fight it for focus; the doc below keeps them.
+    assert out.contains("Adds <a href=\"#std-u8\"><code>x</code></a>. Then more.")
     // A table inside a member list doesn't end it early.
     assert out.contains("<div class=\"table-wrap\"><table></table></div>")
     let close = out.find("</ul></details></article>") ?? 0

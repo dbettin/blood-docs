@@ -97,7 +97,7 @@ pub fn ring(total: u64, big: bool) -> str {
     let size: u64 = if big { 92 } else { 44 }
     let tone = if total >= 70 { "hi" } else if total >= 40 { "mid" } else { "lo" }
     // pathLength 100 makes the dash the score itself.
-    "<span class=\"ring $tone${if big { " big" } else { "" }}\" title=\"Score $total of 100\" style=\"--s:$total\"><svg viewBox=\"0 0 36 36\" width=\"$size\" height=\"$size\" aria-hidden=\"true\"><circle class=\"track\" cx=\"18\" cy=\"18\" r=\"15.5\" pathLength=\"100\"/><circle class=\"fill\" cx=\"18\" cy=\"18\" r=\"15.5\" pathLength=\"100\"/></svg><b>$total</b></span>"
+    "<span class=\"ring $tone${if big { " big" } else { "" }}\" title=\"Score $total of 100\" style=\"--s:$total\"><svg viewBox=\"0 0 36 36\" width=\"$size\" height=\"$size\" aria-hidden=\"true\"><circle class=\"track\" cx=\"18\" cy=\"18\" r=\"15.5\" pathLength=\"100\"/><circle class=\"fill\" cx=\"18\" cy=\"18\" r=\"15.5\" pathLength=\"100\"/></svg><b><span class=\"sr\">Score </span>$total<span class=\"sr\"> of 100</span></b></span>"
 }
 
 /// The small marks a package can carry.
@@ -240,11 +240,11 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
     out.push_str("<p class=\"grade-note\">Worked out from the source. <a href=\"#score\">See each line</a> or <a href=\"$base/scoring.html\">how it works</a>.</p></div>")
     out.push_str("<div class=\"grade rating\" data-rate=\"")
     pagelib.push_esc(mut out, l.id)
-    out.push_str(r##""><div class="grade-title">Your rating</div><div class="stars" role="radiogroup" aria-label="Rate this package">"##)
+    out.push_str(r##""><div class="grade-title">Your rating</div><div class="stars" role="group" aria-label="Rate this package">"##)
     for n in 1..6 {
-        out.push_str("<button type=\"button\" role=\"radio\" aria-checked=\"false\" data-n=\"$n\" aria-label=\"$n of 5\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.3 6.37L12 17.02 6.28 20.2l1.3-6.37L2.8 9.45l6.45-.75z\"/></svg></button>")
+        out.push_str("<button type=\"button\" aria-pressed=\"false\" data-n=\"$n\" aria-label=\"$n of 5 stars\"><svg viewBox=\"0 0 24 24\" width=\"26\" height=\"26\" aria-hidden=\"true\"><path d=\"M12 2.8l2.75 5.9 6.45.75-4.78 4.4 1.3 6.37L12 17.02 6.28 20.2l1.3-6.37L2.8 9.45l6.45-.75z\"/></svg></button>")
     }
-    out.push_str(r##"</div><p class="grade-note" data-summary>No ratings yet. Ratings come only from people who use this site.</p></div></section>
+    out.push_str(r##"</div><p class="grade-note" data-summary role="status">No ratings yet. Ratings come only from people who use this site.</p></div></section>
 "##)
 
     // Facts.
@@ -271,7 +271,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
 /// The score's lines as a table, for the end of a package page.
 pub fn score_table(base: str, s: pkglib.Score) -> str {
     let out = std.bytes.Bytes.new()
-    out.push_str("<h2 id=\"score\"><a class=\"anchor\" href=\"#score\" aria-hidden=\"true\">#</a>Score: ${s.total} of 100</h2>\n<p>Every package gets the same checks, read from its source at the commit above. <a href=\"$base/scoring.html\">How scores work</a>.</p>\n<div class=\"table-wrap\"><table class=\"score-lines\"><thead><tr><th>Check</th><th>Points</th><th>What was found</th></tr></thead><tbody>")
+    out.push_str("<h2 id=\"score\"><a class=\"anchor\" href=\"#score\" aria-hidden=\"true\" tabindex=\"-1\">#</a>Score: ${s.total} of 100</h2>\n<p>Every package gets the same checks, read from its source at the commit above. <a href=\"$base/scoring.html\">How scores work</a>.</p>\n<div class=\"table-wrap\"><table class=\"score-lines\"><thead><tr><th>Check</th><th>Points</th><th>What was found</th></tr></thead><tbody>")
     for p in s.parts {
         out.push_str("<tr><td>${pagelib.esc(p.label)}</td><td class=\"pts\"><span class=\"bar\" style=\"--w:${p.got * 100 / p.max}\"></span>${p.got}/${p.max}</td><td>${pagelib.esc(p.detail)}</td></tr>")
     }

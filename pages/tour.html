@@ -17,10 +17,10 @@
     </nav>
     <button class="theme-btn" id="tour-theme" type="button" aria-label="Switch light or dark theme"><svg viewBox="0 0 24 24" width="17" height="17" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><g stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v2.5M12 19.5V22M2 12h2.5M19.5 12H22M4.9 4.9l1.8 1.8M17.3 17.3l1.8 1.8M4.9 19.1l1.8-1.8M17.3 6.7l1.8-1.8"/></g></svg></button>
   </header>
-  <div class="tour-track" id="learn-track"></div>
+  <nav class="tour-track" id="learn-track" aria-label="Lessons"></nav>
   <main class="tour-stage">
     <section class="tour-text" id="learn-text" aria-label="Lesson">
-      <article class="tour-lesson" id="learn-lesson" aria-live="polite" tabindex="-1">
+      <article class="tour-lesson" id="learn-lesson" tabindex="-1">
         <noscript><p>This tour needs JavaScript. You can also <a href="{{DOCS}}/tour.md">read it as one page</a>.</p></noscript>
       </article>
       <nav class="tour-nav" aria-label="Previous and next lesson">
@@ -40,7 +40,7 @@
       </div>
       <div class="play-pane tour-outp">
         <div class="play-cap tour-cap">output <span id="learn-status" class="tour-status" role="status"></span></div>
-        <pre class="play-out tour-out" id="learn-out"></pre>
+        <pre class="play-out tour-out" id="learn-out" aria-live="polite"></pre>
       </div>
     </section>
   </main>

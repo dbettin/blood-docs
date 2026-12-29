@@ -24,10 +24,10 @@
   color-scheme: dark;
   --bg: #0a0a0a; --bg-2: #0f0f0f; --panel: #141414; --panel-2: #1a1a1a;
   --line: #242424; --line-2: #333;
-  --ink: #ededed; --ink-2: #a8a8a8; --ink-3: #6e6e6e;
-  --red: #dc1f3a; --red-ink: #ff4d66; --red-soft: rgba(220, 31, 58, .14); --red-line: rgba(220, 31, 58, .45);
+  --ink: #ededed; --ink-2: #a8a8a8; --ink-3: #8f8f8f;
+  --red: #dc1f3a; --red-ink: #ff5c73; --red-soft: rgba(220, 31, 58, .14); --red-line: rgba(220, 31, 58, .45);
   --ok: #5fd18b; --ok-soft: rgba(95, 209, 139, .12);
-  --c-kw: #ff5a72; --c-ty: #f6b7c6; --c-str: #e3bf7f; --c-num: #84cfc6; --c-com: #6c6c6c;
+  --c-kw: #ff5a72; --c-ty: #f6b7c6; --c-str: #e3bf7f; --c-num: #84cfc6; --c-com: #8b8b8b;
   --c-attr: #c6a3ff; --c-var: #f6b7c6; --c-fn: #ffffff; --c-op: #9a9a9a; --c-interp: #ff5a72;
   --shadow: 0 20px 60px rgba(0, 0, 0, .6);
 }
@@ -35,11 +35,11 @@
   color-scheme: light;
   --bg: #f7f4ee; --bg-2: #f1ede5; --panel: #fffdf9; --panel-2: #f4efe6;
   --line: #e4ddd1; --line-2: #d3cabb;
-  --ink: #161412; --ink-2: #57524b; --ink-3: #8c857a;
-  --red: #c8102e; --red-ink: #b5102b; --red-soft: rgba(200, 16, 46, .09); --red-line: rgba(200, 16, 46, .35);
-  --ok: #1f8a4c; --ok-soft: rgba(31, 138, 76, .1);
-  --c-kw: #c8102e; --c-ty: #8a2d52; --c-str: #93610f; --c-num: #11736a; --c-com: #9a9387;
-  --c-attr: #6b3fc4; --c-var: #8a2d52; --c-fn: #161412; --c-op: #7a736a; --c-interp: #c8102e;
+  --ink: #161412; --ink-2: #57524b; --ink-3: #6b655c;
+  --red: #c8102e; --red-ink: #a80e28; --red-soft: rgba(200, 16, 46, .09); --red-line: rgba(200, 16, 46, .35);
+  --ok: #16683a; --ok-soft: rgba(31, 138, 76, .1);
+  --c-kw: #c8102e; --c-ty: #8a2d52; --c-str: #855708; --c-num: #11736a; --c-com: #6e675d;
+  --c-attr: #6b3fc4; --c-var: #8a2d52; --c-fn: #161412; --c-op: #6b655c; --c-interp: #c8102e;
   --shadow: 0 20px 60px rgba(60, 40, 20, .18);
 }
 
@@ -279,7 +279,7 @@ td code.long { white-space: normal; }
 .search-results a .where { font: 12px var(--sans); color: var(--ink-3); }
 .search-results a .snip { display: block; font-size: 13px; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .search-results a mark { background: none; color: var(--red-ink); font-weight: 600; }
-.search-results li.sel a { background: var(--red-soft); }
+.search-results li.sel a, .search-results [aria-selected="true"] { background: var(--red-soft); }
 .search-hint { display: flex; gap: 6px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--line); font: 11px var(--mono); color: var(--ink-3); }
 .search-hint kbd + kbd { margin-left: -2px; }
 .search-hint kbd:not(:first-child) { margin-left: 8px; }
@@ -534,7 +534,7 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .fast-tabs { display: flex; gap: 2.2ch; flex-wrap: wrap; margin-bottom: 26px; }
 .fast-tabs button { background: none; border: 0; border-bottom: 2px solid var(--line-2); padding: 0 0 .42em; color: var(--ink-3); font: 500 14px var(--mono); letter-spacing: .06em; text-transform: uppercase; cursor: pointer; transition: color .15s, border-color .15s; }
 .fast-tabs button:hover { color: var(--ink-2); }
-.fast-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
+.fast-tabs button:is([aria-selected="true"], [aria-pressed="true"]) { color: var(--ink); border-bottom-color: var(--red); }
 .fr { display: grid; grid-template-columns: minmax(0, 20ch) minmax(140px, 1fr) 10ch 7.5ch 9ch; gap: 0 1.6ch; align-items: center; min-height: 46px; font-size: 15px; }
 .fr-head { color: var(--ink-3); min-height: 34px; }
 .fr-head .fr-key { display: flex; justify-content: space-between; gap: 1ch; white-space: nowrap; overflow: hidden; }
@@ -708,7 +708,8 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
   .glance tr { padding: 18px 0; border-bottom: 1px solid var(--line); }
   .glance td, .glance td:first-child, .glance td:nth-child(2) { width: auto; padding: 0 0 9px; border: 0; }
 }
-.search-results .more { padding: 9px 12px; font-size: 13px; color: var(--ink-3); }
+.search-note { margin: 0; padding: 9px 18px; font-size: 13px; color: var(--ink-2); }
+.search-results:not(:empty) + .search-note { border-top: 1px solid var(--line); color: var(--ink-3); }
 
 /* Unofficial notice */
 .unofficial { font: 500 10.5px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--ink-2); border: 1px dashed var(--line-2); border-radius: 3px; padding: 4px 7px; margin-left: 10px; white-space: nowrap; }
@@ -1000,3 +1001,27 @@ article:has(.ed-cards) h2#other-editors { --icon: url("data:image/svg+xml,%3Csvg
   .ed-matrix td:first-child { padding-left: 12px; font-size: 13px; line-height: 1.35; }
 }
 @media (prefers-reduced-motion: reduce) { .ed-card { transition: none; } }
+
+/* Accessibility. Text for screen readers only. */
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
+/* A link inside running text is underlined, so it doesn't depend on its color alone. */
+:where(.content) :is(p, li, dd, blockquote, .race-src) > a:not(.btn, .anchor) { text-decoration: underline; text-decoration-thickness: 1px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); text-underline-offset: 3px; }
+:where(.content) :is(p, li, dd, blockquote, .race-src) > a:not(.btn, .anchor):hover { text-decoration-color: currentColor; }
+:where(.content) :is(nav, .pager, .foot, .cards, .toc) a { text-decoration: none; }
+/* Fields that draw their own frame still show where the keyboard is. */
+.search input:focus-visible { outline: none; box-shadow: inset 0 -2px 0 var(--red-ink); }
+.play-editor:has(textarea:focus-visible) { box-shadow: inset 0 0 0 1px var(--ink-3); }
+/* Scrolling code and tables take focus, so the arrow keys can scroll them. */
+[data-scrolls]:focus-visible { outline-offset: -2px; }
+/* Copy buttons are at least 24px tall, without making their bar taller. */
+figure.code .copy, .tab-panel .copy { min-height: 24px; padding: 4px 6px; margin: -4px -6px; }
+figure.code .copy { margin-left: auto; }
+.stamp.ok, .lock-verdict.ok .stamp { color: var(--bg); }
+/* On a phone the closed sidebar is out of sight, so its links leave the tab order too. */
+@media (max-width: 860px) {
+  .sidebar { visibility: hidden; transition: transform .2s, visibility 0s .2s; }
+  body.nav-open .sidebar { visibility: visible; transition: transform .2s; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+}

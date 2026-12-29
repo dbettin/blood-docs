@@ -26,7 +26,7 @@
     const size = h.id === 'size'
     const rows = data.tabs[h.id].rows.filter((r) => !r.tie)
     const top = data.tabs[h.id].rows[h.headline]
-    tabs.querySelectorAll('button').forEach((b, j) => b.setAttribute('aria-selected', String(j === i)))
+    tabs.querySelectorAll('button').forEach((b, j) => { b.setAttribute('aria-selected', String(j === i)); b.tabIndex = j === i ? 0 : -1 })
     stamp.textContent = `${(top.rival / top.blood).toFixed(2)}×`
     text.textContent = h.text.replace(/^faster /, size ? 'smaller ' : 'faster ')
     chart.innerHTML = `
