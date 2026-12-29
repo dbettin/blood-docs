@@ -67,8 +67,10 @@ This issue closes after the next scan."
 # 4. The \"Follow blood-web\" workflow runs daily, once it is on the default branch.
 if gh api "repos/$repo/actions/workflows/blood-web.yml" >/dev/null 2>&1; then
   ran=$(gh run list -R "$repo" --workflow blood-web.yml --limit 1 --json createdAt --jq '.[0].createdAt // empty')
+  # Before its first run, count from the day the workflow was added.
+  since=${ran:-$(gh api "repos/$repo/actions/workflows/blood-web.yml" --jq .created_at)}
   ok=
-  if [ -n "$ran" ] && [ "$(age "$ran")" -lt "$(hours 49)" ]; then ok="Follow blood-web last ran at $ran"; fi
+  if [ "$(age "$since")" -lt "$(hours 49)" ]; then ok="Follow blood-web last ran at ${ran:-never, added $since}"; fi
   report "Follow blood-web stopped running" "$ok" "The daily \"Follow blood-web\" workflow last ran at ${ran:-never}.
 
 GitHub turns off scheduled workflows after 60 days without a commit. Open it in the Actions tab, turn it back on if needed, and run it by hand. This issue closes after its next run."
