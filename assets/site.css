@@ -137,7 +137,16 @@ html:not(.js) .src-btn { display: none; }
 .anchor { position: absolute; margin-left: -1.1em; opacity: 0; color: var(--ink-3); font-weight: 400; text-decoration: none !important; }
 h3 .anchor { position: static; margin: 0 .35em 0 -1.05em; }
 h2:hover .anchor, h3:hover .anchor { opacity: 1; }
+/* Phones can't hover, so they always show the link to each section. */
+@media (hover: none) { .anchor { opacity: .5; } }
 h2 .anchor { left: auto; top: 0; margin-left: -1.2em; }
+/* The copy-link button after each heading, shown on hover and focus, and always on phones. */
+.copy-link { position: relative; display: inline-flex; vertical-align: middle; margin-left: .4em; padding: 4px; background: none; border: 0; border-radius: 3px; color: var(--ink-3); cursor: pointer; opacity: 0; }
+.copy-link svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+:is(h2, h3):hover .copy-link, .copy-link:focus-visible, .copy-link[data-done] { opacity: 1; }
+.copy-link:hover, .copy-link:focus-visible { color: var(--ink); background: var(--bg-2); }
+.copy-link[data-done]::after { content: attr(data-done); position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px; font: 12px var(--mono); letter-spacing: 0; text-transform: none; color: var(--ink-2); white-space: nowrap; }
+@media (hover: none) { .copy-link { opacity: .6; } }
 /* :where, so a class on the paragraph can restyle it. */
 :where(.content) p { color: var(--ink); margin: 0 0 16px; }
 :where(.content :is(article, section, .pane, .callout, blockquote)) > :is(p, ul, ol) { font-size: clamp(15px, 14px + .1vw, 16px); line-height: 1.75; }
