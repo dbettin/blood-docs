@@ -190,6 +190,9 @@
     box.hidden = false
     const out = $('.run-out', box), status = $('.run-status', box)
     out.textContent = ''; box.className = 'run-box'; status.textContent = 'compiling…'
+    // On a phone a long sample pushes its output below the screen, away from the button.
+    const reveal = () => box.scrollIntoView({ block: 'nearest', behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+    reveal()
     out.setAttribute('aria-busy', 'true')
     const end = (text, bad) => { status.textContent = text; box.classList.toggle('bad', !!bad) }
     try {
@@ -200,7 +203,7 @@
       const r = await BloodRunner.run(b.wasm, (s) => { out.textContent += s })
       if (r.err) out.textContent += (out.textContent ? '\n' : '') + r.err
       end(r.code === 0 ? `done in ${Math.round(b.ms + r.ms)} ms` : `exited with ${r.code}`, r.code !== 0)
-    } catch { runner = null; end('The docs server could not be reached.', true) } finally { delete fig.dataset.busy; out.removeAttribute('aria-busy') }
+    } catch { runner = null; end('The docs server could not be reached.', true) } finally { delete fig.dataset.busy; out.removeAttribute('aria-busy'); reveal() }
   })
 
   // On-this-page highlighting

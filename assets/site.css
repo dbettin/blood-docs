@@ -283,6 +283,7 @@ td code.long { white-space: normal; }
 .search-hint { display: flex; gap: 6px; align-items: center; padding: 8px 14px; border-top: 1px solid var(--line); font: 11px var(--mono); color: var(--ink-3); }
 .search-hint kbd + kbd { margin-left: -2px; }
 .search-hint kbd:not(:first-child) { margin-left: 8px; }
+@media (hover: none) and (pointer: coarse) { .search-hint { display: none; } }
 
 /* Home page */
 .home .content { padding: 0; }
@@ -389,7 +390,8 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 @media (max-width: 860px) {
   .layout, .home .layout { grid-template-columns: minmax(0, 1fr); }
   .menu-btn { display: flex; flex-direction: column; }
-  .sidebar { position: fixed; z-index: 40; top: var(--top); left: 0; width: 290px; background: var(--bg); transform: translateX(-100%); transition: transform .2s; }
+  /* dvh: Safari's 100vh reaches behind its toolbar, which would hide the last links. */
+  .sidebar { position: fixed; z-index: 40; top: var(--top); left: 0; width: 290px; height: calc(100dvh - var(--top)); overscroll-behavior: contain; background: var(--bg); transform: translateX(-100%); transition: transform .2s; }
   body.nav-open .sidebar { transform: none; box-shadow: var(--shadow); }
   .search-btn { min-width: 0; margin-left: auto; }
   .search-btn span, .search-btn kbd, .top-links a { display: none; }
@@ -732,7 +734,9 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .foot-in a:hover { color: var(--red-ink); text-decoration: none; }
 .foot-in a.foot-src { display: inline-flex; align-items: center; gap: 9px; padding: 8px 13px; border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); }
 .foot-in a.foot-src:hover { border-color: var(--ink-3); background: var(--red-soft); color: var(--ink); }
-@media (max-width: 860px) { .foot-in { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; padding: 36px 20px 44px; } .foot-about { grid-column: 1 / -1; } }
+@media (max-width: 860px) { .foot-in { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 16px; padding: 36px 20px 44px; } .foot-about { grid-column: 1 / -1; } .foot-in nav { gap: 3px; } .foot-in nav a { padding: 3px 0; } }
+/* Three columns leave a phone about 100px each, less than "Introduction" needs. */
+@media (max-width: 480px) { .foot-in { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .hero .unofficial-note { margin-bottom: 8px; }
 .hero .unofficial-note a { color: var(--ink-2); text-decoration: underline; text-decoration-color: var(--line-2); }
 @media (max-width: 720px) { .unofficial { display: none; } }
@@ -753,15 +757,16 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .play-out { flex: 1; margin: 0; padding: 14px 16px; font: 13.5px/1.6 var(--mono); white-space: pre-wrap; overflow: auto; color: var(--ink); }
 .play-out.err { color: var(--red-ink); }
 @media (max-width: 900px) { .play-pane { min-height: 240px; } }
-figure.code .run { margin-left: auto; font: 500 12px var(--mono); color: var(--red-ink); text-decoration: none; border: 1px solid var(--line-2); border-radius: 3px; padding: 2px 8px; }
+figure.code .run { margin-left: auto; font: 500 12px var(--mono); color: var(--red-ink); text-decoration: none; border: 1px solid var(--line-2); border-radius: 3px; padding: 4px 8px; margin-block: -2px; }
 figure.code .run:hover { background: var(--red-soft); color: var(--ink); }
 figure.code :is(.run, .local) + .copy { margin-left: 4px; }
 figure.code .local { margin-left: auto; font: 12px var(--mono); color: var(--ink-3); cursor: help; }
 .run-box { border-top: 1px solid var(--line); background: var(--bg-2); }
-.run-bar { display: flex; align-items: center; gap: 14px; padding: 8px 12px; font: 12px var(--mono); color: var(--ink-3); }
-.run-bar a { margin-left: auto; color: var(--red-ink); }
-.run-bar button { background: none; border: 0; padding: 2px 4px; color: var(--ink-3); font: inherit; cursor: pointer; }
+.run-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; padding: 8px 12px; font: 12px var(--mono); color: var(--ink-3); }
+.run-bar a { margin-left: auto; color: var(--red-ink); white-space: nowrap; }
+.run-bar button { min-height: 24px; margin: -4px -6px; background: none; border: 0; padding: 4px 6px; color: var(--ink-3); font: inherit; cursor: pointer; }
 .run-bar button:hover { color: var(--ink); }
+@media (max-width: 420px) { .run-status { flex-basis: 100%; } }
 figure.code .run-out { padding: 2px 18px 14px; max-height: 340px; overflow: auto; font-size: 13px; white-space: pre-wrap; }
 figure.code .run-out:empty { display: none; }
 .run-box.bad .run-status { color: var(--red-ink); }
@@ -1030,6 +1035,11 @@ figure.code .copy { margin-left: auto; }
 @media (max-width: 860px) {
   .sidebar { visibility: hidden; transition: transform .2s, visibility 0s .2s; }
   body.nav-open .sidebar { visibility: visible; transition: transform .2s; }
+}
+/* Safari on an iPhone zooms into a field whose text is under 16px and stays zoomed after it.
+   The editor's highlighted copy under its textarea keeps the same size, so the two still line up. */
+@media (hover: none) and (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]), select, textarea, .play-editor pre { font-size: 16px !important; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, ::before, ::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
