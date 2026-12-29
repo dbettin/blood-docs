@@ -4,12 +4,19 @@ on:
   push:
   pull_request:
   workflow_dispatch:
+  # The blood-web job calls this to test the sites on blood-web's newest commit.
+  workflow_call:
+    inputs:
+      blood-web:
+        description: The blood-web commit to pin before testing
+        type: string
+        default: ""
 
 permissions:
   contents: read
 
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,6 +49,14 @@ jobs:
           sh "$RUNNER_TEMP/install.sh" --version "$version"
           echo "$HOME/.blood/bin" >> "$GITHUB_PATH"
 
+      - name: Pin blood-web to ${{ inputs.blood-web }}
+        if: inputs.blood-web != ''
+        run: |
+          sh deploy/web-bump.sh "$REV"
+          git diff > "$RUNNER_TEMP/blood-web.patch"
+        env:
+          REV: ${{ inputs.blood-web }}
+
       - name: Fetch packages
         run: blood pkg fetch
 
@@ -71,3 +86,10 @@ jobs:
         run: |
           blood build docsmcp.main -o "$RUNNER_TEMP/docsmcp"
           sh deploy/smoke.sh "$RUNNER_TEMP/docsmcp"
+
+      - name: Keep the new pin for the blood-web job
+        if: inputs.blood-web != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: blood-web-patch
+          path: ${{ runner.temp }}/blood-web.patch
