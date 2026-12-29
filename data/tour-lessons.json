@@ -459,6 +459,43 @@
   "expect": "hi ada, welcome\nHI bo!, welcome\n"
  },
  {
+  "id": "caps",
+  "part": "Errors and effects",
+  "title": "Capabilities",
+  "doc": "capabilities",
+  "docTitle": "Capabilities",
+  "refs": [
+   [
+    "Package format",
+    "package-format"
+   ],
+   [
+    "Effects",
+    "effects"
+   ],
+   [
+    "What Blood protects",
+    "security"
+   ]
+  ],
+  "text": [
+   "A package can use only the capabilities its manifest grants, such as `.Fs` for files or `.Net` for sockets. A package you depend on gets none until you list them. The tour builds every program in a package that is granted only `.Stdio`.",
+   "`config` needs `std.sys.Fs`. Here `main` gives it `MemFs`, a file system in memory, which needs no capability. Remove the `provide` block but keep the line inside it, then add `std.sys.Fs` to the `needs` of `main`. The build is refused because the package doesn't declare `.Fs`."
+  ],
+  "code": [
+   "fn config() -> str needs { std.sys.Fs } {",
+   "    std.sys.Fs.read_text(\"app.conf\") ?? \"port = 8080\"",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    provide { std.sys.MemFs } {",
+   "        std.sys.Stdio.write_out(\"${config()}\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "port = 8080\n"
+ },
+ {
   "id": "ownership",
   "part": "Memory",
   "title": "Ownership",
@@ -537,6 +574,59 @@
    "}"
   ],
   "expect": "closed ticket 7\nclosed ticket 8\n"
+ },
+ {
+  "id": "defer",
+  "part": "Memory",
+  "title": "Cleanup with defer",
+  "doc": "errors",
+  "docTitle": "Errors",
+  "refs": [
+   [
+    "Cleanup",
+    "errors#cleanup"
+   ],
+   [
+    "Linear types",
+    "linear-types"
+   ],
+   [
+    "Files and processes",
+    "files-processes"
+   ]
+  ],
+  "text": [
+   "`defer` runs its line when the block exits, whether it returns normally or fails. `Lock` is linear, so every path through `save` has to release it. One `defer` covers both.",
+   "The second call fails with `Full`, and the lock is still released. `errdefer` runs only when the block fails. Delete the `defer` line and the compiler refuses `save` with `linear_not_consumed`."
+  ],
+  "code": [
+   "pub linear struct Lock { name: str }",
+   "",
+   "fn Lock.take(move name: str) -> Lock needs { std.sys.Stdio } {",
+   "    std.sys.Stdio.write_out(\"take $name\\n\") ?? ()",
+   "    Lock { name }",
+   "}",
+   "",
+   "fn Lock.release(move l: Lock) needs { std.sys.Stdio } {",
+   "    let Lock { name } = move l",
+   "    std.sys.Stdio.write_out(\"release $name\\n\") ?? ()",
+   "}",
+   "",
+   "pub struct Full {}",
+   "",
+   "fn save(n: u64) needs { std.sys.Stdio } fails { Full } {",
+   "    let l = Lock.take(\"db\".clone())",
+   "    defer l.release()",
+   "    if n > 2 { fail Full {} }",
+   "    std.sys.Stdio.write_out(\"saved $n\\n\") ?? ()",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    save(1) ?? ()",
+   "    save(5) ?? ()",
+   "}"
+  ],
+  "expect": "take db\nsaved 1\nrelease db\ntake db\nrelease db\n"
  },
  {
   "id": "refinement",
@@ -651,6 +741,54 @@
    "}"
   ],
   "expect": "test spaces become dashes ... ok\ntest spaces at the ends go ... ok\n"
+ },
+ {
+  "id": "props",
+  "part": "Correctness",
+  "title": "Property tests",
+  "doc": "property-testing",
+  "docTitle": "Property testing",
+  "refs": [
+   [
+    "Model checking",
+    "model-checking"
+   ],
+   [
+    "Simulation",
+    "simulation"
+   ],
+   [
+    "std.tape",
+    "std-tape"
+   ]
+  ],
+  "text": [
+   "A property test checks a rule against inputs that Blood makes up. Here the rule is that every row fits on some page. `std.tape.fresh(seed)` gives the same kind of random tape that `blood test` passes to a property test, and `t.pick(1000)` draws a number below 1000 from it.",
+   "Change `(rows + 24) / 25` to `rows / 25` and run it again. In a project you write the rule as `test \"...\" (seed: u64, mut random: std.Tape)`. When it fails, `blood test` shrinks the input to the smallest one that still breaks the rule, here 1 row, and prints a command that replays it."
+  ],
+  "code": [
+   "fn page_count(rows: u64) -> u64 { (rows + 24) / 25 }",
+   "",
+   "// The rule: every row fits on some page.",
+   "fn rule(mut t: std.Tape) -> Option<u64> {",
+   "    let rows = t.pick(1000)",
+   "    if page_count(rows) * 25 >= rows { .None } else { .Some(rows) }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let broke: Option<u64> = .None",
+   "    for seed in 0..100u64 {",
+   "        let t = std.tape.fresh(seed)",
+   "        if rule(mut t) is .Some(rows) {",
+   "            broke = .Some(rows)",
+   "            break",
+   "        }",
+   "    }",
+   "    let line = if broke is .Some(rows) { \"fails for $rows rows\" } else { \"held for 100 inputs\" }",
+   "    std.sys.Stdio.write_out(\"$line\\n\")?",
+   "}"
+  ],
+  "expect": "held for 100 inputs\n"
  },
  {
   "id": "derive",
@@ -773,6 +911,53 @@
   "expect": "food 12, books 35\n"
  },
  {
+  "id": "race",
+  "part": "Concurrency",
+  "title": "Racing tasks",
+  "doc": "structured-concurrency",
+  "docTitle": "Structured concurrency",
+  "refs": [
+   [
+    "race and race_ok",
+    "structured-concurrency#race-and-race-ok"
+   ],
+   [
+    "Concurrency overview",
+    "concurrency-overview"
+   ],
+   [
+    "std.tasks",
+    "std-tasks"
+   ]
+  ],
+  "text": [
+   "`race` runs its arms as tasks and returns the first one to finish, even if that arm failed. It cancels the others. `race_ok` returns the first arm that succeeds and passes over the ones that fail.",
+   "In the browser the tasks take turns, so the arm you write first finishes first. Here that arm fails: `race` raises the failure and `race_ok` returns the replica's answer. Make the replica fail too, and `race_ok` raises the first failure in the order you wrote the arms."
+  ],
+  "code": [
+   "pub struct Down { name: str }",
+   "",
+   "fn fetch(name: str, up: bool) -> str fails { Down } {",
+   "    if !up { fail Down { name: name.clone() } }",
+   "    \"$name answered\"",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    provide { std.tasks.Tasks.Deterministic } {",
+   "        let first = try {",
+   "            race { fetch(\"primary\", false)?, fetch(\"replica\", true)? }",
+   "        } catch { Down { name } => \"$name is down\" }",
+   "        std.sys.Stdio.write_out(\"race: $first\\n\")?",
+   "        let ok = try {",
+   "            race_ok { fetch(\"primary\", false)?, fetch(\"replica\", true)? }",
+   "        } catch { Down { name } => \"$name is down\" }",
+   "        std.sys.Stdio.write_out(\"race_ok: $ok\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "race: primary is down\nrace_ok: replica answered\n"
+ },
+ {
   "id": "channels",
   "part": "Concurrency",
   "title": "Channels",
@@ -836,7 +1021,7 @@
   ],
   "text": [
    "That's the end of the tour. Every lesson links to the docs pages about its subject, and the [playground](playground) runs any program you write.",
-   "To build something on your own machine, [install Blood](install) and make a project with `blood new hello`. [Capabilities](capabilities) explains how a package gets access to files and the network. [Property testing](property-testing) shows how Blood can generate test inputs for you."
+   "To build something on your own machine, [install Blood](install) and make a project with `blood new hello`. [Using packages](packages) shows how to add other people's code, and [Model checking](model-checking) tries every state a model of your design can reach."
   ],
   "code": [
    "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
