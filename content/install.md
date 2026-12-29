@@ -174,7 +174,7 @@ Instead of the action, you can run the install script, as this site's own CI doe
 
 ## Editor support
 
-Neovim can use `blood lsp`, the language server in the compiler, for errors, hover and go to definition. Zed and VS Code have highlighting only. [Editor support](editors) has the setup for each one.
+Neovim can use `blood lsp`, the language server in the compiler, for errors, hover and go to definition. Zed and Blood's own VS Code extension have highlighting only. Community extensions for VS Code and the JetBrains IDEs add errors and completion. [Editor support](editors) has the setup for each one.
 
 ## Offline help
 

@@ -129,7 +129,7 @@ priv fn candidates(root: str) -> Set<str> needs { std.sys.Fs, std.sys.Process, s
             std.sys.Clock.sleep(std.time.seconds(3))
         }
     }
-    for list in ["repos/neiii/awesome-blood/contents/projects.json", "repos/ngmisl/awesome-blood/contents/README.md"] {
+    for list in ["repos/neiii/awesome-blood/contents/projects.json", "repos/ngmisl/awesome-blood/contents/README.md", "repos/hashgraph-online/awesome-blood/contents/README.md"] {
         let text = try { gh(["api", list.clone(), "-H", "Accept: application/vnd.github.raw"])? } catch { _ => continue }
         let at: u64 = 0
         loop {

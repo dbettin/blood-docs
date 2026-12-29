@@ -106,6 +106,12 @@ Other people publish these. Each one shows errors as you type and needs `blood` 
 
 The first three are also on Open VSX, which is where Cursor, Windsurf and VSCodium look for extensions. None of them come from the Blood project, and none were tested for these docs. Read the source before you install one. Turn on only one at a time, or you'll see every error twice.
 
+## IntelliJ IDEA and other JetBrains IDEs
+
+[Blood Language](https://plugins.jetbrains.com/plugin/37676-blood-language) is a community plugin for IntelliJ IDEA, Android Studio and the other JetBrains IDEs from 2026.2 on. Install it from **Settings | Plugins | Marketplace**. It runs the `blood` on your `PATH` for compiler errors as you type and for tests, which it shows as a tree you can rerun.
+
+It doesn't use `blood lsp`. The plugin finds names itself, so it has completion, rename, find usages and quick fixes that add a missing service to `needs` or a missing error to `fails`. Its README says that, because it doesn't infer types the way the compiler does, a method call can lead to several definitions or to none. Eugene Petrenko writes it, [on GitHub](https://github.com/jonnyzzz/ij-blood). It wasn't tested for these docs.
+
 ## Zed
 
 The Blood extension isn't in Zed's extension store. To install it from a copy of the Blood repository:

@@ -28,6 +28,18 @@ Blood's own documentation lives in its GitHub repository. These pages were check
 - [Naming](https://github.com/anomalyco/blood/blob/v{{VERSION}}/docs/guide/naming.md)
 - [std source](https://github.com/anomalyco/blood/tree/v{{VERSION}}/std)
 
+## Community
+
+People talk about Blood on the [official Discord](https://discord.gg/blood-lang), which blood-lang.org links to. Bugs in Blood itself go to [its issue tracker](https://github.com/anomalyco/blood/issues). The Blood project doesn't take outside pull requests.
+
+| Site | What's there |
+|---|---|
+| [awesome-blood](https://github.com/hashgraph-online/awesome-blood) | About 220 links to Blood libraries, tools, apps, articles and Blood's own guides. HOL keeps it and scans each project's source every night |
+| [Blood by Example](https://bloodbyexample.com) | Annotated programs, from Hello World through ownership, effects, concurrency and HTTP |
+| [Blood Guide](https://mlgent.dev/blood-guide/) | The `blood guide` cards as a searchable website, rebuilt every day |
+
+None of these sites is part of this one. Their code isn't tested here. The [package search](packages/) reads awesome-blood too, so any package it links can be found there.
+
 ## MCP servers
 
 Agents can look things up in the docs and the package index through these two servers:

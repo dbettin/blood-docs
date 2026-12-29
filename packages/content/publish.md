@@ -30,7 +30,7 @@ If the package lives in a folder of a bigger repository, they add `--path DIR`. 
 
 ## Get listed here
 
-This index looks for repositories in which GitHub's code search finds a `package.blood`. It also picks up any repository with the `blood-lang` topic. Adding that topic is the most reliable way to get listed. Forks and archived repositories are skipped.
+This index looks for repositories in which GitHub's code search finds a `package.blood`. It also picks up any repository with the `blood-lang` topic. Adding that topic is the most reliable way to get listed. A repository linked from [awesome-blood](https://github.com/hashgraph-online/awesome-blood) gets picked up too. Forks and archived repositories are skipped.
 
 ## Get an API reference
 
