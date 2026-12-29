@@ -42,6 +42,20 @@
     navigator.clipboard?.writeText(src.innerText.replace(/\n$/, '')).then(() => flash(btn), () => flash(btn, 'select'))
   })
 
+  // Headings with an apostrophe used to get ids such as #how-it-39-s-built. An old link like
+  // that lands on the new id, #how-its-built.
+  const oldId = () => {
+    const id = decodeURIComponent(location.hash.slice(1))
+    if (!id || document.getElementById(id)) return
+    const fixed = id.replace(/-39-/g, '').replace(/(^39-|-39$)/g, '')
+    const h = fixed !== id && document.getElementById(fixed)
+    if (!h) return
+    history.replaceState(null, '', `#${fixed}`)
+    h.scrollIntoView()
+  }
+  oldId()
+  addEventListener('hashchange', oldId)
+
   // A button after each heading copies the address of its section.
   const linkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
   for (const h of $$('.content :is(h2, h3)[id]')) {
