@@ -32,6 +32,31 @@ window.BloodStage = (() => {
     return { hop, mood }
   }
 
+  // `root` is a .tour-menu holding a .tm-panel, shown as a modal for `button`. Escape, the × and a
+  // click outside close it, and Tab stays inside. onOpen runs before it shows and returns what to focus.
+  function dialog(button, root, onOpen) {
+    const close = (focus = true) => {
+      if (root.hidden) return
+      root.hidden = true; button.setAttribute('aria-expanded', 'false')
+      if (focus) button.focus()
+    }
+    const open = () => {
+      const f = onOpen(); root.hidden = false; button.setAttribute('aria-expanded', 'true')
+      f?.scrollIntoView({ block: 'nearest' }); f?.focus()
+    }
+    root.addEventListener('click', (e) => { if (e.target === root || e.target.closest('.tm-close')) close() })
+    // Escape works even when focus has left the dialog, as after a click on the page's own toast.
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !root.hidden && !e.defaultPrevented) { e.preventDefault(); close() } })
+    root.addEventListener('keydown', (e) => {
+      if (e.key === 'Tab') {
+        const f = [...root.querySelectorAll('button, input, a[href]')].filter((b) => !b.disabled && b.offsetParent), first = f[0], last = f.at(-1)
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
+      }
+    })
+    return { open, close }
+  }
+
   // The list `button` opens in `root`. Each section is { name, items }, an item is its button's
   // HTML, and onPick gets the item's place in the whole list. onOpen runs before the list shows.
   function menu(button, root, title, sections, onPick, onOpen) {
@@ -41,32 +66,15 @@ window.BloodStage = (() => {
       <div class="tm-parts">${sections.map((s) => `<section><h3>${s.name}</h3><ol>${s.items.map((html) => `<li><button type="button" data-n="${n++}">${html}</button></li>`).join('')}</ol></section>`).join('')}</div>
     </div>`
     const items = [...root.querySelectorAll('[data-n]')]
-    const close = (focus = true) => {
-      if (root.hidden) return
-      root.hidden = true; button.setAttribute('aria-expanded', 'false')
-      if (focus) button.focus()
-    }
-    const open = () => {
-      onOpen(items); root.hidden = false; button.setAttribute('aria-expanded', 'true')
-      const b = items.find((i) => i.hasAttribute('aria-current')) ?? items[0]
-      b.scrollIntoView({ block: 'nearest' }); b.focus()
-    }
-    button.addEventListener('click', () => (root.hidden ? open() : close()))
+    const d = dialog(button, root, () => { onOpen(items); return items.find((i) => i.hasAttribute('aria-current')) ?? items[0] })
+    button.addEventListener('click', () => (root.hidden ? d.open() : d.close()))
     root.addEventListener('click', (e) => {
       const b = e.target.closest('[data-n]')
-      if (b) { close(false); onPick(+b.dataset.n); return }
-      if (e.target === root || e.target.closest('.tm-close')) close()
+      if (b) { d.close(false); onPick(+b.dataset.n) }
     })
     root.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape') { e.preventDefault(); close() }
       const at = items.indexOf(document.activeElement)
       if (at >= 0 && (e.key === 'ArrowDown' || e.key === 'ArrowUp')) { e.preventDefault(); items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus() }
-      // Tab stays inside the list while it's open.
-      if (e.key === 'Tab') {
-        const f = [...root.querySelectorAll('button')], first = f[0], last = f.at(-1)
-        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus() }
-        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus() }
-      }
     })
   }
 
@@ -134,5 +142,5 @@ window.BloodStage = (() => {
     return { ed, go, stop, clear }
   }
 
-  return { still, theme, mascot, menu, program }
+  return { still, theme, mascot, dialog, menu, program }
 })()
