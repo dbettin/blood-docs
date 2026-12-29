@@ -12,3 +12,31 @@ test "a std module no topic lists still shows up" {
     assert got[0].0 == "Collections" && got[0].1.len() == 2 && got[0].1[0] == "std-map"
     assert got[1].0 == "More" && got[1].1[0] == "std-brand_new"
 }
+
+test "each fold follows a page of its section and folds only pages of it" {
+    for sec in nav() {
+        for f in sec.folds {
+            std.test.assert_msg(sec.pages.contains(f.after), f.label)
+            for slug in f.pages { std.test.assert_msg(sec.pages.contains(slug), slug) }
+        }
+    }
+}
+
+test "packages go under their topics in the Included packages order, each topic A to Z" {
+    let got = package_groups([("zip", "Compression and archives"), ("csv", "Data formats"), ("brand_new", "Brand new"), ("brotli", "Compression and archives")])
+    assert got.len() == 3
+    assert got[0].0 == "Data formats" && got[0].1[0] == "packages/p/csv.html"
+    assert got[1].0 == "Compression" && got[1].1.len() == 2
+    assert got[1].1[0] == "packages/p/brotli.html" && got[1].1[1] == "packages/p/zip.html"
+    assert got[2].0 == "Brand new"
+}
+
+test "nav_with fills the std modules and packages folds of Libraries" {
+    for sec in nav_with(["std-vec", "std-json"], [("csv", "Data formats")]) {
+        if !sec.is_ref { continue }
+        assert sec.pages.contains("std-vec") && sec.pages.contains("std-json")
+        let filled: u64 = 0
+        for f in sec.folds { if f.label == "std modules" || f.label == "Blood packages" { filled += f.topics.len() } }
+        assert filled == 3
+    }
+}

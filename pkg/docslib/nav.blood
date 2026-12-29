@@ -3,7 +3,7 @@ namespace docslib
 // The sidebar, in reading order. Each slug is a file in content/.
 // Pages with a file in pages/ instead of content/ are built from custom HTML.
 
-/// One sidebar section. `is_ref` marks the one the build adds the std module pages to.
+/// One sidebar section. `is_ref` marks the one `nav_with` adds the std modules and packages to.
 @derive(Eq, Show)
 pub struct Section {
     pub title: str
@@ -17,7 +17,25 @@ pub struct Section {
     pub also: Vec<(str, str)> = []
     /// False for pages only the footer links to.
     pub in_sidebar: bool = true
+    /// Lists the reader opens and closes, each after the page it names.
+    pub folds: Vec<Fold> = []
 }
+
+/// A list in the sidebar the reader opens and closes, after the page `after`. `pages` are docs
+/// pages. `topics` folds its entries again by topic: std module pages, or package pages, which
+/// start with `PACKAGES_URL`. `nav_with` fills the topics.
+@derive(Eq, Show)
+pub struct Fold {
+    pub label: str
+    pub after: str
+    pub pages: Vec<str> = []
+    pub topics: Vec<(str, Vec<str>)> = []
+}
+
+/// The fold `nav_with` puts the std module pages in.
+priv const STD_MODULES: str = "std modules"
+/// The fold `nav_with` puts Blood's own packages in.
+priv const PACKAGES: str = "Blood packages"
 
 /// A page built from pages/SLUG.html. `script` is its asset; empty means the benchmarks page,
 /// which embeds the benchmark data instead.
@@ -53,7 +71,7 @@ priv fn section(title: str, pages: [str]) -> Section {
     Section { title: title.clone(), pages: v }
 }
 
-/// The sidebar sections. The build adds the generated module pages, in `std_groups` order, to Libraries.
+/// The sidebar sections. The builds use `nav_with`, which adds the std modules and packages.
 pub fn nav() -> Vec<Section> {
     [
         section("Start", ["introduction", "install", "editors", "first-project", "tour", "playground", "glossary"]),
@@ -69,7 +87,17 @@ pub fn nav() -> Vec<Section> {
         section("Testing", ["testing-overview", "testing", "property-testing", "model-checking", "simulation"]),
         section("Compiler", ["compiler-overview", "cli", "incremental", "diagnostics", "debugging", "content-addressing"]),
         Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("${PACKAGES_URL}scoring.html", "Package scores"), ("${PACKAGES_URL}publish.html", "Publish a package")] },
-        Section { title: "Libraries", pages: ["libraries-overview", "std", "files-processes", "logging", "dates-random-hashing", "batteries", "command-line-apps", "native-ui", "http-sql"], is_ref: true },
+        Section {
+            title: "Libraries"
+            pages: ["libraries-overview", "std", "files-processes", "logging", "dates-random-hashing", "command-line-apps", "batteries", "native-ui", "http", "sql"]
+            is_ref: true
+            folds: [
+                Fold { label: STD_MODULES, after: "std" },
+                Fold { label: "std guides", after: "std", pages: ["files-processes", "logging", "dates-random-hashing", "command-line-apps"] },
+                Fold { label: PACKAGES, after: "batteries" },
+                Fold { label: "package guides", after: "batteries", pages: ["native-ui", "http", "sql"] },
+            ]
+        },
         section("Performance", ["benchmarks", "tools", "performance"]),
         section("Cross-compile", ["targets", "webassembly"]),
         section("FFI", ["ffi"]),
@@ -80,6 +108,72 @@ pub fn nav() -> Vec<Section> {
         Section { title: "This site", pages: ["about"], in_sidebar: false },
     ]
 }
+
+/// `nav` with the std module pages `modules`, such as `std-json`, at the end of Libraries in
+/// `std_groups` order, and both by topic in its folds: the modules, and Blood's own `packages` as
+/// (name, topic).
+pub fn nav_with(modules: [str], packages: [(str, str)]) -> Vec<Section> {
+    let out: Vec<Section> = []
+    let by_topic = std_groups(modules)
+    for sec in nav() {
+        let s = sec.clone()
+        if s.is_ref {
+            for (_, slugs) in by_topic { for slug in slugs { s.pages.push(slug.clone()) } }
+            let folds: Vec<Fold> = []
+            for f in s.folds {
+                let g = f.clone()
+                if g.label == STD_MODULES { g.topics = by_topic.clone() }
+                if g.label == PACKAGES { g.topics = package_groups(packages) }
+                folds.push(g)
+            }
+            s.folds = folds
+        }
+        out.push(s)
+    }
+    out
+}
+
+/// The topics of Blood's own packages, in the order the Included packages page lists them, as
+/// (topic, sidebar label). The labels are short enough for one line of the sidebar.
+priv fn package_topics() -> Vec<(str, str)> {
+    [
+        ("Data formats", "Data formats"),
+        ("Compression and archives", "Compression"),
+        ("Databases", "Databases"),
+        ("Networking", "Networking"),
+        ("Text and search", "Text and search"),
+        ("Collections and numbers", "Collections, math"),
+        ("Cryptography", "Cryptography"),
+        ("Interfaces", "Interfaces"),
+        ("Graphics, audio and time", "Graphics and audio"),
+        ("Systems and testing", "Systems and testing"),
+    ]
+}
+
+/// The package pages of `packages`, as (name, topic), by topic and each topic A to Z, under the
+/// topics' sidebar labels. A topic `package_topics` doesn't list goes at the end under its own
+/// name, so no package goes missing.
+pub fn package_groups(packages: [(str, str)]) -> Vec<(str, Vec<str>)> {
+    let topics = package_topics()
+    for (_, topic) in packages {
+        let known = false
+        for (t, _) in topics { if t == topic { known = true } }
+        if !known { topics.push((topic.clone(), topic.clone())) }
+    }
+    let out: Vec<(str, Vec<str>)> = []
+    for (topic, label) in topics {
+        let names: Vec<str> = []
+        for (name, t) in packages { if t == topic { names.push(name.clone()) } }
+        names.sort()
+        let here: Vec<str> = []
+        for name in names { here.push(package_href(name)) }
+        if !here.is_empty() { out.push((label.clone(), here)) }
+    }
+    out
+}
+
+/// The address of the page of Blood's own package `name`, from the top of the docs.
+pub fn package_href(name: str) -> str { "${PACKAGES_URL}p/$name.html" }
 
 /// The std modules by topic, in reading order, each group A to Z.
 priv fn std_topics() -> Vec<(str, Vec<str>)> {
@@ -199,7 +293,8 @@ pub fn nav_label(slug: str, title: str) -> str {
         "packages" => "Using packages",
         "batteries" => "Included packages",
         "native-ui" => "Native UI",
-        "http-sql" => "HTTP and SQL",
+        "http" => "HTTP APIs",
+        "sql" => "SQL",
         "changes" => "Changelog",
         "benchmarks" => "Benchmarks",
         "performance" => "Performance",

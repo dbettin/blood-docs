@@ -269,7 +269,7 @@ test "a C declaration from a Blood type" {
 
 ## HTTP and SQL
 
-`@derive(http.Api)` generates a router and a typed client from a service. `@derive(sql.Row)` maps query results to a struct. [HTTP and SQL](http-sql) explains both.
+`@derive(http.Api)` generates a router and a typed client from a service. `@derive(sql.Row)` maps query results to a struct. [HTTP APIs](http) and [SQL](sql) explain them.
 
 ## Writing a deriver
 

@@ -292,7 +292,7 @@ Open a release to see its main changes.
 | Change | What to do |
 |---|---|
 | The cache format changed, and a project pinned to a version below 0.0.20 is refused. | Run `blood toolchain use 0.0.20` or later in the project. |
-| `sql.sqlite.Memory`, `MemoryWith` and `Open` need `std.sys.Clock`. | Provide `std.sys.Clock.Live` next to them, or a fake one such as `std.sys.Clock.Fixed` in tests. See [HTTP and SQL](http-sql). |
+| `sql.sqlite.Memory`, `MemoryWith` and `Open` need `std.sys.Clock`. | Provide `std.sys.Clock.Live` next to them, or a fake one such as `std.sys.Clock.Fixed` in tests. See [SQL](sql). |
 | `std.url.UrlView` is now `std.url.View`. `std.url.parse_view` returns it. | Rename the type. |
 | Passing a `view Vec<T>` or `view Bytes` straight to a function that expects `[T]` is refused with a type mismatch. | Pass `v.view_of()` instead. Still true in 0.0.26 (see [Known bugs](#known-bugs)). |
 | In `ui.engine`, `DisplayedDrag` and `DisplayedInput` became `DisplayedRect`, and `drag_in_list` and `input_in_list` became `rect_in_list`. | Rename, if you use the engine directly. |

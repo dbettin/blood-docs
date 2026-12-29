@@ -80,14 +80,14 @@ Gzip, Deflate and Zstandard are in `std.compress`.
 - [`kv`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/kv): An embedded key-value store
 - [`pg`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/pg): A PostgreSQL client
 - [`redis`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/redis) *(early)*: A Redis client
-- [`sql`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/sql): [One interface for SQL databases](http-sql)
+- [`sql`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/sql): [One interface for SQL databases](sql)
 - [`sql.sqlite`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/sql/sqlite): `sql` on SQLite, through `bsqlite`
 - [`sql.pg`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/sql/pg): `sql` on PostgreSQL, through `pg`
 
 ## Networking
 
 - [`grpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/grpc): gRPC clients and servers
-- [`http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http): [HTTP/1.1 and HTTP/2 clients and servers](http-sql), routing, OpenAPI, SSE and WebSockets
+- [`http`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http): [HTTP/1.1 and HTTP/2 clients and servers](http), routing, OpenAPI, SSE and WebSockets
 - [`http.h3`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/h3) *(early)*: HTTP/3 over `quic`
 - [`http.tls`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/http/tls): HTTPS for `http` clients
 - [`jsonrpc`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/pkg/jsonrpc) *(early)*: JSON-RPC 2.0 messages, clients and servers

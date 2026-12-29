@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
-  "at": "2026-12-29T02:38:08.795Z",
+  "at": "2026-12-29T03:53:26.237Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -602,57 +602,32 @@
       "kind": "check",
       "tests": 1
     },
-    "http-sql-af65f6a934": {
+    "http-af65f6a934": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "http-sql-75cb148ed9": {
+    "http-75cb148ed9": {
       "ok": true,
       "kind": "check",
       "tests": 0
     },
-    "http-sql-44fd62cfb6": {
+    "http-44fd62cfb6": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "http-sql-26eac3fd45": {
+    "http-26eac3fd45": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "http-sql-da8621f12d": {
+    "http-da8621f12d": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "http-sql-98e8513e13": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "http-sql-8df35334d1": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "http-sql-12e3497de8": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "http-sql-dc95ac8de2": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "http-sql-623aa2b2e9": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "http-sql-78273e6d05": {
+    "http-98e8513e13": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -998,6 +973,31 @@
       "tests": 1
     },
     "simulation-2104325757": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "sql-8df35334d1": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "sql-12e3497de8": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "sql-dc95ac8de2": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "sql-623aa2b2e9": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "sql-78273e6d05": {
       "ok": true,
       "kind": "check",
       "tests": 1

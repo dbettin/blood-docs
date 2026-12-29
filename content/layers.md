@@ -249,7 +249,7 @@ A wrapper has two limits:
 - It only sees calls that go through a service. If a library function has no `needs`, there's nothing to wrap.
 - It only changes the operations you write. `Tag` leaves `std.sys.Stdio.write_err_bytes` alone, so text sent that way has no tag.
 
-Blood's own packages come with wrappers for common jobs. [`log.With`](logging#sinks-and-filters) adds fields to every `std.Log` event, [`http.Client.Bearer`](http-sql#calling-other-apis) adds a token to every request, and [`sql.ReadOnly`](http-sql#batches-and-middleware) refuses `exec` calls instead of passing them on. In `std`, `std.sys.Env.Overlay(patch)` wraps `std.sys.Env` to set or hide a few variables and read the rest from the layer underneath.
+Blood's own packages come with wrappers for common jobs. [`log.With`](logging#sinks-and-filters) adds fields to every `std.Log` event, [`http.Client.Bearer`](http#calling-other-apis) adds a token to every request, and [`sql.ReadOnly`](sql#batches-and-middleware) refuses `exec` calls instead of passing them on. In `std`, `std.sys.Env.Overlay(patch)` wraps `std.sys.Env` to set or hide a few variables and read the rest from the layer underneath.
 
 ### Stacking order
 

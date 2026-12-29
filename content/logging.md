@@ -159,4 +159,4 @@ A span's `context()` holds its trace and span IDs. To continue a trace across an
 
 ## Logging from a library
 
-A package you publish should log through `needs { std.Log }` and let the program using it pick the sink, instead of writing to standard error. Remove any `dbg` calls too, because the compiler rejects them in a dependency (`dbg_in_external`). `sql.SlowLog` in the [SQL library](http-sql#batches-and-middleware) is one example.
+A package you publish should log through `needs { std.Log }` and let the program using it pick the sink, instead of writing to standard error. Remove any `dbg` calls too, because the compiler rejects them in a dependency (`dbg_in_external`). `sql.SlowLog` in the [SQL library](sql#batches-and-middleware) is one example.

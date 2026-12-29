@@ -17,7 +17,7 @@ pub struct Names {
 }
 
 /// Pages about another language or protocol, where a bare `Vec` or `Range` may not be Blood's.
-priv fn foreign(slug: str) -> bool { slug.starts_with("blood-vs-") || slug == "http-sql" }
+priv fn foreign(slug: str) -> bool { slug.starts_with("blood-vs-") || slug == "http" || slug == "sql" }
 
 /// Where the inline code `text` in `doc` is documented, or none.
 pub fn target(names: Names, doc: Doc, text: str) -> Option<str> {
