@@ -49,27 +49,36 @@
     </div>
   </div>
   <div class="tour-menu play-dlg" id="play-sharing" hidden>
-    <div class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="play-share-title">
-      <div class="tm-head"><h2 id="play-share-title">Share this program</h2><span class="tm-count" id="play-copied" role="status"></span><button type="button" class="tm-close" aria-label="Close">×</button></div>
+    <div class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="play-share-title" aria-describedby="play-share-sub">
+      <div class="pd-head">
+        <span class="pd-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="18" height="18"><path d="M6.8 9.2a2.8 2.8 0 0 0 4 0l2.2-2.2a2.8 2.8 0 0 0-4-4l-.9.9M9.2 6.8a2.8 2.8 0 0 0-4 0L3 9a2.8 2.8 0 0 0 4 4l.9-.9" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+        <div><h2 id="play-share-title">Share this program</h2><p id="play-share-sub">Anyone who opens the link gets this code in their playground.</p></div>
+        <button type="button" class="tm-close" aria-label="Close">×</button>
+      </div>
       <div class="pd-body">
-        <p>The link holds the whole program, compressed. Nothing is stored on the docs server, and anyone who opens the link gets this code in their playground.</p>
-        <div class="pd-link"><input id="play-link" type="text" readonly aria-label="Link to this program"><button class="btn primary" id="play-copy-link" type="button">Copy link</button></div>
-        <div class="pd-more">
-          <button class="btn" id="play-copy-md" type="button">Copy as Markdown</button>
-          <button class="btn" id="play-download" type="button">Download <span id="play-file">main.blood</span></button>
-          <button class="btn" id="play-native" type="button" hidden>Send…</button>
+        <div class="pd-field"><input id="play-link" type="text" readonly aria-label="Link to this program"><button class="btn primary" id="play-copy-link" type="button"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><rect x="5.5" y="5.5" width="8" height="8" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M10.5 3.5v-.5a1 1 0 0 0-1-1H3.5a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>Copy</button></div>
+        <p class="pd-status" id="play-copied" role="status"></p>
+        <div class="pd-tiles">
+          <button class="pd-tile" id="play-copy-md" type="button"><span class="pd-ti" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M4 10V6l1.75 2L7.5 6v4M10.5 6v3.5M9 8.5l1.5 1.5L12 8.5" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Copy as Markdown</b><small>Code block and link</small></span></button>
+          <button class="pd-tile" id="play-download" type="button"><span class="pd-ti" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 2.5v8M4.5 7 8 10.5 11.5 7M3 13.5h10" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Download</b><small id="play-file">main.blood</small></span></button>
+          <button class="pd-tile" id="play-native" type="button" hidden><span class="pd-ti" aria-hidden="true"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M8 10V2.5M5 5.5l3-3 3 3M4 8H3.5a1 1 0 0 0-1 1v4a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V9a1 1 0 0 0-1-1H12" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span><span><b>Send</b><small>With another app</small></span></button>
         </div>
+        <p class="pd-note">The link holds the whole program, compressed. Nothing is stored on the docs server.</p>
       </div>
     </div>
   </div>
   <div class="tour-menu play-dlg" id="play-saving" hidden>
-    <form class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="play-save-title" id="play-save-form">
-      <div class="tm-head"><h2 id="play-save-title">Save program</h2><button type="button" class="tm-close" aria-label="Close">×</button></div>
+    <form class="tm-panel" role="dialog" aria-modal="true" aria-labelledby="play-save-title" aria-describedby="play-save-sub" id="play-save-form">
+      <div class="pd-head">
+        <span class="pd-icon" aria-hidden="true"><svg viewBox="0 0 16 16" width="18" height="18"><path d="M4 2.5h8a1 1 0 0 1 1 1v10l-5-3-5 3v-10a1 1 0 0 1 1-1z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+        <div><h2 id="play-save-title">Save program</h2><p id="play-save-sub">It stays in this browser until you delete it.</p></div>
+        <button type="button" class="tm-close" aria-label="Close">×</button>
+      </div>
       <div class="pd-body">
         <label class="pd-label" for="play-save-name">Name</label>
-        <input id="play-save-name" type="text" maxlength="80" autocomplete="off" required>
-        <p>It stays in this browser until you delete it. Open it again from the list of programs at the top.</p>
-        <div class="pd-more pd-end"><button class="btn" type="button" id="play-save-cancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>
+        <div class="pd-field"><input id="play-save-name" type="text" maxlength="80" autocomplete="off" required></div>
+        <figure class="pd-preview"><pre><code id="play-save-code"></code></pre><figcaption id="play-save-lines"></figcaption></figure>
+        <div class="pd-actions"><button class="btn" type="button" id="play-save-cancel">Cancel</button><button class="btn primary" type="submit">Save</button></div>
       </div>
     </form>
   </div>

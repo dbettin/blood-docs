@@ -56,7 +56,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   }
   const PARTS = [['Basics', ['Hello', 'Pattern matching', 'Comprehensions']], ['Errors', ['Typed failures', 'Overflow traps', 'Reading a file']]]
   const names = PARTS.flatMap((p) => p[1])
-  const S = window.BloodStage, { esc } = window.BloodRunner
+  const S = window.BloodStage, { esc, highlight } = window.BloodRunner
   const $ = (id) => document.getElementById(id)
   const reset = $('play-reset'), name = $('play-name'), src = $('play-src'), saveBtn = $('play-save'), shareBtn = $('play-share')
 
@@ -124,6 +124,9 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   const saving = $('play-saving'), saveName = $('play-save-name')
   const saveDlg = S.dialog(saveBtn, saving, () => {
     saveName.value = state.cur === DOCS ? 'Untitled' : title(state.cur)
+    const code = ed.get().replace(/\n+$/, ''), shown = code.split('\n').slice(0, 6).join('\n')
+    $('play-save-code').innerHTML = highlight(shown)
+    $('play-save-lines').textContent = `${lines(code)}${shown.length < code.length ? ', the first 6 shown' : ''}`
     setTimeout(() => saveName.select())
     return saveName
   })
@@ -274,7 +277,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   }
   const sharing = $('play-sharing'), linkEl = $('play-link'), copied = $('play-copied')
   const shareDlg = S.dialog(shareBtn, sharing, () => linkEl)
-  const said = (text) => { copied.textContent = text }
+  const said = (text, bad = false) => { copied.textContent = text; copied.classList.toggle('bad', bad) }
   shareBtn.addEventListener('click', async () => {
     const url = link()
     said('')
@@ -283,17 +286,19 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     const ok = await copy(url)
     linkEl.value = await url
     linkEl.focus(); linkEl.select()
-    said(ok ? 'Link copied' : '')
+    said(ok ? 'Link copied to your clipboard' : '')
   })
   linkEl.addEventListener('focus', () => linkEl.select())
   $('play-copy-link').addEventListener('click', async () => {
     linkEl.select()
-    said((await copy(linkEl.value)) || document.execCommand('copy') ? 'Link copied' : 'Select the link and copy it')
+    const ok = (await copy(linkEl.value)) || document.execCommand('copy')
+    said(ok ? 'Link copied to your clipboard' : 'Select the link and copy it', !ok)
   })
   $('play-copy-md').addEventListener('click', async () => {
     const n = shareName()
     const md = `\`\`\`blood\n${ed.get().replace(/\n+$/, '')}\n\`\`\`\n\n[${n ? `Run “${n}”` : 'Run it'} in the Blood playground](${linkEl.value})\n`
-    said((await copy(md)) ? 'Markdown copied' : 'Copying failed')
+    const ok = await copy(md)
+    said(ok ? 'Markdown copied to your clipboard' : "This browser wouldn't copy it", !ok)
   })
   $('play-download').addEventListener('click', () => {
     const a = document.createElement('a')
