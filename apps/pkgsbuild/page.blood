@@ -104,7 +104,7 @@ pub fn ring(total: u64, big: bool) -> str {
 pub fn flags(l: pkglib.Listing) -> str {
     let out = std.bytes.Bytes.new()
     if l.kind == "blood" { out.push_str("<span class=\"tag own\" title=\"Ships in Blood's own repository\">Blood's own</span>") }
-    if l.early { out.push_str("<span class=\"tag early\" title=\"Blood's package list marks it early: the least tested and used\">early</span>") }
+    if l.early { out.push_str("<span class=\"tag early\" title=\"Blood marks it early, in its package list or the package's README: the least tested and used\">early</span>") }
     if l.unaudited { out.push_str("<span class=\"tag warn\" title=\"Is or builds on Blood's unaudited cryptography or TLS\">unaudited crypto</span>") }
     if l.native { out.push_str("<span class=\"tag\" title=\"Links C code\">C code</span>") }
     if l.program { out.push_str("<span class=\"tag\" title=\"Has an entry point, so it builds a program\">app</span>") }
@@ -215,7 +215,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
         out.push_str("<aside class=\"callout warning\"><div class=\"callout-label\">Careful</div><p>This package is, or builds on, Blood's cryptography or TLS, which Blood itself calls early pre-alpha and unaudited. Don't use it in production.</p></aside>\n")
     }
     if l.early {
-        out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Early</div><p>Blood's package list marks this one early: it has had the least testing and use, so expect more bugs and changes.</p></aside>\n")
+        out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Early</div><p>Blood marks this one early, in its package list or the package's own README: it has had the least testing and use, so expect more bugs and changes.</p></aside>\n")
     }
     if l.kind == "community" {
         out.push_str("<aside class=\"callout note\"><div class=\"callout-label\">Not reviewed</div><p>This is someone else's code from GitHub. This site read it as text and never compiled or ran it. Read what it asks for before you add it.</p></aside>\n")

@@ -43,6 +43,10 @@ Passing a slice to a function that clones it is refused too. If `owned` returns 
 
 For anything else, search the [open issues](https://github.com/anomalyco/blood/issues). Features that are missing by design or not built yet aren't bugs; [Missing features](missing-features) lists them.
 
+## How often Blood releases
+
+Blood's repository and website don't give a release schedule. Each compiler version is published once and never replaced. If a release is broken, the fix comes in a new version, as 0.0.25 fixed 0.0.24. The [official changelog](https://blood-lang.org/changelog.html) lists every compiler release with its highlights, breaking changes and SHA-256 checksums.
+
 ## Downloads
 
 | Archive | Platform |

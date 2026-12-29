@@ -45,6 +45,22 @@ test "shouting" {
 
 Failures from these report the caller's line. When an `expect` fails, `blood test --update` rewrites its `content` in your source to what the code produced. Review the change with `git diff`.
 
+`--update` keeps the kind of string you wrote. A `"""` block stays a block, with its indentation, and a raw string such as `r"C:\dir"` stays raw. So multi-line output stays readable as a block:
+
+```blood
+pub fn report() -> str { "name: blood\nlines: 3\n" }
+
+test "report lists name and lines" {
+    std.test.expect(report(), """
+        name: blood
+        lines: 3
+
+        """)
+}
+```
+
+It rewrites only a string written out in full. An interpolated one, such as `"$want"`, is left alone, and the run says `expect update skipped: cannot update interpolated string literal`.
+
 ## Test layers
 
 Your code reaches the disk and the clock through [services](effects). A test can swap in a different implementation of a service, called a layer, that keeps everything in memory:

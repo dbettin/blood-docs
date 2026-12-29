@@ -3,7 +3,7 @@ title: The blood command
 description: Every Blood tool is a verb of one program called blood.
 ---
 
-Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.26. Run `blood VERB -h` to print the flags for one verb.
+Most daily work needs three verbs: `check`, `test` and `build`. The verbs and flags here are from blood 0.0.26. Run `blood VERB -h`, or `blood help VERB`, to print the flags for one verb. `blood help` lists the everyday verbs, and `blood --help-all` (or `blood help --all`) lists every verb with its flags, grouped by task.
 
 ## All commands
 
@@ -27,6 +27,7 @@ Most daily work needs three verbs: `check`, `test` and `build`. The verbs and fl
 | [`blood update`](#update) | Install the latest release |
 | [`blood lsp`](#lsp) | The language server |
 | [`blood guide`](#guide) | Reference cards, offline |
+| [Exit status and error codes](#exit-status-and-error-codes) | What a failed command returns |
 | [Global flags](#global-flags) | Flags that go with any command |
 | [Environment](#environment) | Variables Blood and your programs read |
 
@@ -72,6 +73,8 @@ blood test --replay bt1_...      # repeat one failure exactly
 ```
 
 Naming a file runs the tests in its sibling `*_tests.blood` file plus the tests of functions one call away. A run that matches no test exits 2.
+
+`--list` only plans. It prints each test the run would pick and why, ends with `executed=0`, and runs nothing.
 
 | Flag | Effect |
 |---|---|
@@ -265,6 +268,8 @@ blood map --smells               # size, depth and fan-out per folder
 
 `map` and `show` cover `std`, every workspace member and the packages you've added.
 
+`--deps` prints the 25 module-to-module edges with the most uses, then any dependency cycles. Pass `--limit N` to see more. A path that doesn't exist makes `map` exit 1 with `error: no file or directory named '...'` (`not_found` with `--json`).
+
 ## show
 
 ```sh
@@ -304,6 +309,8 @@ Ask for several names in one call, since each call opens the store again. `--all
 | `--bin PATH`, `--cdylib`, `--release` | Profile a prebuilt binary or a library; build optimized |
 | `--limit N`, `--target TRIPLE` | Rows to show; another platform |
 | `-- ARGS` | Arguments for the program |
+
+Two combinations are refused with exit 2. `--against` doesn't go with `--threads`; to race at a fixed thread count, set `BLOOD_THREADS` instead. `--lines` needs raw addresses, so it doesn't go with `--sampler sigprof`; use `--sampler perf` on Linux, `--sampler sample` or `xctrace` on macOS, or `--sample` without `--lines`.
 
 ## bench
 
@@ -361,6 +368,8 @@ blood pkg search sqlite                 # look through Blood's own packages
 
 Each subcommand and flag is explained in [Using packages](packages#blood-pkg).
 
+`blood pkg update --dry-run` prints what an update would change and writes nothing. Each updated package's line also shows what it may now do that it couldn't before, and what it dropped: `+Net` or `-Fs` for capabilities, `+ffi` for C calls, `+callback:NAME` for callbacks. With `--offline` or `BLOOD_OFFLINE=1` it works from packages already in the cache, and fails if one is missing. If the update needs authority you haven't granted, it prints the lines to paste and exits 3, as `add` does.
+
 ## cache
 
 `blood cache prune --max-gb N` trims the compiled code all checkouts share, and the parts of this checkout's store that can be rebuilt. `--dry-run` reports what it would remove.
@@ -395,6 +404,39 @@ blood guide effects
 ```
 
 The topics are `overview`, `std`, `language`, `ownership`, `effects`, `bytes`, `packages`, `concurrency`, `testing`, `ui`, `perf`, `ffi`, `style`, `naming`, `traps` and `upgrading`. They're short and written for [agents](with-agents) as well as people.
+
+## Exit status and error codes
+
+Every verb exits with one of these:
+
+| Status | Means |
+|---|---|
+| 0 | It worked |
+| 1 | The command ran and failed: code was refused, a test failed, `lint` found a warning, `map` found no such path |
+| 2 | Blood refused the command itself: a bad flag or operand, no project, a store it can't use, a test filter that matches nothing |
+| 3 | `blood pkg` needs capabilities you haven't granted. Nothing was written |
+
+A few verbs say more: `update --check` exits 1 when a release is available, and `profile --compare` exits 2 on a regression. Programs you build have their own codes, listed under [Runtime traps and exit codes](diagnostics#runtime-traps-and-exit-codes).
+
+When a command is refused before it runs, `--json` prints an object with a stable `error` code instead of `diagnostics`:
+
+```sh
+$ blood --json show
+{"ok":false,"error":"missing_operand","message":"show requires NAME","verb":"show"}
+```
+
+| `error` | Cause | Exit |
+|---|---|---|
+| `missing_command`, `unknown_command`, `retired_command` | No verb, a verb Blood doesn't have, or one it removed (the message names the replacement) | 2 |
+| `unknown_flag`, `missing_value` | A flag the verb doesn't take, or one left without its value. The object also has `flag` | 2 |
+| `missing_operand`, `extra_operand`, `bad_operand` | An argument missing, one too many, or one of the wrong form | 2 |
+| `no_project`, `no_store` | No `package.blood` or `workspace.blood` here or above; no store for a read-only command | 2 |
+| `cache_inside_checkout`, `invalid_slot`, `invalid_lock_name`, `not_a_dir`, `unusable_cache`, `cache_io` | The store can't be used: the cache folder is inside the checkout, a slot name is malformed, a path isn't a folder, or the cache can't be written or read | 2 |
+| `not_found` | `map` or `show` found no such path or name | 1 for `map`, 2 for `show` |
+
+`blood pkg` uses its own shape: `code` holds the code and `error` the message. A missing grant is `"code":"authority_required"` with exit 3, and a `required` list holding the lines to paste. Any other `pkg` failure is `"code":"error"` with exit 1.
+
+Code that Blood refuses isn't reported this way. It comes back as a list of diagnostics, described in [JSON output](diagnostics#json-output).
 
 ## Global flags
 

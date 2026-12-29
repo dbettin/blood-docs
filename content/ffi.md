@@ -189,7 +189,9 @@ blood build mylib --emit cdylib --emit-header mylib.h -o libmylib.so
 blood build mylib --emit staticlib --target ios-arm64 -o libmylib.a
 ```
 
-The header declares every `@export`, the `@repr(C)` types they use, and five runtime functions a C program may call: `blood_thread_enter`, `blood_thread_leave`, `blood_last_trap_code`, `blood_last_trap_msg` and `blood_cdylib_last_trap`. If C creates a thread that calls into Blood, that thread registers with `blood_thread_enter()` (it returns 0 on success) and leaves with `blood_thread_leave()`. `--rt-prefix NAME` renames the five to `NAME_thread_enter` and so on, so two Blood libraries can share one process.
+The header declares every `@export`, the `@repr(C)` types they use, and five runtime functions a C program may call: `blood_thread_enter`, `blood_thread_leave`, `blood_last_trap_code`, `blood_last_trap_msg` and `blood_cdylib_last_trap`. Any thread can call an export, several at once, without registering first. Blood keeps some memory for each calling thread and frees it when the thread ends. To free it earlier, call `blood_thread_leave()` between two calls, never in a callback. `--rt-prefix NAME` renames the five to `NAME_thread_enter` and so on, so two Blood libraries can share one process.
+
+For a complete C program, see [`examples/c-host`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/c-host). It links a Blood static library and calls it from four threads. It also shows Blood filling a buffer that C owns, a callback with a context pointer, and a trap check after each call. Its README lists the rules for the C side, such as the linker flags and how to put two Blood libraries in one program.
 
 ### When an export traps
 

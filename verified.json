@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
-  "at": "2026-12-29T17:00:48.783Z",
+  "at": "2026-12-29T17:24:02.597Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -32,12 +32,22 @@
       "kind": "check",
       "tests": 1
     },
+    "basics-21494aed20": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "basics-c92c098cbf": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
     "basics-f2f1db3dd6": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "basics-ef9ac6d844": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -467,6 +477,11 @@
       "kind": "check",
       "tests": 1
     },
+    "diagnostics-8c295ce053": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "documenting-43644cb27f": {
       "ok": true,
       "kind": "check",
@@ -812,6 +827,11 @@
       "kind": "check",
       "tests": 2
     },
+    "incremental-219bf430cf": {
+      "ok": true,
+      "kind": "check",
+      "tests": 3
+    },
     "introduction-65ff7ee99f": {
       "ok": true,
       "kind": "check",
@@ -987,6 +1007,11 @@
       "kind": "check",
       "tests": 1
     },
+    "model-checking-e031c99082": {
+      "ok": true,
+      "kind": "check",
+      "tests": 2
+    },
     "ownership-rules-db19a62b5c": {
       "ok": true,
       "kind": "check",
@@ -1122,6 +1147,21 @@
       "kind": "check",
       "tests": 1
     },
+    "patterns-f9eb81e7d9": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "patterns-6c0936c6bd": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "patterns-93871e5dc8": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "performance-71dd8ff3c9": {
       "ok": true,
       "kind": "check",
@@ -1142,6 +1182,21 @@
       "kind": "check",
       "tests": 1
     },
+    "performance-78adc7c800": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "performance-f7e09f8842": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "performance-c0be56a76b": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "property-testing-4a61bf6904": {
       "ok": true,
       "kind": "check",
@@ -1156,6 +1211,11 @@
       "ok": true,
       "kind": "check",
       "tests": 2
+    },
+    "property-testing-4215e6f32d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
     },
     "property-testing-734eaaf294": {
       "ok": true,
@@ -1342,6 +1402,11 @@
       "kind": "check",
       "tests": 1
     },
+    "style-770576e16e": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "testing-overview-7848dfd895": {
       "ok": true,
       "kind": "check",
@@ -1353,6 +1418,11 @@
       "tests": 1
     },
     "testing-197229c84c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "testing-7b98a4f35e": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1612,6 +1682,13 @@
         "use_after_move"
       ]
     },
+    "diagnostics-8b88252c47": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "typed_hole"
+      ]
+    },
     "effects-2668f1e3d9": {
       "ok": true,
       "kind": "refused",
@@ -1806,6 +1883,14 @@
       "kind": "refused",
       "codes": [
         "live_view"
+      ]
+    },
+    "patterns-7162e3be1e": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "view_escapes",
+        "moved_read_param"
       ]
     },
     "refinement-contracts-ec13c3512d": {
