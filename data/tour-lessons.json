@@ -101,6 +101,51 @@
   "expect": "hi Ada, you have 8 messages\nhi Bo, you have 8 messages\ncolors: red black red (3)\n"
  },
  {
+  "id": "utf8",
+  "under": "strings",
+  "part": "Basics",
+  "title": "Text, bytes and UTF-8",
+  "doc": "text-bytes",
+  "docTitle": "Text and bytes",
+  "refs": [
+   [
+    "Slicing text",
+    "text-bytes#slicing-text"
+   ],
+   [
+    "UTF-8",
+    "text-bytes#utf-8"
+   ],
+   [
+    "std.text",
+    "std-text"
+   ]
+  ],
+  "text": [
+   "`len()` on a `str` counts bytes. `café` has length 5 because `é` takes two bytes, but `chars()` yields four. A slice such as `word[a..b]` takes byte offsets too. `is_char_boundary(i)` tells you whether `i` sits between two characters.",
+   "`std.text.grapheme_count` counts what a reader sees as one letter, such as `e` plus a combining accent. For bytes that may not be valid UTF-8, `std.text.from_utf8_lossy` replaces each bad sequence with U+FFFD, while `std.text.from_utf8` fails with `std.Malformed`. Change `word[0..3]` to `word[0..4]` and run it again. The slice traps because offset 4 is inside `é`, and the program exits with code 101 after printing one line."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let word = \"café\"",
+   "    let n: u64 = 0",
+   "    for c in word.chars() { n += 1 }",
+   "    std.sys.Stdio.write_out(\"bytes ${word.len()}, chars $n\\n\")?",
+   "    std.sys.Stdio.write_out(\"first three bytes: ${word[0..3]}\\n\")?",
+   "    std.sys.Stdio.write_out(\"boundary at 4? ${word.is_char_boundary(4)}\\n\")?",
+   "",
+   "    let e = \"e\\u{301}\"",
+   "    std.sys.Stdio.write_out(\"e + accent: ${e.len()} bytes, ${std.text.grapheme_count(e)} grapheme\\n\")?",
+   "",
+   "    let raw: Vec<u8> = [104, 105, 255]",
+   "    std.sys.Stdio.write_out(\"lossy: ${std.text.from_utf8_lossy(raw)}\\n\")?",
+   "    let checked = try { std.text.from_utf8(raw)? } catch { std.Malformed { .. } => \"refused\" }",
+   "    std.sys.Stdio.write_out(\"checked: $checked\\n\")?",
+   "}"
+  ],
+  "expect": "bytes 5, chars 4\nfirst three bytes: caf\nboundary at 4? false\ne + accent: 3 bytes, 1 grapheme\nlossy: hi�\nchecked: refused\n"
+ },
+ {
   "id": "loops",
   "part": "Basics",
   "title": "Loops and Vec",
@@ -140,6 +185,56 @@
   "expect": "total: 21\neven squares: 3, last 36\n0 to 10 adds up to 55\n"
  },
  {
+  "id": "maps",
+  "under": "loops",
+  "part": "Basics",
+  "title": "Map, Set and sorted maps",
+  "doc": "common-types",
+  "docTitle": "Common types",
+  "refs": [
+   [
+    "Map and Set",
+    "common-types#map-and-set"
+   ],
+   [
+    "Other collections",
+    "common-types#other-collections"
+   ],
+   [
+    "std.map",
+    "std-map"
+   ]
+  ],
+  "text": [
+   "A `Map` lists its entries in the order you inserted them, until you call `remove`. `entries()` returns them as a `Vec` of `(key, value)` copies. When you need keys sorted by `std.Ord`, use `std.BTreeMap`. `Set.insert` returns `false` when the value was already there.",
+   "`insert` takes the key by `move` because the map keeps it. Here `w` is only a borrow of an item in `words`. `.clone()` gives the map its own copy. Remove the `.clone()` from `counts.insert(w.clone(), n + 1)` and the compiler refuses it with `convention_mismatch`."
+  ],
+  "code": [
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let words = \"the cat saw the dog and the cat ran\".split(\" \")",
+   "",
+   "    let counts: Map<str, u64> = Map.new()",
+   "    for w in words {",
+   "        let n = counts.lookup(w) ?? 0",
+   "        counts.insert(w.clone(), n + 1)",
+   "    }",
+   "    let out = \"counts:\"",
+   "    for (w, n) in counts.entries() { out.push(\" $w=$n\") }",
+   "    std.sys.Stdio.write_out(\"$out\\n\")?",
+   "",
+   "    let sorted: std.BTreeMap<str, u64> = std.BTreeMap.new()",
+   "    for (w, n) in counts.entries() { sorted.insert(w.clone(), n) }",
+   "    std.sys.Stdio.write_out(\"sorted: ${sorted.keys_cloned()}\\n\")?",
+   "",
+   "    let seen: Set<str> = Set.new()",
+   "    for w in words {",
+   "        if !seen.insert(w.clone()) { std.sys.Stdio.write_out(\"again: $w\\n\")? }",
+   "    }",
+   "}"
+  ],
+  "expect": "counts: the=3 cat=2 saw=1 dog=1 and=1 ran=1\nsorted: [and, cat, dog, ran, saw, the]\nagain: the\nagain: the\nagain: cat\n"
+ },
+ {
   "id": "closures",
   "part": "Basics",
   "title": "Closures",
@@ -171,6 +266,61 @@
    "}"
   ],
   "expect": "largest first: 9\nkept 3\nsum of kept: 18\n"
+ },
+ {
+  "id": "captures",
+  "under": "closures",
+  "part": "Basics",
+  "title": "Functions, captures and methods",
+  "doc": "functions",
+  "docTitle": "Functions and closures",
+  "refs": [
+   [
+    "Parameter modes",
+    "functions#parameter-modes"
+   ],
+   [
+    "Methods",
+    "functions#methods"
+   ],
+   [
+    "Function types",
+    "functions#function-types"
+   ]
+  ],
+  "text": [
+   "A closure can read the locals around it, as `x * factor` reads `factor`. It can change them too: the `for_each` closure adds to `c`. Blood allows this because a closure can't be stored. It never outlives the call it was passed to.",
+   "`Counter.add` is a method because its name starts with the type and its first parameter is a `Counter`. A method call changes its receiver without `mut` at the call site. A plain call needs it: without the `mut` in `bump(mut n)` the compiler refuses the call with `convention_mismatch`. Change `f: u64 -> u64` to `f: fn(u64) -> u64` and the build fails with `unsupported closure`, because a `fn` pointer can only hold a closure that captures nothing."
+  ],
+  "code": [
+   "pub struct Counter { hits: u64 }",
+   "",
+   "fn Counter.add(mut c: Counter, n: u64) { c.hits += n }",
+   "",
+   "fn apply_all(xs: [u64], f: u64 -> u64) -> u64 {",
+   "    let total: u64 = 0",
+   "    for x in xs { total += f(x) }",
+   "    total",
+   "}",
+   "",
+   "fn bump(mut n: u64) { n += 1 }",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let xs: Vec<u64> = [1, 2, 3]",
+   "    let factor: u64 = 10",
+   "    let scaled = apply_all(xs) { x => x * factor }",
+   "    std.sys.Stdio.write_out(\"scaled: $scaled\\n\")?",
+   "",
+   "    let c = Counter { hits: 0 }",
+   "    xs.for_each { x => c.add(x) }",
+   "    std.sys.Stdio.write_out(\"hits: ${c.hits}\\n\")?",
+   "",
+   "    let n: u64 = 1",
+   "    bump(mut n)",
+   "    std.sys.Stdio.write_out(\"n: $n\\n\")?",
+   "}"
+  ],
+  "expect": "scaled: 60\nhits: 6\nn: 2\n"
  },
  {
   "id": "structs",
@@ -248,6 +398,65 @@
    "}"
   ],
   "expect": "circle: 12\nrect: 6\nempty: 0\n"
+ },
+ {
+  "id": "guards",
+  "under": "enums",
+  "part": "Types",
+  "title": "Guards and nested patterns",
+  "doc": "patterns",
+  "docTitle": "Pattern matching",
+  "refs": [
+   [
+    "match",
+    "patterns#match"
+   ],
+   [
+    "is",
+    "patterns#is"
+   ],
+   [
+    "Types",
+    "types"
+   ]
+  ],
+  "text": [
+   "Patterns nest. `at: (0, 0)` matches a tuple field against two literals. `button: .Some(1) | .Some(2)` tries two alternatives inside one field. A bare field name such as `code` binds the value, while `code: 27` compares it.",
+   "A guard is the `if` after a pattern. When it's false, `match` tries the next arm. That's how code 49 with shift reaches the plain `.Key` arm. Change `.Click { button: .None, .. } | .Quit` to `.Quit` and the compiler refuses `describe` with `non_exhaustive_match`, because no arm covers a click without a button."
+  ],
+  "code": [
+   "pub enum Event {",
+   "    Key { code: u64, shift: bool }",
+   "    Click { at: (u64, u64), button: Option<u64> }",
+   "    Quit",
+   "}",
+   "",
+   "fn describe(e: Event) -> str {",
+   "    match e {",
+   "        .Key { code: 27, .. } => \"escape\"",
+   "        .Key { code, shift: true } if code >= 97 && code <= 122 => \"capital letter\"",
+   "        .Key { code, .. } => \"key $code\"",
+   "        .Click { at: (0, 0), .. } => \"corner click\"",
+   "        .Click { button: .Some(1) | .Some(2), at } => \"click at ${at.0},${at.1}\"",
+   "        .Click { button: .Some(b), .. } => \"button $b\"",
+   "        .Click { button: .None, .. } | .Quit => \"ignored\"",
+   "    }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let events: Vec<Event> = [",
+   "        .Key { code: 27, shift: false },",
+   "        .Key { code: 97, shift: true },",
+   "        .Key { code: 49, shift: true },",
+   "        .Click { at: (0, 0), button: .Some(1) },",
+   "        .Click { at: (4, 7), button: .Some(2) },",
+   "        .Click { at: (4, 7), button: .Some(5) },",
+   "        .Quit,",
+   "    ]",
+   "    for e in events { std.sys.Stdio.write_out(\"${describe(e)}\\n\")? }",
+   "}"
+  ],
+  "expect": "escape\ncapital letter\nkey 49\ncorner click\nclick at 4,7\nbutton 5\nignored\n"
  },
  {
   "id": "option",
@@ -334,6 +543,128 @@
   "expect": "squares: 13\narea 10\n"
  },
  {
+  "id": "bounds",
+  "under": "generics",
+  "part": "Types",
+  "title": "Trait bounds and default methods",
+  "doc": "generics-traits",
+  "docTitle": "Generics and traits",
+  "refs": [
+   [
+    "Traits",
+    "generics-traits#traits"
+   ],
+   [
+    "The standard traits",
+    "generics-traits#the-standard-traits"
+   ],
+   [
+    "Derive",
+    "derive"
+   ]
+  ],
+  "text": [
+   "`<T: Label + std.Ord>` asks for two traits: `>` in `newest` comes from `std.Ord` and `label()` from `Label`. `Version` gets `std.Ord` from `@derive(Ord)`. The derived order compares `major` first, then `minor`. Take `Ord` out of the derive and the call `newest(vs)` is refused with `trait_impl`.",
+   "`Version` keeps the default `label` from the trait. `Tag` writes its own, and that body replaces the default for `Tag` only. Delete the `fn label` line inside `impl Label for Tag` and run it again. The last line becomes `tag: <stable>`."
+  ],
+  "code": [
+   "pub trait Label {",
+   "    fn name(s: Self) -> str;",
+   "    fn label(s: Self) -> str { \"<${s.name()}>\" }",
+   "}",
+   "",
+   "@derive(Eq, Ord)",
+   "pub struct Version { major: u64, minor: u64 }",
+   "",
+   "pub struct Tag { text: str }",
+   "",
+   "impl Label for Version { fn name(s: Self) -> str { \"v${s.major}.${s.minor}\" } }",
+   "",
+   "impl Label for Tag {",
+   "    fn name(s: Self) -> str { s.text.clone() }",
+   "    fn label(s: Self) -> str { \"#${s.text}\" }",
+   "}",
+   "",
+   "fn newest<T: Label + std.Ord>(xs: [T]) -> str {",
+   "    let best = 0",
+   "    for i in 1..xs.len() { if xs[i] > xs[best] { best = i } }",
+   "    xs[best].label()",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let vs: Vec<Version> = [",
+   "        Version { major: 1, minor: 9 },",
+   "        Version { major: 2, minor: 0 },",
+   "        Version { major: 1, minor: 12 },",
+   "    ]",
+   "    std.sys.Stdio.write_out(\"newest: ${newest(vs)}\\n\")?",
+   "    std.sys.Stdio.write_out(\"tag: ${Tag { text: \"stable\" }.label()}\\n\")?",
+   "}"
+  ],
+  "expect": "newest: <v2.0>\ntag: #stable\n"
+ },
+ {
+  "id": "container",
+  "under": "generics",
+  "part": "Types",
+  "title": "Writing a generic container",
+  "doc": "generics-traits",
+  "docTitle": "Generics and traits",
+  "refs": [
+   [
+    "Generic types",
+    "generics-traits#generic-types"
+   ],
+   [
+    "Methods",
+    "functions#methods"
+   ],
+   [
+    "Vec",
+    "std-vec"
+   ]
+  ],
+  "text": [
+   "A generic struct gets methods like any other type, with `<T>` written on each one. `push` takes `x` by `move` because the stack keeps it. `Vec.pop` fails with `NotFound` on an empty list. `try` and `.ok()` turn that failure into the `Option` that `Stack.pop` returns.",
+   "A method can add a bound of its own, as `show` does with `T: Show` so it can put `$x` in a string. `push` and `pop` work for any `T`. A `Stack<Job>` is fine as long as nothing calls `show` on it. Change `(jobs.pop() ?? Job { id: 0 }).id` to `jobs.show()` and the compiler refuses it with `trait_impl`: no impl of `std.Show` for `Job`."
+  ],
+  "code": [
+   "pub struct Stack<T> { items: Vec<T>, limit: u64 }",
+   "",
+   "fn Stack.new<T>(limit: u64) -> Stack<T> { Stack { items: Vec.new<T>(), limit } }",
+   "",
+   "fn Stack.push<T>(mut s: Stack<T>, move x: T) -> bool {",
+   "    if s.items.len() >= s.limit { return false }",
+   "    s.items.push(move x)",
+   "    true",
+   "}",
+   "",
+   "fn Stack.pop<T>(mut s: Stack<T>) -> Option<T> { (try s.items.pop()).ok() }",
+   "",
+   "fn Stack.show<T: Show>(s: Stack<T>) -> str {",
+   "    let out = \"[\"",
+   "    for x in s.items { out.push(\" $x\") }",
+   "    \"$out ]\"",
+   "}",
+   "",
+   "pub struct Job { id: u64 }",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let s = Stack.new<str>(2)",
+   "    s.push(\"a\")",
+   "    s.push(\"b\")",
+   "    let kept = s.push(\"c\")",
+   "    std.sys.Stdio.write_out(\"${s.show()} kept c: $kept\\n\")?",
+   "    std.sys.Stdio.write_out(\"pop: ${s.pop() ?? \"none\"}\\n\")?",
+   "",
+   "    let jobs = Stack.new<Job>(4)",
+   "    jobs.push(Job { id: 7 })",
+   "    std.sys.Stdio.write_out(\"job: ${(jobs.pop() ?? Job { id: 0 }).id}\\n\")?",
+   "}"
+  ],
+  "expect": "[ a b ] kept c: false\npop: b\njob: 7\n"
+ },
+ {
   "id": "errors",
   "part": "Errors and effects",
   "title": "Typed failures",
@@ -371,6 +702,116 @@
    "}"
   ],
   "expect": "5\n500 is too big\n21\ndefault: 0\n"
+ },
+ {
+  "id": "wrap",
+  "under": "errors",
+  "part": "Errors and effects",
+  "title": "Converting and wrapping failures",
+  "doc": "errors",
+  "docTitle": "Errors",
+  "refs": [
+   [
+    "try and catch",
+    "errors#try-and-catch"
+   ],
+   [
+    "Result",
+    "common-types#result"
+   ],
+   [
+    "std.Result.map_err",
+    "std-result#std-Result-map_err"
+   ]
+  ],
+  "text": [
+   "A `catch` arm can `fail` with a different error from the one it caught. `setting` turns the two errors `std.num.parse_u64` can raise into one `ConfigError` that also carries the line number. Callers of `load` list a single type in `fails` and never see `std.Malformed` or `std.Overflow`.",
+   "For a `Result` value, `r.map_err(f)` does the same job and returns a new `Result`. The `catch` has to cover every error the call can raise, or pass the rest on with `_ => ?`. Delete the `std.Overflow` arm and the build is refused with `non_exhaustive_match`."
+  ],
+  "code": [
+   "@derive(Show)",
+   "pub struct ConfigError { line: u64, why: str }",
+   "",
+   "fn setting(line: u64, text: str) -> u64 fails { ConfigError } {",
+   "    std.num.parse_u64(text.trim()) catch {",
+   "        std.Malformed { at } => fail ConfigError { line, why: \"bad digit at $at\" }",
+   "        std.Overflow {} => fail ConfigError { line, why: \"too big\" }",
+   "    }",
+   "}",
+   "",
+   "fn load(lines: [str]) -> u64 fails { ConfigError } {",
+   "    let total: u64 = 0",
+   "    for i in 0..lines.len() {",
+   "        total += setting(i + 1, lines[i])?",
+   "    }",
+   "    total",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let files: Vec<Vec<str>> = [[\"8080\", \" 30 \"], [\"8080\", \"3o\"], [\"99999999999999999999\"]]",
+   "    for lines in files {",
+   "        let msg = try { \"total ${load(lines)?}\" } catch { e => \"$e\" }",
+   "        std.sys.Stdio.write_out(\"$msg\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "total 8110\nConfigError { line: 2, why: bad digit at 1 }\nConfigError { line: 1, why: too big }\n"
+ },
+ {
+  "id": "retry",
+  "under": "errors",
+  "part": "Errors and effects",
+  "title": "Retrying with backoff",
+  "doc": "retries",
+  "docTitle": "Retries, backoff and cron",
+  "refs": [
+   [
+    "Retrying a failing call",
+    "retries#retrying-a-failing-call"
+   ],
+   [
+    "std.sys.Clock.sleep",
+    "std-sys#std-sys-Clock-sleep"
+   ],
+   [
+    "std.sys.Clock.Test",
+    "std-test#std-sys-Clock-Test"
+   ]
+  ],
+  "text": [
+   "The `schedule` package does this with `schedule.retry(sched, seed, op)`. It needs the `.Clock` capability, and the tour's package doesn't have it. This loop does the same work by hand. `std.sys.Clock.sleep` goes through the clock service. Under `std.sys.Clock.Test` a sleep moves the fake clock forward and returns at once.",
+   "`std.sys.Clock.Test.reading()` returns how far the fake clock has moved, in nanoseconds. A test can check the exact delays without waiting for any of them. Change `with_backoff(5)` to `with_backoff(3)` and run it again. The last line becomes `gave up after 300 ms`, because the loop doesn't sleep after its final attempt."
+  ],
+  "code": [
+   "pub struct Busy {}",
+   "",
+   "fn fetch(attempt: u64) -> str fails { Busy } {",
+   "    if attempt < 3 { fail Busy {} }",
+   "    \"done on attempt $attempt\"",
+   "}",
+   "",
+   "fn with_backoff(tries: u64) -> str needs { std.sys.Clock, std.sys.Stdio } fails { Busy } {",
+   "    let delay: i64 = 100",
+   "    for attempt in 0..tries {",
+   "        let r = try fetch(attempt)",
+   "        if r is .Ok(text) { return text }",
+   "        if attempt + 1 == tries { break }",
+   "        std.sys.Stdio.write_out(\"attempt $attempt busy, waiting $delay ms\\n\") ?? ()",
+   "        std.sys.Clock.sleep(std.time.millis(delay))",
+   "        delay *= 2",
+   "    }",
+   "    fail Busy {}",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    provide { std.sys.Clock.Test } {",
+   "        let got = with_backoff(5) ?? \"gave up\"",
+   "        let waited = std.sys.Clock.Test.reading() / 1_000_000",
+   "        std.sys.Stdio.write_out(\"$got after $waited ms\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "attempt 0 busy, waiting 100 ms\nattempt 1 busy, waiting 200 ms\nattempt 2 busy, waiting 400 ms\ndone on attempt 3 after 700 ms\n"
  },
  {
   "id": "needs",
@@ -459,6 +900,119 @@
   "expect": "hi ada, welcome\nHI bo!, welcome\n"
  },
  {
+  "id": "layers",
+  "under": "services",
+  "part": "Errors and effects",
+  "title": "Layers built on other services",
+  "doc": "layers",
+  "docTitle": "Layers in depth",
+  "refs": [
+   [
+    "Setup and cleanup",
+    "layers#parameters-setup-and-cleanup"
+   ],
+   [
+    "How provide orders layers",
+    "layers#how-provide-orders-layers"
+   ]
+  ],
+  "text": [
+   "A layer can list other services in its own `needs`. `Cache.OnDb` needs `Db`. `provide` builds `Db.Memory` first and drops it last, whatever order the list is in. A layer's `let` lines run when the block starts. Its `defer` lines run when the block ends.",
+   "A `provide` block has a value: the value of its last line. `v` holds what `Cache.get` returned, and it's printed after both layers have closed. Remove `, Db.Memory(\"users\")` from the `provide` list and the build is refused with `missing_provider`, because nothing provides `Db` for `Cache.OnDb`."
+  ],
+  "code": [
+   "pub service Db { fn query(q: str) -> str; }",
+   "pub service Cache { fn get(k: str) -> str; }",
+   "",
+   "pub layer Db.Memory(name: str): Db needs { std.sys.Stdio } {",
+   "    let label: str = open(name)",
+   "    defer close(label)",
+   "    fn query(q: str) -> str { \"$label:$q\" }",
+   "}",
+   "",
+   "pub layer Cache.OnDb: Cache needs { Db, std.sys.Stdio } {",
+   "    let label: str = open(\"cache\")",
+   "    defer close(label)",
+   "    fn get(k: str) -> str { \"cached ${Db.query(k)}\" }",
+   "}",
+   "",
+   "fn open(name: str) -> str needs { std.sys.Stdio } {",
+   "    std.sys.Stdio.write_out(\"open $name\\n\") ?? ()",
+   "    name.clone()",
+   "}",
+   "",
+   "fn close(name: str) needs { std.sys.Stdio } {",
+   "    std.sys.Stdio.write_out(\"close $name\\n\") ?? ()",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let v = provide { Cache.OnDb, Db.Memory(\"users\") } {",
+   "        std.sys.Stdio.write_out(\"body\\n\")?",
+   "        Cache.get(\"ada\")",
+   "    }",
+   "    std.sys.Stdio.write_out(\"$v\\n\")?",
+   "}"
+  ],
+  "expect": "open users\nopen cache\nbody\nclose cache\nclose users\ncached users:ada\n"
+ },
+ {
+  "id": "fakes",
+  "under": "services",
+  "part": "Errors and effects",
+  "title": "Swapping a service for a fake",
+  "doc": "simulation",
+  "docTitle": "Simulation testing",
+  "refs": [
+   [
+    "Swap a service in a test",
+    "effects#swap-a-service-in-a-test"
+   ],
+   [
+    "A failing disk",
+    "simulation#a-failing-disk"
+   ],
+   [
+    "std.sim.SimFsFaults",
+    "std-sim#std-sim-SimFsFaults"
+   ]
+  ],
+  "text": [
+   "`save_all` lists `std.sys.Fs` in `needs` and can't tell which layer it gets. `std.sys.MemFs` keeps files in memory. `std.sim.SimDisk` with `std.sys.SimFs` is a simulated disk that fails on purpose once you call `std.sim.Disk.faults`.",
+   "With `eio_at: 2`, the second write fails with `EIO`, here on `/out/1.txt`. A test reaches the error path of `save_all` this way without a broken disk. Change `eio_at: 2` to `eio_at: 0` and both lines print `saved 3 files`. A value of 0 turns that fault off."
+  ],
+  "code": [
+   "fn save_all(names: [str]) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {",
+   "    for i in 0..names.len() {",
+   "        std.sys.write_text(\"/out/$i.txt\", names[i])?",
+   "    }",
+   "    std.sys.Fs.list(\"/out\")?.len()",
+   "}",
+   "",
+   "fn report(r: Result<u64, std.sys.IoError>) -> str {",
+   "    match r {",
+   "        .Ok(n) => \"saved $n files\",",
+   "        .Err(e) => \"failed: ${e.kind} ${e.path}\",",
+   "    }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let names: Vec<str> = [\"ada\", \"bo\", \"cy\"]",
+   "    let a = provide { std.sys.MemFs } {",
+   "        std.sys.Fs.make_dir_all(\"/out\")?",
+   "        try save_all(names)",
+   "    }",
+   "    std.sys.Stdio.write_out(\"${report(a)}\\n\")?",
+   "    let b = provide { std.sim.SimDisk, std.sys.SimFs } {",
+   "        std.sys.Fs.make_dir_all(\"/out\")?",
+   "        std.sim.Disk.faults(std.sim.SimFsFaults { eio_at: 2, space: 0 })",
+   "        try save_all(names)",
+   "    }",
+   "    std.sys.Stdio.write_out(\"${report(b)}\\n\")?",
+   "}"
+  ],
+  "expect": "saved 3 files\nfailed: Input/output error /out/1.txt\n"
+ },
+ {
   "id": "caps",
   "part": "Errors and effects",
   "title": "Capabilities",
@@ -494,6 +1048,101 @@
    "}"
   ],
   "expect": "port = 8080\n"
+ },
+ {
+  "id": "memfs",
+  "under": "caps",
+  "part": "Errors and effects",
+  "title": "Reading and writing files with MemFs",
+  "doc": "files-processes",
+  "docTitle": "Files, processes and sockets",
+  "refs": [
+   [
+    "Reading and writing files",
+    "files-processes#reading-and-writing-files"
+   ],
+   [
+    "Handling a missing file",
+    "files-processes#handling-a-missing-file"
+   ],
+   [
+    "std.sys.MemFs",
+    "std-test#std-sys-MemFs"
+   ]
+  ],
+  "text": [
+   "Inside `provide { std.sys.MemFs }`, every `std.sys.Fs` call works on files held in memory. Each `provide` starts with an empty file system and drops it when the block ends. `Fs.list` returns `DirEntry` values, and the `len` of a `Stat` is the size in bytes.",
+   "A failed call raises `std.sys.IoError`, whose `kind` says why. `load_or_default` turns `NotFound` into a default and passes any other kind on with `_ => ?`. Change `.NotFound` to `.Denied` and run it again. The missing file now reaches `_ => ?`. `main` fails after printing `theme = dark`, and the program exits with status 1."
+  ],
+  "code": [
+   "fn load_or_default(path: str) -> str needs { std.sys.Fs } fails { std.Malformed, std.sys.IoError } {",
+   "    try { std.sys.Fs.read_text(path)? } catch {",
+   "        std.sys.IoError { kind: .NotFound, .. } => \"theme = light\"",
+   "        _ => ?",
+   "    }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed } {",
+   "    provide { std.sys.MemFs } {",
+   "        std.sys.Fs.make_dir_all(\"app/data\")?",
+   "        std.sys.write_text(\"app/data/settings.txt\", \"theme = dark\\n\")?",
+   "        std.sys.write_text(\"app/data/notes.txt\", \"buy milk\\n\")?",
+   "        for e in std.sys.Fs.list(\"app/data\")? {",
+   "            let size = std.sys.Fs.stat(\"app/data/${e.name}\")?.len",
+   "            std.sys.Stdio.write_out(\"${e.name}: $size bytes\\n\")?",
+   "        }",
+   "        let theme = load_or_default(\"app/data/settings.txt\")?",
+   "        std.sys.Stdio.write_out(theme)?",
+   "        std.sys.Fs.remove_tree(\"app\")?",
+   "        std.sys.Stdio.write_out(\"${load_or_default(\"app/data/settings.txt\")?}\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "settings.txt: 13 bytes\nnotes.txt: 9 bytes\ntheme = dark\ntheme = light\n"
+ },
+ {
+  "id": "reach",
+  "under": "caps",
+  "part": "Errors and effects",
+  "title": "What a package can and can't reach",
+  "doc": "security",
+  "docTitle": "What Blood protects",
+  "refs": [
+   [
+    "Granting access",
+    "capabilities#granting-access"
+   ],
+   [
+    "Where provide is allowed",
+    "layers#where-provide-is-allowed"
+   ]
+  ],
+  "text": [
+   "The tour's package is granted `.Stdio` and nothing else. `Clock.Fixed` and `Random.Fixed` read no real clock or entropy, and providing them needs no capability. `Random.Fixed` always draws from the same stream. The ticket number is 535 on every run.",
+   "`scratch_len` has no `needs`, yet it uses files. `MemFs` touches no disk. The signature still tells the caller that nothing outside the process changes. Change `std.sys.Clock.Fixed` to `std.sys.Clock.Live` and the build is refused with `service_wiring`, because the package doesn't declare `.Clock`."
+  ],
+  "code": [
+   "fn ticket() -> str needs { std.sys.Clock, std.sys.Random } fails { std.os.Errno } {",
+   "    let n = std.rand.below(1000)?",
+   "    \"ticket $n at ${std.sys.Clock.now()}\"",
+   "}",
+   "",
+   "fn scratch_len(text: str) -> u64 {",
+   "    provide { std.sys.MemFs } {",
+   "        std.sys.write_text(\"scratch.txt\", text) ?? ()",
+   "        let back = std.sys.Fs.read_text(\"scratch.txt\") ?? \"\"",
+   "        back.len()",
+   "    }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.os.Errno } {",
+   "    provide { std.sys.Clock.Fixed, std.sys.Random.Fixed } {",
+   "        std.sys.Stdio.write_out(\"${ticket()?}\\n\")?",
+   "    }",
+   "    std.sys.Stdio.write_out(\"${scratch_len(\"one two three\")} bytes\\n\")?",
+   "}"
+  ],
+  "expect": "ticket 535 at 0\n13 bytes\n"
  },
  {
   "id": "ownership",
@@ -536,6 +1185,105 @@
   "expect": "tags: 2\nconsumed 2\n"
  },
  {
+  "id": "borrow",
+  "under": "ownership",
+  "part": "Memory",
+  "title": "Borrowing rules, case by case",
+  "doc": "ownership-rules",
+  "docTitle": "The ownership rules",
+  "refs": [
+   [
+    "A view of one field",
+    "ownership-rules#4-a-view-of-one-field-leaves-the-others-free"
+   ],
+   [
+    "Calling a function while you have a view",
+    "ownership-rules#5-calling-a-function-while-you-have-a-view"
+   ],
+   [
+    "Swapping out a field",
+    "ownership-rules#8-swapping-out-a-field"
+   ]
+  ],
+  "text": [
+   "`let n = g.name` makes `n` a view: it reads `g.name` without owning it. The compiler tracks which fields each function writes. Since `advance` only writes `score`, the call `advance(mut g)` is allowed while `n` is still in use. `rename` moves `name` out of a `mut` parameter and puts a new value back before it returns.",
+   "Change `advance(mut g)` to `let _ = rename(mut g, \"x\".clone())` and run it. The compiler refuses `main` with `live_view`, because `rename` writes the field that `n` still reads. Delete the line `g.name = to` instead and `rename` is refused with `mut_place_empty`: a `mut` parameter has to hold a value again when the function ends."
+  ],
+  "code": [
+   "pub struct Game { name: str, score: u64 }",
+   "",
+   "fn advance(mut g: Game) { g.score += 10 }",
+   "",
+   "fn keep(move s: str) -> str { s }",
+   "",
+   "fn rename(mut g: Game, move to: str) -> str {",
+   "    let old = keep(move g.name)",
+   "    g.name = to",
+   "    old",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let g = Game { name: \"tetris\".clone(), score: 0 }",
+   "    let n = g.name",
+   "    advance(mut g)",
+   "    std.sys.Stdio.write_out(\"$n has ${g.score} points\\n\")?",
+   "    let old = rename(mut g, \"snake\".clone())",
+   "    std.sys.Stdio.write_out(\"$old is now ${g.name}\\n\")?",
+   "}"
+  ],
+  "expect": "tetris has 10 points\ntetris is now snake\n"
+ },
+ {
+  "id": "places",
+  "under": "ownership",
+  "part": "Memory",
+  "title": "Where values live in memory",
+  "doc": "memory",
+  "docTitle": "Memory",
+  "refs": [
+   [
+    "Layout",
+    "memory#layout"
+   ],
+   [
+    "Arenas",
+    "memory#arenas"
+   ],
+   [
+    "std.perf.heap_allocs",
+    "std-perf#std-perf-heap_allocs"
+   ]
+  ],
+  "text": [
+   "A `str` stores up to 23 bytes inside its own 24 bytes, with no heap allocation. `std.perf.heap_allocs()` counts the allocations made so far on the current thread. The program reads it into `made` before printing, because building the output line allocates too. `provide { std.mem.Arena }` gives the block an arena, one chunk of memory that is freed all at once when the block ends.",
+   "Slices taken from the arena don't show up in `heap_allocs`. The tour builds for 32-bit WebAssembly. A `Box<u64>` is one 4-byte pointer here and 8 bytes on a 64-bit machine. Change `\"twenty-two bytes long\"` to `\"twenty-three bytes long\"`: at 24 bytes the text no longer fits inline and the first line prints `heap allocations: 1`."
+  ],
+  "code": [
+   "fn sum_of_doubles(n: u64) -> u64 {",
+   "    provide { std.mem.Arena } {",
+   "        let xs: [u64] = std.slice.new(n, 2)",
+   "        let t: u64 = 0",
+   "        for x in xs { t += x }",
+   "        t",
+   "    }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let before = std.perf.heap_allocs()",
+   "    let name = \"twenty-two bytes long\".concat(\"!\")",
+   "    let made = std.perf.heap_allocs() - before",
+   "    std.sys.Stdio.write_out(\"${name.len()} bytes, heap allocations: $made\\n\")?",
+   "",
+   "    let mark = std.perf.heap_allocs()",
+   "    let total = sum_of_doubles(1000)",
+   "    let used = std.perf.heap_allocs() - mark",
+   "    std.sys.Stdio.write_out(\"arena sum $total, heap allocations: $used\\n\")?",
+   "    std.sys.Stdio.write_out(\"Box<u64> here: ${std.mem.size_of<Box<u64>>()} bytes\\n\")?",
+   "}"
+  ],
+  "expect": "22 bytes, heap allocations: 0\narena sum 2000, heap allocations: 0\nBox<u64> here: 4 bytes\n"
+ },
+ {
   "id": "linear",
   "part": "Memory",
   "title": "Linear types",
@@ -574,6 +1322,57 @@
    "}"
   ],
   "expect": "closed ticket 7\nclosed ticket 8\n"
+ },
+ {
+  "id": "resources",
+  "under": "linear",
+  "part": "Memory",
+  "title": "Resources that must be closed",
+  "doc": "linear-types",
+  "docTitle": "Linear types",
+  "refs": [
+   [
+    "Linear values in Option and Vec",
+    "linear-types#linear-values-in-option-and-vec"
+   ],
+   [
+    "Cleanup on every path",
+    "linear-types#cleanup-on-every-path"
+   ],
+   [
+    "std.Vec.drain_with",
+    "std-vec#std-Vec-drain_with"
+   ]
+  ],
+  "text": [
+   "`Vec.drain_with(move pool)` uses up the list and hands each item to the closure with `move`. The closure has to use up each `Conn` in turn. An `Option` holding a linear value is linear too. `if move spare is .Some(c)` consumes it, while `if spare is` only borrows and fails with `linear_not_consumed`.",
+   "Every `?` is a way out of `main`. The compiler checks the linear values left on each one. Add the line `std.sys.Stdio.write_out(\"$n open\\n\")?` just above `let closed` and run it. The build fails with `linear_not_consumed` for `pool`, since a failed write would leave `main` with three connections open."
+  ],
+  "code": [
+   "pub linear struct Conn { id: u64 }",
+   "",
+   "fn Conn.open(id: u64) -> Conn { Conn { id } }",
+   "",
+   "fn Conn.close(move c: Conn) -> u64 {",
+   "    let Conn { id } = move c",
+   "    id",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let pool = Vec.new_linear<Conn>()",
+   "    for i in 1..4u64 { pool.push_linear(Conn.open(i)) }",
+   "    let n = pool.len_linear()",
+   "    let closed: Vec<u64> = []",
+   "    Vec.drain_with(move pool) { move c => closed.push(c.close()) }",
+   "    std.sys.Stdio.write_out(\"opened $n, closed $closed\\n\")?",
+   "",
+   "    let spare: Option<Conn> = .Some(Conn.open(9))",
+   "    if move spare is .Some(c) {",
+   "        std.sys.Stdio.write_out(\"closed spare ${c.close()}\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "opened 3, closed [1, 2, 3]\nclosed spare 9\n"
  },
  {
   "id": "defer",
@@ -704,6 +1503,56 @@
   "expect": "3 and 10 are 7 apart\n7 people, 4 seats a car: 2 cars\n7 people, 3 seats a car: 3 cars\n"
  },
  {
+  "id": "invariants",
+  "under": "contracts",
+  "part": "Correctness",
+  "title": "Rules on struct fields and loops",
+  "doc": "refinement-contracts",
+  "docTitle": "Refinement types and contracts",
+  "refs": [
+   [
+    "Refinement types",
+    "refinement-contracts#refinement-types"
+   ],
+   [
+    "Contracts on functions",
+    "refinement-contracts#contracts-on-functions"
+   ],
+   [
+    "Fewer run-time checks",
+    "refinement-contracts#fewer-run-time-checks"
+   ]
+  ],
+  "text": [
+   "Blood has no `where` clause on a struct; writing one is a `syntax_error`. To keep a rule on a struct, give the field a refinement type. Writing `level: 170` in the literal fails the build with `contract_violation_static`. To store a plain `u64` in the field, `louder` converts it with `Percent(next)`, a check that traps if the rule fails; a bare `next` is a `type_mismatch` even inside the `if`.",
+   "`nth` states its bound with `requires`. A call the compiler can't prove safe is checked when it runs. Change `0..steps.len()` to `0..4u64` and run it again. Three lines print before the fourth call breaks the `requires` and the program stops with `[exit 101]`."
+  ],
+  "code": [
+   "pub type Percent = u64 where self <= 100",
+   "",
+   "pub struct Volume { name: str, level: Percent }",
+   "",
+   "fn louder(mut v: Volume, step: u64) {",
+   "    let next = v.level + step",
+   "    v.level = if next <= 100 { Percent(next) } else { 100 }",
+   "}",
+   "",
+   "fn level(v: Volume) -> u64 { v.level }",
+   "",
+   "fn nth(xs: Vec<u64>, i: u64) -> u64 requires i < xs.len() { xs[i] }",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let v = Volume { name: \"music\", level: 70 }",
+   "    let steps: Vec<u64> = [10, 15, 20]",
+   "    for i in 0..steps.len() {",
+   "        louder(mut v, nth(steps, i))",
+   "        std.sys.Stdio.write_out(\"${v.name} at ${level(v)}\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "music at 80\nmusic at 95\nmusic at 100\n"
+ },
+ {
   "id": "tests",
   "part": "Correctness",
   "title": "Tests",
@@ -741,6 +1590,61 @@
    "}"
   ],
   "expect": "test spaces become dashes ... ok\ntest spaces at the ends go ... ok\n"
+ },
+ {
+  "id": "simtime",
+  "under": "tests",
+  "part": "Correctness",
+  "title": "Simulating time and randomness",
+  "doc": "simulation",
+  "docTitle": "Simulation testing",
+  "refs": [
+   [
+    "A whole program on a simulated machine",
+    "simulation#a-whole-program-on-a-simulated-machine"
+   ],
+   [
+    "Testing many seeds",
+    "simulation#testing-many-seeds"
+   ],
+   [
+    "std.sim.SimClock",
+    "std-sim#std-sim-SimClock"
+   ]
+  ],
+  "text": [
+   "`backoff` needs a clock and random numbers. `run` provides both from `std.sim`. `SimClock` is a virtual clock whose `sleep` moves time forward instead of waiting. `SimRandom` draws from the tape that `std.sim.Env.seed` fills from the seed.",
+   "Seed 7 gives 787 ms both times. The run takes no real time. This program lists single layers because `std.sim.SimHost` would swap in every service at once, `Stdio` included. Remove `, std.sim.SimRandom` and run it again: the build fails with `service_wiring`, because nothing in `run` provides the `std.sys.Random` that `backoff` needs."
+  ],
+  "code": [
+   "// Waits 100 ms, then 200, then 400, each plus up to 50 ms of jitter.",
+   "fn backoff(tries: u64) -> u64 needs { std.sys.Clock, std.sys.Random } fails { std.os.Errno } {",
+   "    let start = std.sys.Clock.now()",
+   "    let wait: i64 = 100",
+   "    for _ in 0..tries {",
+   "        let jitter = std.rand.below(50)?.to_i64()",
+   "        std.sys.Clock.sleep(std.time.millis(wait + jitter))",
+   "        wait = wait * 2",
+   "    }",
+   "    (std.sys.Clock.now() - start) / 1_000_000",
+   "}",
+   "",
+   "fn run(seed: u64) -> u64 fails { std.os.Errno } {",
+   "    provide { std.sim.SimTapeStore, std.sim.SimClockStore, std.sim.SimNetStore, std.sim.SimClock, std.sim.SimRandom } {",
+   "        std.sim.Env.seed(seed)",
+   "        backoff(3)?",
+   "    }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let seeds: Vec<u64> = [7, 7, 8]",
+   "    for s in seeds {",
+   "        let ms = run(s) ?? 0",
+   "        std.sys.Stdio.write_out(\"seed $s: waited $ms ms\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "seed 7: waited 787 ms\nseed 7: waited 787 ms\nseed 8: waited 744 ms\n"
  },
  {
   "id": "props",
@@ -791,6 +1695,116 @@
   "expect": "held for 100 inputs\n"
  },
  {
+  "id": "gens",
+  "under": "props",
+  "part": "Correctness",
+  "title": "Writing your own generators",
+  "doc": "property-testing",
+  "docTitle": "Property testing",
+  "refs": [
+   [
+    "Drawing values",
+    "property-testing#drawing-values"
+   ],
+   [
+    "std.tape.zeros",
+    "std-tape#std-tape-zeros"
+   ],
+   [
+    "std.Tape.replaying",
+    "std-tape#std-Tape-replaying"
+   ]
+  ],
+  "text": [
+   "A generator is an ordinary function that takes `mut t: std.Tape` and builds a value from its draws. `gen_cart` calls `gen_line` for each element of `t.vec(4)`. A tape is a list of numbers that the draws read in order. `std.Tape.replaying` builds the cart those exact numbers describe.",
+   "When a test fails, `blood test` shrinks the draws toward 0. `std.tape.zeros()` shows where that ends, here an empty cart. `uint_span(1, 5)` maps a draw of 0 to 1, the smallest quantity that makes sense. Change `t.uint_span(1, 5)` to `t.pick(5)` and run it again: the replayed cart now holds `Line { qty: 0, cents: 99 }`."
+  ],
+  "code": [
+   "@derive(Show)",
+   "pub struct Line { qty: u64, cents: u64 }",
+   "",
+   "fn gen_line(mut t: std.Tape) -> Line {",
+   "    Line { qty: t.uint_span(1, 5), cents: t.pick(10_000) }",
+   "}",
+   "",
+   "fn gen_cart(mut t: std.Tape) -> Vec<Line> {",
+   "    t.vec(4) { mut t => gen_line(mut t) }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let t0 = std.tape.zeros()",
+   "    std.sys.Stdio.write_out(\"zeros: ${gen_cart(mut t0)}\\n\")?",
+   "    let t1 = std.Tape.replaying([2, 3, 450, 0, 99])",
+   "    std.sys.Stdio.write_out(\"replayed: ${gen_cart(mut t1)}\\n\")?",
+   "    let t2 = std.tape.fresh(3)",
+   "    std.sys.Stdio.write_out(\"seed 3: ${gen_cart(mut t2)}\\n\")?",
+   "}"
+  ],
+  "expect": "zeros: []\nreplayed: [Line { qty: 4, cents: 450 }, Line { qty: 1, cents: 99 }]\nseed 3: [Line { qty: 2, cents: 7729 }, Line { qty: 3, cents: 3366 }, Line { qty: 1, cents: 72 }]\n"
+ },
+ {
+  "id": "model",
+  "under": "props",
+  "part": "Correctness",
+  "title": "Checking a model",
+  "doc": "model-checking",
+  "docTitle": "Model checking",
+  "refs": [
+   [
+    "An airlock",
+    "model-checking#an-airlock"
+   ],
+   [
+    "Checking every state",
+    "model-checking#checking-every-state"
+   ],
+   [
+    "Verdicts",
+    "model-checking#verdicts"
+   ]
+  ],
+  "text": [
+   "In a project, `verify.spec(model).explore(...)` from the `verify` package visits every state a model can reach. The tour can't load `verify`. This `explore` runs the same breadth-first search on the airlock by hand, storing each state as `inner * 3 + outer`. Breadth-first order means the first bad state comes with the shortest path to it.",
+   "With the interlock, the search runs out of new states after 8 without both doors open. `verify` reports that result as `Proved`. Without it, four moves in one exact order open both doors. Delete the line that starts `if d == 1` and run it again: both lines print `both open: start, inner, outer, inner, outer`."
+  ],
+  "code": [
+   "// A door goes 0 (shut) to 1 (cleared) to 2 (open) and back to 0.",
+   "fn advance(d: u64, other: u64, interlock: bool) -> Option<u64> {",
+   "    if d == 0 && other == 2 { return .None }",
+   "    if d == 1 && interlock && other == 2 { return .None }",
+   "    .Some((d + 1) % 3)",
+   "}",
+   "",
+   "// A state is inner * 3 + outer. Visit states breadth-first from 0.",
+   "fn explore(interlock: bool) -> str {",
+   "    let seen: Vec<u64> = [0]",
+   "    let path: Vec<str> = [\"start\"]",
+   "    for i in 0..9u64 {",
+   "        if i >= seen.len() { break }",
+   "        let inner = seen[i] / 3",
+   "        let outer = seen[i] % 3",
+   "        if inner == 2 && outer == 2 { return \"both open: ${path[i]}\" }",
+   "        let next: Vec<u64> = []",
+   "        let moves: Vec<str> = []",
+   "        if advance(inner, outer, interlock) is .Some(d) { next.push(d * 3 + outer); moves.push(\"inner\") }",
+   "        if advance(outer, inner, interlock) is .Some(d) { next.push(inner * 3 + d); moves.push(\"outer\") }",
+   "        for j in 0..next.len() {",
+   "            if seen.contains(next[j]) { continue }",
+   "            seen.push(next[j])",
+   "            path.push(\"${path[i]}, ${moves[j]}\")",
+   "        }",
+   "    }",
+   "    \"never both open, ${seen.len()} states\"",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    std.sys.Stdio.write_out(\"interlock: ${explore(true)}\\n\")?",
+   "    std.sys.Stdio.write_out(\"no interlock: ${explore(false)}\\n\")?",
+   "}"
+  ],
+  "expect": "interlock: never both open, 8 states\nno interlock: both open: start, inner, outer, inner, outer\n"
+ },
+ {
   "id": "derive",
   "part": "Compile time",
   "title": "Code from types",
@@ -825,6 +1839,98 @@
    "}"
   ],
   "expect": "{\"id\":1,\"name\":\"Ada\"}\nuser 7 is Bo\n"
+ },
+ {
+  "id": "json",
+  "under": "derive",
+  "part": "Compile time",
+  "title": "Shaping the JSON of a struct",
+  "doc": "json",
+  "docTitle": "JSON",
+  "refs": [
+   [
+    "JSON options in Derive",
+    "derive#json"
+   ],
+   [
+    "Choosing an entry point",
+    "json#choosing-an-entry-point"
+   ],
+   [
+    "std.json",
+    "std-json"
+   ]
+  ],
+  "text": [
+   "Options in `@std.Json(...)` change the encoder and decoder that `@derive(std.Json)` writes. On the type, `rename_all: \"camelCase\"` turns `job_id` into `jobId`. `omit_empty` leaves `note` out of the output while it's `None`. `alias` and `default` let through decoded text that calls the creator `owner` and has no `retries`.",
+   "The decoder skips keys the type doesn't have, such as `priority`. Add `deny_unknown_fields` after `\"camelCase\"` in the type's options and run it again. Now `decode` fails and the program prints `that JSON doesn't fit Job`. For a config file that's usually what you want, since a misspelled key would otherwise be ignored."
+  ],
+  "code": [
+   "@derive(std.Json)",
+   "@std.Json(rename_all: \"camelCase\")",
+   "pub struct Job {",
+   "    job_id: u64,",
+   "    @std.Json(alias: \"owner\") created_by: str,",
+   "    @std.Json(default) retries: u32,",
+   "    @std.Json(omit_empty) note: Option<str>,",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let j = Job { job_id: 7, created_by: \"ann\", retries: 2, note: .None }",
+   "    std.sys.Stdio.write_out(\"${std.json.encode(j)}\\n\")?",
+   "",
+   "    let text = r#\"{\"jobId\": 8, \"owner\": \"bo\", \"priority\": \"high\"}\"#",
+   "    let line = try {",
+   "        let back = std.json.decode<Job>(text)?",
+   "        \"job ${back.job_id} by ${back.created_by}, ${back.retries} retries\"",
+   "    } catch { _ => \"that JSON doesn't fit Job\" }",
+   "    std.sys.Stdio.write_out(\"$line\\n\")?",
+   "}"
+  ],
+  "expect": "{\"jobId\":7,\"createdBy\":\"ann\",\"retries\":2}\njob 8 by bo, 0 retries\n"
+ },
+ {
+  "id": "formats",
+  "under": "derive",
+  "part": "Compile time",
+  "title": "Names and printing from a type",
+  "doc": "derive",
+  "docTitle": "Derive",
+  "refs": [
+   [
+    "Names for enum variants",
+    "derive#names-for-enum-variants"
+   ],
+   [
+    "Defaults and printing",
+    "derive#defaults-and-printing"
+   ],
+   [
+    "CSV, TOML, regex and Markdown",
+    "text-formats"
+   ]
+  ],
+  "text": [
+   "`@derive(std.Name)` gives each enum variant a lowercase name. `@std.Name(text: ...)` picks one by hand. `@derive(Show)` lets a struct go inside `${...}` and prints each field through its own `Show`. A field marked `@std.Show(show: masked)` is printed by `masked` instead, a function that gets the field's value and the string to append to.",
+   "CSV, TOML, YAML and XML each need one of Blood's own packages, added with a command like `blood pkg add csv`. The tour can't load them. Remove `@std.Show(show: masked) ` and run it again: the last line prints `password: open sesame`. A custom printer keeps a field like that out of logs."
+  ],
+  "code": [
+   "@derive(std.Name, Copy)",
+   "pub enum Level { Debug, Warn, @std.Name(text: \"fatal_error\") Fatal }",
+   "",
+   "fn masked(x: str, mut s: str) { s.push(\"***\") }",
+   "",
+   "@derive(Show)",
+   "pub struct Login { user: str, @std.Show(show: masked) password: str, tries: u64 }",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let levels: Vec<Level> = [.Debug, .Warn, .Fatal]",
+   "    for l in levels { std.sys.Stdio.write_out(\"${l.name()}\\n\")? }",
+   "    let login = Login { user: \"ann\", password: \"open sesame\", tries: 2 }",
+   "    std.sys.Stdio.write_out(\"$login\\n\")?",
+   "}"
+  ],
+  "expect": "debug\nwarn\nfatal_error\nLogin { user: ann, password: ***, tries: 2 }\n"
  },
  {
   "id": "comptime",
@@ -871,6 +1977,59 @@
   "expect": "fib(90) = 2880067194370816120\n5 squared is 25\n"
  },
  {
+  "id": "tables",
+  "under": "comptime",
+  "part": "Compile time",
+  "title": "Tables built at compile time",
+  "doc": "comptime",
+  "docTitle": "Compile-time code",
+  "refs": [
+   [
+    "Calling functions from a const",
+    "comptime#calling-functions-from-a-const"
+   ],
+   [
+    "Budgets",
+    "comptime#budgets"
+   ],
+   [
+    "std.hash.crc32c",
+    "std-hash#std-hash-crc32c"
+   ]
+  ],
+  "text": [
+   "`CRC` is the 256-entry lookup table for the CRC-32C checksum. The compiler runs `crc_table` once during the build and stores the result in the program. At run time `crc32c` only looks up entries. Its result matches `std.hash.crc32c`.",
+   "A mistake in a `const` shows up when you build. Change `0..256u64` to `0..257u64` and the build fails with `invalid_const_expression: bounds_check`, because `t[256]` is past the end. Compile-time code stops after 50 million steps unless `@budget(max_steps: ...)` raises the limit. The tour doesn't build programs that use `@budget`."
+  ],
+  "code": [
+   "// One entry per byte value for CRC-32C (polynomial 0x82F63B78).",
+   "fn crc_table() -> [u64; 256] {",
+   "    let t: [u64; 256] = [0; 256]",
+   "    for i in 0..256u64 {",
+   "        let c = i",
+   "        for _ in 0..8 { c = if c & 1 == 1 { (c >> 1) ^ 0x82F63B78 } else { c >> 1 } }",
+   "        t[i] = c",
+   "    }",
+   "    t",
+   "}",
+   "",
+   "const CRC: [u64; 256] = crc_table()",
+   "",
+   "fn crc32c(s: str) -> u64 {",
+   "    let c: u64 = 0xFFFFFFFF",
+   "    for i in 0..s.len() { c = CRC[(c ^ s.byte(i).to_u64()) & 0xFF] ^ (c >> 8) }",
+   "    c ^ 0xFFFFFFFF",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    std.sys.Stdio.write_out(\"table entry 1: ${CRC[1]}\\n\")?",
+   "    std.sys.Stdio.write_out(\"ours: ${crc32c(\"abc\")}\\n\")?",
+   "    std.sys.Stdio.write_out(\"std:  ${std.hash.crc32c(std.bytes.of_str(\"abc\"))}\\n\")?",
+   "}"
+  ],
+  "expect": "table entry 1: 4067132163\nours: 910901175\nstd:  910901175\n"
+ },
+ {
   "id": "all",
   "part": "Concurrency",
   "title": "Two tasks at once",
@@ -909,6 +2068,110 @@
    "}"
   ],
   "expect": "food 12, books 35\n"
+ },
+ {
+  "id": "cancel",
+  "under": "all",
+  "part": "Concurrency",
+  "title": "Cancelling tasks and timeouts",
+  "doc": "structured-concurrency",
+  "docTitle": "Structured concurrency",
+  "refs": [
+   [
+    "with_timeout",
+    "structured-concurrency#with-timeout"
+   ],
+   [
+    "Cancellation",
+    "structured-concurrency#cancellation"
+   ],
+   [
+    "std.tasks",
+    "std-tasks"
+   ]
+  ],
+  "text": [
+   "Cancelling a `scope` sets one flag for all of its tasks. A task stops at its next `sleep` or channel wait, where `sleep` fails with `std.tasks.Cancelled`. `std.tasks.scope_token()` returns the flag of the innermost `scope`. `Task.cancel` sets that same flag, because Blood has no way to cancel one task alone.",
+   "`with_timeout` cancels its block when time runs out and fails with `std.tasks.Timeout`. In the browser each `fork` runs to the end before the next line starts. A timer can't cut a running block short there, but a limit of 0 fails at once without running the block. Delete the line with `scope_token().cancel()` and run it again: the second line prints `orders loaded`."
+  ],
+  "code": [
+   "fn fetch(name: str) -> str needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {",
+   "    std.tasks.sleep(std.time.millis(10))?",
+   "    \"$name loaded\"",
+   "}",
+   "",
+   "fn show(move r: Result<str, std.tasks.Cancelled>) -> str {",
+   "    match r { .Ok(s) => s, .Err(_) => \"cancelled\" }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    provide { std.tasks.Tasks.Deterministic } {",
+   "        let (a, b) = scope {",
+   "            let users = fork { fetch(\"users\")? }",
+   "            let a = show(std.tasks.Task.join(move users))",
+   "            std.tasks.scope_token().cancel()",
+   "            let orders = fork { fetch(\"orders\")? }",
+   "            (a, show(std.tasks.Task.join(move orders)))",
+   "        }",
+   "        std.sys.Stdio.write_out(\"$a\\n$b\\n\")?",
+   "        let c = try {",
+   "            with_timeout(std.time.millis(0)) { fetch(\"stock\")? }",
+   "        } catch {",
+   "            std.tasks.Timeout { .. } => \"timed out\"",
+   "            _ => \"cancelled\"",
+   "        }",
+   "        std.sys.Stdio.write_out(\"$c\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "users loaded\ncancelled\ntimed out\n"
+ },
+ {
+  "id": "par",
+  "under": "all",
+  "part": "Concurrency",
+  "title": "Parallel work on many cores",
+  "doc": "parallelism",
+  "docTitle": "Parallelism",
+  "refs": [
+   [
+    "par_for and chunks",
+    "parallelism#par-for-and-chunks"
+   ],
+   [
+    "Pool size",
+    "parallelism#pool-size"
+   ],
+   [
+    "std.tasks",
+    "std-tasks"
+   ]
+  ],
+  "text": [
+   "`std.tasks.par_map` cuts a list into one run per pool thread and returns one result per item, in the original order. `for_n_bounded(n, max, f)` does the same for the numbers `0..n` on at most `max` workers. `par_for_chunks_mut` gives each worker its own slice of one array, numbered `i`. No lock is needed because the checker proves the slices don't overlap.",
+   "In the browser all of this runs on one thread, where `width()` returns 1. On a real machine `PoolTasks` spreads the same work over every core. Change `std.tasks.Tasks.Deterministic` to `std.tasks.PoolTasks` and the build is refused with `service_wiring`. A thread pool needs the `.Scheduler` capability, but the tour grants only `.Stdio`."
+  ],
+  "code": [
+   "fn cost(qty: u64) -> u64 { qty * 3 }",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    provide { std.tasks.Tasks.Deterministic } {",
+   "        let width = std.tasks.Tasks.width()",
+   "        std.sys.Stdio.write_out(\"threads: $width\\n\")?",
+   "        let orders: Vec<u64> = [4, 1, 7, 2]",
+   "        let costs = std.tasks.par_map(orders, cost)",
+   "        std.sys.Stdio.write_out(\"costs: $costs\\n\")?",
+   "        let squares = std.tasks.for_n_bounded(6, 4) { i => i * i }",
+   "        std.sys.Stdio.write_out(\"squares: $squares\\n\")?",
+   "        let prices: Vec<u64> = [10, 20, 30, 40, 50, 60]",
+   "        std.tasks.par_for_chunks_mut(mut prices, 2) { i, mut chunk =>",
+   "            for p in mut chunk { p += i }",
+   "        }",
+   "        std.sys.Stdio.write_out(\"prices: $prices\\n\")?",
+   "    }",
+   "}"
+  ],
+  "expect": "threads: 1\ncosts: [12, 3, 21, 6]\nsquares: [0, 1, 4, 9, 16, 25]\nprices: [10, 20, 31, 41, 52, 62]\n"
  },
  {
   "id": "race",
@@ -1000,6 +2263,64 @@
   "expect": "received 1 to 10, total 55\n"
  },
  {
+  "id": "sync",
+  "under": "channels",
+  "part": "Concurrency",
+  "title": "Mutexes and atomics",
+  "doc": "channels-sync",
+  "docTitle": "Channels and sync",
+  "refs": [
+   [
+    "Mutex",
+    "channels-sync#mutex"
+   ],
+   [
+    "Atomic",
+    "channels-sync#atomic"
+   ],
+   [
+    "std.sync",
+    "std-sync"
+   ]
+  ],
+  "text": [
+   "A `Mutex` keeps a value behind a lock. `m.with { mut n => ... }` holds the lock while its block runs. An `Atomic` holds a number that tasks change without a lock. A `fork` may borrow both from outside its `scope` because they are `Shareable`, the types the checker lets several threads touch at once.",
+   "The deposit of 500 fails inside `with`. The mutex is unlocked before `TooMuch` reaches the caller: `try_with` returns `.Some` here, where a held lock gives `.None`. `Mutex.into_inner` ends the linear mutex and hands back the value. Change `500` to `50` and run it again: the line ends with `balance 115`."
+  ],
+  "code": [
+   "pub struct TooMuch { by: u64 }",
+   "",
+   "fn deposit(m: std.sync.Mutex<u64>, tries: std.sync.Atomic<u64>, by: u64) -> u64 fails { TooMuch } {",
+   "    let _ = tries.fetch_add(1, .Relaxed)",
+   "    m.with { mut n =>",
+   "        if by > 100 { fail TooMuch { by } }",
+   "        n += by",
+   "        n",
+   "    }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let balance = std.sync.Mutex.new(0u64)",
+   "    let tries = std.sync.Atomic.new(0u64)",
+   "    provide { std.tasks.Tasks.Deterministic } {",
+   "        scope {",
+   "            let a = fork { deposit(balance, tries, 40) ?? 0 }",
+   "            let b = fork { deposit(balance, tries, 500) ?? 0 }",
+   "            let c = fork { deposit(balance, tries, 25) ?? 0 }",
+   "            std.tasks.Task.join_ok(move a)",
+   "            std.tasks.Task.join_ok(move b)",
+   "            std.tasks.Task.join_ok(move c)",
+   "        }",
+   "    }",
+   "    let unlocked = balance.try_with { mut v => v }.is_some()",
+   "    let total = std.sync.Mutex.into_inner(move balance)",
+   "    let n = tries.load(.SeqCst)",
+   "    std.sys.Stdio.write_out(\"tries $n, unlocked $unlocked, balance $total\\n\")?",
+   "}"
+  ],
+  "expect": "tries 3, unlocked true, balance 65\n"
+ },
+ {
   "id": "next",
   "part": "Next steps",
   "title": "Where to next",
@@ -1033,5 +2354,171 @@
    "}"
   ],
   "expect": "learned: types\nlearned: errors\nlearned: effects\nlearned: ownership\ntour complete, go build something\n"
+ },
+ {
+  "id": "cli",
+  "under": "next",
+  "part": "Next steps",
+  "title": "A command-line app",
+  "doc": "command-line-apps",
+  "docTitle": "Command-line apps with cli",
+  "refs": [
+   [
+    "Fields and types",
+    "command-line-apps#fields-and-types"
+   ],
+   [
+    "Errors",
+    "command-line-apps#errors"
+   ],
+   [
+    "cli reference",
+    "std-cli"
+   ]
+  ],
+  "text": [
+   "`@derive(cli.Command)` turns each field of a struct into an option for `cli.parse` to fill from a list of words. `cli.run` reads the real arguments in a built program, but it needs `.Env` and `.Process` in the package's `caps`. The tour grants neither. The program passes the words in itself, as a test does.",
+   "`cli.describe` builds the parser's spec. `with_error_style` switches it to one-line errors. A bad line fails with `cli.Usage`, whose `code` is 2 for a mistake and 0 for `--help`. Change `--cout` to `--count` and run it again: the last run prints `hello, ana` three times."
+  ],
+  "code": [
+   "/// Greet people.",
+   "@derive(cli.Command)",
+   "pub struct Greet {",
+   "    @cli.Command(positional: true, help: \"Who to greet\") names: Vec<str>,",
+   "    @cli.Command(short: \"n\", help: \"How many times\") count: u64 = 1,",
+   "    @cli.Command(short: \"l\", help: \"Shout\") loud: bool,",
+   "}",
+   "",
+   "fn greet(args: Vec<str>) -> str fails { cli.Usage } {",
+   "    let spec = cli.with_error_style(cli.describe<Greet>(\"greet\"), .Compact { prefix: \"greet\" })",
+   "    let g = cli.parse_spec<Greet>(move spec, args)?",
+   "    let out = \"\"",
+   "    for name in g.names {",
+   "        let line = if g.loud { \"HELLO, ${name.upper()}!\" } else { \"hello, $name\" }",
+   "        for _ in 0..g.count { out = \"$out$line\\n\" }",
+   "    }",
+   "    out",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let runs: Vec<Vec<str>> = [[\"ana\", \"-n\", \"2\"], [\"-l\", \"bo\"], [\"ana\", \"--cout\", \"3\"]]",
+   "    for args in runs {",
+   "        let out = try { greet(args)? } catch { u => \"exit ${u.code}: ${cli.show(move u)}\" }",
+   "        std.sys.Stdio.write_out(out)?",
+   "    }",
+   "}"
+  ],
+  "expect": "hello, ana\nhello, ana\nHELLO, BO!\nexit 2: greet: unrecognized flag '--cout' (did you mean '--count'?)\n"
+ },
+ {
+  "id": "logs",
+  "under": "next",
+  "part": "Next steps",
+  "title": "Logging",
+  "doc": "logging",
+  "docTitle": "Logging and tracing",
+  "refs": [
+   [
+    "Sinks and filters",
+    "logging#sinks-and-filters"
+   ],
+   [
+    "Wrapping layers",
+    "layers#wrapping-layers"
+   ],
+   [
+    "std.log",
+    "std-log"
+   ]
+  ],
+  "text": [
+   "A function that logs lists `std.Log` in its `needs` and leaves the choice of sink to `main`. The `log` package has ready-made sinks, but the tour can't load `log`. `Lines` is a sink written by hand on top of `std.Log.Null`. The `..` passes every operation it leaves out down to that layer.",
+   "Before `std.Log.debug` builds an event it calls `enabled`. When that returns false, `emit` never runs. Each field keeps its type: `.Uint(\"cents\", 2500)` reaches `emit` as a number. Change `Lines(.Info)` to `Lines(.Debug)` and run it again: each charge also prints `debug card checked brand=visa`."
+  ],
+  "code": [
+   "layer Lines(min: std.log.Level): std.Log needs { std.Log, std.sys.Stdio } {",
+   "    fn enabled(level: std.log.Level, target: str) -> bool {",
+   "        level.severity() >= min.severity()",
+   "    }",
+   "    fn emit(level: std.log.Level, target: str, ctx: Option<std.log.SpanContext>, msg: str, fields: [std.log.Field]) {",
+   "        let line = \"${level.as_str()} $msg\"",
+   "        for f in fields {",
+   "            match f {",
+   "                .Uint(k, v) => { line = \"$line $k=$v\" }",
+   "                .Str(k, v) => { line = \"$line $k=$v\" }",
+   "                _ => {}",
+   "            }",
+   "        }",
+   "        std.sys.Stdio.write_out(\"$line\\n\") ?? ()",
+   "    }",
+   "    ..",
+   "}",
+   "",
+   "fn charge(order: u64, cents: u64) needs { std.Log } {",
+   "    std.Log.info(\"charged\", [.Uint(\"order\", order), .Uint(\"cents\", cents)])",
+   "    std.Log.debug(\"card checked\", [.Str(\"brand\", \"visa\")])",
+   "    if cents > 100_000 { std.Log.warn(\"large charge\", [.Uint(\"order\", order)]) }",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    provide { std.Log.Null, Lines(.Info) } {",
+   "        charge(7, 2500)",
+   "        charge(8, 250_000)",
+   "    }",
+   "}"
+  ],
+  "expect": "info charged order=7 cents=2500\ninfo charged order=8 cents=250000\nwarn large charge order=8\n"
+ },
+ {
+  "id": "dates",
+  "under": "next",
+  "part": "Next steps",
+  "title": "Dates, random numbers and hashing",
+  "doc": "dates-random-hashing",
+  "docTitle": "Dates, random numbers and hashing",
+  "refs": [
+   [
+    "Dates and times",
+    "dates-random-hashing#dates-and-times"
+   ],
+   [
+    "Random numbers and IDs",
+    "dates-random-hashing#random-numbers-and-ids"
+   ],
+   [
+    "std.rand",
+    "std-rand"
+   ]
+  ],
+  "text": [
+   "`std.time.utc` turns a `Timestamp` into a `DateTime`, whose `date` field is a calendar `Date`. `add_months` clamps to the last day of a shorter month. `Timer` reads the time from the `std.sys.Clock` service. `Clock.Test` is a fake clock that moves only when you call `advance`.",
+   "The tour has no real clock or random source. `std.rand.seeded(7)` gives the same numbers on every run and every machine. Keep it to games and tests: tokens should come from `std.sys.Random.bytes`. Change `seeded(7)` to `seeded(8)` and run it again: the deck becomes `[5, 1, 4, 2, 3]`."
+  ],
+  "code": [
+   "fn due_date(start: str) -> str fails { std.Malformed } {",
+   "    let t = std.time.parse_rfc3339(start)?",
+   "    let d = std.time.utc(t)",
+   "    let due = std.time.add_months(d.date, 1)",
+   "    \"${std.time.format_civil(d, \"%a %e %b %Y\")} -> ${std.time.format_date(due)}\"",
+   "}",
+   "",
+   "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {",
+   "    let line = try { due_date(\"2027-01-31T09:30:00Z\")? } catch { std.Malformed { .. } => \"bad date\" }",
+   "    std.sys.Stdio.write_out(\"$line\\n\")?",
+   "    let ms = provide { std.sys.Clock.Test } {",
+   "        let timer = std.time.Timer.start()",
+   "        std.sys.Clock.Test.advance(std.time.millis(250))",
+   "        timer.elapsed_ms()",
+   "    }",
+   "    std.sys.Stdio.write_out(\"took $ms ms\\n\")?",
+   "    let rng = std.rand.seeded(7)",
+   "    let deck: Vec<u64> = [1, 2, 3, 4, 5]",
+   "    rng.shuffle(mut deck)",
+   "    std.sys.Stdio.write_out(\"roll ${rng.range_u64(1, 7)}, deck $deck\\n\")?",
+   "    let sum = std.enc.hex_32(std.crypto.sha256(std.bytes.of_str(\"abc\")))",
+   "    std.sys.Stdio.write_out(\"sha256 ${sum[0..16]}\\n\")?",
+   "}"
+  ],
+  "expect": "Sun 31 Jan 2027 -> 2027-02-28\ntook 250 ms\nroll 5, deck [5, 2, 4, 1, 3]\nsha256 ba7816bf8f01cfea\n"
  }
 ]
