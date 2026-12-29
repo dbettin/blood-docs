@@ -12,6 +12,11 @@ test "only hashed asset names are kept for a year" {
     assert cache_control("/assets/x.bcb16ec64b7.css") == "no-cache"
     assert cache_control("/assets/x.BCB16EC64B72.css") == "no-cache"
     assert cache_control("/assets/x.bcb16ec64bzz.css") == "no-cache"
+    // Fonts keep their plain names, because the stylesheets load them by name, so they may
+    // change in place: a week, and not immutable.
+    assert cache_control("/assets/fonts/openmono-kinky-400.woff2") == "public, max-age=604800"
+    assert cache_control("/assets/fonts/OFL.txt") == "no-cache"
+    assert cache_control("/fonts/openmono-kinky-400.woff2") == "no-cache"
     // A page whose name looks hashed is still a page.
     assert cache_control("/p/x.bcb16ec64b72.html") == "no-cache"
 }
