@@ -1,0 +1,27 @@
+name: Watchdog
+
+# Checks every hour that the jobs keeping the site current still run: the server's release
+# upgrade and package scan, the docs writer, and Follow blood-web. It opens an issue for each
+# one that stopped, and closes it once that job runs again.
+on:
+  schedule:
+    - cron: "41 * * * *"
+  workflow_dispatch:
+
+permissions:
+  issues: write
+  actions: read
+
+concurrency:
+  group: watchdog
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - run: sh deploy/watchdog.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
