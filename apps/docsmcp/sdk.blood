@@ -6,40 +6,72 @@ pub const SERVER_NAME: str = "blood-docs"
 pub const SERVER_VERSION: str = "1.0.0"
 pub const URI_PREFIX: str = "blood-docs://"
 pub const LLMS_URI: str = "blood-docs://llms.txt"
+pub const TOUR_URI: str = "blood-docs://tour/"
 
-priv const INSTRUCTIONS: str = "Unofficial docs for the Blood programming language. Start with `search_docs` for a topic or `lookup_std` for a std function or type, then `read_page` for the full Markdown of a page. `list_pages` shows the table of contents. Blood changes between releases: prefer these docs over memory, and copy signatures exactly."
+priv const INSTRUCTIONS: str = "Unofficial docs for the Blood programming language, with a compiler you can run. Start with `search_docs` for a topic or `lookup_std` for a std function or type, then `read_page` for a page or one section of it. `list_pages` is the table of contents. To check code, send it to `run_code`: it compiles and runs in a sandbox, and compiler errors come back as text. The tour teaches the language in short lessons, each with a program: `list_lessons`, `read_lesson`, `run_lesson`. Blood changes between releases: prefer these docs over memory, copy signatures exactly, and run code before you trust it."
 
-priv const SEARCH_DESC: str = "Searches the Blood docs (guides, language reference and every std reference item) and returns the best matches, best first, as JSON: title, section, url (path on the docs site, with an #anchor for a heading or std item), page (the slug to pass to read_page) and a short excerpt. Titles count more than excerpt text, and every word of the query must appear. Use short keyword queries such as \"provide layer\", \"read_text\" or \"linear types\"."
-priv const SEARCH_SCHEMA: str = r#"{"type":"object","properties":{"query":{"type":"string","description":"Keywords to look for, e.g. \"effects\" or \"Vec sort_by\"."},"limit":{"type":"integer","minimum":1,"maximum":50,"default":10,"description":"How many results to return (1-50, default 10)."}},"required":["query"],"additionalProperties":false}"#
-
-priv const READ_DESC: str = "Returns the full Markdown of one docs page, with its code examples. `slug` is a page name from list_pages or the `page` field of a search_docs result: \"effects\", \"effects.md\" and \"effects.html\" all work. Std reference pages (std-sys, std-text, ...) are large; for one std item, lookup_std is shorter."
-priv const READ_SCHEMA: str = r#"{"type":"object","properties":{"slug":{"type":"string","description":"The page's slug, e.g. \"effects\", \"first-project\" or \"std-sys\"."}},"required":["slug"],"additionalProperties":false}"#
-
+priv const SEARCH_DESC: str = "Searches the Blood docs (guides, language reference and every std reference item) and returns the best matches, best first: title, area, page and section (pass both to read_page), url on the docs site and an excerpt around the match. Titles count more than text, and every word of the query must appear; when no page has all of them, the results with the most of them come back and say so. Use short keyword queries such as \"provide layer\", \"read_text\" or \"linear types\"."
+priv const READ_DESC: str = "Returns one docs page as Markdown, with its code examples, or one section of it. `slug` is a page name from list_pages or the `page` of a search_docs result (\"effects\", \"effects.md\" and \"effects.html#swap-a-service-in-a-test\" all work). `section` is a heading id or std item, such as the `section` of a search result or \"std.sys.Fs.read_text\". A page too long to return whole comes back as an outline of its sections. Links such as (cli.md#run) are other pages: pass them to read_page as they are."
 priv const LIST_DESC: str = "Lists every docs page by section, in reading order, as JSON: each section's name and its pages' slug, title and one-line summary. Call this to see what the docs cover before reading pages."
-priv const LIST_SCHEMA: str = r#"{"type":"object","properties":{},"additionalProperties":false}"#
-
 priv const STD_DESC: str = "Looks up Blood standard library items by name and returns each one's exact signature and doc comment as Markdown, from the generated std reference. Accepts a full name (\"std.sys.Fs.read_text\"), a partial one (\"Fs.read_text\", \"read_text\", \"Vec.sort_by\") or a fragment; exact names come first, then suffix matches, then names containing the text. Shows up to 5 items in full and lists the rest."
-priv const STD_SCHEMA: str = r#"{"type":"object","properties":{"name":{"type":"string","description":"An item name such as \"std.text.join\", \"Map.insert\" or \"parse_u64\"."}},"required":["name"],"additionalProperties":false}"#
+priv const RUN_DESC: str = "Compiles a Blood program with the docs' Blood release and runs it, as the playground on the docs site does. Send a whole file: a `pub fn main()`, or `test` blocks, which run in order. The program may print with std.sys.Stdio; it gets no files, network, clock, threads or C code, at most 128 MB of memory and 5 seconds. Returns status (ok, exit, compile_error, timeout, output_limit, trap, unavailable), exit_code, stdout and stderr (64 KB each at most), and the compiler's errors when it doesn't compile, with line numbers in your code. `packages` adds up to 4 of Blood's own packages, such as \"csv\" or \"toml\"."
+priv const LESSONS_DESC: str = "Lists the lessons of the tour of Blood in order, by part: number, id and title. Each lesson is a few paragraphs and a short program."
+priv const LESSON_DESC: str = "Returns one tour lesson as Markdown: its text, its program, what the program prints, and the docs pages to read next. `lesson` is its id (\"ownership\") or number (\"13\"). The text often suggests a change to make; try it with run_lesson."
+priv const RUN_LESSON_DESC: str = "Runs a tour lesson's program, as run_code does, and says whether its output matches what the lesson expects. Pass `code` to run your own version of the lesson's program instead, such as the change its text suggests."
 
-@derive(std.Json)
+@derive(std.Json, bloody_mcp.Args)
 priv struct SearchArgs {
+    /// Keywords to look for, e.g. "effects" or "Vec sort_by".
     query: str
-    limit: Option<u64> = .None
+    /// How many results to return.
+    @bloody_mcp.Args(minimum: 1, maximum: 50)
+    limit: u64 = 10
 }
 
-@derive(std.Json)
+@derive(std.Json, bloody_mcp.Args)
 priv struct ReadArgs {
+    /// The page's slug, e.g. "effects", "first-project" or "std-sys".
     slug: str
+    /// A heading id or std item on the page, e.g. "swap-a-service-in-a-test" or "std.sys.Fs.read_text". Empty for the whole page.
+    section: str = ""
 }
 
-@derive(std.Json)
+@derive(std.Json, bloody_mcp.Args)
+priv struct NoArgs {}
+
+@derive(std.Json, bloody_mcp.Args)
 priv struct StdArgs {
+    /// An item name such as "std.text.join", "Map.insert" or "parse_u64".
     name: str
+}
+
+@derive(std.Json, bloody_mcp.Args)
+priv struct RunArgs {
+    /// The whole program, e.g. "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } { std.sys.Stdio.write_out(\"hi\\n\")? }". A `namespace` line is optional.
+    code: str
+    /// Blood's own packages the program uses, e.g. ["csv"]; at most 4.
+    packages: Vec<str> = []
+}
+
+@derive(std.Json, bloody_mcp.Args)
+priv struct LessonArgs {
+    /// The lesson's id, such as "ownership", or its number, such as "13".
+    lesson: str
+}
+
+@derive(std.Json, bloody_mcp.Args)
+priv struct RunLessonArgs {
+    /// The lesson's id, such as "ownership", or its number, such as "13".
+    lesson: str
+    /// Your own version of the lesson's program. Empty to run the lesson's own.
+    code: str = ""
 }
 
 @derive(std.Json)
 priv struct SearchResult {
     query: str
+    /// False when no entry has every word, and these have the most of them.
+    every_word: bool
     results: Vec<Hit>
 }
 
@@ -48,17 +80,146 @@ priv struct PagesResult {
     sections: Vec<Section>
 }
 
-priv fn read_only(name: str, description: str, schema: str) -> bloody_mcp.Tool {
+@derive(std.Json)
+priv struct LessonsResult {
+    lessons: Vec<LessonRef>
+}
+
+/// What run_code and run_lesson return.
+@derive(std.Json)
+pub struct RunResult {
+    pub status: str
+    pub exit_code: i64
+    pub stdout: str
+    pub stderr: str
+    /// The compiler's errors, when status is compile_error.
+    pub compiler: str = ""
+    pub note: str = ""
+    pub ms: u64 = 0
+    /// For run_lesson: the lesson's id, what it prints and whether stdout matched it.
+    pub lesson: str = ""
+    pub expected: str = ""
+    pub matches_expected: Option<bool> = .None
+}
+
+priv fn tool<A: std.Json + bloody_mcp.Args>(name: str, description: str, read_only: bool) -> bloody_mcp.Tool {
+    let t = bloody_mcp.Tool.of<A>(name, description)
     bloody_mcp.Tool {
-        name: name.clone(),
-        description: .Some(description.clone()),
-        input_schema: schema.clone(),
-        annotations: .Some(bloody_mcp.ToolAnnotations { read_only_hint: .Some(true), idempotent_hint: .Some(true), open_world_hint: .Some(false) }),
+        annotations: .Some(bloody_mcp.ToolAnnotations { read_only_hint: .Some(read_only), idempotent_hint: .Some(true), destructive_hint: .Some(false), open_world_hint: .Some(false) }),
+        ..t
     }
 }
 
-/// The docs as an MCP server: four read-only tools, and each page plus llms.txt as a resource.
-pub layer DocsServer(move docs: Docs): bloody_mcp.Handler {
+/// `body` in a code block whose fence is longer than any run of backticks in it.
+pub fn fenced(lang: str, body: str) -> str {
+    let fence = "```"
+    while body.contains(fence) { fence.push("`") }
+    let end = if body.ends_with("\n") || body.is_empty() { "" } else { "\n" }
+    "$fence$lang\n$body$end$fence\n"
+}
+
+/// A run as Markdown for the model, with the same facts as the JSON beside it.
+pub fn run_markdown(r: RunResult) -> str {
+    let head = match r.status {
+        "ok" => "It compiled and ran in ${r.ms} ms, and exited with 0.",
+        "exit" => "It compiled and ran, and exited with ${r.exit_code}.",
+        "compile_error" => "It doesn't compile.",
+        "timeout" => "It compiled, and was stopped after 5 seconds.",
+        "output_limit" => "It compiled, and was stopped after writing 64 KB.",
+        "unavailable" => "It compiles, but this server can't run programs. Run it in the playground on the docs site, or with `blood run` on your own machine.",
+        _ => "It compiled, and stopped with an error.",
+    }
+    let out = head.clone()
+    if !r.note.is_empty() && r.status != "timeout" && r.status != "output_limit" && r.status != "unavailable" { out.push(" Note: ${r.note}.") }
+    out.push("\n")
+    if !r.compiler.is_empty() { out.push("\nCompiler:\n\n${fenced("text", r.compiler)}") }
+    if !r.stdout.is_empty() || r.status == "ok" || r.status == "exit" { out.push("\nstdout:\n\n${fenced("text", r.stdout)}") }
+    if !r.stderr.is_empty() { out.push("\nstderr:\n\n${fenced("text", r.stderr)}") }
+    if r.matches_expected is .Some(same) {
+        if same { out.push("\nThe output is what lesson `${r.lesson}` expects.\n") } else { out.push("\nLesson `${r.lesson}` expects:\n\n${fenced("text", r.expected)}") }
+    }
+    out
+}
+
+/// Search results as Markdown: one numbered item each, with what to pass to read_page.
+pub fn hits_markdown(query: str, hits: [Hit], every_word: bool) -> str {
+    if hits.is_empty() { return "Nothing in the docs matches \"$query\". Try fewer or shorter words, or lookup_std for a std name." }
+    let out = if every_word { "${hits.len()} results for \"$query\":\n" } else { "No page has every word of \"$query\"; these have the most of them:\n" }
+    for i in 0..hits.len() {
+        let h = hits[i]
+        let read = if h.section.is_empty() { "read_page \"${h.page}\"" } else { "read_page \"${h.page}\", section \"${h.section}\"" }
+        out.push("\n${i + 1}. **${h.title}** (${h.area}) · $read\n")
+        if !h.excerpt.is_empty() { out.push("   ${h.excerpt}\n") }
+    }
+    out
+}
+
+/// The biggest page read_page returns whole; longer ones come back as an outline.
+pub const MAX_PAGE: u64 = 120000
+
+/// Adds the std items listed under a heading to `out`, up to 40 of them, and empties `items`.
+priv fn flush_items(mut out: str, mut items: Vec<str>) {
+    if items.is_empty() { return }
+    let shown = if items.len() > 40 { items.slice(0, 40) } else { items.clone() }
+    out.push("\n${std.text.join(shown, ", ")}")
+    if items.len() > 40 { out.push(" and ${items.len() - 40} more") }
+    out.push("\n")
+    items.clear()
+}
+
+/// A long page's headings and the items under them, with what to pass as `section`.
+pub fn outline(p: Page) -> str {
+    let out = "# ${p.title}\n\nThis page is ${p.markdown.len() / 1000} KB, too long to return whole. Pass `section` with a heading id below, or a std item's full name, or use lookup_std for one item.\n"
+    let items: Vec<str> = []
+    let fence = false
+    for line in p.markdown.lines() {
+        if line.trim_start().starts_with("```") { fence = !fence }
+        if fence { continue }
+        if line.starts_with("## ") || line.starts_with("### ") {
+            flush_items(mut out, mut items)
+            let text = line[line.find(" ") ?? 0..line.len()].trim()
+            out.push("\n${line[0..line.find(" ") ?? 0]} $text (section \"${pagelib.slugify(std.bytes.of_str(text))}\")\n")
+        } else if line.starts_with("<div class=\"ref-item\"") {
+            let name_at = line.find("class=\"ref-name\"") ?? 0
+            let rest = line[name_at..line.len()].clone()
+            let a = rest.find(">") ?? 0
+            let b = rest.find_from("</a>", a) ?? a
+            items.push("`${rest[a + 1..b]}`")
+        }
+    }
+    flush_items(mut out, mut items)
+    out
+}
+
+/// The run a `Builder` made, as run_code returns it.
+priv fn run_result(ran: site.Ran) -> RunResult {
+    match ran {
+        .Refused(log) => RunResult { status: "compile_error", exit_code: -1, stdout: "", stderr: "", compiler: log.trim() },
+        .Finished(r) => RunResult { status: r.status.clone(), exit_code: r.exit_code, stdout: r.stdout.clone(), stderr: r.stderr.clone(), note: r.note.clone(), ms: r.ms },
+    }
+}
+
+/// Builds and runs `code` with `packages`, or says why it won't.
+priv fn run_program(code: str, packages: [str]) -> Result<RunResult, str> needs { site.Builder } {
+    if code.trim().is_empty() { return .Err("`code` is empty; send a whole program with a `pub fn main()` or `test` blocks.") }
+    let deps = match site.checked(code, std.text.join(packages.to_vec(), ",")) {
+        .Ok(d) => d,
+        .Err((_, why)) => return .Err(why.replace("X-Blood-Deps", "`packages`")),
+    }
+    let ran = site.Builder.run(code, deps) catch {
+        err => return .Err("the server could not build the program: ${std.text.show(err)}")
+    }
+    .Ok(run_result(ran))
+}
+
+/// A tool result with `text` for the model and `value` as its structured content.
+priv fn both<T: std.Json>(text: str, value: T) -> bloody_mcp.CallToolResult {
+    bloody_mcp.CallToolResult { content: [bloody_mcp.Content.Text { text: text.clone() }], structured_content: std.json.encode<T>(value) }
+}
+
+/// The docs as an MCP server: tools to search and read the docs, run programs and take the
+/// tour, and each page, the tour's lessons and llms.txt as resources.
+pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder } {
     fn info() -> bloody_mcp.ServerInfo {
         bloody_mcp.ServerInfo {
             implementation: bloody_mcp.Implementation { name: SERVER_NAME, version: SERVER_VERSION, title: .Some("Blood docs (unofficial)") },
@@ -70,10 +231,14 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler {
     fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListToolsResult fails { jsonrpc.RpcError } {
         bloody_mcp.ListToolsResult {
             tools: [
-                read_only("search_docs", SEARCH_DESC, SEARCH_SCHEMA),
-                read_only("read_page", READ_DESC, READ_SCHEMA),
-                read_only("list_pages", LIST_DESC, LIST_SCHEMA),
-                read_only("lookup_std", STD_DESC, STD_SCHEMA),
+                tool<SearchArgs>("search_docs", SEARCH_DESC, true),
+                tool<ReadArgs>("read_page", READ_DESC, true),
+                tool<NoArgs>("list_pages", LIST_DESC, true),
+                tool<StdArgs>("lookup_std", STD_DESC, true),
+                tool<RunArgs>("run_code", RUN_DESC, true),
+                tool<NoArgs>("list_lessons", LESSONS_DESC, true),
+                tool<LessonArgs>("read_lesson", LESSON_DESC, true),
+                tool<RunLessonArgs>("run_lesson", RUN_LESSON_DESC, true),
             ],
         }
     }
@@ -81,27 +246,82 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler {
     fn call_tool(params: bloody_mcp.CallToolParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
         match params.name {
             "search_docs" => {
-                let args: SearchArgs = params.args<SearchArgs>()?
+                let args: SearchArgs = params.input<SearchArgs>()?
                 if terms_of(args.query).is_empty() { return bloody_mcp.CallToolResult.error("`query` is empty; pass a few keywords, e.g. \"effects provide\"") }
-                let results = search(docs, args.query, args.limit ?? DEFAULT_LIMIT)
-                bloody_mcp.CallToolResult.json(SearchResult { query: args.query.clone(), results })
+                let (results, every_word) = search_all(docs, args.query, args.limit)
+                both(hits_markdown(args.query, results, every_word), SearchResult { query: args.query.clone(), every_word, results })
             },
             "read_page" => {
-                let args: ReadArgs = params.args<ReadArgs>()?
+                let args: ReadArgs = params.input<ReadArgs>()?
                 let .Some(slug) = page_slug(docs, args.slug) else {
-                    return bloody_mcp.CallToolResult.error("no page '${args.slug}'. Pass a slug from list_pages or the `page` field of a search_docs result, e.g. \"effects\".")
+                    return bloody_mcp.CallToolResult.error("no page '${args.slug}'. Pass a slug from list_pages or the `page` of a search_docs result, e.g. \"effects\".")
                 }
                 let .Some(p) = page(docs, slug) else { return bloody_mcp.CallToolResult.error("no page '$slug'") }
-                bloody_mcp.CallToolResult.text(p.markdown.clone())
+                let hash = args.slug.find("#") ?? args.slug.len()
+                let section = if !args.section.trim().is_empty() { args.section.trim() } else if hash < args.slug.len() { args.slug[hash + 1..args.slug.len()].trim() } else { "" }
+                if section.is_empty() {
+                    return bloody_mcp.CallToolResult.text(if p.markdown.len() > MAX_PAGE { outline(p) } else { p.text.clone() })
+                }
+                // A std item's name works as well as its id: `std.sys.Fs.read` is `std-sys-Fs-read`.
+                let found = page_section(p.markdown, section)
+                if found.is_none() { found = page_section(p.markdown, section.replace(".", "-")) }
+                let .Some(part) = found else {
+                    return bloody_mcp.CallToolResult.error("'$slug' has no section '$section'. Pass a heading id from a search_docs result, or read the page without `section`.")
+                }
+                bloody_mcp.CallToolResult.text(agent_markdown(part))
             },
             "list_pages" => bloody_mcp.CallToolResult.json(PagesResult { sections: docs.sections.clone() }),
             "lookup_std" => {
-                let args: StdArgs = params.args<StdArgs>()?
+                let args: StdArgs = params.input<StdArgs>()?
                 let found = lookup_std(docs, args.name)
                 if found.is_empty() {
                     return bloody_mcp.CallToolResult.error("no std item matches '${args.name}'. Try a shorter name (\"read_text\"), or search_docs.")
                 }
                 bloody_mcp.CallToolResult.text(found)
+            },
+            "run_code" => {
+                let args: RunArgs = params.input<RunArgs>()?
+                match run_program(args.code, args.packages) {
+                    .Ok(r) => both(run_markdown(r), r),
+                    .Err(why) => bloody_mcp.CallToolResult.error(why),
+                }
+            },
+            "list_lessons" => {
+                if docs.lessons.is_empty() { return bloody_mcp.CallToolResult.error("this build of the docs has no tour lessons") }
+                let refs: Vec<LessonRef> = []
+                let text = "The tour of Blood has ${docs.lessons.len()} lessons. Read one with read_lesson and its id or number.\n"
+                let part = ""
+                for l in docs.lessons {
+                    if l.part != part { part = l.part.clone(); text.push("\n## $part\n\n") }
+                    text.push("${l.number}. ${l.title} (`${l.id}`)\n")
+                    refs.push(LessonRef { number: l.number, id: l.id.clone(), part: l.part.clone(), title: l.title.clone() })
+                }
+                both(text, LessonsResult { lessons: refs })
+            },
+            "read_lesson" => {
+                let args: LessonArgs = params.input<LessonArgs>()?
+                let .Some(i) = find_lesson(docs.lessons, args.lesson) else {
+                    return bloody_mcp.CallToolResult.error("no lesson '${args.lesson}'. list_lessons shows each lesson's id and number.")
+                }
+                let l = docs.lessons[i]
+                let next = if i + 1 < docs.lessons.len() { "\nNext: lesson ${l.number + 1}, `${docs.lessons[i + 1].id}`.\n" } else { "\nThis is the last lesson.\n" }
+                bloody_mcp.CallToolResult.text("${lesson_markdown(l, docs.lessons.len())}$next")
+            },
+            "run_lesson" => {
+                let args: RunLessonArgs = params.input<RunLessonArgs>()?
+                let .Some(i) = find_lesson(docs.lessons, args.lesson) else {
+                    return bloody_mcp.CallToolResult.error("no lesson '${args.lesson}'. list_lessons shows each lesson's id and number.")
+                }
+                let l = docs.lessons[i]
+                let code = if args.code.trim().is_empty() { l.code.clone() } else { args.code.clone() }
+                match run_program(code, []) {
+                    .Ok(r) => {
+                        let ran = r.status == "ok" || r.status == "exit"
+                        let done = RunResult { lesson: l.id.clone(), expected: l.expect.clone(), matches_expected: if ran && !l.expect.is_empty() { .Some(r.stdout == l.expect) } else { .None }, ..r }
+                        both(run_markdown(done), done)
+                    },
+                    .Err(why) => bloody_mcp.CallToolResult.error(why),
+                }
             },
             _ => fail bloody_mcp.unknown_tool(params.name),
         }
@@ -123,7 +343,16 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler {
                 title: .Some(p.title.clone()),
                 description: if p.summary.is_empty() { .None } else { .Some(p.summary.clone()) },
                 mime_type: .Some("text/markdown"),
-                size: .Some(p.markdown.len()),
+                size: .Some(p.text.len()),
+            })
+        }
+        for l in docs.lessons {
+            resources.push(bloody_mcp.Resource {
+                uri: "${TOUR_URI}${l.id}",
+                name: "tour/${l.id}",
+                title: .Some("Tour ${l.number}: ${l.title}"),
+                description: .Some("Lesson ${l.number} of the tour of Blood, part \"${l.part}\"."),
+                mime_type: .Some("text/markdown"),
             })
         }
         bloody_mcp.ListResourcesResult { resources }
@@ -131,12 +360,17 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler {
 
     fn read_resource(params: bloody_mcp.ReadResourceParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ReadResourceResult fails { jsonrpc.RpcError } {
         if !params.uri.starts_with(URI_PREFIX) { fail bloody_mcp.resource_not_found(params.uri) }
-        let text: str = if params.uri == LLMS_URI { docs.llms.clone() } else {
+        let text: str = if params.uri == LLMS_URI { docs.llms.clone() } else if params.uri.starts_with(TOUR_URI) {
+            let id = params.uri[TOUR_URI.len()..params.uri.len()].clone()
+            if !is_slug(id) { fail bloody_mcp.resource_not_found(params.uri) }
+            let .Some(i) = find_lesson(docs.lessons, id) else { fail bloody_mcp.resource_not_found(params.uri) }
+            lesson_markdown(docs.lessons[i], docs.lessons.len())
+        } else {
             let name = params.uri[URI_PREFIX.len()..params.uri.len()].clone()
             // Only a bare slug: `blood-docs://effects`, not `effects.md` or a path.
             if !is_slug(name) { fail bloody_mcp.resource_not_found(params.uri) }
             let .Some(p) = page(docs, name) else { fail bloody_mcp.resource_not_found(params.uri) }
-            p.markdown.clone()
+            p.text.clone()
         }
         bloody_mcp.ReadResourceResult {
             contents: [bloody_mcp.ResourceContents { uri: params.uri.clone(), mime_type: .Some("text/markdown"), text: .Some(text) }],
@@ -144,13 +378,14 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler {
     }
 }
 
-/// Serves `docs` over stdio until stdin closes.
-pub fn serve_stdio(move docs: Docs) needs { std.sys.Stdio, std.tasks.Tasks } fails { std.sys.IoError } {
-    provide { DocsServer(move docs) } { bloody_mcp.stdio.serve()? }
+/// Serves `docs` over stdio until stdin closes, building programs with `play`.
+pub fn serve_stdio(move docs: Docs, move play: site.Play) needs { std.sys.Stdio, std.tasks.Tasks, std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
+    provide { site.Builds(move play), DocsServer(move docs) } { bloody_mcp.stdio.serve()? }
 }
 
-/// The endpoint's options. Handlers only read `docs`, so they run on the server thread. `hosts` are
-/// the public names clients use, which the SDK checks against the `Host` header.
+/// The endpoint's options. `docsmcp site` runs the handlers on its own workers and `docsmcp http`
+/// on the server thread, so the SDK starts none. `hosts` are the public names clients use, which
+/// the SDK checks against the `Host` header.
 priv fn endpoint(hosts: [str]) -> bloody_mcp.http.Options {
     // The site's own pages may call it from a browser; other sites' pages get 403.
     let origins: Vec<str> = []
@@ -159,9 +394,11 @@ priv fn endpoint(hosts: [str]) -> bloody_mcp.http.Options {
 }
 
 /// Serves `docs` over Streamable HTTP at `/mcp` on every interface, mounting
-/// `bloody_mcp.http.Endpoint` on an `http` server as [[serve_site]] does.
-pub fn serve_http(move docs: Docs, port: u16, hosts: [str]) needs { http.SseHub, std.sys.Net, std.sys.Poll, std.sys.Clock } fails { std.sys.IoError, http.RouteConflict } {
+/// `bloody_mcp.http.Endpoint` on an `http` server. Every request runs on the server thread, so a
+/// run_code call holds up the others while it compiles; [[serve_site]] doesn't.
+pub fn serve_http(move docs: Docs, port: u16, hosts: [str], move play: site.Play) needs { http.SseHub, std.sys.Net, std.sys.Poll, std.sys.Clock, std.sys.Fs, std.sys.Process } fails { std.sys.IoError, http.RouteConflict } {
     provide {
+        site.Builds(move play),
         DocsServer(move docs),
         bloody_mcp.http.Hooks.None,
         bloody_mcp.http.Tokens.None,
@@ -182,7 +419,8 @@ pub fn serve_http(move docs: Docs, port: u16, hosts: [str]) needs { http.SseHub,
 /// `pkgs_port`, unless that is 0. Returns "" or what went wrong.
 pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move tour_hosts: Vec<str>, move dist: str, move play: site.Play, pkgs_port: u16) -> str needs { std.sys.Host, std.tasks.Tasks, http.SseHub } {
     try {
-        let pool = http.WorkerPool.new(http.WorkerConfig { workers: 1, offload: http.OffloadOptions { max_in_flight: site.MAX_BUILDS, retry_after_secs: .Some(10) } }) catch {
+        // Builds wait for each other on `site.Builder`; the other workers keep answering MCP.
+        let pool = http.WorkerPool.new(http.WorkerConfig { workers: site.WORKERS, offload: http.OffloadOptions { max_in_flight: site.MAX_BUILDS, retry_after_secs: .Some(10) } }) catch {
             http.WorkerLimitExceeded { .. } => return "cannot start the playground's worker",
         }
         defer http.WorkerPool.release(move pool)
@@ -191,12 +429,12 @@ pub fn serve_site(move docs: Docs, port: u16, hosts: [str], move tour_hosts: Vec
         let config = http.ServerConfig { addr: http.ANY_ADDR, port, config: http.Config { max_body: site.MAX_BODY } }
         let (srv, handle) = http.BoundServer.bind(config)?
         handle.release()
-        provide { site.PlayBuilds(dist.clone(), move play), DocsServer(move docs), bloody_mcp.http.Hooks.None, bloody_mcp.http.Tokens.None, bloody_mcp.http.Fanout.None, bloody_mcp.http.Listeners.Local, bloody_mcp.http.Runner.Pool } {
+        provide { site.Builds(move play), DocsServer(move docs), site.PlayBuilds(dist.clone(), endpoint(hosts)), bloody_mcp.http.Hooks.None, bloody_mcp.http.Tokens.None, bloody_mcp.http.Fanout.None, bloody_mcp.http.Listeners.Local, bloody_mcp.http.Runner.Pool } {
             scope {
                 let workers = fork { pool.run() }
                 defer pool.close()
-                // `SiteFiles` wraps `Endpoint`: /mcp goes to the SDK, everything else is the site. `Forward`
-                // takes /packages/ before either sees it.
+                // `SiteFiles` wraps `Endpoint`: a POST to /mcp goes to a worker, other methods to the SDK,
+                // and everything else is the site. `Forward` takes /packages/ before either sees it.
                 let ended: str = provide { http.WorkerLane.FromPool(pool), bloody_mcp.http.Endpoint(endpoint(hosts)), site.SiteFiles(move dist, "/mcp", move tour_hosts), packages.Forward(pkgs_port), http.Ticker.None, packages.Loopback, http.PipeLane.Live(packages.pipe_config()) } {
                     try {
                         srv.run_on_signals(signals)?

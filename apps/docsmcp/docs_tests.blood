@@ -5,10 +5,13 @@ priv fn entry(t: str, s: str, u: str, x: str) -> Entry {
 }
 
 priv fn page_of(slug: str, markdown: str) -> Page {
-    Page { slug: slug.clone(), title: first_heading(markdown), summary: "", markdown: markdown.clone() }
+    Page { slug: slug.clone(), title: first_heading(markdown), summary: "", markdown: markdown.clone(), text: agent_markdown(markdown) }
 }
 
 priv const STD_MD: str = "# std/sys\n\n## std/sys/fs.blood\n\n<div class=\"ref-item\" id=\"std-sys-Fs-read\"><a class=\"ref-name\" href=\"#std-sys-Fs-read\">std.sys.Fs.read</a></div>\n\n```blood\npub fn std.sys.Fs.read(path: str) -> Vec<u8>\n```\n\nReads the file.\n\n<div class=\"ref-item\" id=\"std-sys-Fs-read_text_os\"><a class=\"ref-name\" href=\"#std-sys-Fs-read_text_os\">std.sys.Fs.read_text_os</a></div>\n\n```blood\npub fn std.sys.Fs.read_text_os(path: std.path.OsPath) -> str\n```\n\nReads text.\n\n## std/sys/env.blood\n"
+
+/// The hits alone.
+priv fn search(docs: Docs, query: str, limit: u64) -> Vec<Hit> { search_all(docs, query, limit).0 }
 
 priv fn sample() -> Docs {
     Docs {
@@ -40,10 +43,13 @@ test "search ranks title matches above excerpt matches" {
     assert hits[3].title == "Layers in depth"
 }
 
-test "search needs every word, honours the limit and decodes entities" {
+test "search wants every word, honours the limit and decodes entities" {
     let docs = sample()
     assert search(docs, "effects tests", 10).len() == 1
-    assert search(docs, "effects nonsense", 10).is_empty()
+    // With no entry that has every word, the ones with the most of them come back, marked.
+    let (some, every_word) = search_all(docs, "effects nonsense", 10)
+    assert !every_word && some.len() == 4 && some[0].page == "effects"
+    assert search_all(docs, "effects", 10).1
     assert search(docs, "   ", 10).is_empty()
     assert search(docs, "effects", 2).len() == 2
     assert search(docs, "effects", 0).len() == 1
@@ -105,4 +111,55 @@ test "port_of prefers PORT and refuses bad ports" {
     assert port_of(.None, "70000").is_none()
     assert port_of(.None, "0").is_none()
     assert port_of(.None, "x").is_none()
+}
+
+test "search drops the words of a question and matches plurals" {
+    let docs = sample()
+    assert terms_of("How do I read a file?") == ["read", "file"]
+    // A query of nothing but small words keeps them.
+    assert terms_of("how to") == ["how", "to"]
+    // "projects" finds "Your first project".
+    let hits = search(docs, "how do I make projects", 5)
+    assert hits.len() == 1 && hits[0].page == "first-project"
+    // A hit on a heading says which section to read.
+    let tests = search(docs, "effects tests", 5)
+    assert tests[0].page == "testing" && tests[0].section == "effects-in-tests"
+}
+
+test "an excerpt is cut between words around the match" {
+    let long = "${"word ".repeat(100)}the needle is here ${"tail ".repeat(100)}"
+    let x = excerpt_of(long, ["needle"])
+    assert x.starts_with("…word ") && x.ends_with("…")
+    assert x.contains("the needle is here")
+    assert x.len() < EXCERPT + 20
+    assert excerpt_of("short text", ["x"]) == "short text"
+    // Without a match it starts at the start.
+    assert excerpt_of(long, ["absent"]).starts_with("word word")
+}
+
+test "page_section returns a heading's part of a page or one std item" {
+    let md = "# Effects\n\nIntro.\n\n## Declaring needs\n\nNeeds text.\n\n```blood\n## not a heading\n```\n\n### A detail\n\nDetail.\n\n## Swap a service\n\nSwap text.\n"
+    let part = page_section(md, "declaring-needs") ?? ""
+    assert part.starts_with("## Declaring needs\n") && part.contains("## not a heading") && part.contains("Detail.")
+    assert !part.contains("Swap text.")
+    assert (page_section(md, "#swap-a-service") ?? "").ends_with("Swap text.\n")
+    assert page_section(md, "nowhere").is_none()
+    let item = page_section(STD_MD, "std-sys-Fs-read") ?? ""
+    assert item.contains("pub fn std.sys.Fs.read(path: str)") && !item.contains("read_text_os")
+    assert agent_markdown(item).starts_with("### `std.sys.Fs.read`\n")
+}
+
+test "agent_markdown turns the site's HTML into Markdown and leaves code alone" {
+    let md = "# Fs\n\n<div class=\"ref-item\" id=\"std-sys-Fs-read\"><a class=\"ref-name\" href=\"#std-sys-Fs-read\">std.sys.Fs.read</a><a class=\"ref-of\" href=\"#of\">2 methods</a><a class=\"ref-src\" href=\"https://github.com/x/fs.blood#L9\" target=\"_blank\">std/sys/fs.blood ↗</a></div>\n\n<p class=\"bd-example\" data-main=\"pub fn main() needs { std.sys.Stdio }\">Example</p>\n\n```blood\nlet v: Vec<u8> = [] // <div> stays\n```\n\n<p class=\"ref-impls\"><code id=\"a\">std.Eq for X</code> <code id=\"b\">std.Show for X</code></p>\n\n<figure class=\"ov\" aria-label=\"A task waits.\">\n<div><b>main</b></div>\n<figcaption>The block waits for <code>t</code>.</figcaption>\n</figure>\n\n\n\n| Cell | <i class=\"y\">Yes</i> | Yes<small>Bloodier</small> |\n\n<a class=\"ed-card\" href=\"#zed\"><span class=\"ed-head\"><b>Zed</b></span><span class=\"ed-chip\">Highlighting only</span></a>\n\nA `Vec<T>` and Vec<T> &amp; more.\n"
+    let out = agent_markdown(md)
+    assert out.contains("### `std.sys.Fs.read`\n\nSource: [std/sys/fs.blood](https://github.com/x/fs.blood#L9)\n")
+    assert out.contains("Example, as the body of `pub fn main() needs { std.sys.Stdio }`:")
+    assert out.contains("let v: Vec<u8> = [] // <div> stays")
+    assert out.contains("Implements `std.Eq for X`, `std.Show for X`.")
+    assert out.contains("_Diagram: A task waits._ The block waits for `t`.")
+    assert out.contains("| Cell | Yes | Yes (Bloodier) |")
+    assert out.contains("[**Zed** Highlighting only](#zed)")
+    // Prose without tags is untouched, entities and all.
+    assert out.contains("A `Vec<T>` and Vec<T> &amp; more.")
+    assert !out.contains("\n\n\n") && !out.contains("ref-")
 }

@@ -160,6 +160,8 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
             // The tour is a folder down, and can be another host's home page.
             if is_tour { shell.md = "/tour.md"; shell.llms = "/llms.txt" }
             let tail = if is_tour { json_script("tour-data", lessons)? } else { "" }
+            // The MCP server reads the lessons from here when it starts.
+            if is_tour { ws.add_raw("tour/lessons.json", lessons) }
             ws.add_page(if is_tour { "/tour/" } else { route }, app_page(root, shell, a, logo, docs, tail)?)
             index.push(Entry { t: page.title.clone(), s: page.section.clone(), u: docslib.page_href(page.slug), x: page.description.clone() })
             continue
