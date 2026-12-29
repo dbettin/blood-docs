@@ -77,7 +77,7 @@
       </div><span class="tl-big" aria-hidden="true">${two(n)}</span></header>
       ${l.text.map((p) => `<p>${inline(p, docs)}</p>`).join('')}
       <nav class="tl-more" aria-label="Read more"><h2>Read more</h2><ul>${links.map(([t, s, main]) =>
-        `<li${main ? ' class="main"' : ''}><a href="${href(s)}">${esc(t)}<span aria-hidden="true">→</span></a></li>`).join('')}</ul></nav>`
+        `<li${main ? ' class="main"' : ''}><a href="${href(s)}">${/^[a-z][\w.:-]*( [a-z][\w-]*)?$/.test(t) ? `<code>${esc(t)}</code>` : esc(t)}</a></li>`).join('')}</ul></nav>`
     ;[...lesson.children].forEach((c, i) => c.style.setProperty('--i', i))
     lesson.scrollTop = 0
     ed.set(drafts[n - 1])
