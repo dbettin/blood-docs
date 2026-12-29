@@ -15,11 +15,11 @@ https://blood-docs.exe.xyz/mcp
 </div>
 
 <div class="ed-cards mcp-clients">
-<a class="ed-card" href="#amp"><span class="ed-head"><span class="ed-icon other"></span><b>Amp</b></span><span class="ed-chip on">One command</span></a>
-<a class="ed-card" href="#claude-code"><span class="ed-head"><span class="ed-icon other"></span><b>Claude Code</b></span><span class="ed-chip on">One command</span></a>
+<a class="ed-card" href="#amp"><span class="ed-head"><span class="ed-icon amp"></span><b>Amp</b></span><span class="ed-chip on">One command</span></a>
+<a class="ed-card" href="#claude-code"><span class="ed-head"><span class="ed-icon claude"></span><b>Claude Code</b></span><span class="ed-chip on">One command</span></a>
 <a class="ed-card" href="#cursor"><span class="ed-head"><span class="ed-icon cursor"></span><b>Cursor</b></span><span class="ed-chip on">One click</span></a>
 <a class="ed-card" href="#vs-code"><span class="ed-head"><span class="ed-icon vscode"></span><b>VS Code</b></span><span class="ed-chip on">One click</span></a>
-<a class="ed-card" href="#codex"><span class="ed-head"><span class="ed-icon other"></span><b>Codex</b></span><span class="ed-chip">config.toml</span></a>
+<a class="ed-card" href="#codex"><span class="ed-head"><span class="ed-icon codex"></span><b>Codex</b></span><span class="ed-chip">config.toml</span></a>
 <a class="ed-card" href="#other-clients"><span class="ed-head"><span class="ed-icon json"></span><b>Other clients</b></span><span class="ed-chip">JSON</span></a>
 </div>
 
