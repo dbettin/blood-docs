@@ -1,0 +1,62 @@
+name: Follow blood-web
+
+# blood-web has no releases, so the sites follow its default branch, dev. Every morning this runs
+# CI with blood-web pinned to its newest commit. When CI passes, it opens a pull request with the
+# new pin, or updates the open one. When CI fails, it opens an issue. Merging stays with you.
+
+on:
+  schedule:
+    - cron: "23 14 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+  issues: write
+
+concurrency:
+  group: blood-web
+
+jobs:
+  newest:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      old: ${{ steps.pin.outputs.old }}
+      new: ${{ steps.pin.outputs.new }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: pin
+        run: |
+          old=$(sed -n 's/.*blood-web\.git", rev: "\([0-9a-f]*\)".*/\1/p' pkg/pagelib/package.blood)
+          new=$(git ls-remote https://github.com/anomalyco/blood-web.git HEAD | head -n 1 | cut -f1)
+          echo "pinned $old, newest $new"
+          echo "old=$old" >> "$GITHUB_OUTPUT"
+          if [ "$new" != "$old" ]; then echo "new=$new" >> "$GITHUB_OUTPUT"; fi
+
+  test:
+    needs: newest
+    if: needs.newest.outputs.new != ''
+    uses: ./.github/workflows/ci.yml
+    with:
+      blood-web: ${{ needs.newest.outputs.new }}
+
+  report:
+    needs: [newest, test]
+    if: always() && (needs.test.result == 'success' || needs.test.result == 'failure')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - if: needs.test.result == 'success'
+        uses: actions/download-artifact@v4
+        with:
+          name: blood-web-patch
+      - run: sh deploy/web-report.sh
+        env:
+          RESULT: ${{ needs.test.result }}
+          OLD: ${{ needs.newest.outputs.old }}
+          NEW: ${{ needs.newest.outputs.new }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

@@ -89,6 +89,8 @@ The tour is at `/tour/` on the docs. To serve it as the home page of its own nam
 
 Put the four binaries (`docsrelease`, `docsbuild`, `docsgen`, `docsverify`) in one folder, because `docsrelease` runs the others from its own. `docsbuild` reads `data/releases.json`, which `docsrelease` writes.
 
+blood-web has no releases, so a [daily job](.github/workflows/blood-web.yml) follows its default branch instead. It runs CI with blood-web pinned to its newest commit. When CI passes, it opens a pull request from `follow-blood-web` with the new pin and blood-web's commits since the last one, or updates the open one. When CI fails, it opens an issue. Pull requests the job opens don't start CI again, because the job's run already tested that pin. Turn on "Allow GitHub Actions to create and approve pull requests" in the repository's Actions settings, or the job can't open them. To move the pin by hand, run `sh deploy/web-bump.sh [REV]`.
+
 The browser scripts in `assets/` are plain JavaScript.
 
 A new Blood install compiles its standard library for WebAssembly on the first playground build, which takes longer than the 20 s compile limit. Build any program with `blood build --target wasm32-wasip1` once after installing, or every Run fails until you do.
