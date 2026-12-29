@@ -103,7 +103,7 @@ pre.bd-ex-code code { font: inherit; background: none; border: 0; padding: 0; wh
 .bd-members > ul { list-style: none; margin: 4px 0 0; padding: 0; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; }
 .bd-m { margin: 0; padding: 0; min-width: 0; }
 .bd-m > details { border-radius: 8px; transition: background .15s; }
-.bd-m > details > summary { cursor: pointer; list-style: none; display: grid; gap: 2px; padding: 9px 12px; border-radius: 8px; }
+.bd-m > details > summary { cursor: pointer; list-style: none; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2px; padding: 9px 12px; border-radius: 8px; }
 .bd-m > details > summary::-webkit-details-marker { display: none; }
 .bd-m > details > summary:hover, .bd-m > details[open] { background: var(--bd-chip); }
 .bd-msig { font: 13px/1.55 var(--bd-mono); background: none !important; border: 0 !important; padding: 0 !important; white-space: pre-wrap !important; overflow-wrap: anywhere; color: var(--bd-ink); }
@@ -118,7 +118,7 @@ pre.bd-ex-code code { font: inherit; background: none; border: 0; padding: 0; wh
 .bd-impls table { width: 100%; border-collapse: collapse; font: 13.5px var(--bd-mono); }
 .bd-impls th { width: 180px; padding: 9px 12px 9px 0; text-align: left; font-weight: 600; vertical-align: baseline; border: 0; border-bottom: 1px solid var(--bd-line); background: none; }
 .bd-impls td { padding: 7px 0; border: 0; border-bottom: 1px solid var(--bd-line); background: none; }
-.bd-impls code { display: inline-block; margin: 2px 6px 2px 0; color: var(--bd-ink-2); }
+.bd-impls code { display: inline-block; max-width: 100%; margin: 2px 6px 2px 0; white-space: normal; overflow-wrap: anywhere; color: var(--bd-ink-2); }
 .bd-impls code:target { color: var(--bd-ink); background: var(--bd-chip); }
 
 .bd-hide { display: none !important; }
