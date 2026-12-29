@@ -15,6 +15,9 @@ echo "$WT_SHA256  /tmp/wasmtime.tar.xz" | sha256sum -c --quiet -
 tar -C /tmp -xJf /tmp/wasmtime.tar.xz; install -m 755 "/tmp/wasmtime-$WT-x86_64-linux/wasmtime" $R.new/bin/wasmtime; rm -rf /tmp/wasmtime.tar.xz "/tmp/wasmtime-$WT-x86_64-linux"
 # The old server keeps running until the end, so nothing may restart it on the way.
 systemctl stop blood-docs-restart.path blood-docs-release.timer blood-docs-release.service 2>/dev/null || true
+# The package scan runs as its own user and uses the compiler under here, so others may pass through
+# this folder, but not list it.
+chmod 711 $H
 # New sources get a fresh try at a release whose examples failed, and a fresh build.
 rm -rf $H/site; cp -r $R.new/site $H/site; mkdir -p $S; rm -f $S/held $S/published; chown -R blooddocs: $H/site $S
 cat > /etc/systemd/system/blood-docs-release.service <<'U'
