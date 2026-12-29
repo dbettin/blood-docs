@@ -50,6 +50,46 @@ This is [`examples/c-library`](https://github.com/anomalyco/blood/tree/v{{VERSIO
 
 You can tell from the `needs { Stats }` on `above_mean` that it calls C. A test that shouldn't run the C code can provide a Blood layer for `Stats` instead, meaning a second implementation of the service written in Blood.
 
+### Calling C from worker threads
+
+Code in `par_map`, `fork` or `all` runs on [worker threads](parallelism#what-workers-can-reach), and a worker can reach only `shareable` services. To call C from a worker, write `shareable extern service`:
+
+```blood show title="main.blood"
+shareable extern service CMath {
+    fn labs(x: i64) -> i64 = "labs"     // long labs(long) from libc, thread-safe
+}
+
+pub fn magnitudes(xs: [i64]) -> Vec<i64> needs { std.tasks.Tasks, CMath } {
+    std.tasks.par_map(xs) { x => CMath.labs(x) }
+}
+
+test "workers call C" {
+    provide { std.tasks.PoolTasks, CMath } {
+        let xs: Vec<i64> = [-1, 2, -3, -4, 5, -6, 7, -8]
+        assert magnitudes(xs)[7] == 8
+    }
+}
+```
+
+The test passes with blood 0.0.26 in a package whose manifest has `ffi: Ffi { symbols: ["labs"] }`.
+
+Blood can't see whether C code is thread-safe, so it takes your word for it. Mark a service `shareable` only when every function in it may run on several threads at once, such as a function that keeps no global state. Blood's own `std.os.Libc` and `std.sys.SleepSys` are declared this way.
+
+Without `shareable`, a worker that calls the service is refused. In `fork` or `all` the error is `worker_violation`:
+
+```blood refused=worker_violation
+extern service CMath {
+    fn labs(x: i64) -> i64 = "labs"
+}
+
+pub fn sum_of_magnitudes(a: i64, b: i64) -> i64 needs { std.tasks.Tasks, CMath } {
+    let (x, y) = all { CMath.labs(a), CMath.labs(b) }
+    x + y
+}
+```
+
+In a `par_map` or `par_for` closure, the same mistake is refused with `service_wiring`. Either way, the fix is to call the C function before the parallel part and pass the results in, or to mark the service `shareable` if its functions really are thread-safe.
+
 ## The manifest lists every symbol
 
 A package may only call C functions its manifest names:

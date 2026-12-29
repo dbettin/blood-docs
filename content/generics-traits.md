@@ -122,8 +122,34 @@ Some traits are markers. A type gets one from what it's made of, and you can't i
 | `Discard` | It can be dropped without being consumed. [Linear](linear-types) types, which must be used up exactly once, can't. |
 | `Portable` | It can be sent to another thread. |
 | `Shareable` | Several threads can read it at once. |
+| `Storable` | It owns everything it reaches: no `view`, slice, closure, bare `fn` or unbounded type parameter inside. |
 
 Writing `@derive(Clone)` or `impl std.Clone for ...` is refused.
+
+### Forwarding a Storable bound
+
+A `Storable` value can be kept somewhere the frame that built it can't follow, such as a box or a process-wide cell. Since 0.0.26, some generic functions require it on their type parameters, among them `std.iter.filter_map_fold`, `sql.each`, `grpc.serve_reactor` and `http.serve_sharded_until`. A call with a concrete type such as `u64` or `str` works as before. A generic function that passes its own type parameter on has to repeat the bound:
+
+```blood
+pub fn fold_big<Acc: std.Storable>(xs: [u64], move init: Acc, step: |move Acc, u64| -> Acc) -> Acc {
+    std.iter.filter_map_fold(xs, init, |x| x > 100, |x| x, |move acc, move x| step(acc, x))
+}
+
+test "forward the bound" {
+    assert fold_big([5u64, 150, 300], 0u64, |move n, x| n + x) == 450
+    assert fold_big([5u64, 150, 300], "", |move s, _x| "${s}!") == "!!"
+}
+```
+
+Without the bound, the call is a `trait_impl` error: no impl of `std.Storable` for `Acc`.
+
+```blood refused=trait_impl
+pub fn fold_big<Acc>(xs: [u64], move init: Acc, step: |move Acc, u64| -> Acc) -> Acc {
+    std.iter.filter_map_fold(xs, init, |x| x > 100, |x| x, |move acc, move x| step(acc, x))
+}
+```
+
+A few types fail the bound that you might expect to pass: capture-free `fn(...)` pointers, because a code pointer belongs to the program image that built it and a reload may unload that image, and the handles `CancelToken`, `ScopeFrame`, `Task` and `BorrowedFd`.
 
 ### Generic code and linear values
 

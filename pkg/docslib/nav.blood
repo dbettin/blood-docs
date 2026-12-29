@@ -89,13 +89,13 @@ pub fn nav() -> Vec<Section> {
         Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [(PACKAGES_URL, "Find packages"), ("${PACKAGES_URL}scoring.html", "Package scores"), ("${PACKAGES_URL}publish.html", "Publish a package")] },
         Section {
             title: "Libraries"
-            pages: ["libraries-overview", "std", "files-processes", "json", "logging", "dates-random-hashing", "command-line-apps", "batteries", "native-ui", "http", "sql", "text-formats"]
+            pages: ["libraries-overview", "std", "files-processes", "json", "logging", "dates-random-hashing", "command-line-apps", "batteries", "native-ui", "http", "sql", "text-formats", "retries", "grpc"]
             is_ref: true
             folds: [
                 Fold { label: STD_MODULES, after: "std" },
                 Fold { label: "std guides", after: "std", pages: ["files-processes", "json", "logging", "dates-random-hashing", "command-line-apps"] },
                 Fold { label: PACKAGES, after: "batteries" },
-                Fold { label: "package guides", after: "batteries", pages: ["native-ui", "http", "sql", "text-formats"] },
+                Fold { label: "package guides", after: "batteries", pages: ["native-ui", "http", "sql", "text-formats", "retries", "grpc"] },
             ]
         },
         section("Performance", ["benchmarks", "tools", "performance"]),
@@ -267,6 +267,8 @@ pub fn nav_label(slug: str, title: str) -> str {
         "files-processes" => "Files and processes",
         "json" => "JSON",
         "text-formats" => "CSV, TOML, regex",
+        "retries" => "Retries and cron",
+        "grpc" => "gRPC",
         "logging" => "Logging",
         "dates-random-hashing" => "Dates, random, hashes",
         "style" => "Style",

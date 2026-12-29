@@ -72,6 +72,25 @@ test "while is" {
 }
 ```
 
+A pattern that binds a view of a number, `bool` or `()` binds a plain copy instead, so the borrow ends at the match ([views of numbers and bools](ownership#views-of-numbers-and-bools)):
+
+```blood
+pub fn bump(mut counts: Map<str, u64>, word: str) {
+    if counts.get_view(word) is .Some(n) {
+        counts.insert(word.clone(), n + 1)
+    } else {
+        counts.insert(word.clone(), 1)
+    }
+}
+
+test "is copies a scalar" {
+    let counts: Map<str, u64> = Map.new()
+    bump(mut counts, "a")
+    bump(mut counts, "a")
+    assert (counts.get_view("a") ?? 0u64) == 2
+}
+```
+
 ## let else
 
 `let ... else` binds a pattern for the rest of the block. If the pattern doesn't fit, the `else` block runs instead. It has to leave with `return`, `break`, `continue` or `fail`:

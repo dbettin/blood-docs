@@ -18,6 +18,7 @@ description: These types turn up in almost every Blood program. You don't need t
 | [`[T]`](#vec-and-slices) | `xs[1..3]` | Part of a list, borrowed without copying it |
 | [`Map<K, V>`](#map-and-set) | `Map.new()` | Values you look up by key |
 | [`Set<T>`](#map-and-set) | `Set.new()` | Values with no repeats |
+| [`std.BTreeMap<K, V>`](#other-collections) | `std.BTreeMap.new()` | A map kept in key order |
 | [`Box<T>`](#box) | `Box.new(x)` | One value kept on the heap |
 | [`Ordering`](#ordering) | `.Less` | Which of two values comes first |
 
@@ -168,6 +169,59 @@ test "a list and part of it" {
 
 `xs[9]` on that list would stop the program. When an index might be out of range, use `get_view`, which returns an `Option`.
 
+`get_view` lends you the item in place, as an `Option<view T>`, without copying it. When you need to keep the value after the list changes or goes away, call `cloned()` on the result. It turns the `Option<view T>` into an `Option<T>` that you own. `Map.get_view` works the same way. `Map.lookup` already returns a copy, so it doesn't need `cloned()`.
+
+```blood
+test "keep a copy of what you looked at" {
+    let names: Vec<str> = ["ada", "bo"]
+    let first: Option<str> = names.get_view(0).cloned()
+    assert first == .Some("ada")
+    assert names.get_view(5).cloned() is .None
+
+    let ages: Map<str, u64> = Map.new()
+    ages.insert("ada", 36)
+    assert ages.get_view("ada").cloned() == .Some(36)
+}
+```
+
+### A list that is never empty
+
+A `std.NonEmptyVec<T>` always holds at least one item. Take one when an empty list makes no sense, such as the readings of a sensor that has reported at least once. `first` and `last` then return the item itself, not an `Option`.
+
+You build one with `one(x)`, or `filled(n, x)` for `n` copies of `x`, where `n` is a `std.NonZeroU64`. `from_vec` converts a `Vec` without copying it. If the `Vec` is empty, you get `.Err` with the same `Vec` back. `pop` returns `.None` instead of removing the last item.
+
+```blood
+pub fn latest(readings: std.NonEmptyVec<u64>) -> u64 { readings.last() }
+
+test "a list that is never empty" {
+    let xs = std.NonEmptyVec.one(3u64)
+    xs.push(9)
+    assert xs.first() == 3 && latest(xs) == 9
+    assert xs.pop() == .Some(9)
+    assert xs.pop() is .None
+    assert xs.len() == 1
+
+    let empty: Vec<u64> = []
+    assert std.NonEmptyVec.from_vec(move empty) is .Err(_)
+    let full: Vec<u64> = [4, 5]
+    if std.NonEmptyVec.from_vec(move full) is .Ok(v) { assert latest(v) == 5 }
+}
+```
+
+`get_masked(i)` and `set_masked(i, x)` never fail either. They use the index `i & (len - 1)`, which is always in range. That equals `i % len` only when the length is a power of two, so use them for a ring buffer of 4, 8 or 16 slots:
+
+```blood
+test "a ring buffer of four slots" {
+    let ring = std.NonEmptyVec.filled(std.NonZeroU64.new(4) ?? 1, 0u64)
+    for tick in 0..6u64 { ring.set_masked(tick, tick * 10) }
+    assert ring.get_masked(4) == 40
+    assert ring.get_masked(1) == 50
+    assert ring.get_masked(2) == 20
+}
+```
+
+On a list of 3, `get_masked(1)` and `get_masked(0)` both read slot 0. For an index that may be out of range, use `get`, which returns an `Option`, or `set`, which fails with `NotFound`.
+
 ## Map and Set
 
 ```blood
@@ -184,6 +238,93 @@ test "look up and collect" {
 ```
 
 `Set.insert` returns `true` only if the value wasn't in the set yet. If an attacker could choose the keys, as in a web server, use [`std.SecureMap`](types#securemap).
+
+## Other collections
+
+`Map` and `Set` don't sort their keys. When you want items in sorted order, or the largest one first, use one of these. Write them with the `std.` prefix.
+
+`std.BTreeMap<K, V>` and `std.BTreeSet<T>` keep their keys sorted by `std.Ord`. Lookups, inserts and removes take time proportional to log n. Use them to read keys in order, to take the smallest or largest, or to ask for a range with `std.Bound` (`.Included(x)`, `.Excluded(x)` or `.Unbounded`):
+
+```blood
+test "keys in order" {
+    let scores: std.BTreeMap<str, u64> = std.BTreeMap.new()
+    scores.insert("cy", 7)
+    scores.insert("ada", 9)
+    scores.insert("bo", 3)
+    assert scores.keys_cloned() == ["ada", "bo", "cy"]
+    assert scores.first_key_value_cloned() == .Some(("ada", 9))
+    assert scores.get_view("bo").cloned() == .Some(3)
+
+    let days: std.BTreeSet<u64> = std.BTreeSet.new()
+    days.insert(30)
+    days.insert(2)
+    days.insert(14)
+    assert days.range_cloned(.Included(2), .Excluded(30)) == [2, 14]
+}
+```
+
+`std.BinaryHeap<T>` is a priority queue. `pop` always returns the largest item. To get the smallest first, store each item in a `std.Reverse`:
+
+```blood
+test "the biggest job first" {
+    let jobs: std.BinaryHeap<u64> = std.BinaryHeap.new()
+    jobs.push(2)
+    jobs.push(9)
+    jobs.push(5)
+    assert jobs.pop() == .Some(9)
+    assert jobs.pop() == .Some(5)
+
+    let soonest: std.BinaryHeap<std.Reverse<u64>> = std.BinaryHeap.new()
+    soonest.push(std.Reverse.new(30))
+    soonest.push(std.Reverse.new(10))
+    assert soonest.pop() is .Some(r) && r.value == 10
+}
+```
+
+### Combining maps
+
+These functions build a new `Map` from others. They take the maps by `move` and reuse their keys and values without cloning them. Clone a map yourself first if you still need it.
+
+| Write | To get |
+|---|---|
+| `Map.union_with(move a, move b, f)` | Every key from both. For a key in both, `f` combines the two values |
+| `Map.intersection_with(move a, move b, f)` | Only the keys in both, with `f` combining the values |
+| `Map.difference(move a, b)` | The keys of `a` that aren't in `b`. `b` is only read |
+| `m.filter(f)` | The entries for which `f(key, value)` is `true` |
+| `m.map_values(f)` | The same keys, with `f` applied to each value |
+
+```blood
+test "combine two days of orders" {
+    let mon: Map<str, u64> = Map.new()
+    mon.insert("tea", 2)
+    mon.insert("cake", 1)
+    let tue: Map<str, u64> = Map.new()
+    tue.insert("tea", 3)
+    tue.insert("soup", 4)
+
+    let both = Map.union_with(move mon, move tue) { move a, move b => a + b }
+    assert both.lookup("tea") == .Some(5) && both.len() == 3
+
+    let big = both.filter { _, n => n >= 4 }
+    let doubled = big.map_values { move n => n * 2 }
+    assert doubled.lookup("soup") == .Some(8) && doubled.len() == 2
+}
+
+test "prices for what was ordered" {
+    let price: Map<str, u64> = Map.new()
+    price.insert("tea", 3)
+    price.insert("cake", 4)
+    let qty: Map<str, u64> = Map.new()
+    qty.insert("tea", 2)
+
+    let unsold = Map.difference(price.clone(), qty)
+    assert unsold.lookup("cake") == .Some(4) && unsold.len() == 1
+    let cost = Map.intersection_with(move price, move qty) { move p, move q => p * q }
+    assert cost.lookup("tea") == .Some(6) && cost.len() == 1
+}
+```
+
+The closures for `union_with`, `intersection_with` and `map_values` take their values by `move`, so you write `move` before each parameter. Without it the closure is refused with `convention_mismatch`. `Set` has the same operations without a closure: `Set.union`, `Set.intersection` and `Set.difference`.
 
 ## Box
 

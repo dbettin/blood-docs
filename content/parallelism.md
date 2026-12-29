@@ -65,12 +65,39 @@ test "edit disjoint chunks in parallel" {
 
 These functions take `[T]`. In 0.0.26, a value typed `view Vec<T>`, such as a parameter declared that way, needs `.view_of()` first: `std.tasks.par_map(xs.view_of(), f)`.
 
+## Running indices with a worker limit
+
+When the work is a count rather than a list, or you want fewer workers than the pool has, pass `n` and a limit. `std.tasks.for_n_bounded(n, max, f)` calls `f(i)` for every `i` in `0..n` on at most `max` workers and returns the results in index order. `std.tasks.for_n_unordered(n, max, f)` does the same for an `f` that returns nothing. It stops starting new indices once the enclosing scope is cancelled, and it returns after the calls already running finish.
+
+```blood
+test "results in index order" {
+    provide { std.tasks.PoolTasks } {
+        let squares = std.tasks.for_n_bounded(10, 4) { i => i * i }
+        assert squares[9] == 81
+    }
+}
+
+test "side effects only" {
+    provide { std.tasks.PoolTasks } {
+        let total = std.sync.Atomic.new(0u64)
+        std.tasks.for_n_unordered(100, 8) { i => let _ = total.fetch_add(i, .Relaxed) }
+        assert total.load(.SeqCst) == 4950
+    }
+}
+```
+
+The limit must be at least 1; both functions declare `requires max_concurrency > 0`. Each worker takes the next free index when it finishes one, so uneven work balances itself.
+
 ## What workers can reach
 
-A worker can use only `shareable` services and thread-safe state like `Atomic` and `Mutex`. When it waits on a channel, a lock or most `std.sys` I/O, the worker gives up its slot in the pool so other work can run. Most `std.os` calls and C calls hold on to the slot instead, so keep them out of hot parallel loops.
+A worker can use only `shareable` services and thread-safe state like `Atomic` and `Mutex`. To call C from a worker, declare the C functions in a [`shareable extern service`](ffi#calling-c-from-worker-threads); an `extern service` without `shareable` is refused there. When it waits on a channel, a lock or most `std.sys` I/O, the worker gives up its slot in the pool so other work can run. Most `std.os` calls and C calls hold on to the slot instead, so keep them out of hot parallel loops.
 
 ## Pool size
 
 `std.tasks.Tasks.width()` returns how many threads the pool runs work on. To change that for one run, set `BLOOD_THREADS`.
+
+One call never uses more than 64 workers, however wide the pool is. `for_n_bounded` and `for_n_unordered` lower a larger limit to 64, and the four `par_` functions above stop at 64 too.
+
+Each `PoolTasks` worker thread gets an 8 MiB stack. A thread waiting in a join or at the end of a `scope` may run one of its own queued jobs instead of sleeping, so a job can also run on the calling thread. Give that thread a stack at least as large as a job needs. This matters for threads you create outside Blood, such as a C thread that calls an [exported function](ffi#exporting-blood-to-c) which then forks.
 
 When different threads write atomics that share a cache line, they slow each other down. This is called false sharing. Pad those atomics with `@align(128)` or `std.sync.CachePadded<T>`.

@@ -119,6 +119,21 @@ test "read a Bytes back" {
 }
 ```
 
+When an API wants a `Vec<u8>` but your data lives in a `Bytes`, `b.with_vec(f)` lends the buffer to `f` as a `Vec<u8>` without copying, and puts whatever `f` left in it back into `b`, even if `f` fails:
+
+```blood
+test "lend a Bytes as a Vec" {
+    let b = std.bytes.Bytes.new()
+    b.push_str("ab")
+    let n = b.with_vec { v =>
+        v.push('c')
+        v.len()
+    }
+    assert n == 3
+    assert b.to_str()? == "abc"
+}
+```
+
 If a function only reads bytes, give it a `[u8]` parameter. Build output (or read input) into a `Bytes`, and use a `Vec<u8>` when you return or store the result. The readers in `std.sys` and the JSON writers in `std.json` append to a `Bytes`. `std.compress` appends to a `Vec<u8>`.
 
 ## Writing your own tag
@@ -204,7 +219,45 @@ test "utf-8" {
 }
 ```
 
+`std.text.from_utf8_lossy` copies. When you own the `Vec<u8>` and are done with it, `Vec.into_str_lossy(move v)` turns it into a `str` without copying when the bytes are valid, and replaces each bad sequence with U+FFFD when they aren't:
+
+```blood
+test "into_str_lossy" {
+    let good: Vec<u8> = [111, 107]
+    assert Vec.into_str_lossy(move good) == "ok"
+    let bad: Vec<u8> = [111, 0xC0, 107]
+    assert Vec.into_str_lossy(move bad) == "o\u{FFFD}k"
+}
+```
+
 `std.bytes.validate_utf8` checks bytes with SIMD and doesn't allocate. `std.sys.Fs.read_text` fails on files that aren't UTF-8, so read those with `std.sys.Fs.read`.
+
+## Graphemes and display width
+
+A `str`'s `len` counts bytes. What a reader sees as one character can be several scalars: "é" written as `e` plus a combining accent, or a flag made of two regional indicators. `std.text` counts and measures these user-perceived characters:
+
+- `std.text.grapheme_count(s)` counts grapheme clusters (UAX #29). `std.text.next_grapheme(s, at)` and `prev_grapheme` find cluster boundaries as byte offsets.
+- `std.text.str_width(s)` gives the terminal cells `s` takes (UAX #11 East Asian Width, plus emoji presentation, ZWJ sequences and VS16). Wide CJK and emoji take 2, combining marks take 0. `char_width` and `grapheme_width` measure one scalar or one cluster.
+- `std.text.eq_fold(a, b)` compares under simple case folding, and `fold_char` folds one scalar. Simple folding maps one scalar to one, so `ß` stays `ß`.
+
+```blood
+test "bytes, graphemes and cells" {
+    let e = "e\u{301}"              // e + combining acute
+    assert e.len == 3
+    assert std.text.grapheme_count(e) == 1
+    assert std.text.str_width(e) == 1
+
+    let flag = "\u{1F1EF}\u{1F1F5}" // two regional indicators
+    assert flag.len == 8
+    assert std.text.grapheme_count(flag) == 1
+    assert std.text.str_width(flag) == 2
+
+    assert std.text.str_width("日本") == 4
+    assert std.text.eq_fold("Straße", "STRAßE")
+}
+```
+
+All of these work on byte offsets, allocate nothing, and run in linear time.
 
 ## Reading binary data
 

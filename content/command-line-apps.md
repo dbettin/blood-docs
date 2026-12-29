@@ -1,6 +1,6 @@
 ---
 title: Command-line apps with cli
-description: The cli library turns the fields of a struct into command-line options, with help text and shell completions.
+description: The cli library turns the fields of a struct into command-line options, with help text and shell completions. std.sys adds signals, color, pipes and the terminal.
 ---
 
 `cli` ships with `std`, so there's no package to add. You refer to it as plain `cli`, without a `std.` prefix.
@@ -235,6 +235,247 @@ shot --completions fish > ~/.config/fish/completions/shot.fish
 ```
 
 The zsh line needs `~/.zfunc` on your `fpath`. Scripts complete subcommands, options and the values of a `cli.Value` enum. For other options, set `complete` to `"files"`, `"dirs"`, `"none"` or a list of words separated by spaces.
+
+## Stopping on Ctrl-C
+
+`std.sys.Signals.open([.Int, .Term])` starts watching signals and returns a `std.sys.SignalWatcher`. While it's open, those signals no longer end the process. You read them instead and stop when it suits you. The signals you can watch are `.Int`, `.Term`, `.Hup`, `.Quit`, `.Usr1` and `.Usr2`.
+
+| Call | Does |
+|---|---|
+| `Signals.wait(w, timeout_ns)` | Waits for a signal. `.None` when the timeout passes first. Pass `.None` as the timeout to wait for good |
+| `Signals.try_recv(w)` | A signal that already arrived, or `.None`. Never blocks |
+| `Signals.poll_fd(w)` | The descriptor to add to your own poll loop |
+| `w.close()` | Stops watching and puts the old behavior back |
+
+The watcher is [linear](linear-types), so put `close` in a `defer`. A long-running loop checks for a signal between pieces of work, so a stop never lands halfway through one. In a test, `std.sys.Signals.Test` stands in for the real signals and `std.sys.Signals.Test.inject` raises one:
+
+```blood
+/// Works through `jobs` until a watched signal arrives, and answers how many it finished.
+fn work(jobs: Vec<str>, signals: std.sys.SignalWatcher) -> u64 needs { std.sys.Signals } fails { std.sys.IoError } {
+    let done: u64 = 0
+    for _job in jobs {
+        if std.sys.Signals.try_recv(signals)? is .Some(_) { break }
+        done += 1
+    }
+    done
+}
+
+test "a signal stops the loop between jobs" {
+    provide { std.sys.Signals.Test } {
+        let signals = std.sys.Signals.open([.Int, .Term])?
+        defer signals.close() ?? ()
+        assert work(["a", "b"], signals)? == 2
+        std.sys.Signals.Test.inject(.Term)
+        assert work(["c", "d"], signals)? == 0
+        assert std.sys.Signals.Test.is_watching(.Int)
+    }
+}
+```
+
+In `main`, `std.sys.Host` provides the real signals. They need `.Process` in the package's `caps`. This program prints a line every second until you press Ctrl-C, then exits with 130, the code shells expect after `SIGINT`:
+
+```blood show
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let signals = std.sys.Signals.open([.Int, .Term])?
+        defer signals.close() ?? ()
+        loop {
+            match std.sys.Signals.wait(signals, .Some(1_000_000_000))? {
+                .Some(.Int) => return 130,
+                .Some(_) => return 143,
+                .None => std.sys.Stdio.write_out("still working\n")?,
+            }
+        }
+    }
+}
+```
+
+On Linux, open the watcher before you start worker threads, because new threads copy the signal settings of the thread that starts them. Programs you start with `std.sys.Process` get the normal signal behavior back, not your watcher's. For an HTTP server, `http.serve_on_signals` does this loop for you (see [HTTP](http)).
+
+## Color output
+
+`std.sys.ColorMode` is `.Never`, `.Always` or `.Auto`. As a `cli` field it reads `--color never`, `--color always` or `--color auto`. `ColorMode.parse` takes the same three words and fails with `std.Malformed` on anything else:
+
+```blood
+@derive(cli.Command)
+pub struct Paint {
+    @cli.Command(help: "When to use color") color: std.sys.ColorMode = .Auto,
+}
+
+test "--color takes never, always or auto" {
+    assert cli.parse<Paint>(["--color", "never"])?.color == .Never
+    assert cli.parse<Paint>([])?.color == .Auto
+    assert std.sys.ColorMode.parse("always")? == .Always
+    let refused = try { let _ = std.sys.ColorMode.parse("on")?; false } catch { std.Malformed { .. } => true }
+    assert refused
+    assert std.sys.ColorDepth.Truecolor >= .C256 && std.sys.ColorDepth.C16 < .C256
+}
+```
+
+`mode.is_enabled(fd)` decides whether to write color escapes to descriptor `fd`: `1` for standard output, `2` for standard error. `.Never` and `.Always` mean what they say. `.Auto` checks, in this order:
+
+1. A non-empty `NO_COLOR` turns color off.
+2. A `FORCE_COLOR` or `CLICOLOR_FORCE` that is non-empty and not `0` turns it on, even into a pipe.
+3. `CLICOLOR=0` or `TERM=dumb` turns it off.
+4. Otherwise color is on only when `fd` is a terminal.
+
+On Windows, `is_enabled` also switches the console into the mode that understands escapes. It answers `false`, even for `.Always`, on an old console that can't. `is_enabled` needs `std.os.Libc`, so the package must declare `ffi: Ffi {}` in its [manifest](packages) to call it:
+
+```blood show
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host, std.os.Libc } {
+        let ok = if std.sys.ColorMode.Auto.is_enabled(1) { "\x1b[32mok\x1b[0m" } else { "ok" }
+        std.sys.Stdio.write_out("$ok\n")?
+    }
+}
+```
+
+`std.sys.ColorDepth` names how many colors a terminal shows: `.Mono`, `.C16`, `.C256` or `.Truecolor`. The variants are ordered, so `depth >= .C256` asks for at least 256 colors. `std` doesn't detect the depth for you. The type is there so libraries agree on the names.
+
+## Piping into head
+
+When the program reading your output exits early, as `head` does, the next write to the pipe raises `SIGPIPE`. Blood leaves `SIGPIPE` as the program inherited it, which usually means the process ends at once, without running `defer` blocks.
+
+To finish quietly instead, call `std.sys.Process.ignore_sigpipe()` at the start of `main`. A write to a closed pipe then fails with `std.sys.IoError` of kind `BrokenPipe`. `std.sys.Stdio.write_out_or_broken_pipe(bytes)` turns that one error into `false`, so you can stop writing and exit normally. Any other write error still fails. The test layer `std.sys.Stdio.BrokenPipe` acts like a closed pipe:
+
+```blood
+/// Prints each line, stopping when the reader goes away. Answers how many it printed.
+fn emit(lines: Vec<str>) -> u64 needs { std.sys.Stdio } fails { std.sys.IoError } {
+    let n: u64 = 0
+    for line in lines {
+        if !std.sys.Stdio.write_out_or_broken_pipe("$line\n")? { break }
+        n += 1
+    }
+    n
+}
+
+test "a closed pipe ends the output quietly" {
+    provide { std.sys.Stdio.BrokenPipe } { assert emit(["a", "b"])? == 0 }
+    provide { std.sys.Stdio.Capture } {
+        assert emit(["a", "b"])? == 2
+        assert std.sys.Stdio.Capture.stdout_text()? == "a\nb\n"
+    }
+}
+```
+
+```blood show
+pub fn main() -> u8 fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        std.sys.Process.ignore_sigpipe()
+        for i in 0..1_000_000 {
+            if !std.sys.Stdio.write_out_or_broken_pipe("line $i\n")? { break }
+        }
+        0
+    }
+}
+```
+
+`prog | head -2` then prints two lines and `prog` exits with 0.
+
+Tools such as `grep` and `cat` instead end by `SIGPIPE`, so a shell sees status 141. For that, hold `std.sys.ignore_sigpipe_scoped()` while you write. It returns a linear `std.sys.SigpipeGuard`, and you end it in one of two ways. `guard.reraise()` puts the old `SIGPIPE` behavior back and sends `SIGPIPE` to the process. `guard.restore()` only puts the old behavior back. If `SIGPIPE` was already ignored when the program started, `reraise` returns instead of ending the process, so return an exit code after it:
+
+```blood show
+fn print_all() -> bool needs { std.sys.Stdio } fails { std.sys.IoError } {
+    for i in 0..1_000_000 {
+        if !std.sys.Stdio.write_out_or_broken_pipe("line $i\n")? { return false }
+    }
+    true
+}
+
+pub fn main() -> u8 fails { std.os.Errno } {
+    provide { std.sys.Host } {
+        let guard = std.sys.ignore_sigpipe_scoped()?
+        let code: u8 = try { if print_all()? { 0 } else { 141 } } catch {
+            std.sys.IoError { kind, path } => { std.sys.Stdio.eprintln("error: $path: $kind"); 1 }
+        }
+        if code == 141 { guard.reraise() } else { guard.restore() }
+        code
+    }
+}
+```
+
+Both ways need `.Process` in the package's `caps`. A closed pipe is normal for a command-line tool, so don't print an error for it. Report the other write errors.
+
+## Terminal size and raw mode
+
+The `std.sys.Tty` service talks to the terminal behind a descriptor. `std.sys.Host` provides the real one, and the package needs `.Tty` in its `caps`.
+
+| Call | Does |
+|---|---|
+| `Tty.winsize(fd)` | A `std.sys.Winsize` with `rows`, `cols`, `x_pixels` and `y_pixels`. Pixels are 0 on Windows |
+| `Tty.raw_mode(fd)` | Raw mode: keys arrive one at a time, not echoed, and Ctrl-C arrives as the byte 3 instead of a signal. Returns the old mode |
+| `Tty.restore(fd, mode)` | Puts back the mode `raw_mode` returned |
+| `Tty.prompt_no_echo(prompt, max_bytes)` | Reads one line from standard input without showing it, for a password |
+
+A descriptor that isn't a terminal fails with an `IoError` whose code is `ENOTTY`, so piped output falls back to a fixed width. The calls take a `std.os.Fd`. For the standard streams, borrow the number with `std.os.from_raw` and hand it back with `std.os.into_raw`, so the stream isn't closed. `std` has no test layer for `Tty`, but a layer of your own is three functions:
+
+```blood
+/// The width to wrap output to: the terminal's columns, or 80 when stdout is no terminal.
+fn width() -> u64 needs { std.sys.Tty } {
+    let out = std.os.from_raw(1)
+    let size = (try std.sys.Tty.winsize(out)).ok()
+    let _ = std.os.into_raw(move out)
+    if size is .Some(ws) && ws.cols > 0 { ws.cols.to_u64() } else { 80 }
+}
+
+layer NarrowTty: std.sys.Tty {
+    fn winsize(_fd: std.os.Fd) -> std.sys.Winsize fails { std.sys.IoError } {
+        std.sys.Winsize { rows: 24, cols: 40, x_pixels: 0, y_pixels: 0 }
+    }
+    fn raw_mode(_fd: std.os.Fd) -> std.sys.TtyMode fails { std.sys.IoError } {
+        std.sys.TtyMode { words: [0; 9] }
+    }
+    fn restore(_fd: std.os.Fd, _mode: std.sys.TtyMode) fails { std.sys.IoError } {}
+}
+
+layer NoTty: std.sys.Tty {
+    fn winsize(_fd: std.os.Fd) -> std.sys.Winsize fails { std.sys.IoError } {
+        fail std.sys.io_of(std.os.ENOTTY, "")
+    }
+    fn raw_mode(_fd: std.os.Fd) -> std.sys.TtyMode fails { std.sys.IoError } {
+        fail std.sys.io_of(std.os.ENOTTY, "")
+    }
+    fn restore(_fd: std.os.Fd, _mode: std.sys.TtyMode) fails { std.sys.IoError } {}
+}
+
+test "the width falls back to 80" {
+    provide { NarrowTty } { assert width() == 40 }
+    provide { NoTty } { assert width() == 80 }
+}
+```
+
+Always put `restore` in a `defer` right after `raw_mode`, or a failure leaves the user's shell in raw mode. Raw mode also stops turning `\n` into a new line at the left edge, so write `\r\n`:
+
+```blood show
+pub fn main() fails { std.sys.IoError } {
+    provide { std.sys.Host } {
+        let stdin = std.os.from_raw(0)
+        defer { let _ = std.os.into_raw(move stdin) }
+        let saved = std.sys.Tty.raw_mode(stdin)?
+        defer { std.sys.Tty.restore(stdin, saved) ?? () }
+        std.sys.Stdio.write_out("Press a key\r\n")?
+        let key = std.bytes.Bytes.with_capacity(8)
+        let _ = std.sys.Stdio.read_in(mut key)?
+        std.sys.Stdio.write_out("You pressed ${key.len()} byte(s)\r\n")?
+    }
+}
+```
+
+## Printing untrusted text
+
+A file name, log line or HTTP header can hold bytes that a terminal acts on. An escape sequence can clear the screen or rewrite the title, and a BiDi control can make `fdp.exe` display as `exe.pdf`. Before you print text you didn't write, pass it through `std.text.escape_term_hazards`. It replaces each risky character with a visible escape and leaves everything else as it was:
+
+```blood
+test "escape text before printing it" {
+    let name = "invoice\u{202E}fdp.exe\x1b[2J"
+    assert std.text.escape_term_hazards(name) == "invoice\\u{202e}fdp.exe\\x1b[2J"
+    assert std.text.escape_term_hazards("tab\there\n") == "tab\\there\\n"
+    assert std.text.is_term_hazard(0x1b) && !std.text.is_term_hazard(0x41)
+    assert std.text.term_hazard_at("a\tb", 1) is .Some(d) && d.len == 1
+}
+```
+
+The risky characters are the C0 controls (below `0x20`, including tab and newline), DEL, the C1 controls (`U+0080` to `U+009F`), the line and paragraph separators `U+2028` and `U+2029`, and the BiDi controls. `\n`, `\r`, `\t` and `\0` keep their short escapes. Other ASCII controls become `\xHH`, and the rest become `\u{...}`. `is_term_hazard(c)` tests one code point, and `term_hazard_at(bytes, i)` decodes the risky character that starts at byte `i`, if there is one. Use those two when you want to drop or color the characters instead of escaping them.
 
 ## Attribute reference
 
