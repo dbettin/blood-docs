@@ -99,15 +99,6 @@ pub fn github_url(t: Tree, inner: str, dir: bool) -> str {
     "https://github.com/${t.repo}/$kind/${t.rev}/$base"
 }
 
-/// Lines in a file's text, counting a last line without a line feed.
-pub fn line_count(text: str) -> u64 {
-    if text.is_empty() { return 0 }
-    let n: u64 = 0
-    for i in 0..text.len() { if text.byte(i) == '\n' { n += 1 } }
-    if text.byte(text.len() - 1) != '\n' { n += 1 }
-    n
-}
-
 priv fn crumbs(top: str, t: Tree, inner: str) -> str {
     let out = "<nav class=\"src-crumbs\" aria-label=\"Path\"><a href=\"$top\">${esc(t.name)}</a>"
     if inner == "" { return "$out</nav>" }
@@ -199,13 +190,9 @@ pub fn respond(root: str, o: Options, trees: Map<str, Tree>, req: http.Request) 
     if !(st.kind is .File) { return missing }
     let text = std.text.from_utf8_lossy((std.sys.Fs.read(at) catch { std.sys.IoError { .. } => return missing }).view_of())
     if raw { return reply(200, "text/plain; charset=utf-8", text) }
-    let n = line_count(text)
     let body = std.bytes.Bytes.with_capacity(text.len() * 3 + 4096)
     body.push_str(head(top, t, inner, false))
-    body.push_str("<p class=\"from\">$n lines</p><div class=\"src-view\"><pre class=\"ln\" aria-hidden=\"true\">")
-    for i in 1..n + 1 { body.push_str("<a id=\"L$i\" href=\"#L$i\">$i</a>\n") }
-    body.push_str("</pre><pre class=\"code\"><code>")
-    docslib.highlight_into(mut body, text, if inner.ends_with(".blood") { "blood" } else { "text" })
-    body.push_str("</code></pre></div>")
+    body.push_str("<p class=\"from\">${docslib.line_count(text)} lines</p>")
+    docslib.source_view_into(mut body, text, docslib.lang_of(inner), true)
     page(o, 200, title, std.text.from_utf8_lossy(body.view_of()))
 }

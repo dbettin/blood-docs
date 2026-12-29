@@ -28,11 +28,7 @@ test "source paths can't leave the snapshot or reach dot files" {
     assert resolve("/src/p/csv/a%00b", "/src/", m) is .None
 }
 
-test "line counts and GitHub links" {
-    assert line_count("") == 0
-    assert line_count("a") == 1
-    assert line_count("a\n") == 1
-    assert line_count("a\n\nb") == 3
+test "GitHub links" {
     let m = trees()
     let csv = m.lookup("p/csv") ?? Tree { name: "" }
     assert github_url(csv, "", true) == "https://github.com/anomalyco/blood/tree/r1/pkg/csv"

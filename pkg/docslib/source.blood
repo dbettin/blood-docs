@@ -1,0 +1,145 @@
+namespace docslib
+
+// A file as the source viewers show it: line numbers beside its highlighted text. srcview serves
+// package files this way, and docsbuild writes one for each file behind a docs page.
+
+/// The highlighter `highlight_into` uses for a file, by its name.
+pub fn lang_of(name: str) -> str {
+    if name.ends_with(".blood") { return "blood" }
+    if name.ends_with(".md") { return "md" }
+    if name.ends_with(".js") || name.ends_with(".mjs") || name.ends_with(".ts") { return "ts" }
+    if name.ends_with(".sh") { return "sh" }
+    "text"
+}
+
+/// Lines in a file's text, counting a last line without a line feed.
+pub fn line_count(text: str) -> u64 {
+    if text.is_empty() { return 0 }
+    let n: u64 = 0
+    for i in 0..text.len() { if text.byte(i) == '\n' { n += 1 } }
+    if text.byte(text.len() - 1) != '\n' { n += 1 }
+    n
+}
+
+/// `text` highlighted as `lang` in a `src-view` box, with a number for each line. With `anchors`
+/// each number is a link to itself (`#L12`); without, they are plain text, for a box shown inside
+/// another page.
+pub fn source_view_into(mut out: std.bytes.Bytes, text: str, lang: str, anchors: bool) {
+    let n = line_count(text)
+    out.push_str("<div class=\"src-view\"><pre class=\"ln\" aria-hidden=\"true\">")
+    for i in 1..n + 1 {
+        if anchors { out.push_str("<a id=\"L$i\" href=\"#L$i\">$i</a>\n") } else { out.push_str("$i\n") }
+    }
+    out.push_str("</pre><pre class=\"code\"><code>")
+    let s: [u8] = text
+    highlight_into(mut out, s, lang)
+    out.push_str("</code></pre></div>")
+}
+
+/// The language a fence's info string names, as `highlight_into` knows it.
+priv fn fence_lang(info: [u8]) -> str {
+    let w = trim(info)
+    let e: u64 = 0
+    while e < w.len() && space_len(w, e) == 0 && w[e] != '{' && w[e] != ',' { e += 1 }
+    let lang = std.text.from_utf8_lossy(w[0..e])
+    if lang == "js" || lang == "javascript" || lang == "typescript" { "ts" } else { lang }
+}
+
+/// The length of the fence that starts `line` (three or more backticks or tildes after at most
+/// three spaces), and its character, or 0.
+priv fn fence_at(line: [u8]) -> (u64, u8) {
+    let i: u64 = 0
+    while i < 3 && i < line.len() && line[i] == ' ' { i += 1 }
+    if i >= line.len() || (line[i] != '`' && line[i] != '~') { return (0, 0) }
+    let c = line[i]
+    let e = i
+    while e < line.len() && line[e] == c { e += 1 }
+    if e - i < 3 { (0, 0) } else { (e - i, c) }
+}
+
+/// One line of Markdown prose: inline code, link targets and HTML comments.
+priv fn md_line(mut out: std.bytes.Bytes, s: [u8]) {
+    let seg: u64 = 0
+    let i: u64 = 0
+    while i < s.len() {
+        let c = s[i]
+        let end: u64 = i
+        let cls = ""
+        if c == '`' {
+            let close = std.bytes.find_byte(s, i + 1, s.len(), '`')
+            if close < s.len() { end = close + 1; cls = "str" }
+        } else if c == ']' && i + 1 < s.len() && s[i + 1] == '(' {
+            let close = std.bytes.find_byte(s, i + 2, s.len(), ')')
+            if close < s.len() {
+                push_escaped(mut out, s[seg..i + 1])
+                seg = i + 1
+                i += 1
+                end = close + 1
+                cls = "attr"
+            }
+        } else if starts_at(s, i, b"<!--") {
+            let close = find_from(s, i + 4, b"-->")
+            end = if close < s.len() { close + 3 } else { s.len() }
+            cls = "com"
+        }
+        if cls == "" {
+            i += 1
+            continue
+        }
+        push_escaped(mut out, s[seg..i])
+        span(mut out, cls, s[i..end])
+        i = end
+        seg = end
+    }
+    push_escaped(mut out, s[seg..])
+}
+
+/// Highlights Markdown into `out`: front matter and HTML comments, headings, inline code, link
+/// targets, and each fenced block in its own language.
+pub fn md_into(mut out: std.bytes.Bytes, s: [u8]) {
+    let at: u64 = 0
+    if starts_at(s, 0, b"---\n") {
+        let close = find_from(s, 3, b"\n---\n")
+        if close < s.len() {
+            span(mut out, "com", s[0..close + 4])
+            out.push_byte('\n')
+            at = close + 5
+        }
+    }
+    // The open fence's length and character, its language and where its code starts.
+    let fence: u64 = 0
+    let fc: u8 = 0
+    let lang = ""
+    let code_at: u64 = 0
+    while at < s.len() {
+        let nl = std.bytes.find_byte(s, at, s.len(), '\n')
+        let line = s[at..nl]
+        let (n, c) = fence_at(line)
+        if fence > 0 {
+            if n >= fence && c == fc && trim(line[n..]).len() == 0 {
+                highlight_into(mut out, s[code_at..at], lang)
+                span(mut out, "com", line)
+                fence = 0
+            } else {
+                if nl >= s.len() { break }
+                at = nl + 1
+                continue
+            }
+        } else if n > 0 {
+            span(mut out, "com", line)
+            fence = n
+            fc = c
+            lang = fence_lang(line[n..])
+            code_at = std.num.min(nl + 1, s.len())
+        } else if line.len() > 0 && line[0] == '#' {
+            span(mut out, "kw", line)
+        } else {
+            md_line(mut out, line)
+        }
+        if nl >= s.len() { break }
+        out.push_byte('\n')
+        at = nl + 1
+    }
+    // A fence that never closes runs to the end of the file.
+    if fence > 0 { highlight_into(mut out, s[code_at..], lang) }
+}

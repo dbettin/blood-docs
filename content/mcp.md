@@ -15,11 +15,11 @@ https://blood-docs.exe.xyz/mcp
 </div>
 
 <div class="ed-cards mcp-clients">
-<a class="ed-card" href="#amp"><span class="ed-head"><span class="ed-icon other"></span><b>Amp</b></span><span class="ed-chip on">One command</span></a>
-<a class="ed-card" href="#claude-code"><span class="ed-head"><span class="ed-icon other"></span><b>Claude Code</b></span><span class="ed-chip on">One command</span></a>
+<a class="ed-card" href="#amp"><span class="ed-head"><span class="ed-icon amp"></span><b>Amp</b></span><span class="ed-chip on">One command</span></a>
+<a class="ed-card" href="#claude-code"><span class="ed-head"><span class="ed-icon claude"></span><b>Claude Code</b></span><span class="ed-chip on">One command</span></a>
 <a class="ed-card" href="#cursor"><span class="ed-head"><span class="ed-icon cursor"></span><b>Cursor</b></span><span class="ed-chip on">One click</span></a>
 <a class="ed-card" href="#vs-code"><span class="ed-head"><span class="ed-icon vscode"></span><b>VS Code</b></span><span class="ed-chip on">One click</span></a>
-<a class="ed-card" href="#codex"><span class="ed-head"><span class="ed-icon other"></span><b>Codex</b></span><span class="ed-chip">config.toml</span></a>
+<a class="ed-card" href="#codex"><span class="ed-head"><span class="ed-icon codex"></span><b>Codex</b></span><span class="ed-chip">config.toml</span></a>
 <a class="ed-card" href="#other-clients"><span class="ed-head"><span class="ed-icon json"></span><b>Other clients</b></span><span class="ed-chip">JSON</span></a>
 </div>
 
@@ -109,6 +109,7 @@ a Blood program that joins three words with commas and run it.
 | `list_lessons` | Lists the lessons of the [tour](tour/) in order |
 | `read_lesson` | Returns one lesson, by id or number: its text, its program and what the program prints |
 | `run_lesson` | Runs a lesson's program, or the agent's changed version of it, and says whether the output matches the lesson's |
+| `view_source` | Lists the files of this site's repository that make a page and returns the text of any one of them. `{"page": "mcp"}` lists this server's own code |
 
 Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs://effects`. Each lesson is `blood-docs://tour/<id>`, and `blood-docs://llms.txt` lists every page. The lessons come from the same file as the tour, so the server has each new lesson as soon as the site is rebuilt.
 
@@ -126,6 +127,12 @@ Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs:/
 | Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex`, or community packages the [package index](packages/publish.html#get-an-api-reference) offers for running, such as `bloody_mcp` |
 
 A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the playground. Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` says the compiler is busy, and the agent has to try again.
+
+## View source
+
+Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the playground and the tour, the first file is the program in the editor. On a package page, the first is the package's own source. A std module page starts with the std files its items come from, and the HTTP, SQL and gRPC guides start with their package. Those files come from the [package index's source browser](packages/src/std/), which has Blood's standard library next to every package.
+
+`view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/docsmcp/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/docsmcp/sdk.blood.txt](source/apps/docsmcp/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
 
 ## The package index
 
@@ -174,23 +181,20 @@ priv struct ForecastArgs {
 
 priv layer Weather: bloody_mcp.Handler {
     fn info() -> bloody_mcp.ServerInfo {
-        bloody_mcp.ServerInfo {
-            implementation: bloody_mcp.Implementation { name: "weather", version: "1.0.0" },
-            capabilities: bloody_mcp.ServerCapabilities {}.with_tools(),
-        }
+        bloody_mcp.ServerInfo.new("weather", "1.0.0").with_tools()
     }
 
-    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListToolsResult fails { jsonrpc.RpcError } {
-        bloody_mcp.ListToolsResult { tools: [bloody_mcp.Tool.of<ForecastArgs>("forecast", "Gets the forecast for a city")] }
+    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Page fails { jsonrpc.RpcError } {
+        bloody_mcp.Tool.Page { tools: [bloody_mcp.Tool.from_args<ForecastArgs>("forecast", "Gets the forecast for a city")] }
     }
 
-    fn call_tool(params: bloody_mcp.CallToolParams, mut ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
-        match params.name {
+    fn call_tool(call: bloody_mcp.Tool.Call, mut ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Result fails { jsonrpc.RpcError } {
+        match call.name {
             "forecast" => {
-                let args: ForecastArgs = params.input<ForecastArgs>()?
-                bloody_mcp.CallToolResult.text("Sunny in ${args.city}")
+                let args = call.input<ForecastArgs>()?
+                bloody_mcp.Tool.Result.text("Sunny in ${args.city}")
             },
-            _ => fail bloody_mcp.unknown_tool(params.name),
+            _ => fail bloody_mcp.unknown_tool(call.name),
         }
     }
 }
@@ -211,3 +215,7 @@ The other packages add what a bigger server needs. Their install commands are in
 | `bloody_mcp.ext.skills` | Skill folders a server offers to the client's model |
 | `bloody_mcp.ext.events` | Events by polling, push stream or webhook |
 | `bloody_mcp.ext.apps` | Tools with a user interface |
+| `bloody_mcp.ext.cards` | Server Cards and the AI Catalog, served and discovered |
+| `bloody_mcp.ext.files` | Files sent inline with a tool call, and download targets |
+| `bloody_mcp.ext.interceptors` | Validators, mutators and sinks that check or change messages |
+| `bloody_mcp.preview` | The draft 2027-03-30 revision |

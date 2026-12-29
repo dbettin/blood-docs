@@ -16,7 +16,8 @@ test "js_number prints a literal as String(Number(literal))" {
 }
 
 test "slugify and uri_component match build.mjs" {
-    assert pagelib.slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "don-39-t-use-rusts-x"
+    assert pagelib.slugify(r#"Don&#39;t <code>use</code> &amp; Rust's "x""#) == "dont-use-rusts-x"
+    assert pagelib.slugify(pagelib.esc("How it's built")) == pagelib.slugify(std.bytes.of_str("How it's built"))
     assert pagelib.slugify("-A-") == "a"
     assert pagelib.uri_component("let s = \"ü\" + (x)*~!_.-\n") == "let%20s%20%3D%20%22%C3%BC%22%20%2B%20(x)*~!_.-%0A"
 }
@@ -28,4 +29,31 @@ test "plain flattens HTML for the search index" {
 test "a labelled release note becomes a label with one item per sentence" {
     let notes = "- **`pkg/tls` fixes:** adds `a. B`. `pkg/quic` needs e.g. more. Done.\n- plain. Line."
     assert split_items(notes) == "- **`pkg/tls` fixes**\n  - Adds `a. B`.\n  - `pkg/quic` needs e.g. more.\n  - Done.\n- plain. Line."
+}
+
+priv fn source_paths(slug: str, file: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for x in sources_for(slug, file, "", "0.0.26") { out.push(x.path.clone()) }
+    out
+}
+
+test "View source lists the files that make each kind of page" {
+    let mcp = source_paths("mcp", "content/mcp.md")
+    assert mcp[0] == "content/mcp.md"
+    assert mcp.contains("apps/docsmcp/sdk.blood") && mcp.contains("pkg/pagelib/frame.blood")
+    assert source_paths("std-sys-fs", "gen/std/std-sys-fs.md").contains("examples/std/sys_fs.blood")
+    assert source_paths("blood-guide", "gen/agents/blood-guide.md").contains("apps/docsgen/guide.blood")
+    assert source_paths("tour", "")[0] == "data/tour-lessons.json"
+    assert source_paths("", "")[0] == "home.html"
+}
+
+test "a std page starts with the std files its items come from, most items first" {
+    let body = "<a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.26/std/text/case.blood#L3\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L9\">src</a> <a class=\"ref-src\" href=\"https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood#L40\">src</a>"
+    let got = sources_for("std-text", "gen/std/std-text.md", body, "0.0.26")
+    assert got[0].path == "std/text.blood" && got[0].url == "/packages/src/std/text.blood"
+    assert got[0].github == "https://github.com/anomalyco/blood/blob/v0.0.26/std/text.blood"
+    assert got[1].path == "std/text/case.blood"
+    assert got[2].path == "gen/std/std-text.md"
+    let http = sources_for("http", "content/http.md", "", "0.0.26")
+    assert http[0].url == "/packages/src/p/http/" && http[1].path == "content/http.md"
 }

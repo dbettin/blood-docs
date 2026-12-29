@@ -27,8 +27,11 @@
   --ink: #ededed; --ink-2: #a8a8a8; --ink-3: #8f8f8f;
   --red: #dc1f3a; --red-ink: #ff5c73; --red-soft: rgba(220, 31, 58, .14); --red-line: rgba(220, 31, 58, .45);
   --ok: #5fd18b; --ok-soft: rgba(95, 209, 139, .12);
-  --c-kw: #ff5a72; --c-ty: #f6b7c6; --c-str: #e3bf7f; --c-num: #84cfc6; --c-com: #8b8b8b;
-  --c-attr: #c6a3ff; --c-var: #f6b7c6; --c-fn: #ffffff; --c-op: #9a9a9a; --c-interp: #ff5a72;
+  /* Code is Hemo, after blood-lang.org's own colours: red keywords and bone strings on a
+     red-black ground. Every colour is at least 4.5:1 on --code-bg. */
+  --code-bg: #0d0809; --code-head: #130b0d; --code-line: #2a1b1e; --code-ln: #8f797d;
+  --c-kw: #ff4a60; --c-ty: #f0a6b4; --c-str: #dcc392; --c-num: #f2a07b; --c-com: #9e8c8f;
+  --c-attr: #d6a6c2; --c-var: #f0a6b4; --c-fn: #ffffff; --c-op: #b3a1a4; --c-interp: #ff8a93;
   --shadow: 0 20px 60px rgba(0, 0, 0, .6);
 }
 [data-theme="light"] {
@@ -38,8 +41,9 @@
   --ink: #161412; --ink-2: #57524b; --ink-3: #6b655c;
   --red: #c8102e; --red-ink: #a80e28; --red-soft: rgba(200, 16, 46, .09); --red-line: rgba(200, 16, 46, .35);
   --ok: #16683a; --ok-soft: rgba(31, 138, 76, .1);
-  --c-kw: #c8102e; --c-ty: #8a2d52; --c-str: #855708; --c-num: #11736a; --c-com: #6e675d;
-  --c-attr: #6b3fc4; --c-var: #8a2d52; --c-fn: #161412; --c-op: #6b655c; --c-interp: #c8102e;
+  --code-bg: #fbf7f2; --code-head: #f3ece4; --code-line: #e4d9cd; --code-ln: #76655f;
+  --c-kw: #b30f29; --c-ty: #8a1f3d; --c-str: #765210; --c-num: #9c3812; --c-com: #6c5f5a;
+  --c-attr: #7a3566; --c-var: #8a1f3d; --c-fn: #1c1314; --c-op: #5b504e; --c-interp: #b30f29;
   --shadow: 0 20px 60px rgba(60, 40, 20, .18);
 }
 
@@ -77,8 +81,10 @@ kbd { font: 11px/1 var(--mono); border: 1px solid var(--line-2); border-bottom-w
 .top-links a:hover { color: var(--ink); text-decoration: none; }
 .version { text-decoration: none;  color: var(--red-ink); border: 1px solid var(--red-line); padding: 2px 7px; border-radius: 3px; font-size: 12px; }
 .version:hover { background: var(--red-soft); }
-.theme-btn, .menu-btn { background: none; border: 0; color: var(--ink-2); cursor: pointer; padding: 6px; display: grid; place-items: center; }
-.theme-btn:hover { color: var(--ink); }
+.theme-btn, .menu-btn, .src-btn { background: none; border: 0; color: var(--ink-2); cursor: pointer; padding: 6px; display: grid; place-items: center; }
+.theme-btn:hover, .src-btn:hover { color: var(--ink); }
+/* View source needs source.js; without scripts the footer's Site source link is there instead. */
+html:not(.js) .src-btn { display: none; }
 .menu-btn { display: none; width: 34px; gap: 4px; }
 .menu-btn span { display: block; width: 18px; height: 2px; background: currentColor; }
 
@@ -131,7 +137,16 @@ kbd { font: 11px/1 var(--mono); border: 1px solid var(--line-2); border-bottom-w
 .anchor { position: absolute; margin-left: -1.1em; opacity: 0; color: var(--ink-3); font-weight: 400; text-decoration: none !important; }
 h3 .anchor { position: static; margin: 0 .35em 0 -1.05em; }
 h2:hover .anchor, h3:hover .anchor { opacity: 1; }
+/* Phones can't hover, so they always show the link to each section. */
+@media (hover: none) { .anchor { opacity: .5; } }
 h2 .anchor { left: auto; top: 0; margin-left: -1.2em; }
+/* The copy-link button after each heading, shown on hover and focus, and always on phones. */
+.copy-link { position: relative; display: inline-flex; vertical-align: middle; margin-left: .4em; padding: 4px; background: none; border: 0; border-radius: 3px; color: var(--ink-3); cursor: pointer; opacity: 0; }
+.copy-link svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
+:is(h2, h3):hover .copy-link, .copy-link:focus-visible, .copy-link[data-done] { opacity: 1; }
+.copy-link:hover, .copy-link:focus-visible { color: var(--ink); background: var(--bg-2); }
+.copy-link[data-done]::after { content: attr(data-done); position: absolute; left: 100%; top: 50%; transform: translateY(-50%); margin-left: 6px; font: 12px var(--mono); letter-spacing: 0; text-transform: none; color: var(--ink-2); white-space: nowrap; }
+@media (hover: none) { .copy-link { opacity: .6; } }
 /* :where, so a class on the paragraph can restyle it. */
 :where(.content) p { color: var(--ink); margin: 0 0 16px; }
 :where(.content :is(article, section, .pane, .callout, blockquote)) > :is(p, ul, ol) { font-size: clamp(15px, 14px + .1vw, 16px); line-height: 1.75; }
@@ -150,8 +165,8 @@ a code { color: var(--red-ink); }
 .ext { font-size: .8em; margin-left: 2px; opacity: .7; }
 
 /* Code blocks */
-figure.code { margin: 22px 0 26px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-figure.code figcaption { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); font: 12px/1 var(--mono); color: var(--ink-3); background: var(--bg-2); }
+figure.code { margin: 22px 0 26px; background: var(--code-bg); border: 1px solid var(--code-line); border-radius: var(--radius); overflow: hidden; }
+figure.code figcaption { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--code-line); font: 12px/1 var(--mono); color: var(--ink-3); background: var(--code-head); }
 figure.code .lang { letter-spacing: .06em; }
 figure.code .copy { margin-left: auto; background: none; border: 0; color: var(--ink-3); font: 12px var(--mono); cursor: pointer; padding: 2px 4px; }
 figure.code .copy:hover { color: var(--ink); }
@@ -161,14 +176,14 @@ figure.code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 13.5px/
 .badge.ok::before { content: "✓ "; }
 .badge.refused { color: var(--red-ink); background: var(--red-soft); }
 .badge.refused::before { content: "✗ "; }
-.t-kw { color: var(--c-kw); }
+.t-kw { color: var(--c-kw); font-weight: 500; }
 .t-ty { color: var(--c-ty); }
 .t-str { color: var(--c-str); }
 .t-num { color: var(--c-num); }
 .t-com { color: var(--c-com); font-family: "OpenMono Kinky", var(--mono); font-style: italic; }
 .t-attr { color: var(--c-attr); }
 .t-variant { color: var(--c-var); }
-.t-fn { color: var(--c-fn); }
+.t-fn { color: var(--c-fn); font-weight: 500; }
 .t-op { color: var(--c-op); }
 .t-interp { color: var(--c-interp); }
 
@@ -301,7 +316,7 @@ td code.long { white-space: normal; }
 .tabs { display: flex; gap: 26px; margin-bottom: 12px; }
 .tabs button { background: none; border: 0; border-bottom: 2px solid var(--line-2); padding: 6px 1px; color: var(--ink-3); font: 500 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
-.tab-panel { display: flex; align-items: flex-start; gap: 14px; background: var(--panel); border: 1px solid var(--line); padding: 16px 18px; border-radius: var(--radius); }
+.tab-panel { display: flex; align-items: flex-start; gap: 14px; background: var(--code-bg); border: 1px solid var(--code-line); padding: 16px 18px; border-radius: var(--radius); }
 .tab-panel pre { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; font: 14px/1.7 var(--mono); white-space: pre-wrap; }
 .tab-panel .copy { background: none; border: 0; color: var(--ink-3); font: 13px var(--mono); cursor: pointer; }
 .tab-panel .copy:hover { color: var(--ink); }
@@ -342,7 +357,11 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .agent-mcp-use .tab-panel { align-items: center; padding: 12px 14px; }
 .agent-mcp-use pre { font-size: 13.5px; white-space: nowrap; overflow-x: auto; scrollbar-width: none; }
 @media (max-width: 600px) { .agent-mcp-use pre { font-size: 12px; } }
-.agent-mcp-use .agent-actions { margin-top: 0; }
+.agent-mcp-use .agent-actions { margin-top: 0; align-items: center; }
+/* Each client's mark links to its setup on the MCP page. */
+.mcp-logos { display: flex; align-items: center; gap: 2px; margin-left: 8px; }
+.mcp-logos a { display: grid; place-items: center; min-width: 32px; height: 32px; padding: 0 4px; border-radius: 3px; color: var(--ink); text-decoration: none; transition: opacity .15s; }
+.mcp-logos a:hover { opacity: .7; }
 @media (max-width: 860px) { .agent-card.agent-mcp { flex-direction: column; align-items: stretch; gap: 16px; } }
 @media (max-width: 1100px) { .agent-grid { grid-template-columns: 1fr 1fr; } }
 @media (max-width: 600px) { .agent-grid { grid-template-columns: 1fr; } }
@@ -354,7 +373,7 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .explainer h3 .num { color: var(--red-ink); margin-right: 10px; }
 .explainer p { color: var(--ink-2); margin: 0 0 14px; font-size: 15.5px; }
 .explainer .more { font: 13px var(--mono); }
-.demo { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.demo { background: var(--code-bg); border: 1px solid var(--code-line); border-radius: var(--radius); overflow: hidden; }
 .demo pre { margin: 0; padding: 16px 18px; font: 13.5px/1.7 var(--mono); overflow-x: auto; }
 .demo-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg-2); font: 12px var(--mono); color: var(--ink-3); }
 .chip { font: 500 12.5px var(--mono); padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 3px; background: transparent; color: var(--ink-2); cursor: pointer; }
@@ -748,7 +767,7 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .play-out.idle::before { content: attr(data-hint); color: var(--ink-3); }
 .play-pane { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); display: flex; flex-direction: column; min-height: 440px; overflow: hidden; }
 .play-cap { font: 12px var(--mono); color: var(--ink-3); padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
-.play-editor { position: relative; flex: 1; }
+.play-editor { position: relative; flex: 1; background: var(--code-bg); }
 .play-editor pre, .play-editor textarea { position: absolute; inset: 0; margin: 0; padding: 14px 16px; font: 14px/1.65 var(--mono); tab-size: 4; white-space: pre; overflow: auto; border: 0; }
 .play-editor code { font: inherit; }
 .play-editor pre { pointer-events: none; color: var(--ink); scrollbar-width: none; }
@@ -1066,9 +1085,34 @@ figure.code .copy { margin-left: auto; }
 }
 .ed-cards.mcp-clients { grid-template-columns: repeat(3, minmax(0, 1fr)); margin-top: 0; }
 @container (max-width: 520px) { .ed-cards.mcp-clients { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-.ed-icon.cursor { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 3l14 8-6.2 1.6L16 20l-2.6 1.2-3.2-7.4L5 18z'/%3E%3C/svg%3E"); }
-.ed-icon.json { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1'/%3E%3C/svg%3E"); }
+/* Each client's own mark in its brand colors, from its maker's brand page or press kit, or from Simple Icons, which takes them
+   from there. Cursor and VS Code are their makers' color files as they are. The other marks only come in black or white, or one
+   color, so they stay masks. Codex is the OpenAI Blossom from openai.com/brand, which has to stay whole, clear space included,
+   in black or white only. It draws at twice the size, and the clear space spills into the gap. */
+.ed-icon.cursor, article:has(.mcp-clients) h3#cursor { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M11.503.131 1.891 5.678a.84.84 0 0 0-.42.726v11.188c0 .3.162.575.42.724l9.609 5.55a1 1 0 0 0 .998 0l9.61-5.55a.84.84 0 0 0 .42-.724V6.404a.84.84 0 0 0-.42-.726L12.497.131a1.01 1.01 0 0 0-.996 0M2.657 6.338h18.55c.263 0 .43.287.297.515L12.23 22.918c-.062.107-.229.064-.229-.06V12.335a.59.59 0 0 0-.295-.51l-9.11-5.257c-.109-.063-.064-.23.061-.23'/%3E%3C/svg%3E"); }
+.ed-icon.claude, article:has(.mcp-clients) h3#claude-code { --c: #d97757; --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M21 10.5h3v3h-3v3h-1.5v3H18v-3h-1.5v3H15v-3H9v3H7.5v-3H6v3H4.5v-3H3v-3H0v-3h3v-6h18Zm-15 0h1.5v-3H6Zm10.5 0H18v-3h-1.5z'/%3E%3C/svg%3E"); }
+.ed-icon.amp, article:has(.mcp-clients) h3#amp { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 20 281 124'%3E%3Cpath d='M236.014 20C260.431 20.0001 280.602 37.4115 280.603 64.7432C280.602 93.5337 260.065 114.166 233.52 114.166C224.158 114.166 215.639 112.422 208.63 108.49C202.886 105.27 198.203 100.605 194.919 94.3379L188.115 141.822L187.946 143.016H174.214L174.448 141.423L191.772 22.4941H205.372L203.937 31.3369C212.143 23.8608 223.2 20.0002 236.014 20ZM47.082 20.1543C56.4435 20.1543 65.0012 21.8991 72.0488 25.8486C77.8222 29.0831 82.5323 33.7713 85.8271 40.085L88.1201 23.6924L88.2861 22.4932H101.863L89.1611 110.633L88.9873 111.826H75.4092L76.7227 102.855C68.5854 110.456 57.3981 114.323 44.5889 114.323C20.1709 114.323 0.000167223 96.9087 0 69.5771C0.000149745 40.7854 20.54 20.1549 47.082 20.1543ZM116.234 110.636L116.061 111.827H102.485L115.351 23.6855L115.521 22.4941H129.083L116.234 110.636ZM140.673 110.636L140.499 111.827H126.924L139.789 23.6855L139.96 22.4941H153.521L140.673 110.636ZM177.958 22.4941L165.108 110.636L164.935 111.827H151.36L164.225 23.6855L164.396 22.4941H177.958ZM48.4854 31.9844C27.8638 31.985 14.0133 48.3799 14.0127 68.9521C14.0127 77.7907 16.8094 86.1771 22.3145 92.334C27.7973 98.4657 36.0631 102.493 47.2402 102.493C67.8534 102.493 81.7122 85.9487 81.7129 65.3682C81.7129 55.4076 78.2493 47.0792 72.4131 41.2441C66.5794 35.4088 58.2871 31.9844 48.4854 31.9844ZM233.362 31.8291C212.749 31.8297 198.89 48.3716 198.89 68.9521C198.89 78.9123 202.356 87.2403 208.189 93.0742C214.023 98.9107 222.315 102.336 232.116 102.336C252.738 102.335 266.589 85.9407 266.59 65.3682C266.59 56.5296 263.795 48.1424 258.29 41.9863C252.807 35.8551 244.542 31.8291 233.362 31.8291Z'/%3E%3C/svg%3E"); --w: 30px; }
+.ed-icon.codex, article:has(.mcp-clients) h3#codex { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 716 716'%3E%3Cpath d='M508.749 317.399C516.777 287.314 508.991 253.884 485.389 230.282C461.788 206.681 428.36 198.895 398.273 206.923C376.231 184.928 343.39 174.956 311.148 183.596C278.906 192.234 255.45 217.292 247.36 247.361C217.291 255.451 192.233 278.91 183.595 311.149C174.957 343.391 184.927 376.232 206.924 398.274C198.896 428.359 206.683 461.789 230.284 485.391C253.885 508.992 287.313 516.779 317.401 508.75C339.442 530.745 372.286 540.717 404.525 532.079C436.767 523.441 460.223 498.384 468.313 468.315C498.383 460.224 523.44 436.766 532.078 404.526C540.716 372.285 530.747 339.443 508.749 317.402V317.399ZM470.899 244.776C486.892 260.77 493.488 282.601 490.687 303.412L415.577 260.046C412.411 258.218 408.509 258.218 405.345 260.046L317.401 310.82V277.526C317.401 275.191 318.652 273.005 320.676 271.837L387.644 233.174C414.178 218.353 448.346 222.223 470.901 244.776H470.899ZM357.837 311.144L398.275 334.491V381.185L357.837 404.532L317.398 381.185V334.491L357.837 311.144ZM264.776 269.693C265.207 239.305 285.644 211.649 316.453 203.393C338.3 197.54 360.505 202.744 377.127 215.573L302.014 258.937C298.848 260.764 296.898 264.144 296.898 267.798V369.346L268.065 352.699C266.043 351.531 264.776 349.353 264.776 347.017V269.691V269.693ZM203.391 316.454C209.244 294.608 224.854 277.978 244.276 269.999V356.73C244.276 360.384 246.226 363.763 249.392 365.591L337.337 416.365L308.503 433.013C306.481 434.181 303.961 434.188 301.939 433.02L234.971 394.357C208.868 378.789 195.138 347.261 203.391 316.454ZM244.775 470.9C228.781 454.906 222.186 433.075 224.986 412.264L300.096 455.63C303.263 457.457 307.164 457.457 310.328 455.63L398.273 404.856V438.149C398.273 440.485 397.022 442.671 394.997 443.839L328.029 482.502C301.495 497.322 267.327 493.452 244.772 470.9H244.775ZM450.897 445.982C450.466 476.371 430.029 504.027 399.22 512.283C377.373 518.136 355.168 512.932 338.547 500.102L413.659 456.738C416.826 454.911 418.775 451.532 418.775 447.877V346.329L447.609 362.977C449.631 364.145 450.897 366.323 450.897 368.659V445.985V445.982ZM512.282 399.221C506.429 421.068 490.819 437.697 471.397 445.676V358.946C471.397 355.292 469.448 351.912 466.281 350.085L378.336 299.311L407.17 282.663C409.192 281.495 411.712 281.487 413.734 282.655L480.702 321.318C506.805 336.887 520.536 368.415 512.282 399.221Z'/%3E%3C/svg%3E"); --w: 40px; --h: 40px; --m: -10px; --c: #fff; }
+[data-theme="light"] :is(.ed-icon.codex, article:has(.mcp-clients) h3#codex) { --c: #000; }
+.ed-icon.cursor, article:has(.mcp-clients) h3#cursor { --img: url("data:image/svg+xml,%3Csvg id=%22Ebene_1%22 xmlns=%22http://www.w3.org/2000/svg%22 version=%221.1%22 viewBox=%220 0 466.73 533.32%22%3E%3Cdefs%3E%3Cstyle%3E .st0 %7B fill: %2372716d%3B %7D .st1 %7B fill: %2355544f%3B %7D .st2 %7B fill: %23fff%3B %7D .st3 %7B fill: %2343413c%3B %7D .st4 %7B fill: %23d6d5d2%3B %7D %3C/style%3E%3C/defs%3E%3Cpath class=%22st0%22 d=%22M233.37,266.66l231.16,133.46c-1.42,2.46-3.48,4.56-6.03,6.03l-216.06,124.74c-5.61,3.24-12.53,3.24-18.14,0L8.24,406.15c-2.55-1.47-4.61-3.57-6.03-6.03l231.16-133.46h0Z%22/%3E%3Cpath class=%22st1%22 d=%22M233.37,0v266.66L2.21,400.12c-1.42-2.46-2.21-5.3-2.21-8.24v-250.44c0-5.89,3.14-11.32,8.24-14.27L224.29,2.43c2.81-1.62,5.94-2.43,9.07-2.43h.01Z%22/%3E%3Cpath class=%22st3%22 d=%22M464.52,133.2c-1.42-2.46-3.48-4.56-6.03-6.03L242.43,2.43c-2.8-1.62-5.93-2.43-9.06-2.43v266.66l231.16,133.46c1.42-2.46,2.21-5.3,2.21-8.24v-250.44c0-2.95-.78-5.77-2.21-8.24h-.01Z%22/%3E%3Cpath class=%22st4%22 d=%22M448.35,142.54c1.31,2.26,1.49,5.16,0,7.74l-209.83,363.42c-1.41,2.46-5.16,1.45-5.16-1.38v-239.48c0-1.91-.51-3.75-1.44-5.36l216.42-124.95h.01Z%22/%3E%3Cpath class=%22st2%22 d=%22M448.35,142.54l-216.42,124.95c-.92-1.6-2.26-2.96-3.92-3.92L20.62,143.83c-2.46-1.41-1.45-5.16,1.38-5.16h419.65c2.98,0,5.4,1.61,6.7,3.87Z%22/%3E%3C/svg%3E"); }
+.ed-icon.vscode, article:has(.mcp-clients) h3#vs-code { --img: url("data:image/svg+xml,%3Csvg width=%22100%22 height=%22100%22 viewBox=%220 0 100 100%22 fill=%22none%22 xmlns=%22http://www.w3.org/2000/svg%22%3E%3Cmask id=%22mask0%22 mask-type=%22alpha%22 maskUnits=%22userSpaceOnUse%22 x=%220%22 y=%220%22 width=%22100%22 height=%22100%22%3E%3Cpath fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 d=%22M70.9119 99.3171C72.4869 99.9307 74.2828 99.8914 75.8725 99.1264L96.4608 89.2197C98.6242 88.1787 100 85.9892 100 83.5872V16.4133C100 14.0113 98.6243 11.8218 96.4609 10.7808L75.8725 0.873756C73.7862 -0.130129 71.3446 0.11576 69.5135 1.44695C69.252 1.63711 69.0028 1.84943 68.769 2.08341L29.3551 38.0415L12.1872 25.0096C10.589 23.7965 8.35363 23.8959 6.86933 25.2461L1.36303 30.2549C-0.452552 31.9064 -0.454633 34.7627 1.35853 36.417L16.2471 50.0001L1.35853 63.5832C-0.454633 65.2374 -0.452552 68.0938 1.36303 69.7453L6.86933 74.7541C8.35363 76.1043 10.589 76.2037 12.1872 74.9905L29.3551 61.9587L68.769 97.9167C69.3925 98.5406 70.1246 99.0104 70.9119 99.3171ZM75.0152 27.2989L45.1091 50.0001L75.0152 72.7012V27.2989Z%22 fill=%22white%22/%3E%3C/mask%3E%3Cg mask=%22url(%23mask0)%22%3E%3Cpath d=%22M96.4614 10.7962L75.8569 0.875542C73.4719 -0.272773 70.6217 0.211611 68.75 2.08333L1.29858 63.5832C-0.515693 65.2373 -0.513607 68.0937 1.30308 69.7452L6.81272 74.754C8.29793 76.1042 10.5347 76.2036 12.1338 74.9905L93.3609 13.3699C96.086 11.3026 100 13.2462 100 16.6667V16.4275C100 14.0265 98.6246 11.8378 96.4614 10.7962Z%22 fill=%22%230065A9%22/%3E%3Cg filter=%22url(%23filter0_d)%22%3E%3Cpath d=%22M96.4614 89.2038L75.8569 99.1245C73.4719 100.273 70.6217 99.7884 68.75 97.9167L1.29858 36.4169C-0.515693 34.7627 -0.513607 31.9063 1.30308 30.2548L6.81272 25.246C8.29793 23.8958 10.5347 23.7964 12.1338 25.0095L93.3609 86.6301C96.086 88.6974 100 86.7538 100 83.3334V83.5726C100 85.9735 98.6246 88.1622 96.4614 89.2038Z%22 fill=%22%23007ACC%22/%3E%3C/g%3E%3Cg filter=%22url(%23filter1_d)%22%3E%3Cpath d=%22M75.8578 99.1263C73.4721 100.274 70.6219 99.7885 68.75 97.9166C71.0564 100.223 75 98.5895 75 95.3278V4.67213C75 1.41039 71.0564 -0.223106 68.75 2.08329C70.6219 0.211402 73.4721 -0.273666 75.8578 0.873633L96.4587 10.7807C98.6234 11.8217 100 14.0112 100 16.4132V83.5871C100 85.9891 98.6234 88.1786 96.4586 89.2196L75.8578 99.1263Z%22 fill=%22%231F9CF0%22/%3E%3C/g%3E%3Cg style=%22mix-blend-mode:overlay%22 opacity=%220.25%22%3E%3Cpath fill-rule=%22evenodd%22 clip-rule=%22evenodd%22 d=%22M70.8511 99.3171C72.4261 99.9306 74.2221 99.8913 75.8117 99.1264L96.4 89.2197C98.5634 88.1787 99.9392 85.9892 99.9392 83.5871V16.4133C99.9392 14.0112 98.5635 11.8217 96.4001 10.7807L75.8117 0.873695C73.7255 -0.13019 71.2838 0.115699 69.4527 1.44688C69.1912 1.63705 68.942 1.84937 68.7082 2.08335L29.2943 38.0414L12.1264 25.0096C10.5283 23.7964 8.29285 23.8959 6.80855 25.246L1.30225 30.2548C-0.513334 31.9064 -0.515415 34.7627 1.29775 36.4169L16.1863 50L1.29775 63.5832C-0.515415 65.2374 -0.513334 68.0937 1.30225 69.7452L6.80855 74.754C8.29285 76.1042 10.5283 76.2036 12.1264 74.9905L29.2943 61.9586L68.7082 97.9167C69.3317 98.5405 70.0638 99.0104 70.8511 99.3171ZM74.9544 27.2989L45.0483 50L74.9544 72.7012V27.2989Z%22 fill=%22url(%23paint0_linear)%22/%3E%3C/g%3E%3C/g%3E%3Cdefs%3E%3Cfilter id=%22filter0_d%22 x=%22-8.39411%22 y=%2215.8291%22 width=%22116.727%22 height=%2292.2456%22 filterUnits=%22userSpaceOnUse%22 color-interpolation-filters=%22sRGB%22%3E%3CfeFlood flood-opacity=%220%22 result=%22BackgroundImageFix%22/%3E%3CfeColorMatrix in=%22SourceAlpha%22 type=%22matrix%22 values=%220 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0%22/%3E%3CfeOffset/%3E%3CfeGaussianBlur stdDeviation=%224.16667%22/%3E%3CfeColorMatrix type=%22matrix%22 values=%220 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0%22/%3E%3CfeBlend mode=%22overlay%22 in2=%22BackgroundImageFix%22 result=%22effect1_dropShadow%22/%3E%3CfeBlend mode=%22normal%22 in=%22SourceGraphic%22 in2=%22effect1_dropShadow%22 result=%22shape%22/%3E%3C/filter%3E%3Cfilter id=%22filter1_d%22 x=%2260.4167%22 y=%22-8.07558%22 width=%2247.9167%22 height=%22116.151%22 filterUnits=%22userSpaceOnUse%22 color-interpolation-filters=%22sRGB%22%3E%3CfeFlood flood-opacity=%220%22 result=%22BackgroundImageFix%22/%3E%3CfeColorMatrix in=%22SourceAlpha%22 type=%22matrix%22 values=%220 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0%22/%3E%3CfeOffset/%3E%3CfeGaussianBlur stdDeviation=%224.16667%22/%3E%3CfeColorMatrix type=%22matrix%22 values=%220 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.25 0%22/%3E%3CfeBlend mode=%22overlay%22 in2=%22BackgroundImageFix%22 result=%22effect1_dropShadow%22/%3E%3CfeBlend mode=%22normal%22 in=%22SourceGraphic%22 in2=%22effect1_dropShadow%22 result=%22shape%22/%3E%3C/filter%3E%3ClinearGradient id=%22paint0_linear%22 x1=%2249.9392%22 y1=%220.257812%22 x2=%2249.9392%22 y2=%2299.7423%22 gradientUnits=%22userSpaceOnUse%22%3E%3Cstop stop-color=%22white%22/%3E%3Cstop offset=%221%22 stop-color=%22white%22 stop-opacity=%220%22/%3E%3C/linearGradient%3E%3C/defs%3E%3C/svg%3E"); }
+.mcp-clients .ed-icon { width: var(--w, 20px); height: var(--h, 20px); margin: var(--m, 0); background: var(--c, currentColor); }
+article:has(.mcp-clients) h3:is(#amp, #claude-code, #cursor, #vs-code, #codex, #other-clients) { display: flex; align-items: center; gap: 10px; }
+article:has(.mcp-clients) h3:is(#amp, #claude-code, #cursor, #vs-code, #codex, #other-clients)::after { content: ""; order: -1; flex: none; width: var(--w, 20px); height: var(--h, 20px); margin: var(--m, 0); background: var(--c, currentColor); -webkit-mask: var(--icon) center / contain no-repeat; mask: var(--icon) center / contain no-repeat; }
+/* The icon takes the place of the # link, and the copy-link button does its job. */
+article:has(.mcp-clients) h3:is(#amp, #claude-code, #cursor, #vs-code, #codex, #other-clients) .anchor { display: none; }
+.mcp-clients .ed-icon:is(.cursor, .vscode), article:has(.mcp-clients) h3:is(#cursor, #vs-code)::after { -webkit-mask: none; mask: none; background: var(--img) center / contain no-repeat; }
+@media (max-width: 620px) { .mcp-clients .ed-head .ed-icon { width: calc(var(--w, 20px) * .9); height: calc(var(--h, 20px) * .9); margin: calc(var(--m, 0px) * .9); } }
+.ed-icon.json, article:has(.mcp-clients) h3#other-clients { --icon: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 3H7a2 2 0 0 0-2 2v4a2 2 0 0 1-2 2 2 2 0 0 1 2 2v4a2 2 0 0 0 2 2h1M16 3h1a2 2 0 0 1 2 2v4a2 2 0 0 0 2 2 2 2 0 0 0-2 2v4a2 2 0 0 1-2 2h-1'/%3E%3C/svg%3E"); }
 .content .mcp-install { margin: 14px 0 8px; }
 .content .mcp-install a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); font: 500 13px var(--mono); text-decoration: none; }
 .content .mcp-install a::after { content: "↗"; color: var(--ink-3); }
 .content .mcp-install a:hover { border-color: var(--ink-3); background: var(--panel-2); text-decoration: none; }
+
+/* Source views (View source and the package site's source browser) use the code colours above,
+   with a gutter of line numbers. */
+.src-view { color: var(--ink); background: var(--code-bg); }
+.src-view .ln { background: var(--code-head); color: var(--code-ln); border-right: 1px solid var(--code-line); }
+.src-view ::selection { background: var(--red); color: #fff; }
+/* The line a link points at (#L12) glows like a fresh cut. */
+.src-view .ln a:target { color: var(--red-ink); background: var(--red-soft); border-radius: 3px; }

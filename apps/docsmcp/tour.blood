@@ -2,10 +2,15 @@
 /// data/tour-lessons.json, so a lesson added there reaches MCP clients with the next build.
 namespace docsmcp
 
-/// One lesson of the tour.
+/// One lesson of the tour: a main lesson, or a deep dive that follows the main lesson it goes
+/// deeper on.
 pub struct Lesson {
-    /// Its place in the tour, from 1.
+    /// The main lesson's place in the tour, from 1. A deep dive has its main lesson's number.
     pub number: u64
+    /// `10` for a main lesson, `10.2` for the second deep dive after it.
+    pub label: str
+    /// For a deep dive, its main lesson's id; "" for a main lesson.
+    pub under: str
     pub id: str
     pub part: str
     pub title: str
@@ -25,6 +30,8 @@ pub struct Lesson {
 @derive(std.Json)
 pub struct LessonRef {
     pub number: u64
+    pub label: str
+    pub under: str
     pub id: str
     pub part: str
     pub title: str
@@ -33,8 +40,12 @@ pub struct LessonRef {
 /// The lessons in `json`, the format of data/tour-lessons.json, in tour order.
 pub fn parse_lessons(json: str) -> Vec<Lesson> fails { std.json.Bad } {
     let out: Vec<Lesson> = []
+    let number: u64 = 0
+    let deep: u64 = 0
     let all = std.json.Cursor.new(json)
     while all.next_elem()? is .Some(l) {
+        let under = l.opt_str("under")? ?? ""
+        if under.is_empty() { number += 1; deep = 0 } else { deep += 1 }
         let text: Vec<str> = []
         let ps = l.field("text")?
         while ps.next_elem()? is .Some(p) { text.push(p.as_str()?) }
@@ -45,7 +56,9 @@ pub fn parse_lessons(json: str) -> Vec<Lesson> fails { std.json.Bad } {
         let rs = l.field("refs")?
         while rs.next_elem()? is .Some(r) { refs.push((r.index(0)?.as_str()?, r.index(1)?.as_str()?)) }
         out.push(Lesson {
-            number: out.len() + 1,
+            number,
+            label: if under.is_empty() { "$number" } else { "$number.$deep" },
+            under,
             id: l.field("id")?.as_str()?,
             part: l.field("part")?.as_str()?,
             title: l.field("title")?.as_str()?,
@@ -67,16 +80,27 @@ pub fn load_lessons(dist: str) -> Vec<Lesson> needs { std.sys.Fs } fails { std.s
     parse_lessons(std.sys.Fs.read_text(path)?)?
 }
 
-/// The lesson `name` means: its id (`ownership`, `#ownership`) or its number (`13`).
+/// How many main lessons there are, without the deep dives.
+pub fn main_count(lessons: [Lesson]) -> u64 {
+    let n: u64 = 0
+    for l in lessons { if l.under.is_empty() { n += 1 } }
+    n
+}
+
+/// The lesson `name` means: its id (`ownership`, `#ownership`, `errors/wrap` as in a tour link)
+/// or its number (`13`, or `10.1` for a deep dive).
 pub fn find_lesson(lessons: [Lesson], name: str) -> Option<u64> {
     let want = std.text.ascii_lower_str(name.trim())
     if want.starts_with("#") { want = want[1..want.len()].clone() }
+    let slash = std.text.rfind(want, "/") catch { NotFound => want.len() }
+    if slash < want.len() { want = want[slash + 1..want.len()].clone() }
     let n = std.num.parse_u64(want) catch {
         std.Malformed { .. } => 0,
         std.Overflow { .. } => 0,
     }
     for i in 0..lessons.len() {
-        if lessons[i].id == want || lessons[i].number == n { return .Some(i) }
+        let l = lessons[i]
+        if l.id == want || l.label == want || (l.under.is_empty() && l.number == n) { return .Some(i) }
     }
     .None
 }
@@ -105,8 +129,10 @@ pub fn md_links(text: str) -> str {
 }
 
 /// A lesson as Markdown: its text, its program, what the program prints and where to read more.
+/// `total` is the number of main lessons.
 pub fn lesson_markdown(l: Lesson, total: u64) -> str {
-    let out = "# ${l.number}. ${l.title}\n\nLesson ${l.number} of $total in the tour of Blood, part \"${l.part}\". Id: `${l.id}`.\n\n"
+    let place = if l.under.is_empty() { "Lesson ${l.number} of $total" } else { "Deep dive ${l.label}, after lesson ${l.number} (`${l.under}`)," }
+    let out = "# ${l.label}. ${l.title}\n\n$place in the tour of Blood, part \"${l.part}\". Id: `${l.id}`.\n\n"
     for p in l.text { out.push("${md_links(p)}\n\n") }
     out.push("```blood\n${l.code}```\n")
     if !l.expect.is_empty() { out.push("\nIt prints:\n\n```text\n${l.expect}```\n") }

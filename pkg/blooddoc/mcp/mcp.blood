@@ -164,9 +164,9 @@ pub const LOOKUP: str = "lookup_api"
 pub const READ: str = "read_api"
 
 priv fn tool<A: std.Json + bloody_mcp.Args>(name: str, description: str) -> bloody_mcp.Tool {
-    let t = bloody_mcp.Tool.of<A>(name, description)
+    let t = bloody_mcp.Tool.from_args<A>(name, description)
     bloody_mcp.Tool {
-        annotations: .Some(bloody_mcp.ToolAnnotations { read_only_hint: .Some(true), idempotent_hint: .Some(true), destructive_hint: .Some(false), open_world_hint: .Some(false) }),
+        annotations: .Some(bloody_mcp.Tool.Annotations { read_only_hint: .Some(true), idempotent_hint: .Some(true), destructive_hint: .Some(false), open_world_hint: .Some(false) }),
         ..t
     }
 }
@@ -181,23 +181,23 @@ pub fn tools(what: str) -> Vec<bloody_mcp.Tool> {
     ]
 }
 
-/// Answers a call to one of `tools`, or `.None` when `params` names another tool.
-pub fn call(api: Api, params: bloody_mcp.CallToolParams) -> Option<bloody_mcp.CallToolResult> fails { jsonrpc.RpcError } {
-    if params.name == SEARCH {
-        let args: SearchArgs = params.input<SearchArgs>()?
+/// Answers a call to one of `tools`, or `.None` when `call` names another tool.
+pub fn call(api: Api, call: bloody_mcp.Tool.Call) -> Option<bloody_mcp.Tool.Result> fails { jsonrpc.RpcError } {
+    if call.name == SEARCH {
+        let args: SearchArgs = call.input<SearchArgs>()?
         let found = search(api, args.query, args.limit)
-        if found.is_empty() { return .Some(bloody_mcp.CallToolResult.text("Nothing in the API reference matches \"${args.query}\". Try fewer or shorter words.")) }
+        if found.is_empty() { return .Some(bloody_mcp.Tool.Result.text("Nothing in the API reference matches \"${args.query}\". Try fewer or shorter words.")) }
         let out = "${found.len()} items for \"${args.query}\":\n"
         for e in found {
             let page = find_page(api, e.page)
             out.push("\n- `${e.name}` in ${if page is .Some(p) { p.title.clone() } else { e.page.clone() }}\n  ${e.text}\n")
         }
-        return .Some(bloody_mcp.CallToolResult.text(out))
+        return .Some(bloody_mcp.Tool.Result.text(out))
     }
-    if params.name == LOOKUP {
-        let args: LookupArgs = params.input<LookupArgs>()?
+    if call.name == LOOKUP {
+        let args: LookupArgs = call.input<LookupArgs>()?
         let found = find_items(api, args.name)
-        if found.is_empty() { return .Some(bloody_mcp.CallToolResult.error("No item is called \"${args.name}\". Use search_api to find its full name.")) }
+        if found.is_empty() { return .Some(bloody_mcp.Tool.Result.error("No item is called \"${args.name}\". Use search_api to find its full name.")) }
         let shown = if found.len() > 5 { found.slice(0, 5) } else { found.clone() }
         let parts: Vec<str> = []
         for e in shown { parts.push(item_markdown(api, e)) }
@@ -207,19 +207,19 @@ pub fn call(api: Api, params: bloody_mcp.CallToolParams) -> Option<bloody_mcp.Ca
             for i in 5..found.len() { rest.push("`${found[i].name}`") }
             out.push("\n${found.len() - 5} more: ${std.text.join(rest, ", ")}\n")
         }
-        return .Some(bloody_mcp.CallToolResult.text(out))
+        return .Some(bloody_mcp.Tool.Result.text(out))
     }
-    if params.name == READ {
-        let args: ReadArgs = params.input<ReadArgs>()?
+    if call.name == READ {
+        let args: ReadArgs = call.input<ReadArgs>()?
         let found = find_page(api, args.page)
         if found.is_none() { found = find_page(api, blooddoc.anchor(args.page.trim())) }
         let .Some(p) = found else {
             let names: Vec<str> = []
             for p in api.pages { names.push("`${p.title}`") }
-            return .Some(bloody_mcp.CallToolResult.error("No page \"${args.page}\". The pages are ${std.text.join(names, ", ")}."))
+            return .Some(bloody_mcp.Tool.Result.error("No page \"${args.page}\". The pages are ${std.text.join(names, ", ")}."))
         }
         let body = p.markdown[(p.markdown.find_from("\n---\n", 4) ?? 0) + 5..p.markdown.len()].clone()
-        return .Some(bloody_mcp.CallToolResult.text("# ${p.title}\n\n${blooddoc.agent_markdown(body).trim()}\n"))
+        return .Some(bloody_mcp.Tool.Result.text("# ${p.title}\n\n${blooddoc.agent_markdown(body).trim()}\n"))
     }
     .None
 }
@@ -229,16 +229,14 @@ pub layer Server(move api: Api, move name: str): bloody_mcp.Handler {
     fn info() -> bloody_mcp.ServerInfo {
         bloody_mcp.ServerInfo {
             implementation: bloody_mcp.Implementation { name: "$name-api", version: "0.1.0", title: .Some("$name API docs") },
-            capabilities: bloody_mcp.ServerCapabilities {}.with_tools(),
-            instructions: .Some("The API reference of $name, a Blood project, generated from its source. Find an item with search_api, then read its signature, doc and example with lookup_api. read_api returns a whole package's page; \"index\" lists the packages. Copy signatures exactly."),
-        }
+        }.with_tools().with_instructions("The API reference of $name, a Blood project, generated from its source. Find an item with search_api, then read its signature, doc and example with lookup_api. read_api returns a whole package's page; \"index\" lists the packages. Copy signatures exactly.")
     }
 
-    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListToolsResult fails { jsonrpc.RpcError } {
-        bloody_mcp.ListToolsResult { tools: tools("$name's") }
+    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Page fails { jsonrpc.RpcError } {
+        bloody_mcp.Tool.Page { tools: tools("$name's") }
     }
 
-    fn call_tool(params: bloody_mcp.CallToolParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
-        call(api, params)? ?? (fail bloody_mcp.unknown_tool(params.name))
+    fn call_tool(call: bloody_mcp.Tool.Call, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Result fails { jsonrpc.RpcError } {
+        blooddoc.mcp.call(api, call)? ?? (fail bloody_mcp.unknown_tool(call.name))
     }
 }

@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
-  "at": "2026-12-29T17:24:02.597Z",
+  "at": "2026-12-29T21:15:26.602Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -33,6 +33,16 @@
       "tests": 1
     },
     "basics-21494aed20": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "basics-50c272d7a4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "basics-f752c873b0": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -357,7 +367,22 @@
       "kind": "check",
       "tests": 1
     },
-    "control-flow-c4dd8765b9": {
+    "control-flow-a3a42cd190": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "control-flow-63b158905d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "control-flow-79606682f7": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "control-flow-8f6bc052df": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1127,6 +1152,21 @@
       "kind": "check",
       "tests": 1
     },
+    "patterns-dc4ae031c0": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "patterns-9ed930af27": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "patterns-5733292f87": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "patterns-7132e5fe88": {
       "ok": true,
       "kind": "check",
@@ -1142,7 +1182,22 @@
       "kind": "check",
       "tests": 1
     },
+    "patterns-2eadc47367": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "patterns-c63dbee322": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "patterns-bd27b7d1e0": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "patterns-05be5bbf62": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1619,6 +1674,13 @@
         "untyped_literal"
       ]
     },
+    "basics-98c1a6d7e0": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "type_mismatch"
+      ]
+    },
     "blood-vs-effect-fbfdbccdf5": {
       "ok": true,
       "kind": "refused",
@@ -1673,6 +1735,13 @@
       "kind": "refused",
       "codes": [
         "not_built_yet"
+      ]
+    },
+    "control-flow-c69cd2235c": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "syntax_error"
       ]
     },
     "diagnostics-6b4f5e9f15": {
@@ -1883,6 +1952,27 @@
       "kind": "refused",
       "codes": [
         "live_view"
+      ]
+    },
+    "patterns-740f0efab4": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "syntax_error"
+      ]
+    },
+    "patterns-7b5a6c49c7": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "unbound_name"
+      ]
+    },
+    "patterns-9009c3c3ba": {
+      "ok": true,
+      "kind": "refused",
+      "codes": [
+        "refutable_let"
       ]
     },
     "patterns-7162e3be1e": {

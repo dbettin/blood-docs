@@ -25,6 +25,8 @@ pub struct Page {
     pub is_ref: bool = false
     pub custom: bool = false
     pub script: str = ""
+    /// The Markdown file it's made from, such as `content/effects.md`; "" for a custom page.
+    pub file: str = ""
 }
 
 /// The generated std reference's index: its pages and every item with its URL and
@@ -156,7 +158,8 @@ pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> 
             let agents = std.path.join(gen, "agents/$slug.md")
             // The std overview is written by hand; only its list of modules, which comes first, is generated.
             let is_ref = docslib.is_module(slug)
-            let file = if is_ref { std.path.join(gen, "std/$slug.md") } else if exists(content) { content } else { agents }
+            let rel = if is_ref { "gen/std/$slug.md" } else if exists(content) { "content/$slug.md" } else { "gen/agents/$slug.md" }
+            let file = std.path.join(root, rel)
             if !exists(file) {
                 std.sys.Stdio.eprintln("missing content/$slug.md")
                 continue
@@ -173,6 +176,7 @@ pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> 
                 description,
                 body,
                 is_ref,
+                file: rel,
             })
         }
     }

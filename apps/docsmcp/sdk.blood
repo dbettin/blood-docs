@@ -8,15 +8,16 @@ pub const URI_PREFIX: str = "blood-docs://"
 pub const LLMS_URI: str = "blood-docs://llms.txt"
 pub const TOUR_URI: str = "blood-docs://tour/"
 
-priv const INSTRUCTIONS: str = "Unofficial docs for the Blood programming language, with a compiler you can run. Start with `search_docs` for a topic or `lookup_std` for a std function or type, then `read_page` for a page or one section of it. `list_pages` is the table of contents. To check code, send it to `run_code`: it compiles and runs in a sandbox, and compiler errors come back as text. The tour teaches the language in short lessons, each with a program: `list_lessons`, `read_lesson`, `run_lesson`. Blood changes between releases: prefer these docs over memory, copy signatures exactly, and run code before you trust it."
+priv const INSTRUCTIONS: str = "Unofficial docs for the Blood programming language, with a compiler you can run. Start with `search_docs` for a topic or `lookup_std` for a std function or type, then `read_page` for a page or one section of it. `list_pages` is the table of contents. To check code, send it to `run_code`: it compiles and runs in a sandbox, and compiler errors come back as text. The tour teaches the language in short lessons, each with a program: `list_lessons`, `read_lesson`, `run_lesson`. `view_source` shows the code behind a page of the site, this server's own included. Blood changes between releases: prefer these docs over memory, copy signatures exactly, and run code before you trust it."
 
 priv const SEARCH_DESC: str = "Searches the Blood docs (guides, language reference and every std reference item) and returns the best matches, best first: title, area, page and section (pass both to read_page), url on the docs site and an excerpt around the match. Titles count more than text, and every word of the query must appear; when no page has all of them, the results with the most of them come back and say so. Use short keyword queries such as \"provide layer\", \"read_text\" or \"linear types\"."
 priv const READ_DESC: str = "Returns one docs page as Markdown, with its code examples, or one section of it. `slug` is a page name from list_pages or the `page` of a search_docs result (\"effects\", \"effects.md\" and \"effects.html#swap-a-service-in-a-test\" all work). `section` is a heading id or std item, such as the `section` of a search result or \"std.sys.Fs.read_text\". A page too long to return whole comes back as an outline of its sections. Links such as (cli.md#run) are other pages: pass them to read_page as they are."
 priv const LIST_DESC: str = "Lists every docs page by section, in reading order, as JSON: each section's name and its pages' slug, title and one-line summary. Call this to see what the docs cover before reading pages."
 priv const STD_DESC: str = "Looks up Blood standard library items by name and returns each one's exact signature and doc comment as Markdown, from the generated std reference. Accepts a full name (\"std.sys.Fs.read_text\"), a partial one (\"Fs.read_text\", \"read_text\", \"Vec.sort_by\") or a fragment; exact names come first, then suffix matches, then names containing the text. Shows up to 5 items in full and lists the rest."
 priv const RUN_DESC: str = "Compiles a Blood program with the docs' Blood release and runs it, as the playground on the docs site does. Send a whole file: a `pub fn main()`, or `test` blocks, which run in order. The program may print with std.sys.Stdio; it gets no files, network, clock, threads or C code, at most 128 MB of memory and 5 seconds. Returns status (ok, exit, compile_error, timeout, output_limit, trap, unavailable), exit_code, stdout and stderr (64 KB each at most), and the compiler's errors when it doesn't compile, with line numbers in your code. `packages` adds up to 4 of Blood's own packages, such as \"csv\" or \"toml\", or community packages the package index offers to the playground, such as \"bloody_mcp\"."
-priv const LESSONS_DESC: str = "Lists the lessons of the tour of Blood in order, by part: number, id and title. Each lesson is a few paragraphs and a short program."
+priv const LESSONS_DESC: str = "Lists the lessons of the tour of Blood in order, by part: number, id and title. Each lesson is a few paragraphs and a short program. Deep dives, numbered like 10.1, follow the main lesson they go further on."
 priv const LESSON_DESC: str = "Returns one tour lesson as Markdown: its text, its program, what the program prints, and the docs pages to read next. `lesson` is its id (\"ownership\") or number (\"13\"). The text often suggests a change to make; try it with run_lesson."
+priv const SOURCE_DESC: str = "Shows the source behind a page of the docs site: the files of github.com/dbettin/blood-docs that make it, such as its Markdown, the Blood code that builds or serves it and its scripts, with a GitHub link for each. Pass `page` for the list: a slug from list_pages, \"home\", \"tour\", \"playground\", or a package site page (\"packages/home\", \"packages/package\", \"packages/src\"). This MCP server's own code is under \"mcp\". Pass `path`, a file from a list such as \"apps/docsmcp/sdk.blood\", for its text. The site's View source button shows the same files."
 priv const RUN_LESSON_DESC: str = "Runs a tour lesson's program, as run_code does, and says whether its output matches what the lesson expects. Pass `code` to run your own version of the lesson's program instead, such as the change its text suggests."
 
 @derive(std.Json, bloody_mcp.Args)
@@ -54,14 +55,22 @@ priv struct RunArgs {
 }
 
 @derive(std.Json, bloody_mcp.Args)
+priv struct SourceArgs {
+    /// The page, e.g. "mcp", "effects", "home", "tour" or "packages/package". Empty when `path` is given.
+    page: str = ""
+    /// A file the page's list names, e.g. "apps/docsmcp/sdk.blood". Empty for the list.
+    path: str = ""
+}
+
+@derive(std.Json, bloody_mcp.Args)
 priv struct LessonArgs {
-    /// The lesson's id, such as "ownership", or its number, such as "13".
+    /// The lesson's id, such as "ownership", or its number, such as "13" or "10.1".
     lesson: str
 }
 
 @derive(std.Json, bloody_mcp.Args)
 priv struct RunLessonArgs {
-    /// The lesson's id, such as "ownership", or its number, such as "13".
+    /// The lesson's id, such as "ownership", or its number, such as "13" or "10.1".
     lesson: str
     /// Your own version of the lesson's program. Empty to run the lesson's own.
     code: str = ""
@@ -103,9 +112,9 @@ pub struct RunResult {
 }
 
 priv fn tool<A: std.Json + bloody_mcp.Args>(name: str, description: str, read_only: bool) -> bloody_mcp.Tool {
-    let t = bloody_mcp.Tool.of<A>(name, description)
+    let t = bloody_mcp.Tool.from_args<A>(name, description)
     bloody_mcp.Tool {
-        annotations: .Some(bloody_mcp.ToolAnnotations { read_only_hint: .Some(read_only), idempotent_hint: .Some(true), destructive_hint: .Some(false), open_world_hint: .Some(false) }),
+        annotations: .Some(bloody_mcp.Tool.Annotations { read_only_hint: .Some(read_only), idempotent_hint: .Some(true), destructive_hint: .Some(false), open_world_hint: .Some(false) }),
         ..t
     }
 }
@@ -209,23 +218,20 @@ priv fn run_program(code: str, packages: [str]) -> Result<RunResult, str> needs 
 }
 
 /// A tool result with `text` for the model and `value` as its structured content.
-priv fn both<T: std.Json>(text: str, value: T) -> bloody_mcp.CallToolResult {
-    bloody_mcp.CallToolResult { content: [bloody_mcp.Content.Text { text: text.clone() }], structured_content: std.json.encode<T>(value) }
+priv fn both<T: std.Json>(text: str, value: T) -> bloody_mcp.Tool.Result {
+    bloody_mcp.Tool.Result { content: [bloody_mcp.Content.Text { text: text.clone() }], structured_content: std.json.encode<T>(value) }
 }
 
 /// The docs as an MCP server: tools to search and read the docs, run programs and take the
 /// tour, and each page, the tour's lessons and llms.txt as resources.
 pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder } {
     fn info() -> bloody_mcp.ServerInfo {
-        bloody_mcp.ServerInfo {
-            implementation: bloody_mcp.Implementation { name: SERVER_NAME, version: SERVER_VERSION, title: .Some("Blood docs (unofficial)") },
-            capabilities: bloody_mcp.ServerCapabilities {}.with_tools().with_resources(),
-            instructions: .Some(INSTRUCTIONS),
-        }
+        let info = bloody_mcp.ServerInfo.new(SERVER_NAME, SERVER_VERSION).with_tools().with_resources().with_instructions(INSTRUCTIONS)
+        bloody_mcp.ServerInfo { implementation: bloody_mcp.Implementation { title: .Some("Blood docs (unofficial)"), ..info.implementation.clone() }, ..info }
     }
 
-    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListToolsResult fails { jsonrpc.RpcError } {
-        bloody_mcp.ListToolsResult {
+    fn list_tools(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Page fails { jsonrpc.RpcError } {
+        bloody_mcp.Tool.Page {
             tools: [
                 tool<SearchArgs>("search_docs", SEARCH_DESC, true),
                 tool<ReadArgs>("read_page", READ_DESC, true),
@@ -235,78 +241,80 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
                 tool<NoArgs>("list_lessons", LESSONS_DESC, true),
                 tool<LessonArgs>("read_lesson", LESSON_DESC, true),
                 tool<RunLessonArgs>("run_lesson", RUN_LESSON_DESC, true),
+                tool<SourceArgs>("view_source", SOURCE_DESC, true),
             ],
         }
     }
 
-    fn call_tool(params: bloody_mcp.CallToolParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
-        match params.name {
+    fn call_tool(call: bloody_mcp.Tool.Call, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Result fails { jsonrpc.RpcError } {
+        match call.name {
             "search_docs" => {
-                let args: SearchArgs = params.input<SearchArgs>()?
-                if terms_of(args.query).is_empty() { return bloody_mcp.CallToolResult.error("`query` is empty; pass a few keywords, e.g. \"effects provide\"") }
+                let args: SearchArgs = call.input<SearchArgs>()?
+                if terms_of(args.query).is_empty() { return bloody_mcp.Tool.Result.error("`query` is empty; pass a few keywords, e.g. \"effects provide\"") }
                 let (results, every_word) = search_all(docs, args.query, args.limit)
                 both(hits_markdown(args.query, results, every_word), SearchResult { query: args.query.clone(), every_word, results })
             },
             "read_page" => {
-                let args: ReadArgs = params.input<ReadArgs>()?
+                let args: ReadArgs = call.input<ReadArgs>()?
                 let .Some(slug) = page_slug(docs, args.slug) else {
-                    return bloody_mcp.CallToolResult.error("no page '${args.slug}'. Pass a slug from list_pages or the `page` of a search_docs result, e.g. \"effects\".")
+                    return bloody_mcp.Tool.Result.error("no page '${args.slug}'. Pass a slug from list_pages or the `page` of a search_docs result, e.g. \"effects\".")
                 }
-                let .Some(p) = page(docs, slug) else { return bloody_mcp.CallToolResult.error("no page '$slug'") }
+                let .Some(p) = page(docs, slug) else { return bloody_mcp.Tool.Result.error("no page '$slug'") }
                 let hash = args.slug.find("#") ?? args.slug.len()
                 let section = if !args.section.trim().is_empty() { args.section.trim() } else if hash < args.slug.len() { args.slug[hash + 1..args.slug.len()].trim() } else { "" }
                 if section.is_empty() {
-                    return bloody_mcp.CallToolResult.text(if p.markdown.len() > MAX_PAGE { outline(p) } else { p.text.clone() })
+                    return bloody_mcp.Tool.Result.text(if p.markdown.len() > MAX_PAGE { outline(p) } else { p.text.clone() })
                 }
                 // A std item's name works as well as its id: `std.sys.Fs.read` is `std-sys-Fs-read`.
                 let found = page_section(p.markdown, section)
                 if found.is_none() { found = page_section(p.markdown, section.replace(".", "-")) }
                 let .Some(part) = found else {
-                    return bloody_mcp.CallToolResult.error("'$slug' has no section '$section'. Pass a heading id from a search_docs result, or read the page without `section`.")
+                    return bloody_mcp.Tool.Result.error("'$slug' has no section '$section'. Pass a heading id from a search_docs result, or read the page without `section`.")
                 }
-                bloody_mcp.CallToolResult.text(blooddoc.agent_markdown(part))
+                bloody_mcp.Tool.Result.text(blooddoc.agent_markdown(part))
             },
-            "list_pages" => bloody_mcp.CallToolResult.json(PagesResult { sections: docs.sections.clone() }),
+            "list_pages" => bloody_mcp.Tool.Result.json(PagesResult { sections: docs.sections.clone() }),
             "lookup_std" => {
-                let args: StdArgs = params.input<StdArgs>()?
+                let args: StdArgs = call.input<StdArgs>()?
                 let found = lookup_std(docs, args.name)
                 if found.is_empty() {
-                    return bloody_mcp.CallToolResult.error("no std item matches '${args.name}'. Try a shorter name (\"read_text\"), or search_docs.")
+                    return bloody_mcp.Tool.Result.error("no std item matches '${args.name}'. Try a shorter name (\"read_text\"), or search_docs.")
                 }
-                bloody_mcp.CallToolResult.text(found)
+                bloody_mcp.Tool.Result.text(found)
             },
             "run_code" => {
-                let args: RunArgs = params.input<RunArgs>()?
+                let args: RunArgs = call.input<RunArgs>()?
                 match run_program(args.code, args.packages) {
                     .Ok(r) => both(run_markdown(r), r),
-                    .Err(why) => bloody_mcp.CallToolResult.error(why),
+                    .Err(why) => bloody_mcp.Tool.Result.error(why),
                 }
             },
             "list_lessons" => {
-                if docs.lessons.is_empty() { return bloody_mcp.CallToolResult.error("this build of the docs has no tour lessons") }
+                if docs.lessons.is_empty() { return bloody_mcp.Tool.Result.error("this build of the docs has no tour lessons") }
                 let refs: Vec<LessonRef> = []
-                let text = "The tour of Blood has ${docs.lessons.len()} lessons. Read one with read_lesson and its id or number.\n"
+                let mains = main_count(docs.lessons)
+                let text = "The tour of Blood has $mains lessons and ${docs.lessons.len() - mains} deep dives. A deep dive such as 10.1 follows lesson 10 and goes further into its topic. Read one with read_lesson and its id or number.\n"
                 let part = ""
                 for l in docs.lessons {
                     if l.part != part { part = l.part.clone(); text.push("\n## $part\n\n") }
-                    text.push("${l.number}. ${l.title} (`${l.id}`)\n")
-                    refs.push(LessonRef { number: l.number, id: l.id.clone(), part: l.part.clone(), title: l.title.clone() })
+                    text.push("${if l.under.is_empty() { "" } else { "  - " }}${l.label}. ${l.title} (`${l.id}`)\n")
+                    refs.push(LessonRef { number: l.number, label: l.label.clone(), under: l.under.clone(), id: l.id.clone(), part: l.part.clone(), title: l.title.clone() })
                 }
                 both(text, LessonsResult { lessons: refs })
             },
             "read_lesson" => {
-                let args: LessonArgs = params.input<LessonArgs>()?
+                let args: LessonArgs = call.input<LessonArgs>()?
                 let .Some(i) = find_lesson(docs.lessons, args.lesson) else {
-                    return bloody_mcp.CallToolResult.error("no lesson '${args.lesson}'. list_lessons shows each lesson's id and number.")
+                    return bloody_mcp.Tool.Result.error("no lesson '${args.lesson}'. list_lessons shows each lesson's id and number.")
                 }
                 let l = docs.lessons[i]
-                let next = if i + 1 < docs.lessons.len() { "\nNext: lesson ${l.number + 1}, `${docs.lessons[i + 1].id}`.\n" } else { "\nThis is the last lesson.\n" }
-                bloody_mcp.CallToolResult.text("${lesson_markdown(l, docs.lessons.len())}$next")
+                let next = if i + 1 < docs.lessons.len() { "\nNext: ${docs.lessons[i + 1].label}, `${docs.lessons[i + 1].id}`.\n" } else { "\nThis is the last lesson.\n" }
+                bloody_mcp.Tool.Result.text("${lesson_markdown(l, main_count(docs.lessons))}$next")
             },
             "run_lesson" => {
-                let args: RunLessonArgs = params.input<RunLessonArgs>()?
+                let args: RunLessonArgs = call.input<RunLessonArgs>()?
                 let .Some(i) = find_lesson(docs.lessons, args.lesson) else {
-                    return bloody_mcp.CallToolResult.error("no lesson '${args.lesson}'. list_lessons shows each lesson's id and number.")
+                    return bloody_mcp.Tool.Result.error("no lesson '${args.lesson}'. list_lessons shows each lesson's id and number.")
                 }
                 let l = docs.lessons[i]
                 let code = if args.code.trim().is_empty() { l.code.clone() } else { args.code.clone() }
@@ -316,14 +324,35 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
                         let done = RunResult { lesson: l.id.clone(), expected: l.expect.clone(), matches_expected: if ran && !l.expect.is_empty() { .Some(r.stdout == l.expect) } else { .None }, ..r }
                         both(run_markdown(done), done)
                     },
-                    .Err(why) => bloody_mcp.CallToolResult.error(why),
+                    .Err(why) => bloody_mcp.Tool.Result.error(why),
                 }
             },
-            _ => fail bloody_mcp.unknown_tool(params.name),
+            "view_source" => {
+                let args: SourceArgs = call.input<SourceArgs>()?
+                if docs.sources.is_empty() { return bloody_mcp.Tool.Result.error("this build of the docs has no source index") }
+                let path = args.path.trim()
+                if !path.is_empty() {
+                    // Only a file some page lists: the server reads nothing else.
+                    let .Some(text) = docs.texts.lookup(path) else {
+                        return bloody_mcp.Tool.Result.error("no page lists '$path'. Call view_source with a `page` to see its files, e.g. {\"page\": \"mcp\"}.")
+                    }
+                    let head = "`$path`, ${docslib.line_count(text)} lines, from ${pagelib.SOURCE_REPO}$path\n\n"
+                    let ext = path[(path.rfind(".") ?? path.len()) + 1..path.len()].clone()
+                    if text.len() > MAX_PAGE {
+                        return bloody_mcp.Tool.Result.text("$head${fenced(ext, text[0..std.text.floor_char_boundary(text, MAX_PAGE)].clone())}\nThe file goes on past ${MAX_PAGE / 1000} kB. The rest is at /source/$path.txt on the docs site.\n")
+                    }
+                    return bloody_mcp.Tool.Result.text("$head${fenced(ext, text)}")
+                }
+                let .Some(p) = source_page(docs, args.page) else {
+                    return bloody_mcp.Tool.Result.error("no page '${args.page}'. Pass a slug from list_pages, \"home\", \"tour\", \"playground\" or \"packages/package\".")
+                }
+                both(sources_markdown(p), p)
+            },
+            _ => fail bloody_mcp.unknown_tool(call.name),
         }
     }
 
-    fn list_resources(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ListResourcesResult fails { jsonrpc.RpcError } {
+    fn list_resources(_cursor: Option<str>, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Resource.Page fails { jsonrpc.RpcError } {
         let resources: Vec<bloody_mcp.Resource> = [bloody_mcp.Resource {
             uri: LLMS_URI,
             name: "llms.txt",
@@ -346,21 +375,21 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
             resources.push(bloody_mcp.Resource {
                 uri: "${TOUR_URI}${l.id}",
                 name: "tour/${l.id}",
-                title: .Some("Tour ${l.number}: ${l.title}"),
-                description: .Some("Lesson ${l.number} of the tour of Blood, part \"${l.part}\"."),
+                title: .Some("Tour ${l.label}: ${l.title}"),
+                description: .Some(if l.under.is_empty() { "Lesson ${l.number} of the tour of Blood, part \"${l.part}\"." } else { "Deep dive ${l.label} of the tour of Blood, after lesson ${l.number}, part \"${l.part}\"." }),
                 mime_type: .Some("text/markdown"),
             })
         }
-        bloody_mcp.ListResourcesResult { resources }
+        bloody_mcp.Resource.Page { resources }
     }
 
-    fn read_resource(params: bloody_mcp.ReadResourceParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.ReadResourceResult fails { jsonrpc.RpcError } {
+    fn read_resource(params: bloody_mcp.Resource.Read, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Resource.Result fails { jsonrpc.RpcError } {
         if !params.uri.starts_with(URI_PREFIX) { fail bloody_mcp.resource_not_found(params.uri) }
         let text: str = if params.uri == LLMS_URI { docs.llms.clone() } else if params.uri.starts_with(TOUR_URI) {
             let id = params.uri[TOUR_URI.len()..params.uri.len()].clone()
             if !is_slug(id) { fail bloody_mcp.resource_not_found(params.uri) }
             let .Some(i) = find_lesson(docs.lessons, id) else { fail bloody_mcp.resource_not_found(params.uri) }
-            lesson_markdown(docs.lessons[i], docs.lessons.len())
+            lesson_markdown(docs.lessons[i], main_count(docs.lessons))
         } else {
             let name = params.uri[URI_PREFIX.len()..params.uri.len()].clone()
             // Only a bare slug: `blood-docs://effects`, not `effects.md` or a path.
@@ -368,8 +397,8 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
             let .Some(p) = page(docs, name) else { fail bloody_mcp.resource_not_found(params.uri) }
             p.text.clone()
         }
-        bloody_mcp.ReadResourceResult {
-            contents: [bloody_mcp.ResourceContents { uri: params.uri.clone(), mime_type: .Some("text/markdown"), text: .Some(text) }],
+        bloody_mcp.Resource.Result {
+            contents: [bloody_mcp.Resource.Contents { uri: params.uri.clone(), mime_type: .Some("text/markdown"), text: .Some(text) }],
         }
     }
 }

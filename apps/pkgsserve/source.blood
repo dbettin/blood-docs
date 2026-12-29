@@ -3,9 +3,12 @@ namespace pkgsserve
 // The source browser at /src/<page path>/ is srcview; this file says which trees it shows.
 // Files come from the snapshot `pkgsgen source` writes.
 
-/// Each package in the built site's packages.json as a srcview tree, by page path such as `p/csv`.
+/// Each package in the built site's packages.json as a srcview tree, by page path such as `p/csv`,
+/// and Blood's standard library as `std`.
 pub fn load_src(dist: str, base: str) -> Map<str, srcview.Tree> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let out: Map<str, srcview.Tree> = Map.new()
+    // The commit of Blood's own packages, which std comes from too.
+    let blood_rev = ""
     let ps = std.json.Cursor.new(std.sys.Fs.read_text(std.path.join(dist, "packages.json"))?).field("packages")?
     while ps.next_elem()? is .Some(p) {
         let url = p.field("url")?.as_str()?
@@ -14,6 +17,7 @@ pub fn load_src(dist: str, base: str) -> Map<str, srcview.Tree> needs { std.sys.
         let kind = pkg.field("kind")?.as_str()?
         let repo = pkg.field("repo")?.as_str()?
         let rev = pkg.opt_str("rev")? ?? ""
+        if kind == "blood" && blood_rev == "" { blood_rev = rev.clone() }
         out.insert(url[base.len() + 1..url.len() - 5].clone(), srcview.Tree {
             name: pkg.field("name")?.as_str()?,
             label: if kind == "blood" { "Blood's own" } else { repo.clone() },
@@ -22,6 +26,16 @@ pub fn load_src(dist: str, base: str) -> Map<str, srcview.Tree> needs { std.sys.
             rev: rev.clone(),
             home: url.clone(),
             note: "Blood source, manifests and Markdown at commit ${rev[0..std.num.min(12u64, rev.len())].clone()}, the one this site read. Folders marked package are separate packages with their own pages.",
+        })
+    }
+    if blood_rev != "" {
+        out.insert("std", srcview.Tree {
+            name: "std",
+            label: "Blood's standard library",
+            repo: "anomalyco/blood",
+            path: "std",
+            rev: blood_rev.clone(),
+            note: "Blood's standard library at commit ${blood_rev[0..std.num.min(12u64, blood_rev.len())].clone()}, the release the docs cover. Its reference is on the docs' std pages.",
         })
     }
     out

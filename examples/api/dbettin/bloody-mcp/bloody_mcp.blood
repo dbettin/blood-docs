@@ -10,23 +10,20 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, js
     ex_handle()?
     std.sys.Stdio.write_out("== bloody_mcp.Tool.new\n")?
     ex_Tool_new()?
-    std.sys.Stdio.write_out("== bloody_mcp.CallToolResult.text\n")?
-    ex_CallToolResult_text()?
+    std.sys.Stdio.write_out("== bloody_mcp.Tool.Result.text\n")?
+    ex_Tool_Result_text()?
     std.sys.Stdio.write_out("== bloody_mcp.peek_request\n")?
     ex_peek_request()?
 }
 
 priv layer Greeter: bloody_mcp.Handler {
     fn info() -> bloody_mcp.ServerInfo {
-        bloody_mcp.ServerInfo {
-            implementation: bloody_mcp.Implementation { name: "greeter", version: "1.0.0" },
-            capabilities: bloody_mcp.ServerCapabilities {}.with_tools(),
-        }
+        bloody_mcp.ServerInfo.new("greeter", "1.0.0").with_tools()
     }
 
-    fn call_tool(params: bloody_mcp.CallToolParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
-        if params.name != "greet" { fail bloody_mcp.unknown_tool(params.name) }
-        bloody_mcp.CallToolResult.text("Hello!")
+    fn call_tool(call: bloody_mcp.Tool.Call, mut _ctx: bloody_mcp.Context) -> bloody_mcp.Tool.Result fails { jsonrpc.RpcError } {
+        if call.name != "greet" { fail bloody_mcp.unknown_tool(call.name) }
+        bloody_mcp.Tool.Result.text("Hello!")
     }
 }
 
@@ -49,10 +46,10 @@ fn ex_Tool_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed,
     std.sys.Stdio.write_out("${std.json.encode(tool)}\n")?
 }
 
-/// bloody_mcp.CallToolResult.text
-fn ex_CallToolResult_text() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError } {
-    let ok = bloody_mcp.CallToolResult.text("3 files changed")
-    let bad = bloody_mcp.CallToolResult.error("no such branch")
+/// bloody_mcp.Tool.Result.text
+fn ex_Tool_Result_text() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError } {
+    let ok = bloody_mcp.Tool.Result.text("3 files changed")
+    let bad = bloody_mcp.Tool.Result.error("no such branch")
     std.sys.Stdio.write_out("${ok.text_content()}\n")?
     std.sys.Stdio.write_out("${std.json.encode(bad)}\n")?
 }

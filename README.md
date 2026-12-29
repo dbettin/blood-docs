@@ -24,10 +24,11 @@
 </p>
 
 - **Tested examples.** 272 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
-- **A tour you can run.** 22 short lessons, from `main` to channels, each with a program you can edit and run in the browser as WebAssembly. The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The playground works the same way.
+- **A tour you can run.** 26 short lessons, from `main` to channels and property tests, and 28 deep dives for readers who want more on a topic, each with a program you can edit and run in the browser as WebAssembly. The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The playground works the same way.
 - **The whole standard library,** generated from the compiler and searchable down to single functions.
 - **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
 - **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. Agents can search the docs, read the tour, and compile and run Blood with it. [`/mcp.html`](https://blood-docs.exe.xyz/mcp.html) has the setup.
+- **View source on every page.** The `</>` button in the top bar lists the files that make the page, from its Markdown to the Blood code that builds and serves it, highlighted and linked to GitHub. Std pages and package pages start with the Blood code they document. The MCP server's `view_source` tool returns the same files.
 - **A package index** in [`packages/`](packages/): search, a page and a score for each of over 3,000 Blood packages, their source, ratings and its own MCP server.
 - **Built with Blood.** The tools that build, test, serve and update the site are written in it.
 
@@ -51,7 +52,7 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 | `pkg/docslib` | Sidebar order, code-block parsing, syntax highlighting and the playground's package, shared by the others |
 | `pkg/blooddoc` | API docs for any Blood project, like `cargo doc`: the reference's layout, the generator the std and package pages come from, the `blooddoc` command and MCP tools for agents. Packages of their own: [its README](pkg/blooddoc/README.md) |
 | `pkg/pagelib` | Markdown to HTML, the links on names and the frame around every page, shared with the package site |
-| `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt` and `sitemap.xml` |
+| `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt`, `sitemap.xml` and the View source copies in `source/` |
 | `apps/docsverify` | Compiles every example and runs its tests |
 | `apps/docsgen` | `std`, `packages`, `api`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
 | `examples` | The API reference's examples, one file per page, as Blood that builds and runs: `blood run examples.std_time.main` |
