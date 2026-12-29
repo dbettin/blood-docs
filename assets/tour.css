@@ -10,7 +10,7 @@
 .tour-name { margin: 0; font: 500 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--ink-2); border-left: 1px solid var(--line-2); padding-left: 12px; }
 .tour-pick { display: flex; align-items: center; gap: 10px; min-width: 0; max-width: 360px; margin-left: 6px; padding: 7px 12px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); color: var(--ink); font: 13px var(--mono); cursor: pointer; }
 .tour-pick:hover, .tour-pick[aria-expanded="true"] { border-color: var(--line-2); background: var(--panel-2); }
-.tp-num { font: 400 15px/1 var(--display); color: var(--red-ink); letter-spacing: .02em; }
+.tp-num { font: 500 14px/1 var(--mono); color: var(--red-ink); }
 .tp-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .tour-pick svg { flex: none; color: var(--ink-3); }
 .tour-links { margin-left: auto; display: flex; align-items: center; gap: 20px; font: 13px var(--mono); }
@@ -46,7 +46,7 @@
 .lt-splash i { position: absolute; left: -3px; bottom: 3px; width: 6px; height: 6px; border-radius: 50% 50% 50% 0; background: var(--red); transform: rotate(var(--a)) translateX(0); opacity: 0; animation: lt-splash .6s cubic-bezier(.2, .7, .3, 1) .12s; }
 @keyframes lt-splash { 0% { opacity: 1; transform: rotate(var(--a)) translateX(4px) scale(1); } 100% { opacity: 0; transform: rotate(var(--a)) translateX(var(--d)) scale(.4); } }
 .lt-count { font: 13px var(--mono); color: var(--ink-3); white-space: nowrap; padding-bottom: 1px; }
-.lt-count b { font: 400 26px/1 var(--display); color: var(--ink); margin-right: 2px; }
+.lt-count b { font: 500 22px/1 var(--mono); color: var(--ink); margin-right: 2px; }
 
 /* Lesson and program side by side, filling the window */
 .tour-stage { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(380px, 5fr) minmax(0, 7fr); border-top: 1px solid var(--line); }
@@ -54,7 +54,7 @@
 .tour-lesson { position: relative; flex: 1; min-height: 0; overflow-y: auto; outline: none; scrollbar-width: thin; }
 .tour-lesson > * { max-width: 62ch; }
 .tl-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
-.tl-big { flex: none; margin: -6px 0 0; font: 400 84px/1.05 var(--display); color: transparent; -webkit-text-stroke: 1px var(--line-2); opacity: .8; letter-spacing: -.01em; pointer-events: none; user-select: none; }
+.tl-big { flex: none; margin: -6px 0 0; font: 500 72px/1.05 var(--mono); color: transparent; -webkit-text-stroke: 1px var(--line-2); opacity: .8; pointer-events: none; user-select: none; }
 .tl-eyebrow { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; font: 500 13px/1.2 var(--sans); color: var(--red-ink); }
 .tl-part { color: var(--ink-3); }
 .tour-lesson h1 { font: 500 clamp(26px, 2.4vw, 32px)/1.25 var(--cond); letter-spacing: .04em; text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere; margin: 0 0 22px; }
@@ -134,7 +134,7 @@
 .tm-parts button { width: 100%; display: flex; align-items: center; gap: 12px; padding: 7px 8px; background: none; border: 0; border-radius: var(--radius); color: var(--ink-2); font: 14px var(--sans); text-align: left; cursor: pointer; }
 .tm-parts button:hover, .tm-parts button:focus-visible { background: var(--panel-2); color: var(--ink); }
 .tm-parts button[aria-current] { background: var(--red-soft); color: var(--ink); }
-.tm-num { font: 400 15px/1 var(--display); color: var(--ink-3); min-width: 2ch; }
+.tm-num { font: 500 14px/1 var(--mono); color: var(--ink-3); min-width: 2ch; }
 .tm-parts button[aria-current] .tm-num { color: var(--red-ink); }
 .tm-title { flex: 1; }
 .tm-drop { width: 8px; height: 8px; border-radius: 0 50% 50% 50%; transform: rotate(45deg); border: 1.5px solid var(--line-2); }
