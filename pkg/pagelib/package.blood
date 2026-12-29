@@ -8,6 +8,6 @@ Package {
     deps: [
         Dep { name: "docslib" }
         Dep { name: "md", source: .Blood }
-        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "c5a040364734a80a847bca44cd63f6c66fcfdd15", path: "pkg/web" }, caps: [] }
+        Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "49f7dca595840836a4edbdd2894113de9f5e3cd0", path: "pkg/web" }, caps: [] }
     ]
 }
