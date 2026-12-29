@@ -47,7 +47,87 @@ test "memory notes" {
 
 Operations can read layer state directly. To change it, keep it behind a `Mutex` (or another `std.sync` type) and change it inside `with`. A closure in an operation body can't capture layer state yet, so the example does its work in helpers like `save_in`, which take the state as a parameter.
 
-A layer can also take parameters, by `view` or `move`. It can declare `fails` for errors that happen while it's being built. Its `let` steps run in order when the `provide` block starts, and they're dropped in reverse order when the block ends. `defer` and `errdefer` steps register cleanup:
+## Parameters, setup and cleanup
+
+A layer can take parameters, like a function. It takes each one by `view` or by `move`. A `mut` parameter is refused with `layer_captures_borrow`, because the layer could outlive what it borrowed. For state the layer changes, use a `Mutex` as `Notes.Memory` does.
+
+The `let`, `defer` and `errdefer` lines in a layer are its steps. They run in the order you wrote them when the `provide` block starts. When the block ends, the layer is dropped and its `defer` steps run. Each step is one direct call, such as `let pool: Pool = open_pool(n)?` or `defer close_pool(move pool)`, and a `let` step needs its type written out.
+
+Within one `provide`, a layer is built after the layers it needs and dropped before them. Here `Cache.OnDb` needs `Db`, so `Db.Logged` opens first and closes last, whatever order the list is in:
+
+```blood
+pub service Db { fn query(q: str) -> str; }
+pub service Cache { fn get(k: str) -> str; }
+
+pub layer Db.Logged(name: str): Db needs { std.sys.Stdio } {
+    let label: str = open(name)
+    defer close(label)
+    fn query(q: str) -> str { "$label:$q" }
+}
+
+pub layer Cache.OnDb: Cache needs { Db, std.sys.Stdio } {
+    let label: str = open("cache")
+    defer close(label)
+    fn get(k: str) -> str { Db.query(k) }
+}
+
+priv fn open(name: str) -> str needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln("open $name")
+    name.clone()
+}
+
+priv fn close(name: str) needs { std.sys.Stdio } {
+    std.sys.Stdio.eprintln("close $name")
+}
+
+test "layers open in order and close in reverse" {
+    provide { std.sys.Stdio.Capture } {
+        let v = provide { Cache.OnDb, Db.Logged("db") } {
+            std.sys.Stdio.eprintln("body")
+            Cache.get("k")
+        }
+        assert v == "db:k"
+        assert std.sys.Stdio.Capture.stderr_text()? == "open db\nopen cache\nbody\nclose cache\nclose db\n"
+    }
+}
+```
+
+<figure class="ov ov-life" aria-label="Db.Logged opens, then Cache.OnDb opens, the body runs, then Cache.OnDb closes and Db.Logged closes">
+<ol><li><b>open db</b><span><code>Db.Logged</code> has no layer to wait for</span></li><li><b>open cache</b><span><code>Cache.OnDb</code> needs <code>Db</code></span></li><li class="hot"><b>body</b><span>The code inside the block</span></li><li><b>close cache</b><span>Dropped first</span></li><li><b>close db</b><span>Dropped last</span></li></ol>
+</figure>
+
+The test also shows that a `provide` block has a value: it's the value of the block's last line, here `Cache.get("k")`.
+
+### Layers that can fail while they're built
+
+A layer that can fail during setup lists the errors after its services, as in `fails { BadKey }`. The failure surfaces at the `provide`, so you handle it there like any other:
+
+```blood
+pub struct BadKey {}
+
+pub service Store { fn get(key: str) -> str; }
+
+pub layer Store.Remote(key: str): Store fails { BadKey } {
+    let token: str = check_key(key)?
+    fn get(k: str) -> str { "$token:$k" }
+}
+
+priv fn check_key(key: str) -> str fails { BadKey } {
+    if key.is_empty() { fail BadKey {} }
+    key.clone()
+}
+
+test "a layer that fails to build" {
+    let r = try { provide { Store.Remote("") } { Store.get("a") } } catch { BadKey {} => "bad key" }
+    assert r == "bad key"
+    let s = try { provide { Store.Remote("t") } { Store.get("a") } } catch { BadKey {} => "bad key" }
+    assert s == "t:a"
+}
+```
+
+An `errdefer` step runs only when something after it fails: a later step, or the code inside the block. Use it to undo a half-finished setup. It can't fail itself.
+
+Here is a real layer, the in-memory SQLite one from `pkg/sql`. It can fail with `sql.Error` while it opens the pool, and it closes the pool when the block ends:
 
 ```blood show
 pub layer Memory: sql.Db, Sqlite needs { std.sys.Clock } fails { sql.Error } {
@@ -58,7 +138,49 @@ pub layer Memory: sql.Db, Sqlite needs { std.sys.Clock } fails { sql.Error } {
 }
 ```
 
-That's the in-memory SQLite layer from `pkg/sql`. A layer can't capture a `mut` borrow (`layer_captures_borrow`), because the layer could outlive what it borrowed.
+### Operations that fail
+
+A service operation lists its errors like a function does. A layer may leave some of them out, when it can't fail that way, but callers still go by the service's list. Code that calls `Store.get` has to handle `Down` here, even inside a `provide` of `Store.Fixed`, which never fails:
+
+```blood
+pub struct Down {}
+
+pub service Store { fn get(key: str) -> str fails { Down }; }
+
+pub layer Store.Fixed: Store {
+    fn get(key: str) -> str { "v:$key" }
+}
+
+test "callers see the service's fails list" {
+    provide { Store.Fixed } {
+        assert Store.get("a")? == "v:a"
+    }
+}
+```
+
+## One layer for several services
+
+A layer can implement more than one service. `Both` below provides `AB` and `C`. To take only some of them, write `Service = Layer`. Here `AB` comes from `Both` and `C` from `C.Ten`:
+
+```blood
+pub service AB { fn a() -> u64; fn b() -> u64; }
+pub service C { fn c() -> u64; }
+
+pub layer Both: AB, C {
+    fn a() -> u64 { 1 }
+    fn b() -> u64 { 2 }
+    fn c() -> u64 { 3 }
+}
+
+pub layer C.Ten: C { fn c() -> u64 { 10 } }
+
+test "pick a service from a layer" {
+    provide { Both } { assert AB.a() + C.c() == 4 }
+    provide { AB = Both, C.Ten } { assert AB.a() + C.c() == 11 }
+}
+```
+
+Writing `provide { Both, C.Ten }` would give `C` twice, which is refused with `ambiguous_provider`.
 
 ## Wrapping layers
 
@@ -87,6 +209,12 @@ connected
 `Tag` both provides `std.sys.Stdio` and lists it in `needs`. That makes it a wrapper: when its `eprintln` calls `std.sys.Stdio.eprintln`, the call goes to the layer underneath. The `..` passes every operation you didn't write straight through.
 
 The two tags add up, because `Tag("db")` hands its line to `Tag("api")`. The second line has no tag, since the wrappers stop at the end of the `provide` block.
+
+<figure class="ov ov-stack" aria-label="The call goes from main through Tag db, then Tag api, to the real standard error">
+<ol><li class="top"><code>eprintln("connected")</code><span>The call in <code>main</code></span></li><li><code>Tag("db")</code><span>Listed last, so it runs first: <code>[db] connected</code></span></li><li><code>Tag("api")</code><span><code>[api] [db] connected</code></span></li><li class="base"><code>std.sys.SystemStdio</code><span>The base layer from <code>main</code>'s <code>needs</code> writes the line</span></li></ol>
+</figure>
+
+The `..` also passes on operations that have a default body in the service. If the base layer has its own version of one, calls reach that version, and the default doesn't apply.
 
 ### Changing what a library does
 
@@ -121,7 +249,7 @@ A wrapper has two limits:
 - It only sees calls that go through a service. If a library function has no `needs`, there's nothing to wrap.
 - It only changes the operations you write. `Tag` leaves `std.sys.Stdio.write_err_bytes` alone, so text sent that way has no tag.
 
-Blood's own packages come with wrappers for common jobs. [`log.With`](logging#sinks-and-filters) adds fields to every `std.Log` event, [`http.Client.Bearer`](http-sql#calling-other-apis) adds a token to every request, and [`sql.ReadOnly`](http-sql#batches-and-middleware) refuses `exec` calls instead of passing them on.
+Blood's own packages come with wrappers for common jobs. [`log.With`](logging#sinks-and-filters) adds fields to every `std.Log` event, [`http.Client.Bearer`](http-sql#calling-other-apis) adds a token to every request, and [`sql.ReadOnly`](http-sql#batches-and-middleware) refuses `exec` calls instead of passing them on. In `std`, `std.sys.Env.Overlay(patch)` wraps `std.sys.Env` to set or hide a few variables and read the rest from the layer underneath.
 
 ### Stacking order
 
@@ -174,8 +302,28 @@ Within one `provide`, you can list layers for different services in any order. B
 | A layer needs a service that nothing provides | `missing_provider` |
 | Two layers for the same service don't wrap each other | `ambiguous_provider` |
 | Layers need each other in a cycle | `provider_cycle` |
+| A recursive function wraps the service again on every call | `provider_cycle` |
 
-To choose between layers that provide several services, write `Service = Layer`.
+To take one service from a layer that provides several, write `Service = Layer`, as in [One layer for several services](#one-layer-for-several-services).
+
+The last row catches a stack that would grow without limit. Each call to `count` below would add another `Io.Add` on top of the last one:
+
+```blood refused=provider_cycle
+pub service Io { fn put(x: u64) -> u64; }
+pub layer Io.Live: Io { fn put(x: u64) -> u64 { x } }
+pub layer Io.Add(n: u64): Io needs { Io } { fn put(x: u64) -> u64 { Io.put(x + n) } }
+
+fn count(n: u64) -> u64 needs { Io } {
+    if n == 0 { return Io.put(0) }
+    provide { Io.Add(n) } { count(n - 1) }
+}
+
+test "wrap on every call" {
+    provide { Io.Live } { assert count(3) == 6 }
+}
+```
+
+Pass the running total as a parameter instead.
 
 ## Where provide is allowed
 

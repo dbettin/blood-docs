@@ -35,6 +35,10 @@ Using a value without taking it over. At any moment a value can have many reader
 
 The traits a generic type must have, written after a colon. `<T: std.Ord>` accepts only types that can be compared. [Generic functions](generics-traits#generic-functions)
 
+### Bundle
+
+A name for a group of layers, written `bundle Quiet = { std.sys.Clock.Fixed, Greeter.Plain }`. `provide { Quiet }` provides all of them. [Declaring your own services](effects#declaring-your-own-services)
+
 ## C
 
 ### Cancellation

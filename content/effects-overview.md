@@ -33,7 +33,7 @@ test "a missing file is a failure, not a crash" {
 }
 ```
 
-You can declare a service of your own (for a database, say) and swap it out in tests the same way.
+You can declare a service of your own (for a database, say) and swap it out in tests the same way. A layer can also sit on top of another layer of the same service and change part of what it does, such as tagging every line a library prints. [Wrapping layers](layers#wrapping-layers) shows how.
 
 ## Failures and traps
 
@@ -49,9 +49,9 @@ Packages reach files and the network through services too. A package you downloa
 
 | Page | Read it to |
 |---|---|
-| [Errors](errors) | Declare a failure, handle one and clean up after it |
+| [Errors](errors) | Raise a failure, then pass it up with `?`, replace it with `??` or handle it with `catch` |
 | [Effects](effects) | Declare what a function needs and replace it in a test |
-| [Layers in depth](layers) | Keep state in a layer, or wrap one layer in another |
+| [Layers in depth](layers) | Write layers that keep state, clean up when their block ends, or wrap another layer |
 | [Capabilities](capabilities) | Decide what a package you depend on may do |
 
 </div>

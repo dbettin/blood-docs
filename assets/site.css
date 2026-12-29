@@ -1001,6 +1001,27 @@ html.js article:not(.tabbed) .pane ~ .pane { display: none; }
 .content .ov-graph li { margin: 0; padding: 14px; border: 1px solid var(--line-2); border-radius: 3px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
 .ov-graph code { color: var(--ink); }
 .content .ov-graph li.hot { border-color: transparent; background: var(--red-soft); color: var(--ink); }
+.content .ov-stack ol { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0; max-width: 560px; }
+.content .ov-stack li { position: relative; margin: 0 0 22px; padding: 12px 16px; border: 1px solid var(--line-2); border-radius: 3px; display: flex; flex-direction: column; gap: 4px; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); animation: ov-in .5s ease-out both; }
+.content .ov-stack li:last-child { margin-bottom: 0; }
+.ov-stack li:not(:last-child)::after { content: "\2193"; position: absolute; left: 22px; bottom: -21px; font: 14px/20px var(--mono); color: var(--ink-3); }
+.content .ov-stack li.top { background: var(--red-soft); border-color: transparent; color: var(--ink); }
+.content .ov-stack li.base { background: var(--bg-2); }
+.ov-stack li > code { color: var(--ink); }
+.ov-stack li:nth-child(2) { animation-delay: .1s; } .ov-stack li:nth-child(3) { animation-delay: .2s; } .ov-stack li:nth-child(4) { animation-delay: .3s; }
+.content .ov-life ol { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; }
+.content .ov-life li { margin: 0; padding: 12px; border: 1px solid var(--line-2); border-radius: 3px; display: flex; flex-direction: column; gap: 6px; font-size: 13px; line-height: 1.45; color: var(--ink-3); animation: ov-in .5s ease-out both; }
+.content .ov-life li.hot { background: var(--red-soft); border-color: transparent; color: var(--ink); }
+.ov-life li b { font: 600 13px/1.4 var(--mono); }
+.ov-life li:nth-child(2) { animation-delay: .1s; } .ov-life li:nth-child(3) { animation-delay: .2s; } .ov-life li:nth-child(4) { animation-delay: .3s; } .ov-life li:nth-child(5) { animation-delay: .4s; }
+.content .ov-wire { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+.content .ov-wire figcaption { grid-column: 1 / -1; margin-top: 0; }
+.ov-wire > div { padding: 16px; border: 1px solid var(--line-2); border-radius: 3px; }
+.ov-wire > div > b { display: block; margin-bottom: 10px; font: 600 13px/1.4 var(--mono); }
+.ov-wire .fn { margin-bottom: 10px; padding: 8px 10px; border-radius: 3px; background: var(--bg-2); font: 13px/1.5 var(--mono); color: var(--ink); }
+.content .ov-wire ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+.content .ov-wire li { margin: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 10px; font-size: 13px; line-height: 1.45; color: var(--ink-3); }
+.ov-wire li code:last-child { padding: 1px 6px; border-radius: 3px; background: var(--red-soft); color: var(--ink); }
 .ov-cards .table-wrap { border: 0; border-radius: 0; overflow: visible; }
 .ov-cards thead { display: none; }
 .ov-cards :is(table, td) { display: block; }
@@ -1012,8 +1033,8 @@ html.js article:not(.tabbed) .pane ~ .pane { display: none; }
 .ov-cards td:first-child a { color: var(--ink); text-decoration: none; }
 .ov-cards td:first-child a::after { content: ""; position: absolute; inset: 0; }
 .ov-cards tr:hover td:first-child a { color: var(--red-ink); }
-@media (max-width: 700px) { .content figure.ov { padding: 20px 18px; } :is(.ov-pair, .ov-three, .ov-cards tbody), .content .ov-sig ul { grid-template-columns: minmax(0, 1fr); } .content .ov-graph { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-sig > code span { white-space: normal; } }
-@media (prefers-reduced-motion: reduce) { .lane, .content .ov-steps li { animation: none; } .ov-cards tr { transition: none; } }
+@media (max-width: 700px) { .content figure.ov { padding: 20px 18px; } :is(.ov-pair, .ov-three, .ov-cards tbody), .content .ov-sig ul { grid-template-columns: minmax(0, 1fr); } .content .ov-graph { grid-template-columns: repeat(2, minmax(0, 1fr)); } .ov-sig > code span { white-space: normal; } .content .ov-life ol, .content .ov-wire { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .lane, .content .ov-steps li, .content .ov-stack li, .content .ov-life li { animation: none; } .ov-cards tr { transition: none; } }
 
 /* Glossary: the word on the left, its definition and a link on the right. */
 .gloss { display: grid; grid-template-columns: 210px minmax(0, 1fr); }
