@@ -1,0 +1,12 @@
+/// `apidocs`: the package site's API pages for the community repositories data/api-docs.txt
+/// lists, written by blooddoc.gen from a clone of each. `docsgen api` and the package site's
+/// hourly job both run it.
+Package {
+    name: "apidocs"
+    src: "."
+    deps: [
+        Dep { name: "blooddoc" }
+        Dep { name: "blooddoc.gen" }
+        Dep { name: "pkglib" }
+    ]
+}

@@ -11,6 +11,6 @@ Package {
         Dep { name: "docslib" }
         Dep { name: "blooddoc" }
         Dep { name: "blooddoc.gen" }
-        Dep { name: "pkglib" }
+        Dep { name: "apidocs" }
     ]
 }

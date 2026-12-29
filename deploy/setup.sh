@@ -28,6 +28,8 @@ Type=oneshot
 User=blooddocs
 WorkingDirectory=/var/lib/blood-docs
 Environment=HOME=/var/lib/blood-docs
+# The community packages the playground offers, from the package site on this machine.
+Environment=PLAY_PACKAGES=http://localhost:8100/packages/api/play.json
 ExecStart=/opt/blood-docs/bin/docsrelease site state
 TimeoutStartSec=90min
 Nice=10
@@ -60,7 +62,7 @@ Wants=network-online.target
 [Service]
 User=blooddocs
 WorkingDirectory=/var/lib/blood-docs/state
-Environment=DOCS_HOSTS=blood-docs.exe.xyz PACKAGES_PORT=8100 HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime
+Environment=DOCS_HOSTS=blood-docs.exe.xyz PACKAGES_PORT=8100 HOME=/var/lib/blood-docs PLAY_DIR=/var/lib/blood-docs/play BLOOD=/var/lib/blood-docs/state/toolchain/blood BLOOD_OFFLINE=1 WASMTIME=/opt/blood-docs/bin/wasmtime PLAY_PACKAGES=/var/lib/blood-docs/state/play-packages.json
 ExecStart=/opt/blood-docs/bin/docsmcp site 8000 dist
 Restart=always
 RestartSec=2

@@ -54,7 +54,7 @@ pub const JS: str = r##"// blooddoc: API reference pages. https://github.com/dbe
     const text = (s) => $(s, ex)?.textContent ?? ''
     const body = text('.bd-ex-body').split('\n').map((l) => (l ? '    ' + l : l)).join('\n')
     const parts = []
-    if (ex.dataset.dep) parts.push(`// blood pkg add ${ex.dataset.dep}`)
+    if (ex.dataset.dep) parts.push(`// ${ex.dataset.add || 'blood pkg add ' + ex.dataset.dep}`)
     if ($('.bd-ex-top', ex)) parts.push(text('.bd-ex-top') + '\n')
     parts.push(`${ex.dataset.main} {\n${body}\n}\n`)
     return parts.join('\n')

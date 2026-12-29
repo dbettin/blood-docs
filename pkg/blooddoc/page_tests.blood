@@ -62,7 +62,7 @@ test "a type's card holds its methods, each with a short signature and first sen
 test "examples become a runnable block, with the code above main kept apart" {
     let out = page(rendered(), Options { prefixes: ["std."], build: "/api/build", assets: "" })
     assert out.contains("<div class=\"bd-glance\" data-build=\"/api/build\">")
-    assert out.contains("<div class=\"bd-ex\" data-main=\"pub fn main()\" data-dep=\"csv\">")
+    assert out.contains("<div class=\"bd-ex\" data-main=\"pub fn main()\" data-dep=\"csv\" data-add=\"blood pkg add csv\">")
     assert out.contains("<pre class=\"bd-ex-code bd-ex-top\"><code>struct S {}</code></pre>")
     assert out.contains("<pre class=\"bd-ex-code bd-ex-body\"><code>let s = S {}</code></pre>")
     assert out.contains("class=\"bd-ex-run\"")

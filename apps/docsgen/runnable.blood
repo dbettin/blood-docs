@@ -105,7 +105,7 @@ priv fn utf16_prefix(s: str, n: u64) -> str {
 pub fn try_build(play_dir: str, code: str) -> Option<str> needs { std.sys.Fs, std.sys.Process, std.sys.Env } fails { std.sys.IoError } {
     if utf16_len(code) > MAX_PROGRAM { return .Some("program too long (32 KB max)") }
     std.sys.Fs.make_dir_all(play_dir)?
-    blooddoc.gen.write(std.path.join(play_dir, "package.blood"), docslib.play_manifest([]))?
+    blooddoc.gen.write(std.path.join(play_dir, "package.blood"), docslib.play_manifest([], []))?
     blooddoc.gen.write(std.path.join(play_dir, "main.blood"), "namespace play\n\n${docslib.playable(strip_namespace(code))}")?
     for step in docslib.PLAY_STEPS {
         let cmd = std.sys.command(blooddoc.gen.blood_path())

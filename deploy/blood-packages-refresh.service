@@ -12,7 +12,7 @@ WorkingDirectory=/var/lib/blood-packages
 Environment=HOME=/var/lib/blood-packages
 # The docs server on :8000 forwards /packages/ here, so the site lives under it.
 Environment=BASE=/packages
-# The compiler docsgen reads the API of the repositories in data/api-docs.txt with.
+# The compiler apidocs reads the API of the repositories in data/api-docs.txt with.
 Environment=BLOOD=/var/lib/blood-docs/state/toolchain/blood
 # GH_TOKEN=... for gh: a GitHub token that can read public repositories.
 EnvironmentFile=/etc/blood-packages/github.env

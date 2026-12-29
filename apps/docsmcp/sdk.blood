@@ -14,7 +14,7 @@ priv const SEARCH_DESC: str = "Searches the Blood docs (guides, language referen
 priv const READ_DESC: str = "Returns one docs page as Markdown, with its code examples, or one section of it. `slug` is a page name from list_pages or the `page` of a search_docs result (\"effects\", \"effects.md\" and \"effects.html#swap-a-service-in-a-test\" all work). `section` is a heading id or std item, such as the `section` of a search result or \"std.sys.Fs.read_text\". A page too long to return whole comes back as an outline of its sections. Links such as (cli.md#run) are other pages: pass them to read_page as they are."
 priv const LIST_DESC: str = "Lists every docs page by section, in reading order, as JSON: each section's name and its pages' slug, title and one-line summary. Call this to see what the docs cover before reading pages."
 priv const STD_DESC: str = "Looks up Blood standard library items by name and returns each one's exact signature and doc comment as Markdown, from the generated std reference. Accepts a full name (\"std.sys.Fs.read_text\"), a partial one (\"Fs.read_text\", \"read_text\", \"Vec.sort_by\") or a fragment; exact names come first, then suffix matches, then names containing the text. Shows up to 5 items in full and lists the rest."
-priv const RUN_DESC: str = "Compiles a Blood program with the docs' Blood release and runs it, as the playground on the docs site does. Send a whole file: a `pub fn main()`, or `test` blocks, which run in order. The program may print with std.sys.Stdio; it gets no files, network, clock, threads or C code, at most 128 MB of memory and 5 seconds. Returns status (ok, exit, compile_error, timeout, output_limit, trap, unavailable), exit_code, stdout and stderr (64 KB each at most), and the compiler's errors when it doesn't compile, with line numbers in your code. `packages` adds up to 4 of Blood's own packages, such as \"csv\" or \"toml\"."
+priv const RUN_DESC: str = "Compiles a Blood program with the docs' Blood release and runs it, as the playground on the docs site does. Send a whole file: a `pub fn main()`, or `test` blocks, which run in order. The program may print with std.sys.Stdio; it gets no files, network, clock, threads or C code, at most 128 MB of memory and 5 seconds. Returns status (ok, exit, compile_error, timeout, output_limit, trap, unavailable), exit_code, stdout and stderr (64 KB each at most), and the compiler's errors when it doesn't compile, with line numbers in your code. `packages` adds up to 4 of Blood's own packages, such as \"csv\" or \"toml\", or community packages the package index offers to the playground, such as \"bloody_mcp\"."
 priv const LESSONS_DESC: str = "Lists the lessons of the tour of Blood in order, by part: number, id and title. Each lesson is a few paragraphs and a short program."
 priv const LESSON_DESC: str = "Returns one tour lesson as Markdown: its text, its program, what the program prints, and the docs pages to read next. `lesson` is its id (\"ownership\") or number (\"13\"). The text often suggests a change to make; try it with run_lesson."
 priv const RUN_LESSON_DESC: str = "Runs a tour lesson's program, as run_code does, and says whether its output matches what the lesson expects. Pass `code` to run your own version of the lesson's program instead, such as the change its text suggests."
@@ -49,7 +49,7 @@ priv struct StdArgs {
 priv struct RunArgs {
     /// The whole program, e.g. "pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } { std.sys.Stdio.write_out(\"hi\\n\")? }". A `namespace` line is optional.
     code: str
-    /// Blood's own packages the program uses, e.g. ["csv"]; at most 4.
+    /// Packages the program uses, e.g. ["csv"]: Blood's own, or community ones the playground offers such as "bloody_mcp"; at most 4.
     packages: Vec<str> = []
 }
 
@@ -194,7 +194,7 @@ pub fn outline(p: Page) -> str {
 /// Builds and runs `code` with `packages`, or says why it won't.
 priv fn run_program(code: str, packages: [str]) -> Result<RunResult, str> needs { site.Builder } {
     if code.trim().is_empty() { return .Err("`code` is empty; send a whole program with a `pub fn main()` or `test` blocks.") }
-    let deps = match site.checked(code, std.text.join(packages.to_vec(), ",")) {
+    let deps = match site.checked(code, std.text.join(packages.to_vec(), ","), site.Builder.packages()) {
         .Ok(d) => d,
         .Err((_, why)) => return .Err(why.replace("X-Blood-Deps", "`packages`")),
     }

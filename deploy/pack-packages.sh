@@ -11,10 +11,11 @@ rm "$dir/up/pkgsbuild"; strip "$dir"/up/pkgs*
 cp deploy/blood-packages*.* "$dir/up/"
 tar -C "$dir/dist" --zstd -cf "$dir/up/dist.tar.zst" .
 # The job builds the site away from the repository, so the files both sites use go along in shared/.
-mkdir -p "$dir/site/shared/gen/std" "$dir/site/shared/assets"
+mkdir -p "$dir/site/shared/gen/std" "$dir/site/shared/assets" "$dir/site/shared/examples"
 (cd packages && cp -r assets content data gen home.html "$dir/site/")
 cp -r assets/fonts assets/site.css assets/reference.js assets/blood.svg assets/favicon.svg assets/hemo-mark.png assets/hemo.js assets/hemo.wasm assets/keys.js "$dir/site/shared/assets/"
 cp gen/std/index.json "$dir/site/shared/gen/std/"
+cp -r examples/api "$dir/site/shared/examples/"
 tar -C "$dir/site" --zstd -cf "$dir/up/site.tar.zst" .
 tar -C "$dir/up" -cf "$out" .
 ls -l "$out"

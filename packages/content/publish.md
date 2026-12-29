@@ -55,7 +55,9 @@ fn ex_parse() needs { std.sys.Stdio } fails { std.sys.IoError, mylib.Bad } {
 }
 ```
 
-The page shows the function's body under the item, as the body of a `main` with the same `needs` and `fails`.
+The page shows the function's body under the item, as the body of a `main` with the same `needs` and `fails`. If your repository has no `examples/api/` folder, the index uses one in the docs' repository, `examples/api/OWNER/REPO/`, when someone has written examples there.
+
+Readers can run the examples on the page, and agents can run code that uses your package with `run_code`. The program is compiled to WebAssembly and gets only stdout. That works when your package has no C code and depends only on Blood's own packages that need no capabilities, such as `jsonrpc` or `csv`. Your package itself gets `.Clock`, `.Random` and `.Scheduler`, which compile but reach nothing there. Pages for other packages show the examples without a Run button.
 
 ## Raise your score
 

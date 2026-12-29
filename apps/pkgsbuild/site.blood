@@ -241,6 +241,8 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     copy_tree(std.path.join(root, "assets"), std.path.join(dist, "assets"))?
     // The community API pages as blooddoc.gen wrote them, which the MCP server reads.
     if std.sys.Fs.exists(std.path.join(root, "gen/api"))? { copy_tree(std.path.join(root, "gen/api"), std.path.join(dist, "api"))? }
+    // Which of them the docs' playground may add; its server reads this file.
+    write(std.path.join(dist, "api/play.json"), std.json.encode(play_packages(root, community)?))?
     copy_tree(std.path.join(from, "assets/fonts"), std.path.join(dist, "assets/fonts"))?
     for name in ["site.css", "reference.js", "favicon.svg"] {
         let _ = std.sys.Fs.copy_file(std.path.join(from, "assets/$name"), std.path.join(dist, "assets/$name"))?

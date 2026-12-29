@@ -78,7 +78,14 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
         }
         if pkgsgen.run(["source", next_site.clone(), next_src.clone(), checkout, cache.clone()]) != 0 { return 1 }
         // API pages for the repositories in data/api-docs.txt. One that fails keeps its old pages.
-        if docsgen.run(["api", next_site.clone(), "$cache-api"]) != 0 { std.sys.Stdio.eprintln("pkgsjob: the API pages weren't refreshed") }
+        let api = try {
+            apidocs.gen_api(next_site, "$cache-api")?
+        } catch {
+            std.sys.IoError { kind, path } => "the API pages weren't refreshed: ${std.text.show(kind)}: $path",
+            std.Malformed { .. } => "the API pages weren't refreshed: a file is not valid UTF-8",
+            std.json.Bad { at, .. } => "the API pages weren't refreshed: bad JSON at byte $at",
+        }
+        std.sys.Stdio.eprintln("pkgsjob: $api")
         if pkgsbuild.run([next_site.clone(), next_dist.clone()]) != 0 { return 1 }
         swap_in(next_site, site)?
         swap_in(next_src, src)?

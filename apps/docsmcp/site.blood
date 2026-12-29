@@ -220,7 +220,17 @@ fn utf16_len(s: str) -> u64 {
 
 /// Where and with what playground programs are built: `env` is the compiler's environment, and
 /// `wasmtime` the runtime that runs them for MCP clients.
-pub struct Play { pub dir: str, pub blood: str, pub env: Vec<str>, pub wasmtime: str = "wasmtime" }
+/// `packages` is the file listing the community packages a program may add
+/// (`docslib.PlayPackages` as JSON), which docsrelease writes once it has fetched them, or "".
+pub struct Play { pub dir: str, pub blood: str, pub env: Vec<str>, pub wasmtime: str = "wasmtime", pub packages: str = "" }
+
+/// The community packages `play` offers: its list, or none when it has no list or can't read it.
+pub fn play_packages(play: Play) -> Vec<docslib.PlayPackage> needs { std.sys.Fs } {
+    if play.packages == "" { return [] }
+    let text = std.sys.Fs.read_text(play.packages) catch { _ => return [] }
+    let list: docslib.PlayPackages = std.json.decode(text) catch { _ => return [] }
+    list.packages
+}
 
 /// The result of one playground build.
 pub enum Built { Wasm(Vec<u8>), Refused(str), Busy }
@@ -260,6 +270,8 @@ pub shareable service Builder {
     fn build(code: str, deps: [str]) -> Built fails { std.sys.IoError }
     /// Builds `code` and runs it under wasmtime.
     fn run(code: str, deps: [str]) -> Ran fails { std.sys.IoError }
+    /// The community packages a program may add.
+    fn packages() -> Vec<docslib.PlayPackage>
 }
 
 /// The builder for `play`, with one lock around each build and run, and at most MAX_QUEUE of them
@@ -289,6 +301,8 @@ pub layer Builds(move play: Play): Builder needs { std.sys.Fs, std.sys.Process }
             }
         }
     }
+
+    fn packages() -> Vec<docslib.PlayPackage> { play_packages(play) }
 }
 
 /// The text a file holds, cut to MAX_OUTPUT bytes, or "" when there is none.
@@ -374,13 +388,13 @@ pub fn refusal(code: str) -> str {
 }
 
 /// Writes the program, or its tests as one, into the sandboxed `play` package and builds it to
-/// wasm32-wasip1. `deps` are Blood's own packages it adds, already checked by `docslib.play_deps`.
+/// wasm32-wasip1. `deps` are the packages it adds, already checked by `docslib.play_deps`.
 pub fn compile(play: Play, code: str, deps: [str]) -> Built needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
     std.sys.Fs.make_dir_all(play.dir)?
     // Every build shares the folder: a lock file from the last one must not carry over.
     let lock = std.path.join(play.dir, "package.lock")
     if std.sys.Fs.exists(lock)? { std.sys.Fs.remove(lock)? }
-    std.sys.write_text(std.path.join(play.dir, "package.blood"), docslib.play_manifest(deps))?
+    std.sys.write_text(std.path.join(play.dir, "package.blood"), docslib.play_manifest(deps, play_packages(play)))?
     std.sys.write_text(std.path.join(play.dir, "main.blood"), "namespace play\n\n${docslib.playable(strip_namespace(code))}")?
     // `build` looks only at what `main` reaches, so `check` goes first to find the other mistakes.
     for step in docslib.play_steps(deps) {
@@ -413,10 +427,14 @@ fn not_found() -> http.Response {
 }
 
 /// Why the playground won't take `code` with the packages `deps_header` names (its
-/// `X-Blood-Deps`, comma-separated): the HTTP status and the reason, or the packages.
-pub fn checked(code: str, deps_header: str) -> Result<Vec<str>, (u16, str)> {
-    let .Some(deps) = docslib.play_deps(deps_header) else {
-        return .Err((422, "X-Blood-Deps takes up to ${docslib.MAX_PLAY_DEPS} of Blood's own packages that need no capabilities: ${std.text.join(docslib.PLAY_DEPS.to_vec(), ", ")}"))
+/// `X-Blood-Deps`, comma-separated) and the community packages in `community`: the HTTP status
+/// and the reason, or the packages.
+pub fn checked(code: str, deps_header: str, community: [docslib.PlayPackage]) -> Result<Vec<str>, (u16, str)> {
+    let .Some(deps) = docslib.play_deps(deps_header, community) else {
+        let names: Vec<str> = []
+        for p in community { names.push(p.name.clone()) }
+        let extra = if names.is_empty() { "" } else { ", or these community packages: ${std.text.join(names, ", ")}" }
+        return .Err((422, "X-Blood-Deps takes up to ${docslib.MAX_PLAY_DEPS} of Blood's own packages that need no capabilities: ${std.text.join(docslib.PLAY_DEPS.to_vec(), ", ")}$extra"))
     }
     if utf16_len(code) > MAX_PROGRAM { return .Err((413, "program too long (32 KB max)")) }
     let why = refusal(code)
@@ -427,7 +445,7 @@ pub fn checked(code: str, deps_header: str) -> Result<Vec<str>, (u16, str)> {
 /// What POST /api/build answers for the program `body`. `deps_header` is its `X-Blood-Deps`, or "".
 pub fn build_response(body: [u8], deps_header: str) -> http.Response needs { Builder } {
     let code = std.text.from_utf8_lossy(body)
-    let deps = match checked(code, deps_header) {
+    let deps = match checked(code, deps_header, Builder.packages()) {
         .Ok(d) => d,
         // `http` always writes a content type here.
         .Err((status, why)) => return http.Response.bytes(status, std.bytes.of_str(why)).with_content_type("text/plain; charset=utf-8"),
@@ -541,5 +559,6 @@ pub fn play_from_env() -> Play needs { std.sys.Env } {
         blood: std.sys.Env.var("BLOOD") ?? std.path.join(home, ".blood/bin/blood"),
         env,
         wasmtime: std.sys.Env.var("WASMTIME") ?? "wasmtime",
+        packages: std.sys.Env.var("PLAY_PACKAGES") ?? "",
     }
 }

@@ -7,13 +7,15 @@ namespace blooddoc
 
 /// An item's example: the lines of a `main`, and the code they need above it (types, impls).
 /// `main` is the line that opens it, such as `pub fn main() needs { std.sys.Stdio } fails { .. }`.
-/// `dep` names a package of Blood's own the example adds, or is "".
+/// `dep` names the package the example adds, or is "". `add` is the command that adds it, or ""
+/// for `blood pkg add DEP`, which works for Blood's own.
 @derive(Eq, Show)
 pub struct Example {
     pub top: str
     pub body: str
     pub main: str
     pub dep: str
+    pub add: str = ""
 }
 
 /// One item of a reference page. `text` is the Markdown after its name, or for a trait
@@ -142,6 +144,7 @@ priv fn push_example_md(mut md: std.bytes.Bytes, e: Example) {
     if e.body.is_empty() { return }
     md.push_str("<p class=\"bd-example\" data-main=\"${attr_escape(e.main)}\"")
     if e.dep != "" { md.push_str(" data-dep=\"${attr_escape(e.dep)}\"") }
+    if e.add != "" { md.push_str(" data-add=\"${attr_escape(e.add)}\"") }
     if e.top != "" { md.push_str(" data-top") }
     md.push_str(">Example</p>\n\n")
     if e.top != "" { md.push_str("```blood show\n${e.top}\n```\n\n") }

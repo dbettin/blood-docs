@@ -286,7 +286,7 @@ priv fn fetch_play_deps(state: str, version: str) needs { std.sys.Fs, std.sys.Pr
     if text_or_empty(done) == want { return }
     let dir = std.path.join(state, "play-fetch")
     empty_dir(dir)?
-    std.sys.write_text(std.path.join(dir, "package.blood"), docslib.play_manifest(docslib.PLAY_DEPS))?
+    std.sys.write_text(std.path.join(dir, "package.blood"), docslib.play_manifest(docslib.PLAY_DEPS, []))?
     std.sys.write_text(std.path.join(dir, "main.blood"), "namespace play\n\npub fn main() {}\n")?
     let blood = std.path.join(state, "toolchain/blood")
     for step in docslib.play_steps(docslib.PLAY_DEPS) {
@@ -301,6 +301,56 @@ priv fn fetch_play_deps(state: str, version: str) needs { std.sys.Fs, std.sys.Pr
     std.sys.Fs.remove_tree(dir)?
     std.sys.write_text(done, want)?
     say("fetched ${docslib.PLAY_DEPS.len()} packages for the playground")
+}
+
+/// Downloads the community packages a playground program may add, from the list the package site
+/// serves at the URL in `$PLAY_PACKAGES`, and builds an empty program with each, as
+/// `fetch_play_deps` does for Blood's own. The ones that built go into state/play-packages.json,
+/// which the server offers, so it never offers one it can't build offline. Each is fetched once
+/// per release and commit; one that fails is logged and tried again next run.
+priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError } {
+    let url = std.sys.Env.var("PLAY_PACKAGES") ?? ""
+    if url == "" { return }
+    let list: docslib.PlayPackages = std.json.decode(download(url) ?? "") catch {
+        _ => {
+            say("can't read the playground's community packages from $url")
+            return
+        }
+    }
+    let done_file = std.path.join(state, "play-packages")
+    let done = text_or_empty(done_file).lines()
+    let kept: Vec<str> = []
+    let ready: Vec<docslib.PlayPackage> = []
+    let dir = std.path.join(state, "play-fetch")
+    let blood = std.path.join(state, "toolchain/blood")
+    for p in list.packages {
+        let key = "$version ${p.name} ${p.rev}"
+        let ok = done.contains(key)
+        if !ok {
+            empty_dir(dir)?
+            std.sys.write_text(std.path.join(dir, "package.blood"), docslib.play_manifest([p.name.clone()], list.packages))?
+            std.sys.write_text(std.path.join(dir, "main.blood"), "namespace play\n\npub fn main() {}\n")?
+            ok = true
+            for step in docslib.play_steps([p.name.clone()]) {
+                let argv: Vec<str> = [blood.clone()]
+                for a in step.split(" ") { argv.push(a.clone()) }
+                let r = run_in(dir, argv, [("NO_COLOR", "1")], 15)
+                if !r.ok {
+                    say("examples that use ${p.name} can't run yet: `blood $step` failed: ${"${r.out}${r.err}".trim()}")
+                    ok = false
+                    break
+                }
+            }
+            if ok { say("fetched ${p.name} at ${p.rev} for the playground") }
+        }
+        if ok {
+            kept.push(key)
+            ready.push(p.clone())
+        }
+    }
+    if std.sys.Fs.exists(dir)? { std.sys.Fs.remove_tree(dir)? }
+    std.sys.write_text(done_file, if kept.is_empty() { "" } else { "${std.text.join(kept, "\n")}\n" })?
+    std.sys.write_text(std.path.join(state, "play-packages.json"), std.json.encode(docslib.PlayPackages { packages: ready }))?
 }
 
 /// Installs `version`, regenerates what the site takes from the compiler and runs every example,
@@ -404,6 +454,7 @@ pub fn update(site: str, state: str, tools: str) -> str needs { std.sys.Fs, std.
         }
     }
     fetch_play_deps(state, if upgraded { newest.clone() } else { current.clone() })?
+    fetch_play_packages(state, if upgraded { newest.clone() } else { current.clone() })?
     let history = docslib.History { unreleased: unreleased(git_dir, newest)?, releases: found, held }
     let after = std.json.encode(history)
     if after != before { std.sys.write_text(file, after)? }

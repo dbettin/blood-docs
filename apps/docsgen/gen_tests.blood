@@ -18,7 +18,3 @@ test "runnable blocks and their JSON" {
     assert first_log_line("\u{1b}[31merror\u{1b}[0m at main.blood:4:2\nmore") == "error at main.blood:2:2"
     assert first_log_line("  3 | x") == "  1 | x"
 }
-
-test "api-docs.txt lists repositories, and nothing that could leave GitHub's owner/repo" {
-    assert api_repos("# a comment\ndbettin/bloody-mcp\n\n  me/thing  # mine\ndbettin/bloody-mcp\n../etc\na/b/c\nme/.git\nme/x;rm\n") == ["dbettin/bloody-mcp", "me/thing"]
-}

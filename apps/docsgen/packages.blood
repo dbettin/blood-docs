@@ -109,17 +109,6 @@ pub fn link_target(target: str, dir: str, tag: str) -> str {
     "$REPO/$kind/$tag/$path$hash"
 }
 
-/// Links into the std reference, from its index.json when it has been generated.
-priv fn std_links(root: str) -> Map<str, str> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
-    let out: Map<str, str> = Map.new()
-    let path = std.path.join(root, "gen/std/index.json")
-    if !std.sys.Fs.exists(path)? { return out }
-    let text = std.sys.Fs.read_text(path)?
-    let items = std.json.Cursor.new(text).field("items")?
-    while items.next_elem()? is .Some(x) { out.insert(x.index(0)?.as_str()?, x.index(1)?.as_str()?) }
-    out
-}
-
 /// Writes packages/gen/pkg/ under the repository `root` from the checkout `repo` of Blood's
 /// repository at the tag of the `blood` that runs; returns the summary line.
 pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Env, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad, blooddoc.gen.Failed } {
@@ -135,7 +124,7 @@ pub fn gen_packages(root: str, repo: str) -> str needs { std.sys.Fs, std.sys.Pro
         for it in blooddoc.gen.read_items(raw)? { all.push(it.clone()) }
         std.sys.Stdio.eprintln("mapped pkg/$d")
     }
-    let g = blooddoc.gen.group(blooddoc.gen.add_members(all, repo)?, { x => area_page("pkg", x) }, std_links(root)?)
+    let g = blooddoc.gen.group(blooddoc.gen.add_members(all, repo)?, { x => area_page("pkg", x) }, apidocs.std_links(root)?)
     let abouts = package_abouts(std.sys.Fs.read_text(std.path.join(repo, "pkg/README.md"))?)
     let out = std.path.join(root, "packages/gen/pkg")
     let lines: Map<str, u64> = Map.new()

@@ -1,0 +1,67 @@
+namespace examples.api_bloody_mcp
+
+// Examples for dbettin/bloody-mcp's API reference, until the repository has its own
+// examples/api folder. Each `/// NAME` function is shown on NAME's entry, with the code above it
+// back to the last example or `namespace` line.
+
+/// Runs every example in order: `blood run examples.api_bloody_mcp.main`.
+pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError } {
+    std.sys.Stdio.write_out("== bloody_mcp.handle\n")?
+    ex_handle()?
+    std.sys.Stdio.write_out("== bloody_mcp.Tool.new\n")?
+    ex_Tool_new()?
+    std.sys.Stdio.write_out("== bloody_mcp.CallToolResult.text\n")?
+    ex_CallToolResult_text()?
+    std.sys.Stdio.write_out("== bloody_mcp.peek_request\n")?
+    ex_peek_request()?
+}
+
+priv layer Greeter: bloody_mcp.Handler {
+    fn info() -> bloody_mcp.ServerInfo {
+        bloody_mcp.ServerInfo {
+            implementation: bloody_mcp.Implementation { name: "greeter", version: "1.0.0" },
+            capabilities: bloody_mcp.ServerCapabilities {}.with_tools(),
+        }
+    }
+
+    fn call_tool(params: bloody_mcp.CallToolParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
+        if params.name != "greet" { fail bloody_mcp.unknown_tool(params.name) }
+        bloody_mcp.CallToolResult.text("Hello!")
+    }
+}
+
+/// bloody_mcp.handle
+fn ex_handle() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError } {
+    let request = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"greet","_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#
+    let out = std.bytes.Bytes.new()
+    provide { Greeter } {
+        let handled = bloody_mcp.handle(request, mut out)
+        std.sys.Stdio.write_out("${std.text.show(handled)}\n")?
+    }
+    std.sys.Stdio.write_out("${out.to_str()?}\n")?
+}
+
+/// bloody_mcp.Tool.new
+fn ex_Tool_new() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError } {
+    let schema = r#"{"type":"object","properties":{"who":{"type":"string"}},"required":["who"]}"#
+    let tool = bloody_mcp.Tool.new("greet", "Says hello to someone", schema)
+    std.sys.Stdio.write_out("${tool.name}: ${tool.description ?? ""}\n")?
+    std.sys.Stdio.write_out("${std.json.encode(tool)}\n")?
+}
+
+/// bloody_mcp.CallToolResult.text
+fn ex_CallToolResult_text() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError } {
+    let ok = bloody_mcp.CallToolResult.text("3 files changed")
+    let bad = bloody_mcp.CallToolResult.error("no such branch")
+    std.sys.Stdio.write_out("${ok.text_content()}\n")?
+    std.sys.Stdio.write_out("${std.json.encode(bad)}\n")?
+}
+
+/// bloody_mcp.peek_request
+fn ex_peek_request() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError } {
+    let body = r#"{"jsonrpc":"2.0","id":7,"method":"resources/read","params":{"uri":"memo://hello"}}"#
+    if bloody_mcp.peek_request(body) is .Some(head) {
+        std.sys.Stdio.write_out("${head.method} ${head.name ?? "-"}\n")?
+    }
+    std.sys.Stdio.write_out("${std.text.show(bloody_mcp.peek_request("not json"))}\n")?
+}

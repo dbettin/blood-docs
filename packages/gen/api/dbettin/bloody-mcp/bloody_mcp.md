@@ -237,6 +237,15 @@ pub fn bloody_mcp.CallToolResult.text(move text: str) -> CallToolResult
 
 A successful result holding one text block.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f --path pkg/bloody_mcp --name bloody_mcp">Example</p>
+
+```blood show
+let ok = bloody_mcp.CallToolResult.text("3 files changed")
+let bad = bloody_mcp.CallToolResult.error("no such branch")
+std.sys.Stdio.write_out("${ok.text_content()}\n")?
+std.sys.Stdio.write_out("${std.json.encode(bad)}\n")?
+```
+
 <div class="ref-item" id="bloody_mcp-CallToolResult-text_content" data-of="bloody_mcp.CallToolResult"><a class="ref-name" href="#bloody_mcp-CallToolResult-text_content">bloody_mcp.CallToolResult.text_content</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f/pkg/bloody_mcp/types.blood#L357" target="_blank" rel="noopener" title="bloody_mcp.CallToolResult.text_content on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 ```blood sig
@@ -1290,6 +1299,15 @@ pub fn bloody_mcp.Tool.new(name: str, description: str, input_schema: str) -> To
 
 A tool named `name` described by `description`, taking arguments that match `input_schema`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f --path pkg/bloody_mcp --name bloody_mcp">Example</p>
+
+```blood show
+let schema = r#"{"type":"object","properties":{"who":{"type":"string"}},"required":["who"]}"#
+let tool = bloody_mcp.Tool.new("greet", "Says hello to someone", schema)
+std.sys.Stdio.write_out("${tool.name}: ${tool.description ?? ""}\n")?
+std.sys.Stdio.write_out("${std.json.encode(tool)}\n")?
+```
+
 <div class="ref-item" id="bloody_mcp-Tool-of" data-of="bloody_mcp.Tool"><a class="ref-name" href="#bloody_mcp-Tool-of">bloody_mcp.Tool.of</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f/pkg/bloody_mcp/args.blood#L74" target="_blank" rel="noopener" title="bloody_mcp.Tool.of on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
 
 ```blood sig
@@ -1516,6 +1534,34 @@ Answers one JSON-RPC message, appending the response (without a trailing newline
 Batches are refused: MCP sends one message at a time. Use `handle_with` to send what a tool
 reports through its `Context`.
 
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f --path pkg/bloody_mcp --name bloody_mcp" data-top>Example</p>
+
+```blood show
+priv layer Greeter: bloody_mcp.Handler {
+    fn info() -> bloody_mcp.ServerInfo {
+        bloody_mcp.ServerInfo {
+            implementation: bloody_mcp.Implementation { name: "greeter", version: "1.0.0" },
+            capabilities: bloody_mcp.ServerCapabilities {}.with_tools(),
+        }
+    }
+
+    fn call_tool(params: bloody_mcp.CallToolParams, mut _ctx: bloody_mcp.Context) -> bloody_mcp.CallToolResult fails { jsonrpc.RpcError } {
+        if params.name != "greet" { fail bloody_mcp.unknown_tool(params.name) }
+        bloody_mcp.CallToolResult.text("Hello!")
+    }
+}
+```
+
+```blood show
+let request = r#"{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"greet","_meta":{"io.modelcontextprotocol/protocolVersion":"2026-07-28","io.modelcontextprotocol/clientCapabilities":{}}}}"#
+let out = std.bytes.Bytes.new()
+provide { Greeter } {
+    let handled = bloody_mcp.handle(request, mut out)
+    std.sys.Stdio.write_out("${std.text.show(handled)}\n")?
+}
+std.sys.Stdio.write_out("${out.to_str()?}\n")?
+```
+
 <div class="ref-item" id="bloody_mcp-handle_with"><a class="ref-name" href="#bloody_mcp-handle_with">bloody_mcp.handle_with</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f/pkg/bloody_mcp/server.blood#L184" target="_blank" rel="noopener" title="bloody_mcp.handle_with on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 ```blood sig
@@ -1570,6 +1616,16 @@ pub fn bloody_mcp.peek_request(payload: [u8]) -> Option<RequestHead>
 
 Reads the routing fields of one JSON-RPC message, or `.None` when it isn't a JSON object
 with a string `method`.
+
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f --path pkg/bloody_mcp --name bloody_mcp">Example</p>
+
+```blood show
+let body = r#"{"jsonrpc":"2.0","id":7,"method":"resources/read","params":{"uri":"memo://hello"}}"#
+if bloody_mcp.peek_request(body) is .Some(head) {
+    std.sys.Stdio.write_out("${head.method} ${head.name ?? "-"}\n")?
+}
+std.sys.Stdio.write_out("${std.text.show(bloody_mcp.peek_request("not json"))}\n")?
+```
 
 <div class="ref-item" id="bloody_mcp-resource_not_found"><a class="ref-name" href="#bloody_mcp-resource_not_found">bloody_mcp.resource_not_found</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/13d7dd8b54e6ab5d3f05add9f3f143789c4cbb0f/pkg/bloody_mcp/server.blood#L95" target="_blank" rel="noopener" title="bloody_mcp.resource_not_found on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 

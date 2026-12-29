@@ -282,7 +282,10 @@ pub fn generate(root: str, out: str, o: Options) -> Generated needs { std.sys.Fs
         let install = install_command(o, p)
         if install != "" { md.push("```sh\n$install\n```\n\n") }
         md.push("## API\n\nGenerated with `blood map` and `blood show` from $version. Parameters borrow unless the signature says `mut` or `move`.\n\n")
-        md.push(if xs.is_empty() { "This package has no public items.\n" } else { item_sections(xs, g.home, src, examples) })
+        // An example adds its item's package, which Run asks the compile server for by name.
+        let mine: Map<str, blooddoc.Example> = Map.new()
+        for x in xs { if examples.lookup(x.name) is .Some(e) { mine.insert(x.name.clone(), blooddoc.Example { dep: p.name.clone(), add: install.clone(), ..e }) } }
+        md.push(if xs.is_empty() { "This package has no public items.\n" } else { item_sections(xs, g.home, src, mine) })
         write(std.path.join(out, "$slug.md"), md)?
         slugs.push(slug.clone())
         counts.push(count)

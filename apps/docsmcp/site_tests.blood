@@ -76,9 +76,9 @@ test "a run's status comes from wasmtime's exit and stderr" {
 }
 
 test "checked refuses what the playground refuses" {
-    assert checked("pub fn main() {}", "") == .Ok([])
-    assert checked("pub fn main() {}", "csv, toml") == .Ok(["csv", "toml"])
-    assert checked("pub fn main() {}", "http") is .Err((422, _))
-    assert checked("@budget(9)\npub fn main() {}", "") is .Err((422, _))
-    assert checked("x".repeat(32769), "") is .Err((413, _))
+    assert checked("pub fn main() {}", "", []) == .Ok([])
+    assert checked("pub fn main() {}", "csv, toml", []) == .Ok(["csv", "toml"])
+    assert checked("pub fn main() {}", "http", []) is .Err((422, _))
+    assert checked("@budget(9)\npub fn main() {}", "", []) is .Err((422, _))
+    assert checked("x".repeat(32769), "", []) is .Err((413, _))
 }

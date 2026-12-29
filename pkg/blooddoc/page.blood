@@ -21,6 +21,7 @@ pub struct Options {
 priv struct Ex {
     priv main: str
     priv dep: str
+    priv add: str
     priv top: str
     priv body: str
 }
@@ -197,12 +198,14 @@ priv fn push_example(mut out: std.bytes.Bytes, e: Ex, build: str) {
     let main = unescape(e.main)
     out.push_str("<div class=\"bd-ex\" data-main=\"${attr_escape(main)}\"")
     if e.dep != "" { out.push_str(" data-dep=\"${attr_escape(e.dep)}\"") }
+    let add = if e.add != "" { unescape(e.add) } else { "blood pkg add ${e.dep}" }
+    if e.dep != "" { out.push_str(" data-add=\"${attr_escape(add)}\"") }
     out.push_str("><div class=\"bd-ex-bar\"><span class=\"bd-ex-t\">Example</span>")
     out.push_str("<button type=\"button\" class=\"bd-ex-full\" aria-pressed=\"false\" title=\"Show the whole program\">main</button>")
     out.push_str("<button type=\"button\" class=\"bd-ex-copy\" title=\"Copy the whole program\">Copy</button>")
     if build != "" { out.push_str("<button type=\"button\" class=\"bd-ex-run\" title=\"Compile to WebAssembly and run it in your browser\"><span class=\"bd-tri\" aria-hidden=\"true\">▶</span> Run</button>") }
     out.push_str("</div>")
-    if e.dep != "" { out.push_str("<pre class=\"bd-ex-code bd-ex-dep\" hidden><code><span class=\"t-com\">// blood pkg add ${attr_escape(e.dep)}</span></code></pre>") }
+    if e.dep != "" { out.push_str("<pre class=\"bd-ex-code bd-ex-dep\" hidden><code><span class=\"t-com\">// ${attr_escape(add)}</span></code></pre>") }
     if e.top != "" { out.push_str("<pre class=\"bd-ex-code bd-ex-top\"><code>${e.top}</code></pre>") }
     out.push_str("<pre class=\"bd-ex-code bd-ex-head\" hidden><code>${docslib.highlight("$main {", "blood")}</code></pre>")
     out.push_str("<pre class=\"bd-ex-code bd-ex-body\"><code>${e.body}</code></pre>")
@@ -376,11 +379,12 @@ pub fn page(html: str, o: Options) -> str {
             // An example: its marker, then the code above `main` when it has some, then `main`'s.
             let main = attr(h, at, "data-main")
             let dep = attr(h, at, "data-dep")
+            let add = attr(h, at, "data-add")
             let after = docslib.find_from(h, at, b"</p>") + 4
             let (first, e1) = next_code(h, after)
             let has_top = has_attr(h, at, "data-top")
             let (second, e2) = if has_top { next_code(h, e1) } else { ("", e1) }
-            let ex = if has_top { Ex { main, dep, top: first, body: second } } else { Ex { main, dep, top: "", body: first } }
+            let ex = if has_top { Ex { main, dep, add, top: first, body: second } } else { Ex { main, dep, add, top: "", body: first } }
             if cur is .Some(k) { ents[k].ex = .Some(ex) }
             i = e2
         }
