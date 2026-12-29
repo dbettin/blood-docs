@@ -17,6 +17,8 @@ pub struct Shell {
     pub base: str = ""
     /// When the community list was scanned, from `updated_html`, or "".
     pub updated: str = ""
+    /// The files behind the page, for View source.
+    pub sources: Vec<pagelib.SourceFile> = []
 }
 
 /// The site's stylesheets, its scripts and Hemo-chan's files, as web_build named them.
@@ -26,6 +28,11 @@ pub struct Files {
     pub hemo_mark: str
     pub hemo_js: str
     pub hemo_wasm: str
+}
+
+/// Where a package's files are on GitHub.
+pub fn package_repo_url(l: pkglib.Listing) -> str {
+    if l.kind == "blood" { "https://github.com/anomalyco/blood/tree/${l.tag}/${l.path}" } else if l.path == "" { "https://github.com/${l.repo}" } else { "https://github.com/${l.repo}/tree/${l.rev}/${l.path}" }
 }
 
 /// The whole page, in the docs' frame, around what `body` draws. `nav` is the sidebar, from
@@ -50,6 +57,7 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         foot: "<p class=\"scanned\">Package code belongs to its authors and was not reviewed here.$scanned</p>"
         search_label: "Search packages"
         search_hint: "Search: csv, http, sqlite, Cursor…"
+        sources: s.sources.clone()
     }
     let a = pagelib.Assets { dir: "${s.base}/assets/", css: f.css.clone(), scripts: f.js.clone(), base: s.base.clone(), hemo_mark: f.hemo_mark.clone(), hemo_js: f.hemo_js.clone(), hemo_wasm: f.hemo_wasm.clone() }
     let d = pagelib.frame(frame, a, logo, nav, titles, body)
@@ -249,7 +257,7 @@ pub fn package_head(base: str, l: pkglib.Listing, s: pkglib.Score, md: str, page
 
     // Facts.
     out.push_str("<div class=\"table-wrap facts\"><table><tbody>")
-    let repo_url = if l.kind == "blood" { "https://github.com/anomalyco/blood/tree/${l.tag}/${l.path}" } else if l.path == "" { "https://github.com/${l.repo}" } else { "https://github.com/${l.repo}/tree/${l.rev}/${l.path}" }
+    let repo_url = package_repo_url(l)
     fact(mut out, "Source", "<a href=\"$base/src/${pkglib.page_path(l)}/\">Browse ${l.files} files here</a> · <a href=\"${pagelib.esc(repo_url)}\" target=\"_blank\" rel=\"noopener\">${pagelib.esc(if l.path == "" { l.repo.clone() } else { "${l.repo}/${l.path}" })}</a>")
     fact(mut out, "Version", if l.kind == "blood" { "Ships with Blood ${l.tag}" } else if l.tag != "" { "Tag <code>${pagelib.esc(l.tag)}</code>" } else if l.older_tag != "" { "Commit <code>${pagelib.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code> on the default branch. The newest tag, <code>${pagelib.esc(l.older_tag)}</code>, is older than this code." } else { "No release tag. The command above pins commit <code>${pagelib.esc(l.rev[0..std.num.min(12u64, l.rev.len())])}</code>." })
     fact(mut out, "License", if l.license != "" { pagelib.esc(l.license) } else { "None that GitHub recognises" })

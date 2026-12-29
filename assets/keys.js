@@ -35,6 +35,7 @@
     ['Everywhere', [
       [k('?'), 'Show or hide these shortcuts', '', '?'],
       [k('t'), 'Switch light or dark theme', '', 't', theme],
+      [k('.'), 'View the source of this page', '', '.'],
       [k('['), tour ? 'Previous lesson' : 'Previous page', tour || $('.pager') ? '' : 'Docs pages and the tour', '['],
       [k(']'), tour ? 'Next lesson' : 'Next page', tour || $('.pager') ? '' : 'Docs pages and the tour', ']'],
       [k('esc'), 'Close a dialog, the search or a list', '', 'escape'],
@@ -191,6 +192,7 @@
       c.hidden = false
       pending = setTimeout(endChord, 2000)
     } else if (e.key === 't') { e.preventDefault(); theme() }
+    else if (e.key === '.' && $('.src-btn')) { e.preventDefault(); $('.src-btn').click() }
     else if (e.key === '[' || e.key === ']') { e.preventDefault(); pager(e.key === '[' ? -1 : 1) }
   })
 

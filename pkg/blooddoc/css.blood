@@ -4,7 +4,7 @@ namespace blooddoc
 /// fonts (`--panel`, `--ink`, `--mono`, `--sans` and the like) and falls back to dark ones.
 pub const CSS: str = r##"/* blooddoc: API reference pages. https://github.com/dbettin/blood-docs/tree/main/pkg/blooddoc */
 :root {
-  --bd-bg: var(--bg, #0a0a0a); --bd-card: var(--panel, #141414); --bd-well: var(--bg-2, #0f0f0f); --bd-chip: var(--panel-2, #1a1a1a);
+  --bd-bg: var(--bg, #0a0a0a); --bd-card: var(--panel, #141414); --bd-well: var(--code-bg, var(--bg-2, #0f0f0f)); --bd-chip: var(--panel-2, #1a1a1a);
   --bd-line: var(--line, #242424); --bd-line-2: var(--line-2, #333);
   --bd-ink: var(--ink, #ededed); --bd-ink-2: var(--ink-2, #a8a8a8); --bd-ink-3: var(--ink-3, #8f8f8f);
   --bd-link: var(--red-ink, #ff5c73); --bd-ok: var(--ok, #5fd18b); --bd-ok-soft: var(--ok-soft, rgba(95, 209, 139, .12)); --bd-bad: var(--red-ink, #ff5c73);
@@ -14,7 +14,7 @@ pub const CSS: str = r##"/* blooddoc: API reference pages. https://github.com/db
 }
 [data-theme="light"] {
   --bd-trait: #7a3fd1; --bd-struct: #b5102b; --bd-enum: #b85a14; --bd-type: #8a6a00; --bd-fn: #1767b0; --bd-const: #23803a; --bd-service: #137a72;
-  --bd-well: #efe9de; --bd-shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 6px 20px rgba(60, 40, 20, .06);
+  --bd-well: var(--code-bg, #efe9de); --bd-shadow: 0 1px 2px rgba(60, 40, 20, .06), 0 6px 20px rgba(60, 40, 20, .06);
 }
 
 /* What an item is: a colored dot and a quiet label. */

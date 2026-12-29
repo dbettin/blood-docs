@@ -27,8 +27,11 @@
   --ink: #ededed; --ink-2: #a8a8a8; --ink-3: #8f8f8f;
   --red: #dc1f3a; --red-ink: #ff5c73; --red-soft: rgba(220, 31, 58, .14); --red-line: rgba(220, 31, 58, .45);
   --ok: #5fd18b; --ok-soft: rgba(95, 209, 139, .12);
-  --c-kw: #ff5a72; --c-ty: #f6b7c6; --c-str: #e3bf7f; --c-num: #84cfc6; --c-com: #8b8b8b;
-  --c-attr: #c6a3ff; --c-var: #f6b7c6; --c-fn: #ffffff; --c-op: #9a9a9a; --c-interp: #ff5a72;
+  /* Code is Hemo, after blood-lang.org's own colours: red keywords and bone strings on a
+     red-black ground. Every colour is at least 4.5:1 on --code-bg. */
+  --code-bg: #0d0809; --code-head: #130b0d; --code-line: #2a1b1e; --code-ln: #8f797d;
+  --c-kw: #ff4a60; --c-ty: #f0a6b4; --c-str: #dcc392; --c-num: #f2a07b; --c-com: #9e8c8f;
+  --c-attr: #d6a6c2; --c-var: #f0a6b4; --c-fn: #ffffff; --c-op: #b3a1a4; --c-interp: #ff8a93;
   --shadow: 0 20px 60px rgba(0, 0, 0, .6);
 }
 [data-theme="light"] {
@@ -38,8 +41,9 @@
   --ink: #161412; --ink-2: #57524b; --ink-3: #6b655c;
   --red: #c8102e; --red-ink: #a80e28; --red-soft: rgba(200, 16, 46, .09); --red-line: rgba(200, 16, 46, .35);
   --ok: #16683a; --ok-soft: rgba(31, 138, 76, .1);
-  --c-kw: #c8102e; --c-ty: #8a2d52; --c-str: #855708; --c-num: #11736a; --c-com: #6e675d;
-  --c-attr: #6b3fc4; --c-var: #8a2d52; --c-fn: #161412; --c-op: #6b655c; --c-interp: #c8102e;
+  --code-bg: #fbf7f2; --code-head: #f3ece4; --code-line: #e4d9cd; --code-ln: #76655f;
+  --c-kw: #b30f29; --c-ty: #8a1f3d; --c-str: #765210; --c-num: #9c3812; --c-com: #6c5f5a;
+  --c-attr: #7a3566; --c-var: #8a1f3d; --c-fn: #1c1314; --c-op: #5b504e; --c-interp: #b30f29;
   --shadow: 0 20px 60px rgba(60, 40, 20, .18);
 }
 
@@ -77,8 +81,10 @@ kbd { font: 11px/1 var(--mono); border: 1px solid var(--line-2); border-bottom-w
 .top-links a:hover { color: var(--ink); text-decoration: none; }
 .version { text-decoration: none;  color: var(--red-ink); border: 1px solid var(--red-line); padding: 2px 7px; border-radius: 3px; font-size: 12px; }
 .version:hover { background: var(--red-soft); }
-.theme-btn, .menu-btn { background: none; border: 0; color: var(--ink-2); cursor: pointer; padding: 6px; display: grid; place-items: center; }
-.theme-btn:hover { color: var(--ink); }
+.theme-btn, .menu-btn, .src-btn { background: none; border: 0; color: var(--ink-2); cursor: pointer; padding: 6px; display: grid; place-items: center; }
+.theme-btn:hover, .src-btn:hover { color: var(--ink); }
+/* View source needs source.js; without scripts the footer's Site source link is there instead. */
+html:not(.js) .src-btn { display: none; }
 .menu-btn { display: none; width: 34px; gap: 4px; }
 .menu-btn span { display: block; width: 18px; height: 2px; background: currentColor; }
 
@@ -150,8 +156,8 @@ a code { color: var(--red-ink); }
 .ext { font-size: .8em; margin-left: 2px; opacity: .7; }
 
 /* Code blocks */
-figure.code { margin: 22px 0 26px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
-figure.code figcaption { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); font: 12px/1 var(--mono); color: var(--ink-3); background: var(--bg-2); }
+figure.code { margin: 22px 0 26px; background: var(--code-bg); border: 1px solid var(--code-line); border-radius: var(--radius); overflow: hidden; }
+figure.code figcaption { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--code-line); font: 12px/1 var(--mono); color: var(--ink-3); background: var(--code-head); }
 figure.code .lang { letter-spacing: .06em; }
 figure.code .copy { margin-left: auto; background: none; border: 0; color: var(--ink-3); font: 12px var(--mono); cursor: pointer; padding: 2px 4px; }
 figure.code .copy:hover { color: var(--ink); }
@@ -161,14 +167,14 @@ figure.code pre { margin: 0; padding: 16px 18px; overflow-x: auto; font: 13.5px/
 .badge.ok::before { content: "✓ "; }
 .badge.refused { color: var(--red-ink); background: var(--red-soft); }
 .badge.refused::before { content: "✗ "; }
-.t-kw { color: var(--c-kw); }
+.t-kw { color: var(--c-kw); font-weight: 500; }
 .t-ty { color: var(--c-ty); }
 .t-str { color: var(--c-str); }
 .t-num { color: var(--c-num); }
 .t-com { color: var(--c-com); font-family: "OpenMono Kinky", var(--mono); font-style: italic; }
 .t-attr { color: var(--c-attr); }
 .t-variant { color: var(--c-var); }
-.t-fn { color: var(--c-fn); }
+.t-fn { color: var(--c-fn); font-weight: 500; }
 .t-op { color: var(--c-op); }
 .t-interp { color: var(--c-interp); }
 
@@ -301,7 +307,7 @@ td code.long { white-space: normal; }
 .tabs { display: flex; gap: 26px; margin-bottom: 12px; }
 .tabs button { background: none; border: 0; border-bottom: 2px solid var(--line-2); padding: 6px 1px; color: var(--ink-3); font: 500 13px var(--mono); letter-spacing: .12em; text-transform: uppercase; cursor: pointer; }
 .tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
-.tab-panel { display: flex; align-items: flex-start; gap: 14px; background: var(--panel); border: 1px solid var(--line); padding: 16px 18px; border-radius: var(--radius); }
+.tab-panel { display: flex; align-items: flex-start; gap: 14px; background: var(--code-bg); border: 1px solid var(--code-line); padding: 16px 18px; border-radius: var(--radius); }
 .tab-panel pre { margin: 0; flex: 1; min-width: 0; overflow-wrap: anywhere; font: 14px/1.7 var(--mono); white-space: pre-wrap; }
 .tab-panel .copy { background: none; border: 0; color: var(--ink-3); font: 13px var(--mono); cursor: pointer; }
 .tab-panel .copy:hover { color: var(--ink); }
@@ -354,7 +360,7 @@ a.agent-card:hover { background: var(--panel); text-decoration: none; }
 .explainer h3 .num { color: var(--red-ink); margin-right: 10px; }
 .explainer p { color: var(--ink-2); margin: 0 0 14px; font-size: 15.5px; }
 .explainer .more { font: 13px var(--mono); }
-.demo { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden; }
+.demo { background: var(--code-bg); border: 1px solid var(--code-line); border-radius: var(--radius); overflow: hidden; }
 .demo pre { margin: 0; padding: 16px 18px; font: 13.5px/1.7 var(--mono); overflow-x: auto; }
 .demo-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding: 10px 12px; border-bottom: 1px solid var(--line); background: var(--bg-2); font: 12px var(--mono); color: var(--ink-3); }
 .chip { font: 500 12.5px var(--mono); padding: 5px 10px; border: 1px solid var(--line-2); border-radius: 3px; background: transparent; color: var(--ink-2); cursor: pointer; }
@@ -748,7 +754,7 @@ a.name:hover code { color: var(--red-ink); border-color: var(--ink-3); backgroun
 .play-out.idle::before { content: attr(data-hint); color: var(--ink-3); }
 .play-pane { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); display: flex; flex-direction: column; min-height: 440px; overflow: hidden; }
 .play-cap { font: 12px var(--mono); color: var(--ink-3); padding: 8px 12px; border-bottom: 1px solid var(--line); background: var(--bg-2); }
-.play-editor { position: relative; flex: 1; }
+.play-editor { position: relative; flex: 1; background: var(--code-bg); }
 .play-editor pre, .play-editor textarea { position: absolute; inset: 0; margin: 0; padding: 14px 16px; font: 14px/1.65 var(--mono); tab-size: 4; white-space: pre; overflow: auto; border: 0; }
 .play-editor code { font: inherit; }
 .play-editor pre { pointer-events: none; color: var(--ink); scrollbar-width: none; }
@@ -1072,3 +1078,11 @@ figure.code .copy { margin-left: auto; }
 .content .mcp-install a { display: inline-flex; align-items: center; gap: 8px; padding: 8px 14px; background: var(--panel); border: 1px solid var(--line-2); border-radius: var(--radius); color: var(--ink); font: 500 13px var(--mono); text-decoration: none; }
 .content .mcp-install a::after { content: "↗"; color: var(--ink-3); }
 .content .mcp-install a:hover { border-color: var(--ink-3); background: var(--panel-2); text-decoration: none; }
+
+/* Source views (View source and the package site's source browser) use the code colours above,
+   with a gutter of line numbers. */
+.src-view { color: var(--ink); background: var(--code-bg); }
+.src-view .ln { background: var(--code-head); color: var(--code-ln); border-right: 1px solid var(--code-line); }
+.src-view ::selection { background: var(--red); color: #fff; }
+/* The line a link points at (#L12) glows like a fresh cut. */
+.src-view .ln a:target { color: var(--red-ink); background: var(--red-soft); border-radius: 3px; }

@@ -109,6 +109,7 @@ a Blood program that joins three words with commas and run it.
 | `list_lessons` | Lists the lessons of the [tour](tour/) in order |
 | `read_lesson` | Returns one lesson, by id or number: its text, its program and what the program prints |
 | `run_lesson` | Runs a lesson's program, or the agent's changed version of it, and says whether the output matches the lesson's |
+| `view_source` | Lists the files of this site's repository that make a page and returns the text of any one of them. `{"page": "mcp"}` lists this server's own code |
 
 Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs://effects`. Each lesson is `blood-docs://tour/<id>`, and `blood-docs://llms.txt` lists every page. The lessons come from the same file as the tour, so the server has each new lesson as soon as the site is rebuilt.
 
@@ -126,6 +127,12 @@ Every page is also a resource named `blood-docs://<slug>`, such as `blood-docs:/
 | Packages | Up to 4 of Blood's own packages that ask for no capabilities, such as `csv`, `toml` or `regex` |
 
 A program can have a `pub fn main()`, or `test` blocks, which run in order. Programs that use `@budget` or `@deriver` are refused, as in the playground. Builds take turns, so a run can wait a few seconds while someone else's compiles. If four are already ahead of it, `run_code` says the compiler is busy, and the agent has to try again.
+
+## View source
+
+Every page of the site has a View source button, the `</>` beside the theme button, and `.` opens it from the keyboard. It lists the files that make the page, from its Markdown to the Blood code that turns it into HTML, and shows each one highlighted with a link to it on GitHub. In the playground and the tour, the first file is the program in the editor. On a package page, the first is the package's own source. A std module page starts with the std files its items come from, and the HTTP, SQL and gRPC guides start with their package. Those files come from the [package index's source browser](packages/src/std/), which has Blood's standard library next to every package.
+
+`view_source` gives an agent the same lists. `{"page": "mcp"}` names the files of this server, and `{"path": "apps/docsmcp/sdk.blood"}` returns the one that defines its tools. Without MCP, each file is at `/source/PATH.txt`, such as [source/apps/docsmcp/sdk.blood.txt](source/apps/docsmcp/sdk.blood.txt), and [source/index.json](source/index.json) lists the files of every page.
 
 ## The package index
 

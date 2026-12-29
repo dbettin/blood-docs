@@ -1,7 +1,7 @@
 namespace pkgsgen
 
 // The source browser's files: a copy of each listed package's text files at the commit the site
-// read, under OUT/<page path>/, such as OUT/p/csv/csv.blood. The server reads them from there.
+// read, under OUT/<page path>/, such as OUT/p/csv/csv.blood, and Blood's std under OUT/std/. The server reads them from there.
 // Only regular files are copied, so a symlink in a stranger's repository can't bring in a file
 // from this machine.
 
@@ -66,5 +66,12 @@ pub fn gen_source(root: str, out: str, repo: str, cache: str) -> str needs { std
             pkgs += 1
         }
     }
-    "copied $files files of $pkgs packages to $out"
+    // Blood's standard library, from the same checkout, for the docs' std pages.
+    let std_from = std.path.join(repo, "std")
+    if std.sys.Fs.exists(std_from)? {
+        let skipped: Vec<str> = []
+        files += copy_source(std_from, std.path.join(out, "std"), "", true, mut skipped)?
+        if !skipped.is_empty() { std.sys.write_text(std.path.join(out, "std/.skipped"), "${std.text.join(skipped, "\n")}\n")? }
+    }
+    "copied $files files of $pkgs packages and std to $out"
 }
