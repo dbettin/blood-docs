@@ -791,6 +791,15 @@ html.js article:not(.tabbed) .pane ~ .pane { display: none; }
 .tabbed .pane > h2:first-child::before { display: none; }
 .tabbed .pane :is(h2, h3) { scroll-margin-top: 60px; }
 
+/* Install: one tab per system, like the tabs above but not stuck to the top. */
+.os-tabs { display: flex; gap: 24px; overflow-x: auto; scrollbar-width: none; margin: 22px 0 4px; border-bottom: 1px solid var(--line); scroll-margin-top: calc(var(--top) + 16px); }
+.os-tabs button { flex: none; display: flex; align-items: center; gap: 8px; min-height: 44px; background: none; border: 0; border-bottom: 2px solid transparent; margin-bottom: -1px; padding: 8px 1px 10px; color: var(--ink-3); font: 500 13px var(--mono); letter-spacing: .06em; cursor: pointer; }
+.os-tabs button:hover { color: var(--ink-2); }
+.os-tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--red); }
+.os-tabs svg { width: 16px; height: 16px; flex: none; fill: currentColor; }
+.os-tabbed .os > h3:first-child { margin-top: 24px; }
+@media (max-width: 420px) { .os-tabs { gap: 18px; } }
+
 /* Releases: major features, one collapsible entry per release. */
 .content details.rel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--panel); margin: 0 0 12px; }
 .content details.rel[open] { border-color: var(--line-2); }
