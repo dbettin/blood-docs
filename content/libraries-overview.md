@@ -19,7 +19,8 @@ The Blood project keeps about 90 packages of its own, including HTTP, SQL and na
 | Dates, random numbers and hashes | [`std.time`, `std.rand`, `std.hash`](dates-random-hashing) | std |
 | Log lines | [`std.Log`](logging) | std |
 | Command-line options | [`cli`](command-line-apps) | std |
-| An HTTP API or a SQL database | [`http`, `sql`](http-sql) | Blood's own |
+| An HTTP API | [`http`](http) | Blood's own |
+| A SQL database | [`sql`](sql) | Blood's own |
 | A window, or an app in the terminal | [`ui`, `tui`](native-ui) | Blood's own |
 | CSV, TOML, regex, images | [Included packages](batteries) | Blood's own |
 | Anything else | [Search the packages](packages/) | Both |
@@ -40,9 +41,10 @@ A package you add can't open files or use the network until you [grant it](capab
 | [Files and processes](files-processes) | Read, write, lock and run other programs |
 | [Logging](logging) | Log events and choose where they go |
 | [Dates, random numbers and hashing](dates-random-hashing) | Parse a date, pick a random number or hash some bytes |
-| [Included packages](batteries) | See every package the Blood project keeps |
 | [Command-line apps](command-line-apps) | Turn a struct into options and help text |
+| [Included packages](batteries) | See every package the Blood project keeps |
 | [Native UI](native-ui) | Draw on the desktop, in a browser or in a terminal |
-| [HTTP and SQL](http-sql) | Describe an API and query a database |
+| [HTTP APIs](http) | Describe an API and get its router and client |
+| [SQL](sql) | Query SQLite or PostgreSQL into structs |
 
 </div>

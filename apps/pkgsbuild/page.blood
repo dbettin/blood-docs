@@ -28,16 +28,12 @@ pub struct Files {
     pub hemo_wasm: str
 }
 
-/// The whole page, in the docs' frame, around what `body` draws. `modules` are the std module
-/// pages the sidebar lists.
-pub fn shell(s: Shell, f: Files, logo: str, modules: [str], body: (mut web.View<web.NoMsg>) -> ()) -> web.Document {
-    let nav: Vec<docslib.Section> = []
+/// The whole page, in the docs' frame, around what `body` draws. `nav` is the sidebar, from
+/// `docslib.nav_with`.
+pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut web.View<web.NoMsg>) -> ()) -> web.Document {
     let titles: Map<str, str> = Map.new()
-    for sec in docslib.nav() {
-        let one = sec.clone()
-        if one.is_ref { for m in modules { one.pages.push(m.clone()) } }
-        for slug in one.pages { titles.insert(slug.clone(), if docslib.is_module(slug) { slug.replace("std-", "std/") } else { docslib.nav_label(slug, "") }) }
-        nav.push(one)
+    for sec in nav {
+        for slug in sec.pages { titles.insert(slug.clone(), if docslib.is_module(slug) { slug.replace("std-", "std/") } else { docslib.nav_label(slug, "") }) }
     }
     let scanned = if s.updated == "" { "" } else { " Community packages were last scanned from GitHub ${s.updated}." }
     let frame = pagelib.Shell {

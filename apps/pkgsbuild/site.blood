@@ -151,11 +151,11 @@ priv fn push_entry(mut out: std.bytes.Bytes, first: bool, t: str, s: str, u: str
 }
 
 /// Renders a prose page from content/NAME.md.
-priv fn prose_page(mut ws: web_build.Site, f: Files, root: str, dist: str, base: str, updated: str, name: str, site: pagelib.Site, logo: str, slugs: [str], extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+priv fn prose_page(mut ws: web_build.Site, f: Files, root: str, dist: str, base: str, updated: str, name: str, site: pagelib.Site, logo: str, nav: [docslib.Section], extra: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let (title, description, body) = front(read_text(std.path.join(root, "content/$name.md"))?)
     let r = pagelib.render(site, pagelib.Doc { slug: name.clone() }, body)
     let article = "<div class=\"page-head\"><div class=\"eyebrow\">Blood packages</div></div><h1>${pagelib.esc(title)}</h1><p class=\"lede\">${pagelib.esc(description)}</p>\n${r.html.replace("<p>{{SCORE_PARTS}}</p>", extra)}"
-    ws.add_page("/$name.html", shell(Shell { title: "$title · Blood packages", description: description.clone(), md: "$base/$name.md", current: "${docslib.PACKAGES_URL}$name.html", body_class: "prose", base: base.clone(), updated: updated.clone() }, f, logo, slugs) { v => main_html(mut v, article, r.toc) })
+    ws.add_page("/$name.html", shell(Shell { title: "$title · Blood packages", description: description.clone(), md: "$base/$name.md", current: "${docslib.PACKAGES_URL}$name.html", body_class: "prose", base: base.clone(), updated: updated.clone() }, f, logo, nav) { v => main_html(mut v, article, r.toc) })
     write(std.path.join(dist, "$name.md"), "# $title\n\n> $description\n\n_${UNOFFICIAL}_\n\n${body.trim()}\n")?
     1
 }
@@ -203,6 +203,9 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         while is.next_elem()? is .Some(x) { items.insert(x.index(0)?.as_str()?, "$docs/${x.index(1)?.as_str()?}") }
     }
     links.insert("std", "$docs/std.html")
+    let own_topics: Vec<(str, str)> = []
+    for l in own { own_topics.push((l.name.clone(), l.category.clone())) }
+    let nav = docslib.nav_with(slugs, own_topics)
     for name in ["scoring", "publish"] { links.insert(name.clone(), "$base/$name.html") }
     // The API items of Blood's own packages, for links and for the search.
     let api: Vec<(str, str, str)> = []
@@ -299,7 +302,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         let toc: Vec<pagelib.TocEntry> = []
         for t in r.toc { toc.push(t.clone()) }
         toc.push(pagelib.TocEntry { depth: 2, id: "score", html: "Score" })
-        batch.add_page("/${pkglib.page_path(l)}.html", shell(Shell { title: "${l.name} · Blood packages", description: l.about.clone(), md: md.clone(), body_class: if has_api { "ref-page" } else { "" }, base: base.clone(), updated: updated.clone() }, files, logo, slugs) { v => main_html(mut v, article, toc) })
+        batch.add_page("/${pkglib.page_path(l)}.html", shell(Shell { title: "${l.name} · Blood packages", description: l.about.clone(), md: md.clone(), current: if l.kind == "blood" { docslib.package_href(l.name) } else { docslib.PACKAGES_URL }, body_class: if has_api { "ref-page" } else { "" }, base: base.clone(), updated: updated.clone() }, files, logo, nav) { v => main_html(mut v, article, toc) })
         held += 1
         if held == BATCH {
             flush(dist, mut batch)?
@@ -337,13 +340,13 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     for c in categories { cats.push_str("<option>${pagelib.esc(c)}</option>") }
     let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", pkglib.BLOOD_VERSION).replace("{{UPDATED}}", if updated == "" { "" } else { "<p class=\"hero-note scanned\">Last scanned from GitHub $updated.</p>" }).replace("{{CATEGORIES}}", pagelib.to_text(cats)).replace("{{OWN_CARDS}}", pagelib.to_text(cards_own)).replace("{{COMMUNITY_CARDS}}", pagelib.to_text(cards_community))
     let description = "Search and compare packages for the Blood language: Blood's own and community ones from GitHub, each with a score worked out from its source."
-    ws.add_page("/", shell(Shell { title: "Blood packages (unofficial)", description, body_class: "home", base: base.clone(), updated: updated.clone() }, files, logo, slugs) { v => raw(mut v, body) })
+    ws.add_page("/", shell(Shell { title: "Blood packages (unofficial)", description, body_class: "home", base: base.clone(), updated: updated.clone() }, files, logo, nav) { v => raw(mut v, body) })
 
     // The server fills this in for source pages.
-    ws.add_page("/_shell.html", shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body_class: "wide", base: base.clone(), updated: updated.clone() }, files, logo, slugs) { v => raw(mut v, "{{BODY}}") })
+    ws.add_page("/_shell.html", shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body_class: "wide", base: base.clone(), updated: updated.clone() }, files, logo, nav) { v => raw(mut v, "{{BODY}}") })
     let n = all.len() + 1
-    n += prose_page(mut ws, files, root, dist, base, updated, "scoring", site, logo, slugs, score_parts())?
-    n += prose_page(mut ws, files, root, dist, base, updated, "publish", site, logo, slugs, "")?
+    n += prose_page(mut ws, files, root, dist, base, updated, "scoring", site, logo, nav, score_parts())?
+    n += prose_page(mut ws, files, root, dist, base, updated, "publish", site, logo, nav, "")?
 
     let llms = std.bytes.Bytes.new()
     llms.push_str("# Blood packages\n\n> Unofficial community index of packages for the Blood programming language. Not affiliated with, endorsed by or maintained by the Blood language project or Anomaly. The official site is https://blood-lang.org.\n\n")

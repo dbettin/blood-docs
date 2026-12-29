@@ -109,7 +109,7 @@ test "null in JSON" {
 | `string \| null`, `String?` | `Option<str>` |
 | `x ?? y`, `x ?: y` | `x ?? y` |
 | `x!`, `x!!` | `x.get()?`, which fails with `NotFound` when there is no value |
-| A nullable SQL column | An `Option` field in your [`sql.Row`](http-sql) |
+| A nullable SQL column | An `Option` field in your [`sql.Row`](sql) |
 | A C pointer that may be `NULL` | An `Option` in the [`extern service`](ffi#null) |
 
 ## Result

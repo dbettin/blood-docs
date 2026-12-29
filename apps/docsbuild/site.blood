@@ -42,6 +42,16 @@ pub fn read_text(path: str) -> str needs { std.sys.Fs } fails { std.sys.IoError,
     std.sys.Fs.read_text(path)?
 }
 
+/// Blood's own packages from the package site's data, as (name, topic), or none without it.
+pub fn load_packages(root: str) -> Vec<(str, str)> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let out: Vec<(str, str)> = []
+    let path = std.path.join(root, "packages/data/blood.json")
+    if !exists(path) { return out }
+    let all: pkglib.Listings = std.json.decode(read_text(path)?)?
+    for l in all.packages { if l.kind == "blood" { out.push((l.name.clone(), l.category.clone())) } }
+    out
+}
+
 /// verified.json's results, or none without the file.
 pub fn load_verified(root: str) -> Map<str, pagelib.Verdict> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     let out: Map<str, pagelib.Verdict> = Map.new()

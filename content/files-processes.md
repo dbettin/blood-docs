@@ -239,7 +239,7 @@ test "a client and a server on the in-memory network" {
 
 Listening on port 0 picks any free port, and `local_port` returns its number. `ListenOptions` sets `backlog`, `reuse_addr`, `reuse_port` and `v6_only`. For UDP, make a socket with `Net.socket(family, .Datagram)`, `bind` it, and use `send_to` and `recv_from`. DNS lookups go through a separate service, `std.sys.Dns`.
 
-To wait on many sockets in one thread, register each one's descriptor with `std.sys.Poll` under a token. `wait` then returns the ones that are ready. It uses epoll on Linux and kqueue on macOS. Most programs don't need this; they're better served by the [`http`](http-sql) package, or by [tasks](structured-concurrency) that each block on one connection.
+To wait on many sockets in one thread, register each one's descriptor with `std.sys.Poll` under a token. `wait` then returns the ones that are ready. It uses epoll on Linux and kqueue on macOS. Most programs don't need this; they're better served by the [`http`](http) package, or by [tasks](structured-concurrency) that each block on one connection.
 
 ## In main
 

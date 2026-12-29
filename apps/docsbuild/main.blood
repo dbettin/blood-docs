@@ -83,9 +83,13 @@ priv fn app_page(root: str, shell: pagelib.Shell, a: pagelib.Assets, logo: str, 
     pagelib.bare(shell, a) { v => raw(mut v, page) }
 }
 
-/// A page that sends old links on to `to`, keeping what follows `#`.
-priv fn redirect(to: str, title: str) -> str {
-    "<!doctype html><meta charset=\"utf-8\"><title>$title</title><link rel=\"canonical\" href=\"$to\"><script>location.replace('$to' + location.hash)</script><noscript><meta http-equiv=\"refresh\" content=\"0; url=$to\"></noscript><p><a href=\"$to\">This page has moved</a>.</p>\n"
+/// A page that sends old links on to `to`, keeping what follows `#`. A link to one of the
+/// headings `moved` goes to `moved_to` instead.
+priv fn redirect(to: str, title: str, moved: [str], moved_to: str) -> str {
+    let ids: Vec<str> = []
+    for id in moved { ids.push("'$id'") }
+    let dest = if moved.is_empty() { "'$to'" } else { "([${std.text.join(ids, ",")}].includes(location.hash.slice(1))?'$moved_to':'$to')" }
+    "<!doctype html><meta charset=\"utf-8\"><title>$title</title><link rel=\"canonical\" href=\"$to\"><script>location.replace($dest + location.hash)</script><noscript><meta http-equiv=\"refresh\" content=\"0; url=$to\"></noscript><p><a href=\"$to\">This page has moved</a>.</p>\n"
 }
 
 priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sys.Stdio } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
@@ -101,14 +105,8 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         runnable: load_runnable(root)?,
         names: load_names(root, std_ref)?,
     }
-    let nav: Vec<docslib.Section> = []
-    for sec in docslib.nav() {
-        let s = sec.clone()
-        if s.is_ref && std_ref is .Some(r) {
-            for (_, slugs) in docslib.std_groups(r.pages) { for p in slugs { s.pages.push(p.clone()) } }
-        }
-        nav.push(s)
-    }
+    let modules: Vec<str> = if std_ref is .Some(r) { r.pages.clone() } else { [] }
+    let nav = docslib.nav_with(modules, load_packages(root)?)
     let pages = load_pages(root, nav, version)?
     let titles: Map<str, str> = Map.new()
     for p in pages { titles.insert(p.slug.clone(), p.title.clone()) }
@@ -188,11 +186,14 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     }
     // The tour used to be two pages and then tour.html, Missing features was called Not yet, Reference
     // was a section with an overview, and Defaults was a page whose facts now sit with what they are about.
-    ws.add_raw("learn.html", redirect("tour/", "A tour of Blood"))
-    ws.add_raw("tour.html", redirect("tour/", "A tour of Blood"))
-    ws.add_raw("not-yet.html", redirect("missing-features.html", "Missing features"))
-    ws.add_raw("defaults.html", redirect("security.html", "What Blood protects"))
-    ws.add_raw("reference.html", redirect("std.html", "Standard library"))
+    ws.add_raw("learn.html", redirect("tour/", "A tour of Blood", [], ""))
+    ws.add_raw("tour.html", redirect("tour/", "A tour of Blood", [], ""))
+    ws.add_raw("not-yet.html", redirect("missing-features.html", "Missing features", [], ""))
+    ws.add_raw("defaults.html", redirect("security.html", "What Blood protects", [], ""))
+    ws.add_raw("reference.html", redirect("std.html", "Standard library", [], ""))
+    // HTTP and SQL was one page until the sidebar gave each package its own guide. Its SQL
+    // headings went to sql.html, so links to them follow.
+    ws.add_raw("http-sql.html", redirect("http.html", "HTTP APIs", ["sql-into-structs", "parameters-in-sql-strings", "choosing-the-database", "transactions", "tables-filters-and-migrations", "batches-and-middleware", "errors-and-limits"], "sql.html"))
     if std_ref is .Some(r) {
         for item in r.items { index.push(Entry { t: item.0.clone(), s: "Standard library", u: item.1.clone(), x: item.2.clone() }) }
     }
