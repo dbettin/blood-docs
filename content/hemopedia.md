@@ -11,7 +11,7 @@ description: hemopedia writes API docs for any Blood package or workspace, the w
 |---|---|
 | `hemopedia` | The page layout: items by kind, each as a card with its example, and an index you can filter. Pure: it needs no capabilities |
 | `hemopedia.gen` | Reads a project with `blood map` and `blood show` and writes its pages. It runs `blood`, `git` and reads and writes files |
-| `hemopedia.mcp` | Search, lookup and read tools over the pages, for a [Bloody MCP](https://github.com/dbettin/bloody-mcp) server |
+| `hemopedia.mcp` | Search, lookup and read tools over the pages, for a [Bloody MCP](https://mcp.blooddocs.dev) server |
 | `hemopedia_cli` | The `hemopedia` command |
 
 ## Document a project

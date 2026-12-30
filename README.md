@@ -15,6 +15,7 @@
   <img alt="Unofficial" src="https://img.shields.io/badge/unofficial-not%20affiliated-444">
   <a href="LICENSE"><img alt="MIT license" src="https://img.shields.io/badge/license-MIT-444"></a>
   <a href="https://lab.blooddocs.dev/#z=VY9LS8NAFIX38ysOoYsEakxL7KKYFAQXrhU3KpLHTDsQ75R5aMow_12SNLXe5b3fuYfv6GoYq11j8aLUg9zDg7ZwmxyBMUE4VN03j6dVgptyPIlKdgZ-jgR4BgBSgFBilWXwI3P1EwFhhAi3WLPA2NHVEISvSlKcgDhvh5fGtqk5mfTZtlIhXKrm_ZN61FrpS2fHLXqzxStv7t0mL1HgbZUtcZdlS-TrjxESSqOHJPTmHJujnSSOAlaf4BEt_KTbJ7sQIaCpbHP485w0inIAKUAaWKVQy310dhvmn0D6o6Xln8rZOFoMXe8UJbuRDSywXw&n=Typed%20failures&run" title="Run a program with a typed failure in the Blood Lab"><img alt="Lab results" src="https://blooddocs.dev/assets/lab-badge.svg"></a>
+  <a href="https://hemopedia.blooddocs.dev"><picture><source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/dbettin/hemopedia/main/docs/assets/made-with-hemopedia-dark.svg"><img src="https://raw.githubusercontent.com/dbettin/hemopedia/main/docs/assets/made-with-hemopedia.svg" height="32" alt="Made with hemopedia"></picture></a>
 </p>
 
 <p align="center">
@@ -25,10 +26,10 @@
 </p>
 
 - **Tested examples.** 272 Blood examples are compiled, and their tests run, before the site is built. The ones that are wrong on purpose have to fail with the error the page names.
-- **A tour you can run.** 26 short lessons, from `main` to channels and property tests, and 28 deep dives for readers who want more on a topic, each with a program you can edit and run in the browser as WebAssembly. The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The playground works the same way.
+- **A tour you can run.** 26 short lessons, from `main` to channels and property tests, and 28 deep dives for readers who want more on a topic, each with a program you can edit and run in the browser as WebAssembly. The tour fills the whole window at `/tour/`, and it can be the home page of a host name of its own. The Lab works the same way.
 - **The whole standard library,** generated from the compiler and searchable down to single functions.
 - **Reference pages** for the `blood` command, the package format and the changelog, where you pick a release to see what changed.
-- **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. Agents can search the docs, read the tour, and compile and run Blood with it. [`/mcp.html`](https://mcp.blooddocs.dev/mcp.html) has the setup.
+- **Made for agents too.** Every page has a Markdown copy, and the site has an `llms.txt` and an MCP server at `/mcp`. Agents can search the docs, read the tour, and compile and run Blood with it. [`/mcp.html`](https://blooddocs.dev/mcp.html) has the setup.
 - **View source on every page.** The `</>` button in the top bar lists the files that make the page, from its Markdown to the Blood code that builds and serves it, highlighted and linked to GitHub. Std pages and package pages start with the Blood code they document. The MCP server's `view_source` tool returns the same files.
 - **A package index** in [`packages/`](packages/): search, a page and a score for each of over 3,000 Blood packages, their source, ratings and its own MCP server.
 - **Built with Blood.** The tools that build, test, serve and update the site are written in it.
@@ -46,19 +47,19 @@ blood test                               # the tools' own tests
 blood lint apps pkg                      # lint the tools, as CI does
 blood run docsverify.main                # compile and test every example, writes verified.json
 blood run docsbuild.main                 # write the site to dist/
-blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
+blood run docsmcp.main -- site 4321 dist # serve the site, the Lab and MCP
 ```
 
 | Package | What it does |
 |---|---|
-| `pkg/docslib` | Sidebar order, the changelog's data and the playground's package, shared by the others |
+| `pkg/docslib` | Sidebar order, the changelog's data and the Lab's package, shared by the others |
 | `pkg/pagelib` | The frame around every page, shared with the package site |
 | `apps/docsbuild` | The pages, search index, per-page Markdown, `llms.txt`, `sitemap.xml` and the View source copies in `source/` |
 | `apps/docsverify` | Compiles every example and runs its tests |
 | `apps/docsgen` | `std`, `packages`, `api`, `guide` and `runnable`: the pages in `gen/` and `packages/gen/`, and `data/runnable.json` |
 | `examples` | The API reference's examples, one file per page, as Blood that builds and runs: `blood run examples.std_time.main` |
 | `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
-| `apps/docsmcp` | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
+| `apps/docsmcp` | The web server, the Lab's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
 
 The API reference pages, the Markdown renderer and the code highlighting come from [hemopedia](https://hemopedia.blooddocs.dev), which has [its own repository](https://github.com/dbettin/hemopedia).
 
@@ -81,11 +82,11 @@ sh deploy/pack.sh
 
 It sets up the server on port 8000 and an [hourly job](#keeping-up-with-blood) that follows Blood's releases. Pushing to GitHub doesn't deploy anything: [CI](.github/workflows/ci.yml) only tests the tools and examples, builds the site, and checks that it's served.
 
-To run the server on its own, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the playground's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. The MCP server's `run_code` and `run_lesson` tools run the compiled program with [wasmtime](https://wasmtime.dev): `$WASMTIME` or `wasmtime` on the `PATH`. Without it, they compile the program and say they can't run it. `deploy/setup.sh` installs a pinned wasmtime next to the server. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
+To run the server on its own, build a binary once with `blood build docsmcp.main -o docsmcp`, then run `docsmcp site PORT DIST` from the site folder. It serves the site, the Lab's compile endpoint and the docs MCP server at `/mcp`, all on one port. `$PORT` overrides the port argument. The compile endpoint needs Linux, because it caps each compile with `prlimit`. The MCP server's `run_code` and `run_lesson` tools run the compiled program with [wasmtime](https://wasmtime.dev): `$WASMTIME` or `wasmtime` on the `PATH`. Without it, they compile the program and say they can't run it. `deploy/setup.sh` installs a pinned wasmtime next to the server. `apps/docsmcp` uses the [Bloody MCP SDK](https://github.com/dbettin/bloody-mcp), pinned to a commit from its `main` branch.
 
 Set `DOCS_HOSTS` to the host names people reach the server by, separated by commas, such as `docs.example.com`. `/mcp` answers `403` to any other name except `localhost`, which keeps other websites from reaching a server on your own machine. Pages on those hosts can call it from a browser.
 
-The tour is at `/tour/` on the docs. To serve it as the home page of its own name, such as `tour.example.com`, point that name at the same server and add it to `TOUR_HOSTS`, separated by commas like `DOCS_HOSTS`. A request for `/` on that name gets the tour, and every other path is the same file as on the docs. `PLAY_HOSTS` does the same for the playground, and `HEMOPEDIA_HOSTS` for the hemopedia page. A name in `SDK_HOSTS` serves the Bloody MCP SDK's docs site from the folder `SDK_DIR`, with the docs' own files for any path the folder lacks; without `SDK_DIR`, its `/` goes to the SDK's API docs on the package site. `/mcp` and `/packages/` are the same on every name. `MOVED_HOSTS` sends every request on an old name to the same path on a new one, written `old=new`. The live site uses tour.blooddocs.dev, lab.blooddocs.dev for the playground (play.blooddocs.dev moves there), hemopedia.blooddocs.dev and mcp.blooddocs.dev, whose `/mcp` is the docs MCP server. Run and the stylesheets work because they come from the same server. The tour's links to the docs go to `$DOCS_URL` at build time, `https://blooddocs.dev` by default. On `/tour/` they stay on the docs' own host.
+The tour is at `/tour/` on the docs. To serve it as the home page of its own name, such as `tour.example.com`, point that name at the same server and add it to `TOUR_HOSTS`, separated by commas like `DOCS_HOSTS`. A request for `/` on that name gets the tour, and every other path is the same file as on the docs. `PLAY_HOSTS` does the same for the Lab, and `HEMOPEDIA_HOSTS` for the hemopedia page. A name in `SDK_HOSTS` serves the Bloody MCP SDK's docs site from the folder `SDK_DIR`, with the docs' own files for any path the folder lacks; without `SDK_DIR`, its `/` goes to the SDK's API docs on the package site. `/mcp` and `/packages/` are the same on every name. `MOVED_HOSTS` sends every request on an old name to the same path on a new one, written `old=new`. The live site uses tour.blooddocs.dev, lab.blooddocs.dev for the Lab (play.blooddocs.dev moves there), hemopedia.blooddocs.dev and mcp.blooddocs.dev, whose `/mcp` is the docs MCP server. Run and the stylesheets work because they come from the same server. The tour's links to the docs go to `$DOCS_URL` at build time, `https://blooddocs.dev` by default. On `/tour/` they stay on the docs' own host.
 
 ## Keeping up with Blood
 
@@ -97,7 +98,7 @@ blood-web has no releases, so a [daily job](.github/workflows/blood-web.yml) fol
 
 The browser scripts in `assets/` are plain JavaScript.
 
-A new Blood install compiles its standard library for WebAssembly on the first playground build, which takes longer than the 20 s compile limit. Build any program with `blood build --target wasm32-wasip1` once after installing, or every Run fails until you do.
+A new Blood install compiles its standard library for WebAssembly on the first Lab build, which takes longer than the 20 s compile limit. Build any program with `blood build --target wasm32-wasip1` once after installing, or every Run fails until you do.
 
 ## License
 
