@@ -24,7 +24,7 @@
     pref.checked = get(OFF) !== '1'
     pref.addEventListener('change', () => {
       set(OFF, pref.checked ? null : '1')
-      note.textContent = pref.checked ? 'The next release will show when you open the docs.' : 'New releases won't show.'
+      note.textContent = pref.checked ? 'The next release will show when you open the docs.' : "New releases won't show."
     })
   }
 
