@@ -1,4 +1,4 @@
-namespace blooddoc.gen
+namespace leech.gen
 
 // String helpers for the compiler's output.
 

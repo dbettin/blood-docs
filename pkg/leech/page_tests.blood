@@ -1,4 +1,4 @@
-namespace blooddoc
+namespace leech
 
 priv fn head(id: str, name: str, of: str, members: str) -> str {
     let m = if members == "" { "" } else { "<a class=\"ref-of\" href=\"#of-$id\">$members</a>" }
@@ -39,7 +39,7 @@ test "every id on the page stays, on the card or method that holds it" {
     for id in want { assert got.contains(id) }
     assert after.starts_with("<p>intro</p><h2 id=\"all-items\">All items</h2>")
     let linked = page(before, Options { prefixes: [], build: "", assets: "/a/" })
-    assert linked.starts_with("<p>intro</p><link rel=\"stylesheet\" href=\"/a/blooddoc.css\"><script src=\"/a/blooddoc.js\" defer></script><h2 id=\"all-items\">")
+    assert linked.starts_with("<p>intro</p><link rel=\"stylesheet\" href=\"/a/leech.css\"><script src=\"/a/leech.js\" defer></script><h2 id=\"all-items\">")
     assert after.ends_with("<h2 id=\"files\"><a>#</a>Files</h2><table>files</table>")
 }
 

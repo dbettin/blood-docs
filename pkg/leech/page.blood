@@ -1,4 +1,4 @@
-namespace blooddoc
+namespace leech
 
 // A reference page's HTML, from what the Markdown renderer makes of `markdown`'s output: an index
 // of every item with its first sentence, then a card per item with its signature, its text, its
@@ -12,7 +12,7 @@ pub struct Options {
     /// Where the page's script POSTs an example to compile it to wasm32-wasip1, such as
     /// `/api/build`. "" leaves the Run button off.
     pub build: str
-    /// The folder `blooddoc.css` and `blooddoc.js` are served from, such as `assets/`, which the
+    /// The folder `leech.css` and `leech.js` are served from, such as `assets/`, which the
     /// page links to; "" when the site includes them itself.
     pub assets: str
 }
@@ -437,7 +437,7 @@ priv fn render(before: [u8], blocks: [Block], ents: [Entry], o: Options) -> str 
 
     let out = std.bytes.Bytes.with_capacity(before.len() * 2 + index.len())
     out.push_bytes(before)
-    if o.assets != "" { out.push_str("<link rel=\"stylesheet\" href=\"${attr_escape(o.assets)}blooddoc.css\"><script src=\"${attr_escape(o.assets)}blooddoc.js\" defer></script>") }
+    if o.assets != "" { out.push_str("<link rel=\"stylesheet\" href=\"${attr_escape(o.assets)}leech.css\"><script src=\"${attr_escape(o.assets)}leech.js\" defer></script>") }
     out.push_str("<h2 id=\"all-items\">All items</h2><div class=\"bd-glance\"${if o.build == "" { "" } else { " data-build=\"${attr_escape(o.build)}\"" }}><div class=\"bd-glance-top\">")
     out.push_str("<input type=\"search\" class=\"bd-filter\" placeholder=\"Filter $total items\" aria-label=\"Filter $total items\" autocomplete=\"off\" spellcheck=\"false\" hidden><div class=\"bd-chips\">")
     out.push_bytes(kinds.view_of())

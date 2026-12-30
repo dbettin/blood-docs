@@ -1,15 +1,15 @@
-# blooddoc
+# leech
 
-`blooddoc` writes API docs for any Blood package or workspace, the way `cargo doc` does for Rust. Point it at a project and it writes a page per package with every public type and function: its signature, its `///` comment, its example and a link to its line on GitHub. You get the pages as HTML to open in a browser and as Markdown, plus a search index and an `llms.txt`, and `blooddoc mcp` serves them to an agent. The unofficial [Blood docs](https://blood-docs.exe.xyz) use it for std, for Blood's own packages and for community packages on the [package site](../../packages/). It isn't affiliated with the Blood language project.
+`leech` writes API docs for any Blood package or workspace, the way `cargo doc` does for Rust. Point it at a project and it writes a page per package with every public type and function: its signature, its `///` comment, its example and a link to its line on GitHub. You get the pages as HTML to open in a browser and as Markdown, plus a search index and an `llms.txt`, and `leech mcp` serves them to an agent. The unofficial [Blood docs](https://blood-docs.exe.xyz) use it for std, for Blood's own packages and for community packages on the [package site](../../packages/). It isn't affiliated with the Blood language project.
 
-![std/time on the docs site](../../docs/assets/blooddoc.png)
+![std/time on the docs site](../../docs/assets/leech.png)
 
 | Package | What it does |
 |---|---|
-| `blooddoc` | The page layout: items by kind, each as a card with its example, and an index you can filter. Pure: it needs no capabilities |
-| `blooddoc.gen` | Reads a project with `blood map` and `blood show` and writes its pages. It runs `blood`, `git` and reads and writes files |
-| `blooddoc.mcp` | Search, lookup and read tools over the pages, for a [Bloody MCP](https://github.com/dbettin/bloody-mcp) server |
-| `blooddoc_cli` | The `blooddoc` command |
+| `leech` | The page layout: items by kind, each as a card with its example, and an index you can filter. Pure: it needs no capabilities |
+| `leech.gen` | Reads a project with `blood map` and `blood show` and writes its pages. It runs `blood`, `git` and reads and writes files |
+| `leech.mcp` | Search, lookup and read tools over the pages, for a [Bloody MCP](https://github.com/dbettin/bloody-mcp) server |
+| `leech_cli` | The `leech` command |
 
 ## Document a project
 
@@ -17,8 +17,8 @@ Build the command once from this repository, then run it on your project:
 
 ```sh
 git clone https://github.com/dbettin/blood-docs && cd blood-docs
-blood pkg fetch && blood build blooddoc_cli.main -o blooddoc
-./blooddoc ../mylib
+blood pkg fetch && blood build leech_cli.main -o leech
+./leech ../mylib
 ```
 
 It needs your project's dependencies fetched (`blood pkg fetch` in it) and writes `../mylib/docs/api/`. Open `index.html` there. It refuses to write into a folder that has files it didn't write.
@@ -41,14 +41,14 @@ Each package's page starts with what the doc comment above `Package {` in its `p
 Pass each guide with `--guide` and the pages become your project's whole docs site:
 
 ```sh
-./blooddoc ../mylib site --guide docs/start.md --guide docs/errors.md --style ../mylib/site/style
+./leech ../mylib site --guide docs/start.md --guide docs/errors.md --style ../mylib/site/style
 ```
 
 The menu lists the guides in the order you pass them, above the packages. A guide's first `#` heading is its title. Your README is the home page.
 
 Links between the guides, the README and your package folders open the page on the site. Images are copied next to the pages. Any other relative link goes to the file on GitHub at `--rev`. When a guide mentions a public item by its full name in backticks, such as `mylib.Parser`, the name links to its API card.
 
-GitHub doesn't color Blood code, so many projects mark it as `rust`. `blooddoc` colors those blocks as Blood. Mark real Rust as `rs`.
+GitHub doesn't color Blood code, so many projects mark it as `rust`. `leech` colors those blocks as Blood. Mark real Rust as `rs`.
 
 The README and guides keep their raw HTML, so only pass `--guide` for a project you trust.
 
@@ -56,10 +56,10 @@ The README and guides keep their raw HTML, so only pass `--guide` for a project 
 
 ## Serve them to an agent
 
-`blooddoc mcp OUT` is an MCP server over stdio for the pages in `OUT`. Add it to your agent like any stdio server:
+`leech mcp OUT` is an MCP server over stdio for the pages in `OUT`. Add it to your agent like any stdio server:
 
 ```sh
-claude mcp add mylib-api -- /path/to/blooddoc mcp /path/to/mylib/docs/api
+claude mcp add mylib-api -- /path/to/leech mcp /path/to/mylib/docs/api
 ```
 
 | Tool | What it returns |
@@ -68,31 +68,31 @@ claude mcp add mylib-api -- /path/to/blooddoc mcp /path/to/mylib/docs/api
 | `lookup_api` | A guide section by its name from `search_api`, or items by full name, or by the end of one such as `Client.call`: signature, whole doc comment, fields, methods and example |
 | `read_api` | One package's or guide's whole page. `index` is the overview |
 
-To give a server of your own the same tools, load the pages with `blooddoc.mcp.add_dir`. List `blooddoc.mcp.tools(...)` next to your tools, and pass a call to `blooddoc.mcp.call`, which returns `.None` for a tool that isn't one of its own. The package site's server at `/packages/mcp` does this for every community package that has an API reference.
+To give a server of your own the same tools, load the pages with `leech.mcp.add_dir`. List `leech.mcp.tools(...)` next to your tools, and pass a call to `leech.mcp.call`, which returns `.None` for a tool that isn't one of its own. The package site's server at `/packages/mcp` does this for every community package that has an API reference.
 
 ## Use the layout on your own pages
 
 ```sh
-blood pkg add github:dbettin/blood-docs --path=pkg/blooddoc --name=blooddoc
+blood pkg add github:dbettin/blood-docs --path=pkg/leech --name=leech
 ```
 
 It needs no capabilities. Its one dependency, `docslib`, comes from the same repository.
 
 It works in two steps, so the Markdown stays readable for agents and `blood`-style tools, and the HTML gets the layout.
 
-1. `blooddoc.markdown(items, file_url)` writes a page's items as Markdown: a section per kind, each type followed by its methods, then a table of files. An `Item` is what `blood --json map --sig --docs` and `blood show` tell you about a definition, plus its example.
-2. Render that Markdown with your own renderer, then pass the HTML to `blooddoc.page(html, options)`. It adds an index of every item with its first sentence and a filter, and turns each item into a card. Every id the Markdown gave an item stays, so links into the page keep working.
+1. `leech.markdown(items, file_url)` writes a page's items as Markdown: a section per kind, each type followed by its methods, then a table of files. An `Item` is what `blood --json map --sig --docs` and `blood show` tell you about a definition, plus its example.
+2. Render that Markdown with your own renderer, then pass the HTML to `leech.page(html, options)`. It adds an index of every item with its first sentence and a filter, and turns each item into a card. Every id the Markdown gave an item stays, so links into the page keep working.
 
 ```blood show
-let md = blooddoc.markdown(items, "https://github.com/me/thing/blob/v1.0.0/")
-let html = blooddoc.page(render(md), blooddoc.Options {
+let md = leech.markdown(items, "https://github.com/me/thing/blob/v1.0.0/")
+let html = leech.page(render(md), leech.Options {
     prefixes: ["thing."],   // the index shows `Parser` for `thing.Parser`
     build: "/api/build",    // where Run sends a program; "" leaves Run off
-    assets: "/assets/",     // where blooddoc.css and blooddoc.js are served
+    assets: "/assets/",     // where leech.css and leech.js are served
 })
 ```
 
-Serve `blooddoc.CSS` as `blooddoc.css` and `blooddoc.JS` as `blooddoc.js` from `assets`. The stylesheet reads your site's colors and fonts when it has them (`--panel`, `--ink`, `--mono`, `--sans` and the like) and falls back to dark ones. Set `data-theme="light"` on `<html>` for the light set.
+Serve `leech.CSS` as `leech.css` and `leech.JS` as `leech.js` from `assets`. The stylesheet reads your site's colors and fonts when it has them (`--panel`, `--ink`, `--mono`, `--sans` and the like) and falls back to dark ones. Set `data-theme="light"` on `<html>` for the light set.
 
 ## Examples
 
@@ -113,4 +113,4 @@ fn ex_count_rows() needs { std.sys.Stdio } fails { std.sys.IoError, csv.Error } 
 }
 ```
 
-`blooddoc.examples(source, dep)` reads them by item name; put each on its `Item`. On the page the function becomes the program's `main`, with the same `needs` and `fails`. The `main` button shows the whole program, Copy copies it, and Run POSTs it to `build`. A server that answers with a `wasm32-wasip1` module gets it run in a worker, with stdout and exit only, for at most 5 seconds. The docs site's server is `apps/docsmcp`. An example with a `dep` sends that package's name in an `X-Blood-Deps` header, and the whole program starts with a comment holding the command that adds it: `add` when it's set, or `blood pkg add DEP` for Blood's own packages. The docs site's server compiles Blood's own packages and the community packages the package index lists in its `api/play.json`.
+`leech.examples(source, dep)` reads them by item name; put each on its `Item`. On the page the function becomes the program's `main`, with the same `needs` and `fails`. The `main` button shows the whole program, Copy copies it, and Run POSTs it to `build`. A server that answers with a `wasm32-wasip1` module gets it run in a worker, with stdout and exit only, for at most 5 seconds. The docs site's server is `apps/docsmcp`. An example with a `dep` sends that package's name in an `X-Blood-Deps` header, and the whole program starts with a comment holding the command that adds it: `add` when it's set, or `blood pkg add DEP` for Blood's own packages. The docs site's server compiles Blood's own packages and the community packages the package index lists in its `api/play.json`.

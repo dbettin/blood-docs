@@ -1,11 +1,11 @@
-namespace blooddoc.gen
+namespace leech.gen
 
 // The generated Markdown as a folder of HTML pages that open from disk or any static host, like
-// `cargo doc`'s: a sidebar of packages, a search over every item, and blooddoc's cards.
+// `cargo doc`'s: a sidebar of packages, a search over every item, and leech's cards.
 
 /// The page shell's stylesheet: the docs site's colors and type, dark unless the reader's system
 /// asks for light.
-pub const SHELL_CSS: str = r##"/* blooddoc.gen: the page around blooddoc's cards. */
+pub const SHELL_CSS: str = r##"/* leech.gen: the page around leech's cards. */
 :root {
   --mono: "Open Mono", "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, Consolas, monospace; --sans: var(--mono);
   --bg: #0a0a0a; --bg-2: #0f0f0f; --panel: #141414; --panel-2: #1a1a1a; --line: #242424; --line-2: #333;
@@ -104,12 +104,12 @@ footer { padding: 24px 40px; border-top: 1px solid var(--line); color: var(--ink
 }
 "##
 
-/// The search box's script. It reads `window.blooddocIndex`, which assets/search.js sets: rows of
+/// The search box's script. It reads `window.leechIndex`, which assets/search.js sets: rows of
 /// name, URL and search text.
 pub const SHELL_JS: str = r##"(() => {
   const box = document.querySelector('.find input'), list = document.querySelector('.find ul');
   if (!box || !list) return;
-  const rows = window.blooddocIndex || [];
+  const rows = window.leechIndex || [];
   box.placeholder = 'Search ' + rows.length + ' items';
   box.setAttribute('aria-label', box.placeholder);
   let hits = [], at = -1;
@@ -224,7 +224,7 @@ pub fn shell(g: Generated, slug: str, title: str, article: str, toc: [pagelib.To
         }
         out.push_str("</nav>")
     }
-    out.push_str("</div><footer>Generated from the source with ${esc(g.version)} by blooddoc.</footer></body></html>\n")
+    out.push_str("</div><footer>Generated from the source with ${esc(g.version)} by leech.</footer></body></html>\n")
     std.text.from_utf8_lossy(out.view_of())
 }
 
@@ -270,11 +270,11 @@ pub fn write_html(out: str, g: Generated, build: str, style: str = "") needs { s
     }
     let assets = std.path.join(out, "assets")
     std.sys.Fs.make_dir_all(assets)?
-    write(std.path.join(assets, "blooddoc.css"), blooddoc.CSS)?
-    write(std.path.join(assets, "blooddoc.js"), blooddoc.JS)?
+    write(std.path.join(assets, "leech.css"), leech.CSS)?
+    write(std.path.join(assets, "leech.js"), leech.JS)?
     write(std.path.join(assets, "shell.css"), SHELL_CSS)?
     write(std.path.join(assets, "shell.js"), SHELL_JS)?
-    write(std.path.join(assets, "search.js"), "window.blooddocIndex = $items;\n")?
+    write(std.path.join(assets, "search.js"), "window.leechIndex = $items;\n")?
     if style != "" { copy_tree(style, std.path.join(assets, "style"))? }
     let all: Vec<str> = [OVERVIEW]
     for x in g.guides { all.push(x.slug.clone()) }
@@ -284,7 +284,7 @@ pub fn write_html(out: str, g: Generated, build: str, style: str = "") needs { s
         // Without guides the overview holds the README, whose HTML and images point at files that aren't here.
         let package = if g.slugs.contains(slug) { title.clone() } else { "" }
         let r = pagelib.render(site, pagelib.Doc { slug: slug.clone(), trusted: whole || slug != OVERVIEW, package }, body)
-        let article = if r.html.contains(blooddoc.START) { blooddoc.page(r.html, blooddoc.Options { prefixes: ["$title."], build: build.clone(), assets: "assets/" }) } else { r.html.clone() }
+        let article = if r.html.contains(leech.START) { leech.page(r.html, leech.Options { prefixes: ["$title."], build: build.clone(), assets: "assets/" }) } else { r.html.clone() }
         write(std.path.join(out, "$slug.html"), shell(g, slug, title, article, r.toc, style != ""))?
     }
 }

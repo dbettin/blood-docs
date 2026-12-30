@@ -1,4 +1,4 @@
-namespace blooddoc.gen
+namespace leech.gen
 
 // The public items of Blood code, from `blood --json map --sig --docs`, plus `blood --json show`
 // for what map leaves out: whole doc comments, service operations, trait methods, fields and
@@ -189,21 +189,21 @@ pub fn untrusted(md: str) -> str {
 /// The items of one page, by kind, each with its example from `examples` when it has one. Files
 /// and items link to `src`. Unless `trusted`, as for a community project, the signatures and doc
 /// comments are marked `untrusted`.
-pub fn item_sections(xs: Vec<Item>, home: Map<str, str>, src: Source, examples: Map<str, blooddoc.Example>, trusted: bool) -> str {
-    let items: Vec<blooddoc.Item> = []
+pub fn item_sections(xs: Vec<Item>, home: Map<str, str>, src: Source, examples: Map<str, leech.Example>, trusted: bool) -> str {
+    let items: Vec<leech.Item> = []
     for x in xs {
         let sig = clean_sig(x.sig)
         let text = if x.kind == "impl" {
             (if sig.starts_with("impl ") { sig[5..sig.len()].clone() } else { sig }).replace("<", "&lt;")
         } else {
-            let f = blooddoc.fence(sig)
+            let f = leech.fence(sig)
             let md = "${f}blood sig\n$sig\n$f\n\n${if x.doc.is_empty() { "" } else { "${link_refs(trim(x.doc), home)}\n\n" }}"
             if trusted { md } else { untrusted(md) }
         }
-        let example = examples.lookup(x.name) ?? blooddoc.no_example()
-        items.push(blooddoc.Item { name: x.name.clone(), kind: x.kind.clone(), file: x.file.clone(), url: source_url(src, x.file, x.name), text, example })
+        let example = examples.lookup(x.name) ?? leech.no_example()
+        items.push(leech.Item { name: x.name.clone(), kind: x.kind.clone(), file: x.file.clone(), url: source_url(src, x.file, x.name), text, example })
     }
-    blooddoc.markdown(items, source_url(src, "", ""))
+    leech.markdown(items, source_url(src, "", ""))
 }
 
 /// Items split into pages, with where each one's docs live.
@@ -227,7 +227,7 @@ pub fn group(items: Vec<Item>, page: (Item) -> str, move known: Map<str, str>) -
     for x in items {
         let a = page(x)
         if a == "" { continue }
-        let url = "$a.html#${blooddoc.anchor(x.name)}"
+        let url = "$a.html#${leech.anchor(x.name)}"
         let row = "["
         push_json_str(mut row, x.name)
         row.push(",")
@@ -240,7 +240,7 @@ pub fn group(items: Vec<Item>, page: (Item) -> str, move known: Map<str, str>) -
         if !groups.contains(a) { pages.push(a.clone()) }
         let _ = groups.update_or_insert(a, { => [x.clone()] }, { mut xs => xs.push(x.clone()) })
     }
-    pages.sort_by { x, y => blooddoc.locale_compare(x, y) }
+    pages.sort_by { x, y => leech.locale_compare(x, y) }
     Grouped { pages, items: groups, home, rows }
 }
 
@@ -257,9 +257,9 @@ pub fn write_index(out: str, slugs: [str], rows: [str]) needs { std.sys.Fs } fai
 
 /// The examples in the file `path`, by item, or none when there's no such file. `dep` is the
 /// package of Blood's own they use, or "".
-pub fn read_examples(path: str, dep: str) -> Map<str, blooddoc.Example> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+pub fn read_examples(path: str, dep: str) -> Map<str, leech.Example> needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     if !std.sys.Fs.exists(path)? { return Map.new() }
-    blooddoc.examples(std.sys.Fs.read_text(path)?, dep)
+    leech.examples(std.sys.Fs.read_text(path)?, dep)
 }
 
 /// Empties or creates the folder `out`.

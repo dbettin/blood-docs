@@ -1,0 +1,15 @@
+/// `leech_cli`: the `leech` command. `leech [PROJECT [OUT]]` writes a Blood project's API
+/// docs, and `leech mcp [OUT]` serves them to an agent over stdio. Run it with
+/// `blood run leech_cli.main -- ARGS`, or build it once with
+/// `blood build leech_cli.main -o leech`. `leech --help` lists the flags.
+Package {
+    name: "leech_cli"
+    src: "."
+    entry: "leech_cli.main"
+    deps: [
+        Dep { name: "leech.gen", caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "leech.mcp", caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "133dbf54d3cbd421cb2e9d8eedcc2becc9763625", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody_mcp.stdio", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "133dbf54d3cbd421cb2e9d8eedcc2becc9763625", path: "pkg/bloody_mcp/stdio" }, caps: [.Clock, .Process, .Random, .Scheduler, .Stdio] }
+    ]
+}

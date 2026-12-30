@@ -1,4 +1,4 @@
-namespace blooddoc
+namespace leech
 
 // A reference page's Markdown: items by what they are, Traits first, then types with their
 // methods in their entry, then functions and the rest, as Rust's docs order them. Each item links

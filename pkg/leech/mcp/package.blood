@@ -1,11 +1,11 @@
-/// `blooddoc.mcp`: the API docs `blooddoc.gen` wrote, for agents over MCP. Tools to search the
+/// `leech.mcp`: the API docs `leech.gen` wrote, for agents over MCP. Tools to search the
 /// items, look one up with its signature, doc and example, and read a package's page, to add to
 /// a server of your own or to serve on their own. Built on the Bloody MCP SDK.
 Package {
-    name: "blooddoc.mcp"
+    name: "leech.mcp"
     src: "."
     deps: [
-        Dep { name: "blooddoc" }
+        Dep { name: "leech" }
         Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "133dbf54d3cbd421cb2e9d8eedcc2becc9763625", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
         Dep { name: "jsonrpc", source: .Blood }
     ]

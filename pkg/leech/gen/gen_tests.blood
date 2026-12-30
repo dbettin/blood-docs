@@ -1,4 +1,4 @@
-namespace blooddoc.gen
+namespace leech.gen
 
 test "signatures read as gen-std.mjs writes them" {
     assert clean_sig("pub fn r#test( a: u8,\n   b: u8, ) -> u8 ") == "pub fn test(a: u8, b: u8) -> u8"
@@ -82,8 +82,8 @@ test "the command's arguments" {
 /// rendered as trusted.
 priv fn community_page(x: Item, trusted: bool) -> str {
     let site = pagelib.Site { version: "", pages: Map.new(), verified: Map.new(), runnable: Set.new(), names: pagelib.Names { docs: "", items: Map.new(), modules: Set.new(), commands: Set.new(), codes: Set.new() } }
-    let md = "${blooddoc.START}\n\n${item_sections([x.clone()], Map.new(), Source { repo: "", rev: "", lines: Map.new() }, Map.new(), trusted)}"
-    blooddoc.page(pagelib.render(site, pagelib.Doc { slug: "evil" }, md).html, blooddoc.Options { prefixes: ["evil."], build: "/api/build", assets: "" })
+    let md = "${leech.START}\n\n${item_sections([x.clone()], Map.new(), Source { repo: "", rev: "", lines: Map.new() }, Map.new(), trusted)}"
+    leech.page(pagelib.render(site, pagelib.Doc { slug: "evil" }, md).html, leech.Options { prefixes: ["evil."], build: "/api/build", assets: "" })
 }
 
 test "a community project's comments and signatures add no HTML to its page" {

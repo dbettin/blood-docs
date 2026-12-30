@@ -1,4 +1,4 @@
-namespace blooddoc.gen
+namespace leech.gen
 
 // Where each definition starts in a project's source, so the reference can link to its line.
 

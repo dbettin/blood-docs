@@ -1,9 +1,9 @@
-/// `blooddoc`: API reference pages for Blood code, the layout the unofficial Blood docs use for
+/// `leech`: API reference pages for Blood code, the layout the unofficial Blood docs use for
 /// std and for packages. `markdown` writes a page's items by kind, Traits first, each with its
 /// example; `page` turns the rendered HTML into cards with an index, methods inside their type,
 /// and examples you can run. Pure: no capabilities.
 Package {
-    name: "blooddoc"
+    name: "leech"
     src: "."
     caps: []
     deps: [

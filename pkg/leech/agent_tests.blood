@@ -1,4 +1,4 @@
-namespace blooddoc
+namespace leech
 
 test "agent_markdown turns the site's HTML into Markdown and leaves code alone" {
     let md = "# Fs\n\n<div class=\"ref-item\" id=\"std-sys-Fs-read\"><a class=\"ref-name\" href=\"#std-sys-Fs-read\">std.sys.Fs.read</a><a class=\"ref-of\" href=\"#of\">2 methods</a><a class=\"ref-src\" href=\"https://github.com/x/fs.blood#L9\" target=\"_blank\">std/sys/fs.blood ↗</a></div>\n\n<p class=\"bd-example\" data-main=\"pub fn main() needs { std.sys.Stdio }\">Example</p>\n\n```blood\nlet v: Vec<u8> = [] // <div> stays\n```\n\n<p class=\"ref-impls\"><code id=\"a\">std.Eq for X</code> <code id=\"b\">std.Show for X</code></p>\n\n<figure class=\"ov\" aria-label=\"A task waits.\">\n<div><b>main</b></div>\n<figcaption>The block waits for <code>t</code>.</figcaption>\n</figure>\n\n\n\n| Cell | <i class=\"y\">Yes</i> | Yes<small>Bloodier</small> |\n\n<a class=\"ed-card\" href=\"#zed\"><span class=\"ed-head\"><b>Zed</b></span><span class=\"ed-chip\">Highlighting only</span></a>\n\nA `Vec<T>` and Vec<T> &amp; more.\n"

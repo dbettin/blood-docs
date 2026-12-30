@@ -127,8 +127,11 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     std.sys.Fs.make_dir_all(dist)?
     let assets = std.path.join(root, "assets")
     copy_tree(assets, std.path.join(dist, "assets"))?
-    std.sys.write_text(std.path.join(dist, "assets/blooddoc.css"), blooddoc.CSS)?
-    std.sys.write_text(std.path.join(dist, "assets/blooddoc.js"), blooddoc.JS)?
+    std.sys.write_text(std.path.join(dist, "assets/leech.css"), leech.CSS)?
+    std.sys.write_text(std.path.join(dist, "assets/leech.js"), leech.JS)?
+    // leech was called blooddoc; a page cached from then still loads these.
+    std.sys.write_text(std.path.join(dist, "assets/blooddoc.css"), leech.CSS)?
+    std.sys.write_text(std.path.join(dist, "assets/blooddoc.js"), leech.JS)?
 
     let ws = web_build.Site.new(dist)
     ws.origin = ORIGIN

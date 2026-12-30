@@ -48,7 +48,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
             std.sys.Stdio.eprintln("docsgen: bad JSON at byte $at: expected $expected")
             1
         }
-        blooddoc.gen.Failed { why } => {
+        leech.gen.Failed { why } => {
             std.sys.Stdio.eprintln("docsgen: $why")
             1
         }

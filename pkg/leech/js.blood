@@ -1,10 +1,10 @@
-namespace blooddoc
+namespace leech
 
-/// The script `page`'s HTML needs, as `assets/blooddoc.js`: the index's filter, opening a method
+/// The script `page`'s HTML needs, as `assets/leech.js`: the index's filter, opening a method
 /// a link points at, and the examples' buttons. Run POSTs the whole program to the page's build
 /// URL and runs the wasm32-wasip1 module it gets back in a worker, with only `fd_write` and
 /// `proc_exit`, for at most 5 s.
-pub const JS: str = r##"// blooddoc: API reference pages. https://github.com/dbettin/blood-docs/tree/main/pkg/blooddoc
+pub const JS: str = r##"// leech: API reference pages. https://github.com/dbettin/blood-docs/tree/main/pkg/leech
 (() => {
   const $ = (s, el = document) => el.querySelector(s)
   const $$ = (s, el = document) => [...el.querySelectorAll(s)]

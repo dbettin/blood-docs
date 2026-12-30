@@ -103,7 +103,7 @@ pub fn push_filter(mut out: std.bytes.Bytes, what: str) {
 
 /// Lines that mark a part of a trusted page's Markdown as written by someone nobody here
 /// reviewed, such as a community package's doc comments. pagelib renders that part as it renders
-/// a README, and blooddoc's agent Markdown keeps it as text. Each is a line of its own with blank
+/// a README, and leech's agent Markdown keeps it as text. Each is a line of its own with blank
 /// lines around it. Whoever writes the part between them must take `<!--` out of it, so that it
 /// can't end the part itself.
 pub const UNTRUSTED_START: str = "<!-- untrusted -->"
