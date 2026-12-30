@@ -20,33 +20,51 @@ pub fn skip_source_dir(name: str) -> bool {
 }
 
 /// Copies one package folder. Below the top, folders that hold their own package.blood are left
-/// out unless `whole`: they are separate packages with their own pages.
-priv fn copy_source(from: str, to: str, rel: str, whole: bool, mut skipped: Vec<str>) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
+/// out unless `whole`: they are separate packages with their own pages. With `link`, the files are
+/// hard-linked rather than copied, which takes no more disk space. That is only for the clone
+/// cache: the scan removes files there and clones new ones, but never writes into one, so a linked
+/// file can't change under the source browser.
+priv fn copy_source(from: str, to: str, rel: str, whole: bool, link: bool, mut skipped: Vec<str>) -> u64 needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
     let n: u64 = 0
+    let files: Vec<str> = []
     for e in std.sys.Fs.list(from)? {
         let src = std.path.join(from, e.name)
         let here = if rel == "" { e.name.clone() } else { "$rel/${e.name}" }
         if e.kind is .Dir {
             if skip_source_dir(e.name) { continue }
             if !whole && std.sys.Fs.list(src)?.any({ c => c.name == "package.blood" }) { continue }
-            n += copy_source(src, std.path.join(to, e.name), here, whole, mut skipped)?
+            n += copy_source(src, std.path.join(to, e.name), here, whole, link, mut skipped)?
         } else if e.kind is .File && is_source_file(e.name) {
             let st = std.sys.Fs.lstat(src)?
             if st.len > MAX_SOURCE_FILE {
                 skipped.push(here)
                 continue
             }
-            std.sys.Fs.make_dir_all(to)?
-            let _ = std.sys.Fs.copy_file(src, std.path.join(to, e.name))?
-            n += 1
+            files.push(e.name.clone())
         }
     }
-    n
+    if files.is_empty() { return n }
+    std.sys.Fs.make_dir_all(to)?
+    // One `ln` for the folder; -P links a symlink itself, never what it points to.
+    if link {
+        let args: Vec<str> = ["-P", "--"]
+        for f in files { args.push(std.path.join(from, f)) }
+        args.push(to.clone())
+        let linked = try { let _ = run_cmd("ln", args, "")?; true } catch { Failed { .. } => false }
+        if linked { return n + files.len() }
+    }
+    for f in files {
+        // A file `ln` already made before it failed is copied over.
+        let dest = std.path.join(to, f)
+        if std.sys.Fs.exists(dest)? { std.sys.Fs.remove(dest)? }
+        let _ = std.sys.Fs.copy_file(std.path.join(from, f), dest)?
+    }
+    n + files.len()
 }
 
 /// Writes the snapshot into `out` from Blood's checkout `repo` and the clone cache `cache`, both
 /// at the commits in data/; returns the summary line.
-pub fn gen_source(root: str, out: str, repo: str, cache: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+pub fn gen_source(root: str, out: str, repo: str, cache: str) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
     if std.sys.Fs.exists(out)? { std.sys.Fs.remove_tree(out)? }
     std.sys.Fs.make_dir_all(out)?
     let files: u64 = 0
@@ -61,7 +79,7 @@ pub fn gen_source(root: str, out: str, repo: str, cache: str) -> str needs { std
             let to = std.path.join(out, pkglib.page_path(l))
             std.sys.Fs.make_dir_all(to)?
             let skipped: Vec<str> = []
-            files += copy_source(from, to, "", l.kind == "blood", mut skipped)?
+            files += copy_source(from, to, "", l.kind == "blood", l.kind != "blood", mut skipped)?
             if !skipped.is_empty() { std.sys.write_text(std.path.join(to, ".skipped"), "${std.text.join(skipped, "\n")}\n")? }
             pkgs += 1
         }
@@ -70,7 +88,7 @@ pub fn gen_source(root: str, out: str, repo: str, cache: str) -> str needs { std
     let std_from = std.path.join(repo, "std")
     if std.sys.Fs.exists(std_from)? {
         let skipped: Vec<str> = []
-        files += copy_source(std_from, std.path.join(out, "std"), "", true, mut skipped)?
+        files += copy_source(std_from, std.path.join(out, "std"), "", true, false, mut skipped)?
         if !skipped.is_empty() { std.sys.write_text(std.path.join(out, "std/.skipped"), "${std.text.join(skipped, "\n")}\n")? }
     }
     "copied $files files of $pkgs packages and std to $out"
