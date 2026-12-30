@@ -150,6 +150,14 @@ rel=https://github.com/anomalyco/blood/releases
 notes=$(curl -fsS --retry 3 --max-time 60 "https://api.github.com/repos/anomalyco/blood/releases/tags/v$v" | jq -r .body)
 # Older releases have no upgrade sheet.
 upgrade=$(curl -fsSL --retry 3 --max-time 60 "$rel/download/v$v/UPGRADE.md" || echo "This release has no upgrade sheet. The changes page lists what changed.")
+# Blood's own docs: docs/ holds the guides and site/ is blood-lang.org. The release job keeps a
+# clone with every tag; it belongs to blooddocs, so read it as blooddocs.
+prev=$(cat $last 2>/dev/null || true); theirs="No earlier release to compare with."
+if [ -n "$prev" ] && [ "$prev" != "$v" ]; then
+  g() { runuser -u blooddocs -- git -c gc.auto=0 -C /var/lib/blood-docs/state/blood.git "$@"; }
+  theirs=$(g diff --stat=100 "v$prev" "v$v" -- docs site ':!site/*.css' && echo && g log --no-merges --format='- %s' "v$prev..v$v" -- docs site ':!site/*.css')
+  [ -n "$theirs" ] || theirs="Nothing changed in Blood's docs or on blood-lang.org between $prev and $v."
+fi
 body="The Blood docs now cover Blood $v.
 
 What changed in the docs: $site/changes
@@ -161,7 +169,11 @@ $notes
 
 ==================== How to upgrade ====================
 
-$upgrade"
+$upgrade
+
+==================== What changed in Blood's own docs and blood-lang.org ====================
+
+$theirs"
 r=$(jq -n --arg to "$to" --arg s "Blood $v is out, and the docs cover it" --arg b "$body" '{to: $to, subject: $s, body: $b}' |
   curl -sS --retry 3 --max-time 60 -H 'Content-Type: application/json' --data-binary @- http://169.254.169.254/gateway/email/send)
 [ "$(jq -r '.success // false' <<<"$r")" = true ] || { echo "email not sent: $r" >&2; exit 1; }
