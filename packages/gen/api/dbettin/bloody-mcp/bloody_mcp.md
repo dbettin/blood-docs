@@ -10,7 +10,7 @@ The Model Context Protocol (2026-07-28) for servers and clients: the types, requ
 <!-- /untrusted -->
 
 ```sh
-blood pkg add github:dbettin/bloody-mcp --rev 158002921d22256866fa7e83e1b4c9e9d4b9e457 --path pkg/bloody_mcp --name bloody_mcp
+blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp --name bloody_mcp
 ```
 
 ## API
@@ -21,7 +21,7 @@ Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow
 
 ## Traits
 
-<div class="ref-item" id="bloody_mcp-Args"><a class="ref-name" href="#bloody_mcp-Args">bloody_mcp.Args</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/args.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.Args on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Args"><a class="ref-name" href="#bloody_mcp-Args">bloody_mcp.Args</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/args.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.Args on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -44,7 +44,7 @@ string, `bool` a boolean, signed integers integers, unsigned ones integers from 
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Transport"><a class="ref-name" href="#bloody_mcp-Transport">bloody_mcp.Transport</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L11" target="_blank" rel="noopener" title="bloody_mcp.Transport on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Transport"><a class="ref-name" href="#bloody_mcp-Transport">bloody_mcp.Transport</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L11" target="_blank" rel="noopener" title="bloody_mcp.Transport on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -61,7 +61,7 @@ A channel that carries one JSON-RPC message at a time in each direction.
 
 ## Structs
 
-<div class="ref-item" id="bloody_mcp-Annotations"><a class="ref-name" href="#bloody_mcp-Annotations">bloody_mcp.Annotations</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L197" target="_blank" rel="noopener" title="bloody_mcp.Annotations on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Annotations"><a class="ref-name" href="#bloody_mcp-Annotations">bloody_mcp.Annotations</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L197" target="_blank" rel="noopener" title="bloody_mcp.Annotations on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -75,7 +75,7 @@ Hints about how a client should use a piece of content.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ArgsAttrs"><a class="ref-name" href="#bloody_mcp-ArgsAttrs">bloody_mcp.ArgsAttrs</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/args.blood#L51" target="_blank" rel="noopener" title="bloody_mcp.ArgsAttrs on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ArgsAttrs"><a class="ref-name" href="#bloody_mcp-ArgsAttrs">bloody_mcp.ArgsAttrs</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/args.blood#L51" target="_blank" rel="noopener" title="bloody_mcp.ArgsAttrs on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -94,7 +94,7 @@ What `@bloody_mcp.Args(..)` may set on a field.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-AuthInfo"><a class="ref-name" href="#bloody_mcp-AuthInfo">bloody_mcp.AuthInfo</a><a class="ref-of" href="#of-bloody_mcp-AuthInfo">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L53" target="_blank" rel="noopener" title="bloody_mcp.AuthInfo on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-AuthInfo"><a class="ref-name" href="#bloody_mcp-AuthInfo">bloody_mcp.AuthInfo</a><a class="ref-of" href="#of-bloody_mcp-AuthInfo">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L53" target="_blank" rel="noopener" title="bloody_mcp.AuthInfo on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -116,7 +116,7 @@ A verified access token, for a request that came with one. Showing it leaves out
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-AuthInfo-owner" data-of="bloody_mcp.AuthInfo"><a class="ref-name" href="#bloody_mcp-AuthInfo-owner">bloody_mcp.AuthInfo.owner</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L73" target="_blank" rel="noopener" title="bloody_mcp.AuthInfo.owner on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-AuthInfo-owner" data-of="bloody_mcp.AuthInfo"><a class="ref-name" href="#bloody_mcp-AuthInfo-owner">bloody_mcp.AuthInfo.owner</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L73" target="_blank" rel="noopener" title="bloody_mcp.AuthInfo.owner on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -133,7 +133,7 @@ names a subject, and otherwise the token itself, so another token can't reach it
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Caller"><a class="ref-name" href="#bloody_mcp-Caller">bloody_mcp.Caller</a><a class="ref-of" href="#of-bloody_mcp-Caller">8 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.Caller on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Caller"><a class="ref-name" href="#bloody_mcp-Caller">bloody_mcp.Caller</a><a class="ref-of" href="#of-bloody_mcp-Caller">8 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.Caller on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -152,7 +152,7 @@ reads the messages that answer them. `Client` and `bloody_mcp.http.Client` drive
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Caller-new" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-new">bloody_mcp.Caller.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L30" target="_blank" rel="noopener" title="bloody_mcp.Caller.new on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Caller-new" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-new">bloody_mcp.Caller.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L30" target="_blank" rel="noopener" title="bloody_mcp.Caller.new on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -166,7 +166,7 @@ A caller that identifies itself as `info`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Caller-protocol_version" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-protocol_version">bloody_mcp.Caller.protocol_version</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L48" target="_blank" rel="noopener" title="bloody_mcp.Caller.protocol_version on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Caller-protocol_version" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-protocol_version">bloody_mcp.Caller.protocol_version</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L48" target="_blank" rel="noopener" title="bloody_mcp.Caller.protocol_version on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -180,7 +180,7 @@ The protocol version the caller sends.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Caller-receive" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-receive">bloody_mcp.Caller.receive</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L93" target="_blank" rel="noopener" title="bloody_mcp.Caller.receive on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Caller-receive" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-receive">bloody_mcp.Caller.receive</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L93" target="_blank" rel="noopener" title="bloody_mcp.Caller.receive on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -195,7 +195,7 @@ when the message is the error response to `out`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Caller-retry" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-retry">bloody_mcp.Caller.retry</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L221" target="_blank" rel="noopener" title="bloody_mcp.Caller.retry on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Caller-retry" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-retry">bloody_mcp.Caller.retry</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L221" target="_blank" rel="noopener" title="bloody_mcp.Caller.retry on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -210,7 +210,7 @@ pub fn bloody_mcp.Caller.retry(c: Caller, params: str, needed: InputRequired) ->
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Caller-server_info" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-server_info">bloody_mcp.Caller.server_info</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L53" target="_blank" rel="noopener" title="bloody_mcp.Caller.server_info on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Caller-server_info" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-server_info">bloody_mcp.Caller.server_info</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L53" target="_blank" rel="noopener" title="bloody_mcp.Caller.server_info on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -224,7 +224,7 @@ The server's identity from the `_meta` of its latest result, once it has answere
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Caller-start" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-start">bloody_mcp.Caller.start</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L83" target="_blank" rel="noopener" title="bloody_mcp.Caller.start on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Caller-start" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-start">bloody_mcp.Caller.start</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L83" target="_blank" rel="noopener" title="bloody_mcp.Caller.start on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -239,7 +239,7 @@ Starts `method` with `params` (a JSON object as text). With `progress`, the requ
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Caller-with_capabilities" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-with_capabilities">bloody_mcp.Caller.with_capabilities</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L36" target="_blank" rel="noopener" title="bloody_mcp.Caller.with_capabilities on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Caller-with_capabilities" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-with_capabilities">bloody_mcp.Caller.with_capabilities</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L36" target="_blank" rel="noopener" title="bloody_mcp.Caller.with_capabilities on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -254,7 +254,7 @@ server asks only for input the client declared it can give.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Caller-with_protocol_version" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-with_protocol_version">bloody_mcp.Caller.with_protocol_version</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L43" target="_blank" rel="noopener" title="bloody_mcp.Caller.with_protocol_version on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Caller-with_protocol_version" data-of="bloody_mcp.Caller"><a class="ref-name" href="#bloody_mcp-Caller-with_protocol_version">bloody_mcp.Caller.with_protocol_version</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L43" target="_blank" rel="noopener" title="bloody_mcp.Caller.with_protocol_version on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -272,7 +272,7 @@ Sends `version` as the protocol version of every request instead of
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Client"><a class="ref-name" href="#bloody_mcp-Client">bloody_mcp.Client</a><a class="ref-of" href="#of-bloody_mcp-Client">15 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L274" target="_blank" rel="noopener" title="bloody_mcp.Client on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client"><a class="ref-name" href="#bloody_mcp-Client">bloody_mcp.Client</a><a class="ref-of" href="#of-bloody_mcp-Client">15 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L274" target="_blank" rel="noopener" title="bloody_mcp.Client on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -290,7 +290,7 @@ An MCP client speaking over transport `T`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Client-call_tool" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-call_tool">bloody_mcp.Client.call_tool</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L328" target="_blank" rel="noopener" title="bloody_mcp.Client.call_tool on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-call_tool" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-call_tool">bloody_mcp.Client.call_tool</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L328" target="_blank" rel="noopener" title="bloody_mcp.Client.call_tool on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -304,7 +304,7 @@ pub fn bloody_mcp.Client.call_tool<T: ?Discard + Transport>(mut c: Client<T>, na
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-discover" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-discover">bloody_mcp.Client.discover</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L318" target="_blank" rel="noopener" title="bloody_mcp.Client.discover on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-discover" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-discover">bloody_mcp.Client.discover</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L318" target="_blank" rel="noopener" title="bloody_mcp.Client.discover on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -318,7 +318,7 @@ pub fn bloody_mcp.Client.discover<T: ?Discard + Transport>(mut c: Client<T>) -> 
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-get_prompt" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-get_prompt">bloody_mcp.Client.get_prompt</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L354" target="_blank" rel="noopener" title="bloody_mcp.Client.get_prompt on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-get_prompt" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-get_prompt">bloody_mcp.Client.get_prompt</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L354" target="_blank" rel="noopener" title="bloody_mcp.Client.get_prompt on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -332,7 +332,7 @@ pub fn bloody_mcp.Client.get_prompt<T: ?Discard + Transport>(mut c: Client<T>, n
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-into_transport" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-into_transport">bloody_mcp.Client.into_transport</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L307" target="_blank" rel="noopener" title="bloody_mcp.Client.into_transport on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-into_transport" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-into_transport">bloody_mcp.Client.into_transport</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L307" target="_blank" rel="noopener" title="bloody_mcp.Client.into_transport on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -346,7 +346,7 @@ Gives back the transport, ending the client.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-list_prompts" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-list_prompts">bloody_mcp.Client.list_prompts</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L349" target="_blank" rel="noopener" title="bloody_mcp.Client.list_prompts on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-list_prompts" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-list_prompts">bloody_mcp.Client.list_prompts</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L349" target="_blank" rel="noopener" title="bloody_mcp.Client.list_prompts on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -360,7 +360,7 @@ pub fn bloody_mcp.Client.list_prompts<T: ?Discard + Transport>(mut c: Client<T>,
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-list_resource_templates" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-list_resource_templates">bloody_mcp.Client.list_resource_templates</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L339" target="_blank" rel="noopener" title="bloody_mcp.Client.list_resource_templates on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-list_resource_templates" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-list_resource_templates">bloody_mcp.Client.list_resource_templates</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L339" target="_blank" rel="noopener" title="bloody_mcp.Client.list_resource_templates on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -374,7 +374,7 @@ pub fn bloody_mcp.Client.list_resource_templates<T: ?Discard + Transport>(mut c:
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-list_resources" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-list_resources">bloody_mcp.Client.list_resources</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L334" target="_blank" rel="noopener" title="bloody_mcp.Client.list_resources on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-list_resources" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-list_resources">bloody_mcp.Client.list_resources</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L334" target="_blank" rel="noopener" title="bloody_mcp.Client.list_resources on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -388,7 +388,7 @@ pub fn bloody_mcp.Client.list_resources<T: ?Discard + Transport>(mut c: Client<T
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-list_tools" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-list_tools">bloody_mcp.Client.list_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L323" target="_blank" rel="noopener" title="bloody_mcp.Client.list_tools on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-list_tools" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-list_tools">bloody_mcp.Client.list_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L323" target="_blank" rel="noopener" title="bloody_mcp.Client.list_tools on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -402,7 +402,7 @@ pub fn bloody_mcp.Client.list_tools<T: ?Discard + Transport>(mut c: Client<T>, c
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-new" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-new">bloody_mcp.Client.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L281" target="_blank" rel="noopener" title="bloody_mcp.Client.new on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-new" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-new">bloody_mcp.Client.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L281" target="_blank" rel="noopener" title="bloody_mcp.Client.new on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -416,7 +416,7 @@ A client that identifies itself as `info` and speaks over `transport`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-read_resource" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-read_resource">bloody_mcp.Client.read_resource</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L344" target="_blank" rel="noopener" title="bloody_mcp.Client.read_resource on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-read_resource" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-read_resource">bloody_mcp.Client.read_resource</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L344" target="_blank" rel="noopener" title="bloody_mcp.Client.read_resource on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -430,7 +430,7 @@ pub fn bloody_mcp.Client.read_resource<T: ?Discard + Transport>(mut c: Client<T>
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-request" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-request">bloody_mcp.Client.request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L361" target="_blank" rel="noopener" title="bloody_mcp.Client.request on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-request" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-request">bloody_mcp.Client.request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L361" target="_blank" rel="noopener" title="bloody_mcp.Client.request on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -445,7 +445,7 @@ its response and decodes the result as `R`. Notifications that arrive first are 
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-server_info" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-server_info">bloody_mcp.Client.server_info</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L313" target="_blank" rel="noopener" title="bloody_mcp.Client.server_info on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-server_info" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-server_info">bloody_mcp.Client.server_info</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L313" target="_blank" rel="noopener" title="bloody_mcp.Client.server_info on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -459,7 +459,7 @@ The server's identity from the `_meta` of its latest result, once it has answere
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-with_capabilities" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-with_capabilities">bloody_mcp.Client.with_capabilities</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L286" target="_blank" rel="noopener" title="bloody_mcp.Client.with_capabilities on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-with_capabilities" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-with_capabilities">bloody_mcp.Client.with_capabilities</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L286" target="_blank" rel="noopener" title="bloody_mcp.Client.with_capabilities on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -473,7 +473,7 @@ The client, declaring `capabilities` (a JSON object) on every request.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-with_protocol_version" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-with_protocol_version">bloody_mcp.Client.with_protocol_version</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L301" target="_blank" rel="noopener" title="bloody_mcp.Client.with_protocol_version on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-with_protocol_version" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-with_protocol_version">bloody_mcp.Client.with_protocol_version</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L301" target="_blank" rel="noopener" title="bloody_mcp.Client.with_protocol_version on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -488,7 +488,7 @@ The client, sending `version` as the protocol version of every request. See
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Client-with_timeout" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-with_timeout">bloody_mcp.Client.with_timeout</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L294" target="_blank" rel="noopener" title="bloody_mcp.Client.with_timeout on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Client-with_timeout" data-of="bloody_mcp.Client"><a class="ref-name" href="#bloody_mcp-Client-with_timeout">bloody_mcp.Client.with_timeout</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L294" target="_blank" rel="noopener" title="bloody_mcp.Client.with_timeout on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -506,7 +506,7 @@ forever. Progress restarts the wait. A request that times out is cancelled and f
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Completion"><a class="ref-name" href="#bloody_mcp-Completion">bloody_mcp.Completion</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L720" target="_blank" rel="noopener" title="bloody_mcp.Completion on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Completion"><a class="ref-name" href="#bloody_mcp-Completion">bloody_mcp.Completion</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L720" target="_blank" rel="noopener" title="bloody_mcp.Completion on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -520,7 +520,7 @@ Suggested values, at most 100.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Completion-Argument"><a class="ref-name" href="#bloody_mcp-Completion-Argument">bloody_mcp.Completion.Argument</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L696" target="_blank" rel="noopener" title="bloody_mcp.Completion.Argument on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Completion-Argument"><a class="ref-name" href="#bloody_mcp-Completion-Argument">bloody_mcp.Completion.Argument</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L696" target="_blank" rel="noopener" title="bloody_mcp.Completion.Argument on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -534,7 +534,7 @@ The argument being completed and what the user has typed so far.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Completion-Context"><a class="ref-name" href="#bloody_mcp-Completion-Context">bloody_mcp.Completion.Context</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L703" target="_blank" rel="noopener" title="bloody_mcp.Completion.Context on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Completion-Context"><a class="ref-name" href="#bloody_mcp-Completion-Context">bloody_mcp.Completion.Context</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L703" target="_blank" rel="noopener" title="bloody_mcp.Completion.Context on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -548,7 +548,7 @@ Arguments the user already filled in, for context.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Completion-Request"><a class="ref-name" href="#bloody_mcp-Completion-Request">bloody_mcp.Completion.Request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L709" target="_blank" rel="noopener" title="bloody_mcp.Completion.Request on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Completion-Request"><a class="ref-name" href="#bloody_mcp-Completion-Request">bloody_mcp.Completion.Request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L709" target="_blank" rel="noopener" title="bloody_mcp.Completion.Request on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -562,7 +562,7 @@ The parameters of `completion/complete`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Completion-Result"><a class="ref-name" href="#bloody_mcp-Completion-Result">bloody_mcp.Completion.Result</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L730" target="_blank" rel="noopener" title="bloody_mcp.Completion.Result on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Completion-Result"><a class="ref-name" href="#bloody_mcp-Completion-Result">bloody_mcp.Completion.Result</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L730" target="_blank" rel="noopener" title="bloody_mcp.Completion.Result on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -578,7 +578,7 @@ The result of `completion/complete`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context"><a class="ref-name" href="#bloody_mcp-Context">bloody_mcp.Context</a><a class="ref-of" href="#of-bloody_mcp-Context">38 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.Context on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context"><a class="ref-name" href="#bloody_mcp-Context">bloody_mcp.Context</a><a class="ref-of" href="#of-bloody_mcp-Context">38 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.Context on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -600,7 +600,7 @@ it with `Context.close`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Context-add_result_meta" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-add_result_meta">bloody_mcp.Context.add_result_meta</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L388" target="_blank" rel="noopener" title="bloody_mcp.Context.add_result_meta on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-add_result_meta" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-add_result_meta">bloody_mcp.Context.add_result_meta</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L388" target="_blank" rel="noopener" title="bloody_mcp.Context.add_result_meta on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -615,7 +615,7 @@ the server's identity, for result metadata an extension or revision defines.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-allow_streams" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-allow_streams">bloody_mcp.Context.allow_streams</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L342" target="_blank" rel="noopener" title="bloody_mcp.Context.allow_streams on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-allow_streams" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-allow_streams">bloody_mcp.Context.allow_streams</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L342" target="_blank" rel="noopener" title="bloody_mcp.Context.allow_streams on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -629,7 +629,7 @@ Says the transport reads streams from `Context.stream`; Streamable HTTP does, st
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-announce" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-announce">bloody_mcp.Context.announce</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L326" target="_blank" rel="noopener" title="bloody_mcp.Context.announce on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-announce" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-announce">bloody_mcp.Context.announce</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L326" target="_blank" rel="noopener" title="bloody_mcp.Context.announce on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -643,7 +643,7 @@ Tells listening clients about `change`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-ask" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-ask">bloody_mcp.Context.ask</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L263" target="_blank" rel="noopener" title="bloody_mcp.Context.ask on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-ask" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-ask">bloody_mcp.Context.ask</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L263" target="_blank" rel="noopener" title="bloody_mcp.Context.ask on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -660,7 +660,7 @@ the elicitation mode.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-auth_info" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-auth_info">bloody_mcp.Context.auth_info</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L180" target="_blank" rel="noopener" title="bloody_mcp.Context.auth_info on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-auth_info" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-auth_info">bloody_mcp.Context.auth_info</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L180" target="_blank" rel="noopener" title="bloody_mcp.Context.auth_info on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -674,7 +674,7 @@ The request's verified access token, when the transport checked one.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-can_stream" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-can_stream">bloody_mcp.Context.can_stream</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L347" target="_blank" rel="noopener" title="bloody_mcp.Context.can_stream on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-can_stream" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-can_stream">bloody_mcp.Context.can_stream</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L347" target="_blank" rel="noopener" title="bloody_mcp.Context.can_stream on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -688,7 +688,7 @@ Whether the handler may answer with `Context.stream`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-cancelled" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-cancelled">bloody_mcp.Context.cancelled</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L137" target="_blank" rel="noopener" title="bloody_mcp.Context.cancelled on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-cancelled" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-cancelled">bloody_mcp.Context.cancelled</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L137" target="_blank" rel="noopener" title="bloody_mcp.Context.cancelled on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -703,7 +703,7 @@ transport sends no result for a cancelled request.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-changes" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-changes">bloody_mcp.Context.changes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L362" target="_blank" rel="noopener" title="bloody_mcp.Context.changes on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-changes" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-changes">bloody_mcp.Context.changes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L362" target="_blank" rel="noopener" title="bloody_mcp.Context.changes on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -717,7 +717,7 @@ The changes the request made, oldest first.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-client_capabilities" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-client_capabilities">bloody_mcp.Context.client_capabilities</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L367" target="_blank" rel="noopener" title="bloody_mcp.Context.client_capabilities on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-client_capabilities" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-client_capabilities">bloody_mcp.Context.client_capabilities</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L367" target="_blank" rel="noopener" title="bloody_mcp.Context.client_capabilities on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -731,7 +731,7 @@ The client capabilities the request declared, as a JSON object.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-client_has" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-client_has">bloody_mcp.Context.client_has</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L193" target="_blank" rel="noopener" title="bloody_mcp.Context.client_has on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-client_has" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-client_has">bloody_mcp.Context.client_has</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L193" target="_blank" rel="noopener" title="bloody_mcp.Context.client_has on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -745,7 +745,7 @@ Whether the client declared `capability` (such as `"sampling"`) in its request.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-close" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-close">bloody_mcp.Context.close</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L142" target="_blank" rel="noopener" title="bloody_mcp.Context.close on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-close" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-close">bloody_mcp.Context.close</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L142" target="_blank" rel="noopener" title="bloody_mcp.Context.close on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -759,7 +759,7 @@ Releases what the transport attached to `c`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-declares_extension" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-declares_extension">bloody_mcp.Context.declares_extension</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L372" target="_blank" rel="noopener" title="bloody_mcp.Context.declares_extension on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-declares_extension" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-declares_extension">bloody_mcp.Context.declares_extension</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L372" target="_blank" rel="noopener" title="bloody_mcp.Context.declares_extension on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -773,7 +773,7 @@ Whether the request declared the extension `id` in its client capabilities.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-input" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-input">bloody_mcp.Context.input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L243" target="_blank" rel="noopener" title="bloody_mcp.Context.input on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-input" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-input">bloody_mcp.Context.input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L243" target="_blank" rel="noopener" title="bloody_mcp.Context.input on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -788,7 +788,7 @@ carries one.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-input_as" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-input_as">bloody_mcp.Context.input_as</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L249" target="_blank" rel="noopener" title="bloody_mcp.Context.input_as on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-input_as" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-input_as">bloody_mcp.Context.input_as</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L249" target="_blank" rel="noopener" title="bloody_mcp.Context.input_as on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -802,7 +802,7 @@ The client's answer to `key` decoded as `T`, or `.None` when it's missing or doe
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-input_required" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-input_required">bloody_mcp.Context.input_required</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L283" target="_blank" rel="noopener" title="bloody_mcp.Context.input_required on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-input_required" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-input_required">bloody_mcp.Context.input_required</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L283" target="_blank" rel="noopener" title="bloody_mcp.Context.input_required on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -816,7 +816,7 @@ The `input_required` result for what the handler asked.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-keep_state" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-keep_state">bloody_mcp.Context.keep_state</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L273" target="_blank" rel="noopener" title="bloody_mcp.Context.keep_state on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-keep_state" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-keep_state">bloody_mcp.Context.keep_state</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L273" target="_blank" rel="noopener" title="bloody_mcp.Context.keep_state on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -832,7 +832,7 @@ unless the tool answers with an error.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-live" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-live">bloody_mcp.Context.live</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L126" target="_blank" rel="noopener" title="bloody_mcp.Context.live on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-live" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-live">bloody_mcp.Context.live</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L126" target="_blank" rel="noopener" title="bloody_mcp.Context.live on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -847,7 +847,7 @@ pub fn bloody_mcp.Context.live(move c: Context, move outbox: std.sync.Sink<str>,
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-log" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-log">bloody_mcp.Context.log</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L231" target="_blank" rel="noopener" title="bloody_mcp.Context.log on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-log" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-log">bloody_mcp.Context.log</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L231" target="_blank" rel="noopener" title="bloody_mcp.Context.log on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -863,7 +863,7 @@ else is sent as a JSON string. Logging is deprecated in 2026-07-28; prefer stder
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-lookup" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-lookup">bloody_mcp.Context.lookup</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L252" target="_blank" rel="noopener" title="bloody_mcp.Context.lookup on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-lookup" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-lookup">bloody_mcp.Context.lookup</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L271" target="_blank" rel="noopener" title="bloody_mcp.Context.lookup on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -879,7 +879,7 @@ reports no progress or logs.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-missing_scopes" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-missing_scopes">bloody_mcp.Context.missing_scopes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L224" target="_blank" rel="noopener" title="bloody_mcp.Context.missing_scopes on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-missing_scopes" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-missing_scopes">bloody_mcp.Context.missing_scopes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L224" target="_blank" rel="noopener" title="bloody_mcp.Context.missing_scopes on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -893,7 +893,7 @@ The scopes `Context.require_scopes` found missing.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-needs_input" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-needs_input">bloody_mcp.Context.needs_input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L278" target="_blank" rel="noopener" title="bloody_mcp.Context.needs_input on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-needs_input" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-needs_input">bloody_mcp.Context.needs_input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L278" target="_blank" rel="noopener" title="bloody_mcp.Context.needs_input on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -907,7 +907,7 @@ Whether the handler asked the client for input.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-new" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-new">bloody_mcp.Context.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L120" target="_blank" rel="noopener" title="bloody_mcp.Context.new on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-new" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-new">bloody_mcp.Context.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L120" target="_blank" rel="noopener" title="bloody_mcp.Context.new on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -919,7 +919,7 @@ pub fn bloody_mcp.Context.new() -> Context
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-notifications" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-notifications">bloody_mcp.Context.notifications</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L357" target="_blank" rel="noopener" title="bloody_mcp.Context.notifications on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-notifications" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-notifications">bloody_mcp.Context.notifications</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L357" target="_blank" rel="noopener" title="bloody_mcp.Context.notifications on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -933,7 +933,7 @@ The notifications for the request itself, as JSON-RPC message text, oldest first
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-progress" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-progress">bloody_mcp.Context.progress</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L186" target="_blank" rel="noopener" title="bloody_mcp.Context.progress on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-progress" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-progress">bloody_mcp.Context.progress</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L186" target="_blank" rel="noopener" title="bloody_mcp.Context.progress on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -948,7 +948,7 @@ for progress, and does nothing otherwise. `progress` must grow with each call.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-prompts_changed" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-prompts_changed">bloody_mcp.Context.prompts_changed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L311" target="_blank" rel="noopener" title="bloody_mcp.Context.prompts_changed on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-prompts_changed" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-prompts_changed">bloody_mcp.Context.prompts_changed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L311" target="_blank" rel="noopener" title="bloody_mcp.Context.prompts_changed on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -962,7 +962,7 @@ Tells listening clients that the prompt list changed.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-protocol_version" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-protocol_version">bloody_mcp.Context.protocol_version</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L382" target="_blank" rel="noopener" title="bloody_mcp.Context.protocol_version on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-protocol_version" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-protocol_version">bloody_mcp.Context.protocol_version</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L382" target="_blank" rel="noopener" title="bloody_mcp.Context.protocol_version on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -976,7 +976,7 @@ The protocol version the request named in its `_meta`, such as `2026-07-28`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-reply_with" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-reply_with">bloody_mcp.Context.reply_with</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L398" target="_blank" rel="noopener" title="bloody_mcp.Context.reply_with on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-reply_with" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-reply_with">bloody_mcp.Context.reply_with</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L398" target="_blank" rel="noopener" title="bloody_mcp.Context.reply_with on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -990,7 +990,7 @@ Answers the request with `result`, a JSON object with its own `resultType`, inst
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-request_id" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-request_id">bloody_mcp.Context.request_id</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L337" target="_blank" rel="noopener" title="bloody_mcp.Context.request_id on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-request_id" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-request_id">bloody_mcp.Context.request_id</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L337" target="_blank" rel="noopener" title="bloody_mcp.Context.request_id on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1004,7 +1004,7 @@ The request's JSON-RPC ID as JSON text, such as `1` or `"abc"`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-require" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-require">bloody_mcp.Context.require</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L203" target="_blank" rel="noopener" title="bloody_mcp.Context.require on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-require" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-require">bloody_mcp.Context.require</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L203" target="_blank" rel="noopener" title="bloody_mcp.Context.require on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1019,7 +1019,7 @@ Fails with Missing required client capability (`-32021`) unless the client decla
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-require_scopes" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-require_scopes">bloody_mcp.Context.require_scopes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L212" target="_blank" rel="noopener" title="bloody_mcp.Context.require_scopes on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-require_scopes" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-require_scopes">bloody_mcp.Context.require_scopes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L212" target="_blank" rel="noopener" title="bloody_mcp.Context.require_scopes on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1037,7 +1037,7 @@ A request without a token, such as one over stdio, passes.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-resource_updated" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-resource_updated">bloody_mcp.Context.resource_updated</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L321" target="_blank" rel="noopener" title="bloody_mcp.Context.resource_updated on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-resource_updated" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-resource_updated">bloody_mcp.Context.resource_updated</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L321" target="_blank" rel="noopener" title="bloody_mcp.Context.resource_updated on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1051,7 +1051,7 @@ Tells clients listening for `uri` that the resource changed.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-resources_changed" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-resources_changed">bloody_mcp.Context.resources_changed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L316" target="_blank" rel="noopener" title="bloody_mcp.Context.resources_changed on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-resources_changed" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-resources_changed">bloody_mcp.Context.resources_changed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L316" target="_blank" rel="noopener" title="bloody_mcp.Context.resources_changed on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1065,7 +1065,7 @@ Tells listening clients that the resource list changed.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-result_meta" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-result_meta">bloody_mcp.Context.result_meta</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L393" target="_blank" rel="noopener" title="bloody_mcp.Context.result_meta on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-result_meta" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-result_meta">bloody_mcp.Context.result_meta</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L393" target="_blank" rel="noopener" title="bloody_mcp.Context.result_meta on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1079,7 +1079,7 @@ The `_meta` members `Context.add_result_meta` added, as `"key":value` JSON text.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-state" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-state">bloody_mcp.Context.state</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L255" target="_blank" rel="noopener" title="bloody_mcp.Context.state on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-state" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-state">bloody_mcp.Context.state</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L255" target="_blank" rel="noopener" title="bloody_mcp.Context.state on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1093,7 +1093,7 @@ The `requestState` the client echoed back on this retry.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-stream" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-stream">bloody_mcp.Context.stream</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L332" target="_blank" rel="noopener" title="bloody_mcp.Context.stream on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-stream" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-stream">bloody_mcp.Context.stream</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L332" target="_blank" rel="noopener" title="bloody_mcp.Context.stream on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1108,7 +1108,7 @@ the stream ends, instead of with the handler's result.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-streamed" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-streamed">bloody_mcp.Context.streamed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L352" target="_blank" rel="noopener" title="bloody_mcp.Context.streamed on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-streamed" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-streamed">bloody_mcp.Context.streamed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L352" target="_blank" rel="noopener" title="bloody_mcp.Context.streamed on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1122,7 +1122,7 @@ The stream the handler answered with, if it did.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-tools_changed" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-tools_changed">bloody_mcp.Context.tools_changed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L306" target="_blank" rel="noopener" title="bloody_mcp.Context.tools_changed on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-tools_changed" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-tools_changed">bloody_mcp.Context.tools_changed</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L306" target="_blank" rel="noopener" title="bloody_mcp.Context.tools_changed on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1136,7 +1136,7 @@ Tells listening clients that the tool list changed.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Context-with_auth" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-with_auth">bloody_mcp.Context.with_auth</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L173" target="_blank" rel="noopener" title="bloody_mcp.Context.with_auth on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Context-with_auth" data-of="bloody_mcp.Context"><a class="ref-name" href="#bloody_mcp-Context-with_auth">bloody_mcp.Context.with_auth</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L173" target="_blank" rel="noopener" title="bloody_mcp.Context.with_auth on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1152,7 +1152,7 @@ A context for a request that came with the verified token `auth`.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-DiscoverResult"><a class="ref-name" href="#bloody_mcp-DiscoverResult">bloody_mcp.DiscoverResult</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L608" target="_blank" rel="noopener" title="bloody_mcp.DiscoverResult on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-DiscoverResult"><a class="ref-name" href="#bloody_mcp-DiscoverResult">bloody_mcp.DiscoverResult</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L608" target="_blank" rel="noopener" title="bloody_mcp.DiscoverResult on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1168,7 +1168,7 @@ The result of `server/discover`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Icon"><a class="ref-name" href="#bloody_mcp-Icon">bloody_mcp.Icon</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L40" target="_blank" rel="noopener" title="bloody_mcp.Icon on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Icon"><a class="ref-name" href="#bloody_mcp-Icon">bloody_mcp.Icon</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L40" target="_blank" rel="noopener" title="bloody_mcp.Icon on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1186,7 +1186,7 @@ An image a client can show for a server, tool, resource or prompt.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Implementation"><a class="ref-name" href="#bloody_mcp-Implementation">bloody_mcp.Implementation</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L64" target="_blank" rel="noopener" title="bloody_mcp.Implementation on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Implementation"><a class="ref-name" href="#bloody_mcp-Implementation">bloody_mcp.Implementation</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L64" target="_blank" rel="noopener" title="bloody_mcp.Implementation on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1200,7 +1200,7 @@ Identifies an MCP client or server (`Implementation` in the schema).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest">bloody_mcp.InputRequest</a><a class="ref-of" href="#of-bloody_mcp-InputRequest">5 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L7" target="_blank" rel="noopener" title="bloody_mcp.InputRequest on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest">bloody_mcp.InputRequest</a><a class="ref-of" href="#of-bloody_mcp-InputRequest">5 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L7" target="_blank" rel="noopener" title="bloody_mcp.InputRequest on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1218,7 +1218,7 @@ A request for the client to fulfill before retrying: elicitation, sampling or ro
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-InputRequest-capability" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-capability">bloody_mcp.InputRequest.capability</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L37" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.capability on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-InputRequest-capability" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-capability">bloody_mcp.InputRequest.capability</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L37" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.capability on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1232,7 +1232,7 @@ The client capability `r` needs.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-InputRequest-elicit" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-elicit">bloody_mcp.InputRequest.elicit</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L14" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.elicit on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-InputRequest-elicit" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-elicit">bloody_mcp.InputRequest.elicit</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L14" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.elicit on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1246,7 +1246,7 @@ Asks the user for input matching `requested_schema` (a JSON Schema object, as te
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-InputRequest-elicit_url" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-elicit_url">bloody_mcp.InputRequest.elicit_url</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.elicit_url on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-InputRequest-elicit_url" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-elicit_url">bloody_mcp.InputRequest.elicit_url</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.elicit_url on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1261,7 +1261,7 @@ password. The client must declare `elicitation.url`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-InputRequest-list_roots" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-list_roots">bloody_mcp.InputRequest.list_roots</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L32" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.list_roots on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-InputRequest-list_roots" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-list_roots">bloody_mcp.InputRequest.list_roots</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L32" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.list_roots on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1275,7 +1275,7 @@ Asks for the client's roots.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-InputRequest-sample" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-sample">bloody_mcp.InputRequest.sample</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L26" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.sample on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-InputRequest-sample" data-of="bloody_mcp.InputRequest"><a class="ref-name" href="#bloody_mcp-InputRequest-sample">bloody_mcp.InputRequest.sample</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L26" target="_blank" rel="noopener" title="bloody_mcp.InputRequest.sample on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1291,7 +1291,7 @@ Asks the client's model to answer `prompt` in at most `max_tokens` tokens.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-InputRequired"><a class="ref-name" href="#bloody_mcp-InputRequired">bloody_mcp.InputRequired</a><a class="ref-of" href="#of-bloody_mcp-InputRequired">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L162" target="_blank" rel="noopener" title="bloody_mcp.InputRequired on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-InputRequired"><a class="ref-name" href="#bloody_mcp-InputRequired">bloody_mcp.InputRequired</a><a class="ref-of" href="#of-bloody_mcp-InputRequired">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L162" target="_blank" rel="noopener" title="bloody_mcp.InputRequired on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1311,7 +1311,7 @@ What a server needs from the client before it can answer a request.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-InputRequired-parse" data-of="bloody_mcp.InputRequired"><a class="ref-name" href="#bloody_mcp-InputRequired-parse">bloody_mcp.InputRequired.parse</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L169" target="_blank" rel="noopener" title="bloody_mcp.InputRequired.parse on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-InputRequired-parse" data-of="bloody_mcp.InputRequired"><a class="ref-name" href="#bloody_mcp-InputRequired-parse">bloody_mcp.InputRequired.parse</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L169" target="_blank" rel="noopener" title="bloody_mcp.InputRequired.parse on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1327,7 +1327,7 @@ Reads an `input_required` result.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ListChanged"><a class="ref-name" href="#bloody_mcp-ListChanged">bloody_mcp.ListChanged</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L80" target="_blank" rel="noopener" title="bloody_mcp.ListChanged on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ListChanged"><a class="ref-name" href="#bloody_mcp-ListChanged">bloody_mcp.ListChanged</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L80" target="_blank" rel="noopener" title="bloody_mcp.ListChanged on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1341,7 +1341,7 @@ Whether the server tells subscribed clients when a list changes.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ListenParams"><a class="ref-name" href="#bloody_mcp-ListenParams">bloody_mcp.ListenParams</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L654" target="_blank" rel="noopener" title="bloody_mcp.ListenParams on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ListenParams"><a class="ref-name" href="#bloody_mcp-ListenParams">bloody_mcp.ListenParams</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L654" target="_blank" rel="noopener" title="bloody_mcp.ListenParams on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1355,7 +1355,7 @@ The parameters of `subscriptions/listen`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ListParams"><a class="ref-name" href="#bloody_mcp-ListParams">bloody_mcp.ListParams</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L600" target="_blank" rel="noopener" title="bloody_mcp.ListParams on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ListParams"><a class="ref-name" href="#bloody_mcp-ListParams">bloody_mcp.ListParams</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L600" target="_blank" rel="noopener" title="bloody_mcp.ListParams on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1369,7 +1369,7 @@ The parameters of a paginated list request.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Outgoing"><a class="ref-name" href="#bloody_mcp-Outgoing">bloody_mcp.Outgoing</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L59" target="_blank" rel="noopener" title="bloody_mcp.Outgoing on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Outgoing"><a class="ref-name" href="#bloody_mcp-Outgoing">bloody_mcp.Outgoing</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L59" target="_blank" rel="noopener" title="bloody_mcp.Outgoing on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1385,7 +1385,7 @@ One request on its way to the server.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Progress"><a class="ref-name" href="#bloody_mcp-Progress">bloody_mcp.Progress</a><a class="ref-of" href="#of-bloody_mcp-Progress">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L661" target="_blank" rel="noopener" title="bloody_mcp.Progress on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Progress"><a class="ref-name" href="#bloody_mcp-Progress">bloody_mcp.Progress</a><a class="ref-of" href="#of-bloody_mcp-Progress">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L661" target="_blank" rel="noopener" title="bloody_mcp.Progress on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1405,7 +1405,7 @@ The parameters of `notifications/progress`: how far a request has got.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Progress-from_notification" data-of="bloody_mcp.Progress"><a class="ref-name" href="#bloody_mcp-Progress-from_notification">bloody_mcp.Progress.from_notification</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L673" target="_blank" rel="noopener" title="bloody_mcp.Progress.from_notification on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Progress-from_notification" data-of="bloody_mcp.Progress"><a class="ref-name" href="#bloody_mcp-Progress-from_notification">bloody_mcp.Progress.from_notification</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L673" target="_blank" rel="noopener" title="bloody_mcp.Progress.from_notification on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1421,7 +1421,7 @@ The progress `n` reports, or `.None` when `n` isn't a well-formed `notifications
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Prompt"><a class="ref-name" href="#bloody_mcp-Prompt">bloody_mcp.Prompt</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L534" target="_blank" rel="noopener" title="bloody_mcp.Prompt on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Prompt"><a class="ref-name" href="#bloody_mcp-Prompt">bloody_mcp.Prompt</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L534" target="_blank" rel="noopener" title="bloody_mcp.Prompt on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1437,7 +1437,7 @@ A prompt or prompt template the server offers.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Prompt-Argument"><a class="ref-name" href="#bloody_mcp-Prompt-Argument">bloody_mcp.Prompt.Argument</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L521" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Argument on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Prompt-Argument"><a class="ref-name" href="#bloody_mcp-Prompt-Argument">bloody_mcp.Prompt.Argument</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L521" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Argument on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1451,7 +1451,7 @@ An argument a prompt template accepts.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Prompt-Get"><a class="ref-name" href="#bloody_mcp-Prompt-Get">bloody_mcp.Prompt.Get</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L551" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Get on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Prompt-Get"><a class="ref-name" href="#bloody_mcp-Prompt-Get">bloody_mcp.Prompt.Get</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L551" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Get on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1465,7 +1465,7 @@ The parameters of `prompts/get`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Prompt-Message"><a class="ref-name" href="#bloody_mcp-Prompt-Message">bloody_mcp.Prompt.Message</a><a class="ref-of" href="#of-bloody_mcp-Prompt-Message">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L559" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Message on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Prompt-Message"><a class="ref-name" href="#bloody_mcp-Prompt-Message">bloody_mcp.Prompt.Message</a><a class="ref-of" href="#of-bloody_mcp-Prompt-Message">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L559" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Message on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1483,7 +1483,7 @@ One message of a prompt.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Prompt-Message-user" data-of="bloody_mcp.Prompt.Message"><a class="ref-name" href="#bloody_mcp-Prompt-Message-user">bloody_mcp.Prompt.Message.user</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L565" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Message.user on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Prompt-Message-user" data-of="bloody_mcp.Prompt.Message"><a class="ref-name" href="#bloody_mcp-Prompt-Message-user">bloody_mcp.Prompt.Message.user</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L565" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Message.user on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1499,7 +1499,7 @@ A user message holding one text block.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Prompt-Page"><a class="ref-name" href="#bloody_mcp-Prompt-Page">bloody_mcp.Prompt.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L583" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Page on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Prompt-Page"><a class="ref-name" href="#bloody_mcp-Prompt-Page">bloody_mcp.Prompt.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L583" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Page on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1515,7 +1515,7 @@ The result of `prompts/list`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Prompt-Result"><a class="ref-name" href="#bloody_mcp-Prompt-Result">bloody_mcp.Prompt.Result</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L571" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Result on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Prompt-Result"><a class="ref-name" href="#bloody_mcp-Prompt-Result">bloody_mcp.Prompt.Result</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L571" target="_blank" rel="noopener" title="bloody_mcp.Prompt.Result on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1531,7 +1531,7 @@ The result of `prompts/get`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-RequestHead"><a class="ref-name" href="#bloody_mcp-RequestHead">bloody_mcp.RequestHead</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L140" target="_blank" rel="noopener" title="bloody_mcp.RequestHead on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-RequestHead"><a class="ref-name" href="#bloody_mcp-RequestHead">bloody_mcp.RequestHead</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L159" target="_blank" rel="noopener" title="bloody_mcp.RequestHead on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1549,7 +1549,7 @@ The routing fields of one request: what Streamable HTTP mirrors into headers.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Resource"><a class="ref-name" href="#bloody_mcp-Resource">bloody_mcp.Resource</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L427" target="_blank" rel="noopener" title="bloody_mcp.Resource on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Resource"><a class="ref-name" href="#bloody_mcp-Resource">bloody_mcp.Resource</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L427" target="_blank" rel="noopener" title="bloody_mcp.Resource on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1565,7 +1565,7 @@ A resource the server can read.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Resource-Contents"><a class="ref-name" href="#bloody_mcp-Resource-Contents">bloody_mcp.Resource.Contents</a><a class="ref-of" href="#of-bloody_mcp-Resource-Contents">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L209" target="_blank" rel="noopener" title="bloody_mcp.Resource.Contents on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Resource-Contents"><a class="ref-name" href="#bloody_mcp-Resource-Contents">bloody_mcp.Resource.Contents</a><a class="ref-of" href="#of-bloody_mcp-Resource-Contents">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L209" target="_blank" rel="noopener" title="bloody_mcp.Resource.Contents on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1585,7 +1585,7 @@ The contents of a resource: `text` for text, `blob` (base64) for binary data.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Resource-Contents-text" data-of="bloody_mcp.Resource.Contents"><a class="ref-name" href="#bloody_mcp-Resource-Contents-text">bloody_mcp.Resource.Contents.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L223" target="_blank" rel="noopener" title="bloody_mcp.Resource.Contents.text on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Resource-Contents-text" data-of="bloody_mcp.Resource.Contents"><a class="ref-name" href="#bloody_mcp-Resource-Contents-text">bloody_mcp.Resource.Contents.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L223" target="_blank" rel="noopener" title="bloody_mcp.Resource.Contents.text on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1601,7 +1601,7 @@ Text contents of the resource at `uri`.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Resource-Page"><a class="ref-name" href="#bloody_mcp-Resource-Page">bloody_mcp.Resource.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L471" target="_blank" rel="noopener" title="bloody_mcp.Resource.Page on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Resource-Page"><a class="ref-name" href="#bloody_mcp-Resource-Page">bloody_mcp.Resource.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L471" target="_blank" rel="noopener" title="bloody_mcp.Resource.Page on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1617,7 +1617,7 @@ The result of `resources/list`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Resource-Read"><a class="ref-name" href="#bloody_mcp-Resource-Read">bloody_mcp.Resource.Read</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L498" target="_blank" rel="noopener" title="bloody_mcp.Resource.Read on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Resource-Read"><a class="ref-name" href="#bloody_mcp-Resource-Read">bloody_mcp.Resource.Read</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L498" target="_blank" rel="noopener" title="bloody_mcp.Resource.Read on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1631,7 +1631,7 @@ The parameters of `resources/read`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Resource-Result"><a class="ref-name" href="#bloody_mcp-Resource-Result">bloody_mcp.Resource.Result</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L505" target="_blank" rel="noopener" title="bloody_mcp.Resource.Result on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Resource-Result"><a class="ref-name" href="#bloody_mcp-Resource-Result">bloody_mcp.Resource.Result</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L505" target="_blank" rel="noopener" title="bloody_mcp.Resource.Result on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1647,7 +1647,7 @@ The result of `resources/read`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Resource-Template"><a class="ref-name" href="#bloody_mcp-Resource-Template">bloody_mcp.Resource.Template</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L450" target="_blank" rel="noopener" title="bloody_mcp.Resource.Template on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Resource-Template"><a class="ref-name" href="#bloody_mcp-Resource-Template">bloody_mcp.Resource.Template</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L450" target="_blank" rel="noopener" title="bloody_mcp.Resource.Template on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1663,7 +1663,7 @@ A family of resources named by an RFC 6570 URI template.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Resource-Template-Page"><a class="ref-name" href="#bloody_mcp-Resource-Template-Page">bloody_mcp.Resource.Template.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L485" target="_blank" rel="noopener" title="bloody_mcp.Resource.Template.Page on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Resource-Template-Page"><a class="ref-name" href="#bloody_mcp-Resource-Template-Page">bloody_mcp.Resource.Template.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L485" target="_blank" rel="noopener" title="bloody_mcp.Resource.Template.Page on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1679,7 +1679,7 @@ The result of `resources/templates/list`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ResourcesCapability"><a class="ref-name" href="#bloody_mcp-ResourcesCapability">bloody_mcp.ResourcesCapability</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L88" target="_blank" rel="noopener" title="bloody_mcp.ResourcesCapability on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ResourcesCapability"><a class="ref-name" href="#bloody_mcp-ResourcesCapability">bloody_mcp.ResourcesCapability</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L88" target="_blank" rel="noopener" title="bloody_mcp.ResourcesCapability on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1693,7 +1693,7 @@ The `resources` server capability.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ServerCapabilities"><a class="ref-name" href="#bloody_mcp-ServerCapabilities">bloody_mcp.ServerCapabilities</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L98" target="_blank" rel="noopener" title="bloody_mcp.ServerCapabilities on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerCapabilities"><a class="ref-name" href="#bloody_mcp-ServerCapabilities">bloody_mcp.ServerCapabilities</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L98" target="_blank" rel="noopener" title="bloody_mcp.ServerCapabilities on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1712,7 +1712,7 @@ What a server offers. A present member (even `{}`) means the server supports tha
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo">bloody_mcp.ServerInfo</a><a class="ref-of" href="#of-bloody_mcp-ServerInfo">8 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L120" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo">bloody_mcp.ServerInfo</a><a class="ref-of" href="#of-bloody_mcp-ServerInfo">8 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L120" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1732,7 +1732,7 @@ What a server reports about itself in `server/discover`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ServerInfo-new" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-new">bloody_mcp.ServerInfo.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L129" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.new on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerInfo-new" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-new">bloody_mcp.ServerInfo.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L129" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.new on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1747,7 +1747,7 @@ A server called `name` at `version` that offers nothing yet: add what it has wit
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ServerInfo-with_change_notifications" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_change_notifications">bloody_mcp.ServerInfo.with_change_notifications</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L165" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_change_notifications on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerInfo-with_change_notifications" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_change_notifications">bloody_mcp.ServerInfo.with_change_notifications</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L165" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_change_notifications on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1763,7 +1763,7 @@ offers so far change. Without it, clients don't hear of `ctx.tools_changed()`,
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ServerInfo-with_completions" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_completions">bloody_mcp.ServerInfo.with_completions</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L149" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_completions on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerInfo-with_completions" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_completions">bloody_mcp.ServerInfo.with_completions</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L149" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_completions on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1777,7 +1777,7 @@ The server, completing prompt and resource template arguments with `Handler.comp
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ServerInfo-with_extension" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_extension">bloody_mcp.ServerInfo.with_extension</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L155" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_extension on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerInfo-with_extension" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_extension">bloody_mcp.ServerInfo.with_extension</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L155" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_extension on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1792,7 +1792,7 @@ already offers. Answer the extension's methods in `Handler.extension_request`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ServerInfo-with_instructions" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_instructions">bloody_mcp.ServerInfo.with_instructions</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L178" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_instructions on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerInfo-with_instructions" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_instructions">bloody_mcp.ServerInfo.with_instructions</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L178" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_instructions on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1806,7 +1806,7 @@ The server, with guidance for the model on how to use it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ServerInfo-with_prompts" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_prompts">bloody_mcp.ServerInfo.with_prompts</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L144" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_prompts on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerInfo-with_prompts" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_prompts">bloody_mcp.ServerInfo.with_prompts</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L144" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_prompts on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1820,7 +1820,7 @@ The server, offering prompts.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ServerInfo-with_resources" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_resources">bloody_mcp.ServerInfo.with_resources</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L139" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_resources on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerInfo-with_resources" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_resources">bloody_mcp.ServerInfo.with_resources</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L139" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_resources on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1834,7 +1834,7 @@ The server, offering resources.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ServerInfo-with_tools" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_tools">bloody_mcp.ServerInfo.with_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L134" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_tools on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ServerInfo-with_tools" data-of="bloody_mcp.ServerInfo"><a class="ref-name" href="#bloody_mcp-ServerInfo-with_tools">bloody_mcp.ServerInfo.with_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L134" target="_blank" rel="noopener" title="bloody_mcp.ServerInfo.with_tools on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1850,7 +1850,7 @@ The server, offering tools.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-StateKey"><a class="ref-name" href="#bloody_mcp-StateKey">bloody_mcp.StateKey</a><a class="ref-of" href="#of-bloody_mcp-StateKey">4 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L60" target="_blank" rel="noopener" title="bloody_mcp.StateKey on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-StateKey"><a class="ref-name" href="#bloody_mcp-StateKey">bloody_mcp.StateKey</a><a class="ref-of" href="#of-bloody_mcp-StateKey">4 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L60" target="_blank" rel="noopener" title="bloody_mcp.StateKey on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1869,7 +1869,7 @@ server process, or share it between instances behind a load balancer.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-StateKey-from_secret" data-of="bloody_mcp.StateKey"><a class="ref-name" href="#bloody_mcp-StateKey-from_secret">bloody_mcp.StateKey.from_secret</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L65" target="_blank" rel="noopener" title="bloody_mcp.StateKey.from_secret on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-StateKey-from_secret" data-of="bloody_mcp.StateKey"><a class="ref-name" href="#bloody_mcp-StateKey-from_secret">bloody_mcp.StateKey.from_secret</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L65" target="_blank" rel="noopener" title="bloody_mcp.StateKey.from_secret on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1883,7 +1883,7 @@ A key from `secret`, which must be at least 32 bytes long.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-StateKey-open" data-of="bloody_mcp.StateKey"><a class="ref-name" href="#bloody_mcp-StateKey-open">bloody_mcp.StateKey.open</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L90" target="_blank" rel="noopener" title="bloody_mcp.StateKey.open on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-StateKey-open" data-of="bloody_mcp.StateKey"><a class="ref-name" href="#bloody_mcp-StateKey-open">bloody_mcp.StateKey.open</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L90" target="_blank" rel="noopener" title="bloody_mcp.StateKey.open on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1898,7 +1898,7 @@ The payload `state` carries, failing with Invalid params when its signature does
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-StateKey-random" data-of="bloody_mcp.StateKey"><a class="ref-name" href="#bloody_mcp-StateKey-random">bloody_mcp.StateKey.random</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L71" target="_blank" rel="noopener" title="bloody_mcp.StateKey.random on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-StateKey-random" data-of="bloody_mcp.StateKey"><a class="ref-name" href="#bloody_mcp-StateKey-random">bloody_mcp.StateKey.random</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L71" target="_blank" rel="noopener" title="bloody_mcp.StateKey.random on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1912,7 +1912,7 @@ A key of 32 random bytes.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-StateKey-seal" data-of="bloody_mcp.StateKey"><a class="ref-name" href="#bloody_mcp-StateKey-seal">bloody_mcp.StateKey.seal</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L81" target="_blank" rel="noopener" title="bloody_mcp.StateKey.seal on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-StateKey-seal" data-of="bloody_mcp.StateKey"><a class="ref-name" href="#bloody_mcp-StateKey-seal">bloody_mcp.StateKey.seal</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L81" target="_blank" rel="noopener" title="bloody_mcp.StateKey.seal on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1930,7 +1930,7 @@ state issued for one request can't be replayed on another.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Subscription"><a class="ref-name" href="#bloody_mcp-Subscription">bloody_mcp.Subscription</a><a class="ref-of" href="#of-bloody_mcp-Subscription">4 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L447" target="_blank" rel="noopener" title="bloody_mcp.Subscription on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Subscription"><a class="ref-name" href="#bloody_mcp-Subscription">bloody_mcp.Subscription</a><a class="ref-of" href="#of-bloody_mcp-Subscription">4 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L447" target="_blank" rel="noopener" title="bloody_mcp.Subscription on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1951,7 +1951,7 @@ the server agreed to send on it.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Subscription-acknowledgement" data-of="bloody_mcp.Subscription"><a class="ref-name" href="#bloody_mcp-Subscription-acknowledgement">bloody_mcp.Subscription.acknowledgement</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L527" target="_blank" rel="noopener" title="bloody_mcp.Subscription.acknowledgement on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Subscription-acknowledgement" data-of="bloody_mcp.Subscription"><a class="ref-name" href="#bloody_mcp-Subscription-acknowledgement">bloody_mcp.Subscription.acknowledgement</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L527" target="_blank" rel="noopener" title="bloody_mcp.Subscription.acknowledgement on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1966,7 +1966,7 @@ notifications the server agreed to send.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Subscription-cancelled_by" data-of="bloody_mcp.Subscription"><a class="ref-name" href="#bloody_mcp-Subscription-cancelled_by">bloody_mcp.Subscription.cancelled_by</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L565" target="_blank" rel="noopener" title="bloody_mcp.Subscription.cancelled_by on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Subscription-cancelled_by" data-of="bloody_mcp.Subscription"><a class="ref-name" href="#bloody_mcp-Subscription-cancelled_by">bloody_mcp.Subscription.cancelled_by</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L565" target="_blank" rel="noopener" title="bloody_mcp.Subscription.cancelled_by on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1980,7 +1980,7 @@ Whether `payload` is a `notifications/cancelled` for this stream's request.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Subscription-closing" data-of="bloody_mcp.Subscription"><a class="ref-name" href="#bloody_mcp-Subscription-closing">bloody_mcp.Subscription.closing</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L535" target="_blank" rel="noopener" title="bloody_mcp.Subscription.closing on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Subscription-closing" data-of="bloody_mcp.Subscription"><a class="ref-name" href="#bloody_mcp-Subscription-closing">bloody_mcp.Subscription.closing</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L535" target="_blank" rel="noopener" title="bloody_mcp.Subscription.closing on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1995,7 +1995,7 @@ ended the stream on purpose.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Subscription-notification" data-of="bloody_mcp.Subscription"><a class="ref-name" href="#bloody_mcp-Subscription-notification">bloody_mcp.Subscription.notification</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L543" target="_blank" rel="noopener" title="bloody_mcp.Subscription.notification on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Subscription-notification" data-of="bloody_mcp.Subscription"><a class="ref-name" href="#bloody_mcp-Subscription-notification">bloody_mcp.Subscription.notification</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L543" target="_blank" rel="noopener" title="bloody_mcp.Subscription.notification on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2011,7 +2011,7 @@ The notification for `change` on this stream, or `.None` when the client didn't 
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Subscription-Filter"><a class="ref-name" href="#bloody_mcp-Subscription-Filter">bloody_mcp.Subscription.Filter</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L637" target="_blank" rel="noopener" title="bloody_mcp.Subscription.Filter on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Subscription-Filter"><a class="ref-name" href="#bloody_mcp-Subscription-Filter">bloody_mcp.Subscription.Filter</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L637" target="_blank" rel="noopener" title="bloody_mcp.Subscription.Filter on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2029,7 +2029,7 @@ the kinds asked for here.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Tool"><a class="ref-name" href="#bloody_mcp-Tool">bloody_mcp.Tool</a><a class="ref-of" href="#of-bloody_mcp-Tool">3 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L313" target="_blank" rel="noopener" title="bloody_mcp.Tool on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool"><a class="ref-name" href="#bloody_mcp-Tool">bloody_mcp.Tool</a><a class="ref-of" href="#of-bloody_mcp-Tool">3 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L313" target="_blank" rel="noopener" title="bloody_mcp.Tool on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2051,7 +2051,7 @@ A tool the client can call.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Tool-from_args" data-of="bloody_mcp.Tool"><a class="ref-name" href="#bloody_mcp-Tool-from_args">bloody_mcp.Tool.from_args</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/args.blood#L74" target="_blank" rel="noopener" title="bloody_mcp.Tool.from_args on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-from_args" data-of="bloody_mcp.Tool"><a class="ref-name" href="#bloody_mcp-Tool-from_args">bloody_mcp.Tool.from_args</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/args.blood#L74" target="_blank" rel="noopener" title="bloody_mcp.Tool.from_args on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2065,7 +2065,7 @@ A tool named `name` described by `description`, whose arguments are `A`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Tool-new" data-of="bloody_mcp.Tool"><a class="ref-name" href="#bloody_mcp-Tool-new">bloody_mcp.Tool.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L335" target="_blank" rel="noopener" title="bloody_mcp.Tool.new on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-new" data-of="bloody_mcp.Tool"><a class="ref-name" href="#bloody_mcp-Tool-new">bloody_mcp.Tool.new</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L335" target="_blank" rel="noopener" title="bloody_mcp.Tool.new on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2079,7 +2079,7 @@ A tool named `name` described by `description`, taking arguments that match `inp
 
 <!-- /untrusted -->
 
-<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 158002921d22256866fa7e83e1b4c9e9d4b9e457 --path pkg/bloody_mcp --name bloody_mcp">Example</p>
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp --name bloody_mcp">Example</p>
 
 ```blood show
 let schema = r#"{"type":"object","properties":{"who":{"type":"string"}},"required":["who"]}"#
@@ -2088,7 +2088,7 @@ std.sys.Stdio.write_out("${tool.name}: ${tool.description ?? ""}\n")?
 std.sys.Stdio.write_out("${std.json.encode(tool)}\n")?
 ```
 
-<div class="ref-item" id="bloody_mcp-Tool-returning" data-of="bloody_mcp.Tool"><a class="ref-name" href="#bloody_mcp-Tool-returning">bloody_mcp.Tool.returning</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/args.blood#L79" target="_blank" rel="noopener" title="bloody_mcp.Tool.returning on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-returning" data-of="bloody_mcp.Tool"><a class="ref-name" href="#bloody_mcp-Tool-returning">bloody_mcp.Tool.returning</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/args.blood#L79" target="_blank" rel="noopener" title="bloody_mcp.Tool.returning on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2104,7 +2104,7 @@ pub fn bloody_mcp.Tool.returning<O: Args>(move t: Tool) -> Tool
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Tool-Annotations"><a class="ref-name" href="#bloody_mcp-Tool-Annotations">bloody_mcp.Tool.Annotations</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L297" target="_blank" rel="noopener" title="bloody_mcp.Tool.Annotations on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-Annotations"><a class="ref-name" href="#bloody_mcp-Tool-Annotations">bloody_mcp.Tool.Annotations</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L297" target="_blank" rel="noopener" title="bloody_mcp.Tool.Annotations on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2118,7 +2118,7 @@ Hints about a tool's behavior. Clients must not trust them from untrusted server
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Tool-Call"><a class="ref-name" href="#bloody_mcp-Tool-Call">bloody_mcp.Tool.Call</a><a class="ref-of" href="#of-bloody_mcp-Tool-Call">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L342" target="_blank" rel="noopener" title="bloody_mcp.Tool.Call on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-Call"><a class="ref-name" href="#bloody_mcp-Tool-Call">bloody_mcp.Tool.Call</a><a class="ref-of" href="#of-bloody_mcp-Tool-Call">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L342" target="_blank" rel="noopener" title="bloody_mcp.Tool.Call on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2138,7 +2138,7 @@ The parameters of `tools/call`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Tool-Call-input" data-of="bloody_mcp.Tool.Call"><a class="ref-name" href="#bloody_mcp-Tool-Call-input">bloody_mcp.Tool.Call.input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/args.blood#L86" target="_blank" rel="noopener" title="bloody_mcp.Tool.Call.input on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-Call-input" data-of="bloody_mcp.Tool.Call"><a class="ref-name" href="#bloody_mcp-Tool-Call-input">bloody_mcp.Tool.Call.input</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/args.blood#L86" target="_blank" rel="noopener" title="bloody_mcp.Tool.Call.input on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2156,7 +2156,7 @@ without arguments decodes as `{}`.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Tool-Page"><a class="ref-name" href="#bloody_mcp-Tool-Page">bloody_mcp.Tool.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L408" target="_blank" rel="noopener" title="bloody_mcp.Tool.Page on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-Page"><a class="ref-name" href="#bloody_mcp-Tool-Page">bloody_mcp.Tool.Page</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L408" target="_blank" rel="noopener" title="bloody_mcp.Tool.Page on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2173,7 +2173,7 @@ The result of `tools/list`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Tool-Result"><a class="ref-name" href="#bloody_mcp-Tool-Result">bloody_mcp.Tool.Result</a><a class="ref-of" href="#of-bloody_mcp-Tool-Result">4 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L353" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-Result"><a class="ref-name" href="#bloody_mcp-Tool-Result">bloody_mcp.Tool.Result</a><a class="ref-of" href="#of-bloody_mcp-Tool-Result">4 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L353" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2195,7 +2195,7 @@ so the model sees the error, rather than as a protocol error.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Tool-Result-error" data-of="bloody_mcp.Tool.Result"><a class="ref-name" href="#bloody_mcp-Tool-Result-error">bloody_mcp.Tool.Result.error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L371" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result.error on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-Result-error" data-of="bloody_mcp.Tool.Result"><a class="ref-name" href="#bloody_mcp-Tool-Result-error">bloody_mcp.Tool.Result.error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L371" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result.error on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2209,7 +2209,7 @@ A failed result holding one text block that explains the failure to the model.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Tool-Result-json" data-of="bloody_mcp.Tool.Result"><a class="ref-name" href="#bloody_mcp-Tool-Result-json">bloody_mcp.Tool.Result.json</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L377" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result.json on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-Result-json" data-of="bloody_mcp.Tool.Result"><a class="ref-name" href="#bloody_mcp-Tool-Result-json">bloody_mcp.Tool.Result.json</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L377" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result.json on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2224,7 +2224,7 @@ clients that read only `content`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Tool-Result-text" data-of="bloody_mcp.Tool.Result"><a class="ref-name" href="#bloody_mcp-Tool-Result-text">bloody_mcp.Tool.Result.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L366" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result.text on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-Result-text" data-of="bloody_mcp.Tool.Result"><a class="ref-name" href="#bloody_mcp-Tool-Result-text">bloody_mcp.Tool.Result.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L366" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result.text on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2238,7 +2238,7 @@ A successful result holding one text block.
 
 <!-- /untrusted -->
 
-<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 158002921d22256866fa7e83e1b4c9e9d4b9e457 --path pkg/bloody_mcp --name bloody_mcp">Example</p>
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp --name bloody_mcp">Example</p>
 
 ```blood show
 let ok = bloody_mcp.Tool.Result.text("3 files changed")
@@ -2247,7 +2247,7 @@ std.sys.Stdio.write_out("${ok.text_content()}\n")?
 std.sys.Stdio.write_out("${std.json.encode(bad)}\n")?
 ```
 
-<div class="ref-item" id="bloody_mcp-Tool-Result-text_content" data-of="bloody_mcp.Tool.Result"><a class="ref-name" href="#bloody_mcp-Tool-Result-text_content">bloody_mcp.Tool.Result.text_content</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L383" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result.text_content on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Tool-Result-text_content" data-of="bloody_mcp.Tool.Result"><a class="ref-name" href="#bloody_mcp-Tool-Result-text_content">bloody_mcp.Tool.Result.text_content</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L383" target="_blank" rel="noopener" title="bloody_mcp.Tool.Result.text_content on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2263,7 +2263,7 @@ The result's text blocks, one per line.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-UnsupportedVersionData"><a class="ref-name" href="#bloody_mcp-UnsupportedVersionData">bloody_mcp.UnsupportedVersionData</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L622" target="_blank" rel="noopener" title="bloody_mcp.UnsupportedVersionData on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-UnsupportedVersionData"><a class="ref-name" href="#bloody_mcp-UnsupportedVersionData">bloody_mcp.UnsupportedVersionData</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L622" target="_blank" rel="noopener" title="bloody_mcp.UnsupportedVersionData on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2279,7 +2279,7 @@ The `data` of an Unsupported protocol version error (`-32022`).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Watch"><a class="ref-name" href="#bloody_mcp-Watch">bloody_mcp.Watch</a><a class="ref-of" href="#of-bloody_mcp-Watch">3 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L90" target="_blank" rel="noopener" title="bloody_mcp.Watch on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Watch"><a class="ref-name" href="#bloody_mcp-Watch">bloody_mcp.Watch</a><a class="ref-of" href="#of-bloody_mcp-Watch">3 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L90" target="_blank" rel="noopener" title="bloody_mcp.Watch on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2297,7 +2297,7 @@ How `Handler.watch` tells listening clients about changes made outside a request
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Watch-announce" data-of="bloody_mcp.Watch"><a class="ref-name" href="#bloody_mcp-Watch-announce">bloody_mcp.Watch.announce</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L96" target="_blank" rel="noopener" title="bloody_mcp.Watch.announce on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Watch-announce" data-of="bloody_mcp.Watch"><a class="ref-name" href="#bloody_mcp-Watch-announce">bloody_mcp.Watch.announce</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L96" target="_blank" rel="noopener" title="bloody_mcp.Watch.announce on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2311,7 +2311,7 @@ Sends `change` to every listen stream that asked for it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Watch-sleep" data-of="bloody_mcp.Watch"><a class="ref-name" href="#bloody_mcp-Watch-sleep">bloody_mcp.Watch.sleep</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L106" target="_blank" rel="noopener" title="bloody_mcp.Watch.sleep on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Watch-sleep" data-of="bloody_mcp.Watch"><a class="ref-name" href="#bloody_mcp-Watch-sleep">bloody_mcp.Watch.sleep</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L106" target="_blank" rel="noopener" title="bloody_mcp.Watch.sleep on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2325,7 +2325,7 @@ Waits for `d`, or less when the server starts shutting down. `false` once it has
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Watch-stopping" data-of="bloody_mcp.Watch"><a class="ref-name" href="#bloody_mcp-Watch-stopping">bloody_mcp.Watch.stopping</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L101" target="_blank" rel="noopener" title="bloody_mcp.Watch.stopping on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Watch-stopping" data-of="bloody_mcp.Watch"><a class="ref-name" href="#bloody_mcp-Watch-stopping">bloody_mcp.Watch.stopping</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L101" target="_blank" rel="noopener" title="bloody_mcp.Watch.stopping on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2344,7 +2344,7 @@ Whether the server is shutting down.
 
 ## Enums
 
-<div class="ref-item" id="bloody_mcp-CacheScope"><a class="ref-name" href="#bloody_mcp-CacheScope">bloody_mcp.CacheScope</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L398" target="_blank" rel="noopener" title="bloody_mcp.CacheScope on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-CacheScope"><a class="ref-name" href="#bloody_mcp-CacheScope">bloody_mcp.CacheScope</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L398" target="_blank" rel="noopener" title="bloody_mcp.CacheScope on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2361,7 +2361,7 @@ Who may reuse a cached result.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Change"><a class="ref-name" href="#bloody_mcp-Change">bloody_mcp.Change</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L79" target="_blank" rel="noopener" title="bloody_mcp.Change on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Change"><a class="ref-name" href="#bloody_mcp-Change">bloody_mcp.Change</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L79" target="_blank" rel="noopener" title="bloody_mcp.Change on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2378,7 +2378,7 @@ A server-wide change that `subscriptions/listen` streams hear about.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Completion-Ref"><a class="ref-name" href="#bloody_mcp-Completion-Ref">bloody_mcp.Completion.Ref</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L685" target="_blank" rel="noopener" title="bloody_mcp.Completion.Ref on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Completion-Ref"><a class="ref-name" href="#bloody_mcp-Completion-Ref">bloody_mcp.Completion.Ref</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L685" target="_blank" rel="noopener" title="bloody_mcp.Completion.Ref on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2395,7 +2395,7 @@ What a completion is for.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Content"><a class="ref-name" href="#bloody_mcp-Content">bloody_mcp.Content</a><a class="ref-of" href="#of-bloody_mcp-Content">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L230" target="_blank" rel="noopener" title="bloody_mcp.Content on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Content"><a class="ref-name" href="#bloody_mcp-Content">bloody_mcp.Content</a><a class="ref-of" href="#of-bloody_mcp-Content">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L230" target="_blank" rel="noopener" title="bloody_mcp.Content on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2416,7 +2416,7 @@ One block of content in a tool result or prompt message (`ContentBlock` in the s
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-Content-text" data-of="bloody_mcp.Content"><a class="ref-name" href="#bloody_mcp-Content-text">bloody_mcp.Content.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L286" target="_blank" rel="noopener" title="bloody_mcp.Content.text on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Content-text" data-of="bloody_mcp.Content"><a class="ref-name" href="#bloody_mcp-Content-text">bloody_mcp.Content.text</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L286" target="_blank" rel="noopener" title="bloody_mcp.Content.text on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2432,7 +2432,7 @@ A text content block.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-Handled"><a class="ref-name" href="#bloody_mcp-Handled">bloody_mcp.Handled</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L126" target="_blank" rel="noopener" title="bloody_mcp.Handled on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Handled"><a class="ref-name" href="#bloody_mcp-Handled">bloody_mcp.Handled</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L145" target="_blank" rel="noopener" title="bloody_mcp.Handled on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2451,7 +2451,7 @@ What `handle` did with one message.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Icon-Theme"><a class="ref-name" href="#bloody_mcp-Icon-Theme">bloody_mcp.Icon.Theme</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L56" target="_blank" rel="noopener" title="bloody_mcp.Icon.Theme on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Icon-Theme"><a class="ref-name" href="#bloody_mcp-Icon-Theme">bloody_mcp.Icon.Theme</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L56" target="_blank" rel="noopener" title="bloody_mcp.Icon.Theme on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2465,7 +2465,7 @@ The background an `Icon` is drawn for.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-LogLevel"><a class="ref-name" href="#bloody_mcp-LogLevel">bloody_mcp.LogLevel</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L417" target="_blank" rel="noopener" title="bloody_mcp.LogLevel on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-LogLevel"><a class="ref-name" href="#bloody_mcp-LogLevel">bloody_mcp.LogLevel</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L417" target="_blank" rel="noopener" title="bloody_mcp.LogLevel on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2479,7 +2479,7 @@ A log severity, least severe first (RFC 5424).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Received"><a class="ref-name" href="#bloody_mcp-Received">bloody_mcp.Received</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L67" target="_blank" rel="noopener" title="bloody_mcp.Received on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Received"><a class="ref-name" href="#bloody_mcp-Received">bloody_mcp.Received</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L67" target="_blank" rel="noopener" title="bloody_mcp.Received on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2499,7 +2499,7 @@ What one incoming message meant for the request waiting on it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Role"><a class="ref-name" href="#bloody_mcp-Role">bloody_mcp.Role</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L189" target="_blank" rel="noopener" title="bloody_mcp.Role on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Role"><a class="ref-name" href="#bloody_mcp-Role">bloody_mcp.Role</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L189" target="_blank" rel="noopener" title="bloody_mcp.Role on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2516,7 +2516,7 @@ Who a prompt message comes from.
 
 ## Services
 
-<div class="ref-item" id="bloody_mcp-ClientHandler"><a class="ref-name" href="#bloody_mcp-ClientHandler">bloody_mcp.ClientHandler</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L192" target="_blank" rel="noopener" title="bloody_mcp.ClientHandler on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ClientHandler"><a class="ref-name" href="#bloody_mcp-ClientHandler">bloody_mcp.ClientHandler</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L192" target="_blank" rel="noopener" title="bloody_mcp.ClientHandler on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2533,7 +2533,7 @@ Override `ClientHandler.answer` in a layer and declare the matching capabilities
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-Handler"><a class="ref-name" href="#bloody_mcp-Handler">bloody_mcp.Handler</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L16" target="_blank" rel="noopener" title="bloody_mcp.Handler on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-Handler"><a class="ref-name" href="#bloody_mcp-Handler">bloody_mcp.Handler</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L20" target="_blank" rel="noopener" title="bloody_mcp.Handler on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2548,6 +2548,10 @@ its own `needs`, such as `std.sys.Fs`, the way any Blood layer does.
 
 A feature is only reachable when `info` lists it in `capabilities`.
 
+Add behavior to a server without changing it by wrapping its layer, as in
+`layer Audit: Handler needs { Handler } { .. }`. Override `on_request` and `on_result` to
+see every request, or one operation to change only that one.
+
 
 
 <!-- /untrusted -->
@@ -2555,7 +2559,7 @@ A feature is only reachable when `info` lists it in `capabilities`.
 
 ## Layers
 
-<div class="ref-item" id="bloody_mcp-ClientHandler-Refuse"><a class="ref-name" href="#bloody_mcp-ClientHandler-Refuse">bloody_mcp.ClientHandler.Refuse</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L213" target="_blank" rel="noopener" title="bloody_mcp.ClientHandler.Refuse on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ClientHandler-Refuse"><a class="ref-name" href="#bloody_mcp-ClientHandler-Refuse">bloody_mcp.ClientHandler.Refuse</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L213" target="_blank" rel="noopener" title="bloody_mcp.ClientHandler.Refuse on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2572,7 +2576,7 @@ Answers no input request.
 
 ## Functions
 
-<div class="ref-item" id="bloody_mcp-audit_tools"><a class="ref-name" href="#bloody_mcp-audit_tools">bloody_mcp.audit_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/audit.blood#L8" target="_blank" rel="noopener" title="bloody_mcp.audit_tools on GitHub">pkg/bloody_mcp/audit.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-audit_tools"><a class="ref-name" href="#bloody_mcp-audit_tools">bloody_mcp.audit_tools</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/audit.blood#L8" target="_blank" rel="noopener" title="bloody_mcp.audit_tools on GitHub">pkg/bloody_mcp/audit.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2589,7 +2593,7 @@ Run it in a test over the handler's tools. `bloody_mcp.http.audit_tools` also ch
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-closed_before_answer"><a class="ref-name" href="#bloody_mcp-closed_before_answer">bloody_mcp.closed_before_answer</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L266" target="_blank" rel="noopener" title="bloody_mcp.closed_before_answer on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-closed_before_answer"><a class="ref-name" href="#bloody_mcp-closed_before_answer">bloody_mcp.closed_before_answer</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L266" target="_blank" rel="noopener" title="bloody_mcp.closed_before_answer on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2603,7 +2607,7 @@ The error for a server that stopped before answering `method`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-handle"><a class="ref-name" href="#bloody_mcp-handle">bloody_mcp.handle</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L190" target="_blank" rel="noopener" title="bloody_mcp.handle on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-handle"><a class="ref-name" href="#bloody_mcp-handle">bloody_mcp.handle</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L209" target="_blank" rel="noopener" title="bloody_mcp.handle on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2619,7 +2623,7 @@ reports through its `Context`.
 
 <!-- /untrusted -->
 
-<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 158002921d22256866fa7e83e1b4c9e9d4b9e457 --path pkg/bloody_mcp --name bloody_mcp" data-top>Example</p>
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp --name bloody_mcp" data-top>Example</p>
 
 ```blood show
 priv layer Greeter: bloody_mcp.Handler {
@@ -2644,7 +2648,7 @@ provide { Greeter } {
 std.sys.Stdio.write_out("${out.to_str()?}\n")?
 ```
 
-<div class="ref-item" id="bloody_mcp-handle_with"><a class="ref-name" href="#bloody_mcp-handle_with">bloody_mcp.handle_with</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L199" target="_blank" rel="noopener" title="bloody_mcp.handle_with on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-handle_with"><a class="ref-name" href="#bloody_mcp-handle_with">bloody_mcp.handle_with</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L218" target="_blank" rel="noopener" title="bloody_mcp.handle_with on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2659,7 +2663,7 @@ transport to send.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-invalid_arguments"><a class="ref-name" href="#bloody_mcp-invalid_arguments">bloody_mcp.invalid_arguments</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/args.blood#L224" target="_blank" rel="noopener" title="bloody_mcp.invalid_arguments on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-invalid_arguments"><a class="ref-name" href="#bloody_mcp-invalid_arguments">bloody_mcp.invalid_arguments</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/args.blood#L224" target="_blank" rel="noopener" title="bloody_mcp.invalid_arguments on GitHub">pkg/bloody_mcp/args.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2674,7 +2678,7 @@ wrong with them. `handle` answers it as a tool error result, so the model sees t
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-listen"><a class="ref-name" href="#bloody_mcp-listen">bloody_mcp.listen</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L460" target="_blank" rel="noopener" title="bloody_mcp.listen on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-listen"><a class="ref-name" href="#bloody_mcp-listen">bloody_mcp.listen</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L460" target="_blank" rel="noopener" title="bloody_mcp.listen on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2692,7 +2696,7 @@ as `handle` would for a request it refuses.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-missing_client_capability"><a class="ref-name" href="#bloody_mcp-missing_client_capability">bloody_mcp.missing_client_capability</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L409" target="_blank" rel="noopener" title="bloody_mcp.missing_client_capability on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-missing_client_capability"><a class="ref-name" href="#bloody_mcp-missing_client_capability">bloody_mcp.missing_client_capability</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L409" target="_blank" rel="noopener" title="bloody_mcp.missing_client_capability on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2706,7 +2710,7 @@ The error for a request that needs a client capability the client didn't declare
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-missing_extension"><a class="ref-name" href="#bloody_mcp-missing_extension">bloody_mcp.missing_extension</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L403" target="_blank" rel="noopener" title="bloody_mcp.missing_extension on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-missing_extension"><a class="ref-name" href="#bloody_mcp-missing_extension">bloody_mcp.missing_extension</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L403" target="_blank" rel="noopener" title="bloody_mcp.missing_extension on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2720,7 +2724,7 @@ The error for a request that needs the extension `id`, which the client didn't d
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-peek_request"><a class="ref-name" href="#bloody_mcp-peek_request">bloody_mcp.peek_request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L154" target="_blank" rel="noopener" title="bloody_mcp.peek_request on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-peek_request"><a class="ref-name" href="#bloody_mcp-peek_request">bloody_mcp.peek_request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L173" target="_blank" rel="noopener" title="bloody_mcp.peek_request on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2735,7 +2739,7 @@ with a string `method`.
 
 <!-- /untrusted -->
 
-<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 158002921d22256866fa7e83e1b4c9e9d4b9e457 --path pkg/bloody_mcp --name bloody_mcp">Example</p>
+<p class="bd-example" data-main="pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError, std.Malformed, jsonrpc.RpcError }" data-dep="bloody_mcp" data-add="blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp --name bloody_mcp">Example</p>
 
 ```blood show
 let body = r#"{"jsonrpc":"2.0","id":7,"method":"resources/read","params":{"uri":"memo://hello"}}"#
@@ -2745,7 +2749,7 @@ if bloody_mcp.peek_request(body) is .Some(head) {
 std.sys.Stdio.write_out("${std.text.show(bloody_mcp.peek_request("not json"))}\n")?
 ```
 
-<div class="ref-item" id="bloody_mcp-resource_not_found"><a class="ref-name" href="#bloody_mcp-resource_not_found">bloody_mcp.resource_not_found</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L110" target="_blank" rel="noopener" title="bloody_mcp.resource_not_found on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-resource_not_found"><a class="ref-name" href="#bloody_mcp-resource_not_found">bloody_mcp.resource_not_found</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L129" target="_blank" rel="noopener" title="bloody_mcp.resource_not_found on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2760,7 +2764,7 @@ The error for a `resources/read` of a URI the server can't read (Invalid params,
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-unknown_prompt"><a class="ref-name" href="#bloody_mcp-unknown_prompt">bloody_mcp.unknown_prompt</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L120" target="_blank" rel="noopener" title="bloody_mcp.unknown_prompt on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-unknown_prompt"><a class="ref-name" href="#bloody_mcp-unknown_prompt">bloody_mcp.unknown_prompt</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L139" target="_blank" rel="noopener" title="bloody_mcp.unknown_prompt on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2774,7 +2778,7 @@ The error for a `prompts/get` naming a prompt the server doesn't have (Invalid p
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-unknown_tool"><a class="ref-name" href="#bloody_mcp-unknown_tool">bloody_mcp.unknown_tool</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L104" target="_blank" rel="noopener" title="bloody_mcp.unknown_tool on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-unknown_tool"><a class="ref-name" href="#bloody_mcp-unknown_tool">bloody_mcp.unknown_tool</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L123" target="_blank" rel="noopener" title="bloody_mcp.unknown_tool on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2788,7 +2792,7 @@ The error for a `tools/call` naming a tool the server doesn't have (Invalid para
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-watch_changes"><a class="ref-name" href="#bloody_mcp-watch_changes">bloody_mcp.watch_changes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L112" target="_blank" rel="noopener" title="bloody_mcp.watch_changes on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-watch_changes"><a class="ref-name" href="#bloody_mcp-watch_changes">bloody_mcp.watch_changes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L112" target="_blank" rel="noopener" title="bloody_mcp.watch_changes on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2806,7 +2810,7 @@ cancelled. For transports.
 
 ## Constants
 
-<div class="ref-item" id="bloody_mcp-ERR_HEADER_MISMATCH"><a class="ref-name" href="#bloody_mcp-ERR_HEADER_MISMATCH">bloody_mcp.ERR_HEADER_MISMATCH</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L27" target="_blank" rel="noopener" title="bloody_mcp.ERR_HEADER_MISMATCH on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ERR_HEADER_MISMATCH"><a class="ref-name" href="#bloody_mcp-ERR_HEADER_MISMATCH">bloody_mcp.ERR_HEADER_MISMATCH</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L27" target="_blank" rel="noopener" title="bloody_mcp.ERR_HEADER_MISMATCH on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2820,7 +2824,7 @@ The header mirrors of request fields on Streamable HTTP don't match the body.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ERR_MISSING_REQUIRED_CLIENT_CAPABILITY"><a class="ref-name" href="#bloody_mcp-ERR_MISSING_REQUIRED_CLIENT_CAPABILITY">bloody_mcp.ERR_MISSING_REQUIRED_CLIENT_CAPABILITY</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L29" target="_blank" rel="noopener" title="bloody_mcp.ERR_MISSING_REQUIRED_CLIENT_CAPABILITY on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ERR_MISSING_REQUIRED_CLIENT_CAPABILITY"><a class="ref-name" href="#bloody_mcp-ERR_MISSING_REQUIRED_CLIENT_CAPABILITY">bloody_mcp.ERR_MISSING_REQUIRED_CLIENT_CAPABILITY</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L29" target="_blank" rel="noopener" title="bloody_mcp.ERR_MISSING_REQUIRED_CLIENT_CAPABILITY on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2834,7 +2838,7 @@ The server needs a client capability the request did not declare.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ERR_UNSUPPORTED_PROTOCOL_VERSION"><a class="ref-name" href="#bloody_mcp-ERR_UNSUPPORTED_PROTOCOL_VERSION">bloody_mcp.ERR_UNSUPPORTED_PROTOCOL_VERSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L31" target="_blank" rel="noopener" title="bloody_mcp.ERR_UNSUPPORTED_PROTOCOL_VERSION on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ERR_UNSUPPORTED_PROTOCOL_VERSION"><a class="ref-name" href="#bloody_mcp-ERR_UNSUPPORTED_PROTOCOL_VERSION">bloody_mcp.ERR_UNSUPPORTED_PROTOCOL_VERSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L31" target="_blank" rel="noopener" title="bloody_mcp.ERR_UNSUPPORTED_PROTOCOL_VERSION on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2848,7 +2852,7 @@ The server does not support the request's protocol version.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-LATEST_PROTOCOL_VERSION"><a class="ref-name" href="#bloody_mcp-LATEST_PROTOCOL_VERSION">bloody_mcp.LATEST_PROTOCOL_VERSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.LATEST_PROTOCOL_VERSION on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-LATEST_PROTOCOL_VERSION"><a class="ref-name" href="#bloody_mcp-LATEST_PROTOCOL_VERSION">bloody_mcp.LATEST_PROTOCOL_VERSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.LATEST_PROTOCOL_VERSION on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2863,7 +2867,7 @@ handshake. Every request carries its version in `_meta`. Earlier revisions are n
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-MAX_ARGUMENTS"><a class="ref-name" href="#bloody_mcp-MAX_ARGUMENTS">bloody_mcp.MAX_ARGUMENTS</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood#L338" target="_blank" rel="noopener" title="bloody_mcp.MAX_ARGUMENTS on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-MAX_ARGUMENTS"><a class="ref-name" href="#bloody_mcp-MAX_ARGUMENTS">bloody_mcp.MAX_ARGUMENTS</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood#L357" target="_blank" rel="noopener" title="bloody_mcp.MAX_ARGUMENTS on GitHub">pkg/bloody_mcp/server.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2878,7 +2882,7 @@ decode into a `Map`, whose fixed hash a client could flood with colliding keys.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-MAX_INPUT_ROUNDS"><a class="ref-name" href="#bloody_mcp-MAX_INPUT_ROUNDS">bloody_mcp.MAX_INPUT_ROUNDS</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood#L263" target="_blank" rel="noopener" title="bloody_mcp.MAX_INPUT_ROUNDS on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-MAX_INPUT_ROUNDS"><a class="ref-name" href="#bloody_mcp-MAX_INPUT_ROUNDS">bloody_mcp.MAX_INPUT_ROUNDS</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood#L263" target="_blank" rel="noopener" title="bloody_mcp.MAX_INPUT_ROUNDS on GitHub">pkg/bloody_mcp/client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2892,7 +2896,7 @@ The most rounds of input a client gives one request before giving up.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-MAX_RESOURCE_SUBSCRIPTIONS"><a class="ref-name" href="#bloody_mcp-MAX_RESOURCE_SUBSCRIPTIONS">bloody_mcp.MAX_RESOURCE_SUBSCRIPTIONS</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L442" target="_blank" rel="noopener" title="bloody_mcp.MAX_RESOURCE_SUBSCRIPTIONS on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-MAX_RESOURCE_SUBSCRIPTIONS"><a class="ref-name" href="#bloody_mcp-MAX_RESOURCE_SUBSCRIPTIONS">bloody_mcp.MAX_RESOURCE_SUBSCRIPTIONS</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L442" target="_blank" rel="noopener" title="bloody_mcp.MAX_RESOURCE_SUBSCRIPTIONS on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2906,7 +2910,7 @@ The most resource URIs one `subscriptions/listen` may name.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-META_CLIENT_CAPABILITIES"><a class="ref-name" href="#bloody_mcp-META_CLIENT_CAPABILITIES">bloody_mcp.META_CLIENT_CAPABILITIES</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L20" target="_blank" rel="noopener" title="bloody_mcp.META_CLIENT_CAPABILITIES on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-META_CLIENT_CAPABILITIES"><a class="ref-name" href="#bloody_mcp-META_CLIENT_CAPABILITIES">bloody_mcp.META_CLIENT_CAPABILITIES</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L20" target="_blank" rel="noopener" title="bloody_mcp.META_CLIENT_CAPABILITIES on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2920,7 +2924,7 @@ pub const bloody_mcp.META_CLIENT_CAPABILITIES: str
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-META_CLIENT_INFO"><a class="ref-name" href="#bloody_mcp-META_CLIENT_INFO">bloody_mcp.META_CLIENT_INFO</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L22" target="_blank" rel="noopener" title="bloody_mcp.META_CLIENT_INFO on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-META_CLIENT_INFO"><a class="ref-name" href="#bloody_mcp-META_CLIENT_INFO">bloody_mcp.META_CLIENT_INFO</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L22" target="_blank" rel="noopener" title="bloody_mcp.META_CLIENT_INFO on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2934,7 +2938,7 @@ pub const bloody_mcp.META_CLIENT_INFO: str
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-META_LOG_LEVEL"><a class="ref-name" href="#bloody_mcp-META_LOG_LEVEL">bloody_mcp.META_LOG_LEVEL</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L8" target="_blank" rel="noopener" title="bloody_mcp.META_LOG_LEVEL on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-META_LOG_LEVEL"><a class="ref-name" href="#bloody_mcp-META_LOG_LEVEL">bloody_mcp.META_LOG_LEVEL</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L8" target="_blank" rel="noopener" title="bloody_mcp.META_LOG_LEVEL on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2948,7 +2952,7 @@ pub const bloody_mcp.META_LOG_LEVEL: str
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-META_PROTOCOL_VERSION"><a class="ref-name" href="#bloody_mcp-META_PROTOCOL_VERSION">bloody_mcp.META_PROTOCOL_VERSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L18" target="_blank" rel="noopener" title="bloody_mcp.META_PROTOCOL_VERSION on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-META_PROTOCOL_VERSION"><a class="ref-name" href="#bloody_mcp-META_PROTOCOL_VERSION">bloody_mcp.META_PROTOCOL_VERSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L18" target="_blank" rel="noopener" title="bloody_mcp.META_PROTOCOL_VERSION on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2962,7 +2966,7 @@ pub const bloody_mcp.META_PROTOCOL_VERSION: str
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-META_SERVER_INFO"><a class="ref-name" href="#bloody_mcp-META_SERVER_INFO">bloody_mcp.META_SERVER_INFO</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood#L24" target="_blank" rel="noopener" title="bloody_mcp.META_SERVER_INFO on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-META_SERVER_INFO"><a class="ref-name" href="#bloody_mcp-META_SERVER_INFO">bloody_mcp.META_SERVER_INFO</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood#L24" target="_blank" rel="noopener" title="bloody_mcp.META_SERVER_INFO on GitHub">pkg/bloody_mcp/types.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2976,7 +2980,7 @@ pub const bloody_mcp.META_SERVER_INFO: str
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-META_SUBSCRIPTION_ID"><a class="ref-name" href="#bloody_mcp-META_SUBSCRIPTION_ID">bloody_mcp.META_SUBSCRIPTION_ID</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood#L6" target="_blank" rel="noopener" title="bloody_mcp.META_SUBSCRIPTION_ID on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-META_SUBSCRIPTION_ID"><a class="ref-name" href="#bloody_mcp-META_SUBSCRIPTION_ID">bloody_mcp.META_SUBSCRIPTION_ID</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood#L6" target="_blank" rel="noopener" title="bloody_mcp.META_SUBSCRIPTION_ID on GitHub">pkg/bloody_mcp/notify.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -2990,7 +2994,7 @@ pub const bloody_mcp.META_SUBSCRIPTION_ID: str
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-STATE_TTL"><a class="ref-name" href="#bloody_mcp-STATE_TTL">bloody_mcp.STATE_TTL</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood#L76" target="_blank" rel="noopener" title="bloody_mcp.STATE_TTL on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-STATE_TTL"><a class="ref-name" href="#bloody_mcp-STATE_TTL">bloody_mcp.STATE_TTL</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood#L76" target="_blank" rel="noopener" title="bloody_mcp.STATE_TTL on GitHub">pkg/bloody_mcp/mrtr.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -3014,10 +3018,10 @@ How long a sealed `requestState` stays valid.
 
 | File | Items |
 |---|---|
-| [pkg/bloody_mcp/args.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/args.blood) | 6 |
-| [pkg/bloody_mcp/audit.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/audit.blood) | 1 |
-| [pkg/bloody_mcp/client.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/client.blood) | 34 |
-| [pkg/bloody_mcp/mrtr.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/mrtr.blood) | 12 |
-| [pkg/bloody_mcp/notify.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/notify.blood) | 58 |
-| [pkg/bloody_mcp/server.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/server.blood) | 11 |
-| [pkg/bloody_mcp/types.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/types.blood) | 66 |
+| [pkg/bloody_mcp/args.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/args.blood) | 6 |
+| [pkg/bloody_mcp/audit.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/audit.blood) | 1 |
+| [pkg/bloody_mcp/client.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/client.blood) | 34 |
+| [pkg/bloody_mcp/mrtr.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/mrtr.blood) | 12 |
+| [pkg/bloody_mcp/notify.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/notify.blood) | 58 |
+| [pkg/bloody_mcp/server.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/server.blood) | 11 |
+| [pkg/bloody_mcp/types.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/types.blood) | 66 |

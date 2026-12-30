@@ -10,7 +10,7 @@ The events extension (unofficial, from a draft SEP that may change), with poll, 
 <!-- /untrusted -->
 
 ```sh
-blood pkg add github:dbettin/bloody-mcp --rev 158002921d22256866fa7e83e1b4c9e9d4b9e457 --path pkg/bloody_mcp/ext/events --name bloody_mcp.ext.events
+blood pkg add github:dbettin/bloody-mcp --rev 133dbf54d3cbd421cb2e9d8eedcc2becc9763625 --path pkg/bloody_mcp/ext/events --name bloody_mcp.ext.events
 ```
 
 ## API
@@ -21,7 +21,7 @@ Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow
 
 ## Structs
 
-<div class="ref-item" id="bloody_mcp-ext-events-Batch"><a class="ref-name" href="#bloody_mcp-ext-events-Batch">bloody_mcp.ext.events.Batch</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L75" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Batch on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Batch"><a class="ref-name" href="#bloody_mcp-ext-events-Batch">bloody_mcp.ext.events.Batch</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L75" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Batch on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -40,7 +40,7 @@ What one `Source.check` read found.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Buffered"><a class="ref-name" href="#bloody_mcp-ext-events-Buffered">bloody_mcp.ext.events.Buffered</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L7" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Buffered on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Buffered"><a class="ref-name" href="#bloody_mcp-ext-events-Buffered">bloody_mcp.ext.events.Buffered</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L7" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Buffered on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -54,7 +54,7 @@ One emitted event as the buffer holds it, with the cursor just after it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-BufferRead"><a class="ref-name" href="#bloody_mcp-ext-events-BufferRead">bloody_mcp.ext.events.BufferRead</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.ext.events.BufferRead on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-BufferRead"><a class="ref-name" href="#bloody_mcp-ext-events-BufferRead">bloody_mcp.ext.events.BufferRead</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.ext.events.BufferRead on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -72,7 +72,7 @@ Where a buffer read starts and what follows it, before any subscription filters 
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Descriptor"><a class="ref-name" href="#bloody_mcp-ext-events-Descriptor">bloody_mcp.ext.events.Descriptor</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L9" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Descriptor on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Descriptor"><a class="ref-name" href="#bloody_mcp-ext-events-Descriptor">bloody_mcp.ext.events.Descriptor</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L9" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Descriptor on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -88,7 +88,7 @@ One event type as `events/list` describes it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Event"><a class="ref-name" href="#bloody_mcp-ext-events-Event">bloody_mcp.ext.events.Event</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L61" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Event on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Event"><a class="ref-name" href="#bloody_mcp-ext-events-Event">bloody_mcp.ext.events.Event</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L61" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Event on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -107,7 +107,7 @@ One event, as `Source.check` returns it or `emit` takes it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-EventType"><a class="ref-name" href="#bloody_mcp-ext-events-EventType">bloody_mcp.ext.events.EventType</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L38" target="_blank" rel="noopener" title="bloody_mcp.ext.events.EventType on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-EventType"><a class="ref-name" href="#bloody_mcp-ext-events-EventType">bloody_mcp.ext.events.EventType</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L38" target="_blank" rel="noopener" title="bloody_mcp.ext.events.EventType on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -128,7 +128,7 @@ One event type the server offers.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-HookInfo"><a class="ref-name" href="#bloody_mcp-ext-events-HookInfo">bloody_mcp.ext.events.HookInfo</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L76" target="_blank" rel="noopener" title="bloody_mcp.ext.events.HookInfo on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-HookInfo"><a class="ref-name" href="#bloody_mcp-ext-events-HookInfo">bloody_mcp.ext.events.HookInfo</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L76" target="_blank" rel="noopener" title="bloody_mcp.ext.events.HookInfo on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -147,7 +147,7 @@ A webhook subscription as `Store.hook` reports it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Lease"><a class="ref-name" href="#bloody_mcp-ext-events-Lease">bloody_mcp.ext.events.Lease</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L26" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Lease on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Lease"><a class="ref-name" href="#bloody_mcp-ext-events-Lease">bloody_mcp.ext.events.Lease</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L26" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Lease on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -164,7 +164,7 @@ A poll lease, as `Store.lease` finds or makes it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-ListResult"><a class="ref-name" href="#bloody_mcp-ext-events-ListResult">bloody_mcp.ext.events.ListResult</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L24" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ListResult on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-ListResult"><a class="ref-name" href="#bloody_mcp-ext-events-ListResult">bloody_mcp.ext.events.ListResult</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L24" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ListResult on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -178,7 +178,7 @@ A page of `events/list`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Occurrence"><a class="ref-name" href="#bloody_mcp-ext-events-Occurrence">bloody_mcp.ext.events.Occurrence</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L33" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Occurrence on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Occurrence"><a class="ref-name" href="#bloody_mcp-ext-events-Occurrence">bloody_mcp.ext.events.Occurrence</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L33" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Occurrence on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -194,7 +194,7 @@ One delivered event.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Options"><a class="ref-name" href="#bloody_mcp-ext-events-Options">bloody_mcp.ext.events.Options</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L129" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Options on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Options"><a class="ref-name" href="#bloody_mcp-ext-events-Options">bloody_mcp.ext.events.Options</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L129" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Options on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -222,7 +222,7 @@ How an `Store` serves events.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Poller"><a class="ref-name" href="#bloody_mcp-ext-events-Poller">bloody_mcp.ext.events.Poller</a><a class="ref-of" href="#of-bloody_mcp-ext-events-Poller">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L101" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Poller on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Poller"><a class="ref-name" href="#bloody_mcp-ext-events-Poller">bloody_mcp.ext.events.Poller</a><a class="ref-of" href="#of-bloody_mcp-ext-events-Poller">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L101" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Poller on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -243,7 +243,7 @@ A poll subscription: the cursor to send next, kept across polls.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-events-Poller-poll" data-of="bloody_mcp.ext.events.Poller"><a class="ref-name" href="#bloody_mcp-ext-events-Poller-poll">bloody_mcp.ext.events.Poller.poll</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L123" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Poller.poll on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Poller-poll" data-of="bloody_mcp.ext.events.Poller"><a class="ref-name" href="#bloody_mcp-ext-events-Poller-poll">bloody_mcp.ext.events.Poller.poll</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L123" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Poller.poll on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -260,7 +260,7 @@ wait and the poll made progress, else `nextPollMs`, never below `floor`.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-events-PollResult"><a class="ref-name" href="#bloody_mcp-ext-events-PollResult">bloody_mcp.ext.events.PollResult</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L46" target="_blank" rel="noopener" title="bloody_mcp.ext.events.PollResult on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-PollResult"><a class="ref-name" href="#bloody_mcp-ext-events-PollResult">bloody_mcp.ext.events.PollResult</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L46" target="_blank" rel="noopener" title="bloody_mcp.ext.events.PollResult on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -274,7 +274,7 @@ The answer to `events/poll`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-PollStep"><a class="ref-name" href="#bloody_mcp-ext-events-PollStep">bloody_mcp.ext.events.PollStep</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L113" target="_blank" rel="noopener" title="bloody_mcp.ext.events.PollStep on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-PollStep"><a class="ref-name" href="#bloody_mcp-ext-events-PollStep">bloody_mcp.ext.events.PollStep</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L113" target="_blank" rel="noopener" title="bloody_mcp.ext.events.PollStep on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -291,7 +291,7 @@ What one `Poller.poll` found.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-ReadDone"><a class="ref-name" href="#bloody_mcp-ext-events-ReadDone">bloody_mcp.ext.events.ReadDone</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L64" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ReadDone on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-ReadDone"><a class="ref-name" href="#bloody_mcp-ext-events-ReadDone">bloody_mcp.ext.events.ReadDone</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L64" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ReadDone on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -309,7 +309,7 @@ after them.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Send"><a class="ref-name" href="#bloody_mcp-ext-events-Send">bloody_mcp.ext.events.Send</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L93" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Send on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Send"><a class="ref-name" href="#bloody_mcp-ext-events-Send">bloody_mcp.ext.events.Send</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L93" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Send on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -325,7 +325,7 @@ One webhook POST due now.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Streamer"><a class="ref-name" href="#bloody_mcp-ext-events-Streamer">bloody_mcp.ext.events.Streamer</a><a class="ref-of" href="#of-bloody_mcp-ext-events-Streamer">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L135" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Streamer on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Streamer"><a class="ref-name" href="#bloody_mcp-ext-events-Streamer">bloody_mcp.ext.events.Streamer</a><a class="ref-of" href="#of-bloody_mcp-ext-events-Streamer">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L135" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Streamer on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -346,7 +346,7 @@ A push subscription: the cursor to reopen `events/stream` from, kept across stre
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-events-Streamer-stream" data-of="bloody_mcp.ext.events.Streamer"><a class="ref-name" href="#bloody_mcp-ext-events-Streamer-stream">bloody_mcp.ext.events.Streamer.stream</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L168" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Streamer.stream on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Streamer-stream" data-of="bloody_mcp.ext.events.Streamer"><a class="ref-name" href="#bloody_mcp-ext-events-Streamer-stream">bloody_mcp.ext.events.Streamer.stream</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L168" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Streamer.stream on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -366,7 +366,7 @@ heartbeats. Keeps the cursor from every frame, so calling it again resumes. A
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-events-StreamRead"><a class="ref-name" href="#bloody_mcp-ext-events-StreamRead">bloody_mcp.ext.events.StreamRead</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L48" target="_blank" rel="noopener" title="bloody_mcp.ext.events.StreamRead on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-StreamRead"><a class="ref-name" href="#bloody_mcp-ext-events-StreamRead">bloody_mcp.ext.events.StreamRead</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L48" target="_blank" rel="noopener" title="bloody_mcp.ext.events.StreamRead on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -385,7 +385,7 @@ A subscription whose next read is due: a push stream's or a webhook's.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-StreamTurn"><a class="ref-name" href="#bloody_mcp-ext-events-StreamTurn">bloody_mcp.ext.events.StreamTurn</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L37" target="_blank" rel="noopener" title="bloody_mcp.ext.events.StreamTurn on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-StreamTurn"><a class="ref-name" href="#bloody_mcp-ext-events-StreamTurn">bloody_mcp.ext.events.StreamTurn</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L37" target="_blank" rel="noopener" title="bloody_mcp.ext.events.StreamTurn on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -403,7 +403,7 @@ What a push stream does next, from `Store.stream_turn`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Subscriber"><a class="ref-name" href="#bloody_mcp-ext-events-Subscriber">bloody_mcp.ext.events.Subscriber</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L89" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Subscriber on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Subscriber"><a class="ref-name" href="#bloody_mcp-ext-events-Subscriber">bloody_mcp.ext.events.Subscriber</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L89" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Subscriber on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -424,7 +424,7 @@ One subscription, as the hooks of `Source` see it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-SubscribeResult"><a class="ref-name" href="#bloody_mcp-ext-events-SubscribeResult">bloody_mcp.ext.events.SubscribeResult</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L57" target="_blank" rel="noopener" title="bloody_mcp.ext.events.SubscribeResult on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-SubscribeResult"><a class="ref-name" href="#bloody_mcp-ext-events-SubscribeResult">bloody_mcp.ext.events.SubscribeResult</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L57" target="_blank" rel="noopener" title="bloody_mcp.ext.events.SubscribeResult on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -440,7 +440,7 @@ The answer to `events/subscribe`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookDelivery"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookDelivery">bloody_mcp.ext.events.WebhookDelivery</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L261" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookDelivery on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookDelivery"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookDelivery">bloody_mcp.ext.events.WebhookDelivery</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L261" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookDelivery on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -460,7 +460,7 @@ A webhook POST that passed `WebhookReceiver.receive`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookReceiver"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookReceiver">bloody_mcp.ext.events.WebhookReceiver</a><a class="ref-of" href="#of-bloody_mcp-ext-events-WebhookReceiver">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L276" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookReceiver on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookReceiver"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookReceiver">bloody_mcp.ext.events.WebhookReceiver</a><a class="ref-of" href="#of-bloody_mcp-ext-events-WebhookReceiver">1 method</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L276" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookReceiver on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -481,7 +481,7 @@ Checks webhook POSTs for a callback URL against the secrets registered for it.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookReceiver-receive" data-of="bloody_mcp.ext.events.WebhookReceiver"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookReceiver-receive">bloody_mcp.ext.events.WebhookReceiver.receive</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L293" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookReceiver.receive on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookReceiver-receive" data-of="bloody_mcp.ext.events.WebhookReceiver"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookReceiver-receive">bloody_mcp.ext.events.WebhookReceiver.receive</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L293" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookReceiver.receive on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -499,7 +499,7 @@ without case. Answer `401` when it fails.
 
 </div>
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookReceiver-Error"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookReceiver-Error">bloody_mcp.ext.events.WebhookReceiver.Error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L286" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookReceiver.Error on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookReceiver-Error"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookReceiver-Error">bloody_mcp.ext.events.WebhookReceiver.Error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L286" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookReceiver.Error on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -513,7 +513,7 @@ Why a POST was refused.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookReply"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookReply">bloody_mcp.ext.events.WebhookReply</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/webhook.blood#L78" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookReply on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookReply"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookReply">bloody_mcp.ext.events.WebhookReply</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/webhook.blood#L78" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookReply on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -531,7 +531,7 @@ The answer to a webhook POST.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookSubscription"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSubscription">bloody_mcp.ext.events.WebhookSubscription</a><a class="ref-of" href="#of-bloody_mcp-ext-events-WebhookSubscription">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L217" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSubscription on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookSubscription"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSubscription">bloody_mcp.ext.events.WebhookSubscription</a><a class="ref-of" href="#of-bloody_mcp-ext-events-WebhookSubscription">2 methods</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L217" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSubscription on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -556,7 +556,7 @@ the last `events/subscribe` granted.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookSubscription-subscribe" data-of="bloody_mcp.ext.events.WebhookSubscription"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSubscription-subscribe">bloody_mcp.ext.events.WebhookSubscription.subscribe</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L236" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSubscription.subscribe on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookSubscription-subscribe" data-of="bloody_mcp.ext.events.WebhookSubscription"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSubscription-subscribe">bloody_mcp.ext.events.WebhookSubscription.subscribe</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L236" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSubscription.subscribe on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -572,7 +572,7 @@ refreshing: half the time left on the grant, or `.None` for no expiry.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookSubscription-unsubscribe" data-of="bloody_mcp.ext.events.WebhookSubscription"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSubscription-unsubscribe">bloody_mcp.ext.events.WebhookSubscription.unsubscribe</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L254" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSubscription.unsubscribe on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookSubscription-unsubscribe" data-of="bloody_mcp.ext.events.WebhookSubscription"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSubscription-unsubscribe">bloody_mcp.ext.events.WebhookSubscription.unsubscribe</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L254" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSubscription.unsubscribe on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -591,7 +591,7 @@ Calls `events/unsubscribe` with the subscription's key.
 
 ## Enums
 
-<div class="ref-item" id="bloody_mcp-ext-events-StreamMessage"><a class="ref-name" href="#bloody_mcp-ext-events-StreamMessage">bloody_mcp.ext.events.StreamMessage</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L147" target="_blank" rel="noopener" title="bloody_mcp.ext.events.StreamMessage on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-StreamMessage"><a class="ref-name" href="#bloody_mcp-ext-events-StreamMessage">bloody_mcp.ext.events.StreamMessage</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L147" target="_blank" rel="noopener" title="bloody_mcp.ext.events.StreamMessage on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -612,7 +612,7 @@ One message on an `events/stream`, as `Streamer.stream` passes it on.
 
 ## Services
 
-<div class="ref-item" id="bloody_mcp-ext-events-Source"><a class="ref-name" href="#bloody_mcp-ext-events-Source">bloody_mcp.ext.events.Source</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L107" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Source on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Source"><a class="ref-name" href="#bloody_mcp-ext-events-Source">bloody_mcp.ext.events.Source</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L107" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Source on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -627,7 +627,7 @@ Where events come from. Implement it in a layer; a server with only emit-only ty
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Store"><a class="ref-name" href="#bloody_mcp-ext-events-Store">bloody_mcp.ext.events.Store</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L104" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Store on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Store"><a class="ref-name" href="#bloody_mcp-ext-events-Store">bloody_mcp.ext.events.Store</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L104" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Store on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -641,7 +641,7 @@ Events, subscriptions and webhook deliveries, for the server's lifetime.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookSender"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSender">bloody_mcp.ext.events.WebhookSender</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/webhook.blood#L89" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSender on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookSender"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSender">bloody_mcp.ext.events.WebhookSender</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/webhook.blood#L89" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSender on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -659,7 +659,7 @@ store trusts.
 
 ## Layers
 
-<div class="ref-item" id="bloody_mcp-ext-events-Hooks"><a class="ref-name" href="#bloody_mcp-ext-events-Hooks">bloody_mcp.ext.events.Hooks</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/push.blood#L173" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Hooks on GitHub">pkg/bloody_mcp/ext/events/push.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Hooks"><a class="ref-name" href="#bloody_mcp-ext-events-Hooks">bloody_mcp.ext.events.Hooks</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/push.blood#L173" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Hooks on GitHub">pkg/bloody_mcp/ext/events/push.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -674,7 +674,7 @@ Serves push streams to `bloody_mcp.http.Endpoint`, and the input schemas of even
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Source-None"><a class="ref-name" href="#bloody_mcp-ext-events-Source-None">bloody_mcp.ext.events.Source.None</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L125" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Source.None on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Source-None"><a class="ref-name" href="#bloody_mcp-ext-events-Source-None">bloody_mcp.ext.events.Source.None</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L125" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Source.None on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -686,7 +686,7 @@ pub layer bloody_mcp.ext.events.Source.None: Source
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-Store-Memory"><a class="ref-name" href="#bloody_mcp-ext-events-Store-Memory">bloody_mcp.ext.events.Store.Memory</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood#L259" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Store.Memory on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-Store-Memory"><a class="ref-name" href="#bloody_mcp-ext-events-Store-Memory">bloody_mcp.ext.events.Store.Memory</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood#L259" target="_blank" rel="noopener" title="bloody_mcp.ext.events.Store.Memory on GitHub">pkg/bloody_mcp/ext/events/store.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -701,7 +701,7 @@ clients subscribe again after a real restart.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-WebhookSender-Http"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSender-Http">bloody_mcp.ext.events.WebhookSender.Http</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/webhook.blood#L95" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSender.Http on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WebhookSender-Http"><a class="ref-name" href="#bloody_mcp-ext-events-WebhookSender-Http">bloody_mcp.ext.events.WebhookSender.Http</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/webhook.blood#L95" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WebhookSender.Http on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -719,7 +719,7 @@ cleartext unless `trusted`, following no redirects, and giving up after five sec
 
 ## Functions
 
-<div class="ref-item" id="bloody_mcp-ext-events-announces_changes"><a class="ref-name" href="#bloody_mcp-ext-events-announces_changes">bloody_mcp.ext.events.announces_changes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L72" target="_blank" rel="noopener" title="bloody_mcp.ext.events.announces_changes on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-announces_changes"><a class="ref-name" href="#bloody_mcp-ext-events-announces_changes">bloody_mcp.ext.events.announces_changes</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L72" target="_blank" rel="noopener" title="bloody_mcp.ext.events.announces_changes on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -733,7 +733,7 @@ Whether the server announces `notifications/events/list_changed`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-emit"><a class="ref-name" href="#bloody_mcp-ext-events-emit">bloody_mcp.ext.events.emit</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/requests.blood#L72" target="_blank" rel="noopener" title="bloody_mcp.ext.events.emit on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-emit"><a class="ref-name" href="#bloody_mcp-ext-events-emit">bloody_mcp.ext.events.emit</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/requests.blood#L72" target="_blank" rel="noopener" title="bloody_mcp.ext.events.emit on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -748,7 +748,7 @@ gets a random one, an empty `timestamp` the current time.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-ends_subscription"><a class="ref-name" href="#bloody_mcp-ext-events-ends_subscription">bloody_mcp.ext.events.ends_subscription</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L32" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ends_subscription on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-ends_subscription"><a class="ref-name" href="#bloody_mcp-ext-events-ends_subscription">bloody_mcp.ext.events.ends_subscription</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L32" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ends_subscription on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -763,7 +763,7 @@ and retried: `NotFound`, `Forbidden` and `Unsupported`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-error"><a class="ref-name" href="#bloody_mcp-ext-events-error">bloody_mcp.ext.events.error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L26" target="_blank" rel="noopener" title="bloody_mcp.ext.events.error on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-error"><a class="ref-name" href="#bloody_mcp-ext-events-error">bloody_mcp.ext.events.error</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L26" target="_blank" rel="noopener" title="bloody_mcp.ext.events.error on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -777,7 +777,7 @@ An events error with `code` and `data`, a JSON object (empty for none).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-list"><a class="ref-name" href="#bloody_mcp-ext-events-list">bloody_mcp.ext.events.list</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L78" target="_blank" rel="noopener" title="bloody_mcp.ext.events.list on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-list"><a class="ref-name" href="#bloody_mcp-ext-events-list">bloody_mcp.ext.events.list</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L78" target="_blank" rel="noopener" title="bloody_mcp.ext.events.list on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -791,7 +791,7 @@ Every event type the server lists, following the cursor.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-new_webhook_secret"><a class="ref-name" href="#bloody_mcp-ext-events-new_webhook_secret">bloody_mcp.ext.events.new_webhook_secret</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/webhook.blood#L43" target="_blank" rel="noopener" title="bloody_mcp.ext.events.new_webhook_secret on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-new_webhook_secret"><a class="ref-name" href="#bloody_mcp-ext-events-new_webhook_secret">bloody_mcp.ext.events.new_webhook_secret</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/webhook.blood#L43" target="_blank" rel="noopener" title="bloody_mcp.ext.events.new_webhook_secret on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -805,7 +805,7 @@ A new Standard Webhooks secret: `whsec_` and base64 of 32 random bytes.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-offered"><a class="ref-name" href="#bloody_mcp-ext-events-offered">bloody_mcp.ext.events.offered</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood#L67" target="_blank" rel="noopener" title="bloody_mcp.ext.events.offered on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-offered"><a class="ref-name" href="#bloody_mcp-ext-events-offered">bloody_mcp.ext.events.offered</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood#L67" target="_blank" rel="noopener" title="bloody_mcp.ext.events.offered on GitHub">pkg/bloody_mcp/ext/events/events_client.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -820,7 +820,7 @@ Whether the server's capabilities declare the events extension. A client must no
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-post_webhook"><a class="ref-name" href="#bloody_mcp-ext-events-post_webhook">bloody_mcp.ext.events.post_webhook</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/webhook.blood#L102" target="_blank" rel="noopener" title="bloody_mcp.ext.events.post_webhook on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-post_webhook"><a class="ref-name" href="#bloody_mcp-ext-events-post_webhook">bloody_mcp.ext.events.post_webhook</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/webhook.blood#L102" target="_blank" rel="noopener" title="bloody_mcp.ext.events.post_webhook on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -834,7 +834,7 @@ One webhook POST as `WebhookSender.Http` sends it.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-register"><a class="ref-name" href="#bloody_mcp-ext-events-register">bloody_mcp.ext.events.register</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/requests.blood#L49" target="_blank" rel="noopener" title="bloody_mcp.ext.events.register on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-register"><a class="ref-name" href="#bloody_mcp-ext-events-register">bloody_mcp.ext.events.register</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/requests.blood#L49" target="_blank" rel="noopener" title="bloody_mcp.ext.events.register on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -849,7 +849,7 @@ changed, and tells listening clients through `ctx`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-remove"><a class="ref-name" href="#bloody_mcp-ext-events-remove">bloody_mcp.ext.events.remove</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/requests.blood#L60" target="_blank" rel="noopener" title="bloody_mcp.ext.events.remove on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-remove"><a class="ref-name" href="#bloody_mcp-ext-events-remove">bloody_mcp.ext.events.remove</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/requests.blood#L60" target="_blank" rel="noopener" title="bloody_mcp.ext.events.remove on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -863,7 +863,7 @@ Removes an event type, ending its subscriptions with `NotFound`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-request"><a class="ref-name" href="#bloody_mcp-ext-events-request">bloody_mcp.ext.events.request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/requests.blood#L20" target="_blank" rel="noopener" title="bloody_mcp.ext.events.request on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-request"><a class="ref-name" href="#bloody_mcp-ext-events-request">bloody_mcp.ext.events.request</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/requests.blood#L20" target="_blank" rel="noopener" title="bloody_mcp.ext.events.request on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -884,7 +884,7 @@ options.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-request_as"><a class="ref-name" href="#bloody_mcp-ext-events-request_as">bloody_mcp.ext.events.request_as</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/requests.blood#L25" target="_blank" rel="noopener" title="bloody_mcp.ext.events.request_as on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-request_as"><a class="ref-name" href="#bloody_mcp-ext-events-request_as">bloody_mcp.ext.events.request_as</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/requests.blood#L25" target="_blank" rel="noopener" title="bloody_mcp.ext.events.request_as on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -898,7 +898,7 @@ Like `request` for a request made by `principal` (empty for none).
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-run_workers"><a class="ref-name" href="#bloody_mcp-ext-events-run_workers">bloody_mcp.ext.events.run_workers</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/webhook.blood#L247" target="_blank" rel="noopener" title="bloody_mcp.ext.events.run_workers on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-run_workers"><a class="ref-name" href="#bloody_mcp-ext-events-run_workers">bloody_mcp.ext.events.run_workers</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/webhook.blood#L247" target="_blank" rel="noopener" title="bloody_mcp.ext.events.run_workers on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -923,7 +923,7 @@ sender, and close the store when the server stops:
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-settings"><a class="ref-name" href="#bloody_mcp-ext-events-settings">bloody_mcp.ext.events.settings</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/requests.blood#L43" target="_blank" rel="noopener" title="bloody_mcp.ext.events.settings on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-settings"><a class="ref-name" href="#bloody_mcp-ext-events-settings">bloody_mcp.ext.events.settings</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/requests.blood#L43" target="_blank" rel="noopener" title="bloody_mcp.ext.events.settings on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -937,7 +937,7 @@ The extension's settings for `capabilities.extensions`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-terminate"><a class="ref-name" href="#bloody_mcp-ext-events-terminate">bloody_mcp.ext.events.terminate</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/requests.blood#L66" target="_blank" rel="noopener" title="bloody_mcp.ext.events.terminate on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-terminate"><a class="ref-name" href="#bloody_mcp-ext-events-terminate">bloody_mcp.ext.events.terminate</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/requests.blood#L66" target="_blank" rel="noopener" title="bloody_mcp.ext.events.terminate on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -951,7 +951,7 @@ Ends every subscription to `name`, or only subscription `id`, with `error`.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-update"><a class="ref-name" href="#bloody_mcp-ext-events-update">bloody_mcp.ext.events.update</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/requests.blood#L55" target="_blank" rel="noopener" title="bloody_mcp.ext.events.update on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-update"><a class="ref-name" href="#bloody_mcp-ext-events-update">bloody_mcp.ext.events.update</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/requests.blood#L55" target="_blank" rel="noopener" title="bloody_mcp.ext.events.update on GitHub">pkg/bloody_mcp/ext/events/requests.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -968,7 +968,7 @@ Changes an event type in place without ending its subscriptions, for an additive
 
 ## Constants
 
-<div class="ref-item" id="bloody_mcp-ext-events-ERR_CALLBACK_ENDPOINT"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_CALLBACK_ENDPOINT">bloody_mcp.ext.events.ERR_CALLBACK_ENDPOINT</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L23" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_CALLBACK_ENDPOINT on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-ERR_CALLBACK_ENDPOINT"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_CALLBACK_ENDPOINT">bloody_mcp.ext.events.ERR_CALLBACK_ENDPOINT</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L23" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_CALLBACK_ENDPOINT on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -982,7 +982,7 @@ pub const bloody_mcp.ext.events.ERR_CALLBACK_ENDPOINT: i32
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-ERR_FORBIDDEN"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_FORBIDDEN">bloody_mcp.ext.events.ERR_FORBIDDEN</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_FORBIDDEN on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-ERR_FORBIDDEN"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_FORBIDDEN">bloody_mcp.ext.events.ERR_FORBIDDEN</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L17" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_FORBIDDEN on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -996,7 +996,7 @@ pub const bloody_mcp.ext.events.ERR_FORBIDDEN: i32
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-ERR_NOT_FOUND"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_NOT_FOUND">bloody_mcp.ext.events.ERR_NOT_FOUND</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_NOT_FOUND on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-ERR_NOT_FOUND"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_NOT_FOUND">bloody_mcp.ext.events.ERR_NOT_FOUND</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L15" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_NOT_FOUND on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1010,7 +1010,7 @@ pub const bloody_mcp.ext.events.ERR_NOT_FOUND: i32
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-ERR_RESOURCE_EXHAUSTED"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_RESOURCE_EXHAUSTED">bloody_mcp.ext.events.ERR_RESOURCE_EXHAUSTED</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_RESOURCE_EXHAUSTED on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-ERR_RESOURCE_EXHAUSTED"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_RESOURCE_EXHAUSTED">bloody_mcp.ext.events.ERR_RESOURCE_EXHAUSTED</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L19" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_RESOURCE_EXHAUSTED on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1024,7 +1024,7 @@ pub const bloody_mcp.ext.events.ERR_RESOURCE_EXHAUSTED: i32
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-ERR_UNSUPPORTED"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_UNSUPPORTED">bloody_mcp.ext.events.ERR_UNSUPPORTED</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_UNSUPPORTED on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-ERR_UNSUPPORTED"><a class="ref-name" href="#bloody_mcp-ext-events-ERR_UNSUPPORTED">bloody_mcp.ext.events.ERR_UNSUPPORTED</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L21" target="_blank" rel="noopener" title="bloody_mcp.ext.events.ERR_UNSUPPORTED on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1038,7 +1038,7 @@ pub const bloody_mcp.ext.events.ERR_UNSUPPORTED: i32
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-EXTENSION"><a class="ref-name" href="#bloody_mcp-ext-events-EXTENSION">bloody_mcp.ext.events.EXTENSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood#L12" target="_blank" rel="noopener" title="bloody_mcp.ext.events.EXTENSION on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-EXTENSION"><a class="ref-name" href="#bloody_mcp-ext-events-EXTENSION">bloody_mcp.ext.events.EXTENSION</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood#L12" target="_blank" rel="noopener" title="bloody_mcp.ext.events.EXTENSION on GitHub">pkg/bloody_mcp/ext/events/events.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1052,7 +1052,7 @@ The events extension's identifier.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-MAX_VERIFYING"><a class="ref-name" href="#bloody_mcp-ext-events-MAX_VERIFYING">bloody_mcp.ext.events.MAX_VERIFYING</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/webhook.blood#L10" target="_blank" rel="noopener" title="bloody_mcp.ext.events.MAX_VERIFYING on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-MAX_VERIFYING"><a class="ref-name" href="#bloody_mcp-ext-events-MAX_VERIFYING">bloody_mcp.ext.events.MAX_VERIFYING</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/webhook.blood#L10" target="_blank" rel="noopener" title="bloody_mcp.ext.events.MAX_VERIFYING on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1066,7 +1066,7 @@ Webhook verifications one principal may have under way at once.
 
 <!-- /untrusted -->
 
-<div class="ref-item" id="bloody_mcp-ext-events-WEBHOOK_TTL_FLOOR"><a class="ref-name" href="#bloody_mcp-ext-events-WEBHOOK_TTL_FLOOR">bloody_mcp.ext.events.WEBHOOK_TTL_FLOOR</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/webhook.blood#L5" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WEBHOOK_TTL_FLOOR on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
+<div class="ref-item" id="bloody_mcp-ext-events-WEBHOOK_TTL_FLOOR"><a class="ref-name" href="#bloody_mcp-ext-events-WEBHOOK_TTL_FLOOR">bloody_mcp.ext.events.WEBHOOK_TTL_FLOOR</a><a class="ref-src" href="https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/webhook.blood#L5" target="_blank" rel="noopener" title="bloody_mcp.ext.events.WEBHOOK_TTL_FLOOR on GitHub">pkg/bloody_mcp/ext/events/webhook.blood ↗</a></div>
 
 <!-- untrusted -->
 
@@ -1090,9 +1090,9 @@ The shortest webhook TTL granted.
 
 | File | Items |
 |---|---|
-| [pkg/bloody_mcp/ext/events/events_client.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events_client.blood) | 21 |
-| [pkg/bloody_mcp/ext/events/events.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/events.blood) | 15 |
-| [pkg/bloody_mcp/ext/events/push.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/push.blood) | 1 |
-| [pkg/bloody_mcp/ext/events/requests.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/requests.blood) | 8 |
-| [pkg/bloody_mcp/ext/events/store.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/store.blood) | 10 |
-| [pkg/bloody_mcp/ext/events/webhook.blood](https://github.com/dbettin/bloody-mcp/blob/158002921d22256866fa7e83e1b4c9e9d4b9e457/pkg/bloody_mcp/ext/events/webhook.blood) | 8 |
+| [pkg/bloody_mcp/ext/events/events_client.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events_client.blood) | 21 |
+| [pkg/bloody_mcp/ext/events/events.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/events.blood) | 15 |
+| [pkg/bloody_mcp/ext/events/push.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/push.blood) | 1 |
+| [pkg/bloody_mcp/ext/events/requests.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/requests.blood) | 8 |
+| [pkg/bloody_mcp/ext/events/store.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/store.blood) | 10 |
+| [pkg/bloody_mcp/ext/events/webhook.blood](https://github.com/dbettin/bloody-mcp/blob/133dbf54d3cbd421cb2e9d8eedcc2becc9763625/pkg/bloody_mcp/ext/events/webhook.blood) | 8 |
