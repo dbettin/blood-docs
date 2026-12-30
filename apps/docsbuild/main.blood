@@ -7,16 +7,17 @@ namespace docsbuild
 priv const ORIGIN: str = "https://blooddocs.dev"
 
 /// The files in assets/ a page can ask for. web.build gives each a name with its hash.
-priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "talk.js", "keys.js", "source.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
+priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "talk.js", "keys.js", "source.js", "news.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
 
-/// The files of a page that runs `names` after site.js, then keys.js, the keyboard shortcuts, and
-/// source.js, the View source dialog. `js` maps each script and Hemo-chan's files to their hashed
+/// The files of a page that runs `names` after site.js, then keys.js, the keyboard shortcuts,
+/// source.js, the View source dialog, and news.js, the popup about a new release. `js` maps each script and Hemo-chan's files to their hashed
 /// URLs.
 priv fn files(css: str, js: Map<str, str>, names: [str]) -> pagelib.Assets {
     let all: Vec<str> = [js.lookup("site.js") ?? ""]
     for name in names { all.push(js.lookup(name) ?? "") }
     all.push(js.lookup("keys.js") ?? "")
     all.push(js.lookup("source.js") ?? "")
+    all.push(js.lookup("news.js") ?? "")
     pagelib.Assets { dir: "/assets/", css: [css.clone()], scripts: all, hemo_mark: js.lookup("hemo-mark.png") ?? "", hemo_js: js.lookup("hemo.js") ?? "", hemo_wasm: js.lookup("hemo.wasm") ?? "" }
 }
 
@@ -227,6 +228,9 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     }
     ws.add_raw("assets/search.json", search_json(index))
     ws.add_raw("version.txt", "$version\n")
+    for page in pages {
+        if page.slug == "releases" { ws.add_raw("whats-new.json", std.json.encode<WhatsNew>(whats_new(site, abouts, history, page.body))) }
+    }
 
     // Markdown for agents: one file per page, an llms.txt index and everything in llms-full.txt.
     let full: Vec<str> = []

@@ -89,3 +89,18 @@ test "upgrade sections past the newest five go in a fold, in the contents too" {
     for t in seven.toc { ids.push(t.id.clone()) }
     assert std.text.join(ids, " ") == "upgrading to-0 to-1 to-2 to-3 to-4 older-releases next sub"
 }
+
+test "the release popup takes the newest release's entry from the releases page" {
+    let page = "## Major features by release\n\n<details class=\"rel\" open>\n<summary><b>0.0.28</b> · 2026-12-30 · AWS-LC, smooth wheel scrolling</summary>\n\n- `crypto.awslc` replaces OpenSSL.\n- `ui` eases scrolling.\n\n</details>\n\n<details class=\"rel\">\n<summary><b>0.0.27</b> · 2026-12-30 · explicit TLS</summary>\n\n- Older.\n\n</details>\n"
+    assert feature_summary(page, "0.0.28") == ("AWS-LC, smooth wheel scrolling", "- `crypto.awslc` replaces OpenSSL.\n- `ui` eases scrolling.")
+    assert feature_summary(page, "0.0.27") == ("explicit TLS", "- Older.")
+    assert feature_summary(page, "0.0.2") == ("", "")
+}
+
+test "a release the releases page doesn't describe yet is summed up from its API diff" {
+    let abouts: Map<str, str> = Map.new()
+    abouts.insert("slot_map", "Stable keys into a dense store.")
+    let r = docslib.Release { version: "0.0.29", date: "2027-01-02", notes: "", has_diff: true, added: ["fn a()", "fn b()"], changed: [], removed: ["fn c()"], new_std: ["slot_map"],
+        libraries: [docslib.Library { name: "kv", is_new: true, about: "a key-value store" }, docslib.Library { name: "otel", added: ["x"] }, docslib.Library { name: "cli", added: ["y"] }], inside: [] }
+    assert summary_from_diff(abouts, r) == "- `std.slot_map` is new. Stable keys into a dense store.\n- `kv` is a new package. A key-value store.\n- `otel` changes its public API.\n- In std, 2 signatures are new, 0 changed and 1 removed."
+}

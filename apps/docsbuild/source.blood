@@ -55,7 +55,7 @@ pub fn sources_for(slug: str, file: str, body: str, version: str) -> Vec<pagelib
         "" => return [f("Home page", "home.html"), f("Home page demos", "assets/demos.js"), f("Site build", "apps/docsbuild/main.blood"), frame, f("Styles", "assets/site.css")],
         "tour" => return [f("Lessons", "data/tour-lessons.json"), f("Tour page", "pages/tour.html"), f("Tour script", "assets/tour.js"), f("Editor and runner", "assets/runner.js"), f("Compile endpoint", "apps/docsmcp/site.blood")],
         "playground" => return [f("Playground page", "pages/playground.html"), f("Playground script", "assets/play.js"), f("Editor and runner", "assets/runner.js"), f("Compile endpoint", "apps/docsmcp/site.blood"), f("Packages it allows", "pkg/docslib/play.blood")],
-        "changes" => return [f("Changelog", "apps/docsbuild/changes.blood"), f("Releases", "data/releases.json"), f("Release picker", "assets/changes.js"), f("Release data", "pkg/docslib/history.blood"), frame],
+        "changes" => return [f("Changelog", "apps/docsbuild/changes.blood"), f("Releases", "data/releases.json"), f("Release picker", "assets/changes.js"), f("Release popup", "assets/news.js"), f("Release data", "pkg/docslib/history.blood"), frame],
         "benchmarks" => return [f("Benchmarks page", "pages/benchmarks.html"), f("Timings", "data/benchmarks.json"), f("Charts", "assets/bench.js"), frame],
         _ => (),
     }
