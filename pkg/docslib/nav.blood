@@ -65,7 +65,7 @@ pub fn nav() -> Vec<Section> {
         Section {
             title: "Language"
             pages: [
-                "basics", "keywords",
+                "basics", "keywords", "operators",
                 "control-flow", "if", "patterns", "while", "loop", "for", "iterators", "comprehensions", "break-continue", "early-return", "defer",
                 "functions", "parameters", "methods", "closures", "function-types", "generic-functions", "function-effects", "function-attributes",
                 "common-types", "types", "text-bytes", "generics-traits", "refinement-contracts", "types-linear",
@@ -280,6 +280,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "common-types" => "Common types",
         "types" => "Structs and enums",
         "keywords" => "Keywords",
+        "operators" => "Operators",
         "if" => "if and else",
         "patterns" => "match and patterns",
         "while" => "while",

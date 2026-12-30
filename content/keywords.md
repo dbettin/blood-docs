@@ -18,7 +18,7 @@ test "contextual words are ordinary names" {
 }
 ```
 
-The tables list all 68 words of the 0.0.27 lexer, in [`kinds.blood`](https://github.com/anomalyco/blood/blob/v0.0.27/compiler/syntax/parse/token/kinds.blood), grouped by what they're for. Each word links to the page that covers it.
+The tables list all 68 words of the 0.0.27 lexer, in [`kinds.blood`](https://github.com/anomalyco/blood/blob/v0.0.27/compiler/syntax/parse/token/kinds.blood), grouped by what they're for. Each word links to the page that covers it. Symbols such as `??`, `..` and `+=` are on [Operators](operators).
 
 ## Declarations
 
