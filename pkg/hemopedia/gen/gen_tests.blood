@@ -121,6 +121,6 @@ test "search rows for headings use the ids the rendered page has" {
 
 test "a guide is named by its file and titled by its heading" {
     assert read_guide("docs/Getting_started.md", "# Get `thing` [now](x.md)\n\nRead [this](y.md) first.\n") == Guide { path: "docs/Getting_started.md", slug: "getting-started", title: "Get thing now", about: "Read this first." }
-    let .Ok(a) = parse_args(["--guide", "b.md", "--guide", "a.md", "--style", "s"]) else { assert false; return }
-    assert a.guides == ["b.md", "a.md"] && a.style == "s"
+    let .Ok(a) = parse_args(["--guide", "b.md", "--foot", "about.md", "--guide", "a.md", "--style", "s"]) else { assert false; return }
+    assert a.guides == ["b.md", "a.md"] && a.foot == ["about.md"] && a.style == "s"
 }

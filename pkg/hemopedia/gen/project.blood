@@ -27,6 +27,8 @@ pub struct Options {
     /// the README is the whole overview and its HTML and images are kept, so pass them only for a
     /// project you trust.
     pub guides: Vec<str> = []
+    /// More guides, linked from every page's footer instead of the menu, such as an About page.
+    pub foot: Vec<str> = []
 }
 
 /// A package of a project: its folder from the project root ("" for the root), its manifest name
@@ -238,9 +240,13 @@ pub fn generate(root: str, out: str, o: Options) -> Generated needs { std.sys.Fs
     let taken: Map<str, str> = Map.new()
     taken.insert(OVERVIEW.clone(), "the overview")
     for p in packages { taken.insert(page_slug(p.name), p.name.clone()) }
-    for path in o.guides {
+    let paths: Vec<(str, bool)> = []
+    for path in o.guides { paths.push((path.clone(), false)) }
+    for path in o.foot { paths.push((path.clone(), true)) }
+    for (path, foot) in paths {
         if !std.sys.Fs.exists(std.path.join(root, path))? { fail Failed { why: "no guide $path in $root" } }
         let guide = read_guide(path, std.sys.Fs.read_text(std.path.join(root, path))?)
+        guide.foot = foot
         if taken.lookup(guide.slug) is .Some(other) { fail Failed { why: "the page of $path would replace the page of $other; rename the file" } }
         taken.insert(guide.slug.clone(), path.clone())
         guides.push(guide)

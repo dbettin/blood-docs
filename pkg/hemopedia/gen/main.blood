@@ -2,7 +2,7 @@ namespace hemopedia.gen
 
 // What the `hemopedia` command does; `hemopedia_cli` runs it.
 
-const USAGE: str = "usage: hemopedia [PROJECT [OUT]] [--repo URL] [--rev REV] [--guide FILE]... [--style DIR] [--examples DIR] [--build URL] [--markdown]
+const USAGE: str = "usage: hemopedia [PROJECT [OUT]] [--repo URL] [--rev REV] [--guide FILE]... [--foot FILE]... [--style DIR] [--examples DIR] [--build URL] [--markdown]
 
 Writes API docs for the Blood workspace or package in PROJECT (default .) into OUT (default
 PROJECT/docs/api): a page per package as Markdown and HTML, index.json and llms.txt. Open
@@ -13,6 +13,8 @@ OUT/index.html in a browser. OUT must be new, empty, or an earlier output.
   --rev REV        the tag or commit they pin (default: the checked-out commit)
   --guide FILE     a Markdown file under PROJECT that becomes a page, such as docs/start.md; repeat
                    it for more, in menu order. The README is then the home page
+  --foot FILE      a page like --guide's, linked from every page's footer instead of the menu,
+                   such as docs/about.md; repeat it for more
   --style DIR      a folder with a style.css for the pages, and the fonts and images it uses
   --examples DIR   a folder of example files under PROJECT (default examples/api)
   --build URL      where Run sends an example to compile, such as a docs site's /api/build;
@@ -31,6 +33,7 @@ pub struct Args {
     pub build: str
     pub markdown: bool
     pub guides: Vec<str> = []
+    pub foot: Vec<str> = []
     pub style: str = ""
 }
 
@@ -45,10 +48,10 @@ pub fn parse_args(args: [str]) -> Result<Args, str> {
             return .Err("")
         } else if x == "--markdown" {
             a.markdown = true
-        } else if x == "--repo" || x == "--rev" || x == "--examples" || x == "--build" || x == "--guide" || x == "--style" {
+        } else if x == "--repo" || x == "--rev" || x == "--examples" || x == "--build" || x == "--guide" || x == "--foot" || x == "--style" {
             if i + 1 >= args.len() { return .Err("$x needs a value") }
             let v = args[i + 1].clone()
-            if x == "--repo" { a.repo = .Some(v) } else if x == "--rev" { a.rev = .Some(v) } else if x == "--examples" { a.examples = v } else if x == "--guide" { a.guides.push(v) } else if x == "--style" { a.style = v } else { a.build = v }
+            if x == "--repo" { a.repo = .Some(v) } else if x == "--rev" { a.rev = .Some(v) } else if x == "--examples" { a.examples = v } else if x == "--guide" { a.guides.push(v) } else if x == "--foot" { a.foot.push(v) } else if x == "--style" { a.style = v } else { a.build = v }
             i += 1
         } else if x.starts_with("-") {
             return .Err("unknown flag $x")
@@ -93,7 +96,7 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Fs, std.sys.Stdio, std.sys.Env, st
     try {
         let repo = repo_url(a.repo, a.project)
         let rev = a.rev.clone() ?? (if repo == "" { "" } else { git(["rev-parse", "HEAD"], a.project) })
-        let g = generate(a.project, a.out, Options { repo, rev, examples: a.examples.clone(), known: Map.new(), guides: a.guides.clone() })?
+        let g = generate(a.project, a.out, Options { repo, rev, examples: a.examples.clone(), known: Map.new(), guides: a.guides.clone(), foot: a.foot.clone() })?
         if !a.markdown { write_html(a.out, g, a.build, a.style)? }
         let total: u64 = 0
         for n in g.counts { total += n }

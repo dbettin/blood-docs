@@ -308,7 +308,8 @@ priv fn foot_nav(mut v: web.View<web.NoMsg>, s: Shell) {
                     v.el("b") { v => v.text("Unofficial Blood docs") }
                     v.text(" made by ")
                     v.a("https://x.com/dbettin") { v => v.attr("target", "_blank"); v.rel("noopener"); v.title_attr("Dave Bettin on X"); v.text("@dbettin") }
-                    v.text(". Not affiliated with or endorsed by the Blood language project or Anomaly.")
+                    v.text(". Not affiliated with or endorsed by the Blood language project or Anomaly. ")
+                    v.a("${d}about.html") { v => v.text("About this site") }
                 }
                 raw(mut v, s.foot)
                 v.a("https://github.com/dbettin/blood-docs") { v =>
@@ -325,7 +326,7 @@ priv fn foot_nav(mut v: web.View<web.NoMsg>, s: Shell) {
                     }
                 }
             }
-            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search"), ("${d}about.html", "About")])
+            foot_links(mut v, "Learn", [("${d}introduction.html", "Introduction"), ("${d}tour/", "Tour"), ("${d}playground.html", "Playground"), ("${d}glossary.html", "Glossary"), ("${d}libraries-overview.html", "Batteries included"), ("${d}std.html", "Standard library"), ("${d}cli.html", "blood commands"), (p.clone(), "Package search")])
             foot_links(mut v, "Agents", [("${d}with-agents.html", "Setup"), ("${d}mcp.html", "MCP server"), ("${d}llms.txt", "llms.txt"), ("${p}packages.json", "packages.json")])
             foot_links(mut v, "Blood", [("${d}changes.html", "Changelog"), ("https://blood-lang.org", "Official site"), ("https://github.com/anomalyco/blood", "GitHub"), ("${d}about.html#community", "Community")])
         }

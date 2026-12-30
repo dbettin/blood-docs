@@ -3,7 +3,16 @@ title: About this site
 description: Each page is checked against the current Blood release before it goes up.
 ---
 
-These are unofficial docs for the [Blood programming language](https://blood-lang.org), made by [Dave Bettin](https://github.com/dbettin). They aren't affiliated with or endorsed by the Blood project or Anomaly. The language's own documentation is in the [Blood repository](https://github.com/anomalyco/blood/tree/HEAD/docs/guide).
+<div class="about-me">
+<div>
+<p class="about-kicker">Made by</p>
+<p class="about-name">Dave Bettin</p>
+<p>Dave makes these docs and the Bloody MCP SDK they run on with his little agents. He also writes MCP Bits, a weekly newsletter on MCP.</p>
+<div class="about-links"><a class="on" href="https://x.com/dbettin" target="_blank" rel="noopener">@dbettin on X</a><a href="https://github.com/dbettin" target="_blank" rel="noopener">GitHub</a><a href="https://github.com/dbettin/blood-docs/issues" target="_blank" rel="noopener">Report a mistake</a></div>
+</div>
+</div>
+
+These are unofficial docs for the [Blood programming language](https://blood-lang.org). They aren't affiliated with or endorsed by the Blood project or Anomaly. The language's own documentation is in the [Blood repository](https://github.com/anomalyco/blood/tree/HEAD/docs/guide).
 
 ## Contents
 
@@ -50,6 +59,15 @@ Agents can look things up in the docs and the package index through these two se
 | `https://blood-docs.exe.xyz/packages/mcp` | Search the package index and read a package's source |
 
 Neither changes anything on the server. The docs server runs programs in a WebAssembly sandbox with no files or network, for 5 seconds at most. Both speak the 2026-07-28 version of the [MCP specification](https://modelcontextprotocol.io) over Streamable HTTP, so a client that uses an older version can't connect yet. [MCP server](mcp) has the setup.
+
+## Dave's MCP projects
+
+<div class="about-cards">
+<a class="code" href="https://github.com/dbettin/bloody-mcp" target="_blank" rel="noopener"><b>Bloody MCP</b><span>An SDK for MCP servers and clients in Blood, on the 2026-07-28 spec. This site's MCP servers use it.</span><small>github.com/dbettin/bloody-mcp</small></a>
+<a class="mail" href="https://mcpbits.substack.com" target="_blank" rel="noopener"><b>MCP Bits</b><span>A weekly newsletter on accepted SEPs, SDK releases and security fixes.</span><small>mcpbits.substack.com</small></a>
+<a class="board" href="https://mcpspecyet.org" target="_blank" rel="noopener"><b>MCP spec yet?</b><span>Every MCP feature by stage, from open SEP to core spec, and the official SDKs that support it.</span><small>mcpspecyet.org</small></a>
+<a class="book" href="https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia" target="_blank" rel="noopener"><b>hemopedia</b><span>API docs for any Blood project, like <code>cargo doc</code>. This site's std and package pages come from it. <code>hemopedia mcp</code> serves them to an agent.</span><small>github.com/dbettin/blood-docs</small></a>
+</div>
 
 ## How it's built
 

@@ -29,6 +29,7 @@ It needs your project's dependencies fetched (`blood pkg fetch` in it) and write
 | `--repo URL` | The project on GitHub, for source links and the install command. The default is the git remote `origin` when it is on GitHub |
 | `--rev REV` | The tag or commit those links pin. The default is the checked-out commit |
 | `--guide FILE` | A Markdown file in the project that becomes a page. Repeat it for each guide |
+| `--foot FILE` | A page like a guide's, linked from every page's footer instead of the menu, such as an About page. Repeat it for each one |
 | `--style DIR` | A folder with a `style.css` for the pages, and the fonts and images it uses |
 | `--examples DIR` | A folder of examples in the project. The default is `examples/api` |
 | `--build URL` | Where an example's Run button sends it to compile, such as a docs site's `/api/build`. Without it there's no Run button |

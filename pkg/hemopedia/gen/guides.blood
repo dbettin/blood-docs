@@ -13,6 +13,8 @@ pub struct Guide {
     pub title: str
     /// Its first paragraph, or "".
     pub about: str
+    /// Whether the footer links it instead of the menu.
+    pub foot: bool = false
 }
 
 /// `s` with each Markdown link as its text.

@@ -93,6 +93,9 @@ a.name:hover { text-decoration: underline; }
   .toc .d3 { padding-left: 14px; }
 }
 footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px 24px; padding: 24px 40px; border-top: 1px solid var(--line); color: var(--ink-3); font-size: 13px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-right: auto; }
+.foot-links a { color: var(--ink-2); }
+.foot-links a[aria-current] { color: var(--ink); }
 .badge { display: block; }
 .badge svg { display: block; }
 .badge:hover svg { filter: brightness(1.12); }
@@ -213,7 +216,10 @@ pub fn shell(g: Generated, slug: str, title: str, article: str, toc: [pagelib.To
     let first = "<li><a href=\"$OVERVIEW.html\"${if slug == OVERVIEW { " aria-current=\"page\"" } else { "" }}>Overview</a></li>"
     out.push_str(if whole { "<div class=\"layout\"><nav class=\"side\" id=\"side\" aria-label=\"Docs\"><h2>Guides</h2><ul>$first" } else { "<div class=\"layout\"><nav class=\"side\" aria-label=\"Packages\"><h2>Packages</h2><ul>$first" })
     if whole {
-        for x in g.guides { out.push_str("<li><a href=\"${x.slug}.html\"${if x.slug == slug { " aria-current=\"page\"" } else { "" }}>${esc(x.title)}</a></li>") }
+        for x in g.guides {
+            if x.foot { continue }
+            out.push_str("<li><a href=\"${x.slug}.html\"${if x.slug == slug { " aria-current=\"page\"" } else { "" }}>${esc(x.title)}</a></li>")
+        }
         out.push_str("</ul><h2>Packages</h2><ul>")
     }
     for i in 0..g.packages.len() {
@@ -235,7 +241,11 @@ pub fn shell(g: Generated, slug: str, title: str, article: str, toc: [pagelib.To
         }
         out.push_str("</nav>")
     }
-    out.push_str("</div><footer><span>Generated from the source with ${esc(g.version)}.</span><a class=\"badge\" href=\"https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia\">${hemopedia.BADGE}</a></footer></body></html>\n")
+    out.push_str("</div><footer><span>Generated from the source with ${esc(g.version)}.</span>")
+    let foot: Vec<str> = []
+    for x in g.guides { if x.foot { foot.push("<a href=\"${x.slug}.html\"${if x.slug == slug { " aria-current=\"page\"" } else { "" }}>${esc(x.title)}</a>") } }
+    if !foot.is_empty() { out.push_str("<nav class=\"foot-links\" aria-label=\"More\">${std.text.join(foot, "")}</nav>") }
+    out.push_str("<a class=\"badge\" href=\"https://github.com/dbettin/blood-docs/tree/main/pkg/hemopedia\">${hemopedia.BADGE}</a></footer></body></html>\n")
     std.text.from_utf8_lossy(out.view_of())
 }
 
