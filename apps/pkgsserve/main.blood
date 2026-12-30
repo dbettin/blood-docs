@@ -64,14 +64,11 @@ pub fn client_key(forwarded: Option<str>) -> str {
 }
 
 /// Counts one request from `key` at `now` seconds in its fixed window. 0 when it's allowed,
-/// otherwise the seconds until the window ends. `hits` holds each client's window start and count.
-pub fn take_hit(mut hits: Map<str, (u64, u64)>, key: str, now: u64, limit: u64, window: u64) -> u64 {
-    if hits.len() > MAX_TRACKED {
-        for (k, v) in hits.entries() {
-            if now >= v.0 + window { let _ = hits.remove(k) }
-        }
-    }
-    let (start, n) = hits.lookup(key.clone()) ?? (now, 0)
+/// otherwise the seconds until the window ends. `hits` holds each client's window start and count,
+/// in a seeded map because the keys come from requests.
+pub fn take_hit(mut hits: std.SecureMap<str, (u64, u64)>, key: str, now: u64, limit: u64, window: u64) -> u64 {
+    if hits.len() > MAX_TRACKED { hits.retain({ _, v => now < v.0 + window }) }
+    let (start, n) = hits.get_cloned(key) ?? (now, 0)
     let (start, n) = if now >= start + window { (now, 0u64) } else { (start, n) }
     if n >= limit { return start + window - now }
     hits.insert(key.clone(), (start, n + 1))
@@ -179,10 +176,10 @@ fn static_response(dist: str, base: str, target: str, req: http.Request) -> http
     let path = site_path(target, accept) catch { std.Malformed { .. } => return not_found(base) }
     if path.contains("\u{0}") { return not_found(base) }
     if (req.header("accept-encoding") ?? "").contains("gzip") {
-        try {
-            let packed = std.sys.Fs.read("$dist$path.gz")?
+        let packed = std.sys.Fs.read("$dist$path.gz") ?? []
+        if !packed.is_empty() {
             return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", docslib.cache_control(path))
-        } catch { std.sys.IoError { .. } => {} }
+        }
     }
     let body = std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found(base) }
     http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("cache-control", docslib.cache_control(path))
@@ -198,7 +195,7 @@ pub fn rate(body: [u8], ids: Set<str>, mut book: Map<str, u64>) -> (u16, str) {
 
 /// The site, GET /api/ratings and POST /api/rate, wrapped around the MCP endpoint, which gets
 /// /mcp and the streams it starts.
-pub layer Site(move base: str, move dist: str, move src: str, move view: srcview.Options, move pkgs: Map<str, srcview.Tree>, move store: str, move ids: Set<str>, move book: std.sync.Shared<std.sync.Mutex<Map<str, u64>>>, move hits: std.sync.Shared<std.sync.Mutex<Map<str, (u64, u64)>>>, limit: u64, window: u64): http.Exchange needs { http.Exchange, std.sys.Fs, std.sys.Clock } {
+pub layer Site(move base: str, move dist: str, move src: str, move view: srcview.Options, move pkgs: Map<str, srcview.Tree>, move store: str, move ids: Set<str>, move book: std.sync.Shared<std.sync.Mutex<Map<str, u64>>>, move hits: std.sync.Shared<std.sync.Mutex<std.SecureMap<str, (u64, u64)>>>, limit: u64, window: u64): http.Exchange needs { http.Exchange, std.sys.Fs, std.sys.Clock } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         http.Exchange.routes(mut b)?
         b.add(.Post, "$base/api/rate", ROUTE_RATE)?
@@ -294,7 +291,12 @@ pub fn run(args: [str]) -> u8 needs { std.sys.Host } {
     // against DNS rebinding and other sites' pages. MCP_ORIGINS such as https://blooddocs.dev
     // lets this site's own pages call it.
     let mcp_options = bloody_mcp.http.Options { path: "$base$MCP_PATH", workers: 0, allowed_hosts: env_list("MCP_HOSTS"), allowed_origins: env_list("MCP_ORIGINS") }
-    let hits: Map<str, (u64, u64)> = Map.new()
+    let hits: std.SecureMap<str, (u64, u64)> = std.SecureMap.new() catch {
+        std.sys.IoError { kind, path } => {
+            std.sys.Stdio.eprintln("pkgsserve: no random seed for the rate limit ($kind $path)")
+            return 1
+        }
+    }
     let fault: str = try {
         let signals = std.sys.Signals.open([.Int, .Term])?
         defer signals.close() ?? ()

@@ -40,7 +40,7 @@ test "the limit counts the address exe.dev appends, not ones a visitor sends" {
 }
 
 test "each client gets its own window of ratings" {
-    let hits: Map<str, (u64, u64)> = Map.new()
+    let hits: std.SecureMap<str, (u64, u64)> = provide { std.sys.Random.Fixed } { std.SecureMap.new()? }
     assert take_hit(mut hits, "a", 1000, 2, 60) == 0
     assert take_hit(mut hits, "a", 1010, 2, 60) == 0
     // The third in the window waits until 1000 + 60.
