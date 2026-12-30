@@ -67,18 +67,20 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
 
   // Everything stays in this browser. `play` is the program that's open, unsaved edits by key and
   // the last programs a docs page and a shared link sent. `play-saved` is the saved programs, newest
-  // first, read again before each change in case another tab changed them.
+  // first, read again before each change in case another tab changed them. A program from a link,
+  // and one saved from it, can add packages, such as `bloody_mcp`.
   const read = (k) => { try { return JSON.parse(localStorage.getItem(k) ?? sessionStorage.getItem(k) ?? 'null') } catch { return null } }
   const write = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true } catch { return false } }
   const DOCS = 'From the docs', LINK = 'From a link', NEW = 'New program'
   const BLANK = `pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     std.sys.Stdio.write_out("hello\\n")?
 }`
-  let state = { cur: names[0], drafts: {}, docs: '', link: '', linkName: '', ...read('play') }
+  let state = { cur: names[0], drafts: {}, docs: '', link: '', linkName: '', linkDeps: '', ...read('play') }
   let saved = read('play-saved') ?? []
   const savedOf = (k) => (k.startsWith('s:') ? saved.find((p) => p.id === k.slice(2)) : undefined)
   const title = (k) => (k.startsWith('s:') ? savedOf(k)?.name ?? 'Untitled' : k === LINK ? state.linkName || LINK : k)
   const original = (k = state.cur) => (k === DOCS ? state.docs : k === NEW ? BLANK : k === LINK ? state.link : k.startsWith('s:') ? savedOf(k)?.code ?? '' : EXAMPLES[k]?.[1] ?? '')
+  const depsOf = (k = state.cur) => (k === LINK ? state.linkDeps : savedOf(k)?.deps) ?? ''
   const exists = (k) => k === DOCS || k === NEW || k === LINK || !!savedOf(k) || !!EXAMPLES[k]
   const keep = () => {
     if (ed.get() === original()) delete state.drafts[state.cur]; else state.drafts[state.cur] = ed.get()
@@ -87,7 +89,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
 
   const { ed, go, stop, clear } = S.program({
     src, hl: $('play-hl'), button: $('play-run'), out: $('play-out'), status: $('play-status'),
-    mood: S.mascot($('play-hemo')).mood, onStart: () => keep(),
+    mood: S.mascot($('play-hemo')).mood, onStart: () => keep(), deps: () => depsOf(),
   })
   function paint() {
     const p = savedOf(state.cur), same = ed.get() === original()
@@ -96,6 +98,9 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     saveBtn.disabled = !!p && same
     saveBtn.lastChild.textContent = p && same ? 'Saved' : 'Save'
     $('play-file').textContent = file()
+    const deps = $('play-deps')
+    deps.hidden = !depsOf()
+    deps.textContent = ` · adds ${depsOf().split(',').join(', ')}`
   }
   function load(k) {
     stop()
@@ -146,7 +151,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     const n = saveName.value.trim()
     if (!n) return
     refresh()
-    const p = { id: newId(), name: n, code: ed.get(), at: Date.now() }
+    const p = { id: newId(), name: n, code: ed.get(), at: Date.now(), deps: depsOf() }
     saved.unshift(p)
     if (!store()) { saved.shift(); return }
     delete state.drafts[state.cur]
@@ -234,7 +239,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     const p = savedOf(k)
     if (!p) { list(); return }
     if (b.dataset.act === 'copy') {
-      const q = { id: newId(), name: `${p.name} copy`, code: state.cur === k ? ed.get() : state.drafts[k] ?? p.code, at: Date.now() }
+      const q = { id: newId(), name: `${p.name} copy`, code: state.cur === k ? ed.get() : state.drafts[k] ?? p.code, at: Date.now(), deps: p.deps }
       saved.unshift(q)
       if (store()) { list(); menuEl.querySelector(`[data-k="s:${q.id}"] .pl-open`)?.focus() }
       return
@@ -265,8 +270,10 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     items[(at + (e.key === 'ArrowDown' ? 1 : items.length - 1)) % items.length].focus()
   })
 
-  // Sharing. A link carries the program as deflate-raw in base64url after `#z=`, and its name after
-  // `&n=`. Browsers without CompressionStream make the older `#code=` link that docs pages use.
+  // Sharing. A link carries the program as deflate-raw in base64url after `#z=`, its name after
+  // `&n=` and the packages it adds after `&deps=`. `&run` runs it as it opens, which is what a
+  // badge links to. Browsers without CompressionStream make the older `#code=` link that docs
+  // pages use, which always runs.
   const b64 = (b) => { let s = ''; for (let i = 0; i < b.length; i += 0x8000) s += String.fromCharCode(...b.subarray(i, i + 0x8000)); return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '') }
   const squeeze = (s, how) => new Response(new Blob([s]).stream().pipeThrough(how))
   const pack = async (code) => b64(new Uint8Array(await squeeze(code, new CompressionStream('deflate-raw')).arrayBuffer()))
@@ -275,8 +282,10 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   async function link() {
     const base = location.origin + location.pathname, code = ed.get(), n = shareName()
     if (!window.CompressionStream) return `${base}#code=${encodeURIComponent(code)}`
-    return `${base}#z=${await pack(code)}${n ? `&n=${encodeURIComponent(n)}` : ''}`
+    return `${base}#z=${await pack(code)}${n ? `&n=${encodeURIComponent(n)}` : ''}${depsOf() ? `&deps=${depsOf()}` : ''}`
   }
+  const BADGE = 'https://blooddocs.dev/assets/lab-badge.svg'
+  const badge = (url) => `[![Lab results](${BADGE})](${url.includes('#z=') ? `${url}&run` : url})`
   const file = () => `${(shareName() || 'main').toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'main'}.blood`
   async function copy(text) {
     try {
@@ -313,6 +322,10 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
     const ok = await copy(md)
     said(ok ? 'Markdown copied to your clipboard' : "This browser wouldn't copy it", !ok)
   })
+  $('play-copy-badge').addEventListener('click', async () => {
+    const ok = await copy(badge(linkEl.value))
+    said(ok ? 'Badge copied to your clipboard. Paste it into a README.' : "This browser wouldn't copy it", !ok)
+  })
   $('play-download').addEventListener('click', () => {
     const a = document.createElement('a')
     a.href = URL.createObjectURL(new Blob([ed.get()], { type: 'text/plain' }))
@@ -326,7 +339,7 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
   native.addEventListener('click', () => navigator.share({ title: shareName() || 'Blood program', url: linkEl.value }).catch(() => {}))
 
   // A Run button on a docs page links here with the program after `#code=`, and runs it. A shared
-  // link has it after `#z=` and waits for Run.
+  // link has it after `#z=` and waits for Run, unless it ends with `&run`.
   async function arrive() {
     const h = location.hash.slice(1)
     let raw = ''
@@ -345,8 +358,10 @@ pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
       try {
         state.link = await unpack(q.get('z'))
         state.linkName = q.get('n') ?? ''
+        state.linkDeps = q.get('deps') ?? ''
         delete state.drafts[LINK]
         load(LINK)
+        if (q.has('run')) go()
         return
       } catch { toast("This link's program couldn't be read. Part of the link may be missing.") }
     }

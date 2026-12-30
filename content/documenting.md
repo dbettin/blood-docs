@@ -83,3 +83,21 @@ Each entry in `items` has a `name`, `file`, `sig`, `doc` and `member_docs`. `blo
 [`docsgen`](https://github.com/dbettin/blood-docs/tree/main/apps/docsgen) builds the [std](std) pages here this way.
 
 Each Blood release also ships `api-sigs.tar.gz`, with every public signature, and `api-diff.txt`, with what changed since the last one. They're on the [release page](https://github.com/anomalyco/blood/releases/tag/v{{VERSION}}).
+
+## Run your code from a README
+
+A Blood Lab badge opens a program in the [Lab](playground) and runs it there. Readers see what it prints without installing Blood. This one prints three greetings:
+
+[![Lab results](assets/lab-badge.svg)](https://lab.blooddocs.dev/#z=VY0_C8IwFMT3foojOLRQ8gHEP5ODc8FFRdLmFQPpe5KkiJR8d2l10BtuOH539xhb9IzBOC4rMJGNmBCT1fEVdZOsE2T0xvnf_CiHECQgYyoAwFMCm4HiGifqNjGFHbY4K2ONqqFamb0zg7oueC8BDMefzndj1t-vfgaX6CZjKtWdvJcaK76wqvYLn4tcvAE&n=Hello&run)
+
+To make one, paste your program into the Lab and press Share, then Copy badge. You get Markdown to put in your README:
+
+```markdown
+[![Lab results](https://blooddocs.dev/assets/lab-badge.svg)](https://lab.blooddocs.dev/#z=VY0_C8Iw…&n=Hello&run)
+```
+
+The link holds the whole program, compressed, after `#z=`. `&n=` is the name the Lab shows. `&run` runs it as the page opens; without it, the Lab waits for the reader to press Run.
+
+A program can also add up to four packages with `&deps=`, separated by commas. It can name Blood's own packages that need no capabilities, such as `csv` or `toml`, and community packages from the [package index](packages/) that the Lab builds, such as `bloody_mcp`. Add `&deps=bloody_mcp` before `&run` yourself. Share keeps it on a program you opened from such a link.
+
+Lab programs can only write to stdout, and they stop after 5 seconds. A server that reads stdin or the network would wait until then and print nothing. Give the badge a `main` that calls your code and prints what it returns. [Bloody MCP's README](https://github.com/dbettin/bloody-mcp#quick-start) does this with its weather server: `main` passes two tool calls to `bloody_mcp.handle` and prints the JSON-RPC results.

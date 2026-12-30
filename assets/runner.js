@@ -39,11 +39,12 @@ window.BloodRunner = (() => {
     return { get: () => src.value, set: (v) => { src.value = v; src.scrollTop = 0; src.scrollLeft = 0; paint() } }
   }
 
-  // { ok: true, wasm, ms } or { ok: false, text, refused }.
-  async function build(source) {
+  // { ok: true, wasm, ms } or { ok: false, text, refused }. `deps` names the packages the program
+  // adds, comma-separated, such as `bloody_mcp`.
+  async function build(source, deps = '') {
     const t0 = performance.now()
     let res
-    try { res = await fetch('/api/build', { method: 'POST', body: source }) } catch { res = null }
+    try { res = await fetch('/api/build', { method: 'POST', body: source, headers: deps ? { 'X-Blood-Deps': deps } : {} }) } catch { res = null }
     if (res?.status === 503) return { ok: false, text: 'The compiler is busy with other programs. Try again in a few seconds.', refused: false }
     if (!res || !res.ok) return { ok: false, text: res ? await res.text() : 'The docs server could not be reached.', refused: !!res && res.status === 422 }
     return { ok: true, wasm: await res.arrayBuffer(), ms: performance.now() - t0 }

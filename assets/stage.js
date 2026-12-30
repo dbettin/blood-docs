@@ -105,8 +105,8 @@ window.BloodStage = (() => {
   }
 
   // The editor, its Run button and the output pane. onStart runs before a build and onDone after
-  // a program that exited with 0.
-  function program({ src, hl, button, out, status, mood, onStart, onDone }) {
+  // a program that exited with 0. deps returns the packages the program adds, if any.
+  function program({ src, hl, button, out, status, mood, onStart, onDone, deps }) {
     const R = window.BloodRunner, type = typer(out)
     let runId = 0, busy = false
     const ed = R.editor(src, hl, go)
@@ -124,7 +124,7 @@ window.BloodStage = (() => {
       status.textContent = 'compiling…'; mood('busy')
       // On a phone the output is below the editor.
       if (matchMedia('(max-width: 1000px)').matches) out.closest('.play-pane').scrollIntoView({ block: 'center', behavior: still.matches ? 'auto' : 'smooth' })
-      const b = await R.build(ed.get())
+      const b = await R.build(ed.get(), deps?.())
       if (id !== runId) return
       if (!b.ok) {
         out.classList.add('err'); out.textContent = b.text
