@@ -62,8 +62,7 @@ priv const THEME_JS: str = "<script>{const r=document.documentElement;r.classLis
 // and the home page's hero and the tour call it too, so hemo.js and hemo.wasm load once and by
 // their hashed names.
 priv const HEMO_JS: str = "<script type=\"module\">let m;window.BloodHemo=(slot)=>(m||=import('{{JS}}')).then((h)=>h.mount(slot,'{{WASM}}'));(window.requestIdleCallback||setTimeout)(()=>window.BloodHemo(document.querySelector('.brand-hemo')).catch(()=>{}))</script>"
-priv const SIDEBAR_JS: str = r##"<script>(()=>{const s=document.querySelector('.sidebar'),cs=[...s.querySelectorAll('.nav-group [aria-current]')],fs=[...s.querySelectorAll('[data-fold]')];let o=[],y=null;try{o=JSON.parse(sessionStorage.getItem('nav-folds')||'[]');y=sessionStorage.getItem('nav-y')}catch{}
-for(const f of fs)if(o.includes(f.dataset.fold))f.open=true
+priv const SIDEBAR_JS: str = r##"<script>(()=>{const s=document.querySelector('.sidebar'),cs=[...s.querySelectorAll('.nav-group [aria-current]')];let y=null;try{y=sessionStorage.getItem('nav-y')}catch{}
 if(y!==null)s.scrollTop=+y
 const b=s.getBoundingClientRect(),seen=c=>{const r=c.getBoundingClientRect();return r.top>=b.top&&r.bottom<=b.bottom}
 if(cs.length&&!cs.some(seen))s.scrollTop=cs[0].offsetTop-s.clientHeight/2
@@ -72,7 +71,6 @@ const shut=f=>{k.remove('nav-open');m.setAttribute('aria-expanded','false');m.se
 m.addEventListener('click',()=>{if(k.contains('nav-open'))return shut();k.add('nav-open');m.setAttribute('aria-expanded','true');m.setAttribute('aria-label','Close navigation');(s.querySelector('[aria-current]')||s.querySelector('a'))?.focus({preventScroll:true})})
 s.parentElement.addEventListener('click',e=>{if(k.contains('nav-open')&&!e.target.closest('.sidebar'))shut()})
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&k.contains('nav-open'))shut(s.contains(document.activeElement))})
-for(const f of fs)f.addEventListener('toggle',()=>{o=o.filter(x=>x!==f.dataset.fold);if(f.open)o.push(f.dataset.fold);try{sessionStorage.setItem('nav-folds',JSON.stringify(o))}catch{}})
 addEventListener('pagehide',()=>{try{sessionStorage.setItem('nav-y',s.scrollTop)}catch{}})})()</script>"##
 
 priv fn raw(mut v: web.View<web.NoMsg>, html: str) {
@@ -81,7 +79,7 @@ priv fn raw(mut v: web.View<web.NoMsg>, html: str) {
 
 /// The links of the top bar, also shown at the top of the sidebar on phones.
 priv fn top_links(mut v: web.View<web.NoMsg>, s: Shell) {
-    let links: [(str, str)] = [("std.html", "Std library"), (docslib.PACKAGES_URL, "Packages"), ("playground.html", "Playground"), ("mcp.html", "MCP")]
+    let links: [(str, str)] = [("reference.html", "Reference"), (docslib.PACKAGES_URL, "Packages"), ("playground.html", "Playground"), ("mcp.html", "MCP")]
     for (to, label) in links {
         v.a(at(s, to)) { v =>
             // The MCP link stays in the top bar on small screens, where the others move to the sidebar.
@@ -93,11 +91,13 @@ priv fn top_links(mut v: web.View<web.NoMsg>, s: Shell) {
 }
 
 /// One sidebar list, with each of `groups` above the page it names and each page of `also` after
-/// the one it names. A page that starts with `PACKAGES_URL` is a package page, shown by its name.
-priv fn nav_list(mut v: web.View<web.NoMsg>, s: Shell, pages: [str], titles: Map<str, str>, groups: [(str, str)], also: [(str, str)]) {
+/// the one it names, and the labels of `names` in place of `nav_label`'s. A page that starts with
+/// `PACKAGES_URL` is a package page, shown by its name.
+priv fn nav_list(mut v: web.View<web.NoMsg>, s: Shell, pages: [str], titles: Map<str, str>, groups: [(str, str)], also: [(str, str)], names: [(str, str)]) {
     for slug in pages {
         if slug.starts_with(docslib.PACKAGES_URL) {
-            let name = slug.replace("${docslib.PACKAGES_URL}p/", "").replace(".html", "")
+            let name = slug[(slug.rfind("/") ?? 0) + 1..slug.len()].clone().replace(".html", "")
+            for n in names { if n.0 == slug { name = n.1.clone() } }
             v.li { v => v.a(at(s, slug)) { v => if slug == s.current { v.aria("current", "page") }; v.text(name) } }
             continue
         }
@@ -107,32 +107,57 @@ priv fn nav_list(mut v: web.View<web.NoMsg>, s: Shell, pages: [str], titles: Map
             v.a("${s.docs}${docslib.page_href(slug)}") { v =>
                 if slug == s.current { v.aria("current", "page") }
                 let label = docslib.nav_label(slug, title)
+                for n in names { if n.0 == slug { label = n.1.clone() } }
                 if label != title { v.title_attr(title) }
                 v.text(label)
             }
         }
-        for x in also { if x.0 == slug { nav_list(mut v, s, [x.1.clone()], titles, [], []) } }
+        for x in also { if x.0 == slug { nav_list(mut v, s, [x.1.clone()], titles, [], [], []) } }
     }
 }
 
-/// A fold of the sidebar: its heading, then each topic as a list the reader opens and closes. A
-/// topic starts open when it holds the current page.
-priv fn fold(mut v: web.View<web.NoMsg>, s: Shell, f: docslib.Fold, titles: Map<str, str>) {
-    if f.topics.is_empty() { return }
-    v.div { v => v.class("nav-sub fold-head"); v.text(f.label) }
-    for (topic, slugs) in f.topics {
-        v.details { v =>
-            v.class("ref-topic")
-            v.attr("data-fold", "${f.label}: $topic")
-            v.bool_attr("open", slugs.contains(s.current))
-            v.summary { v => v.text(topic); v.span { v => v.class("ref-count"); v.text("${slugs.len()}") } }
-            v.ul { v => nav_list(mut v, s, slugs, titles, [], []) }
+// Shows one shelf of the Reference sidebar at a time, the one with the current page or the one
+// the reader last picked, and filters all of them by name. Without scripts every shelf shows.
+priv const SHELVES_JS: str = r##"<script>(()=>{const w=document.currentScript.previousElementSibling,bs=[...w.querySelectorAll('.nav-tabs button')],sh=[...w.querySelectorAll('.nav-shelf')],q=w.querySelector('.nav-filter input'),st=w.querySelector('.nav-filter [role=status]')
+let i=sh.findIndex(s=>s.querySelector('[aria-current]'));if(i<0){try{i=+(sessionStorage.getItem('nav-shelf')||0)}catch{i=0}}
+w.classList.add('on');w.querySelector('.nav-filter').hidden=false;w.querySelector('.nav-tabs').hidden=false
+const show=()=>{const t=q.value.toLowerCase().trim();let n=0;w.classList.toggle('filtering',!!t);sh.forEach((s,k)=>{let m=0;for(const li of s.querySelectorAll('li')){const ok=!t||li.textContent.toLowerCase().includes(t);li.hidden=!ok;if(ok)m++}s.hidden=t?!m:k!==i;if(t)n+=m});bs.forEach((b,k)=>b.setAttribute('aria-pressed',String(!t&&k===i)));st.textContent=t?(n?n+' found':'None found'):''}
+bs.forEach((b,k)=>b.addEventListener('click',()=>{i=k;q.value='';try{sessionStorage.setItem('nav-shelf',k)}catch{};show()}));q.addEventListener('input',show);show()})()</script>"##
+
+/// The sidebar of a module or package page: a way back to the docs, the Reference page, a button
+/// for each of `sec`'s shelves, a filter, then each shelf's pages A to Z.
+priv fn shelf_nav(mut v: web.View<web.NoMsg>, s: Shell, sec: docslib.Section, titles: Map<str, str>) {
+    v.div { v =>
+        v.class("nav-group nav-switch")
+        v.a(at(s, "index.html")) { v => v.class("nav-back"); v.text("← Docs") }
+        v.div { v => v.class("nav-title"); raw(mut v, section_icon(sec.title)); v.a(at(s, "reference.html")) { v => v.text("Reference") } }
+        v.div { v =>
+            v.class("nav-tabs"); v.hidden(true); v.role("group"); v.aria_label("Show")
+            for (lib, pages) in sec.shelves {
+                v.button { v =>
+                    v.type_attr("button"); v.aria("pressed", "false"); v.title_attr("$lib: ${pages.len()}")
+                    v.text(if lib == "Standard library" { "std" } else if lib == "First-party packages" { "First-party" } else { lib.clone() })
+                }
+            }
+        }
+        v.div { v =>
+            v.class("nav-filter"); v.hidden(true)
+            v.input { v => v.type_attr("search"); v.placeholder("Filter by name"); v.aria_label("Filter modules and packages by name"); v.attr("autocomplete", "off"); v.attr("spellcheck", "false") }
+            v.span { v => v.role("status"); v.class("nav-found") }
+        }
+        for (lib, pages) in sec.shelves {
+            v.div { v =>
+                v.class("nav-shelf")
+                v.div { v => v.class("nav-sub nav-shelf-head"); v.text(lib) }
+                v.ul { v => v.class("nav-grid"); nav_list(mut v, s, pages, titles, [], [], sec.names) }
+            }
         }
     }
+    raw(mut v, SHELVES_JS)
 }
 
-/// The sidebar: each section's pages and links, with its folds after the pages they name. The
-/// links go after the section's first page.
+/// The sidebar: each section's pages, with its links after the first page. A page on a section's
+/// shelves gets that section's `shelf_nav` instead.
 priv fn side_nav(mut v: web.View<web.NoMsg>, s: Shell, nav: [docslib.Section], titles: Map<str, str>) {
     v.aside { v =>
         v.class("sidebar")
@@ -141,35 +166,23 @@ priv fn side_nav(mut v: web.View<web.NoMsg>, s: Shell, nav: [docslib.Section], t
         v.nav { v =>
             v.div { v => v.class("side-links"); top_links(mut v, s) }
             for sec in nav {
+                if sec.shelves.any({ shelf => shelf.1.contains(s.current) }) { return shelf_nav(mut v, s, sec, titles) }
+            }
+            for sec in nav {
                 if !sec.in_sidebar { continue }
                 v.div { v =>
                     v.class("nav-group")
                     v.div { v => v.class("nav-title"); raw(mut v, section_icon(sec.title)); v.text(sec.title) }
-                    let folded: Set<str> = Set.new()
-                    for f in sec.folds {
-                        for (_, slugs) in f.topics { for slug in slugs { let _ = folded.insert(slug.clone()) } }
-                    }
+                    let shelved: Set<str> = Set.new()
+                    for (_, pages) in sec.shelves { for p in pages { let _ = shelved.insert(p.clone()) } }
                     let pages: Vec<str> = []
-                    for slug in sec.pages { if !folded.contains(slug) { pages.push(slug.clone()) } }
-                    // A list for each run of pages, ended by a page with folds after it.
-                    let start: u64 = 0
-                    for i in 0..pages.len() {
-                        let after: Vec<docslib.Fold> = []
-                        for f in sec.folds { if f.after == pages[i] { after.push(f.clone()) } }
-                        if after.is_empty() && i + 1 < pages.len() { continue }
-                        v.ul { v =>
-                            if start == 0 {
-                                nav_list(mut v, s, pages[0..1], titles, sec.groups, sec.also)
-                                for (url, label) in sec.links {
-                                    v.li { v => v.a(at(s, url)) { v => if url == s.current { v.aria("current", "page") }; v.text(label) } }
-                                }
-                                nav_list(mut v, s, pages[1..i + 1], titles, sec.groups, sec.also)
-                            } else {
-                                nav_list(mut v, s, pages[start..i + 1], titles, sec.groups, sec.also)
-                            }
+                    for slug in sec.pages { if !shelved.contains(slug) { pages.push(slug.clone()) } }
+                    v.ul { v =>
+                        nav_list(mut v, s, pages[0..1], titles, sec.groups, sec.also, sec.names)
+                        for (url, label) in sec.links {
+                            v.li { v => v.a(at(s, url)) { v => if url == s.current { v.aria("current", "page") }; v.text(label) } }
                         }
-                        for f in after { fold(mut v, s, f, titles) }
-                        start = i + 1
+                        nav_list(mut v, s, pages[1..pages.len()], titles, sec.groups, sec.also, sec.names)
                     }
                 }
             }
