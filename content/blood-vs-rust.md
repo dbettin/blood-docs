@@ -61,7 +61,7 @@ pub fn longer(a: str, b: str) -> view str {
 
 </div>
 
-The drawback is that the Blood signature no longer shows which argument the result borrows from. If that matters to callers, add `from { a, b }`.
+The drawback is that the Blood signature no longer shows which argument the result borrows from. If that matters to callers, add `from { a, b }`. [References compared with Rust](references) covers views in structs, writable slices and the other differences.
 
 ## Borrowing through a call
 

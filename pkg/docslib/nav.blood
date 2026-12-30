@@ -74,7 +74,7 @@ pub fn nav() -> Vec<Section> {
             groups: [("basics", "Basics"), ("control-flow", "Control flow"), ("functions", "Functions"), ("common-types", "Types"), ("derive", "Compile time")]
         },
         section("Effects and errors", ["effects-overview", "errors", "effects", "layers", "capabilities"]),
-        section("Memory", ["memory-overview", "ownership", "ownership-rules", "linear-types", "memory"]),
+        section("Memory", ["memory-overview", "ownership", "ownership-rules", "references", "linear-types", "memory"]),
         section("Concurrency", ["concurrency-overview", "structured-concurrency", "cancellation", "channels-sync", "shared-state", "parallelism", "schedulers", "async"]),
         section("Testing", ["testing-overview", "testing", "property-testing", "model-checking", "simulation"]),
         section("Compiler", ["compiler-overview", "cli", "incremental", "llvm", "diagnostics", "debugging", "content-addressing"]),
@@ -353,6 +353,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "effects" => "Effects",
         "capabilities" => "Capabilities",
         "ownership" => "Ownership",
+        "references" => "References",
         "linear-types" => "Linear types",
         "types-linear" => "Linear types",
         "memory" => "Memory",

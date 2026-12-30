@@ -50,6 +50,7 @@ A parser can make thousands of small values and be done with all of them at once
 |---|---|
 | [Ownership](ownership) | Learn how borrows, moves and views work |
 | [Ownership rules](ownership-rules) | Find out why the checker refused your code |
+| [References](references) | See how borrowing differs from Rust's references and lifetimes |
 | [Linear types](linear-types) | Define a type that has to be closed |
 | [Memory](memory) | See sizes, arenas, buffers and sharing between threads |
 

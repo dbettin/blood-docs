@@ -12,7 +12,7 @@ The owner frees the value. Until then, other code can borrow it. You can have ma
 The rules are close to Rust's, but you never write a lifetime. Instead, the checker works out for each function what its result can point into and what the function can change. Then it checks every call against that.
 
 > [!RUST]
-> There's no `'a`, and no `&` or `&mut` in types. Parameters and call sites say `mut` or `move` instead, and you don't need `mem::replace`. Blood also accepts some code Rust refuses, such as a `mut` call that changes a different field from the one you're viewing (see [the ownership rules](ownership-rules)).
+> There's no `'a`, and no `&` or `&mut` in types. Parameters and call sites say `mut` or `move` instead, and you don't need `mem::replace`. Blood also accepts some code Rust refuses, such as a `mut` call that changes a different field from the one you're viewing (see [the ownership rules](ownership-rules)). [References compared with Rust](references) goes through every difference.
 
 ## Three ways to pass a value
 
@@ -148,7 +148,7 @@ Most of the time you borrow: pass a plain parameter, or keep a view with `v[i]` 
 | Kind | Declared with | On assignment |
 |---|---|---|
 | Copy | `@derive(Copy)` | Copied bit for bit |
-| Affine (default) | nothing | Moved; `.clone()` for a second copy |
+| Affine (default) | nothing | Moved, or a [view](references#assigning-doesnt-always-move) if you only read the new name; `.clone()` for a second copy |
 | Linear | `linear struct` / `linear enum` | Moved, and must be consumed exactly once |
 
 Open files and running tasks are [linear](linear-types): the compiler makes you use up each one exactly once, and refuses code with a file you never close or a task you never join.
@@ -160,6 +160,6 @@ Open files and running tasks are [linear](linear-types): the compiler makes you 
 - Changing a list while you loop over it: `for x in mut xs` locks `xs` for the loop.
 
 > [!WARNING]
-> The ownership checker has [known gaps](https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md#what-blood-does-and-doesnt-protect) while Blood is pre-alpha, and still accepts some unsafe programs. The two gaps the 0.0.20 release notes listed were fixed for 0.0.21: changing a detached-copy `is` binding in place is now refused with `cannot_mutate_immutable_borrow` (#276), and a write-level read is no longer folded into an active storage slot (#61). Where the checker can't decide, the compiler adds run-time checks that trap with `use_after_free` or `double_free`.
+> The ownership checker has [known gaps](https://github.com/anomalyco/blood/blob/HEAD/.github/SECURITY.md#what-blood-does-and-doesnt-protect) while Blood is pre-alpha, and still accepts some unsafe programs. The two gaps the 0.0.20 release notes listed were fixed for 0.0.21: changing a detached-copy `is` binding in place is now refused with `cannot_mutate_immutable_borrow` (#276), and a write-level read is no longer folded into an active storage slot (#61). Nothing about borrows is checked while the program runs. The allocator and a few library types catch some bad frees at run time and stop the program with a `double_free` or `use_after_free` trap.
 
 [The ownership rules](ownership-rules) go through each check with examples.
