@@ -87,6 +87,42 @@ cat > /etc/systemd/system/blood-docs-restart.service <<'U'
 [Service]
 Type=oneshot
 ExecStart=/usr/bin/systemctl try-restart blood-docs.service
+# A new build is a new folder, so it needs the disk report again.
+ExecStartPost=-/usr/bin/systemctl start --no-block blood-docs-disk.service
+U
+# The Watchdog on GitHub reads /disk.json to warn before the disk fills up. `free` is the free
+# space now. `scan_needs` is what the next package scan still has to write: it builds new src,
+# dist and site folders beside the live ones, less what an unfinished scan has written already.
+cat > /usr/local/sbin/blood-docs-disk <<'U'
+#!/bin/sh
+set -eu
+p=/var/lib/blood-packages
+size() { s=0; for d in "$@"; do [ -e "$d" ] && s=$((s + $(du -sb "$d" | cut -f1))); done; echo $s; }
+live=$(size $p/src $p/dist $p/site); next=$(size $p/src.next $p/dist.next $p/site.next)
+needs=$((live > next ? live - next : 0))
+free=$(df -B1 --output=avail /var/lib/blood-docs | tail -n 1 | tr -d ' ')
+out=$(readlink -f /var/lib/blood-docs/state/dist)
+printf '{"checked":"%s","free":%s,"scan_needs":%s}\n' "$(date -u +%Y-%m-%dT%H:%M:%SZ)" "$free" "$needs" > "$out/disk.json.tmp"
+chown blooddocs: "$out/disk.json.tmp"; mv "$out/disk.json.tmp" "$out/disk.json"
+U
+chmod 755 /usr/local/sbin/blood-docs-disk
+cat > /etc/systemd/system/blood-docs-disk.service <<'U'
+[Unit]
+Description=Report free disk space for the Watchdog
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/blood-docs-disk
+Nice=10
+U
+cat > /etc/systemd/system/blood-docs-disk.timer <<'U'
+[Unit]
+Description=Report free disk space every 15 minutes
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=15min
+
+[Install]
+WantedBy=timers.target
 U
 cat > /etc/systemd/system/blood-docs-restart.path <<'U'
 [Path]
@@ -102,6 +138,7 @@ systemctl start blood-docs-release.service || { journalctl -u blood-docs-release
 journalctl -u blood-docs-release -n 3 --no-pager
 systemctl reset-failed blood-docs 2>/dev/null || true
 systemctl enable -q blood-docs; systemctl restart blood-docs
-systemctl enable -q --now blood-docs-release.timer blood-docs-restart.path
+systemctl enable -q --now blood-docs-release.timer blood-docs-restart.path blood-docs-disk.timer
+systemctl start blood-docs-disk.service
 rm -rf $R/dist $R/docsmcp $R/gzlist $R.old
 sleep 2; systemctl is-active blood-docs; systemctl list-timers blood-docs-release.timer --no-pager | head -2
