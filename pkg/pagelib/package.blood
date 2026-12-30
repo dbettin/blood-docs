@@ -5,7 +5,8 @@ Package {
     src: "."
     caps: []
     deps: [
-        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia/text" }, caps: [] }
+        Dep { name: "hemopedia", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d", path: "pkg/hemopedia" }, caps: [] }
+        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d", path: "pkg/hemopedia/text" }, caps: [] }
         Dep { name: "docslib" }
         Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "8c56cafee160479ff97fb72e04dc73f2e72e4ba1", path: "pkg/web" }, caps: [] }
     ]

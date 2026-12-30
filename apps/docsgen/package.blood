@@ -8,10 +8,10 @@ Package {
     src: "."
     entry: "docsgen.main"
     deps: [
-        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia/text" }, caps: [] }
+        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d", path: "pkg/hemopedia/text" }, caps: [] }
         Dep { name: "docslib" }
-        Dep { name: "hemopedia", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia" }, caps: [] }
-        Dep { name: "hemopedia.gen", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "hemopedia", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d", path: "pkg/hemopedia" }, caps: [] }
+        Dep { name: "hemopedia.gen", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d", path: "pkg/hemopedia/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
         Dep { name: "apidocs", caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }

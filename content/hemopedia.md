@@ -36,6 +36,7 @@ It needs your project's dependencies fetched (`blood pkg fetch` in it) and write
 | `--style DIR` | A folder with a `style.css` for the pages, and the fonts and images it uses |
 | `--examples DIR` | A folder of examples in the project. The default is `examples/api` |
 | `--build URL` | Where an example's Run button sends it to compile, such as a docs site's `/api/build`. Without it there's no Run button |
+| `--no-badge` | Leave the Made with hemopedia badge out of the footer |
 | `--markdown` | Write the Markdown, `index.json` and `llms.txt`, but no HTML |
 
 Each package's page starts with what the doc comment above `Package {` in its `package.blood` says, and the command that adds it. The overview has a table of the packages and the README. Folders named `examples`, `tests` or `bench` aren't searched for packages.
@@ -57,6 +58,16 @@ GitHub doesn't color Blood code, so many projects mark it as `rust`. `hemopedia`
 The README and guides keep their raw HTML, so only pass `--guide` for a project you trust.
 
 `--style` loads your `style.css` after the page's own. Set the colors and fonts there, such as `--red`, `--bg` and `--mono`.
+
+## Show the badge
+
+Every page `hemopedia` writes ends with a small Made with hemopedia badge that links here. `--no-badge` leaves it out.
+
+To show it in a README or on another site, paste this. It follows the reader's light or dark theme:
+
+```html
+<a href="https://hemopedia.blooddocs.dev"><img src="https://raw.githubusercontent.com/dbettin/hemopedia/main/docs/assets/made-with-hemopedia.svg" height="32" alt="Made with hemopedia"></a>
+```
 
 ## Example: the Bloody MCP docs
 

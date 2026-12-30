@@ -177,7 +177,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         let from = docslib.copied_from(page.slug)
         let srcs = existing(root, sources_for(from, page.file, page.body, version))
         if from == page.slug { sources.push(SourcePage { page: page.slug.clone(), title: page.title.clone(), url: docslib.page_href(page.slug), files: srcs.clone() }) }
-        let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "$from.md", version: version.clone(), has_api: docslib.is_module(page.slug), sources: srcs }
+        let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "$from.md", version: version.clone(), sources: srcs }
         if page.slug == "tour" || page.slug == "playground" {
             let is_tour = page.slug == "tour"
             let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "keys.js", "source.js"] } else { ["runner.js", "stage.js", "play.js", "keys.js", "source.js"] }
