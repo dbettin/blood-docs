@@ -1,9 +1,18 @@
 ---
 title: Introduction
-description: Blood is a systems language that compiles to native code and WebAssembly.
+description: Blood is a general-purpose programming language. It compiles to native code and WebAssembly, and it has no garbage collector.
 ---
 
-In Blood, a function's signature lists the errors it can raise and the outside services it uses, like the file system or the clock. There's no garbage collector. The compiler checks who owns each value and frees memory based on that, without any lifetime annotations from you.
+A Blood function's signature lists the errors it can raise and the services it uses, such as the file system or the clock. A test can hand the function a fake service in place of the real one. The compiler also checks who owns each value, and you never write a lifetime annotation.
+
+<div class="ed-cards next-cards">
+<a class="ed-card" href="getting-started.html"><b>Getting started</b><p>Install Blood and set up your editor.</p></a>
+<a class="ed-card" href="tour/"><b>Tour</b><p>26 short lessons, each a program you can run.</p></a>
+<a class="ed-card" href="playground.html"><b>Lab</b><p>Write and run Blood in the browser, with nothing to install.</p></a>
+<a class="ed-card" href="basics.html"><b>Language</b><p>Syntax, types, functions and control flow.</p></a>
+</div>
+
+Here is a function that reads a file, and a test that runs it without touching the disk:
 
 ```blood
 fn page_size() -> u64 needs { std.sys.Fs } {
@@ -19,7 +28,7 @@ test "read the page size from a file" {
 }
 ```
 
-The `needs { std.sys.Fs }` in its signature means `page_size` reads files. Its test gives it an in-memory file system instead, with `provide { std.sys.MemFs }`. The compiler resolves that swap itself, which means it adds no cost at run time.
+`needs { std.sys.Fs }` says that `page_size` reads files. In the test, `provide { std.sys.MemFs }` gives it an in-memory file system. The compiler resolves each service call at compile time, so a program that uses the real file system pays nothing for the swap.
 
 > [!WARNING]
 > Blood is pre-alpha. Expect breaking changes until 1.0. The ownership checker has known gaps. Nobody has audited the cryptography or TLS code yet, so don't use either in production.
@@ -41,13 +50,14 @@ The `needs { std.sys.Fs }` in its signature means `page_size` reads files. Its t
 | Many targets | macOS, Linux, Windows, iOS, Android and WebAssembly. Hello world is a few KB of WebAssembly. | [Cross-compiling](targets) |
 | Bundled libraries | Native GUI, terminal UI, HTTP, SQL, SQLite written in Blood, and about 90 more packages. | [First-party packages](batteries) |
 
-## Where to start
+## Where to go next
 
-Read [Getting started](getting-started), [Your first project](first-project) and the [Tour](tour), in that order. Separate pages compare Blood with [Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) and [Effect-TS](blood-vs-effect). The [Compiler](cli) section of the sidebar documents every command and [error](diagnostics). [Batteries included](libraries-overview) covers the standard library and the packages the Blood project keeps. [Missing features](missing-features) lists what isn't built yet.
+To write Blood on your own machine, follow [Getting started](getting-started) and then [Your first project](first-project). To try it first, take the [Tour](tour) or open the [Lab](playground). If you use a coding agent, the [Agents](with-agents) section shows how to give it the Blood skill and these docs.
+
+If you already know another language, the comparisons with [Rust](blood-vs-rust), [Zig](blood-vs-zig), [Go](blood-vs-go) and [Effect-TS](blood-vs-effect) are the fastest way in. The [Compiler](cli) section documents every command and [error](diagnostics). [Batteries included](libraries-overview) covers the standard library and the packages the Blood project keeps. [Missing features](missing-features) lists what isn't built yet.
 
 For programs other people wrote, [awesome-blood](https://github.com/hashgraph-online/awesome-blood) links about 220 Blood libraries, tools, apps and guides, most of them by people outside the Blood project. [Blood by Example](https://bloodbyexample.com) goes from Hello World to HTTP in short annotated programs. Neither is part of these docs, so their code isn't tested here.
 
-Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood {{VERSION}}. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives. Press **run** on a sample to compile it and run its tests in your browser. Samples marked **run locally** need something the browser doesn't have, such as files or threads.
+## Code on this site
 
-> [!TIP]
-> If you use a coding agent, paste this into it: `Set up Blood from https://github.com/anomalyco/blood and read its skill.`
+Code marked <span class="badge ok">tested</span> was compiled and its tests run with Blood {{VERSION}}. Code marked <span class="badge refused">refused</span> is wrong on purpose, and the badge names the error the compiler gives. Press **run** on a sample to compile it and run its tests in your browser. Samples marked **run locally** need something the browser doesn't have, such as files or threads.

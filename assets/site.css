@@ -1037,6 +1037,12 @@ article:has(> .ed-cards) { container-type: inline-size; }
 .ed-head { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .ed-head b { font: 600 15px/1.2 var(--mono); }
 .ed-card:hover .ed-head b { color: var(--red-ink); }
+/* The introduction's cards: a name and one sentence, no icon. */
+.next-cards { margin-bottom: 28px; }
+.next-cards .ed-card { gap: 6px; }
+.next-cards .ed-card > b { font: 600 15px/1.2 var(--mono); }
+.next-cards .ed-card p { margin: 0; font-size: 13.5px; line-height: 1.5; color: var(--ink-2); }
+.next-cards .ed-card:hover > b { color: var(--red-ink); }
 .ed-chip { display: inline-flex; align-items: center; gap: 6px; width: fit-content; max-width: 100%; padding: 4px 7px; border-radius: 3px; background: var(--panel-2); color: var(--ink-2); font: 500 11px/1.2 var(--mono); white-space: nowrap; }
 .ed-chip::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: var(--ink-3); }
 .ed-chip.on { background: var(--ok-soft); color: var(--ok); }
