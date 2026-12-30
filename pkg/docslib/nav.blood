@@ -71,8 +71,14 @@ pub fn nav() -> Vec<Section> {
         },
         Section {
             title: "Language"
-            pages: ["basics", "control-flow", "functions", "common-types", "types", "patterns", "text-bytes", "generics-traits", "refinement-contracts", "derive", "comptime"]
-            groups: [("basics", "Basics"), ("common-types", "Types"), ("derive", "Compile time")]
+            pages: [
+                "basics", "keywords",
+                "control-flow", "if", "patterns", "while", "loop", "for", "iterators", "comprehensions", "break-continue", "early-return", "defer",
+                "functions", "parameters", "methods", "closures", "function-types", "generic-functions", "function-effects", "function-attributes",
+                "common-types", "types", "text-bytes", "generics-traits", "refinement-contracts",
+                "derive", "comptime",
+            ]
+            groups: [("basics", "Basics"), ("control-flow", "Control flow"), ("functions", "Functions"), ("common-types", "Types"), ("derive", "Compile time")]
             also: [("refinement-contracts", "linear-types")]
         },
         section("Effects and errors", ["effects-overview", "errors", "effects", "layers", "capabilities"]),
@@ -96,6 +102,43 @@ pub fn nav() -> Vec<Section> {
         section("Compare", ["blood-vs-rust", "blood-vs-zig", "blood-vs-go", "blood-vs-effect"]),
         Section { title: "This site", pages: ["about", "glossary"], in_sidebar: false },
     ]
+}
+
+/// Headings that moved to another page, as (old page, heading id, new address). The old page
+/// sends a link to one of them on to the new address, and the MCP server's `read_page` follows it.
+/// Control flow and Functions were one page each until each topic got a page of its own.
+pub fn moved() -> Vec<(str, str, str)> {
+    [
+        ("control-flow", "if", "if.html"),
+        ("control-flow", "for", "for.html"),
+        ("control-flow", "writing-your-own-iterator", "iterators.html#writing-your-own-iterator"),
+        ("control-flow", "while", "while.html"),
+        ("control-flow", "loops-that-carry-state", "loop.html#loops-that-carry-state"),
+        ("control-flow", "comprehensions", "comprehensions.html"),
+        ("control-flow", "filtering-with-patterns", "comprehensions.html#filtering-with-patterns"),
+        ("control-flow", "patterns-nesting-and-sets", "comprehensions.html#patterns-nesting-and-sets"),
+        ("control-flow", "one-for-per-comprehension", "comprehensions.html#one-for-per-comprehension"),
+        ("control-flow", "break-continue-return", "break-continue.html"),
+        ("control-flow", "defer-and-errdefer", "defer.html"),
+        ("functions", "parameter-modes", "parameters.html#parameter-modes"),
+        ("functions", "methods", "methods.html"),
+        ("functions", "default-arguments-and-options-structs", "parameters.html#default-arguments-and-options-structs"),
+        ("functions", "closures", "closures.html"),
+        ("functions", "second-class-closures", "closures.html#second-class-closures"),
+        ("functions", "function-types", "function-types.html"),
+        ("functions", "inlining-hints", "function-attributes.html#inlining-hints"),
+        ("basics", "exits-inside-expressions", "early-return.html#exits-inside-expressions"),
+        ("basics", "branches-must-agree", "if.html#branches-must-agree"),
+        ("generics-traits", "generic-functions", "generic-functions.html"),
+    ]
+}
+
+/// Where a link to the heading `id` of `slug` goes now, if that heading moved to another page.
+pub fn moved_to(slug: str, id: str) -> Option<str> {
+    for (from, old, to) in moved() {
+        if from == slug && old == id { return .Some(to.clone()) }
+    }
+    .None
 }
 
 /// `nav` with the shelves of the visible Batteries included section filled: the std module pages
@@ -236,9 +279,26 @@ pub fn nav_label(slug: str, title: str) -> str {
         "basics" => "At a glance",
         "common-types" => "Common types",
         "types" => "Structs and enums",
-        "patterns" => "Patterns",
-        "functions" => "Functions",
-        "generics-traits" => "Generics",
+        "keywords" => "Keywords",
+        "if" => "if and else",
+        "patterns" => "match and patterns",
+        "while" => "while",
+        "loop" => "loop",
+        "for" => "for",
+        "iterators" => "Iterators",
+        "comprehensions" => "Comprehensions",
+        "break-continue" => "break and continue",
+        "early-return" => "Early return",
+        "defer" => "defer and errdefer",
+        "functions" => "Defining functions",
+        "parameters" => "Parameters and results",
+        "methods" => "Methods",
+        "closures" => "Closures",
+        "function-types" => "Function types",
+        "generic-functions" => "Generic functions",
+        "function-effects" => "Effects in signatures",
+        "function-attributes" => "Attributes",
+        "generics-traits" => "Generics and traits",
         "refinement-contracts" => "Refinements",
         "text-bytes" => "Text",
         "layers" => "Layers",
@@ -278,7 +338,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "install" => "Install",
         "playground" => "Playground",
         "glossary" => "Glossary",
-        "control-flow" => "Control flow",
+        "control-flow" => "Overview",
         "derive" => "Derive",
         "errors" => "Errors",
         "effects" => "Effects",

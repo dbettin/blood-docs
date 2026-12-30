@@ -268,6 +268,17 @@ pub layer DocsServer(move docs: Docs): bloody_mcp.Handler needs { site.Builder }
                 // A std item's name works as well as its id: `std.sys.Fs.read` is `std-sys-Fs-read`.
                 let found = page_section(p.markdown, section)
                 if found.is_none() { found = page_section(p.markdown, section.replace(".", "-")) }
+                // A heading that moved to a page of its own: read it there.
+                if found.is_none() && docslib.moved_to(slug, section) is .Some(to) {
+                    let parts = to.split("#")
+                    let to_slug = parts[0].replace(".html", "")
+                    if page(docs, to_slug) is .Some(q) {
+                        if parts.len() == 1 {
+                            return bloody_mcp.Tool.Result.text(if q.markdown.len() > MAX_PAGE { outline(q) } else { q.text.clone() })
+                        }
+                        found = page_section(q.markdown, parts[1])
+                    }
+                }
                 let .Some(part) = found else {
                     return bloody_mcp.Tool.Result.error("'$slug' has no section '$section'. Pass a heading id from a search_docs result, or read the page without `section`.")
                 }

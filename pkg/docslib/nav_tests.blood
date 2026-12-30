@@ -42,3 +42,14 @@ test "nav_with leaves Community out when no community package has an API referen
         for shelf in sec.shelves { assert shelf.0 != "Community" }
     }
 }
+
+test "every moved heading leaves a page the sidebar lists and goes to one" {
+    let pages: Set<str> = Set.new()
+    for sec in nav() { for slug in sec.pages { let _ = pages.insert(slug.clone()) } }
+    for (from, _, to) in moved() {
+        std.test.assert_msg(pages.contains(from), from)
+        std.test.assert_msg(pages.contains(to.split(".html")[0]), to)
+    }
+    assert moved_to("control-flow", "comprehensions") == .Some("comprehensions.html")
+    assert moved_to("control-flow", "nope") == .None
+}

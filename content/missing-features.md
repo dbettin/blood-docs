@@ -83,7 +83,7 @@ test "pass the closure where it's used" {
 }
 ```
 
-This rule is what lets Blood check closures without lifetimes. The one exception is a closure that captures nothing and can't fail. You can store that kind wherever a [`fn(...)` type](functions#function-types) is expected.
+This rule is what lets Blood check closures without lifetimes. The one exception is a closure that captures nothing and can't fail. You can store that kind wherever a [`fn(...)` type](function-types#function-pointers) is expected.
 
 A closure also can't capture the state of a [layer](layers), the implementation of a service that you pick with `provide`. Write a helper function that takes the state as an argument instead.
 
@@ -119,7 +119,7 @@ There's no `v.iter()` or `m.iter()`, and no `first()` or `last()`:
 
 ## No lazy iterator chains
 
-There's no `.iter().map().filter()` chain that runs lazily. A struct can't hold a capturing closure yet, so `std.Iter` has no `Map` or `Filter` adapters. Use a comprehension `[f(x) for x in xs if keep(x)]`, a `for` loop, or `std.iter.filter_map_fold` to filter, transform and fold in one pass without an intermediate `Vec`. You can still [write your own iterator](control-flow#writing-your-own-iterator) and walk it with `for`.
+There's no `.iter().map().filter()` chain that runs lazily. A struct can't hold a capturing closure yet, so `std.Iter` has no `Map` or `Filter` adapters. Use a comprehension `[f(x) for x in xs if keep(x)]`, a `for` loop, or `std.iter.filter_map_fold` to filter, transform and fold in one pass without an intermediate `Vec`. You can still [write your own iterator](iterators#writing-your-own-iterator) and walk it with `for`.
 
 ## No String type
 

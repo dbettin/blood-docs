@@ -35,7 +35,7 @@ Using a value without taking it over. At any moment a value can have many reader
 
 ### Bound
 
-The traits a generic type must have, written after a colon. `<T: std.Ord>` accepts only types that can be compared. <span class="more">[Generic functions](generics-traits#generic-functions) · [The Swift Programming Language: Type constraints](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/generics#Type-Constraints)</span>
+The traits a generic type must have, written after a colon. `<T: std.Ord>` accepts only types that can be compared. <span class="more">[Generic functions](generic-functions) · [The Swift Programming Language: Type constraints](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/generics#Type-Constraints)</span>
 
 ## C
 
@@ -57,7 +57,7 @@ A full copy of a value. Blood makes one only when you write `.clone()`. <span cl
 
 ### Closure
 
-A small function without a name, written where you need it, such as `{ x => x > 0 }`. <span class="more">[Closures](functions#closures) · [MDN: Closures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures)</span>
+A small function without a name, written where you need it, such as `{ x => x > 0 }`. <span class="more">[Closures](closures) · [MDN: Closures](https://developer.mozilla.org/en-US/docs/Web/JavaScript/Guide/Closures)</span>
 
 ### Comptime
 
@@ -66,6 +66,10 @@ Code the compiler runs during the build, such as a function called from a `const
 ### Composite layer
 
 A name for a group of layers, written `layer Quiet = { std.sys.Clock.Fixed, Greeter.Plain }`. `provide { Quiet }` provides all of them. Older code calls this a bundle. <span class="more">[Declaring your own services](effects#declaring-your-own-services) · [Effect: Merging layers](https://effect.website/docs/requirements-management/layers/#merging-layers)</span>
+
+### Comprehension
+
+An expression that builds a list from a loop and a filter, such as `[x * 2 for x in xs if x > 1]`. <span class="more">[Comprehensions](comprehensions) · [Python tutorial: List comprehensions](https://docs.python.org/3/tutorial/datastructures.html#list-comprehensions)</span>
 
 ### Contract
 
@@ -79,7 +83,7 @@ A small type, such as a number, that's copied when you assign it instead of move
 
 ### defer
 
-Code that runs when its block ends, including after a `return` or a failure. `errdefer` runs only after a failure. <span class="more">[defer and errdefer](control-flow#defer-and-errdefer) · [The Go Blog: Defer, panic and recover](https://go.dev/blog/defer-panic-and-recover)</span>
+Code that runs when its block ends, including after a `return` or a failure. `errdefer` runs only after a failure. <span class="more">[defer and errdefer](defer) · [The Go Blog: Defer, panic and recover](https://go.dev/blog/defer-panic-and-recover)</span>
 
 ### Definition hash
 
@@ -99,6 +103,10 @@ Anything a function does besides computing its result, such as reading a file or
 
 A type whose value is one of a fixed set of choices, called variants. A variant can carry data, so `.Circle(5)` can hold its radius. <span class="more">[Enums](types#enums) · [The Swift Programming Language: Associated values](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/enumerations#Associated-Values)</span>
 
+### Expression
+
+Code that gives back a value. In Blood, `if`, `match`, `loop` and blocks are expressions, so `let x = if ok { 1 } else { 2 }` works. <span class="more">[Control flow](control-flow) · [Wikipedia: Expression-oriented programming language](https://en.wikipedia.org/wiki/Expression-oriented_programming_language)</span>
+
 ## F
 
 ### Failure
@@ -113,7 +121,7 @@ Foreign function interface: calling C code from Blood, or Blood from C. <span cl
 
 ### Generic
 
-Code written once for many types. `Vec<T>` is generic: `T` stands for whatever the list holds. <span class="more">[Generics](generics-traits#generic-functions) · [Go tutorial: Getting started with generics](https://go.dev/doc/tutorial/generics)</span>
+Code written once for many types. `Vec<T>` is generic: `T` stands for whatever the list holds. <span class="more">[Generic functions](generic-functions) · [Go tutorial: Getting started with generics](https://go.dev/doc/tutorial/generics)</span>
 
 ## H
 
@@ -130,6 +138,16 @@ Checking only what an edit can affect, and reusing saved results for the rest. <
 ### Invariant
 
 A rule that must be true in every state, such as "both doors are never open". <span class="more">[Model checking](model-checking) · [Learn TLA+: Invariants](https://learntla.com/core/invariants.html)</span>
+
+### Iterator
+
+A value whose `next` method gives one item at a time, until it gives `.None`. `for` can walk any iterator. <span class="more">[Iterators](iterators) · [The Rust Book: Processing a series of items with iterators](https://doc.rust-lang.org/book/ch13-02-iterators.html)</span>
+
+## K
+
+### Keyword
+
+A word the language gives a meaning, such as `fn` or `match`. Some can't be used as names, and others only mean something in one position. <span class="more">[Keywords](keywords) · [Wikipedia: Reserved word](https://en.wikipedia.org/wiki/Reserved_word)</span>
 
 ## L
 
@@ -153,7 +171,7 @@ The `package.blood` file. It gives the package's name, what it depends on and wh
 
 ### Method
 
-A function you call on a value, as in `p.sum()`. It's named after its type, `Point.sum`, and takes the value as its first parameter. <span class="more">[Methods](functions#methods) · [A Tour of Go: Methods](https://go.dev/tour/methods/1)</span>
+A function you call on a value, as in `p.sum()`. It's named after its type, `Point.sum`, and takes the value as its first parameter. <span class="more">[Methods](methods) · [A Tour of Go: Methods](https://go.dev/tour/methods/1)</span>
 
 ### Model checking
 
@@ -203,7 +221,7 @@ A folder with a `package.blood` file in it. <span class="more">[Using packages](
 
 ### Pattern
 
-A shape to match a value against. `.Circle(r)` matches a circle and puts its radius in `r`. <span class="more">[Patterns](patterns) · [Real World OCaml: Lists and patterns](https://dev.realworldocaml.org/lists-and-patterns.html)</span>
+A shape to match a value against. `.Circle(r)` matches a circle and puts its radius in `r`. <span class="more">[match and patterns](patterns) · [Real World OCaml: Lists and patterns](https://dev.realworldocaml.org/lists-and-patterns.html)</span>
 
 ### Prelude
 

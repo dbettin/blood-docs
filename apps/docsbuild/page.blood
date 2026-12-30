@@ -38,6 +38,17 @@ priv fn pager_link(mut v: web.View<web.NoMsg>, cls: str, label: str, page: Optio
     }
 }
 
+/// For a page some of whose headings moved to other pages, a script that sends a link to one of
+/// them on to where it is now.
+priv fn moved_script(mut v: web.View<web.NoMsg>, slug: str) {
+    let pairs: Vec<str> = []
+    for (from, id, to) in docslib.moved() {
+        if from == slug { pairs.push("\"$id\":\"$to\"") }
+    }
+    if pairs.is_empty() { return }
+    raw(mut v, "<script>(function(){var m={${std.text.join(pairs, ",")}};var t=m[location.hash.slice(1)];if(t)location.replace(t)})()</script>")
+}
+
 /// The `<main>` of a Markdown page: heading, actions, body, pager and footer, then the toc.
 pub fn article(mut v: web.View<web.NoMsg>, page: Page, version: str, r: pagelib.Rendered, prev: Option<view Page>, next: Option<view Page>) {
     v.main_el { v =>
@@ -47,6 +58,7 @@ pub fn article(mut v: web.View<web.NoMsg>, page: Page, version: str, r: pagelib.
             v.h1 { v => v.text(page.title) }
             if page.description != "" { v.p { v => v.class("lede"); v.text(page.description) } }
             raw(mut v, r.html)
+            moved_script(mut v, page.slug)
         }
         v.nav { v =>
             v.class("pager"); v.aria_label("Next and previous")

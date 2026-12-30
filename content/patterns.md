@@ -15,8 +15,9 @@ You can use a pattern in any of these places. [Kinds of pattern](#kinds-of-patte
 | [`is`](#is) | `if o is .Some(v) { v } else { 0 }` | Yes, it gives `false` |
 | [`while`](#while-is) | `while (try stack.pop()).ok() is .Some(x) { .. }` | Yes, the loop stops |
 | [`let else`](#let-else) | `let .Some(v) = o else { return 0 }` | Yes, the `else` runs |
+| [`let assert`](#let-assert) | `let assert .Some(v) = o` | Yes, the program traps |
 | [`let` and `for`](#patterns-in-let-and-for) | `let (a, b) = pair`, `for (k, v) in pairs` | No |
-| [Comprehensions](control-flow#comprehensions) | `[v for o in xs if o is .Some(v)]` | The `if` can, the `for` pattern can't |
+| [Comprehensions](comprehensions) | `[v for o in xs if o is .Some(v)]` | The `if` can, the `for` pattern can't |
 | [`catch`](errors#try-and-catch) | `catch { NotFound { .. } => 0 }` | Yes, but the arms must cover every failure |
 
 ## match
@@ -47,7 +48,7 @@ test "match" {
 }
 ```
 
-`match` is an expression: you can return its value or bind it with `let`. [Expressions](basics#expressions) shows the other forms that give values.
+`match` is an expression: you can return its value or bind it with `let`. [Control flow](control-flow#what-each-form-gives) lists the other forms that give values.
 
 ## Kinds of pattern
 
@@ -271,7 +272,7 @@ test "is chains" {
 }
 ```
 
-Rust writes the same test as `if let Post { user, body } = event && let Join(room) = parse_cmd(body)`. In Blood the value comes first and the pattern after it, in the order the line runs. The same chain works as the filter of a [comprehension](control-flow#comprehensions).
+Rust writes the same test as `if let Post { user, body } = event && let Join(room) = parse_cmd(body)`. In Blood the value comes first and the pattern after it, in the order the line runs. The same chain works as the filter of a [comprehension](comprehensions).
 
 Names bound by `is` exist only where the pattern is known to have matched. The `else` branch and the right side of `||` can't use them, and neither can the code after `if !(x is .Some(v)) { return }`. The compiler refuses each with `unbound_name`:
 
@@ -325,6 +326,23 @@ test "let else" {
     assert port("example.com") == 80
 }
 ```
+
+## let assert
+
+`let assert` binds a pattern you're sure fits. If it doesn't, the program stops with the trap `assertion_failed`, the same as a false `assert`:
+
+```blood
+pub fn port_of(addr: str) -> u64 {
+    let assert .Some(colon) = (try addr.find(":")).ok()
+    std.num.parse_u64(addr[colon + 1..]) ?? 0
+}
+
+test "let assert" {
+    assert port_of("localhost:8080") == 8080
+}
+```
+
+Use it where a miss means a bug in your program. For input that can be wrong, use `let else` and handle the miss. A `let assert` whose pattern can't miss, such as a tuple, gets the warning `irrefutable_let_assert`.
 
 ## Patterns in let and for
 

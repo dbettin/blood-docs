@@ -100,8 +100,16 @@ html:not(.js) .src-btn { display: none; }
 .nav-title { font: 500 14px/1.2 var(--sans); color: var(--ink); margin: 0 0 8px 10px; }
 .nav-title { display: flex; align-items: center; gap: 8px; white-space: nowrap; }
 .nav-sub { margin: 10px 0 2px; padding: 0 10px; font-size: 12.5px; line-height: 1.6; color: var(--ink-3); }
-.nav-sub:first-child { margin-top: 0; }
-.nav-sub ~ li:not(.nav-sub) { margin-left: 10px; }
+.nav-sub:first-child, .nav-fold:first-child .nav-sub { margin-top: 0; }
+/* A group of pages folds under its small heading; it starts open only around the current page. */
+.nav-fold summary { display: flex; align-items: center; gap: 6px; margin-bottom: 0; padding: 3px 10px; border-radius: 6px; cursor: pointer; list-style: none; user-select: none; }
+.nav-fold summary::-webkit-details-marker { display: none; }
+.nav-fold summary::before { content: ""; flex: none; width: 5px; height: 5px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); transition: transform .15s; }
+.nav-fold details[open] > summary::before { transform: rotate(45deg) translate(-1px, -1px); }
+.nav-fold summary:hover { color: var(--ink); background: var(--panel); }
+.nav-fold summary:focus-visible { outline: 2px solid var(--red-ink); outline-offset: -2px; }
+.nav-fold details:not([open]):has([aria-current]) > summary { color: var(--ink); }
+.sidebar .nav-fold ul { margin-left: 10px; }
 .nav-ico { flex: none; width: 14px; height: 14px; color: var(--red-ink); opacity: .85; transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), opacity .2s; }
 .nav-group:hover .nav-ico, .nav-group:has([aria-current]) .nav-ico { opacity: 1; transform: translateY(-1px) scale(1.12); }
 .sidebar ul { list-style: none; margin: 0; padding: 0; }

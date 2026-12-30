@@ -1,29 +1,9 @@
 ---
 title: Generics and traits
-description: Write a function once and it works for every type that has the operations it uses.
+description: A generic type such as Pair<T> holds any type you give it, and a trait lists the operations a type has to provide.
 ---
 
-## Generic functions
-
-The `T` in `largest` is a type parameter. Its bound, `std.Ord + std.Copy`, limits `T` to types that can be compared and copied. Each name in a bound is a trait. A trait lists functions a type must have; `std.Ord`, for example, requires one that compares two values.
-
-```blood
-pub fn largest<T: std.Ord + std.Copy>(xs: [T]) -> Option<T> {
-    if xs.len() == 0 { return .None }
-    let best = xs[0]
-    for x in xs { if x > best { best = x } }
-    .Some(best)
-}
-
-test "generic function" {
-    let xs: [u64; 3] = [3, 9, 4]
-    assert largest(xs) is .Some(9)
-    let none: Vec<u64> = []
-    assert largest<u64>(none) is .None
-}
-```
-
-The compiler infers type arguments from the arguments and the expected result. When neither fixes them, write them out, as in `largest<u64>(...)`. The compiler builds a separate copy of generic code for each type you use it with, so nothing is dispatched at run time.
+A struct or enum can take type parameters, as `Vec<T>` does. A trait names operations a type has to provide, and a generic function can ask for them in a bound. [Generic functions](generic-functions) covers functions, such as `largest<T: std.Ord>`.
 
 ## Generic types
 

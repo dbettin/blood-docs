@@ -105,32 +105,60 @@ priv fn top_links(mut v: web.View<web.NoMsg>, s: Shell) {
     }
 }
 
-/// One sidebar list, with each of `groups` above the page it names and each page of `also` after
-/// the one it names, and the labels of `names` in place of `nav_label`'s. A page that starts with
-/// `PACKAGES_URL` is a package page, shown by its name.
+/// One sidebar list, with each page of `also` after the one it names, and the labels of `names` in
+/// place of `nav_label`'s. Each of `groups` starts at the page it names and runs to the next group:
+/// a small heading that folds its pages away, open only when one of them is the current page. A
+/// page that starts with `PACKAGES_URL` is a package page, shown by its name.
 priv fn nav_list(mut v: web.View<web.NoMsg>, s: Shell, pages: [str], titles: Map<str, str>, groups: [(str, str)], also: [(str, str)], names: [(str, str)]) {
-    for slug in pages {
-        if slug.starts_with(docslib.PACKAGES_URL) {
-            let name = slug[(slug.rfind("/") ?? 0) + 1..slug.len()].clone().replace(".html", "")
-            for n in names { if n.0 == slug { name = n.1.clone() } }
-            v.li { v => v.a(at(s, slug)) { v => if slug == s.current { v.aria("current", "page") }; v.text(name) } }
+    let i: u64 = 0
+    while i < pages.len() {
+        let label = ""
+        for g in groups { if g.0 == pages[i] { label = g.1.clone() } }
+        if label == "" {
+            nav_item(mut v, s, pages[i], titles, also, names)
+            i += 1
             continue
         }
-        let .Some(title) = titles.lookup(slug) else { continue }
-        for g in groups { if g.0 == slug { v.li { v => v.class("nav-sub"); v.text(g.1) } } }
+        let end = i + 1
+        while end < pages.len() && !groups.any({ g => g.0 == pages[end] }) { end += 1 }
+        let here = false
+        for slug in pages[i..end] {
+            if slug == s.current { here = true }
+            for x in also { if x.0 == slug && x.1 == s.current { here = true } }
+        }
         v.li { v =>
-            v.a("${s.docs}${docslib.page_href(slug)}") { v =>
-                if slug == s.current { v.aria("current", "page") }
-                let label = docslib.nav_label(slug, title)
-                for n in names { if n.0 == slug { label = n.1.clone() } }
-                if label != title { v.title_attr(title) }
-                if is_app(slug) { new_tab(mut v) }
-                v.text(label)
-                if is_app(slug) { new_tab_mark(mut v) }
+            v.class("nav-fold")
+            v.details { v =>
+                if here { v.attr("open", "") }
+                v.summary { v => v.class("nav-sub"); v.text(label) }
+                v.ul { v => for slug in pages[i..end] { nav_item(mut v, s, slug, titles, also, names) } }
             }
         }
-        for x in also { if x.0 == slug { nav_list(mut v, s, [x.1.clone()], titles, [], [], []) } }
+        i = end
     }
+}
+
+/// One page of a sidebar list, and the pages `also` puts after it.
+priv fn nav_item(mut v: web.View<web.NoMsg>, s: Shell, slug: str, titles: Map<str, str>, also: [(str, str)], names: [(str, str)]) {
+    if slug.starts_with(docslib.PACKAGES_URL) {
+        let name = slug[(slug.rfind("/") ?? 0) + 1..slug.len()].clone().replace(".html", "")
+        for n in names { if n.0 == slug { name = n.1.clone() } }
+        v.li { v => v.a(at(s, slug)) { v => if slug == s.current { v.aria("current", "page") }; v.text(name) } }
+        return
+    }
+    let .Some(title) = titles.lookup(slug) else { return }
+    v.li { v =>
+        v.a("${s.docs}${docslib.page_href(slug)}") { v =>
+            if slug == s.current { v.aria("current", "page") }
+            let label = docslib.nav_label(slug, title)
+            for n in names { if n.0 == slug { label = n.1.clone() } }
+            if label != title { v.title_attr(title) }
+            if is_app(slug) { new_tab(mut v) }
+            v.text(label)
+            if is_app(slug) { new_tab_mark(mut v) }
+        }
+    }
+    for x in also { if x.0 == slug { nav_item(mut v, s, x.1, titles, [], []) } }
 }
 
 // Shows one shelf of the Reference sidebar at a time, the one with the current page or the one
@@ -195,11 +223,16 @@ priv fn side_nav(mut v: web.View<web.NoMsg>, s: Shell, nav: [docslib.Section], t
                     let pages: Vec<str> = []
                     for slug in sec.pages { if !shelved.contains(slug) { pages.push(slug.clone()) } }
                     v.ul { v =>
-                        nav_list(mut v, s, pages[0..1], titles, sec.groups, sec.also, sec.names)
-                        for (url, label) in sec.links {
-                            v.li { v => v.a(at(s, url)) { v => if url == s.current { v.aria("current", "page") }; v.text(label) } }
+                        // The section's links go after its first page, outside any group.
+                        if sec.links.is_empty() {
+                            nav_list(mut v, s, pages, titles, sec.groups, sec.also, sec.names)
+                        } else {
+                            nav_list(mut v, s, pages[0..1], titles, sec.groups, sec.also, sec.names)
+                            for (url, label) in sec.links {
+                                v.li { v => v.a(at(s, url)) { v => if url == s.current { v.aria("current", "page") }; v.text(label) } }
+                            }
+                            nav_list(mut v, s, pages[1..pages.len()], titles, sec.groups, sec.also, sec.names)
                         }
-                        nav_list(mut v, s, pages[1..pages.len()], titles, sec.groups, sec.also, sec.names)
                     }
                 }
             }
