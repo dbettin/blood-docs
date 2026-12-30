@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
-  "at": "2026-12-29T21:15:26.602Z",
+  "at": "2026-12-30T01:28:08.342Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -92,7 +92,7 @@
       "kind": "check",
       "tests": 1
     },
-    "blood-vs-effect-00e163075a": {
+    "blood-vs-effect-6433859758": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -157,12 +157,22 @@
       "kind": "check",
       "tests": 1
     },
-    "channels-sync-a16b984bdc": {
+    "cancellation-9cab656922": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "channels-sync-c1aaaef31f": {
+    "cancellation-8a1c8c3b1d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "cancellation-fa9a2d9999": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "channels-sync-a16b984bdc": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -172,22 +182,12 @@
       "kind": "check",
       "tests": 1
     },
-    "channels-sync-1b52d18dd3": {
+    "channels-sync-c1aaaef31f": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "channels-sync-5783d0c0e4": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "channels-sync-6264b91752": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "channels-sync-4707258451": {
+    "channels-sync-c79e0380fa": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -322,7 +322,7 @@
       "kind": "check",
       "tests": 2
     },
-    "concurrency-overview-cad443e548": {
+    "concurrency-overview-ba0b2d4864": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1347,6 +1347,26 @@
       "kind": "check",
       "tests": 1
     },
+    "shared-state-1b52d18dd3": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-5783d0c0e4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-6264b91752": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-4707258451": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
     "simulation-b60f5e9e73": {
       "ok": true,
       "kind": "check",
@@ -1427,17 +1447,17 @@
       "kind": "check",
       "tests": 1
     },
-    "structured-concurrency-69f5644cf1": {
+    "structured-concurrency-3ab149a4d0": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "structured-concurrency-30bca9d6a7": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
     "structured-concurrency-db2daacd89": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "structured-concurrency-9cab656922": {
       "ok": true,
       "kind": "check",
       "tests": 1

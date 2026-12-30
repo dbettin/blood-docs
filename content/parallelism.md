@@ -3,6 +3,8 @@ title: Parallelism
 description: par_map runs a function over a list on every core and returns the results in order.
 ---
 
+Parallelism is for work that keeps the CPU busy, such as hashing files or decoding images. The functions on this page split a list or a range of numbers across the threads of `std.tasks.PoolTasks` and wait for all of them. They need `PoolTasks`, so their examples say *run locally*.
+
 ## par_map
 
 Use `std.tasks.par_map` when the work is CPU-bound and the input is a list. It cuts the list into one run for each thread in the task pool, the worker threads you get by providing `std.tasks.PoolTasks`. The calling thread counts as one of them. You get back one result per item, in the original order:
@@ -94,10 +96,8 @@ A worker can use only `shareable` services and thread-safe state like `Atomic` a
 
 ## Pool size
 
-`std.tasks.Tasks.width()` returns how many threads the pool runs work on. To change that for one run, set `BLOOD_THREADS`.
+`std.tasks.Tasks.width()` returns how many threads the pool runs work on. To change that for one run, set `BLOOD_THREADS`. [Schedulers](schedulers#pooltasks) covers the pool's threads and stacks.
 
 One call never uses more than 64 workers, however wide the pool is. `for_n_bounded` and `for_n_unordered` lower a larger limit to 64, and the four `par_` functions above stop at 64 too.
-
-Each `PoolTasks` worker thread gets an 8 MiB stack. A thread waiting in a join or at the end of a `scope` may run one of its own queued jobs instead of sleeping, so a job can also run on the calling thread. Give that thread a stack at least as large as a job needs. This matters for threads you create outside Blood, such as a C thread that calls an [exported function](ffi#exporting-blood-to-c) which then forks.
 
 When different threads write atomics that share a cache line, they slow each other down. This is called false sharing. Pad those atomics with `@align(128)` or `std.sync.CachePadded<T>`.

@@ -21,7 +21,7 @@ A block of memory shared by many small values, which are all freed together. <sp
 
 ### Atomic
 
-A number or a `bool` that several threads can change safely without a lock. <span class="more">[Atomic](channels-sync#atomic) · [Mara Bos: Rust Atomics and Locks, chapter 2](https://mara.nl/atomics/atomics.html)</span>
+A number or a `bool` that several threads can change safely without a lock. <span class="more">[Atomic](shared-state#atomic) · [Mara Bos: Rust Atomics and Locks, chapter 2](https://mara.nl/atomics/atomics.html)</span>
 
 ## B
 
@@ -41,7 +41,7 @@ The traits a generic type must have, written after a colon. `<T: std.Ord>` accep
 
 ### Cancellation
 
-Stopping a task before it finishes. The task doesn't stop at once: it stops at its next `sleep`, wait or `is_cancelled` check. <span class="more">[Cancellation](structured-concurrency#cancellation) · [Leonardo Benicio: Structured concurrency and cooperative cancellation](https://blog.lbenicio.dev/post/2026/10/30/structured-concurrency-scope-bound-tasks-cooperative-cancellation-and-the-semantics-of-failure/)</span>
+Stopping a task before it finishes. The task doesn't stop at once: it stops at its next `sleep`, wait or `is_cancelled` check. <span class="more">[Cancellation](cancellation) · [Leonardo Benicio: Structured concurrency and cooperative cancellation](https://blog.lbenicio.dev/post/2026/10/30/structured-concurrency-scope-bound-tasks-cooperative-cancellation-and-the-semantics-of-failure/)</span>
 
 ### Capability
 
@@ -165,7 +165,7 @@ Handing a value to a new owner, written `move xs`. After that, the compiler refu
 
 ### Mutex
 
-A lock around a value, so only one task at a time can change it. <span class="more">[Mutex](channels-sync#mutex) · [A Tour of Go: sync.Mutex](https://go.dev/tour/concurrency/9)</span>
+A lock around a value, so only one task at a time can change it. <span class="more">[Mutex](shared-state#mutex) · [A Tour of Go: sync.Mutex](https://go.dev/tour/concurrency/9)</span>
 
 ## N
 

@@ -247,8 +247,8 @@ const program = Effect.gen(function* () {
     { concurrency: "unbounded" },
   )
   const first = yield* Effect.race(
-    fetch("primary", 40),
     fetch("replica", 10),
+    fetch("primary", 40),
   )
   return [users, orders, first]
 })
@@ -280,8 +280,8 @@ test "two at once, then a race" {
         }
         assert users == "users" && orders == "orders"
         let first = race {
-            fetch("primary", 40)?,
             fetch("replica", 10)?,
+            fetch("primary", 40)?,
         }
         assert first == "replica"
     }

@@ -104,7 +104,7 @@ test "reuse a buffer" {
 | `std.sync.Shared<T>` | One value owned by several threads, with an atomic count. Linear: each holder releases it. |
 | `std.sync.Channel<T>` | Passing values from thread to thread |
 
-`Shared<T>` is a [linear type](linear-types). Every holder has to release it exactly once, and if one doesn't, the build fails. The [channels and sync](channels-sync) page shows how to use each of these.
+`Shared<T>` is a [linear type](linear-types). Every holder has to release it exactly once, and if one doesn't, the build fails. The [Shared state](shared-state) page shows how to use each of these.
 
 ## The allocator
 

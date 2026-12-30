@@ -156,7 +156,7 @@ pub fn first() -> str needs { std.tasks.Tasks } {
 
 The Go test fails with `deadlock: main bubble goroutine has exited but blocked goroutines remain`. Without `testing/synctest` it passes, and the goroutine stays around until the program exits. In a running program, Go 1.27's `goroutineleak` profile can find it. The usual fix is `make(chan string, 1)`: with room for one value in the channel, the send never blocks.
 
-The Blood version doesn't compile. `fork` returns a [linear](linear-types) handle, which is a value the compiler makes you use up exactly once. For a task handle that means joining it or cancelling it, and `first` does neither. For a timeout, use [`with_timeout`](structured-concurrency#with-timeout). It cancels the work when time runs out and waits for it to stop.
+The Blood version doesn't compile. `fork` returns a [linear](linear-types) handle, which is a value the compiler makes you use up exactly once. For a task handle that means joining it or cancelling it, and `first` does neither. For a timeout, use [`with_timeout`](cancellation#with-timeout). It cancels the work when time runs out and waits for it to stop.
 
 ## Data races
 
@@ -196,13 +196,13 @@ pub fn count() -> u64 needs { std.tasks.Tasks } {
 
 </div>
 
-A Blood task can't change a local declared outside it. Instead, have each task return its result and add the results up after `join`. You could also keep the count in an `Atomic` or a [`Mutex`](channels-sync#mutex). The compiler checks every `fork` for this, including ones that no test runs. Go's race detector only sees races in code your tests run.
+A Blood task can't change a local declared outside it. Instead, have each task return its result and add the results up after `join`. You could also keep the count in an `Atomic` or a [`Mutex`](shared-state#mutex). The compiler checks every `fork` for this, including ones that no test runs. Go's race detector only sees races in code your tests run.
 
 ## Where Go is ahead
 
 A goroutine starts with a few kilobytes of stack. Go's scheduler is mature enough that a server can hold hundreds of thousands of goroutines, each one blocked on its own connection. `select` can wait on any mix of channels.
 
-A Blood task that's waiting holds on to an OS thread. On a machine with up to 16 cores, the pool has [room for 254](std-tasks#std-tasks-Tasks-carrier_limit) of them, and the rest queue until one finishes. Blood has [no async runtime](missing-features#no-async-runtime) to get around this.
+A Blood task that's waiting holds on to an OS thread. On a machine with up to 16 cores, the pool has [room for 254](std-tasks#std-tasks-Tasks-carrier_limit) of them, and the rest queue until one finishes. Blood has [no async runtime](async) to get around this.
 
 You can still write a web server with thousands of open connections, because `http.serve` handles them all on one thread. Go's `net/http` gives each connection its own goroutine, and a slow handler there doesn't hold up the others. With `http.serve` it does. For protocols other than HTTP, you write the event loop yourself with `std.sys.Poll`.
 
