@@ -23,12 +23,12 @@ test "a host name in homes gets its own home page" {
     assert home_for("/index.html", "tour.example.com", []) == "/index.html"
 }
 
-test "a host name in folders gets its own folder" {
+test "a host name in pairs gets its own value" {
     let folders = [("mcp.example.com", "/srv/sdk")]
-    assert folder_for("mcp.example.com", "dist", folders) == "/srv/sdk"
-    assert folder_for("MCP.example.com:443", "dist", folders) == "/srv/sdk"
-    assert folder_for("docs.example.com", "dist", folders) == "dist"
-    assert folder_for("mcp.example.com.evil", "dist", folders) == "dist"
+    assert for_host("mcp.example.com", "dist", folders) == "/srv/sdk"
+    assert for_host("MCP.example.com:443", "dist", folders) == "/srv/sdk"
+    assert for_host("docs.example.com", "dist", folders) == "dist"
+    assert for_host("mcp.example.com.evil", "dist", folders) == "dist"
 }
 
 test "traversal stays inside the site folder" {

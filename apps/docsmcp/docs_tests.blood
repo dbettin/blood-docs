@@ -113,6 +113,12 @@ test "port_of prefers PORT and refuses bad ports" {
     assert port_of(.None, "x").is_none()
 }
 
+test "moves_of reads old=new pairs and skips broken ones" {
+    let moves = moves_of(" play.example.com = lab.example.com ,broken, =x.example.com,y.example.com=")
+    assert moves.len() == 1
+    assert moves[0].0 == "play.example.com" && moves[0].1 == "lab.example.com"
+}
+
 test "search drops the words of a question and matches plurals" {
     let docs = sample()
     assert terms_of("How do I read a file?") == ["read", "file"]

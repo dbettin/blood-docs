@@ -460,19 +460,26 @@ pub fn home_for(path: str, host: str, homes: [(str, str)]) -> str {
     path.clone()
 }
 
-/// The folder a host name's files come from: its own in `folders`, such as another project's docs
-/// site, else `dist`.
-pub fn folder_for(host: str, dist: str, folders: [(str, str)]) -> str {
+/// What `pairs` gives `host`, such as the folder its files come from, else `fallback`.
+pub fn for_host(host: str, fallback: str, pairs: [(str, str)]) -> str {
     let name = std.text.ascii_lower_str(host.split(":")[0].trim())
-    for (h, dir) in folders { if std.text.ascii_lower_str(h) == name { return dir.clone() } }
-    dist.clone()
+    for (h, value) in pairs { if std.text.ascii_lower_str(h) == name { return value.clone() } }
+    fallback.clone()
 }
 
-/// A file for `req` from its host's folder, falling back to `dist`, or the not-found page.
-fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)]) -> http.Response needs { std.sys.Fs } {
+/// A file for `req` from its host's folder, falling back to `dist`, or the not-found page. A host
+/// name in `moves` sends every path to the same path on its new name.
+fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)], moves: [(str, str)]) -> http.Response needs { std.sys.Fs } {
+    let host = req.header("host") ?? ""
+    let moved = for_host(host, "", moves)
+    if moved != "" {
+        let raw = std.text.from_utf8_lossy(req.path())
+        let query = std.text.from_utf8_lossy(req.query())
+        let to = if query == "" { "https://$moved$raw" } else { "https://$moved$raw?$query" }
+        return http.Response.text(301, "").with_header("location", to)
+    }
     let accept = req.header("accept") ?? ""
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
-    let host = req.header("host") ?? ""
     path = home_for(path, host, homes)
     // A home page on the package site isn't in `dist`, so the browser goes there instead.
     if path.starts_with("/packages/") { return http.Response.text(302, "").with_header("location", path) }
@@ -485,7 +492,7 @@ fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [
         } catch { std.sys.IoError { .. } => {} } // most files have none
     }
     // A host with its own folder still gets the docs' files it doesn't have, such as /mcp.html.
-    let folder = folder_for(host, dist, folders)
+    let folder = for_host(host, dist, folders)
     let body = std.sys.Fs.read("$folder$path") catch { std.sys.IoError { .. } => {
         std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found() }
     } }
@@ -500,7 +507,7 @@ const ROUTE_MCP: u32 = 3
 /// `http.Exchange` beneath it), which answers the other methods on `mcp_path`. (The package
 /// answers 400 before this for targets it refuses, such as a `%2F` or a malformed `%` escape in
 /// the path.)
-pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, str)>, move folders: Vec<(str, str)>): http.Exchange needs { http.Exchange, std.sys.Fs } {
+pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, str)>, move folders: Vec<(str, str)>, move moves: Vec<(str, str)>): http.Exchange needs { http.Exchange, std.sys.Fs } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         // Not the endpoint's own routes: its POST route would run tools on the reactor thread.
         b.add_with_plan(.Post, mcp_path, ROUTE_MCP, http.BodyPlan.Worker { max_bytes: .Some(MAX_BODY) })?
@@ -515,7 +522,7 @@ pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, st
             }
             return http.Exchange.handle(meta, mut req, body)
         }
-        .Reply(static_response(dist, req, homes, folders))
+        .Reply(static_response(dist, req, homes, folders, moves))
     }
 
     ..
@@ -543,7 +550,7 @@ pub layer PlayBuilds(move dist: str, move mcp: bloody_mcp.http.Options): http.Wo
     fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
         if req.route_id() == ROUTE_MCP { return .Reply(mcp_response(req, mcp)) }
         // Builds only for the exact URL; with a query it looks for a file.
-        if !req.query().is_empty() { return .Reply(static_response(dist, req, [], [])) }
+        if !req.query().is_empty() { return .Reply(static_response(dist, req, [], [], [])) }
         .Reply(build_response(req.body_bytes(), req.header("x-blood-deps") ?? ""))
     }
 }
