@@ -81,6 +81,7 @@ pub fn sources_for(slug: str, file: str, body: str, version: str) -> Vec<pagelib
     } else if file.starts_with("gen/agents/") {
         out.push(f("Generator", "apps/docsgen/guide.blood"))
     }
+    if !docslib.is_module(slug) { out.push(f("Glossary links", "apps/docsbuild/glossary.blood")) }
     out.push(f("Article", "apps/docsbuild/page.blood"))
     out.push(frame)
     out
