@@ -90,51 +90,152 @@ priv fn block_end(s: [u8], at: u64) -> u64 {
     s.len()
 }
 
-/// `code` as a program with a `main`. Code that has one stays as it is. Otherwise each
-/// `test "name" { ... }` that starts a line becomes a function on the same lines, so the compiler's
-/// line numbers still fit, and a `main` after the code runs them and prints how each went. A failed
+/// The index just past the `)` that closes the `(` at `at`, or `s.len()`.
+priv fn paren_end(s: [u8], at: u64) -> u64 {
+    let depth: u64 = 0
+    for i in at..s.len() {
+        if s[i] == '(' { depth += 1 }
+        if s[i] == ')' {
+            depth -= 1
+            if depth == 0 { return i + 1 }
+        }
+    }
+    s.len()
+}
+
+/// `params` split at the commas outside brackets, each part trimmed.
+priv fn split_params(params: [u8]) -> Vec<str> {
+    let out: Vec<str> = []
+    let depth: u64 = 0
+    let from: u64 = 0
+    for i in 0..params.len() {
+        let c = params[i]
+        if c == '(' || c == '<' || c == '[' { depth += 1 }
+        if (c == ')' || c == '>' || c == ']') && depth > 0 { depth -= 1 }
+        if c == ',' && depth == 0 {
+            out.push(std.text.from_utf8_lossy(params[from..i]).trim())
+            from = i + 1
+        }
+    }
+    let last = std.text.from_utf8_lossy(params[from..]).trim()
+    if last != "" { out.push(last) }
+    out
+}
+
+/// A test the playground's `main` runs: `args` is 0 for a plain test, which returns whether it
+/// passed, or 1 or 2 for a property, which takes a seed and maybe a tape and runs `cases` times.
+priv struct PlayCase {
+    name: str
+    args: u64
+    cases: u64
+}
+
+/// `code` as a program with a `main`. Code that has one stays as it is. Otherwise each test that
+/// starts a line becomes a function on the same lines, so the compiler's line numbers still fit,
+/// and a `main` after the code runs them and prints how each went. A plain `test "name" { ... }`
+/// runs once. A property, `test "name" (seed: u64, mut t: std.Tape) { ... }` or
+/// `prop "name" (x: T) where cond { ... }`, runs on 100 seeds, or the number its `@trials` gives,
+/// as `blood test` runs it, and a `prop` draws its arguments from each seed's tape. A failed
 /// `assert` traps, which stops the program after the name of the test it was in.
 pub fn playable(code: str) -> str {
     if has_main(code) { return code.clone() }
     let s: [u8] = code
     let out = std.bytes.Bytes.with_capacity(s.len() + 1024)
-    let names: Vec<str> = []
+    let cases: Vec<PlayCase> = []
     let done: u64 = 0
     let line: u64 = 0
     while line < s.len() {
         let next = std.num.min(std.bytes.find_byte(s, line, s.len(), '\n') + 1, s.len())
-        if !starts_at(s, line, b"test \"") {
+        let prop = starts_at(s, line, b"prop \"")
+        if !prop && !starts_at(s, line, b"test \"") {
             line = next
             continue
         }
         let quote = line + 5
         let open = string_end(s, quote)
         while open < s.len() && s[open] == ' ' { open += 1 }
-        if open >= s.len() || s[open] != '{' {
+        let params: Vec<str> = []
+        let has_params = open < s.len() && s[open] == '('
+        if has_params {
+            let close = paren_end(s, open)
+            params = split_params(s[open + 1..close - 1])
+            open = close
+            while open < s.len() && s[open] == ' ' { open += 1 }
+        }
+        let cond = ""
+        if starts_at(s, open, b"where ") {
+            let brace = std.bytes.find_byte(s, open, next, '{')
+            cond = std.text.from_utf8_lossy(s[open + 6..brace]).trim()
+            open = brace
+        }
+        let args: u64 = if prop { 2 } else { params.len() }
+        if open >= s.len() || s[open] != '{' || has_params != (args > 0) || args > 2 || (prop && params.is_empty()) {
             line = next
             continue
         }
+        // `@trials(N)` on the line above sets the number of seeds. A function can't take it, so
+        // that line is left empty.
+        let trials: u64 = 100
+        let head = done
+        if line >= 2 {
+            let prev = line - 1
+            while prev > 0 && s[prev - 1] != '\n' { prev -= 1 }
+            if prev >= done && starts_at(s, prev, b"@trials(") {
+                let close = std.bytes.find_byte(s, prev, line, ')')
+                trials = std.num.parse_u64(std.text.from_utf8_lossy(s[prev + 8..close]).trim()) ?? 100
+                out.push_bytes(s[done..prev])
+                head = line - 1
+            }
+        }
+        out.push_bytes(s[head..line])
         let end = block_end(s, open)
-        out.push_bytes(s[done..line])
-        // `play_off` gives the catch something to catch in a test that can't fail.
-        out.push_str("priv fn play_test_${names.len()}() -> bool { try { if play_off() { fail PlayStop {} };")
-        out.push_bytes(s[open + 1..end - 1])
-        out.push_str("; true } catch { _ => false } }")
-        names.push(std.text.from_utf8_lossy(s[quote..string_end(s, quote)]).replace("$", "\\u{24}"))
-        done = end
+        let n = cases.len()
+        if args == 0 {
+            // `play_off` gives the catch something to catch in a test that can't fail.
+            out.push_str("priv fn play_test_$n() -> bool { try { if play_off() { fail PlayStop {} };")
+            out.push_bytes(s[open + 1..end - 1])
+            out.push_str("; true } catch { _ => false } }")
+            done = end
+        } else if prop {
+            out.push_str("priv fn play_test_$n(play_seed: u64, mut play_t: std.Tape) {")
+            for p in params {
+                let colon = p.find(":") ?? p.len()
+                let name = p[0..colon].trim()
+                let name = if name.starts_with("mut ") { name[4..name.len()].trim() } else { name }
+                let ty = if colon < p.len() { p[colon + 1..p.len()].trim() } else { "" }
+                out.push_str(" let $name: $ty = play_t.draw<$ty>();")
+            }
+            if cond != "" { out.push_str(" if !($cond) { return };") }
+            done = open + 1
+        } else {
+            out.push_str("priv fn play_test_$n(${std.text.join(params, ", ")}) {")
+            done = open + 1
+        }
+        cases.push(PlayCase { name: std.text.from_utf8_lossy(s[quote..string_end(s, quote)]).replace("$", "\\u{24}"), args, cases: trials })
         line = end
     }
     out.push_bytes(s[done..])
     out.push_str("\n\npub fn main() -> u8 needs { std.sys.Stdio } {\n")
-    if names.is_empty() {
+    if cases.is_empty() {
         out.push_str("    std.sys.Stdio.write_out(\"$NOTHING_TO_RUN\\n\") ?? ()\n    0\n}\n")
         return std.text.from_utf8_lossy(out.view_of())
     }
     out.push_str("    let bad: u8 = 0\n")
-    for i in 0..names.len() {
-        out.push_str("    std.sys.Stdio.write_out(\"test \") ?? ()\n    std.sys.Stdio.write_out(${names[i]}) ?? ()\n")
-        out.push_str("    if play_test_$i() { std.sys.Stdio.write_out(\" ... ok\\n\") ?? () } else {\n")
-        out.push_str("        bad = 1\n        std.sys.Stdio.write_out(\" ... stopped by an error the test did not handle\\n\") ?? ()\n    }\n")
+    for i in 0..cases.len() {
+        let c = cases[i]
+        out.push_str("    std.sys.Stdio.write_out(\"test \") ?? ()\n    std.sys.Stdio.write_out(${c.name}) ?? ()\n")
+        if c.args == 0 {
+            out.push_str("    if play_test_$i() { std.sys.Stdio.write_out(\" ... ok\\n\") ?? () } else {\n")
+            out.push_str("        bad = 1\n        std.sys.Stdio.write_out(\" ... stopped by an error the test did not handle\\n\") ?? ()\n    }\n")
+        } else {
+            out.push_str("    for play_seed in 0..${c.cases}u64 {\n")
+            if c.args == 2 {
+                out.push_str("        let play_t = std.tape.fresh(play_seed)\n        play_test_$i(play_seed, mut play_t)\n")
+            } else {
+                out.push_str("        play_test_$i(play_seed)\n")
+            }
+            out.push_str("    }\n    std.sys.Stdio.write_out(\" ... ok (${c.cases} cases)\\n\") ?? ()\n")
+        }
     }
     out.push_str("    bad\n}\n\npriv struct PlayStop {}\npriv fn play_off() -> bool { false }\n")
     std.text.from_utf8_lossy(out.view_of())
