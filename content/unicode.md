@@ -30,12 +30,6 @@ test "four ways to measure text" {
     assert e.len() == 3 && std.text.grapheme_count(e) == 1
     assert std.text.str_width("日本語") == 6
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     for s in ["naïve", "e\u{301}", "日本語", "\u{1F468}\u{200D}\u{1F469}\u{200D}\u{1F467}"] {
-#>         std.sys.Stdio.write_out("$s  bytes ${s.len()}  scalars ${std.text.char_count(s)}  graphemes ${std.text.grapheme_count(s)}  cells ${std.text.str_width(s)}\n")?
-#>     }
-#> }
 ```
 
 ## Length
@@ -67,13 +61,6 @@ test "bytes and scalars at an offset" {
     let d = std.text.decode_char(s, 2)
     assert d.c == 'ï' && d.len == 2
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     let s = "naïve"
-#>     for i in 0..s.len() { std.sys.Stdio.write_out("byte $i = ${s.byte(i)}\n")? }
-#>     let d = std.text.decode_char(s, 2)
-#>     std.sys.Stdio.write_out("decode_char(s, 2) = ${std.text.from_scalar(d.c)}, ${d.len} bytes\n")?
-#> }
 ```
 
 A character literal such as `'ï'` is a `u32` holding the code point, so it compares directly with `d.c`.
@@ -98,11 +85,6 @@ test "cut at a byte limit" {
     assert s.get_view(0, 2) is .None
     assert (s.get_view(0, 3) ?? "") == "€"
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     let s = "€100"
-#>     for max in 0..6 { std.sys.Stdio.write_out("clip(\"$s\", $max) = \"${clip(s, max)}\"\n")? }
-#> }
 ```
 
 `floor_char_boundary` keeps the bytes valid, but it can still split a grapheme: clipping `e` plus a combining accent at 1 byte leaves a bare `e`. When people will read the result, cut at a grapheme boundary. `std.text.next_grapheme(s, at)` returns the byte offset where the next cluster starts. Step through the clusters until the next one would pass the limit:
@@ -126,11 +108,6 @@ test "cut between graphemes" {
     assert clip_graphemes(s, 4) == "caf"
     assert clip_graphemes(s, 6) == "cafe\u{301}"
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     let s = "cafe\u{301}!"
-#>     for max in 3..8 { std.sys.Stdio.write_out("max $max: \"${clip_graphemes(s, max)}\"\n")? }
-#> }
 ```
 
 ## Iterating
@@ -149,12 +126,6 @@ test "scalars and their offsets" {
     let at: Vec<u64> = [0, 1, 3]
     assert starts == at
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     for x in "aé😀".char_indices() {
-#>         std.sys.Stdio.write_out("byte ${x.0}: ${std.text.from_scalar(x.1)} U+${std.text.fmt_hex_u64_upper(x.1.to_u64(), 4)}\n")?
-#>     }
-#> }
 ```
 
 There's no iterator over graphemes. Step with `std.text.next_grapheme` instead:
@@ -176,11 +147,6 @@ test "split into graphemes" {
     assert parts.len() == 3
     assert parts[1] == "\u{1F1EF}\u{1F1F5}"
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     let parts = graphemes("e\u{301}\u{1F1EF}\u{1F1F5}!")
-#>     for p in parts { std.sys.Stdio.write_out("[$p] bytes: ${p.len()}\n")? }
-#> }
 ```
 
 To walk backwards, use `std.text.prev_grapheme` for clusters and `std.text.char_start_before` for scalars. There's no reversed `chars()`.
@@ -198,13 +164,6 @@ test "two spellings of café" {
     assert std.text.grapheme_count(one) == std.text.grapheme_count(two)
     assert !two.contains("café")
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     let one = "caf\u{E9}"
-#>     let two = "cafe\u{301}"
-#>     std.sys.Stdio.write_out("$one == $two: ${one == two}\n")?
-#>     std.sys.Stdio.write_out("bytes: ${one.len()} and ${two.len()}\n")?
-#> }
 ```
 
 Unicode's fix is normalization: convert both to one form, usually NFC, before comparing. Blood has no string normalization yet. Text that comes from different sources can fail to match even when it looks the same. If matching matters, normalize the text before it reaches Blood, such as in the client that sends it or the database that stores it.
@@ -220,12 +179,6 @@ test "byte order" {
     let want: Vec<str> = ["Zebra", "apple", "zoo", "école"]
     assert words == want
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     let words: Vec<str> = ["école", "apple", "Zebra", "zoo"]
-#>     words.sort()
-#>     for w in words { std.sys.Stdio.write_out("$w\n")? }
-#> }
 ```
 
 ## Case
@@ -241,12 +194,6 @@ test "simple case mapping" {
     assert std.text.lower("İ") == "i"             // full mapping adds U+0307
     assert std.text.ascii_lower_str("ÄBC") == "Äbc"
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     for s in ["straße", "ΟΔΟΣ", "İstanbul", "ÄBC"] {
-#>         std.sys.Stdio.write_out("$s  lower ${std.text.lower(s)}  upper ${std.text.upper(s)}\n")?
-#>     }
-#> }
 ```
 
 `std.text.ascii_lower_str` and `ascii_upper_str` change only `A` to `Z` and `a` to `z`. Use them for identifiers, HTTP headers and other ASCII syntax, where changing `İ` would be a bug. `lower_char` and `upper_char` map one `std.text.Char`.
@@ -260,12 +207,6 @@ test "caseless comparison" {
     assert !std.text.eq_ignore_ascii_case("Ärger", "äRGER")
     assert std.text.eq_ignore_ascii_case("Content-Type", "content-type")
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     std.sys.Stdio.write_out("eq_fold(ΣΊΣΥΦΟΣ, σίσυφος) = ${std.text.eq_fold("ΣΊΣΥΦΟΣ", "σίσυφος")}\n")?
-#>     std.sys.Stdio.write_out("eq_fold(Straße, STRASSE) = ${std.text.eq_fold("Straße", "STRASSE")}\n")?
-#>     std.sys.Stdio.write_out("eq_ignore_ascii_case(Ärger, äRGER) = ${std.text.eq_ignore_ascii_case("Ärger", "äRGER")}\n")?
-#> }
 ```
 
 ## Whitespace and letters
@@ -293,12 +234,6 @@ test "Unicode whitespace" {
     assert trim_unicode(s) == "東京"
     assert std.text.is_alphabetic(std.text.Char('東'))
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     let s = "\u{3000}東京\u{A0}"
-#>     std.sys.Stdio.write_out("trim:         [${s.trim()}] ${s.trim().len()} bytes\n")?
-#>     std.sys.Stdio.write_out("trim_unicode: [${trim_unicode(s)}] ${trim_unicode(s).len()} bytes\n")?
-#> }
 ```
 
 A character literal is a plain `u32`, so a function that takes a `std.text.Char` needs `std.text.Char('東')`. That call checks the value is a scalar and traps if it isn't.
@@ -318,13 +253,6 @@ test "what from_utf8 refuses" {
     assert check([0xC0, 0xAF]) == "refused"         // '/' in two bytes
     assert check([0xE2, 0x82]) == "refused"         // cut off
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     std.sys.Stdio.write_out("E2 82 AC: ${check([0xE2, 0x82, 0xAC])}\n")?
-#>     std.sys.Stdio.write_out("ED A0 80: ${check([0xED, 0xA0, 0x80])}\n")?
-#>     std.sys.Stdio.write_out("C0 AF:    ${check([0xC0, 0xAF])}\n")?
-#>     std.sys.Stdio.write_out("E2 82:    ${check([0xE2, 0x82])}\n")?
-#> }
 ```
 
 ## UTF-16
@@ -343,13 +271,6 @@ test "UTF-16 round trip" {
     let r = try { std.utf16.utf16_to_utf8_strict(lone)? } catch { std.Malformed { .. } => "refused" }
     assert r == "refused"
 }
-#>
-#> pub fn main() needs { std.sys.Stdio } fails { std.sys.IoError } {
-#>     let units = std.utf16.utf8_to_utf16("a😀")
-#>     std.sys.Stdio.write_out("\"a😀\" is ${units.len()} UTF-16 units:")?
-#>     for u in units { std.sys.Stdio.write_out(" ${std.text.fmt_hex_u64_upper(u.to_u64(), 4)}")? }
-#>     std.sys.Stdio.write_out("\n")?
-#> }
 ```
 
 A JavaScript string's `length` is `utf8_to_utf16(s).len()`, so use that when you enforce a limit another system counts in UTF-16. Windows file names can hold a lone surrogate, which no `str` can. `std.utf16.utf16_to_wtf8` and `wtf8_to_utf16` carry such names through as bytes in WTF-8, the extension of UTF-8 that allows them.
