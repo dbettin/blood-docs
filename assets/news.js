@@ -52,9 +52,9 @@
     root.innerHTML = `<div class="news-panel" role="dialog" aria-modal="true" tabindex="-1" aria-labelledby="news-title" aria-describedby="news-sub">
       <span class="news-splash" aria-hidden="true"></span>
       <div class="news-head">
-        <div class="news-hemo" aria-hidden="true" title="Hemo-chan">${mark ? `<img src="${esc(mark)}" alt="" width="64" height="64">` : ''}</div>
+        <div class="news-hemo" aria-hidden="true" title="Hemo-chan">${mark ? `<img src="${esc(mark)}" alt="" width="64" height="64">` : ''}<svg class="news-outfit" viewBox="0 0 64 64"></svg><span class="news-puff">${'<i></i>'.repeat(7)}</span></div>
         <div class="news-titles">
-          <p class="news-eyebrow">New release · ${esc(news.date)}</p>
+          <p class="news-eyebrow">New release · ${esc(news.date)} · <a class="news-gh" href="https://github.com/anomalyco/blood/releases/tag/v${esc(news.version)}" target="_blank" rel="noopener">GitHub<span aria-hidden="true"> ↗</span><span class="sr-only"> (opens in a new tab)</span></a></p>
           <h2 id="news-title">Blood ${esc(news.version)} is out</h2>
           ${news.title ? `<p id="news-sub">${esc(news.title)}</p>` : ''}
         </div>
@@ -63,7 +63,6 @@
       <div class="news-body">${news.summary || ''}${behind}</div>
       <div class="news-foot">
         <a class="news-go" href="${esc(new URL(news.url, docs).href)}">Read the changelog</a>
-        <button type="button" class="news-ok">Close</button>
         <button type="button" class="news-off">Don't show new releases</button>
       </div>
       <p class="news-fine">The changelog has a switch to turn this back on.</p>
@@ -75,11 +74,66 @@
     for (const a of root.querySelectorAll('.news-body a[href]')) a.href = new URL(a.getAttribute('href'), docs).href
     if (!news.title) panel.setAttribute('aria-describedby', 'news-title')
     $('.news-close', root).addEventListener('click', () => close())
-    $('.news-ok', root).addEventListener('click', () => close())
     $('.news-off', root).addEventListener('click', () => { set(OFF, '1'); close() })
     $('.news-go', root).addEventListener('click', () => set(SEEN, news.version))
     root.addEventListener('click', (e) => { if (e.target === root) close() })
+    // Each item's first sentence is its headline, and the rest goes under it in smaller type.
+    for (const li of root.querySelectorAll('.news-body li')) {
+      for (const n of li.childNodes) {
+        const at = n.nodeType === 3 ? n.textContent.search(/\.\s/) : -1
+        if (at < 0) continue
+        const more = document.createElement('span')
+        more.className = 'news-more'
+        more.append(n.textContent.slice(at + 2))
+        while (n.nextSibling) more.append(n.nextSibling)
+        n.textContent = n.textContent.slice(0, at + 1)
+        if (more.textContent.trim()) li.append(more)
+        break
+      }
+    }
+    dress(outfitFor(get(SEEN), news.version))
     window.BloodHemo?.($('.news-hemo', root)).then((h) => { hemo = h }, () => {})
+  }
+
+  // Hemo-chan wears an outfit for each release. She arrives in the one from the release you saw
+  // last, if any, and changes in a puff of smoke when the card lands.
+  const OUTFITS = [
+    // A party hat on her tip.
+    '<g transform="rotate(14 37 20)"><path d="M30 22 L37 5 L44 22 Z" fill="#ffd34d" stroke="#1a1012" stroke-width="1.4" stroke-linejoin="round"/><path d="M33.2 14.5 L40.8 14.5 M31.6 18.5 L42.4 18.5" stroke="#4f8cff" stroke-width="2"/><circle cx="37" cy="5" r="2.6" fill="#fff" stroke="#1a1012" stroke-width="1.2"/></g>',
+    // A crown.
+    '<g transform="rotate(12 36 20)"><path d="M29 23 L29.5 14 L33 18 L36 11 L39 18 L42.5 14 L43 23 Z" fill="#ffcf3f" stroke="#1a1012" stroke-width="1.4" stroke-linejoin="round"/><circle cx="36" cy="20" r="1.6" fill="#4f8cff"/></g>',
+    // A bow on her head.
+    '<g transform="rotate(-25 28 25)"><path d="M28 25 L21 20.5 Q19.5 25 21 29.5 Z M28 25 L35 20.5 Q36.5 25 35 29.5 Z" fill="#ff7bc0" stroke="#1a1012" stroke-width="1.3" stroke-linejoin="round"/><circle cx="28" cy="25" r="2.3" fill="#ff4fa8" stroke="#1a1012" stroke-width="1.1"/></g>',
+    // A bow tie under her chin.
+    '<path d="M32 47 L25.5 43.5 L25.5 50.5 Z M32 47 L38.5 43.5 L38.5 50.5 Z" fill="#1d1d26" stroke="#fff" stroke-width=".9" stroke-linejoin="round"/><rect x="30.3" y="45.3" width="3.4" height="3.4" rx="1" fill="#2c2c3a" stroke="#fff" stroke-width=".7"/>',
+  ]
+  const hash = (v) => [...v].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 7)
+  // The outfit for each release, never the same as the one before.
+  function outfitFor(before, now) {
+    const next = OUTFITS[hash(now) % OUTFITS.length]
+    if (!before) return { from: '', to: next }
+    let from = OUTFITS[hash(before) % OUTFITS.length]
+    if (from === next) from = OUTFITS[(hash(before) + 1) % OUTFITS.length]
+    return { from, to: next }
+  }
+  let outfit
+  function dress(o) { outfit = o; $('.news-outfit', root).innerHTML = still.matches ? o.to : o.from }
+  function change(at) {
+    const svg = $('.news-outfit', root), puffs = [...root.querySelectorAll('.news-puff i')]
+    puffs.forEach((p, i) => {
+      const a = (i / puffs.length) * Math.PI * 2, r = 15 + (i % 2) * 6
+      p.animate([
+        { opacity: 0, transform: 'translate(-50%, -50%) scale(.2)' },
+        { opacity: 1, transform: `translate(calc(-50% + ${Math.cos(a) * r * .6}px), calc(-50% + ${Math.sin(a) * r * .6}px)) scale(1)`, offset: .35 },
+        { opacity: 0, transform: `translate(calc(-50% + ${Math.cos(a) * r}px), calc(-50% + ${Math.sin(a) * r - 6}px)) scale(1.25)` },
+      ], { duration: 820, delay: at + i * 18, easing: 'cubic-bezier(.2, .7, .3, 1)', fill: 'backwards' })
+    })
+    setTimeout(() => {
+      svg.innerHTML = outfit.to
+      svg.animate([{ opacity: 0, transform: 'translateY(-6px) scale(.6)' }, { opacity: 1, transform: 'none', offset: .6 }, { transform: 'scale(1.08)', offset: .8 }, { transform: 'none' }],
+        { duration: 520, easing: 'cubic-bezier(.3, 1.4, .5, 1)' })
+      hemo?.tap()
+    }, at + 260)
   }
 
   function open() {
@@ -127,7 +181,7 @@
     const lines = [...root.querySelectorAll('.news-titles > *, .news-body > * > li, .news-body > p, .news-foot, .news-fine')]
     lines.forEach((el, i) => el.animate([{ opacity: 0, transform: 'translateY(8px)' }, { opacity: 1, transform: 'none' }],
       { duration: 360, delay: FALL + 120 + i * 55, easing: 'cubic-bezier(.2, .8, .3, 1)', fill: 'backwards' }))
-    setTimeout(() => hemo?.tap(), FALL)
+    change(FALL + 300)
   }
 
   function close() {
@@ -164,29 +218,33 @@
 .news-drop { position: fixed; top: 0; left: 50%; width: 16px; height: 22px; background: var(--red); border-radius: 50% 50% 50% 50% / 38% 38% 62% 62%; box-shadow: inset 2px 2px 0 rgba(255, 255, 255, .4); opacity: 0; pointer-events: none; z-index: 1; }
 .news-head { position: relative; display: flex; align-items: center; gap: 12px; padding: 20px 18px 12px 18px; }
 .news-hemo { position: relative; flex: none; width: 64px; height: 64px; margin: -6px -2px -6px -6px; }
-.news-hemo :is(img, canvas) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.news-hemo :is(img, canvas, .news-outfit) { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.news-outfit { z-index: 1; overflow: visible; pointer-events: none; transform-origin: 50% 40%; }
+.news-puff { position: absolute; z-index: 2; left: 50%; top: 50%; }
+.news-puff i { position: absolute; left: 0; top: 0; width: 18px; height: 18px; border-radius: 50%; background: color-mix(in srgb, var(--ink) 78%, var(--panel)); opacity: 0; }
+.news-puff i:nth-child(even) { width: 13px; height: 13px; }
 .news-hemo:has(canvas) img { visibility: hidden; }
 .news-titles { flex: 1; min-width: 0; }
 .news-eyebrow { margin: 0 0 3px; font: 600 11px/1.4 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--red-ink); }
 .news-head h2 { margin: 0; font: 500 clamp(22px, 5vw, 27px)/1.1 var(--cond); letter-spacing: .04em; text-transform: uppercase; color: var(--ink); }
+.news-gh { color: inherit; text-decoration: none; }
+.news-gh:hover { text-decoration: underline; text-underline-offset: 3px; }
 #news-sub { margin: 4px 0 0; font-size: 14px; color: var(--ink-2); }
 .news-close { flex: none; align-self: flex-start; display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid var(--line-2); border-radius: 8px; background: transparent; color: var(--ink-2); cursor: pointer; }
 .news-close:hover { color: var(--ink); background: var(--panel-2); }
 .news-body { position: relative; overflow-y: auto; padding: 4px 22px 6px 18px; font-size: 14.5px; line-height: 1.55; }
-.news-body ul { margin: 0; padding: 0 0 0 18px; }
-.news-body li { margin: 0 0 8px; }
-.news-body li::marker { color: var(--red-ink); }
-.news-body a { color: inherit; text-decoration: underline; text-decoration-color: var(--line-2); text-underline-offset: 2px; }
-.news-body a:hover { text-decoration-color: currentColor; }
-.news-body code { font-size: .92em; padding: 1px 4px; border-radius: 4px; background: var(--panel-2); }
-.news-body a code { background: none; padding: 0; }
+.news-body ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; counter-reset: news; }
+.news-body li { position: relative; margin: 0; padding: 10px 12px 10px 44px; border-radius: 10px; background: var(--panel-2); counter-increment: news; font-weight: 500; color: var(--ink); line-height: 1.45; }
+.news-body li::before { content: counter(news); position: absolute; left: 12px; top: 10px; display: grid; place-items: center; width: 21px; height: 21px; border-radius: 50%; background: var(--red-soft); color: var(--red-ink); font: 600 11px/1 var(--mono); }
+.news-more { display: block; margin-top: 4px; font-weight: 400; font-size: 13px; line-height: 1.5; color: var(--ink-2); }
+.news-body a { color: inherit; text-decoration: none; }
+.news-body a:hover { text-decoration: underline; text-underline-offset: 3px; }
+.news-body code { font-size: .9em; padding: 1px 5px; border-radius: 5px; background: color-mix(in srgb, var(--ink) 8%, transparent); }
 .news-docs { margin: 6px 0 0; font-size: 13px; color: var(--ink-3); }
 .news-foot { position: relative; display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 14px 18px 4px; }
 .news-foot :is(a, button) { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 8px; font: 500 14px/1 var(--sans); text-decoration: none; cursor: pointer; }
 .news-go { background: var(--red); color: #fff; border: 1px solid transparent; }
 .news-go:hover { background: color-mix(in srgb, var(--red) 86%, #000); }
-.news-ok { background: var(--panel-2); color: var(--ink); border: 1px solid var(--line-2); }
-.news-ok:hover { background: var(--line); }
 .news-foot .news-off { margin-left: auto; padding: 0 6px; background: none; border: 0; color: var(--ink-2); }
 .news-foot .news-off:hover { color: var(--ink); text-decoration: underline; text-underline-offset: 3px; }
 .news-fine { position: relative; margin: 0; padding: 2px 18px 16px; text-align: right; font-size: 12px; color: var(--ink-3); }
@@ -198,6 +256,9 @@
   .news-hemo { width: 48px; height: 48px; margin: -4px -2px -4px -4px; }
   .news-foot { padding-top: 12px; }
   .news-foot :is(a, button) { flex: 1 1 auto; justify-content: center; min-height: 44px; }
+  .news-body { padding: 4px 14px 6px; }
+  .news-body li { padding: 9px 10px 9px 40px; }
+  .news-body li::before { left: 10px; top: 9px; }
   .news-foot .news-off { flex-basis: 100%; margin: 0; }
   .news-fine { text-align: center; }
 }
