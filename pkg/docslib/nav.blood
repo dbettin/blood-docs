@@ -89,7 +89,7 @@ pub fn nav() -> Vec<Section> {
             groups: [("files-processes", "Guides")]
         },
         section("Performance", ["performance-overview", "benchmarks", "tools", "performance"]),
-        section("Cross-compile", ["targets", "webassembly"]),
+        section("Cross-compile", ["cross-compile-overview", "targets", "webassembly"]),
         section("FFI", ["ffi-overview", "ffi"]),
         section("Releases", ["changes", "releases", "migrations", "changelog"]),
         section("Rules and limits", ["style", "conventions", "security", "missing-features"]),
@@ -253,6 +253,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "package-format" => "Package format",
         "documenting" => "Doc comments",
         "tools" => "Tools",
+        "cross-compile-overview" => "Overview",
         "targets" => "Targets",
         "ffi-overview" => "Overview",
         "ffi" => "C, ObjC, Java",
