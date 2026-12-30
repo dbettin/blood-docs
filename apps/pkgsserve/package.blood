@@ -11,11 +11,11 @@ Package {
         Dep { name: "docslib" }
         Dep { name: "srcview", caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
         Dep { name: "http", source: .Blood, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
-        Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "133dbf54d3cbd421cb2e9d8eedcc2becc9763625", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
+        Dep { name: "bloody_mcp", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "f6b1bff17872018fc4a8367d509dd6298e01c1bc", path: "pkg/bloody_mcp" }, caps: [.Clock, .Random, .Scheduler] }
         Dep { name: "jsonrpc", source: .Blood }
         Dep { name: "hemopedia.mcp", caps: [.Clock, .Random, .Scheduler] }
         Dep { name: "hemopedia.gen" }
         Dep { name: "hemopedia" }
-        Dep { name: "bloody_mcp.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "133dbf54d3cbd421cb2e9d8eedcc2becc9763625", path: "pkg/bloody_mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
+        Dep { name: "bloody_mcp.http", source: .Git { url: "https://github.com/dbettin/bloody-mcp.git", rev: "f6b1bff17872018fc4a8367d509dd6298e01c1bc", path: "pkg/bloody_mcp/http" }, caps: [.Clock, .Fs, .Net, .Process, .Random, .Scheduler] }
     ]
 }
