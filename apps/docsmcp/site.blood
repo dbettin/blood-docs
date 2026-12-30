@@ -228,8 +228,8 @@ pub struct Play { pub dir: str, pub blood: str, pub env: Vec<str>, pub wasmtime:
 /// The community packages `play` offers: its list, or none when it has no list or can't read it.
 pub fn play_packages(play: Play) -> Vec<docslib.PlayPackage> needs { std.sys.Fs } {
     if play.packages == "" { return [] }
-    let text = std.sys.Fs.read_text(play.packages) catch { _ => return [] }
-    let list: docslib.PlayPackages = std.json.decode(text) catch { _ => return [] }
+    let text = std.sys.Fs.read_text(play.packages) catch { std.sys.IoError { .. } => return [], std.Malformed { .. } => return [] }
+    let list: docslib.PlayPackages = std.json.decode(text) catch { std.json.Bad { .. } => return [] }
     list.packages
 }
 

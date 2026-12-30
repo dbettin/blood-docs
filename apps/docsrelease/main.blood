@@ -30,9 +30,9 @@ pub struct Ran { pub ok: bool, pub out: str, pub err: str }
 pub fn version_key(v: str) -> Option<(u64, u64, u64)> {
     let parts = v.split(".")
     if parts.len() != 3 { return .None }
-    let a = std.num.parse_u64(parts[0]) catch { _ => return .None }
-    let b = std.num.parse_u64(parts[1]) catch { _ => return .None }
-    let c = std.num.parse_u64(parts[2]) catch { _ => return .None }
+    let a = std.num.parse_u64(parts[0]) catch { std.Malformed { .. } => return .None, std.Overflow { .. } => return .None }
+    let b = std.num.parse_u64(parts[1]) catch { std.Malformed { .. } => return .None, std.Overflow { .. } => return .None }
+    let c = std.num.parse_u64(parts[2]) catch { std.Malformed { .. } => return .None, std.Overflow { .. } => return .None }
     .Some((a, b, c))
 }
 
@@ -59,8 +59,8 @@ pub fn failed_examples(log: str) -> Option<u64> {
         let slash = line.find("/") catch { NotFound => continue }
         let space = line.find(" ") catch { NotFound => continue }
         if slash > space { continue }
-        let passed = std.num.parse_u64(line[0..slash]) catch { _ => continue }
-        let total = std.num.parse_u64(line[slash + 1..space]) catch { _ => continue }
+        let passed = std.num.parse_u64(line[0..slash]) catch { std.Malformed { .. } => continue, std.Overflow { .. } => continue }
+        let total = std.num.parse_u64(line[slash + 1..space]) catch { std.Malformed { .. } => continue, std.Overflow { .. } => continue }
         if passed <= total { return .Some(total - passed) }
     }
     .None
@@ -312,7 +312,7 @@ priv fn fetch_play_packages(state: str, version: str) needs { std.sys.Fs, std.sy
     let url = std.sys.Env.var("PLAY_PACKAGES") ?? ""
     if url == "" { return }
     let list: docslib.PlayPackages = std.json.decode(download(url) ?? "") catch {
-        _ => {
+        std.json.Bad { .. } => {
             say("can't read the playground's community packages from $url")
             return
         }

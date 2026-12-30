@@ -189,7 +189,6 @@ pub fn load_pages(root: str, nav: [docslib.Section], version: str) -> Vec<Page> 
                 continue
             }
             let content = std.path.join(std.path.join(root, "content"), "${docslib.copied_from(slug)}.md")
-            let agents = std.path.join(gen, "agents/$slug.md")
             // The std overview is written by hand; only its list of modules, which comes first, is generated.
             let is_ref = docslib.is_module(slug)
             let rel = if is_ref { "gen/std/$slug.md" } else if exists(content) { "content/${docslib.copied_from(slug)}.md" } else { "gen/agents/$slug.md" }

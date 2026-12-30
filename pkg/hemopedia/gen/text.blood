@@ -14,12 +14,7 @@ pub fn is_alnum(b: u8) -> bool {
 
 /// `s.trim()`.
 pub fn trim(s: str) -> str {
-    let b: [u8] = s
-    let a: u64 = 0
-    let z = b.len()
-    while a < z && is_space(b[a]) { a += 1 }
-    while z > a && is_space(b[z - 1]) { z -= 1 }
-    std.text.from_utf8_lossy(b[a..z])
+    std.text.from_utf8_lossy(std.bytes.trim_ascii(s))
 }
 
 /// A signature on one line: `r#` dropped, whitespace runs become one space, `( ` and `, )`

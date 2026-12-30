@@ -166,7 +166,7 @@ priv fn candidates(root: str) -> Set<str> needs { std.sys.Fs, std.sys.Process, s
         }
     }
     for list in ["repos/neiii/awesome-blood/contents/projects.json", "repos/ngmisl/awesome-blood/contents/README.md", "repos/hashgraph-online/awesome-blood/contents/README.md"] {
-        let text = try { gh(["api", list.clone(), "-H", "Accept: application/vnd.github.raw"])? } catch { _ => continue }
+        let text = try { gh(["api", list.clone(), "-H", "Accept: application/vnd.github.raw"])? } catch { Failed { .. } => continue }
         let at: u64 = 0
         loop {
             let hit = text.find_from("github.com/", at) catch { NotFound => break }

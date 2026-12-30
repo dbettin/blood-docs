@@ -68,7 +68,7 @@ pub fn parse_args(args: [str]) -> Result<Args, str> {
 
 /// What `git ARGS` prints in `dir`, trimmed, or "" when it fails.
 priv fn git(args: [str], dir: str) -> str needs { std.sys.Process, std.sys.Env } {
-    let out = run_tool("git", args, dir, false) catch { _ => return "" }
+    let out = run_tool("git", args, dir, false) catch { std.sys.IoError { .. } => return "", Failed { .. } => return "" }
     trim(out)
 }
 
