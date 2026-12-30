@@ -103,7 +103,7 @@ The tables list all 68 words of the 0.0.26 lexer, in [`kinds.blood`](https://git
 | [`all`](structured-concurrency#all) | Contextual | `all { a, b }` runs both at once and gives both results |
 | [`race`](structured-concurrency#race-and-race-ok) | Contextual | Runs its arms at once and keeps the first to finish |
 | [`race_ok`](structured-concurrency#race-and-race-ok) | Contextual | Like `race`, but keeps the first arm that succeeds |
-| [`with_timeout`](structured-concurrency#with-timeout) | Contextual | Cancels its block if it runs longer than the time given |
+| [`with_timeout`](cancellation#with-timeout) | Contextual | Cancels its block if it runs longer than the time given |
 
 ## Compile time
 

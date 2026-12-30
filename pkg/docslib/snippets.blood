@@ -29,6 +29,9 @@ pub struct Info {
     pub title: str
     pub refused: str
     pub mode: Mode
+    /// `local`: checked and tested, but given no Run button, because the playground runs tasks one
+    /// after another and the test needs `blood test`'s fibers to pass.
+    pub local: bool = false
 }
 
 /// One fenced block as the extract regex finds it: `start..end` is the whole match in the page,
@@ -100,7 +103,7 @@ pub fn parse_info(info: str) -> Info {
     let refused = attr(words, b"refused=", false, true)
     let show = has_word(words, b"show")
     let mode: Mode = if lang != "blood" { .None } else if refused != "" { .Refused } else if show { .Show } else { .Check }
-    Info { lang, title, refused, mode }
+    Info { lang, title, refused, mode, local: has_word(words, b"local") }
 }
 
 /// Whether a line is hidden on the page: `#> ` followed by code, or a bare `#>`.

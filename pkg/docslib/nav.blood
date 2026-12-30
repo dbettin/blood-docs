@@ -80,7 +80,7 @@ pub fn nav() -> Vec<Section> {
         },
         section("Effects and errors", ["effects-overview", "errors", "effects", "layers", "capabilities"]),
         section("Memory", ["memory-overview", "ownership", "ownership-rules", "linear-types", "memory"]),
-        section("Concurrency", ["concurrency-overview", "structured-concurrency", "parallelism", "channels-sync"]),
+        section("Concurrency", ["concurrency-overview", "structured-concurrency", "cancellation", "channels-sync", "shared-state", "parallelism", "schedulers", "async"]),
         section("Testing", ["testing-overview", "testing", "property-testing", "model-checking", "simulation"]),
         section("Compiler", ["compiler-overview", "cli", "incremental", "llvm", "diagnostics", "debugging", "content-addressing"]),
         Section { title: "Packages", pages: ["packages-overview", "packages", "package-format", "documenting"], links: [("${PACKAGES_URL}scoring.html", "Package scores"), ("${PACKAGES_URL}publish.html", "Publish a package")] },
@@ -103,7 +103,7 @@ pub fn nav() -> Vec<Section> {
 
 /// Headings that moved to another page, as (old page, heading id, new address). The old page
 /// sends a link to one of them on to the new address, and the MCP server's `read_page` follows it.
-/// Control flow and Functions were one page each until each topic got a page of its own.
+/// Control flow, Functions and parts of Concurrency were split into a page per topic.
 pub fn moved() -> Vec<(str, str, str)> {
     [
         ("control-flow", "if", "if.html"),
@@ -127,6 +127,15 @@ pub fn moved() -> Vec<(str, str, str)> {
         ("basics", "exits-inside-expressions", "early-return.html#exits-inside-expressions"),
         ("basics", "branches-must-agree", "if.html#branches-must-agree"),
         ("generics-traits", "generic-functions", "generic-functions.html"),
+        ("structured-concurrency", "with-timeout", "cancellation.html#with-timeout"),
+        ("structured-concurrency", "cancellation", "cancellation.html"),
+        ("structured-concurrency", "testing-concurrent-code", "schedulers.html#testing-concurrent-code"),
+        ("channels-sync", "mutex", "shared-state.html#mutex"),
+        ("channels-sync", "atomic", "shared-state.html#atomic"),
+        ("channels-sync", "shared", "shared-state.html#shared"),
+        ("channels-sync", "waitflag", "shared-state.html#waitflag"),
+        ("channels-sync", "singleflight", "shared-state.html#singleflight"),
+        ("channels-sync", "other-primitives", "shared-state.html#semaphore-latch-and-barrier"),
     ]
 }
 
@@ -302,6 +311,10 @@ pub fn nav_label(slug: str, title: str) -> str {
         "ownership-rules" => "Rules",
         "structured-concurrency" => "Tasks",
         "channels-sync" => "Channels",
+        "cancellation" => "Cancellation",
+        "shared-state" => "Shared state",
+        "schedulers" => "Schedulers",
+        "async" => "Async",
         "property-testing" => "Property tests",
         "simulation" => "Simulation",
         "comptime" => "Comptime",

@@ -2046,7 +2046,7 @@
   "part": "Concurrency",
   "title": "Two tasks at once",
   "doc": "structured-concurrency",
-  "docTitle": "Structured concurrency",
+  "docTitle": "Tasks",
   "refs": [
    [
     "Concurrency overview",
@@ -2086,16 +2086,16 @@
   "under": "all",
   "part": "Concurrency",
   "title": "Cancelling tasks and timeouts",
-  "doc": "structured-concurrency",
-  "docTitle": "Structured concurrency",
+  "doc": "cancellation",
+  "docTitle": "Cancellation and timeouts",
   "refs": [
    [
     "with_timeout",
-    "structured-concurrency#with-timeout"
+    "cancellation#with-timeout"
    ],
    [
     "Cancellation",
-    "structured-concurrency#cancellation"
+    "cancellation"
    ],
    [
     "std.tasks",
@@ -2190,7 +2190,7 @@
   "part": "Concurrency",
   "title": "Racing tasks",
   "doc": "structured-concurrency",
-  "docTitle": "Structured concurrency",
+  "docTitle": "Tasks",
   "refs": [
    [
     "race and race_ok",
@@ -2237,7 +2237,7 @@
   "part": "Concurrency",
   "title": "Channels",
   "doc": "channels-sync",
-  "docTitle": "Channels and sync",
+  "docTitle": "Channels",
   "refs": [
    [
     "std.sync",
@@ -2279,16 +2279,16 @@
   "under": "channels",
   "part": "Concurrency",
   "title": "Mutexes and atomics",
-  "doc": "channels-sync",
-  "docTitle": "Channels and sync",
+  "doc": "shared-state",
+  "docTitle": "Shared state",
   "refs": [
    [
     "Mutex",
-    "channels-sync#mutex"
+    "shared-state#mutex"
    ],
    [
     "Atomic",
-    "channels-sync#atomic"
+    "shared-state#atomic"
    ],
    [
     "std.sync",

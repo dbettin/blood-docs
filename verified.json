@@ -87,11 +87,6 @@
       "kind": "check",
       "tests": 1
     },
-    "blood-vs-effect-00e163075a": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
     "blood-vs-effect-1be9295239": {
       "ok": true,
       "kind": "check",
@@ -173,26 +168,6 @@
       "tests": 1
     },
     "channels-sync-053b8feb4b": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "channels-sync-1b52d18dd3": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "channels-sync-5783d0c0e4": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "channels-sync-6264b91752": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "channels-sync-4707258451": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -356,11 +331,6 @@
       "ok": true,
       "kind": "check",
       "tests": 2
-    },
-    "concurrency-overview-cad443e548": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
     },
     "content-addressing-1a6a057d14": {
       "ok": true,
@@ -1582,17 +1552,7 @@
       "kind": "check",
       "tests": 1
     },
-    "structured-concurrency-69f5644cf1": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
     "structured-concurrency-db2daacd89": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "structured-concurrency-9cab656922": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2238,6 +2198,66 @@
       "codes": [
         "typed_hole"
       ]
+    },
+    "blood-vs-effect-6433859758": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "cancellation-9cab656922": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "cancellation-8a1c8c3b1d": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "cancellation-fa9a2d9999": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "channels-sync-c79e0380fa": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "concurrency-overview-ba0b2d4864": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-1b52d18dd3": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-5783d0c0e4": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-6264b91752": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "shared-state-4707258451": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "structured-concurrency-3ab149a4d0": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "structured-concurrency-30bca9d6a7": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
     }
   }
 }
