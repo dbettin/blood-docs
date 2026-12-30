@@ -7,7 +7,7 @@ description: Early. Swappable `Crypto` service. 50 public items.
 blood pkg add crypto
 ```
 
-This page has the README from [pkg/crypto](https://github.com/anomalyco/blood/tree/v0.0.26/pkg/crypto) at v0.0.26, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
+This page has the README from [pkg/crypto](https://github.com/anomalyco/blood/tree/v0.0.27/pkg/crypto) at v0.0.27, then [every public item](#api). The README's code samples are upstream's and weren't compiled for this site.
 
 | Package | What it does |
 |---|---|
@@ -128,7 +128,7 @@ provide { crypto.openssl.Sys, crypto.openssl.Live } {
   every OpenSSL-backed operation fails closed after input validation (`crypto.Error.Backend`, or
   `false` for `ed25519_verify`).
 - **Concurrency and teardown:** `Live` holds the immutable, thread-safe context handle in an
-  affine, non-copyable `std.sync.Atomic<u64>` with no per-call Blood-side lock, never lets it
+  affine, non-`Copy` wrapper struct with no per-call Blood-side lock, never lets it
   escape, and frees it once by `move` via `defer` when the `provide` scope exits. Because forked
   tasks borrow that state rather than copying it, the compiler rejects tasks that could outlive
   `provide` into an enclosing `scope` (such as returning a `Task` or calling `Task.cancel` without
@@ -195,13 +195,13 @@ for OpenSSL's verification rules.
 
 ## API
 
-Generated with `blood map` and `blood show` from blood 0.0.26. Parameters borrow unless the signature says `mut` or `move`.
+Generated with `blood map` and `blood show` from blood 0.0.27. Parameters borrow unless the signature says `mut` or `move`.
 
 <div class="ref-start"></div>
 
 ## Structs
 
-<div class="ref-item" id="crypto-aes_gcm-Key"><a class="ref-name" href="#crypto-aes_gcm-Key">crypto.aes_gcm.Key</a><a class="ref-of" href="#of-crypto-aes_gcm-Key">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L12" target="_blank" rel="noopener" title="crypto.aes_gcm.Key on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Key"><a class="ref-name" href="#crypto-aes_gcm-Key">crypto.aes_gcm.Key</a><a class="ref-of" href="#of-crypto-aes_gcm-Key">6 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L12" target="_blank" rel="noopener" title="crypto.aes_gcm.Key on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub linear struct crypto.aes_gcm.Key
@@ -217,7 +217,7 @@ drops are refused; consume every `Key` with `Key.wipe`. Formats as `"<REDACTED>"
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="crypto-aes_gcm-Key-from_bytes" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-from_bytes">crypto.aes_gcm.Key.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L24" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.from_bytes on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Key-from_bytes" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-from_bytes">crypto.aes_gcm.Key.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L24" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.from_bytes on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.aes_gcm.Key.from_bytes(bytes: [u8]) -> Key fails { crypto.Error }
@@ -227,7 +227,7 @@ Copies a 16-byte (AES-128) or 32-byte (AES-256) key slice directly into a heap-b
 `Key` without an extra stack-array copy. Fails `crypto.Error.InvalidKeyLength` for any other
 length. The caller remains responsible for wiping its own source buffer.
 
-<div class="ref-item" id="crypto-aes_gcm-Key-open" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-open">crypto.aes_gcm.Key.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L83" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.open on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Key-open" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-open">crypto.aes_gcm.Key.open</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L83" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.open on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.aes_gcm.Key.open(k: Key, nonce: Nonce, aad: [u8], sealed: [u8]) -> Vec<u8> needs { crypto.Crypto } fails { crypto.Error }
@@ -236,7 +236,7 @@ pub fn crypto.aes_gcm.Key.open(k: Key, nonce: Nonce, aad: [u8], sealed: [u8]) ->
 Opens `sealed` (`ciphertext || 16-byte tag`) with `aad` and `nonce` under `k`, returning the
 authenticated plaintext in a new `Vec<u8>`. Wipes the output buffer on error.
 
-<div class="ref-item" id="crypto-aes_gcm-Key-open_into" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-open_into">crypto.aes_gcm.Key.open_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L70" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.open_into on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Key-open_into" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-open_into">crypto.aes_gcm.Key.open_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L70" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.open_into on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.aes_gcm.Key.open_into(k: Key, nonce: Nonce, aad: [u8], sealed: [u8], mut out: Vec<u8>) needs { crypto.Crypto } fails { crypto.Error }
@@ -248,7 +248,7 @@ authenticated plaintext to `out`.
 Fails `crypto.Error.AuthFailed` on tag mismatch or `sealed.len() < 16`, leaving `out` untouched
 with zero unauthenticated plaintext exposed. Never reuse a `Nonce` with the same `Key`.
 
-<div class="ref-item" id="crypto-aes_gcm-Key-seal" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-seal">crypto.aes_gcm.Key.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L52" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.seal on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Key-seal" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-seal">crypto.aes_gcm.Key.seal</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L52" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.seal on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.aes_gcm.Key.seal(k: Key, nonce: Nonce, aad: [u8], plain: [u8]) -> Vec<u8> needs { crypto.Crypto } fails { crypto.Error }
@@ -257,7 +257,7 @@ pub fn crypto.aes_gcm.Key.seal(k: Key, nonce: Nonce, aad: [u8], plain: [u8]) -> 
 Seals `plain` with `aad` and `nonce` under `k`, returning `ciphertext || 16-byte tag` in a new
 `Vec<u8>`. Never reuse a `Nonce` with the same `Key`.
 
-<div class="ref-item" id="crypto-aes_gcm-Key-seal_into" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-seal_into">crypto.aes_gcm.Key.seal_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L39" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.seal_into on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Key-seal_into" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-seal_into">crypto.aes_gcm.Key.seal_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L39" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.seal_into on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.aes_gcm.Key.seal_into(k: Key, nonce: Nonce, aad: [u8], plain: [u8], mut out: Vec<u8>) needs { crypto.Crypto } fails { crypto.Error }
@@ -267,7 +267,7 @@ Seals `plain` with `aad` and `nonce` under `k`, appending `ciphertext || 16-byte
 
 Leaves `out` untouched on error. Never reuse a `Nonce` with the same `Key`.
 
-<div class="ref-item" id="crypto-aes_gcm-Key-wipe" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-wipe">crypto.aes_gcm.Key.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L97" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.wipe on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Key-wipe" data-of="crypto.aes_gcm.Key"><a class="ref-name" href="#crypto-aes_gcm-Key-wipe">crypto.aes_gcm.Key.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L97" target="_blank" rel="noopener" title="crypto.aes_gcm.Key.wipe on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.aes_gcm.Key.wipe(move k: Key)
@@ -277,7 +277,7 @@ Overwrites the stored key bytes in place with volatile zero stores and consumes 
 
 </div>
 
-<div class="ref-item" id="crypto-aes_gcm-Nonce"><a class="ref-name" href="#crypto-aes_gcm-Nonce">crypto.aes_gcm.Nonce</a><a class="ref-of" href="#of-crypto-aes_gcm-Nonce">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L104" target="_blank" rel="noopener" title="crypto.aes_gcm.Nonce on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Nonce"><a class="ref-name" href="#crypto-aes_gcm-Nonce">crypto.aes_gcm.Nonce</a><a class="ref-of" href="#of-crypto-aes_gcm-Nonce">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L104" target="_blank" rel="noopener" title="crypto.aes_gcm.Nonce on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct crypto.aes_gcm.Nonce
@@ -289,7 +289,7 @@ pub struct crypto.aes_gcm.Nonce
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="crypto-aes_gcm-Nonce-from_bytes" data-of="crypto.aes_gcm.Nonce"><a class="ref-name" href="#crypto-aes_gcm-Nonce-from_bytes">crypto.aes_gcm.Nonce.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L116" target="_blank" rel="noopener" title="crypto.aes_gcm.Nonce.from_bytes on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Nonce-from_bytes" data-of="crypto.aes_gcm.Nonce"><a class="ref-name" href="#crypto-aes_gcm-Nonce-from_bytes">crypto.aes_gcm.Nonce.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L116" target="_blank" rel="noopener" title="crypto.aes_gcm.Nonce.from_bytes on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.aes_gcm.Nonce.from_bytes(bytes: [u8]) -> Nonce fails { crypto.Error }
@@ -298,7 +298,7 @@ pub fn crypto.aes_gcm.Nonce.from_bytes(bytes: [u8]) -> Nonce fails { crypto.Erro
 Copies a 12-byte slice into a `Nonce`, failing `crypto.Error.InvalidNonceLength` when
 `bytes.len() != 12`.
 
-<div class="ref-item" id="crypto-aes_gcm-Nonce-new" data-of="crypto.aes_gcm.Nonce"><a class="ref-name" href="#crypto-aes_gcm-Nonce-new">crypto.aes_gcm.Nonce.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L110" target="_blank" rel="noopener" title="crypto.aes_gcm.Nonce.new on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Nonce-new" data-of="crypto.aes_gcm.Nonce"><a class="ref-name" href="#crypto-aes_gcm-Nonce-new">crypto.aes_gcm.Nonce.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L110" target="_blank" rel="noopener" title="crypto.aes_gcm.Nonce.new on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.aes_gcm.Nonce.new(bytes: [u8; 12]) -> Nonce
@@ -306,7 +306,7 @@ pub fn crypto.aes_gcm.Nonce.new(bytes: [u8; 12]) -> Nonce
 
 Wraps a 12-byte nonce array.
 
-<div class="ref-item" id="crypto-aes_gcm-Nonce-to_bytes" data-of="crypto.aes_gcm.Nonce"><a class="ref-name" href="#crypto-aes_gcm-Nonce-to_bytes">crypto.aes_gcm.Nonce.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood#L125" target="_blank" rel="noopener" title="crypto.aes_gcm.Nonce.to_bytes on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-aes_gcm-Nonce-to_bytes" data-of="crypto.aes_gcm.Nonce"><a class="ref-name" href="#crypto-aes_gcm-Nonce-to_bytes">crypto.aes_gcm.Nonce.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood#L125" target="_blank" rel="noopener" title="crypto.aes_gcm.Nonce.to_bytes on GitHub">pkg/crypto/aes_gcm/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.aes_gcm.Nonce.to_bytes(nonce: Nonce) -> [u8; 12]
@@ -316,7 +316,7 @@ Returns the 12 nonce bytes.
 
 </div>
 
-<div class="ref-item" id="crypto-argon2-Params"><a class="ref-name" href="#crypto-argon2-Params">crypto.argon2.Params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/argon2/lib.blood#L32" target="_blank" rel="noopener" title="crypto.argon2.Params on GitHub">pkg/crypto/argon2/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-argon2-Params"><a class="ref-name" href="#crypto-argon2-Params">crypto.argon2.Params</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/argon2/lib.blood#L32" target="_blank" rel="noopener" title="crypto.argon2.Params on GitHub">pkg/crypto/argon2/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct crypto.argon2.Params { mem_kib: u32, iterations: u32, parallelism: u32, variant: Variant }
@@ -338,7 +338,7 @@ linear-memory limits.
 - `parallelism: u32`: Degree of parallelism / lane count (`1..=16_777_215`).
 - `variant: Variant`: Argon2 variant (`Variant.Argon2id` by default).
 
-<div class="ref-item" id="crypto-ed25519-PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey">crypto.ed25519.PublicKey</a><a class="ref-of" href="#of-crypto-ed25519-PublicKey">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L70" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey">crypto.ed25519.PublicKey</a><a class="ref-of" href="#of-crypto-ed25519-PublicKey">4 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L70" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct crypto.ed25519.PublicKey
@@ -353,7 +353,7 @@ fails closed to `false`.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="crypto-ed25519-PublicKey-from_bytes" data-of="crypto.ed25519.PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey-from_bytes">crypto.ed25519.PublicKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L82" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey.from_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-PublicKey-from_bytes" data-of="crypto.ed25519.PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey-from_bytes">crypto.ed25519.PublicKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L82" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey.from_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.PublicKey.from_bytes(bytes: [u8]) -> PublicKey fails { crypto.Error }
@@ -362,7 +362,7 @@ pub fn crypto.ed25519.PublicKey.from_bytes(bytes: [u8]) -> PublicKey fails { cry
 Copies a 32-byte slice into a `PublicKey`, failing `crypto.Error.InvalidKeyLength` when
 `bytes.len() != 32`. Checks length only, not curve validity.
 
-<div class="ref-item" id="crypto-ed25519-PublicKey-new" data-of="crypto.ed25519.PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey-new">crypto.ed25519.PublicKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L76" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey.new on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-PublicKey-new" data-of="crypto.ed25519.PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey-new">crypto.ed25519.PublicKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L76" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey.new on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.PublicKey.new(bytes: [u8; 32]) -> PublicKey
@@ -370,7 +370,7 @@ pub fn crypto.ed25519.PublicKey.new(bytes: [u8; 32]) -> PublicKey
 
 Wraps a 32-byte public key array. Checks length only (via the type), not curve validity.
 
-<div class="ref-item" id="crypto-ed25519-PublicKey-to_bytes" data-of="crypto.ed25519.PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey-to_bytes">crypto.ed25519.PublicKey.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L91" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey.to_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-PublicKey-to_bytes" data-of="crypto.ed25519.PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey-to_bytes">crypto.ed25519.PublicKey.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L91" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey.to_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.PublicKey.to_bytes(pk: PublicKey) -> [u8; 32]
@@ -378,7 +378,7 @@ pub fn crypto.ed25519.PublicKey.to_bytes(pk: PublicKey) -> [u8; 32]
 
 Returns the 32 encoded public key bytes.
 
-<div class="ref-item" id="crypto-ed25519-PublicKey-verify" data-of="crypto.ed25519.PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey-verify">crypto.ed25519.PublicKey.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L98" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey.verify on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-PublicKey-verify" data-of="crypto.ed25519.PublicKey"><a class="ref-name" href="#crypto-ed25519-PublicKey-verify">crypto.ed25519.PublicKey.verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L98" target="_blank" rel="noopener" title="crypto.ed25519.PublicKey.verify on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.PublicKey.verify(pk: PublicKey, message: [u8], signature: Signature) -> bool needs { crypto.Crypto }
@@ -389,7 +389,7 @@ Verifies `signature` over `message` under `pk`, checking curve validity and fail
 
 </div>
 
-<div class="ref-item" id="crypto-ed25519-SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey">crypto.ed25519.SecretKey</a><a class="ref-of" href="#of-crypto-ed25519-SecretKey">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L12" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey">crypto.ed25519.SecretKey</a><a class="ref-of" href="#of-crypto-ed25519-SecretKey">5 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L12" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub linear struct crypto.ed25519.SecretKey
@@ -405,7 +405,7 @@ are refused; consume every `SecretKey` with `SecretKey.wipe`. Formats as `"<REDA
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="crypto-ed25519-SecretKey-from_bytes" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-from_bytes">crypto.ed25519.SecretKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L36" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.from_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-SecretKey-from_bytes" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-from_bytes">crypto.ed25519.SecretKey.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L36" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.from_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.SecretKey.from_bytes(bytes: [u8]) -> SecretKey fails { crypto.Error }
@@ -416,7 +416,7 @@ extra stack-array copy. Fails `crypto.Error.InvalidKeyLength` when `bytes.len() 
 
 The caller remains responsible for wiping its own source buffer.
 
-<div class="ref-item" id="crypto-ed25519-SecretKey-new" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-new">crypto.ed25519.SecretKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L25" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.new on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-SecretKey-new" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-new">crypto.ed25519.SecretKey.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L25" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.new on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.SecretKey.new(seed: [u8; 32]) -> SecretKey
@@ -428,7 +428,7 @@ Like `std.crypto.Secret.new`, taking a fixed-size array by value does not erase 
 copy; the caller is responsible for wiping its own stack copy of `seed` (for example with
 `std.mem.volatile_zero`). Prefer `SecretKey.from_bytes` when reading from a borrowed slice.
 
-<div class="ref-item" id="crypto-ed25519-SecretKey-public_key" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-public_key">crypto.ed25519.SecretKey.public_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L46" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.public_key on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-SecretKey-public_key" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-public_key">crypto.ed25519.SecretKey.public_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L46" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.public_key on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.SecretKey.public_key(sk: SecretKey) -> PublicKey needs { crypto.Crypto } fails { crypto.Error }
@@ -436,7 +436,7 @@ pub fn crypto.ed25519.SecretKey.public_key(sk: SecretKey) -> PublicKey needs { c
 
 Derives the Ed25519 `PublicKey` for `sk` without copying the seed onto the stack.
 
-<div class="ref-item" id="crypto-ed25519-SecretKey-sign" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-sign">crypto.ed25519.SecretKey.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L53" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.sign on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-SecretKey-sign" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-sign">crypto.ed25519.SecretKey.sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L53" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.sign on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.SecretKey.sign(sk: SecretKey, message: [u8]) -> Signature needs { crypto.Crypto } fails { crypto.Error }
@@ -444,7 +444,7 @@ pub fn crypto.ed25519.SecretKey.sign(sk: SecretKey, message: [u8]) -> Signature 
 
 Deterministically signs `message` with `sk` without copying the seed onto the stack.
 
-<div class="ref-item" id="crypto-ed25519-SecretKey-wipe" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-wipe">crypto.ed25519.SecretKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L60" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.wipe on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-SecretKey-wipe" data-of="crypto.ed25519.SecretKey"><a class="ref-name" href="#crypto-ed25519-SecretKey-wipe">crypto.ed25519.SecretKey.wipe</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L60" target="_blank" rel="noopener" title="crypto.ed25519.SecretKey.wipe on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.SecretKey.wipe(move sk: SecretKey)
@@ -454,7 +454,7 @@ Overwrites the stored seed in place with volatile zero stores and consumes `sk`.
 
 </div>
 
-<div class="ref-item" id="crypto-ed25519-Signature"><a class="ref-name" href="#crypto-ed25519-Signature">crypto.ed25519.Signature</a><a class="ref-of" href="#of-crypto-ed25519-Signature">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L110" target="_blank" rel="noopener" title="crypto.ed25519.Signature on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-Signature"><a class="ref-name" href="#crypto-ed25519-Signature">crypto.ed25519.Signature</a><a class="ref-of" href="#of-crypto-ed25519-Signature">3 methods</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L110" target="_blank" rel="noopener" title="crypto.ed25519.Signature on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub struct crypto.ed25519.Signature
@@ -468,7 +468,7 @@ Construction checks length only, not canonical encoding or scalar bounds.
 
 <p class="ref-sub">Methods</p>
 
-<div class="ref-item" id="crypto-ed25519-Signature-from_bytes" data-of="crypto.ed25519.Signature"><a class="ref-name" href="#crypto-ed25519-Signature-from_bytes">crypto.ed25519.Signature.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L122" target="_blank" rel="noopener" title="crypto.ed25519.Signature.from_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-Signature-from_bytes" data-of="crypto.ed25519.Signature"><a class="ref-name" href="#crypto-ed25519-Signature-from_bytes">crypto.ed25519.Signature.from_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L122" target="_blank" rel="noopener" title="crypto.ed25519.Signature.from_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.Signature.from_bytes(bytes: [u8]) -> Signature fails { crypto.Error }
@@ -477,7 +477,7 @@ pub fn crypto.ed25519.Signature.from_bytes(bytes: [u8]) -> Signature fails { cry
 Copies a 64-byte slice into a `Signature`, failing `crypto.Error.InvalidSignatureLength` when
 `bytes.len() != 64`. Checks length only, not encoding validity.
 
-<div class="ref-item" id="crypto-ed25519-Signature-new" data-of="crypto.ed25519.Signature"><a class="ref-name" href="#crypto-ed25519-Signature-new">crypto.ed25519.Signature.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L116" target="_blank" rel="noopener" title="crypto.ed25519.Signature.new on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-Signature-new" data-of="crypto.ed25519.Signature"><a class="ref-name" href="#crypto-ed25519-Signature-new">crypto.ed25519.Signature.new</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L116" target="_blank" rel="noopener" title="crypto.ed25519.Signature.new on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.Signature.new(bytes: [u8; 64]) -> Signature
@@ -485,7 +485,7 @@ pub fn crypto.ed25519.Signature.new(bytes: [u8; 64]) -> Signature
 
 Wraps a 64-byte signature array. Checks length only (via the type), not encoding validity.
 
-<div class="ref-item" id="crypto-ed25519-Signature-to_bytes" data-of="crypto.ed25519.Signature"><a class="ref-name" href="#crypto-ed25519-Signature-to_bytes">crypto.ed25519.Signature.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood#L131" target="_blank" rel="noopener" title="crypto.ed25519.Signature.to_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-ed25519-Signature-to_bytes" data-of="crypto.ed25519.Signature"><a class="ref-name" href="#crypto-ed25519-Signature-to_bytes">crypto.ed25519.Signature.to_bytes</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood#L131" target="_blank" rel="noopener" title="crypto.ed25519.Signature.to_bytes on GitHub">pkg/crypto/ed25519/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.ed25519.Signature.to_bytes(signature: Signature) -> [u8; 64]
@@ -498,7 +498,7 @@ Returns the 64 encoded signature bytes.
 
 ## Enums
 
-<div class="ref-item" id="crypto-argon2-Variant"><a class="ref-name" href="#crypto-argon2-Variant">crypto.argon2.Variant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/argon2/lib.blood#L12" target="_blank" rel="noopener" title="crypto.argon2.Variant on GitHub">pkg/crypto/argon2/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-argon2-Variant"><a class="ref-name" href="#crypto-argon2-Variant">crypto.argon2.Variant</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/argon2/lib.blood#L12" target="_blank" rel="noopener" title="crypto.argon2.Variant on GitHub">pkg/crypto/argon2/lib.blood ↗</a></div>
 
 ```blood sig
 pub enum crypto.argon2.Variant { Argon2d, Argon2i, Argon2id }
@@ -510,7 +510,7 @@ Argon2 variant identifier (RFC 9106 section 3.1).
 - `Argon2i`: Data-independent memory indexing (`y = 1`).
 - `Argon2id`: Hybrid indexing (`y = 2`); recommended default for password hashing (RFC 9106 section 4).
 
-<div class="ref-item" id="crypto-Error"><a class="ref-name" href="#crypto-Error">crypto.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L16" target="_blank" rel="noopener" title="crypto.Error on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Error"><a class="ref-name" href="#crypto-Error">crypto.Error</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L16" target="_blank" rel="noopener" title="crypto.Error on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 pub enum crypto.Error { AuthFailed, InputTooLong, InvalidKeyLength, InvalidNonceLength, InvalidSignatureLength, InvalidOutputLength, InvalidParams, Unsupported, Backend }
@@ -534,7 +534,7 @@ values.
 
 ## Services
 
-<div class="ref-item" id="crypto-Crypto"><a class="ref-name" href="#crypto-Crypto">crypto.Crypto</a><a class="ref-of" href="#of-crypto-Crypto">10 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L43" target="_blank" rel="noopener" title="crypto.Crypto on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto"><a class="ref-name" href="#crypto-Crypto">crypto.Crypto</a><a class="ref-of" href="#of-crypto-Crypto">10 operations</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L43" target="_blank" rel="noopener" title="crypto.Crypto on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 pub shareable service crypto.Crypto
@@ -550,7 +550,7 @@ Callers opt into a concrete implementation explicitly via `provide` (for example
 
 <p class="ref-sub">Operations</p>
 
-<div class="ref-item" id="crypto-Crypto-aes_gcm_open_into" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-aes_gcm_open_into">crypto.Crypto.aes_gcm_open_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L121" target="_blank" rel="noopener" title="crypto.Crypto.aes_gcm_open_into on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-aes_gcm_open_into" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-aes_gcm_open_into">crypto.Crypto.aes_gcm_open_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L121" target="_blank" rel="noopener" title="crypto.Crypto.aes_gcm_open_into on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.aes_gcm_open_into(key: [u8], nonce: [u8; 12], aad: [u8], sealed: [u8], mut out: std.Vec<u8>) fails { Error }
@@ -564,7 +564,7 @@ Accepts a 16- or 32-byte `key` (otherwise fails `Error.InvalidKeyLength`), fails
 `Error.AuthFailed` on tag mismatch or `sealed.len() < 16`. Leaves `out` untouched on error
 with zero unauthenticated plaintext exposed. Never reuse a `nonce` with the same `key`.
 
-<div class="ref-item" id="crypto-Crypto-aes_gcm_seal_into" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-aes_gcm_seal_into">crypto.Crypto.aes_gcm_seal_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L106" target="_blank" rel="noopener" title="crypto.Crypto.aes_gcm_seal_into on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-aes_gcm_seal_into" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-aes_gcm_seal_into">crypto.Crypto.aes_gcm_seal_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L106" target="_blank" rel="noopener" title="crypto.Crypto.aes_gcm_seal_into on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.aes_gcm_seal_into(key: [u8], nonce: [u8; 12], aad: [u8], plain: [u8], mut out: std.Vec<u8>) fails { Error }
@@ -578,7 +578,7 @@ Accepts a 16- or 32-byte `key` (otherwise fails `Error.InvalidKeyLength`) and fa
 on error. Never reuse a `nonce` with the same `key`: one repeat breaks confidentiality and
 authenticity.
 
-<div class="ref-item" id="crypto-Crypto-argon2_hash_into" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-argon2_hash_into">crypto.Crypto.argon2_hash_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L70" target="_blank" rel="noopener" title="crypto.Crypto.argon2_hash_into on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-argon2_hash_into" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-argon2_hash_into">crypto.Crypto.argon2_hash_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L70" target="_blank" rel="noopener" title="crypto.Crypto.argon2_hash_into on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.argon2_hash_into(password: [u8], salt: [u8], params: crypto.argon2.Params, mut out: [u8]) fails { Error }
@@ -591,7 +591,7 @@ Fails `Error.InvalidParams` on invalid cost parameters or a salt shorter than 8 
 `Error.InputTooLong` when `password` or `salt` exceeds `2^32 - 1` bytes, and
 `Error.InvalidOutputLength` when `out.len()` is outside `4..=2^32 - 1`.
 
-<div class="ref-item" id="crypto-Crypto-ed25519_public_key" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-ed25519_public_key">crypto.Crypto.ed25519_public_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L82" target="_blank" rel="noopener" title="crypto.Crypto.ed25519_public_key on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-ed25519_public_key" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-ed25519_public_key">crypto.Crypto.ed25519_public_key</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L82" target="_blank" rel="noopener" title="crypto.Crypto.ed25519_public_key on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.ed25519_public_key(seed: [u8]) -> [u8; 32] fails { Error }
@@ -603,7 +603,7 @@ Takes `seed: [u8]` rather than `[u8; 32]` so `std.crypto.Secret<[u8; 32]>.expose
 does not copy the seed onto the stack. Fails `Error.InvalidKeyLength` when
 `seed.len() != 32`.
 
-<div class="ref-item" id="crypto-Crypto-ed25519_sign" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-ed25519_sign">crypto.Crypto.ed25519_sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L89" target="_blank" rel="noopener" title="crypto.Crypto.ed25519_sign on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-ed25519_sign" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-ed25519_sign">crypto.Crypto.ed25519_sign</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L89" target="_blank" rel="noopener" title="crypto.Crypto.ed25519_sign on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.ed25519_sign(seed: [u8], message: [u8]) -> [u8; 64] fails { Error }
@@ -615,7 +615,7 @@ Takes `seed: [u8]` rather than `[u8; 32]` so `std.crypto.Secret<[u8; 32]>.expose
 does not copy the seed onto the stack. Fails `Error.InvalidKeyLength` when
 `seed.len() != 32`.
 
-<div class="ref-item" id="crypto-Crypto-ed25519_verify" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-ed25519_verify">crypto.Crypto.ed25519_verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L97" target="_blank" rel="noopener" title="crypto.Crypto.ed25519_verify on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-ed25519_verify" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-ed25519_verify">crypto.Crypto.ed25519_verify</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L97" target="_blank" rel="noopener" title="crypto.Crypto.ed25519_verify on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.ed25519_verify(public_key: [u8; 32], message: [u8], signature: [u8; 64]) -> bool
@@ -628,7 +628,7 @@ For strictness parity across backends, `crypto.Unaudited` enforces canonical poi
 encodings, `S < L`, and a non-identity prime-order public key; other backends should match
 RFC 8032 strictness (and document any difference on small-order or non-canonical inputs).
 
-<div class="ref-item" id="crypto-Crypto-hmac_sha256" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-hmac_sha256">crypto.Crypto.hmac_sha256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L45" target="_blank" rel="noopener" title="crypto.Crypto.hmac_sha256 on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-hmac_sha256" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-hmac_sha256">crypto.Crypto.hmac_sha256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L45" target="_blank" rel="noopener" title="crypto.Crypto.hmac_sha256 on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.hmac_sha256(key: [u8], data: [u8]) -> [u8; 32] fails { Error }
@@ -636,7 +636,7 @@ fn crypto.Crypto.hmac_sha256(key: [u8], data: [u8]) -> [u8; 32] fails { Error }
 
 Computes the 32-byte RFC 2104 HMAC-SHA-256 tag of `data` under `key`.
 
-<div class="ref-item" id="crypto-Crypto-hmac_sha384" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-hmac_sha384">crypto.Crypto.hmac_sha384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L48" target="_blank" rel="noopener" title="crypto.Crypto.hmac_sha384 on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-hmac_sha384" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-hmac_sha384">crypto.Crypto.hmac_sha384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L48" target="_blank" rel="noopener" title="crypto.Crypto.hmac_sha384 on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.hmac_sha384(key: [u8], data: [u8]) -> [u8; 48] fails { Error }
@@ -644,7 +644,7 @@ fn crypto.Crypto.hmac_sha384(key: [u8], data: [u8]) -> [u8; 48] fails { Error }
 
 Computes the 48-byte RFC 2104 HMAC-SHA-384 tag of `data` under `key`.
 
-<div class="ref-item" id="crypto-Crypto-hmac_sha512" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-hmac_sha512">crypto.Crypto.hmac_sha512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L51" target="_blank" rel="noopener" title="crypto.Crypto.hmac_sha512 on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-hmac_sha512" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-hmac_sha512">crypto.Crypto.hmac_sha512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L51" target="_blank" rel="noopener" title="crypto.Crypto.hmac_sha512 on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.hmac_sha512(key: [u8], data: [u8]) -> [u8; 64] fails { Error }
@@ -652,7 +652,7 @@ fn crypto.Crypto.hmac_sha512(key: [u8], data: [u8]) -> [u8; 64] fails { Error }
 
 Computes the 64-byte RFC 2104 HMAC-SHA-512 tag of `data` under `key`.
 
-<div class="ref-item" id="crypto-Crypto-pbkdf2_sha256_into" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-pbkdf2_sha256_into">crypto.Crypto.pbkdf2_sha256_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood#L57" target="_blank" rel="noopener" title="crypto.Crypto.pbkdf2_sha256_into on GitHub">pkg/crypto/service.blood ↗</a></div>
+<div class="ref-item" id="crypto-Crypto-pbkdf2_sha256_into" data-of="crypto.Crypto"><a class="ref-name" href="#crypto-Crypto-pbkdf2_sha256_into">crypto.Crypto.pbkdf2_sha256_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood#L57" target="_blank" rel="noopener" title="crypto.Crypto.pbkdf2_sha256_into on GitHub">pkg/crypto/service.blood ↗</a></div>
 
 ```blood sig
 fn crypto.Crypto.pbkdf2_sha256_into(password: [u8], salt: [u8], iterations: u32, mut out: [u8]) fails { Error }
@@ -665,7 +665,7 @@ Fails `Error.InvalidParams` when `iterations == 0`, and `Error.InvalidOutputLeng
 
 </div>
 
-<div class="ref-item" id="crypto-openssl-Sys"><a class="ref-name" href="#crypto-openssl-Sys">crypto.openssl.Sys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/openssl/sys.blood#L47" target="_blank" rel="noopener" title="crypto.openssl.Sys on GitHub">pkg/crypto/openssl/sys.blood ↗</a></div>
+<div class="ref-item" id="crypto-openssl-Sys"><a class="ref-name" href="#crypto-openssl-Sys">crypto.openssl.Sys</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/openssl/sys.blood#L47" target="_blank" rel="noopener" title="crypto.openssl.Sys on GitHub">pkg/crypto/openssl/sys.blood ↗</a></div>
 
 ```blood sig
 pub shareable extern service crypto.openssl.Sys
@@ -680,7 +680,7 @@ All operations are private to `crypto.openssl`. Wire
 
 ## Layers
 
-<div class="ref-item" id="crypto-openssl-Live"><a class="ref-name" href="#crypto-openssl-Live">crypto.openssl.Live</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/openssl/live.blood#L232" target="_blank" rel="noopener" title="crypto.openssl.Live on GitHub">pkg/crypto/openssl/live.blood ↗</a></div>
+<div class="ref-item" id="crypto-openssl-Live"><a class="ref-name" href="#crypto-openssl-Live">crypto.openssl.Live</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/openssl/live.blood#L236" target="_blank" rel="noopener" title="crypto.openssl.Live on GitHub">pkg/crypto/openssl/live.blood ↗</a></div>
 
 ```blood sig
 pub layer crypto.openssl.Live: crypto.Crypto needs { Sys }
@@ -697,7 +697,7 @@ provider in an isolated per-`provide` `OSSL_LIB_CTX` and makes no FIPS validatio
   fails closed with `crypto.Error.Backend` after input validation (`ed25519_verify` returns
   `false`).
 - **Concurrency and teardown:** `Live` holds the immutable, thread-safe context handle in a
-  non-copyable `std.sync.Atomic<u64>` with no per-call Blood-side lock (OpenSSL's
+  non-`Copy` wrapper struct with no per-call Blood-side lock (OpenSSL's
   `OPENSSL_thread_stop_ex` may acquire an internal OpenSSL lock), never lets it escape, and
   consumes it once via `defer` when the `provide` scope exits. Forked tasks borrow that state
   rather than copying it, so the compiler rejects tasks that could outlive `provide` into an
@@ -713,7 +713,7 @@ provider in an isolated per-`provide` `OSSL_LIB_CTX` and makes no FIPS validatio
   non-canonical, identity, small-order, and mixed-order public keys when the cofactorless
   equation holds (unlike `crypto.Unaudited`; see `README.md`).
 
-<div class="ref-item" id="crypto-Unaudited"><a class="ref-name" href="#crypto-Unaudited">crypto.Unaudited</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/unaudited.blood#L54" target="_blank" rel="noopener" title="crypto.Unaudited on GitHub">pkg/crypto/unaudited.blood ↗</a></div>
+<div class="ref-item" id="crypto-Unaudited"><a class="ref-name" href="#crypto-Unaudited">crypto.Unaudited</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/unaudited.blood#L54" target="_blank" rel="noopener" title="crypto.Unaudited on GitHub">pkg/crypto/unaudited.blood ↗</a></div>
 
 ```blood sig
 pub layer crypto.Unaudited: Crypto
@@ -727,7 +727,7 @@ explicitly with `provide { crypto.Unaudited }`.
 
 ## Functions
 
-<div class="ref-item" id="crypto-argon2-hash"><a class="ref-name" href="#crypto-argon2-hash">crypto.argon2.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/argon2/lib.blood#L63" target="_blank" rel="noopener" title="crypto.argon2.hash on GitHub">pkg/crypto/argon2/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-argon2-hash"><a class="ref-name" href="#crypto-argon2-hash">crypto.argon2.hash</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/argon2/lib.blood#L63" target="_blank" rel="noopener" title="crypto.argon2.hash on GitHub">pkg/crypto/argon2/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.argon2.hash(password: [u8], salt: [u8], params: Params = Params {}, out_len: u64 = 32) -> Vec<u8> needs { crypto.Crypto } fails { crypto.Error }
@@ -742,7 +742,7 @@ Checks `out_len` (`std.crypto.ARGON2_MIN_TAG_LEN..=std.crypto.ARGON2_MAX_TAG_LEN
 untrusted `mem_kib`, `iterations`, or `out_len` must cap them beforehand, and 32-bit targets
 such as `wasm32` must stay within linear-memory limits.
 
-<div class="ref-item" id="crypto-argon2-hash_into"><a class="ref-name" href="#crypto-argon2-hash_into">crypto.argon2.hash_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/argon2/lib.blood#L46" target="_blank" rel="noopener" title="crypto.argon2.hash_into on GitHub">pkg/crypto/argon2/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-argon2-hash_into"><a class="ref-name" href="#crypto-argon2-hash_into">crypto.argon2.hash_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/argon2/lib.blood#L46" target="_blank" rel="noopener" title="crypto.argon2.hash_into on GitHub">pkg/crypto/argon2/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.argon2.hash_into(password: [u8], salt: [u8], params: Params, mut out: [u8]) needs { crypto.Crypto } fails { crypto.Error }
@@ -751,7 +751,7 @@ pub fn crypto.argon2.hash_into(password: [u8], salt: [u8], params: Params, mut o
 Derives `out.len()` bytes of RFC 9106 Argon2 (version `0x13`) with empty secret and associated
 data directly into `out`.
 
-<div class="ref-item" id="crypto-hmac-sha256"><a class="ref-name" href="#crypto-hmac-sha256">crypto.hmac.sha256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/hmac/lib.blood#L11" target="_blank" rel="noopener" title="crypto.hmac.sha256 on GitHub">pkg/crypto/hmac/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-hmac-sha256"><a class="ref-name" href="#crypto-hmac-sha256">crypto.hmac.sha256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/hmac/lib.blood#L11" target="_blank" rel="noopener" title="crypto.hmac.sha256 on GitHub">pkg/crypto/hmac/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.hmac.sha256(key: [u8], data: [u8]) -> [u8; 32] needs { crypto.Crypto } fails { crypto.Error }
@@ -759,7 +759,7 @@ pub fn crypto.hmac.sha256(key: [u8], data: [u8]) -> [u8; 32] needs { crypto.Cryp
 
 Computes the 32-byte RFC 2104 HMAC-SHA-256 tag of `data` under `key`.
 
-<div class="ref-item" id="crypto-hmac-sha384"><a class="ref-name" href="#crypto-hmac-sha384">crypto.hmac.sha384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/hmac/lib.blood#L17" target="_blank" rel="noopener" title="crypto.hmac.sha384 on GitHub">pkg/crypto/hmac/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-hmac-sha384"><a class="ref-name" href="#crypto-hmac-sha384">crypto.hmac.sha384</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/hmac/lib.blood#L17" target="_blank" rel="noopener" title="crypto.hmac.sha384 on GitHub">pkg/crypto/hmac/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.hmac.sha384(key: [u8], data: [u8]) -> [u8; 48] needs { crypto.Crypto } fails { crypto.Error }
@@ -767,7 +767,7 @@ pub fn crypto.hmac.sha384(key: [u8], data: [u8]) -> [u8; 48] needs { crypto.Cryp
 
 Computes the 48-byte RFC 2104 HMAC-SHA-384 tag of `data` under `key`.
 
-<div class="ref-item" id="crypto-hmac-sha512"><a class="ref-name" href="#crypto-hmac-sha512">crypto.hmac.sha512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/hmac/lib.blood#L23" target="_blank" rel="noopener" title="crypto.hmac.sha512 on GitHub">pkg/crypto/hmac/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-hmac-sha512"><a class="ref-name" href="#crypto-hmac-sha512">crypto.hmac.sha512</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/hmac/lib.blood#L23" target="_blank" rel="noopener" title="crypto.hmac.sha512 on GitHub">pkg/crypto/hmac/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.hmac.sha512(key: [u8], data: [u8]) -> [u8; 64] needs { crypto.Crypto } fails { crypto.Error }
@@ -775,7 +775,7 @@ pub fn crypto.hmac.sha512(key: [u8], data: [u8]) -> [u8; 64] needs { crypto.Cryp
 
 Computes the 64-byte RFC 2104 HMAC-SHA-512 tag of `data` under `key`.
 
-<div class="ref-item" id="crypto-pbkdf2-sha256"><a class="ref-name" href="#crypto-pbkdf2-sha256">crypto.pbkdf2.sha256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/pbkdf2/lib.blood#L29" target="_blank" rel="noopener" title="crypto.pbkdf2.sha256 on GitHub">pkg/crypto/pbkdf2/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-pbkdf2-sha256"><a class="ref-name" href="#crypto-pbkdf2-sha256">crypto.pbkdf2.sha256</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/pbkdf2/lib.blood#L29" target="_blank" rel="noopener" title="crypto.pbkdf2.sha256 on GitHub">pkg/crypto/pbkdf2/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.pbkdf2.sha256(password: [u8], salt: [u8], iterations: u32, out_len: u64) -> Vec<u8> needs { crypto.Crypto } fails { crypto.Error }
@@ -789,7 +789,7 @@ error. Callers accepting untrusted `iterations` or `out_len` must enforce their 
 application-level upper bounds (and stay within address-space limits on 32-bit targets such as
 `wasm32`).
 
-<div class="ref-item" id="crypto-pbkdf2-sha256_into"><a class="ref-name" href="#crypto-pbkdf2-sha256_into">crypto.pbkdf2.sha256_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/pbkdf2/lib.blood#L13" target="_blank" rel="noopener" title="crypto.pbkdf2.sha256_into on GitHub">pkg/crypto/pbkdf2/lib.blood ↗</a></div>
+<div class="ref-item" id="crypto-pbkdf2-sha256_into"><a class="ref-name" href="#crypto-pbkdf2-sha256_into">crypto.pbkdf2.sha256_into</a><a class="ref-src" href="https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/pbkdf2/lib.blood#L13" target="_blank" rel="noopener" title="crypto.pbkdf2.sha256_into on GitHub">pkg/crypto/pbkdf2/lib.blood ↗</a></div>
 
 ```blood sig
 pub fn crypto.pbkdf2.sha256_into(password: [u8], salt: [u8], iterations: u32, mut out: [u8]) needs { crypto.Crypto } fails { crypto.Error }
@@ -811,12 +811,12 @@ Fails `crypto.Error.InvalidParams` when `iterations == 0`, and
 
 | File | Items |
 |---|---|
-| [pkg/crypto/aes_gcm/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/aes_gcm/lib.blood) | 11 |
-| [pkg/crypto/argon2/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/argon2/lib.blood) | 4 |
-| [pkg/crypto/ed25519/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/ed25519/lib.blood) | 15 |
-| [pkg/crypto/hmac/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/hmac/lib.blood) | 3 |
-| [pkg/crypto/openssl/live.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/openssl/live.blood) | 1 |
-| [pkg/crypto/openssl/sys.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/openssl/sys.blood) | 1 |
-| [pkg/crypto/pbkdf2/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/pbkdf2/lib.blood) | 2 |
-| [pkg/crypto/service.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/service.blood) | 12 |
-| [pkg/crypto/unaudited.blood](https://github.com/anomalyco/blood/blob/v0.0.26/pkg/crypto/unaudited.blood) | 1 |
+| [pkg/crypto/aes_gcm/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/aes_gcm/lib.blood) | 11 |
+| [pkg/crypto/argon2/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/argon2/lib.blood) | 4 |
+| [pkg/crypto/ed25519/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/ed25519/lib.blood) | 15 |
+| [pkg/crypto/hmac/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/hmac/lib.blood) | 3 |
+| [pkg/crypto/openssl/live.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/openssl/live.blood) | 1 |
+| [pkg/crypto/openssl/sys.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/openssl/sys.blood) | 1 |
+| [pkg/crypto/pbkdf2/lib.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/pbkdf2/lib.blood) | 2 |
+| [pkg/crypto/service.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/service.blood) | 12 |
+| [pkg/crypto/unaudited.blood](https://github.com/anomalyco/blood/blob/v0.0.27/pkg/crypto/unaudited.blood) | 1 |
