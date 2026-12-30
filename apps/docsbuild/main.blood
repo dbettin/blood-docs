@@ -6,6 +6,12 @@ namespace docsbuild
 /// Where the public copy of the site lives, for sitemap.xml and robots.txt.
 priv const ORIGIN: str = "https://blooddocs.dev"
 
+/// The one public address of the page `slug`: its blooddocs.dev address, or the Lab's own host.
+priv fn public_url(slug: str) -> str {
+    let href = docslib.page_href(slug)
+    if href.starts_with("https://") { href } else { "$ORIGIN/$href" }
+}
+
 /// The files in assets/ a page can ask for. web.build gives each a name with its hash.
 priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "keys.js", "source.js", "news.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
 
@@ -160,6 +166,8 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     ws.emit_manifest = false
     let css = ws.add_asset("site.css", std.path.join(assets, "site.css"))?
     let tour_css = ws.add_asset("tour.css", std.path.join(assets, "tour.css"))?
+    // Link previews load it from an address that stays the same, so it keeps its name.
+    ws.add_raw_file("assets/social.png", std.path.join(assets, "social.png"))?
     let js: Map<str, str> = Map.new()
     for name in scripts() { js.insert(name.clone(), ws.add_asset(name, std.path.join(assets, name))?) }
 
@@ -178,7 +186,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         let from = docslib.copied_from(page.slug)
         let srcs = existing(root, sources_for(from, page.file, page.body, version))
         if from == page.slug { sources.push(SourcePage { page: page.slug.clone(), title: page.title.clone(), url: docslib.page_href(page.slug), files: srcs.clone() }) }
-        let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "$from.md", version: version.clone(), sources: srcs }
+        let shell = pagelib.Shell { title, description: page.description.clone(), current: page.slug.clone(), md: "$from.md", url: public_url(from), version: version.clone(), sources: srcs }
         if page.slug == "tour" || page.slug == "playground" {
             let is_tour = page.slug == "tour"
             let names: Vec<str> = if is_tour { ["runner.js", "stage.js", "track.js", "tour.js", "keys.js", "source.js"] } else { ["runner.js", "stage.js", "play.js", "keys.js", "source.js"] }
@@ -263,7 +271,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     for kind in pagelib.PACKAGE_PAGES {
         sources.push(SourcePage { page: "packages/$kind", title: "Package site: $kind", url: "packages/", files: existing(root, pagelib.package_sources(kind)) })
     }
-    ws.add_html("/", pagelib.frame(pagelib.Shell { title: "Blood docs", description, current: "", version: version.clone(), body_class: "home", sources: home_files }, files(css, js, ["fast.js", "demos.js"]), logo, nav, titles) { v => raw(mut v, body) })
+    ws.add_html("/", pagelib.frame(pagelib.Shell { title: "Blood docs", description, current: "", url: "$ORIGIN/", version: version.clone(), body_class: "home", sources: home_files }, files(css, js, ["fast.js", "demos.js"]), logo, nav, titles) { v => raw(mut v, body) })
 
     let rep = ws.build()?
     let large = write_sources(root, dist, sources)?

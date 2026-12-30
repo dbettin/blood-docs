@@ -19,6 +19,10 @@ pub struct Shell {
     /// A JSON twin of the page's data, or "", and its title.
     pub json: str = ""
     pub json_title: str = ""
+    /// The page's one public address, for search engines and link previews, or "" for none.
+    pub url: str = ""
+    /// The site's name in link previews.
+    pub site_name: str = "Blood docs"
     /// What the address of a docs page starts with: "" on the docs, "/" on the package site.
     pub docs: str = ""
     /// What the address of a package page starts with.
@@ -31,6 +35,9 @@ pub struct Shell {
     /// The files behind the page, for the View source dialog; none hides its button.
     pub sources: Vec<SourceFile> = []
 }
+
+/// The picture a link to any page shows in a preview, such as on X, Slack or Discord.
+pub const SOCIAL_IMAGE: str = "https://blooddocs.dev/assets/social.png"
 
 /// The address of `to`, a docs page or a part of the package site, on the page `s`.
 priv fn at(s: Shell, to: str) -> str {
@@ -375,6 +382,9 @@ priv fn page(s: Shell, a: Assets, body: (mut web.View<()>) -> ()) -> str {
     let head = web.Head {
         title: s.title,
         description: s.description,
+        canonical: s.url,
+        color_scheme: "dark light",
+        social: web.Social { card: .LargeImage, site: "@dbettin", site_name: s.site_name.clone(), image: SOCIAL_IMAGE, image_width: 1200u32, image_height: 630u32, image_alt: "Blood docs: a stupidly fast, memory-safe language with typed effects and built-in verification" },
         icons: web.Icons { svg: "${a.dir}favicon.svg" },
         styles: move styles,
         preload_fonts: ["${a.dir}fonts/openmono-kinky-400.woff2", "${a.dir}fonts/openmono-cond-500.woff2"],
