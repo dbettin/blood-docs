@@ -10,6 +10,6 @@ Package {
         Dep { name: "pkglib" }
         Dep { name: "pkgsgen" }
         Dep { name: "apidocs", caps: [.Env, .Fs, .Process, .Stdio] }
-        Dep { name: "pkgsbuild", caps: [.Fs, .Stdio] }
+        Dep { name: "pkgsbuild", caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }

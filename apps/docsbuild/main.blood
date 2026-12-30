@@ -36,7 +36,7 @@ pub fn pack_large(dist: str, rep: web.build.Report, more: [str]) needs { std.sys
 pub fn json_script(id: str, json: str) -> str fails { std.json.Bad } {
     let out = std.bytes.Bytes.with_capacity(json.len())
     push_json_value(mut out, std.json.Cursor.new(json))?
-    let text = pagelib.to_text(out).replace("<", "\\u003c")
+    let text = hemopedia.text.to_text(out).replace("<", "\\u003c")
     "<script type=\"application/json\" id=\"$id\">$text</script>"
 }
 
@@ -51,8 +51,8 @@ pub fn home_body(home: str, logo: str) -> str {
     let out = std.bytes.Bytes.with_capacity(s.len() * 2)
     let at: u64 = 0
     loop {
-        let open = docslib.find_from(s, at, b"<!--blood:")
-        let close = if open < s.len() { docslib.find_from(s, open + 10, b"-->") } else { s.len() }
+        let open = hemopedia.text.find_from(s, at, b"<!--blood:")
+        let close = if open < s.len() { hemopedia.text.find_from(s, open + 10, b"-->") } else { s.len() }
         if close >= s.len() {
             out.push_bytes(s[at..])
             break
@@ -63,7 +63,7 @@ pub fn home_body(home: str, logo: str) -> str {
         let z = close
         if a < z && s[a] == '\n' { a += 1 }
         if z > a && s[z - 1] == '\n' { z -= 1 }
-        docslib.blood_into(mut out, s[a..z])
+        hemopedia.text.blood_into(mut out, s[a..z])
         at = close + 3
     }
     // Each line of a code block becomes a line CSS can wrap under its own indent.
@@ -71,25 +71,25 @@ pub fn home_body(home: str, logo: str) -> str {
     let wrapped = std.bytes.Bytes.with_capacity(html.len() + html.len() / 4)
     let from: u64 = 0
     loop {
-        let pre = docslib.find_from(html, from, b"<pre")
+        let pre = hemopedia.text.find_from(html, from, b"<pre")
         if pre >= html.len() {
             wrapped.push_bytes(html[from..])
             break
         }
         let body = std.bytes.find_byte(html, pre, html.len(), '>') + 1
-        let end = docslib.find_from(html, body, b"</pre>")
+        let end = hemopedia.text.find_from(html, body, b"</pre>")
         wrapped.push_bytes(html[from..body])
-        docslib.lines_into(mut wrapped, html[body..end])
+        hemopedia.text.lines_into(mut wrapped, html[body..end])
         from = end
     }
     let b = wrapped.view_of()
-    let hit = docslib.find_from(b, 0, b"{{LOGO}}")
-    if hit >= b.len() { return pagelib.to_text(out) }
+    let hit = hemopedia.text.find_from(b, 0, b"{{LOGO}}")
+    if hit >= b.len() { return hemopedia.text.to_text(out) }
     let done = std.bytes.Bytes.with_capacity(b.len() + logo.len())
     done.push_bytes(b[0..hit])
     done.push_str(logo)
     done.push_bytes(b[hit + 8..])
-    pagelib.to_text(done)
+    hemopedia.text.to_text(done)
 }
 
 /// A page that fills the window and has no sidebar: the tour or the playground. `pages/SLUG.html`
@@ -117,7 +117,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     let known = known_slugs(root, std_ref)?
     let urls: Map<str, str> = Map.new()
     for slug in known.items() { urls.insert(slug.clone(), docslib.page_href(slug)) }
-    let site = pagelib.Site {
+    let site = hemopedia.text.Site {
         version: version.clone(),
         pages: urls,
         verified: load_verified(root)?,
@@ -132,7 +132,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
 
     let logo = read_text(std.path.join(std.path.join(root, "assets"), "blood.svg"))?
     let svg: [u8] = logo
-    let cut = docslib.find_from(svg, 0, b"<svg ")
+    let cut = hemopedia.text.find_from(svg, 0, b"<svg ")
     if cut < svg.len() {
         logo = "${std.text.from_utf8_lossy(svg[0..cut])}<svg class=\"wordmark\" aria-label=\"Blood\" ${std.text.from_utf8_lossy(svg[cut + 5..])}"
     }
@@ -200,7 +200,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
             if page.slug == "changes" { changes_entries(site, history, mut index) }
             continue
         }
-        let rendered = pagelib.render(site, pagelib.Doc { slug: from.clone() }, page.body)
+        let rendered = hemopedia.text.render(site, hemopedia.text.Doc { slug: from.clone() }, page.body)
         // Search index: one entry per page and per heading, with nearby text, before a std page's
         // list of items goes in.
         if from == page.slug { search_entries(page, rendered.html, mut index) }
@@ -236,7 +236,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         ws.add_raw("${page.slug}.md", text)
         if !page.is_ref {
             let t: [u8] = text
-            full.push(if docslib.starts_at(t, 0, b"# ") { "<!-- ${page.slug}.md -->\n$text" } else { text.clone() })
+            full.push(if hemopedia.text.starts_at(t, 0, b"# ") { "<!-- ${page.slug}.md -->\n$text" } else { text.clone() })
         }
     }
     let index_txt = llms(nav, pages, version)

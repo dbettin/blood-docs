@@ -8,9 +8,10 @@ Package {
     src: "."
     entry: "docsgen.main"
     deps: [
+        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia/text" }, caps: [] }
         Dep { name: "docslib" }
-        Dep { name: "hemopedia" }
-        Dep { name: "hemopedia.gen" }
-        Dep { name: "apidocs" }
+        Dep { name: "hemopedia", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia" }, caps: [] }
+        Dep { name: "hemopedia.gen", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
+        Dep { name: "apidocs", caps: [.Env, .Fs, .Process, .Stdio] }
     ]
 }

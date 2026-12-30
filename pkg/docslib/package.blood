@@ -1,7 +1,10 @@
-/// `docslib`: what the docs tools share. Finds the Blood code blocks in a page, gives each its
-/// stable id, holds the sidebar and highlights code. Pure: no capabilities.
+/// `docslib`: what the docs tools share: the sidebar, the changelog's data, and which programs the
+/// playground can run. Pure: no capabilities.
 Package {
     name: "docslib"
     src: "."
     caps: []
+    deps: [
+        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia/text" }, caps: [] }
+    ]
 }

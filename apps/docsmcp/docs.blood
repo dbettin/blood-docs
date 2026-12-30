@@ -371,7 +371,7 @@ pub fn page_section(markdown: str, anchor: str) -> Option<str> {
             out.push(line.clone())
             continue
         }
-        if h > 0 && pagelib.slugify(std.bytes.of_str(line[h + 1..line.len()].trim())) == lower(id) {
+        if h > 0 && hemopedia.text.slugify(std.bytes.of_str(line[h + 1..line.len()].trim())) == lower(id) {
             level = h
             out.push(line.clone())
         }

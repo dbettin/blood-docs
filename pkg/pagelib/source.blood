@@ -37,9 +37,9 @@ pub fn package_sources(kind: str) -> Vec<SourceFile> {
     let build = f("Site build", "apps/pkgsbuild/site.blood")
     match kind {
         "home" => [f("Home page", "packages/home.html"), build, f("Search and ratings", "packages/assets/pkgs.js"), frame],
-        "package" => [f("Package page", "apps/pkgsbuild/page.blood"), f("API reference", "pkg/hemopedia/page.blood"), f("Score", "pkg/pkglib/listing.blood"), build, frame],
+        "package" => [f("Package page", "apps/pkgsbuild/page.blood"), f("Score", "pkg/pkglib/listing.blood"), build, frame],
         "src" => [f("Source browser", "pkg/srcview/srcview.blood"), f("Which packages", "apps/pkgsserve/source.blood"), f("Server", "apps/pkgsserve/main.blood")],
-        _ => [f("Page text", "packages/content/$kind.md"), f("Markdown to HTML", "pkg/pagelib/render.blood"), build, frame],
+        _ => [f("Page text", "packages/content/$kind.md"), build, frame],
     }
 }
 

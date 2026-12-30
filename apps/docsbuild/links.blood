@@ -1,8 +1,8 @@
 namespace docsbuild
 
 /// The names the site documents, read from the pages themselves.
-pub fn load_names(root: str, std_ref: Option<StdRef>) -> pagelib.Names needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
-    let names = pagelib.Names { docs: "", items: Map.new(), modules: Set.new(), commands: Set.new(), codes: Set.new() }
+pub fn load_names(root: str, std_ref: Option<StdRef>) -> hemopedia.text.Names needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed, std.json.Bad } {
+    let names = hemopedia.text.Names { docs: "", items: Map.new(), modules: Set.new(), commands: Set.new(), codes: Set.new() }
     if std_ref is .Some(r) {
         for p in r.pages { let _ = names.modules.insert(p.clone()) }
         for x in r.items { names.items.insert(x.0.clone(), x.1.clone()) }

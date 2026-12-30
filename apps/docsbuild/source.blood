@@ -70,7 +70,6 @@ pub fn sources_for(slug: str, file: str, body: str, version: str) -> Vec<pagelib
         out.push(f("Speech bubble", "assets/talk.js"))
         out.push(f("MCP tools", "apps/docsmcp/sdk.blood"))
         out.push(f("Docs index", "apps/docsmcp/docs.blood"))
-        out.push(f("Markdown for agents", "pkg/hemopedia/agent.blood"))
         out.push(f("Server", "apps/docsmcp/main.blood"))
     } else if slug == "std" {
         out.push(f("Module list", "gen/std/modules.md"))
@@ -82,7 +81,6 @@ pub fn sources_for(slug: str, file: str, body: str, version: str) -> Vec<pagelib
     } else if file.starts_with("gen/agents/") {
         out.push(f("Generator", "apps/docsgen/guide.blood"))
     }
-    out.push(f("Markdown to HTML", "pkg/pagelib/render.blood"))
     out.push(f("Article", "apps/docsbuild/page.blood"))
     out.push(frame)
     out
@@ -108,7 +106,7 @@ pub fn write_sources(root: str, dist: str, pages: [SourcePage]) -> Vec<str> need
             let at = std.path.join(dist, "source/${x.path}")
             std.sys.Fs.make_dir_all(std.path.parent(at) ?? dist)?
             let html = std.bytes.Bytes.with_capacity(text.len() * 3 + 256)
-            docslib.source_view_into(mut html, text, docslib.lang_of(x.path), false)
+            hemopedia.text.source_view_into(mut html, text, hemopedia.text.lang_of(x.path), false)
             std.sys.write_text("$at.html", std.text.from_utf8_lossy(html.view_of()))?
             std.sys.write_text("$at.txt", text)?
             if html.len() > 200000 { large.push("source/${x.path}.html") }

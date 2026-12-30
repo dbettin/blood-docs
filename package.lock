@@ -48,6 +48,44 @@ Lock {
       path: "pkg/csv"
     }
     LockedDep {
+      name: "hemopedia"
+      url: "https://github.com/dbettin/hemopedia.git"
+      version: "0.1.0"
+      commit: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c"
+      hash: "blake3:28ca3a0e2943fec2c1f9a9e0986588fbf8ee0e67835bde42b6cfe1e1135a4445"
+      path: "pkg/hemopedia"
+      deps: ["hemopedia.text"]
+    }
+    LockedDep {
+      name: "hemopedia.gen"
+      url: "https://github.com/dbettin/hemopedia.git"
+      version: "0.1.0"
+      commit: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c"
+      hash: "blake3:2dcd18debb26cc202ea08158c34612808be99ea41f1ba577f3e3eee8d05beb7e"
+      path: "pkg/hemopedia/gen"
+      deps: ["hemopedia", "hemopedia.text"]
+      caps: [.Env, .Fs, .Process, .Stdio]
+    }
+    LockedDep {
+      name: "hemopedia.mcp"
+      url: "https://github.com/dbettin/hemopedia.git"
+      version: "0.1.0"
+      commit: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c"
+      hash: "blake3:046236bfef6287d5d1955cb5d7fcb4457b73ab93cd46297db339b04956cf34c5"
+      path: "pkg/hemopedia/mcp"
+      deps: ["bloody_mcp", "hemopedia", "jsonrpc"]
+      caps: [.Clock, .Fs, .Random, .Scheduler]
+    }
+    LockedDep {
+      name: "hemopedia.text"
+      url: "https://github.com/dbettin/hemopedia.git"
+      version: "0.1.0"
+      commit: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c"
+      hash: "blake3:43ec6eb31e3b63ff125b5f6224bba1fb62e597d2d0dbc8e51e40ed3ecbe72fa5"
+      path: "pkg/hemopedia/text"
+      deps: ["md"]
+    }
+    LockedDep {
       name: "html"
       url: "https://github.com/anomalyco/blood.git"
       version: "0.1.0"

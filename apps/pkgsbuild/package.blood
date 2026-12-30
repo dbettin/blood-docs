@@ -5,10 +5,11 @@ Package {
     name: "pkgsbuild"
     src: "."
     deps: [
+        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia/text" }, caps: [] }
         Dep { name: "pkglib" }
         Dep { name: "docslib" }
-        Dep { name: "hemopedia" }
-        Dep { name: "hemopedia.gen" }
+        Dep { name: "hemopedia", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia" }, caps: [] }
+        Dep { name: "hemopedia.gen", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia/gen" }, caps: [.Env, .Fs, .Process, .Stdio] }
         Dep { name: "pagelib" }
         Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "8c56cafee160479ff97fb72e04dc73f2e72e4ba1", path: "pkg/web" }, caps: [] }
         Dep { name: "web.build", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "8c56cafee160479ff97fb72e04dc73f2e72e4ba1", path: "pkg/web/build" }, caps: [.Fs, .Stdio] }

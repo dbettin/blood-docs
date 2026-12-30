@@ -11,7 +11,7 @@ const MAX_PROGRAM: u64 = 32768
 const MAX_LOG: u64 = 1048576
 const COMPILE_TIMEOUT_NS: u64 = 60_000_000_000
 
-priv fn is_name(c: u8) -> bool { docslib.is_word(c) || c == '.' }
+priv fn is_name(c: u8) -> bool { hemopedia.text.is_word(c) || c == '.' }
 
 /// The program with its first `namespace` line removed (the play package has its own), as
 /// `/^\s*namespace [\w.]+;?\s*$/m` matches it. The same as the server does.
@@ -150,12 +150,12 @@ pub fn gen_runnable(root: str, play_dir: str) -> str needs { std.sys.Fs, std.sys
     let seen: Set<str> = Set.new()
     for f in names {
         let slug = f[0..f.len() - 3].clone()
-        for s in docslib.extract(slug, std.sys.Fs.read_text(std.path.join(content, f))?) {
+        for s in hemopedia.text.extract(slug, std.sys.Fs.read_text(std.path.join(content, f))?) {
             if s.info.local {
                 std.sys.Stdio.write_out("local ${s.id}\n")?
                 continue
             }
-            let why = try_build(play_dir, docslib.compiled(s.code))?
+            let why = try_build(play_dir, hemopedia.text.compiled(s.code))?
             // A refused block is worth trying when the playground refuses it for the same reason.
             if s.info.mode is .Refused {
                 let same = false

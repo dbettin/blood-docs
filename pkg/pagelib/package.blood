@@ -1,13 +1,12 @@
-/// `pagelib`: what the docs builder and the package site's builder share: Markdown to HTML with
-/// the site's headings, code blocks and links, where the names in a page are documented, and the
-/// frame around every page as a blood-web view. Pure: no capabilities.
+/// `pagelib`: what the docs builder and the package site's builder share: the frame around every
+/// page as a blood-web view, and the files behind each page. Pure: no capabilities.
 Package {
     name: "pagelib"
     src: "."
     caps: []
     deps: [
+        Dep { name: "hemopedia.text", source: .Git { url: "https://github.com/dbettin/hemopedia.git", rev: "4ded5d13fad81ffd5ef0ecb12feed828cb54cf3c", path: "pkg/hemopedia/text" }, caps: [] }
         Dep { name: "docslib" }
-        Dep { name: "md", source: .Blood }
         Dep { name: "web", source: .Git { url: "https://github.com/anomalyco/blood-web.git", rev: "8c56cafee160479ff97fb72e04dc73f2e72e4ba1", path: "pkg/web" }, caps: [] }
     ]
 }

@@ -16,10 +16,10 @@ description: hemopedia writes API docs for any Blood package or workspace, the w
 
 ## Document a project
 
-Build the command once from this repository, then run it on your project:
+Build the command once from [its repository](https://github.com/dbettin/hemopedia), then run it on your project:
 
 ```sh
-git clone https://github.com/dbettin/blood-docs && cd blood-docs
+git clone https://github.com/dbettin/hemopedia && cd hemopedia
 blood pkg fetch && blood build hemopedia_cli.main -o hemopedia
 ./hemopedia ../mylib
 ```
@@ -98,10 +98,10 @@ To give a server of your own the same tools, load the pages with `hemopedia.mcp.
 ## Use the layout on your own pages
 
 ```sh
-blood pkg add github:dbettin/blood-docs --branch=main --path=pkg/hemopedia --name=hemopedia
+blood pkg add github:dbettin/hemopedia --branch=main --path=pkg/hemopedia --name=hemopedia
 ```
 
-It needs no capabilities. Its one dependency, `docslib`, comes from the same repository.
+It needs no capabilities. Its dependency `hemopedia.text` comes from the same repository.
 
 It works in two steps, so the Markdown stays readable for agents and `blood`-style tools, and the HTML gets the layout.
 

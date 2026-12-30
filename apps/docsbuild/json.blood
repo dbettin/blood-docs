@@ -63,7 +63,7 @@ pub fn js_number(lit: [u8]) -> str {
         out.push_byte(if e < 0 { '-' } else { '+' })
         out.push_u64(if e < 0 { (0 - e).to_u64() } else { e.to_u64() })
     }
-    pagelib.to_text(out)
+    hemopedia.text.to_text(out)
 }
 
 /// `x.toFixed(digits)`: the exact value of `x`, rounded half up at `digits` decimals.
@@ -98,7 +98,7 @@ pub fn to_fixed(x: f64, digits: u64) -> str {
         for _ in f.len()..digits { out.push_byte('0') }
         out.push_bytes(f.view_of())
     }
-    pagelib.to_text(out)
+    hemopedia.text.to_text(out)
 }
 
 /// `Math.round(x)` for the non-negative values the benchmarks hold.
@@ -114,7 +114,7 @@ pub fn push_json_value(mut out: std.bytes.Bytes, c: std.json.Cursor) fails { std
         .Null => out.push_str("null"),
         .Bool => out.push_str(if c.as_bool()? { "true" } else { "false" }),
         .Number => out.push_str(js_number(c.raw()?)),
-        .Str => pagelib.push_json_str(mut out, c.as_str()?),
+        .Str => hemopedia.text.push_json_str(mut out, c.as_str()?),
         .Array => {
             out.push_byte('[')
             let it = c
@@ -133,7 +133,7 @@ pub fn push_json_value(mut out: std.bytes.Bytes, c: std.json.Cursor) fails { std
             while it.next_field()? is .Some(f) {
                 if !first { out.push_byte(',') }
                 first = false
-                pagelib.push_json_str(mut out, f.key_str()?)
+                hemopedia.text.push_json_str(mut out, f.key_str()?)
                 out.push_byte(':')
                 push_json_value(mut out, f.value)?
             }
