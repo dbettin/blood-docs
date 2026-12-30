@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.26 (#9278c48e, store vintage #33f2e756)",
-  "at": "2026-12-30T01:15:02.488Z",
+  "at": "2026-12-30T03:32:44.239Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -2036,6 +2036,26 @@
       "codes": [
         "unsupported closure"
       ]
+    },
+    "operators-6263369d73": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "operators-aa5d1b8b4c": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "operators-944fb8967f": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "operators-3a58c3db51": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
     },
     "ownership-rules-ea08bcdaaf": {
       "ok": true,

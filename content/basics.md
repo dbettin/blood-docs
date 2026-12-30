@@ -193,22 +193,7 @@ test "fma rounds once" {
 
 ## Operators
 
-From tightest to loosest:
-
-| Level | Operators |
-|---|---|
-| Unary | `-x` `!x` `~x` |
-| Multiply | `*` `/` `%` |
-| Add | `+` `-` |
-| Shift | `<<` `>>` |
-| Bitwise | `&`, then `^`, then `\|` |
-| Compare | `<` `<=` `>` `>=`, then `==` `!=` |
-| Pattern test | `is` |
-| Logic | `&&`, then `\|\|` |
-| Default | `??` (right-associative) |
-| Assign | `=` and compound forms |
-
-`==` and `!=` use the `Eq` trait, and the other comparisons use `Ord`. Implement those traits and your own types work with these operators. Arithmetic operators can't be overloaded.
+Blood's operators bind in nearly the same order as Rust's, and arithmetic traps on overflow in every build. Only built-in types work with `+` and the other arithmetic operators. Your own types get `==` once they have `Eq` and `<` once they have `Ord`. [Operators](operators) has every operator and the full precedence table.
 
 ## Expressions
 
