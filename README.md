@@ -60,7 +60,7 @@ blood run docsmcp.main -- site 4321 dist # serve the site, playground and MCP
 | `apps/docsrelease` | Looks for a new Blood release and updates the site for it |
 | `apps/docsmcp` | The web server, the playground's compile endpoint and the docs MCP server (`site`, `http` or `stdio`), whose tools search and read the docs, run programs and take the tour |
 
-Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `pagelib.frame` draws the top bar, sidebar and footer with its views, and its `web_build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `pagelib.render` and `hemopedia`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
+Both sites are built with [blood-web](https://github.com/anomalyco/blood-web), pinned to one commit in the package files. `pagelib.frame` draws the top bar, sidebar and footer with its views, and its `web.build` writes the pages and gives the stylesheets and scripts names with their hash, so browsers can keep them. The page content still comes from `pagelib.render` and `hemopedia`. The package pages are written 400 at a time, which keeps the build under about 120 MB.
 
 `gen/` holds pages generated from the installed compiler. Rebuild them with:
 

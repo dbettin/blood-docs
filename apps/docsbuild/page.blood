@@ -2,12 +2,12 @@ namespace docsbuild
 
 // A Markdown page's article, as a blood-web view. The frame around every page is `pagelib.frame`.
 
-priv fn raw(mut v: web.View<web.NoMsg>, html: str) {
-    v.raw_html(web.SafeHtml.raw_trusted(html.clone()))
+priv fn raw(mut v: web.View<()>, html: str) {
+    v.html(web.Html.trusted(html))
 }
 
 /// The heading row of a page: where it sits, and the menu that copies it for an agent.
-priv fn page_head(mut v: web.View<web.NoMsg>, page: Page) {
+priv fn page_head(mut v: web.View<()>, page: Page) {
     let md = "${docslib.copied_from(page.slug)}.md"
     v.div { v =>
         v.class("page-head")
@@ -18,22 +18,22 @@ priv fn page_head(mut v: web.View<web.NoMsg>, page: Page) {
         } else {
             v.div { v => v.class("eyebrow"); v.text(page.section) }
         }
-        v.details { v =>
-            v.class("agent-menu"); v.data("md", "$md"); v.data("title", page.title)
-            v.summary { v => v.class("act"); v.span { v => v.class("am-label"); v.text("Copy for agent") } }
+        v.el("details") { v =>
+            v.class("agent-menu"); v.attr("data-md", "$md"); v.attr("data-title", page.title)
+            v.el("summary") { v => v.class("act"); v.span { v => v.class("am-label"); v.text("Copy for agent") } }
             v.div { v =>
                 v.class("am-items")
-                v.button { v => v.type_attr("button"); v.data("act", "copy-md"); v.text("Copy page"); v.small { v => v.text("The whole page as Markdown") } }
-                v.button { v => v.type_attr("button"); v.data("act", "copy-prompt"); v.text("Copy prompt"); v.small { v => v.text("Points an agent at this page") } }
-                v.a(md) { v => v.text("View Markdown"); v.small { v => v.text("Opens $md") } }
+                v.el("button") { v => v.attr("type", "button"); v.attr("data-act", "copy-md"); v.text("Copy page"); v.el("small") { v => v.text("The whole page as Markdown") } }
+                v.el("button") { v => v.attr("type", "button"); v.attr("data-act", "copy-prompt"); v.text("Copy prompt"); v.el("small") { v => v.text("Points an agent at this page") } }
+                v.link(md) { v => v.text("View Markdown"); v.el("small") { v => v.text("Opens $md") } }
             }
         }
     }
 }
 
-priv fn pager_link(mut v: web.View<web.NoMsg>, cls: str, label: str, page: Option<view Page>) {
+priv fn pager_link(mut v: web.View<()>, cls: str, label: str, page: Option<view Page>) {
     if page is .Some(p) {
-        v.a(docslib.page_href(p.slug)) { v => v.class(cls); v.span { v => v.text(label) }; v.text(p.title) }
+        v.link(docslib.page_href(p.slug)) { v => v.class(cls); v.span { v => v.text(label) }; v.text(p.title) }
     } else {
         v.span { _v => () }
     }
@@ -41,7 +41,7 @@ priv fn pager_link(mut v: web.View<web.NoMsg>, cls: str, label: str, page: Optio
 
 /// For a page some of whose headings moved to other pages, a script that sends a link to one of
 /// them on to where it is now.
-priv fn moved_script(mut v: web.View<web.NoMsg>, slug: str) {
+priv fn moved_script(mut v: web.View<()>, slug: str) {
     let pairs: Vec<str> = []
     for (from, id, to) in docslib.moved() {
         if from == slug { pairs.push("\"$id\":\"$to\"") }
@@ -51,10 +51,10 @@ priv fn moved_script(mut v: web.View<web.NoMsg>, slug: str) {
 }
 
 /// The `<main>` of a Markdown page: heading, actions, body, pager and footer, then the toc.
-pub fn article(mut v: web.View<web.NoMsg>, page: Page, version: str, r: pagelib.Rendered, prev: Option<view Page>, next: Option<view Page>) {
-    v.main_el { v =>
-        v.id("main"); v.class("content")
-        v.article { v =>
+pub fn article(mut v: web.View<()>, page: Page, version: str, r: pagelib.Rendered, prev: Option<view Page>, next: Option<view Page>) {
+    v.el("main") { v =>
+        v.attr("id", "main"); v.class("content")
+        v.el("article") { v =>
             page_head(mut v, page)
             v.h1 { v => v.text(page.title) }
             if page.description != "" { v.p { v => v.class("lede"); v.text(page.description) } }
@@ -62,7 +62,7 @@ pub fn article(mut v: web.View<web.NoMsg>, page: Page, version: str, r: pagelib.
             moved_script(mut v, page.slug)
         }
         v.nav { v =>
-            v.class("pager"); v.aria_label("Next and previous")
+            v.class("pager"); v.attr("aria-label", "Next and previous")
             pager_link(mut v, "prev", "Previous", prev)
             pager_link(mut v, "next", "Next", next)
         }
@@ -75,7 +75,7 @@ pub fn article(mut v: web.View<web.NoMsg>, page: Page, version: str, r: pagelib.
                 v.el("b") { v => v.text("blood $version") }
                 v.text(".")
             }
-            v.a("https://github.com/anomalyco/blood/tree/HEAD/docs/guide") { v => v.attr("target", "_blank"); v.rel("noopener"); v.text("Upstream guides ↗") }
+            v.link("https://github.com/anomalyco/blood/tree/HEAD/docs/guide") { v => v.attr("target", "_blank"); v.attr("rel", "noopener"); v.text("Upstream guides ↗") }
         }
     }
     pagelib.toc(mut v, r.toc)

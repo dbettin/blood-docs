@@ -23,7 +23,7 @@ pub struct Shell {
     pub sources: Vec<pagelib.SourceFile> = []
 }
 
-/// The site's stylesheets, its scripts and Hemo-chan's files, as web_build named them.
+/// The site's stylesheets, its scripts and Hemo-chan's files, as web.build named them.
 pub struct Files {
     pub css: Vec<str>
     pub js: Vec<str>
@@ -39,7 +39,7 @@ pub fn package_repo_url(l: pkglib.Listing) -> str {
 
 /// The whole page, in the docs' frame, around what `body` draws. `nav` is the sidebar, from
 /// `docslib.nav_with`.
-pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut web.View<web.NoMsg>) -> ()) -> web.Document {
+pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut web.View<()>) -> ()) -> str {
     let titles: Map<str, str> = Map.new()
     for sec in nav {
         for slug in sec.pages { titles.insert(slug.clone(), if docslib.is_module(slug) { slug.replace("std-", "std/") } else { docslib.nav_label(slug, "") }) }
@@ -52,6 +52,8 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         version: pkglib.BLOOD_VERSION
         body_class: "pk ${s.body_class}"
         md: s.md.clone()
+        json: "${s.base}/packages.json"
+        json_title: "Every package as JSON"
         // The docs are the site above `/packages`. A copy served on its own links to the public docs.
         docs: if s.base == "" { "https://blooddocs.dev/" } else { "/" }
         packages: "${s.base}/"
@@ -63,9 +65,7 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         sources: s.sources.clone()
     }
     let a = pagelib.Assets { dir: "${s.base}/assets/", css: f.css.clone(), scripts: f.js.clone(), base: s.base.clone(), hemo_mark: f.hemo_mark.clone(), hemo_js: f.hemo_js.clone(), hemo_wasm: f.hemo_wasm.clone() }
-    let d = pagelib.frame(frame, a, logo, nav, titles, body)
-    d.head.alternate("${s.base}/packages.json", "application/json", "Every package as JSON")
-    d
+    pagelib.frame(frame, a, logo, nav, titles, body)
 }
 
 /// The seven checks of the score as one bar of 100 points, each part as wide as the points it

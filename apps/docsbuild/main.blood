@@ -1,12 +1,12 @@
 namespace docsbuild
 
 // Builds the docs into an output folder with blood-web: one HTML page per file in content/, plus
-// the home page and a search index. `pagelib.frame` draws the frame and web_build writes the files.
+// the home page and a search index. `pagelib.frame` draws the frame and web.build writes the files.
 
 /// Where the public copy of the site lives, for sitemap.xml and robots.txt.
 priv const ORIGIN: str = "https://blooddocs.dev"
 
-/// The files in assets/ a page can ask for. web_build gives each a name with its hash.
+/// The files in assets/ a page can ask for. web.build gives each a name with its hash.
 priv fn scripts() -> Vec<str> { ["site.js", "reference.js", "fast.js", "demos.js", "bench.js", "runner.js", "stage.js", "track.js", "tour.js", "play.js", "changes.js", "talk.js", "keys.js", "source.js", "hemo.js", "hemo.wasm", "hemo-mark.png"] }
 
 /// The files of a page that runs `names` after site.js, then keys.js, the keyboard shortcuts, and
@@ -20,8 +20,8 @@ priv fn files(css: str, js: Map<str, str>, names: [str]) -> pagelib.Assets {
     pagelib.Assets { dir: "/assets/", css: [css.clone()], scripts: all, hemo_mark: js.lookup("hemo-mark.png") ?? "", hemo_js: js.lookup("hemo.js") ?? "", hemo_wasm: js.lookup("hemo.wasm") ?? "" }
 }
 
-/// Writes a gzip copy beside each large file web_build wrote, which the server sends when it can.
-pub fn pack_large(dist: str, rep: web_build.BuildReport, more: [str]) needs { std.sys.Fs } fails { std.sys.IoError } {
+/// Writes a gzip copy beside each large file web.build wrote, which the server sends when it can.
+pub fn pack_large(dist: str, rep: web.build.Report, more: [str]) needs { std.sys.Fs } fails { std.sys.IoError } {
     let rels: Vec<str> = []
     for p in rep.pages { if p.html_bytes > 200000 { rels.push(p.out_rel.clone()) } }
     for m in more { rels.push(m.clone()) }
@@ -95,7 +95,7 @@ pub fn home_body(home: str, logo: str) -> str {
 /// A page that fills the window and has no sidebar: the tour or the playground. `pages/SLUG.html`
 /// is its body, `tail` goes after it, and `docs` is the address of the docs that the tour's links
 /// use when another host name serves it.
-priv fn app_page(root: str, shell: pagelib.Shell, a: pagelib.Assets, logo: str, docs: str, tail: str) -> web.Document needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
+priv fn app_page(root: str, shell: pagelib.Shell, a: pagelib.Assets, logo: str, docs: str, tail: str) -> str needs { std.sys.Fs } fails { std.sys.IoError, std.Malformed } {
     let html = read_text(std.path.join(std.path.join(root, "pages"), "${shell.current}.html"))?
     let body = html.replace("{{VERSION}}", shell.version).replace("{{DOCS}}", docs).replace("{{LOGO}}", logo).replace("{{HEMO_MARK}}", a.hemo_mark)
     let page = "$body$tail"
@@ -149,7 +149,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     std.sys.write_text(std.path.join(dist, "assets/blooddoc.css"), hemopedia.CSS)?
     std.sys.write_text(std.path.join(dist, "assets/blooddoc.js"), hemopedia.JS)?
 
-    let ws = web_build.Site.new(dist)
+    let ws = web.build.Site.new(dist)
     ws.origin = ORIGIN
     // The docs server sets its own headers.
     ws.emit_cf_headers = false
@@ -187,7 +187,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
             let tail = if is_tour { json_script("tour-data", lessons)? } else { "" }
             // The MCP server reads the lessons from here when it starts.
             if is_tour { ws.add_raw("tour/lessons.json", lessons) }
-            ws.add_page(if is_tour { "/tour/" } else { route }, app_page(root, shell, a, logo, docs, tail)?)
+            ws.add_html(if is_tour { "/tour/" } else { route }, app_page(root, shell, a, logo, docs, tail)?)
             index.push(Entry { t: page.title.clone(), s: page.section.clone(), u: docslib.page_href(page.slug), x: page.description.clone() })
             continue
         }
@@ -195,7 +195,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
             let html = if page.slug == "changes" { changes_html(site, abouts, history) } else { read_text(std.path.join(std.path.join(root, "pages"), "${page.slug}.html"))?.replace("{{VERSION}}", version) }
             shell.body_class = if page.slug == "changes" { "wide" } else { "home" }
             let body = if page.script == "" { "$html$bench_data" } else { html }
-            ws.add_page(route, pagelib.frame(shell, files(css, js, [if page.script != "" { page.script.clone() } else { "bench.js" }]), logo, nav, titles) { v => raw(mut v, body) })
+            ws.add_html(route, pagelib.frame(shell, files(css, js, [if page.script != "" { page.script.clone() } else { "bench.js" }]), logo, nav, titles) { v => raw(mut v, body) })
             index.push(Entry { t: page.title.clone(), s: page.section.clone(), u: "${page.slug}.html", x: page.description.clone() })
             if page.slug == "changes" { changes_entries(site, history, mut index) }
             continue
@@ -212,7 +212,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         shell.body_class = if is_ref { if docslib.is_module(page.slug) { "ref-page std-page" } else { "ref-page" } } else { "" }
         // The Reference page stands alone: the top bar leads to it, and it is the list itself.
         if page.slug == "reference" { shell.body_class = "ref-page standalone" }
-        ws.add_page(route, pagelib.frame(shell, files(css, js, extra), logo, nav, titles) { v => article(mut v, page, version, r, prev, next) })
+        ws.add_html(route, pagelib.frame(shell, files(css, js, extra), logo, nav, titles) { v => article(mut v, page, version, r, prev, next) })
     }
     // The tour used to be two pages and then tour.html, Missing features was called Not yet, and Defaults was a page whose facts now sit with what they are about.
     ws.add_raw("learn.html", redirect("tour/", "A tour of Blood", [], ""))
@@ -253,7 +253,7 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     for kind in pagelib.PACKAGE_PAGES {
         sources.push(SourcePage { page: "packages/$kind", title: "Package site: $kind", url: "packages/", files: existing(root, pagelib.package_sources(kind)) })
     }
-    ws.add_page("/", pagelib.frame(pagelib.Shell { title: "Blood docs", description, current: "", version: version.clone(), body_class: "home", sources: home_files }, files(css, js, ["fast.js", "demos.js"]), logo, nav, titles) { v => raw(mut v, body) })
+    ws.add_html("/", pagelib.frame(pagelib.Shell { title: "Blood docs", description, current: "", version: version.clone(), body_class: "home", sources: home_files }, files(css, js, ["fast.js", "demos.js"]), logo, nav, titles) { v => raw(mut v, body) })
 
     let rep = ws.build()?
     let large = write_sources(root, dist, sources)?
