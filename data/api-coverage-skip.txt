@@ -1,0 +1,14 @@
+# Added or changed public items that deploy/api-coverage.sh doesn't ask a written page for, one per
+# line with the reason. A name ending in .* covers everything under it. Each entry needs a reason a
+# reader would accept, and the pull request for the release lists the ones it adds.
+
+# 0.0.28
+ui.engine.*  # the ui engine's own state and wheel plumbing; apps use v.scroll and v.list, which Native UI covers
+tls.ServerConfig.validate  # for writing a tls.Tls backend, which no page covers; Security covers choosing one
+tls.ServerKey.expose_secret  # for writing a tls.Tls backend, which no page covers; Security covers choosing one
+mcp.http.Server.request_id  # no page covers mcp.http yet; Batteries lists the package
+mcp.http.Server.with_session  # no page covers mcp.http yet; Batteries lists the package
+mcp.oauth.MetadataCandidate  # no page covers mcp.oauth yet; Batteries lists the package
+mcp.oauth.protected_resource_metadata_candidates  # no page covers mcp.oauth yet; Batteries lists the package
+mcp.tasks.encode_detailed_task  # no page covers mcp.tasks yet; Batteries lists the package
+otel.HistogramDataPoint.from_cumulative  # no page covers otel metrics yet; Logging covers spans and log export
