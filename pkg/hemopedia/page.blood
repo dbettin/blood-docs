@@ -397,6 +397,14 @@ pub fn page(html: str, o: Options) -> str {
     render(h[0..start], blocks, ents, o)
 }
 
+/// The index's rows for one section, under a heading with how many items it has.
+priv fn push_group(mut out: std.bytes.Bytes, kind: str, id: str, title: str, n: u64, rows: [u8]) {
+    if n == 0 { return }
+    out.push_str("<tbody><tr class=\"bd-group\"><th colspan=\"3\" scope=\"rowgroup\"><a class=\"bd-kind k-$kind\" href=\"#$id\">$title</a><b>$n</b></th></tr>")
+    out.push_bytes(rows)
+    out.push_str("</tbody>")
+}
+
 /// A link to a section in the index, with how many items it has.
 priv fn push_chip(mut out: std.bytes.Bytes, kind: str, id: str, title: str, n: u64) {
     if n > 0 { out.push_str("<a class=\"bd-chip\" href=\"#$id\"><span class=\"bd-kind k-$kind\">$title</span><b>$n</b></a>") }
@@ -405,6 +413,7 @@ priv fn push_chip(mut out: std.bytes.Bytes, kind: str, id: str, title: str, n: u
 priv fn render(before: [u8], blocks: [Block], ents: [Entry], o: Options) -> str {
     // The index: every top-level item with its kind and first sentence, by section.
     let index = std.bytes.Bytes.new()
+    let rows = std.bytes.Bytes.new()
     let kinds = std.bytes.Bytes.new()
     let total: u64 = 0
     let kind = ""
@@ -415,6 +424,8 @@ priv fn render(before: [u8], blocks: [Block], ents: [Entry], o: Options) -> str 
         match b {
             .Heading { id, title, .. } => {
                 push_chip(mut kinds, kind, section_id, section_title, count)
+                push_group(mut index, kind, section_id, section_title, count, rows.view_of())
+                rows.clear()
                 kind = kind_of(id)
                 section_id = id.clone()
                 section_title = title.clone()
@@ -424,9 +435,10 @@ priv fn render(before: [u8], blocks: [Block], ents: [Entry], o: Options) -> str 
                 let x = ents[k]
                 let (_, doc) = split_sig(x.body)
                 let one = first_sentence(doc)
-                index.push_str("<tr data-n=\"${attr_escape(std.text.ascii_lower_str(x.name))}\"><td><span class=\"bd-kind k-$kind\">$kind</span></td><td><a href=\"#${x.id}\">${attr_escape(shorter(x.name, o.prefixes))}</a>")
-                if !x.members.is_empty() { index.push_str(" <span class=\"bd-count\">+${x.members.len()}</span>") }
-                index.push_str("</td><td>${if one == "" { "<span class=\"bd-none\">No description.</span>" } else { one }}</td></tr>")
+                rows.push_str("<tr data-n=\"${attr_escape(std.text.ascii_lower_str(x.name))}\"><td><a href=\"#${x.id}\">${attr_escape(shorter(x.name, o.prefixes)).replace(".", ".<wbr>").replace("_", "_<wbr>")}</a></td><td>${if one == "" { "<span class=\"bd-none\">No description.</span>" } else { one }}</td><td>")
+                let n = x.members.len()
+                if n > 0 { rows.push_str("<span class=\"bd-count\" title=\"$n more inside\">+$n</span>") }
+                rows.push_str("</td></tr>")
                 count += 1
                 total += 1 + x.members.len()
             }
@@ -434,6 +446,7 @@ priv fn render(before: [u8], blocks: [Block], ents: [Entry], o: Options) -> str 
         }
     }
     push_chip(mut kinds, kind, section_id, section_title, count)
+    push_group(mut index, kind, section_id, section_title, count, rows.view_of())
 
     let out = std.bytes.Bytes.with_capacity(before.len() * 2 + index.len())
     out.push_bytes(before)
@@ -441,9 +454,9 @@ priv fn render(before: [u8], blocks: [Block], ents: [Entry], o: Options) -> str 
     out.push_str("<h2 id=\"all-items\">All items</h2><div class=\"bd-glance\"${if o.build == "" { "" } else { " data-build=\"${attr_escape(o.build)}\"" }}><div class=\"bd-glance-top\">")
     out.push_str("<input type=\"search\" class=\"bd-filter\" placeholder=\"Filter $total items\" aria-label=\"Filter $total items\" autocomplete=\"off\" spellcheck=\"false\" hidden><div class=\"bd-chips\">")
     out.push_bytes(kinds.view_of())
-    out.push_str("</div></div><table class=\"bd-index\"><tbody>")
+    out.push_str("</div></div><table class=\"bd-index\"><colgroup><col><col><col></colgroup>")
     out.push_bytes(index.view_of())
-    out.push_str("</tbody></table></div>\n")
+    out.push_str("</table></div>\n")
     kind = ""
     for b in blocks {
         match b {
