@@ -423,6 +423,8 @@ pub fn changes_html(site: hemopedia.text.Site, abouts: Map<str, str>, h: docslib
     let newest = h.releases[0].version.clone()
     let u = h.unreleased
     out.push_str("<main id=\"main\" class=\"content changes-page\">\n  <div class=\"page-head\"><div class=\"eyebrow\">Releases</div></div>\n  <h1>Changelog</h1>\n  <p class=\"lede\">Changelog for the latest release of Blood. We track releases daily. Pick a release to see what changed in the language, the standard library and the packages that come with Blood. These docs match Blood ${site.version}.</p>\n")
+    // news.js shows the switch for its popup. Without the script there is no popup to switch.
+    out.push_str("  <p class=\"news-pref\" hidden><label><input type=\"checkbox\" role=\"switch\" id=\"news-pref\"> Show what's new when a release comes out</label><span class=\"news-pref-note\" aria-live=\"polite\"></span></p>\n")
     if h.held != "" {
         out.push_str("  <aside class=\"callout note\"><p>")
         hemopedia.text.push_esc(mut out, h.held)
@@ -457,6 +459,61 @@ pub fn changes_html(site: hemopedia.text.Site, abouts: Map<str, str>, h: docslib
     }
     out.push_str("  <p class=\"fine\">The notes are the Blood project's own. The command-line tools built in Blood have a <a href=\"changelog.html\">separate changelog</a>.</p>\n</main>\n")
     hemopedia.text.to_text(out)
+}
+
+/// What the popup on every docs page shows once per release: news.js reads it from whats-new.json.
+/// `summary` is HTML, `docs` the release these docs match, and `url` the release on the changelog.
+@derive(std.Json)
+pub struct WhatsNew { pub version: str, pub date: str, pub title: str, pub summary: str, pub docs: str, pub url: str }
+
+/// The entry for `version` under "Major features by release" on the releases page, written by
+/// hand: the title after its date, and its list as Markdown. Both are "" when it has none yet.
+pub fn feature_summary(releases_md: str, version: str) -> (str, str) {
+    let open = "<summary><b>$version</b> · "
+    let lines: Vec<str> = []
+    for l in releases_md.lines() { lines.push(l.clone()) }
+    for i in 0..lines.len() {
+        if !lines[i].starts_with(open) { continue }
+        let head = lines[i][open.len()..lines[i].len()].clone().replace("</summary>", "")
+        let dot = head.find(" · ") ?? head.len()
+        let title = if dot < head.len() { head[dot + " · ".len()..head.len()].trim().clone() } else { "" }
+        let items: Vec<str> = []
+        for j in i + 1..lines.len() {
+            if lines[j].starts_with("</details>") { break }
+            items.push(lines[j].clone())
+        }
+        return (title, std.text.join(items, "\n").trim().clone())
+    }
+    ("", "")
+}
+
+/// A summary from a release's API diff, for a release the releases page doesn't describe yet.
+/// It names the new std modules and packages, and which packages changed their API.
+pub fn summary_from_diff(abouts: Map<str, str>, r: docslib.Release) -> str {
+    let out: Vec<str> = []
+    for m in r.new_std {
+        let about = abouts.lookup(m) ?? ""
+        out.push("- `std.$m` is new.${if about == "" { "" } else { " ${about.trim()}" }}")
+    }
+    let changed: Vec<str> = []
+    for l in packages_of(r) {
+        if l.is_new { out.push("- `${l.name}` is a new package. ${about_text(l)}") } else { changed.push("`${l.name}`") }
+    }
+    if changed.len() == 1 { out.push("- ${changed[0]} changes its public API.") }
+    if changed.len() > 1 { out.push("- ${changed.len()} packages change their public API: ${std.text.join(changed, ", ")}.") }
+    if r.has_diff && r.added.len() + r.changed.len() + r.removed.len() > 0 {
+        out.push("- In std, ${plural(r.added.len(), "signature is", "signatures are")} new, ${r.changed.len()} changed and ${r.removed.len()} removed.")
+    }
+    std.text.join(out, "\n")
+}
+
+/// The popup's data for the newest release.
+pub fn whats_new(site: hemopedia.text.Site, abouts: Map<str, str>, h: docslib.History, releases_md: str) -> WhatsNew {
+    let r = h.releases[0]
+    let (title, md) = feature_summary(releases_md, r.version)
+    let list = if md == "" { summary_from_diff(abouts, r) } else { md }
+    let summary = if list == "" { "" } else { hemopedia.text.render(site, hemopedia.text.Doc { slug: "releases" }, list).html }
+    WhatsNew { version: r.version.clone(), date: r.date.clone(), title, summary, docs: site.version.clone(), url: "changes.html#${anchor_of(r.version)}" }
 }
 
 /// One search entry per release, and one for each std module or package that was new in it.
