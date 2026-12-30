@@ -31,6 +31,13 @@ test "a labelled release note becomes a label with one item per sentence" {
     assert split_items(notes) == "- **`pkg/tls` fixes**\n  - Adds `a. B`.\n  - `pkg/quic` needs e.g. more.\n  - Done.\n- plain. Line."
 }
 
+test "a migration sheet loses its section numbers and lists removed symbols in a table" {
+    let notes = "## 1. Upgrade commands\n### 5.1 `tls` (#1)\n### Removed (2)\n- `a.B` — use `a.C`.\n- `a.D` (#9) — use `a.E | F`.\n\nAfter."
+    assert is_sheet("# Upgrading to Blood 0.0.28\n")
+    assert !is_sheet("# Blood 0.0.26\n")
+    assert tidy_sheet(notes, "0.0.28") == "## Upgrade commands\n### `tls` (#1)\n### Removed (2)\n| Removed | Use instead |\n|---|---|\n| `a.B` | `a.C`. |\n| `a.D` | `a.E \\| F`. (#9) |\n\nAfter."
+}
+
 priv fn source_paths(slug: str, file: str) -> Vec<str> {
     let out: Vec<str> = []
     for x in sources_for(slug, file, "", "0.0.28") { out.push(x.path.clone()) }

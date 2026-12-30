@@ -906,6 +906,13 @@ html.js article:not(.tabbed) .pane ~ .pane { display: none; }
 .rel-panel details[open] > summary { border-bottom: 1px solid var(--line); }
 /* Std modules and libraries: a name on the left, then what was added, changed and removed. */
 .rel-libs > ul { margin-bottom: 16px; }
+.rel-notes table { margin: 14px 0 28px; }
+.rel-notes td { overflow-wrap: anywhere; }
+.rel-notes td:first-child { width: 34%; }
+@media (max-width: 720px) { .rel-notes thead { display: none; } .rel-notes table, .rel-notes tbody, .rel-notes tr, .rel-notes td { display: block; width: auto; } .rel-notes td:first-child { width: auto; padding-bottom: 0; } }
+.rel-more summary { font-size: 14px; color: var(--ink-2); }
+.rel-syms { list-style: none; margin: 0; padding: 14px 18px; columns: 2 240px; column-gap: 28px; font-size: 13px; }
+.rel-syms li { break-inside: avoid; margin: 0 0 4px; overflow-wrap: anywhere; }
 .rel-libs strong a { color: var(--ink); }
 .rel-libs strong a:hover { color: var(--red-ink); }
 .rel-libs .rel-items { display: grid; grid-template-columns: 8ch minmax(0, 1fr); gap: 0 12px; }
