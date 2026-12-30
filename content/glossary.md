@@ -89,6 +89,10 @@ To build a program on one kind of machine for another, such as an arm64 Linux pr
 
 ## D
 
+### Data race
+
+Two threads touching the same memory at the same time, with at least one of them writing. Blood refuses to compile a task that changes a local declared outside it. <span class="more">[Data races](blood-vs-go#data-races) · [Wikipedia: Data race](https://en.wikipedia.org/wiki/Race_condition#Data_race)</span>
+
 ### defer
 
 Code that runs when its block ends, including after a `return` or a failure. `errdefer` runs only after a failure. <span class="more">[defer and errdefer](defer) · [The Go Blog: Defer, panic and recover](https://go.dev/blog/defer-panic-and-recover)</span>
@@ -125,6 +129,10 @@ A service whose operations are C functions. Each one names its C symbol after `=
 
 ## F
 
+### fails
+
+The part of a function's first line that lists the failures it can raise, as in `fails { TooLong }`. Each caller handles them or lists them in its own `fails`. <span class="more">[Effects in signatures](function-effects#fails) · [The Swift Programming Language: Error handling](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/errorhandling/)</span>
+
 ### Failure
 
 A problem the program should expect, such as a missing file. The function lists it in `fails`, and the caller has to handle it or pass it on. <span class="more">[Errors](errors) · [Joe Duffy: The error model](https://joeduffyblog.com/2016/02/07/the-error-model/)</span>
@@ -138,6 +146,10 @@ Foreign function interface: calling C code from Blood, or Blood from C. <span cl
 ### Generic
 
 Code written once for many types. `Vec<T>` is generic: `T` stands for whatever the list holds. <span class="more">[Generic functions](generic-functions) · [Go tutorial: Getting started with generics](https://go.dev/doc/tutorial/generics)</span>
+
+### Grant
+
+Approval in your workspace for a dependency of a dependency to use capabilities. A package you didn't add yourself gets none without one, even when the package that pulls it in has them. <span class="more">[Granting access](capabilities#granting-access) · [Deno: Security and permissions](https://docs.deno.com/runtime/fundamentals/security/)</span>
 
 ## H
 
@@ -237,6 +249,10 @@ A value that may be missing: `.Some(3)` or `.None`. Blood uses it where other la
 
 The place a view points into. The compiler works this out, so you never write a lifetime as you would in Rust. <span class="more">[Where views come from](ownership#where-views-come-from) · [The Rust Book: Lifetimes](https://doc.rust-lang.org/book/ch10-03-lifetime-syntax.html)</span>
 
+### Overflow
+
+A result too big or too small for its type, such as `250 + 10` in a `u8`. Blood traps on it in every build, release builds included. `@overflow(wrap)` or a `wrapping_` method makes it wrap instead. <span class="more">[Arithmetic is checked](basics#arithmetic-is-checked) · [Wikipedia: Integer overflow](https://en.wikipedia.org/wiki/Integer_overflow)</span>
+
 ### Owner
 
 The one binding responsible for a value. Blood frees the value when that binding goes out of scope, unless you moved the value somewhere else first. <span class="more">[Owners and borrows](ownership#owners-and-borrows) · [The Rust Book: Ownership rules](https://doc.rust-lang.org/book/ch04-01-what-is-ownership.html#ownership-rules)</span>
@@ -321,6 +337,10 @@ The system a program is built for, such as Linux, Windows or WebAssembly. <span 
 
 A piece of work that can run at the same time as others. <span class="more">[Running tasks](structured-concurrency#running-tasks) · [Tokio tutorial: Spawning](https://tokio.rs/tokio/tutorial/spawning)</span>
 
+### Toolchain
+
+One installed version of the `blood` command and its standard library. `blood toolchain use {{VERSION}}` pins a project to it, and `blood` switches to the pinned version whenever you work in that project. <span class="more">[blood toolchain](cli#toolchain) · [rustup: Overrides](https://rust-lang.github.io/rustup/overrides.html)</span>
+
 ### Trait
 
 A set of functions a type can implement. A type with the `Ord` trait can be compared and sorted. <span class="more">[Traits](generics-traits#traits) · [The Swift Programming Language: Protocols](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/protocols)</span>
@@ -333,11 +353,19 @@ A bug that stops the program and prints where, such as an index out of range. <s
 
 LLVM's full name for a target, such as `aarch64-unknown-linux-gnu`. It names the CPU, the vendor, the system and the C library. `--target` takes a triple as well as a short name like `linux-arm64`. <span class="more">[Pick a target](cross-compile-overview#pick-a-target) · [Clang: Target triple](https://clang.llvm.org/docs/CrossCompilation.html#target-triple)</span>
 
+### Tuple
+
+A few values grouped without a name, such as the `(u64, u64)` a function returns. You read them with `.0` and `.1`, or take them apart with `let (lo, hi) = ...`. <span class="more">[Tuples](types#tuples) · [The Rust Book: The tuple type](https://doc.rust-lang.org/book/ch03-02-data-types.html#the-tuple-type)</span>
+
 ### Typed hole
 
 A placeholder such as `?1: u64` that you write where code is missing. The compiler lists the variables that would fit there. <span class="more">[Typed holes](diagnostics#typed-holes) · [GHC User's Guide: Typed holes](https://downloads.haskell.org/ghc/latest/docs/users_guide/exts/typed_holes.html)</span>
 
 ## V
+
+### Variant
+
+One of the choices of an enum, written with a leading dot, such as `.None` or `.Circle(5)`. A variant can carry data. <span class="more">[Enums](types#enums) · [Wikipedia: Tagged union](https://en.wikipedia.org/wiki/Tagged_union)</span>
 
 ### View
 

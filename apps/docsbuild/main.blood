@@ -179,6 +179,11 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
     let abouts = module_abouts(if std.sys.Fs.exists(modules)? { read_text(modules)? } else { "" })
     let index: Vec<Entry> = []
     let sources: Vec<SourcePage> = []
+    // Every written page links its first mention of each glossary term to the term's entry.
+    let terms: Vec<Term> = []
+    for page in pages {
+        if page.slug == "glossary" { terms = glossary_terms(hemopedia.text.render(site, hemopedia.text.Doc { slug: "glossary" }, page.body).html) }
+    }
     for i in 0..pages.len() {
         let page = pages[i]
         let route = "/${page.slug}.html"
@@ -214,8 +219,10 @@ priv fn build(root: str, dist: str, docs: str) -> u64 needs { std.sys.Fs, std.sy
         }
         let rendered = hemopedia.text.render(site, hemopedia.text.Doc { slug: from.clone() }, page.body)
         // Search index: one entry per page and per heading, with nearby text, before a std page's
-        // list of items goes in.
+        // list of items or the glossary links go in.
         if from == page.slug { search_entries(page, rendered.html, mut index) }
+        // The std reference's prose is about its API: "origin" there is a URL's.
+        if !page.is_ref { rendered.html = link_terms(rendered.html, terms, page.slug == "glossary") }
         let r = with_list(page.slug, move rendered)
         let prev: Option<view Page> = if i > 0 { pages.get_view(i - 1) } else { .None }
         let next = pages.get_view(i + 1)
