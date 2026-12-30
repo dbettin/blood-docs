@@ -79,3 +79,29 @@ test "a README's alpha status line marks the package early, wherever else alpha 
     assert !readme_says_alpha("# csv\n\n**Status:** stable\n\nSorts alpha before beta.\n")
     assert !readme_says_alpha("# x\n\nThe alpha channel is kept.\n")
 }
+
+test "left out: a copy of Blood, or more packages than the limit, not counting programs in folders" {
+    let blood: Set<str> = Set.new()
+    let found: Vec<(str, Manifest)> = [("r", named("app", true))]
+    for i in 0..19 {
+        let _ = blood.insert("b$i")
+        found.push(("r/third/b$i", named("b$i", false)))
+    }
+    // 19 packages named like Blood's are the repository's own.
+    assert left_out(found, "r", blood) == ""
+    found.push(("r/third/json", named("json", false)))
+    let _ = blood.insert("json")
+    assert left_out(found, "r", blood) == "it holds a copy of Blood"
+
+    // 100 packages to list, and 50 programs in folders that aren't listed: kept. One more goes.
+    let big: Vec<(str, Manifest)> = [("r", named("app", true))]
+    for i in 0..99 { big.push(("r/lib$i", named("lib$i", false))) }
+    for i in 0..50 { big.push(("r/tools/t$i", named("t$i", true))) }
+    assert left_out(big, "r", Set.new()) == ""
+    big.push(("r/lib99", named("lib99", false)))
+    assert left_out(big, "r", Set.new()) == "101 packages, more than 100"
+}
+
+priv fn named(name: str, program: bool) -> Manifest {
+    Manifest { name: name.clone(), doc: "", program, caps: [], caps_open: false, deps: [], native: false }
+}
