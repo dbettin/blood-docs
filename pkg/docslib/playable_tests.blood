@@ -25,3 +25,9 @@ test "a name can't interpolate, and code with nothing to run says so" {
     assert playable("test \"costs $$five\" {}").contains(r#"write_out("costs \u{24}five")"#)
     assert playable("fn f() {}\n").contains(NOTHING_TO_RUN)
 }
+
+test "code that can lift the compile limits is refused" {
+    assert refusal("@budget(max_steps: 9)\nconst X: u64 = 1") != ""
+    assert refusal("@deriver\nfn d() {}") != ""
+    assert refusal("@derive(Show)\nstruct P { x: u8 }") == ""
+}

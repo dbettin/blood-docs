@@ -50,12 +50,6 @@ test "compiler logs report the user's line numbers" {
     assert clean_log(raw) == "error at main.blood:3:3\n   --> main.blood:10:1\n    |\n 10 | fn x()\n  1 | y\n"
 }
 
-test "code that can lift the compile limits is refused" {
-    assert refusal("@budget(max_steps: 9)\nconst X: u64 = 1") != ""
-    assert refusal("@deriver\nfn d() {}") != ""
-    assert refusal("@derive(Show)\nstruct P { x: u8 }") == ""
-}
-
 test "a run's status comes from wasmtime's exit and stderr" {
     let ok = run_of(.Code { code: 0 }, false, "hi\n", "warn\n", 12)
     assert ok.status == "ok" && ok.exit_code == 0 && ok.stdout == "hi\n" && ok.stderr == "warn\n" && ok.ms == 12

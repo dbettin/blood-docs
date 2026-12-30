@@ -6,6 +6,15 @@ namespace docslib
 /// What the playground runs on a program, as arguments to `blood`, in order.
 pub const PLAY_STEPS: [str; 2] = ["check", "build play.main --target wasm32-wasip1 -o play.wasm"]
 
+/// Why the playground won't build `code`, or "". `@budget` raises the compiler's own step limit
+/// and `@deriver` runs the visitor's code inside the compiler.
+pub fn refusal(code: str) -> str {
+    if code.contains("@budget") || code.contains("@deriver") {
+        return "the playground doesn't build programs that use @budget or @deriver; try this one on your own machine"
+    }
+    ""
+}
+
 const NOTHING_TO_RUN: str = "It compiles. There is no main or test here, so nothing ran."
 
 /// Whether `code` matches `/\bfn main\(/`.

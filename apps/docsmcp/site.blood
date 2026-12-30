@@ -378,15 +378,6 @@ fn run_wasm(play: Play) -> Run needs { std.sys.Fs, std.sys.Process } fails { std
     run_of(exit, timed_out, output_of(out_file), output_of(err_file), ms)
 }
 
-/// Why the playground won't build `code`, or "". `@budget` raises the compiler's own step limit
-/// and `@deriver` runs the visitor's code inside the compiler.
-pub fn refusal(code: str) -> str {
-    if code.contains("@budget") || code.contains("@deriver") {
-        return "the playground doesn't build programs that use @budget or @deriver; try this one on your own machine"
-    }
-    ""
-}
-
 /// Writes the program, or its tests as one, into the sandboxed `play` package and builds it to
 /// wasm32-wasip1. `deps` are the packages it adds, already checked by `docslib.play_deps`.
 pub fn compile(play: Play, code: str, deps: [str]) -> Built needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError } {
@@ -437,7 +428,7 @@ pub fn checked(code: str, deps_header: str, community: [docslib.PlayPackage]) ->
         return .Err((422, "X-Blood-Deps takes up to ${docslib.MAX_PLAY_DEPS} of Blood's own packages that need no capabilities: ${std.text.join(docslib.PLAY_DEPS.to_vec(), ", ")}$extra"))
     }
     if utf16_len(code) > MAX_PROGRAM { return .Err((413, "program too long (32 KB max)")) }
-    let why = refusal(code)
+    let why = docslib.refusal(code)
     if why != "" { return .Err((422, why)) }
     .Ok(deps)
 }
