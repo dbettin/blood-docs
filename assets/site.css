@@ -850,6 +850,9 @@ html.js article:not(.tabbed) .pane ~ .pane { display: none; }
 .content details.rel[open] > summary::after { content: "−"; }
 .content details.rel > summary b { color: var(--red-ink); font-weight: 500; }
 .content details.rel > ul { margin: 0; padding: 4px 18px 14px 38px; }
+.content details.older { margin: 34px 0; background: none; }
+.content details.older > :not(summary) { margin-left: 18px; margin-right: 18px; }
+.content details.older .anchor { display: none; }
 
 .hero-hemo canvas { display: block; width: 100%; height: 100%; }
 @keyframes lt-blink { 0%, 94%, 100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }

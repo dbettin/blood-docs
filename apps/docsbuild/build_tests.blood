@@ -57,3 +57,28 @@ test "a std page starts with the std files its items come from, most items first
     let http = sources_for("http", "content/http.md", "", "0.0.26")
     assert http[0].url == "/packages/src/p/http/" && http[1].path == "content/http.md"
 }
+
+/// Known bugs and upgrading with `n` upgrade sections, after `fold_upgrades`.
+priv fn upgrades(n: u64) -> pagelib.Rendered {
+    let html = "<h2 id=\"upgrading\">Upgrading</h2>"
+    let toc: Vec<pagelib.TocEntry> = [pagelib.TocEntry { depth: 2, id: "upgrading", html: "Upgrading" }]
+    for i in 0..n {
+        html.push("<h3 id=\"to-$i\">To $i</h3>")
+        toc.push(pagelib.TocEntry { depth: 3, id: "to-$i", html: "To $i" })
+    }
+    html.push("<h2 id=\"next\">Next</h2><h3 id=\"sub\">Sub</h3>")
+    toc.push(pagelib.TocEntry { depth: 2, id: "next", html: "Next" })
+    toc.push(pagelib.TocEntry { depth: 3, id: "sub", html: "Sub" })
+    fold_upgrades(pagelib.Rendered { html, toc })
+}
+
+test "upgrade sections past the newest five go in a fold, in the contents too" {
+    let five = upgrades(5)
+    assert !five.html.contains("<details") && five.toc.len() == 8
+    let seven = upgrades(7)
+    assert seven.html.contains("To 4</h3><details class=\"rel older\" id=\"older-releases\"><summary>Older releases…</summary>\n<h3 id=\"to-5\">")
+    assert seven.html.contains("To 6</h3></details>\n<h2 id=\"next\">")
+    let ids: Vec<str> = []
+    for t in seven.toc { ids.push(t.id.clone()) }
+    assert std.text.join(ids, " ") == "upgrading to-0 to-1 to-2 to-3 to-4 older-releases next sub"
+}

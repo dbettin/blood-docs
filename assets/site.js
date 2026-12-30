@@ -56,6 +56,15 @@
   oldId()
   addEventListener('hashchange', oldId)
 
+  // A link to the older releases, or to one of them, opens their fold.
+  const openOlder = () => {
+    const el = location.hash && document.getElementById(decodeURIComponent(location.hash.slice(1)))
+    const fold = el && el.closest('details.older')
+    if (fold && !fold.open) { fold.open = true; el.scrollIntoView() }
+  }
+  openOlder()
+  addEventListener('hashchange', openOlder)
+
   // A button after each heading copies the address of its section.
   const linkIcon = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7 0l3-3a5 5 0 0 0-7-7l-1 1"/><path d="M14 10a5 5 0 0 0-7 0l-3 3a5 5 0 0 0 7 7l1-1"/></svg>'
   for (const h of $$('.content :is(h2, h3)[id]')) {
