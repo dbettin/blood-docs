@@ -61,6 +61,29 @@ while !token.is_cancelled() { work_a_bit() }
 
 `token.cancel()` cancels that scope from inside it. `token.wait()` parks until the scope is cancelled, and `token.wait_timeout(ns)` gives up after `ns` nanoseconds and returns `false`.
 
+A helper deep in a call chain may not have the token, or `std.tasks.Tasks` in its `needs`. It can call `std.tasks.scope_cancelled()` instead, which reads the same flag and returns `false` outside any scope:
+
+```blood
+pub fn count_until_cancelled(limit: u64) -> u64 {
+    let n: u64 = 0
+    while n < limit && !std.tasks.scope_cancelled() { n += 1 }
+    n
+}
+
+test "a loop stops at its next check" {
+    provide { std.tasks.Tasks.Deterministic } {
+        assert count_until_cancelled(10) == 10
+        let n = scope {
+            std.tasks.scope_token().cancel()
+            count_until_cancelled(10)
+        }
+        assert n == 0
+    }
+}
+```
+
+`std.tasks.scope_watches(tok)` returns `true` when cancelling `tok` reaches the code that calls it. It's for code that runs its own wait loop, such as a poller, and wants to know whether a cancel will wake it.
+
 ## Stopping tasks from outside
 
 A `std.tasks.CancelSource` is a cancel signal that doesn't belong to any scope. Hand it to the tasks that should stop, and call `cancel()` when it's time. A shutdown flag for a set of workers is the usual case:
@@ -92,7 +115,35 @@ test "one signal stops every worker" {
 }
 ```
 
-A `CancelSource` is linear. Each handle you make with `share()` must be given back with `CancelSource.close`, and the last `close` frees it. The compiler refuses a `close` while a token borrowed from that handle is still in use.
+A `CancelSource` is linear. Each handle you make with `share()` must be given back with `CancelSource.close`, and the last `close` frees it. The compiler refuses a `close` while a token borrowed from that handle is still in use. `stop.is_cancelled()` reads the signal from the source itself.
+
+## Cleanup after a cancel
+
+A cancelled task still runs its `defer` and `errdefer` blocks on the way out:
+
+```blood
+pub fn save(log: std.sync.Mutex<Vec<str>>) needs { std.tasks.Tasks } fails { std.tasks.Cancelled } {
+    defer log.with { mut v => v.push("file closed") }
+    std.tasks.sleep(std.time.millis(50))?
+    log.with { mut v => v.push("saved") }
+}
+
+test "a cancelled task closes its file" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let log = std.sync.Mutex.new(Vec.new<str>())
+        scope {
+            std.tasks.scope_token().cancel()
+            save(log) catch { std.tasks.Cancelled { .. } => () }
+        }
+        let lines = std.sync.Mutex.into_inner(move log)
+        assert lines.len() == 1 && lines[0] == "file closed"
+    }
+}
+```
+
+Cleanup sometimes has to wait, to flush a buffer or send a goodbye to a server. Since 0.0.27, a built program keeps the cancel out of `defer` and `errdefer`. A `std.tasks.sleep` there waits its full time. `for_n_unordered` runs every index, and a socket read or write finishes. To put a limit on a slow cleanup, open a new `scope` or `with_timeout` inside it. A cancel of that new scope still stops its own waits.
+
+`blood test` runs `Deterministic` tests as fibers in Blood's VM, and there the cancel does reach a `sleep` inside `defer`, which fails with `Cancelled`. Write cleanup that handles that failure, as `sleep(d) ?? ()` does, and it behaves the same in a test and in a program.
 
 ## What a cancel wakes
 

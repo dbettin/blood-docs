@@ -3,7 +3,7 @@ title: Async and waiting tasks
 description: Blood has no async runtime. A task that waits keeps its OS thread, and about 250 tasks can wait at once.
 ---
 
-You can't write `async fn` in Blood 0.0.26: the compiler rejects it as a syntax error. There's no `await` either, and nothing like Go's goroutines. A task that waits for a timer, a lock or another server blocks, and it keeps a whole OS thread until the wait ends. In return, no function has to be marked `async`. Any function can wait, and you call it the same way from a task or from `main`.
+You can't write `async fn` in Blood 0.0.28: the compiler rejects it as a syntax error. There's no `await` either, and nothing like Go's goroutines. A task that waits for a timer, a lock or another server blocks, and it keeps a whole OS thread until the wait ends. In return, no function has to be marked `async`. Any function can wait, and you call it the same way from a task or from `main`.
 
 ## About 250 tasks can wait at once
 
@@ -14,7 +14,7 @@ You can't write `async fn` in Blood 0.0.26: the compiler rejects it as a syntax 
 <div><b>Queued</b><div class="lane fn" style="--w:75%">747</div><p>Waiting for one of the 253 to finish</p></div>
 </figure>
 
-In a test on a 4-CPU machine with Blood 0.0.26, 1,000 tasks were forked that all waited on one channel, and only 253 of them started. The rest queue until one of those finishes. If the 253 are waiting for something a queued task was going to send, the program hangs.
+In a test on a 4-CPU machine with Blood 0.0.28, 1,000 tasks were forked that all waited on one channel, and only 253 of them started. The rest queue until one of those finishes. If the 253 are waiting for something a queued task was going to send, the program hangs.
 
 [Issue #1881](https://github.com/anomalyco/blood/issues/1881) is the open request to fix this.
 
@@ -37,7 +37,7 @@ In a test on a 4-CPU machine with Blood 0.0.26, 1,000 tasks were forked that all
 
 ## What's missing
 
-| Feature | In Blood 0.0.26 |
+| Feature | In Blood 0.0.28 |
 |---|---|
 | `async` and `await` | Not in the language |
 | Tasks that wait without holding a thread | Not yet. Requested in [#1881](https://github.com/anomalyco/blood/issues/1881) and [#6506](https://github.com/anomalyco/blood/issues/6506), which is waiting on a decision. |

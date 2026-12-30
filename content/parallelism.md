@@ -65,7 +65,7 @@ test "edit disjoint chunks in parallel" {
 
 `par_for_chunks_mut` lets many threads write to one array without locks. Each worker gets its own chunk, and the checker can prove the chunks don't overlap. A `chunk_len` of 0 traps.
 
-These functions take `[T]`. In 0.0.26, a value typed `view Vec<T>`, such as a parameter declared that way, needs `.view_of()` first: `std.tasks.par_map(xs.view_of(), f)`.
+These functions take `[T]`. In 0.0.28, a value typed `view Vec<T>`, such as a parameter declared that way, needs `.view_of()` first: `std.tasks.par_map(xs.view_of(), f)`.
 
 ## Running indices with a worker limit
 
@@ -90,9 +90,28 @@ test "side effects only" {
 
 The limit must be at least 1; both functions declare `requires max_concurrency > 0`. Each worker takes the next free index when it finishes one, so uneven work balances itself.
 
+## One call per worker
+
+Sometimes each worker should set itself up once and then pull work from a shared queue, such as a channel or an atomic index. `std.tasks.parallel_for(workers, f)` calls `f(w)` once for each worker number `w` in `0..workers`. `std.tasks.run_workers(workers, f)` does the same and returns what each call returned, in worker order. Worker 0 runs on the calling thread.
+
+```blood
+test "one call per worker" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let seen = std.sync.Atomic.new(0u64)
+        std.tasks.parallel_for(4) { w => let _ = seen.fetch_or(1u64 << w, .Relaxed) }
+        assert seen.load(.SeqCst) == 0b1111
+
+        let names = std.tasks.run_workers(3) { w => "worker $w" }
+        assert names.len() == 3 && names[2] == "worker 2"
+    }
+}
+```
+
+Both run every worker even if the scope is cancelled. Past 64 workers, some workers share a thread and run one after another, so a worker mustn't wait for another worker to do something.
+
 ## What workers can reach
 
-A worker can use only `shareable` services and thread-safe state like `Atomic` and `Mutex`. To call C from a worker, declare the C functions in a [`shareable extern service`](ffi#calling-c-from-worker-threads); an `extern service` without `shareable` is refused there. When it waits on a channel, a lock or most `std.sys` I/O, the worker gives up its slot in the pool so other work can run. Most `std.os` calls and C calls hold on to the slot instead, so keep them out of hot parallel loops.
+A worker can use only `shareable` services and thread-safe state like `Atomic` and `Mutex`. To call C from a worker, declare the C functions in a [`shareable extern service`](ffi#calling-c-from-worker-threads); an `extern service` without `shareable` is refused there. When it waits on a channel, a lock or most `std.sys` I/O, the worker gives up its slot in the pool so other work can run. Most `std.os` calls and C calls hold on to the slot instead, so keep them out of hot parallel loops. On Linux and macOS the pool can [lend a spare slot](schedulers#pooltasks) while one of those calls blocks, but only up to a limit.
 
 ## Pool size
 
