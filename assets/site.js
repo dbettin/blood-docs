@@ -39,7 +39,7 @@
     if (!btn) return
     const src = btn.closest('figure, .tab-panel')?.querySelector('pre')
     if (!src) return
-    navigator.clipboard?.writeText(src.innerText.replace(/\n$/, '')).then(() => flash(btn), () => flash(btn, 'select'))
+    navigator.clipboard?.writeText(src.textContent.replace(/\n$/, '')).then(() => flash(btn), () => flash(btn, 'select'))
   })
 
   // Headings with an apostrophe used to get ids such as #how-it-39-s-built. An old link like

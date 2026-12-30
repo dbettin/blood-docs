@@ -22,3 +22,10 @@ test "Go and TypeScript strings can use backticks" {
     assert highlight(r#"func f() error { return `a"b` }"#, "go") == r#"<span class="t-kw">func</span> <span class="t-fn">f</span>() <span class="t-ty">error</span> { <span class="t-kw">return</span> <span class="t-str">`a"b`</span> }"#
     assert highlight(r#"const s: string = `hi ${n}`"#, "ts") == r#"<span class="t-kw">const</span> s: <span class="t-ty">string</span> = <span class="t-str">`hi ${n}`</span>"#
 }
+
+test "lines_into wraps each line, carries a span across a line feed and keeps the text" {
+    let out = std.bytes.Bytes.new()
+    lines_into(mut out, b"fn f() {\n    <span class=\"t-str\">\"a\n\tb\"</span> x.y(z, \"..\")\n}")
+    let html = std.text.from_utf8_lossy(out.view_of())
+    assert html == "<span class=\"ln\" style=\"--i:0\">fn f() {\n</span><span class=\"ln\" style=\"--i:4\"><span class=\"in\">    </span><span class=\"t-str\">\"a</span>\n</span><span class=\"ln\" style=\"--i:4\"><span class=\"t-str\"><span class=\"in\">\t</span>b\"</span> x.<wbr>y(<wbr>z, \"..\")\n</span><span class=\"ln\" style=\"--i:0\">}</span>"
+}
