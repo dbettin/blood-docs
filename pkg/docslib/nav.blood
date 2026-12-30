@@ -85,7 +85,7 @@ pub fn nav() -> Vec<Section> {
             pages: ["std", "batteries", "files-processes", "json", "logging", "dates-random-hashing", "command-line-apps", "native-ui", "http", "sql", "text-formats", "retries", "grpc"]
             groups: [("files-processes", "Guides")]
         },
-        section("Performance", ["benchmarks", "tools", "performance"]),
+        section("Performance", ["performance-overview", "benchmarks", "tools", "performance"]),
         section("Cross-compile", ["targets", "webassembly"]),
         section("FFI", ["ffi"]),
         section("Agents", ["with-agents", "mcp", "agent-skill", "blood-guide"]),
@@ -247,7 +247,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "simulation" => "Simulation",
         "comptime" => "Comptime",
         "cli" => "blood commands",
-        "packages-overview" | "effects-overview" | "memory-overview" | "concurrency-overview" | "testing-overview" | "compiler-overview" | "libraries-overview" => "Overview",
+        "packages-overview" | "effects-overview" | "memory-overview" | "concurrency-overview" | "testing-overview" | "compiler-overview" | "performance-overview" | "libraries-overview" => "Overview",
         "package-format" => "Package format",
         "documenting" => "Doc comments",
         "tools" => "Tools",
