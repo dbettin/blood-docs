@@ -12,7 +12,7 @@
         <button role="tab" aria-selected="false" data-tab="term">Terminal</button>
         <button role="tab" aria-selected="false" data-tab="mcp">MCP</button>
       </div>
-      <div class="tab-panel" data-tab="mcp" hidden><pre>claude mcp add --transport http blood-docs https://blooddocs.dev/mcp</pre><button class="copy" type="button">copy</button></div>
+      <div class="tab-panel" data-tab="mcp" hidden><pre>claude mcp add --transport http blood-docs https://mcp.blooddocs.dev/mcp</pre><button class="copy" type="button">copy</button></div>
       <div class="tab-panel" data-tab="term" hidden><pre>curl -fsSL https://blood-lang.org/install.sh | sh
 export PATH="$HOME/.blood/bin:$PATH"
 blood new hello && cd hello && blood test</pre><button class="copy" type="button">copy</button></div>
@@ -236,7 +236,7 @@ test "a locked balance never decreases" (seed: u64, mut random: std.Tape) {
           <p>Connect your agent to this site and it can search these docs, read the tour, and compile and run Blood {{VERSION}} before it shows you any code. One command in OpenCode, Amp or Claude Code, one click in Grok Build or VS Code.</p>
         </div>
         <div class="agent-mcp-use">
-          <div class="tab-panel"><pre>https://blooddocs.dev/mcp</pre><button class="copy" type="button">copy</button></div>
+          <div class="tab-panel"><pre>https://mcp.blooddocs.dev/mcp</pre><button class="copy" type="button">copy</button></div>
           <div class="agent-actions"><a class="act" href="mcp.html">Set it up →</a>
             <span class="mcp-clients mcp-logos">
               <a href="mcp.html#opencode" title="OpenCode"><span class="ed-icon opencode"></span><span class="sr-only">OpenCode</span></a>

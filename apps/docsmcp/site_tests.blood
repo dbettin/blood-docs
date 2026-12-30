@@ -12,14 +12,23 @@ test "site paths resolve safely" {
     assert site_path("/.env", "")? == "/.env.html"
 }
 
-test "a tour host name gets the tour as its home page" {
-    let tours = ["tour.example.com"]
-    assert home_for("/index.html", "tour.example.com", tours) == "/tour/index.html"
-    assert home_for("/index.html", "Tour.Example.com:8000", tours) == "/tour/index.html"
-    assert home_for("/index.html", "docs.example.com", tours) == "/index.html"
-    assert home_for("/index.html", "tour.example.com.evil", tours) == "/index.html"
-    assert home_for("/basics.html", "tour.example.com", tours) == "/basics.html"
+test "a host name in homes gets its own home page" {
+    let homes = [("tour.example.com", "/tour/index.html"), ("play.example.com", "/playground.html")]
+    assert home_for("/index.html", "tour.example.com", homes) == "/tour/index.html"
+    assert home_for("/index.html", "Tour.Example.com:8000", homes) == "/tour/index.html"
+    assert home_for("/index.html", "play.example.com", homes) == "/playground.html"
+    assert home_for("/index.html", "docs.example.com", homes) == "/index.html"
+    assert home_for("/index.html", "tour.example.com.evil", homes) == "/index.html"
+    assert home_for("/basics.html", "tour.example.com", homes) == "/basics.html"
     assert home_for("/index.html", "tour.example.com", []) == "/index.html"
+}
+
+test "a host name in folders gets its own folder" {
+    let folders = [("mcp.example.com", "/srv/sdk")]
+    assert folder_for("mcp.example.com", "dist", folders) == "/srv/sdk"
+    assert folder_for("MCP.example.com:443", "dist", folders) == "/srv/sdk"
+    assert folder_for("docs.example.com", "dist", folders) == "dist"
+    assert folder_for("mcp.example.com.evil", "dist", folders) == "dist"
 }
 
 test "traversal stays inside the site folder" {

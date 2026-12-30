@@ -451,20 +451,31 @@ pub fn build_response(body: [u8], deps_header: str) -> http.Response needs { Bui
     }
 }
 
-/// The file a host name's home page is. The names in `tour_hosts` get the tour, so that a name
-/// such as `tour.example.com` opens it; every other path is the same file as on the docs.
-pub fn home_for(path: str, host: str, tour_hosts: [str]) -> str {
+/// The page a host name's home page is. `homes` pairs host names with pages, so that a name such as
+/// `tour.example.com` opens the tour; every other path is the same file as on the docs.
+pub fn home_for(path: str, host: str, homes: [(str, str)]) -> str {
     if path != "/index.html" { return path.clone() }
     let name = std.text.ascii_lower_str(host.split(":")[0].trim())
-    for h in tour_hosts { if std.text.ascii_lower_str(h) == name { return "/tour/index.html" } }
+    for (h, page) in homes { if std.text.ascii_lower_str(h) == name { return page.clone() } }
     path.clone()
 }
 
-/// A file from `dist` for `req`, or the not-found page.
-fn static_response(dist: str, req: http.Request, tour_hosts: [str]) -> http.Response needs { std.sys.Fs } {
+/// The folder a host name's files come from: its own in `folders`, such as another project's docs
+/// site, else `dist`.
+pub fn folder_for(host: str, dist: str, folders: [(str, str)]) -> str {
+    let name = std.text.ascii_lower_str(host.split(":")[0].trim())
+    for (h, dir) in folders { if std.text.ascii_lower_str(h) == name { return dir.clone() } }
+    dist.clone()
+}
+
+/// A file for `req` from its host's folder, falling back to `dist`, or the not-found page.
+fn static_response(dist: str, req: http.Request, homes: [(str, str)], folders: [(str, str)]) -> http.Response needs { std.sys.Fs } {
     let accept = req.header("accept") ?? ""
     let path = site_path(std.text.from_utf8_lossy(req.path()), accept) catch { std.Malformed { .. } => return not_found() }
-    path = home_for(path, req.header("host") ?? "", tour_hosts)
+    let host = req.header("host") ?? ""
+    path = home_for(path, host, homes)
+    // A home page on the package site isn't in `dist`, so the browser goes there instead.
+    if path.starts_with("/packages/") { return http.Response.text(302, "").with_header("location", path) }
     if path.contains("\u{0}") { return not_found() }
     // docsbuild writes a compressed copy beside large files.
     if !path.ends_with(".gz") && (req.header("accept-encoding") ?? "").contains("gzip") {
@@ -473,7 +484,11 @@ fn static_response(dist: str, req: http.Request, tour_hosts: [str]) -> http.Resp
             return http.Response.bytes(200, move packed).with_content_type(content_type(path)).with_header("content-encoding", "gzip").with_header("vary", "accept-encoding").with_header("cache-control", docslib.cache_control(path))
         } catch { std.sys.IoError { .. } => {} } // most files have none
     }
-    let body = std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found() }
+    // A host with its own folder still gets the docs' files it doesn't have, such as /mcp.html.
+    let folder = folder_for(host, dist, folders)
+    let body = std.sys.Fs.read("$folder$path") catch { std.sys.IoError { .. } => {
+        std.sys.Fs.read("$dist$path") catch { std.sys.IoError { .. } => return not_found() }
+    } }
     http.Response.bytes(200, move body).with_content_type(content_type(path)).with_header("cache-control", docslib.cache_control(path))
 }
 
@@ -485,7 +500,7 @@ const ROUTE_MCP: u32 = 3
 /// `http.Exchange` beneath it), which answers the other methods on `mcp_path`. (The package
 /// answers 400 before this for targets it refuses, such as a `%2F` or a malformed `%` escape in
 /// the path.)
-pub layer SiteFiles(move dist: str, move mcp_path: str, move tour_hosts: Vec<str>): http.Exchange needs { http.Exchange, std.sys.Fs } {
+pub layer SiteFiles(move dist: str, move mcp_path: str, move homes: Vec<(str, str)>, move folders: Vec<(str, str)>): http.Exchange needs { http.Exchange, std.sys.Fs } {
     fn routes(mut b: http.RouterBuilder) fails { http.RouteConflict } {
         // Not the endpoint's own routes: its POST route would run tools on the reactor thread.
         b.add_with_plan(.Post, mcp_path, ROUTE_MCP, http.BodyPlan.Worker { max_bytes: .Some(MAX_BODY) })?
@@ -500,7 +515,7 @@ pub layer SiteFiles(move dist: str, move mcp_path: str, move tour_hosts: Vec<str
             }
             return http.Exchange.handle(meta, mut req, body)
         }
-        .Reply(static_response(dist, req, tour_hosts))
+        .Reply(static_response(dist, req, homes, folders))
     }
 
     ..
@@ -528,7 +543,7 @@ pub layer PlayBuilds(move dist: str, move mcp: bloody_mcp.http.Options): http.Wo
     fn handle(_meta: http.RequestMeta, mut req: http.Request, _body: http.CompletedBody) -> http.Outcome {
         if req.route_id() == ROUTE_MCP { return .Reply(mcp_response(req, mcp)) }
         // Builds only for the exact URL; with a query it looks for a file.
-        if !req.query().is_empty() { return .Reply(static_response(dist, req, [])) }
+        if !req.query().is_empty() { return .Reply(static_response(dist, req, [], [])) }
         .Reply(build_response(req.body_bytes(), req.header("x-blood-deps") ?? ""))
     }
 }

@@ -23,7 +23,7 @@ Agents that write Blood from memory get it wrong, because the language changes w
 <p><b>Endpoint</b> <span>Streamable HTTP · MCP 2026-07-28 · no sign‑in</span></p>
 
 ```text
-https://blooddocs.dev/mcp
+https://mcp.blooddocs.dev/mcp
 ```
 
 </div>
@@ -43,7 +43,7 @@ https://blooddocs.dev/mcp
 ### OpenCode
 
 ```sh
-opencode mcp add blood-docs --global --url https://blooddocs.dev/mcp
+opencode mcp add blood-docs --global --url https://mcp.blooddocs.dev/mcp
 ```
 
 Leave out `--global` to add it to one project only. Then run `opencode mcp list`, which shows `✓ blood-docs  connected`. Right after you add the server the list can still be empty, so run it again after a few seconds.
@@ -56,7 +56,7 @@ To add it by hand, put this in `~/.config/opencode/opencode.json`:
 {
   "mcp": {
     "servers": {
-      "blood-docs": { "type": "remote", "url": "https://blooddocs.dev/mcp" }
+      "blood-docs": { "type": "remote", "url": "https://mcp.blooddocs.dev/mcp" }
     }
   }
 }
@@ -65,13 +65,13 @@ To add it by hand, put this in `~/.config/opencode/opencode.json`:
 ### Amp
 
 ```sh
-amp mcp add blood-docs https://blooddocs.dev/mcp
+amp mcp add blood-docs https://mcp.blooddocs.dev/mcp
 ```
 
 ### Claude Code
 
 ```sh
-claude mcp add --transport http blood-docs https://blooddocs.dev/mcp
+claude mcp add --transport http blood-docs https://mcp.blooddocs.dev/mcp
 ```
 
 Add `--scope user` to have it in every project.
@@ -87,7 +87,7 @@ The app asks before it adds the server. To add it by hand, put this in `~/.curso
 ```json
 {
   "mcpServers": {
-    "blood-docs": { "url": "https://blooddocs.dev/mcp" }
+    "blood-docs": { "url": "https://mcp.blooddocs.dev/mcp" }
   }
 }
 ```
@@ -95,19 +95,19 @@ The app asks before it adds the server. To add it by hand, put this in `~/.curso
 In the terminal:
 
 ```sh
-grok mcp add --transport http blood-docs https://blooddocs.dev/mcp
+grok mcp add --transport http blood-docs https://mcp.blooddocs.dev/mcp
 ```
 
 ### VS Code
 
-<p class="mcp-install"><a href="vscode:mcp/install?%7B%22name%22%3A%22blood-docs%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fblooddocs.dev%2Fmcp%22%7D">Add to VS Code</a></p>
+<p class="mcp-install"><a href="vscode:mcp/install?%7B%22name%22%3A%22blood-docs%22%2C%22type%22%3A%22http%22%2C%22url%22%3A%22https%3A%2F%2Fmcp.blooddocs.dev%2Fmcp%22%7D">Add to VS Code</a></p>
 
 For one project only, put this in `.vscode/mcp.json`:
 
 ```json
 {
   "servers": {
-    "blood-docs": { "type": "http", "url": "https://blooddocs.dev/mcp" }
+    "blood-docs": { "type": "http", "url": "https://mcp.blooddocs.dev/mcp" }
   }
 }
 ```
@@ -118,7 +118,7 @@ Add this to `~/.codex/config.toml`:
 
 ```toml
 [mcp_servers.blood-docs]
-url = "https://blooddocs.dev/mcp"
+url = "https://mcp.blooddocs.dev/mcp"
 ```
 
 ### Other clients
@@ -128,7 +128,7 @@ Most clients read an `mcpServers` block like this one:
 ```json
 {
   "mcpServers": {
-    "blood-docs": { "type": "http", "url": "https://blooddocs.dev/mcp" }
+    "blood-docs": { "type": "http", "url": "https://mcp.blooddocs.dev/mcp" }
   }
 }
 ```
@@ -181,7 +181,7 @@ Every page of the site has a View source button, the `</>` beside the theme butt
 
 ## The package index
 
-The [package index](packages/) has its own server at `https://blooddocs.dev/packages/mcp`, set up the same way. Use it to find a package and read its code before you add it:
+The [package index](packages/) has its own server at `https://mcp.blooddocs.dev/packages/mcp`, set up the same way. Use it to find a package and read its code before you add it:
 
 | Tool | What it does |
 |---|---|
@@ -196,7 +196,7 @@ The [package index](packages/) has its own server at `https://blooddocs.dev/pack
 The API tools cover community packages whose repositories are listed for an API reference. [Publish a package](packages/publish.html#get-an-api-reference) says how to get a repository listed.
 
 ```sh
-claude mcp add --transport http blood-packages https://blooddocs.dev/packages/mcp
+claude mcp add --transport http blood-packages https://mcp.blooddocs.dev/packages/mcp
 ```
 
 ## Build your own server

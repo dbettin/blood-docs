@@ -14,13 +14,14 @@ printf 'Package {\n    name: "play"\n    entry: "play.main"\n    caps: [.Stdio]\
 { echo 'namespace play'; cat "$dir/main.blood"; } > "$dir/warm/main.blood"
 (cd "$dir/warm" && "$BLOOD" build play.main --target wasm32-wasip1 -o play.wasm)
 
-TOUR_HOSTS=tour.localhost "$1" site "$port" dist & server=$!
+TOUR_HOSTS=tour.localhost PLAY_HOSTS=play.localhost SDK_HOSTS=sdk.localhost "$1" site "$port" dist & server=$!
 trap 'kill $server; rm -rf "$dir"' EXIT
 for i in $(seq 50); do curl -sf -o /dev/null "$u/" && break; sleep 0.2; done
 
 curl -sf "$u/conventions.html" | grep -q 'Project conventions'; echo "page ok"
 curl -sf "$u/source/content/conventions.md.html" | grep -q 'class="src-view"'; curl -sf "$u/source/index.json" | grep -q '"apps/docsmcp/sdk.blood"'; echo "view source ok"
 curl -sf "$u/tour/" | grep -q 'id="tour-data"'; curl -sf -H 'Host: tour.localhost' "$u/" | grep -q 'id="tour-data"'; echo "tour ok"
+curl -sf -H 'Host: play.localhost' "$u/" | cmp -s - dist/playground.html; curl -s -o /dev/null -w '%{redirect_url}' -H 'Host: sdk.localhost' "$u/" | grep -q '/packages/gh/dbettin/bloody-mcp/'; echo "home pages ok"
 curl -sf --data-binary "@$dir/main.blood" "$u/api/build" | head -c 4 | od -An -c | grep -q 'a   s   m'; echo "playground ok"
 curl -sf "$u/mcp" -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
   -H 'MCP-Protocol-Version: 2026-07-28' -H 'Mcp-Method: tools/call' -H 'Mcp-Name: search_docs' \
