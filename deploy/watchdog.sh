@@ -78,3 +78,32 @@ else
   echo "skip: blood-web.yml isn't on the default branch yet"
 fi
 
+
+# 5. The server writes /disk.json every 15 minutes. The docs and package sites share its disk,
+# and a package scan builds a second copy of the package site before swapping it in.
+gb() { awk -v b="$1" 'BEGIN { printf "%.1f GB", b / 1e9 }'; }
+disk=$(curl -fsS --retry 3 --max-time 60 "$site/disk.json" || true)
+checked=$(printf '%s' "$disk" | jq -r '.checked // empty' 2>/dev/null || true)
+ok= body=
+if [ -z "$checked" ] || [ "$(age "$checked")" -ge "$(hours 2)" ]; then
+  body="$site/disk.json was last written at ${checked:-an unknown time}. The server writes it every 15 minutes:
+
+    systemctl status blood-docs-disk.timer blood-docs-disk.service
+
+This issue closes once it's written again."
+else
+  free=$(printf '%s' "$disk" | jq .free)
+  left=$(( free - $(printf '%s' "$disk" | jq .scan_needs) ))
+  if [ "$left" -ge 1000000000 ]; then
+    ok="$(gb "$free") free on the server, $(gb "$left") once a package scan is under way"
+  else
+    body="The server has $(gb "$free") free. The next package scan builds a copy of the package site before swapping it in, which leaves $(gb "$left"). Below 1 GB, a scan or a playground build can fail, and both sites share the disk.
+
+See what is using it:
+
+    sudo du -sh /var/lib/blood-packages/* /var/lib/blood-docs/state/* | sort -h
+
+This issue closes once there is room again."
+  fi
+fi
+report "The server is running out of disk space" "$ok" "$body"
