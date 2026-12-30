@@ -30,6 +30,7 @@ pub fn content_type(path: str) -> str {
     if ext == ".svg" { return "image/svg+xml" }
     if ext == ".woff2" { return "font/woff2" }
     if ext == ".png" { return "image/png" }
+    if ext == ".webp" { return "image/webp" }
     if ext == ".wasm" { return "application/wasm" }
     if ext == ".md" { return "text/markdown; charset=utf-8" }
     if ext == ".txt" { return "text/plain; charset=utf-8" }

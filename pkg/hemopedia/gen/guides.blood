@@ -81,7 +81,7 @@ priv fn resolve(target: str, dir: str, o: Options, pages: Map<str, str>, mut fil
 /// `line` with its relative links resolved: Markdown's and, on a site with guides, raw HTML's.
 priv fn relink(line: str, dir: str, o: Options, pages: Map<str, str>, mut files: Vec<str>) -> str {
     let kinds: Vec<(str, str)> = [("](", ")")]
-    if !pages.is_empty() { kinds.push((" href=\"", "\"")); kinds.push((" src=\"", "\"")) }
+    if !pages.is_empty() { kinds.push((" href=\"", "\"")); kinds.push((" src=\"", "\"")); kinds.push((" srcset=\"", "\"")) }
     let out = ""
     let at: u64 = 0
     loop {
@@ -93,8 +93,8 @@ priv fn relink(line: str, dir: str, o: Options, pages: Map<str, str>, mut files:
         }
         if close == "" { break }
         let end = line.find_from(close, start) catch { NotFound => break }
-        // A Markdown link can have a title after its target.
-        let to = if close == ")" { line.find_from(" ", start) ?? end } else { end }
+        // A Markdown link can have a title after its target, and a srcset a size.
+        let to = if close == ")" || line[at..start].ends_with(" srcset=\"") { line.find_from(" ", start) ?? end } else { end }
         if to > end { to = end }
         out.push(line[at..start])
         out.push(resolve(line[start..to].clone(), dir, o, pages, mut files))

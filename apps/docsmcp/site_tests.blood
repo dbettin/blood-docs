@@ -41,6 +41,7 @@ test "traversal stays inside the site folder" {
 test "content types follow the extension" {
     assert content_type("/x.woff2") == "font/woff2"
     assert content_type("/x.md") == "text/markdown; charset=utf-8"
+    assert content_type("/x.webp") == "image/webp"
     assert content_type("/x.wasm") == "application/wasm"
     assert content_type("/x") == "application/octet-stream"
     assert extname("/a.b/c") == ""

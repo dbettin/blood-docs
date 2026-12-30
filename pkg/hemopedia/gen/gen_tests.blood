@@ -103,9 +103,9 @@ test "a guide's links stay in the site when their target has a page, and its ima
     let pages: Map<str, str> = Map.new()
     for (path, slug) in [("docs/http.md", "http"), ("pkg/thing/http", "thing-http"), ("README.md", "index")] { pages.insert(path.clone(), slug.clone()) }
     let files: Vec<str> = []
-    let md = page_markdown("# Clients\n\n[a](http.md#serving) [b](../pkg/thing/http/) [c](../README.md \"Home\") [d](../bench/x.rs) [e](https://x.org/a.md) [f](#here)\n![g](img/a.png) <img src=\"img/a.png\"> <a href=\"http.md\">h</a>\n```rust\nlet a = \"[x](http.md)\"\n```", "docs", o, pages, mut files)
-    assert md == "[a](http.html#serving) [b](thing-http.html) [c](index.html \"Home\") [d](https://github.com/me/thing/blob/v1/bench/x.rs) [e](https://x.org/a.md) [f](#here)\n![g](files/docs/img/a.png) <img src=\"files/docs/img/a.png\"> <a href=\"http.html\">h</a>\n```blood show\nlet a = \"[x](http.md)\"\n```"
-    assert files == ["docs/img/a.png"]
+    let md = page_markdown("# Clients\n\n[a](http.md#serving) [b](../pkg/thing/http/) [c](../README.md \"Home\") [d](../bench/x.rs) [e](https://x.org/a.md) [f](#here)\n![g](img/a.png) <img src=\"img/a.png\"> <source srcset=\"img/b.webp 2x\"> <a href=\"http.md\">h</a>\n```rust\nlet a = \"[x](http.md)\"\n```", "docs", o, pages, mut files)
+    assert md == "[a](http.html#serving) [b](thing-http.html) [c](index.html \"Home\") [d](https://github.com/me/thing/blob/v1/bench/x.rs) [e](https://x.org/a.md) [f](#here)\n![g](files/docs/img/a.png) <img src=\"files/docs/img/a.png\"> <source srcset=\"files/docs/img/b.webp 2x\"> <a href=\"http.html\">h</a>\n```blood show\nlet a = \"[x](http.md)\"\n```"
+    assert files == ["docs/img/a.png", "docs/img/b.webp"]
 }
 
 test "search rows for headings use the ids the rendered page has" {
