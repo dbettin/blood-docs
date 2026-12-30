@@ -37,7 +37,7 @@ pub struct Custom {
 pub fn customs() -> Vec<Custom> {
     [
         Custom { slug: "tour", title: "A tour of Blood", description: "Every lesson is a short program you can change and run.", script: "tour.js" },
-        Custom { slug: "playground", title: "Playground", description: "Write a Blood program and run it here, with nothing to install.", script: "play.js" },
+        Custom { slug: "playground", title: "Lab", description: "Write a Blood program and run it here, with nothing to install.", script: "play.js" },
         Custom { slug: "changes", title: "Changelog", description: "Pick a release to see what changed in it.", script: "changes.js" },
         Custom { slug: "benchmarks", title: "Benchmarks", description: "The Blood project publishes these timings, and this page shows all of them, including the ones Blood loses." },
     ]
@@ -345,7 +345,7 @@ pub fn nav_label(slug: str, title: str) -> str {
         "changelog" => "Tool releases",
         "introduction" => "Introduction",
         "getting-started" => "Getting started",
-        "playground" => "Playground",
+        "playground" => "Lab",
         "glossary" => "Glossary",
         "control-flow" => "Overview",
         "derive" => "Derive",

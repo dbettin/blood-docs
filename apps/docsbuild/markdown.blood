@@ -122,7 +122,7 @@ pub fn to_markdown(page: Page, known: Set<str>) -> str {
 
 /// The playground page as Markdown: it has no content of its own.
 pub fn playground_markdown(page: Page) -> str {
-    "# ${page.title}\n\n> ${page.description}\n\nThe playground page sends a program to the docs server, which compiles it with `blood build --target wasm32-wasip1` in a package with `caps: [.Stdio]` and no C symbols. The browser runs the module in a worker. Save keeps a program in the browser's local storage. Share copies a link with the program compressed after `#z=`; the server stores nothing. To run Blood yourself, install it: see [Getting started](getting-started.md).\n"
+    "# ${page.title}\n\n> ${page.description}\n\nThe Lab page sends a program to the docs server, which compiles it with `blood build --target wasm32-wasip1` in a package with `caps: [.Stdio]` and no C symbols. The browser runs the module in a worker. Save keeps a program in the browser's local storage. Share copies a link with the program compressed after `#z=`; the server stores nothing. To run Blood yourself, install it: see [Getting started](getting-started.md).\n"
 }
 
 /// The tour as Markdown, from data/tour-lessons.json: one section per lesson, deep dives included.
