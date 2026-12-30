@@ -141,7 +141,7 @@ U
 cat > /usr/local/sbin/blood-docs-email <<'U'
 #!/bin/bash
 set -euo pipefail
-to=daveb@flurrydev.ai; site=https://blood-docs.exe.xyz; last=/var/lib/blood-docs-email/version
+to=daveb@flurrydev.ai; site=https://blooddocs.dev; last=/var/lib/blood-docs-email/version
 v=$(tr -d '[:space:]' < /var/lib/blood-docs/state/dist/version.txt)
 [[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no version in the live build: $v" >&2; exit 1; }
 if [ ! -s $last ] && [ -z "${FORCE:-}" ]; then echo "$v" > $last; exit 0; fi
