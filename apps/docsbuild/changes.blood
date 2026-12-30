@@ -64,8 +64,103 @@ pub fn split_items(notes: str) -> str {
     std.text.join(out, "\n")
 }
 
-/// Links to a release's lists, with how many items each has.
-priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, std_mods: u64, libs: u64) {
+/// Whether `notes` is a release's `UPGRADE.md`, the migration sheet Blood ships in place of
+/// release notes since 0.0.27. Its sections are numbered and written for agents.
+pub fn is_sheet(notes: str) -> bool { notes.trim().starts_with("# Upgrading to") }
+
+/// A heading without its section number: `1. Upgrade commands` and `5.1 TLS` lose `1. ` and `5.1 `.
+pub fn unnumbered(head: str) -> str {
+    let s: [u8] = head
+    let i: u64 = 0
+    while i < s.len() && ((s[i] >= '0' && s[i] <= '9') || s[i] == '.') { i += 1 }
+    if i == 0 || i >= s.len() || s[i] != ' ' { return head.clone() }
+    head[i + 1..head.len()].clone()
+}
+
+/// A sheet heading as link text: no number, code marks or issue numbers.
+priv fn link_text(head: str) -> str {
+    let t = unnumbered(head).replace("`", "")
+    let at = t.find(" (#") ?? t.len()
+    t[0..at].clone()
+}
+
+/// `| ` cell text, with its pipes escaped.
+priv fn cell(text: str) -> str { text.trim().replace("|", "\\|") }
+
+/// The sheet as people read it on the changelog: headings lose their numbers, the opening line
+/// says what the sheet is, `- `sym` — text` items under Removed and Changed become tables, and a
+/// paragraph that only lists symbols becomes a list in a fold. Agents get the sheet unchanged.
+pub fn tidy_sheet(notes: str, version: str) -> str {
+    let out: Vec<str> = []
+    let section = ""
+    let rows = 0u64
+    // "Section 3" in the text names a numbered heading, which loses its number below.
+    let refs: Vec<(str, str)> = []
+    for line in notes.lines() {
+        if !line.starts_with("## ") { continue }
+        let head = line[3..line.len()].clone()
+        let num = head.split(".")[0].clone()
+        if num.len() > 0 && unnumbered(head) != head {
+            let title = unnumbered(head)
+            refs.push(("Section $num", "[${link_text(title)}](#${pagelib.slugify(pagelib.esc(title))})"))
+        }
+    }
+    for raw in notes.lines() {
+        let line = raw.clone()
+        if !raw.starts_with("#") {
+            for (from, to) in refs { line = line.replace(from, to) }
+        }
+        if line.starts_with("#") {
+            let hashes = line.find(" ") ?? 0
+            let head = unnumbered(line[hashes + 1..line.len()].clone())
+            out.push("${line[0..hashes]} $head")
+            section = if head.starts_with("Removed") { "removed" } else if head.starts_with("Changed") { "changed" } else { "" }
+            rows = 0
+            continue
+        }
+        if line.starts_with("Agent-facing migration sheet") {
+            out.push("What to change in your code to move to Blood $version. [`api-diff.txt`]($REPO/releases/download/v$version/api-diff.txt) lists every signature that changed.")
+            continue
+        }
+        let dash = line.find(" — ") ?? 0
+        if section != "" && line.starts_with("- `") && dash > 0 {
+            if rows == 0 {
+                out.push(if section == "removed" { "| Removed | Use instead |" } else { "| Symbol | What changed |" })
+                out.push("|---|---|")
+            }
+            rows += 1
+            let rest = line[dash + " — ".len()..line.len()].trim()
+            let what = if section == "removed" && rest.starts_with("use ") { rest[4..rest.len()].clone() } else { capitalized(rest) }
+            // An issue number after the symbol goes with the description, so the symbol column stays narrow.
+            let sym = line[2..dash].clone()
+            let tick = sym.find("` (") ?? sym.len()
+            let split = tick < sym.len()
+            let note = if split { " ${sym[tick + 2..sym.len()]}" } else { "" }
+            let name = if split { sym[0..tick + 1].clone() } else { sym.clone() }
+            out.push("| ${cell(name)} | ${cell(what)}$note |")
+            continue
+        }
+        if section != "" && line.starts_with("`") && line.contains("`, `") {
+            let names = line.trim().split(", ")
+            let list = std.bytes.Bytes.with_capacity(line.len() * 2)
+            list.push_str("<details class=\"rel-more\"><summary>Show all ${names.len()}</summary><ul class=\"rel-syms\">")
+            for n in names {
+                list.push_str("<li><code>")
+                pagelib.push_esc(mut list, n.replace("`", ""))
+                list.push_str("</code></li>")
+            }
+            list.push_str("</ul></details>")
+            out.push(pagelib.to_text(list))
+            continue
+        }
+        if rows > 0 && line.trim() == "" { rows = 0 }
+        out.push(line.clone())
+    }
+    std.text.join(out, "\n")
+}
+
+/// Links to a release's lists, with how many items each has. A sheet's sections get plain links.
+priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, sheet: bool, std_mods: u64, libs: u64) {
     let heads: Vec<(str, u64)> = []
     for line in notes.lines() {
         if line.starts_with("## ") { heads.push((line[3..line.len()].clone(), 0)) }
@@ -77,6 +172,12 @@ priv fn jump_links(mut out: std.bytes.Bytes, id: str, notes: str, std_mods: u64,
     }
     out.push_str("<p class=\"rel-jump\">")
     for (head, n) in heads {
+        if sheet {
+            out.push_str("<a href=\"#$id-${pagelib.slugify(pagelib.esc(head))}\">")
+            pagelib.push_esc(mut out, link_text(head))
+            out.push_str("</a>")
+            continue
+        }
         if n == 0 { continue }
         let name = std.text.lower(head)
         let slug = pagelib.slugify(pagelib.esc(head))
@@ -343,10 +444,12 @@ pub fn changes_html(site: pagelib.Site, abouts: Map<str, str>, h: docslib.Histor
         out.push_str("  <section class=\"rel-panel\" id=\"$id\">\n    <div class=\"rel-head\"><h2>Blood ${r.version}</h2><p>${r.date} · <a href=\"$REPO/releases/tag/v${r.version}\" target=\"_blank\" rel=\"noopener\">Release on GitHub<span class=\"ext\">↗</span></a></p></div>\n    ")
         let mods = std_modules(site.names, abouts, r)
         let libs = packages_of(r)
-        jump_links(mut out, id, notes_body(r.notes), mods.len(), libs.len())
+        let sheet = is_sheet(r.notes)
+        let body = if sheet { tidy_sheet(escape_tags(notes_body(r.notes)), r.version) } else { escape_tags(notes_body(r.notes)) }
+        jump_links(mut out, id, body, sheet, mods.len(), libs.len())
         out.push_str("<div class=\"rel-notes\">")
         // Heading ids repeat between releases, so each release gets its own prefix.
-        let notes = pagelib.render(site, pagelib.Doc { slug: "changes" }, split_items(escape_tags(notes_body(r.notes)))).html
+        let notes = pagelib.render(site, pagelib.Doc { slug: "changes" }, split_items(body)).html
         out.push_str(notes.replace(" id=\"", " id=\"$id-").replace("href=\"#", "href=\"#$id-"))
         out.push_str("</div>")
         api_changes(mut out, site.names, r, mods, libs)
