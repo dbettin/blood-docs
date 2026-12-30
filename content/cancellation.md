@@ -30,7 +30,7 @@ test "a slow call times out" {
 
 When time runs out, `with_timeout` cancels its block, waits for it to stop and fails with `std.tasks.Timeout`. A time of zero or less fails at once without running the block.
 
-The timer runs as a task of its own, next to the block. That needs a scheduler that really runs tasks at the same time: `PoolTasks` in a program, or `Deterministic` under `blood test`. In the playground and in a built program with `Deterministic`, tasks run one after another, so the block finishes before the timer starts. That's why this example says *run locally* instead of *run*.
+The timer runs as a task of its own, next to the block. That needs a scheduler that really runs tasks at the same time: `PoolTasks` in a program, or `Deterministic` under `blood test`. In the Lab and in a built program with `Deterministic`, tasks run one after another, so the block finishes before the timer starts. That's why this example says *run locally* instead of *run*.
 
 ## Cancelling one task
 

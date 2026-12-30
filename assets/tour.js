@@ -126,7 +126,7 @@
     clear('Press Run to compile this program to WebAssembly and run it here.')
     prev.disabled = before(i) < 0
     const nx = after(i)
-    next.querySelector('span').textContent = nx < 0 ? 'Playground' : deep && up[nx] < 0 ? `Lesson ${rank(nx)}` : 'Next'
+    next.querySelector('span').textContent = nx < 0 ? 'Lab' : deep && up[nx] < 0 ? `Lesson ${rank(nx)}` : 'Next'
     $('tp-num').textContent = label(i)
     $('tp-title').textContent = l.title
     document.title = `${l.title} · Tour · Blood docs`
@@ -157,7 +157,7 @@
 
   resetBtn.addEventListener('click', () => { drafts[cur] = original[cur]; keep(); const c = cur; cur = -1; show(c); $('learn-src').focus() })
   $('learn-src').addEventListener('input', () => { resetBtn.disabled = ed.get() === original[cur] })
-  const step = (d) => { const to = d > 0 ? after(cur) : before(cur); if (to >= 0) goto(to); else if (d > 0) location.href = href('playground') }
+  const step = (d) => { const to = d > 0 ? after(cur) : before(cur); if (to >= 0) goto(to); else if (d > 0) location.href = 'https://lab.blooddocs.dev/' }
   prev.addEventListener('click', () => step(-1))
   next.addEventListener('click', () => step(1))
   addEventListener('hashchange', () => show(fromHash()))

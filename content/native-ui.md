@@ -108,6 +108,37 @@ You set most animation in the style. `Style.transition` animates changes from on
 
 Since 0.0.28 a mouse wheel that moves in notches scrolls `v.scroll` and `v.list` smoothly, where it used to jump a whole notch at once. Each step eases to its target and stops on a whole device pixel. A trackpad still scrolls exactly as far as the fingers move, and with reduced motion on the wheel jumps as before. The curve is `motion.WheelEase` in the `motion` package, which you can use for scrolling you draw yourself.
 
+The app learns which kind of wheel it has from `ui.Input.Wheel`, whose `notch` and `page` fields say whether the delta came from a notched wheel and whether it scrolls a whole page. To drive the same easing in scrolling you draw yourself, start a `motion.WheelEase.new(from, to, scale, curve)` with offsets in logical points and `scale` device pixels per point, then call `advance(dt, catch_up)` on each frame and read `value()`. `motion.WheelCurve` picks the curve: `.Chromium` matches Chrome's notched scrolling, `.CubicBezier { x1, y1, x2, y2 }` takes your own timing over the same 100 to 200 ms, `.FastStart` is the spring `motion.WheelCurve.fast_start_spring()` returns, and `.Spring(s)` takes your own. A notch that arrives mid-flight calls `retarget(to, scale)`, which keeps the current velocity. `motion.wheel_duration(delta, scale)` gives how long a Chromium ease takes, from 200 ms for a short step down to 100 ms for a long one. `motion.device_pixel` and `motion.on_grid_or_end` snap an offset to a whole device pixel, and the second lands exactly on the end:
+
+```blood
+test "a notch eases to its target and lands on a whole pixel" {
+    let e = motion.WheelEase.new(0.0, 100.0, 2.0, .Chromium)
+    e.advance(1.0 / 60.0, false)   // the first frame sets the start time
+    e.advance(1.0 / 60.0, false)
+    assert e.value() > 0.0 && e.value() < 100.0
+    assert e.duration() > 0.1 && e.duration() <= 0.2
+    assert e.retarget(200.0, 2.0)   // another notch
+    e.advance(std.f64.INFINITY, false)   // reduced motion lands at once
+    assert e.done() && e.value() == 200.0
+    assert motion.device_pixel(10.3, 2.0) == 10.5
+    assert motion.on_grid_or_end(99.8, 100.0, 2.0) == 100.0
+}
+```
+
+A touchpad can send a delta that looks like a whole notch in the middle of a swipe. `motion.WheelDeltaKind` tells the two apart: `step(now, whole)` returns `true` while every delta in the run has been a whole notch. Once a fraction arrives, the run stays precise until the wheel has been still for `motion.WHEEL_RUN_IDLE`, half a second. `reset()` starts over:
+
+```blood
+test "a run of wheel deltas stays precise once a fraction arrives" {
+    let k = motion.WheelDeltaKind.new()
+    assert k.step(0.0, true)
+    assert !k.step(0.1, false)
+    assert !k.step(0.2, true)
+    assert k.step(0.2 + motion.WHEEL_RUN_IDLE + 0.1, true)
+    k.reset()
+    assert k is .Idle
+}
+```
+
 ## Skipping unchanged parts
 
 `draw` runs on every frame. If part of the screen depends on only a little data, wrap it in `v.memo(key, deps, body)`. That part is reused from the last frame, and `body` runs again only when `deps` changes. `body` has to be a plain `fn`. It can't capture local variables or use services, so everything it reads comes in through `deps`.

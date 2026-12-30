@@ -25,6 +25,37 @@ pub fn left_out(found: Vec<(str, Manifest)>, dir: str, blood: Set<str>) -> str {
     ""
 }
 
+/// Whether the package with this id can have a page. blood-web refuses a page path that Windows
+/// can't hold, such as a folder ending in a dot ("There-will-be-Blood."), and one refused page
+/// stops the whole site's build. This is the same rule as web.build.is_safe_rel_path.
+pub fn page_safe(id: str) -> bool {
+    for seg in id.split("/") {
+        let n = seg.len()
+        if n == 0u64 || seg == "." || seg == ".." || seg.byte(n - 1u64) == '.' || seg.byte(n - 1u64) == ' ' { return false }
+        for i in 0..n {
+            let b = seg.byte(i)
+            if b < 32u8 || b == 127u8 || b == '\\' || b == ':' || b == '<' || b == '>' || b == '"' || b == '|' || b == '?' || b == '*' { return false }
+            if b == '%' && i + 2u64 < n && seg.byte(i + 1u64) == '5' && (seg.byte(i + 2u64) == 'c' || seg.byte(i + 2u64) == 'C') { return false }
+        }
+        // Device names such as CON, aux.txt or com1 .md, whatever the case.
+        let base = seg.split(".")[0].trim_end().clone()
+        let digit = base.len() == 4u64 && base.byte(3u64) >= '1' && base.byte(3u64) <= '9'
+        for d in ["con", "prn", "aux", "nul"] { if base.len() == 3u64 && starts_ci(base, d) { return false } }
+        for d in ["com", "lpt"] { if digit && starts_ci(base, d) { return false } }
+    }
+    true
+}
+
+/// Whether `s` starts with the lowercase ASCII `prefix`, in any case.
+priv fn starts_ci(s: str, prefix: str) -> bool {
+    if s.len() < prefix.len() { return false }
+    for i in 0..prefix.len() {
+        let b = s.byte(i)
+        if (if b >= 'A' && b <= 'Z' { b + 32u8 } else { b }) != prefix.byte(i) { return false }
+    }
+    true
+}
+
 /// A clone holding more than this once it keeps only its `.blood` and `.md` files is left out, so
 /// that one repository can't fill the disk the sites share.
 priv const MAX_CLONE_BYTES: u64 = 200_000_000
@@ -523,6 +554,10 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
             // A program in a folder is part of the repository's tooling, not something to add.
             if p.m.program && p.dir != "" { continue }
             let id = "${f.full}${if p.dir == "" { "" } else { "/${p.dir}" }}"
+            if !page_safe(id) {
+                std.sys.Stdio.eprintln("pkgsgen: skipping $id: its path can't be a page on the site")
+                continue
+            }
             let here = std.path.join(dir, p.dir)
             let s = Scan { files: 0, lines: 0, items: 0, documented: 0, tests: 0, examples_dir: false }
             scan_dir(here, false, mut s)?

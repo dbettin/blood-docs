@@ -1,11 +1,11 @@
 namespace docslib
 
-// The playground's package: what POST /api/build and `docsgen runnable` write before they build.
+// The Lab's package: what POST /api/build and `docsgen runnable` write before they build.
 // A program can add some of Blood's own packages with the header `X-Blood-Deps: csv, toml`, which
 // is how the package pages' examples run. It can also add a community package from the
 // server's list of them, such as `bloody_mcp`. Only names from those lists get into the manifest.
 
-/// Blood's own packages a playground program may add: the ones in `pkg/` of Blood 0.0.26 whose
+/// Blood's own packages a Lab program may add: the ones in `pkg/` of Blood 0.0.26 whose
 /// `package.blood`, and their deps', ask for no capabilities and no C code (`ffi`). The server
 /// fetches them when it's deployed, since it builds offline.
 pub const PLAY_DEPS: [str; 59] = [
@@ -26,7 +26,7 @@ pub fn is_play_dep(name: str) -> bool {
 /// The most packages one program may add.
 pub const MAX_PLAY_DEPS: u64 = 4
 
-/// A community package a playground program may add, at the commit the package index read. The
+/// A community package a Lab program may add, at the commit the package index read. The
 /// package site lists the ones it can offer: listed for an API reference, no C code, and no
 /// dependencies beyond PLAY_DEPS.
 @derive(std.Json, Eq, Show)
@@ -48,7 +48,7 @@ pub struct PlayPackages {
     pub packages: Vec<PlayPackage>
 }
 
-/// The capabilities a community package gets in the playground. A WebAssembly program there can
+/// The capabilities a community package gets in the Lab. A WebAssembly program there can
 /// only write to stdout, so these let a package such as an MCP SDK compile without reaching
 /// anything.
 pub const PLAY_PACKAGE_CAPS: str = "[.Clock, .Random, .Scheduler]"
@@ -98,7 +98,7 @@ pub fn play_manifest(deps: [str], community: [PlayPackage]) -> str {
     out
 }
 
-/// What the playground runs for a program with `deps`, as arguments to `blood`, in order: the
+/// What the Lab runs for a program with `deps`, as arguments to `blood`, in order: the
 /// lock file first when it adds packages.
 pub fn play_steps(deps: [str]) -> Vec<str> {
     let steps: Vec<str> = if deps.is_empty() { [] } else { ["pkg lock"] }

@@ -92,6 +92,7 @@ Type=oneshot
 ExecStart=/usr/bin/systemctl try-restart blood-docs.service
 # A new build is a new folder, so it needs the disk report again.
 ExecStartPost=-/usr/bin/systemctl start --no-block blood-docs-disk.service
+ExecStartPost=-/usr/bin/systemctl start --no-block blood-docs-email.service
 U
 # The Watchdog on GitHub reads /disk.json to warn before the disk fills up. `free` is the free
 # space now. `scan_needs` is what the next package scan still has to write: it builds new src,
@@ -134,6 +135,74 @@ OnUnitActiveSec=15min
 [Install]
 WantedBy=timers.target
 U
+# When the live docs move to a new Blood version, email the release notes and the upgrade sheet
+# from the GitHub release. The first run only records the version, so a new machine sends nothing.
+# The exe.dev mail gateway only delivers to the VM's owner and team. FORCE=1 resends the current one.
+cat > /usr/local/sbin/blood-docs-email <<'U'
+#!/bin/bash
+set -euo pipefail
+to=daveb@flurrydev.ai; site=https://blooddocs.dev; last=/var/lib/blood-docs-email/version
+v=$(tr -d '[:space:]' < /var/lib/blood-docs/state/dist/version.txt)
+[[ $v =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || { echo "no version in the live build: $v" >&2; exit 1; }
+if [ ! -s $last ] && [ -z "${FORCE:-}" ]; then echo "$v" > $last; exit 0; fi
+[ "$(cat $last 2>/dev/null)" != "$v" ] || [ -n "${FORCE:-}" ] || exit 0
+rel=https://github.com/anomalyco/blood/releases
+notes=$(curl -fsS --retry 3 --max-time 60 "https://api.github.com/repos/anomalyco/blood/releases/tags/v$v" | jq -r .body)
+# Older releases have no upgrade sheet.
+upgrade=$(curl -fsSL --retry 3 --max-time 60 "$rel/download/v$v/UPGRADE.md" || echo "This release has no upgrade sheet. The changes page lists what changed.")
+# Blood's own docs: docs/ holds the guides and site/ is blood-lang.org. The release job keeps a
+# clone with every tag; it belongs to blooddocs, so read it as blooddocs.
+prev=$(cat $last 2>/dev/null || true); theirs="No earlier release to compare with."
+if [ -n "$prev" ] && [ "$prev" != "$v" ]; then
+  g() { runuser -u blooddocs -- git -c gc.auto=0 -C /var/lib/blood-docs/state/blood.git "$@"; }
+  theirs=$(g diff --stat=100 "v$prev" "v$v" -- docs site ':!site/*.css' && echo && g log --no-merges --format='- %s' "v$prev..v$v" -- docs site ':!site/*.css')
+  [ -n "$theirs" ] || theirs="Nothing changed in Blood's docs or on blood-lang.org between $prev and $v."
+fi
+body="The Blood docs now cover Blood $v.
+
+What changed in the docs: $site/changes
+The release on GitHub: $rel/tag/v$v
+
+==================== What's new ====================
+
+$notes
+
+==================== How to upgrade ====================
+
+$upgrade
+
+==================== What changed in Blood's own docs and blood-lang.org ====================
+
+$theirs"
+r=$(jq -n --arg to "$to" --arg s "Blood $v is out, and the docs cover it" --arg b "$body" '{to: $to, subject: $s, body: $b}' |
+  curl -sS --retry 3 --max-time 60 -H 'Content-Type: application/json' --data-binary @- http://169.254.169.254/gateway/email/send)
+[ "$(jq -r '.success // false' <<<"$r")" = true ] || { echo "email not sent: $r" >&2; exit 1; }
+echo "$v" > $last; echo "emailed $to about Blood $v"
+U
+chmod 755 /usr/local/sbin/blood-docs-email
+cat > /etc/systemd/system/blood-docs-email.service <<'U'
+[Unit]
+Description=Email the release notes when the docs move to a new Blood version
+After=network-online.target
+Wants=network-online.target
+[Service]
+Type=oneshot
+StateDirectory=blood-docs-email
+ExecStart=/usr/local/sbin/blood-docs-email
+U
+# Hourly, so a failed send tries again.
+cat > /etc/systemd/system/blood-docs-email.timer <<'U'
+[Unit]
+Description=Check hourly whether the docs moved to a new Blood version
+[Timer]
+OnBootSec=5min
+OnCalendar=hourly
+RandomizedDelaySec=5min
+Persistent=true
+
+[Install]
+WantedBy=timers.target
+U
 cat > /etc/systemd/system/blood-docs-restart.path <<'U'
 [Path]
 PathChanged=/var/lib/blood-docs/state/published
@@ -148,7 +217,7 @@ systemctl start blood-docs-release.service || { journalctl -u blood-docs-release
 journalctl -u blood-docs-release -n 3 --no-pager
 systemctl reset-failed blood-docs 2>/dev/null || true
 systemctl enable -q blood-docs; systemctl restart blood-docs
-systemctl enable -q --now blood-docs-release.timer blood-docs-restart.path blood-docs-disk.timer
-systemctl start blood-docs-disk.service
+systemctl enable -q --now blood-docs-release.timer blood-docs-restart.path blood-docs-disk.timer blood-docs-email.timer
+systemctl start blood-docs-disk.service; systemctl start --no-block blood-docs-email.service
 rm -rf $R/dist $R/docsmcp $R/gzlist $R.old
 sleep 2; systemctl is-active blood-docs; systemctl list-timers blood-docs-release.timer --no-pager | head -2

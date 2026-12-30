@@ -5,6 +5,9 @@ namespace pkgsbuild
 
 pub const UNOFFICIAL: str = "Unofficial. This site is a community project. It is not affiliated with, endorsed by or maintained by the Blood language project or Anomaly."
 
+/// The package site's public address, which every copy of a page names as its own.
+pub const PUBLIC: str = "https://blooddocs.dev/packages"
+
 /// One page of the package site. `md` is its Markdown twin, `/p/csv.md`, or "".
 pub struct Shell {
     pub title: str
@@ -15,6 +18,8 @@ pub struct Shell {
     pub body_class: str = ""
     /// Where the site sits under its host, such as `/packages`, or "" for the root.
     pub base: str = ""
+    /// The page's path on the site, such as `/p/csv.html`, for its public address, or "" for none.
+    pub path: str = ""
     /// When the community list was scanned, from `updated_html`, or "".
     pub updated: str = ""
     /// Whether the page has an API reference.
@@ -53,6 +58,8 @@ pub fn shell(s: Shell, f: Files, logo: str, nav: [docslib.Section], body: (mut w
         md: s.md.clone()
         json: "${s.base}/packages.json"
         json_title: "Every package as JSON"
+        url: if s.path == "" { "" } else { "$PUBLIC${s.path}" }
+        site_name: "Blood packages"
         // The docs are the site above `/packages`. A copy served on its own links to the public docs.
         docs: if s.base == "" { "https://blooddocs.dev/" } else { "/" }
         packages: "${s.base}/"

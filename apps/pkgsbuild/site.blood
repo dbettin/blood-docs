@@ -155,7 +155,7 @@ priv fn prose_page(mut ws: web.build.Site, f: Files, root: str, dist: str, base:
     let (title, description, body) = front(read_text(std.path.join(root, "content/$name.md"))?)
     let r = hemopedia.text.render(site, hemopedia.text.Doc { slug: name.clone() }, body)
     let article = "<div class=\"page-head\"><div class=\"eyebrow\">Blood packages</div></div><h1>${hemopedia.text.esc(title)}</h1><p class=\"lede\">${hemopedia.text.esc(description)}</p>\n${r.html.replace("<p>{{SCORE_PARTS}}</p>", extra)}"
-    ws.add_html("/$name.html", shell(Shell { title: "$title · Blood packages", description: description.clone(), md: "$base/$name.md", current: "${docslib.PACKAGES_URL}$name.html", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources(name) }, f, logo, nav) { v => main_html(mut v, article, r.toc) })
+    ws.add_html("/$name.html", shell(Shell { path: "/$name.html", title: "$title · Blood packages", description: description.clone(), md: "$base/$name.md", current: "${docslib.PACKAGES_URL}$name.html", body_class: "prose", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources(name) }, f, logo, nav) { v => main_html(mut v, article, r.toc) })
     write(std.path.join(dist, "$name.md"), "# $title\n\n> $description\n\n_${UNOFFICIAL}_\n\n${body.trim()}\n")?
     1
 }
@@ -327,7 +327,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
         // View source starts with the package's own files, in the source browser.
         let srcs: Vec<pagelib.SourceFile> = [pagelib.SourceFile { label: "Package source", path: "${l.name}/", url: "$base/src/${pkglib.page_path(l)}/", github: package_repo_url(l) }]
         srcs.append_move(pagelib.package_sources("package"))
-        batch.add_html("/${pkglib.page_path(l)}.html", shell(Shell { title: "${l.name} · Blood packages", description: l.about.clone(), md: md.clone(), current: if l.kind == "blood" { docslib.package_href(l.name) } else { docslib.PACKAGES_URL }, body_class: if has_api { "ref-page" } else { "" }, base: base.clone(), updated: updated.clone(), sources: srcs }, files, logo, nav) { v => main_html(mut v, article, toc) })
+        batch.add_html("/${pkglib.page_path(l)}.html", shell(Shell { path: "/${pkglib.page_path(l)}.html", title: "${l.name} · Blood packages", description: l.about.clone(), md: md.clone(), current: if l.kind == "blood" { docslib.package_href(l.name) } else { docslib.PACKAGES_URL }, body_class: if has_api { "ref-page" } else { "" }, base: base.clone(), updated: updated.clone(), sources: srcs }, files, logo, nav) { v => main_html(mut v, article, toc) })
         held += 1
         if held == BATCH {
             flush(dist, mut batch)?
@@ -365,7 +365,7 @@ priv fn build(root: str, dist: str, base: str) -> u64 needs { std.sys.Fs, std.sy
     for c in categories { cats.push_str("<option>${hemopedia.text.esc(c)}</option>") }
     let body = home.replace("{{OWN_COUNT}}", "${own.len()}").replace("{{COMMUNITY_COUNT}}", "${community.len()}").replace("{{TOTAL}}", "${all.len()}").replace("{{BLOOD}}", pkglib.BLOOD_VERSION).replace("{{UPDATED}}", if updated == "" { "" } else { "<p class=\"hero-note scanned\">Last scanned from GitHub $updated.</p>" }).replace("{{CATEGORIES}}", hemopedia.text.to_text(cats)).replace("{{OWN_CARDS}}", hemopedia.text.to_text(cards_own)).replace("{{COMMUNITY_CARDS}}", hemopedia.text.to_text(cards_community))
     let description = "Search and compare packages for the Blood language: Blood's own and community ones from GitHub, each with a score worked out from its source."
-    ws.add_html("/", shell(Shell { title: "Blood packages (unofficial)", description, body_class: "home", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources("home") }, files, logo, nav) { v => raw(mut v, body) })
+    ws.add_html("/", shell(Shell { path: "/", title: "Blood packages (unofficial)", description, body_class: "home", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources("home") }, files, logo, nav) { v => raw(mut v, body) })
 
     // The server fills this in for source pages.
     ws.add_html("/_shell.html", shell(Shell { title: "{{TITLE}}", description: "Source code of a Blood package.", body_class: "wide", base: base.clone(), updated: updated.clone(), sources: pagelib.package_sources("src") }, files, logo, nav) { v => raw(mut v, "{{BODY}}") })

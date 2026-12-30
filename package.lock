@@ -51,7 +51,7 @@ Lock {
       name: "hemopedia"
       url: "https://github.com/dbettin/hemopedia.git"
       version: "0.1.0"
-      commit: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d"
+      commit: "a7bdef1359843f23f83bf8635b5426fb955c60dc"
       hash: "blake3:926400b35d884b376c1a0a5bedeb5a9668ad33bf131b01a26ba81b59031de6de"
       path: "pkg/hemopedia"
       deps: ["hemopedia.text"]
@@ -60,7 +60,7 @@ Lock {
       name: "hemopedia.gen"
       url: "https://github.com/dbettin/hemopedia.git"
       version: "0.1.0"
-      commit: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d"
+      commit: "a7bdef1359843f23f83bf8635b5426fb955c60dc"
       hash: "blake3:a6708d9093e03c51bf3c1c26f67ea561fed7fbdeb5470dbdf57e97cc6a5db352"
       path: "pkg/hemopedia/gen"
       deps: ["hemopedia", "hemopedia.text"]
@@ -70,7 +70,7 @@ Lock {
       name: "hemopedia.mcp"
       url: "https://github.com/dbettin/hemopedia.git"
       version: "0.1.0"
-      commit: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d"
+      commit: "a7bdef1359843f23f83bf8635b5426fb955c60dc"
       hash: "blake3:046236bfef6287d5d1955cb5d7fcb4457b73ab93cd46297db339b04956cf34c5"
       path: "pkg/hemopedia/mcp"
       deps: ["bloody_mcp", "hemopedia", "jsonrpc"]
@@ -80,8 +80,8 @@ Lock {
       name: "hemopedia.text"
       url: "https://github.com/dbettin/hemopedia.git"
       version: "0.1.0"
-      commit: "05bc84f62c61c9bf8e677f5c55f5ce58d686e76d"
-      hash: "blake3:43ec6eb31e3b63ff125b5f6224bba1fb62e597d2d0dbc8e51e40ed3ecbe72fa5"
+      commit: "a7bdef1359843f23f83bf8635b5426fb955c60dc"
+      hash: "blake3:4ececbebbc1a926d5ac8ec96cf256c6b9907a42d95fd7487f97ac0ce052b8190"
       path: "pkg/hemopedia/text"
       deps: ["md"]
     }
