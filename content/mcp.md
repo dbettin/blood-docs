@@ -3,6 +3,13 @@ title: MCP server
 description: An agent connected to this server can look things up in these docs and compile and run Blood before it shows you any code.
 ---
 
+The server and the SDK it's written with are both on GitHub:
+
+<div class="mcp-source">
+<a href="https://github.com/dbettin/blood-docs/tree/main/apps/docsmcp"><b>This server</b><span>dbettin/blood-docs, in apps/docsmcp</span></a>
+<a href="https://github.com/dbettin/bloody-mcp"><b>Bloody MCP</b><span>dbettin/bloody-mcp, the SDK</span></a>
+</div>
+
 Agents that write Blood from memory get it wrong, because the language changes with every release. This server gives them the docs and the compiler of the same release, Blood {{VERSION}}. An agent can look up a signature, read a lesson of the tour, then run its program to see whether it compiles.
 
 <div class="mcp-endpoint">
@@ -15,15 +22,38 @@ https://blood-docs.exe.xyz/mcp
 </div>
 
 <div class="ed-cards mcp-clients">
+<a class="ed-card" href="#opencode"><span class="ed-head"><span class="ed-icon opencode"></span><b>OpenCode</b></span><span class="ed-chip on">One command</span></a>
 <a class="ed-card" href="#amp"><span class="ed-head"><span class="ed-icon amp"></span><b>Amp</b></span><span class="ed-chip on">One command</span></a>
 <a class="ed-card" href="#claude-code"><span class="ed-head"><span class="ed-icon claude"></span><b>Claude Code</b></span><span class="ed-chip on">One command</span></a>
-<a class="ed-card" href="#cursor"><span class="ed-head"><span class="ed-icon cursor"></span><b>Cursor</b></span><span class="ed-chip on">One click</span></a>
+<a class="ed-card" href="#grok-build"><span class="ed-head"><span class="ed-icon grok"></span><b>Grok Build</b></span><span class="ed-chip on">One click</span></a>
 <a class="ed-card" href="#vs-code"><span class="ed-head"><span class="ed-icon vscode"></span><b>VS Code</b></span><span class="ed-chip on">One click</span></a>
 <a class="ed-card" href="#codex"><span class="ed-head"><span class="ed-icon codex"></span><b>Codex</b></span><span class="ed-chip">config.toml</span></a>
 <a class="ed-card" href="#other-clients"><span class="ed-head"><span class="ed-icon json"></span><b>Other clients</b></span><span class="ed-chip">JSON</span></a>
 </div>
 
 ## Add it to your agent
+
+### OpenCode
+
+```sh
+opencode mcp add blood-docs --global --url https://blood-docs.exe.xyz/mcp
+```
+
+Leave out `--global` to add it to one project only. Then run `opencode mcp list`, which shows `✓ blood-docs  connected`. Right after you add the server the list can still be empty, so run it again after a few seconds.
+
+You need OpenCode 2, which is the npm package `@opencode/cli`. OpenCode 1 can't connect because it opens a session first.
+
+To add it by hand, put this in `~/.config/opencode/opencode.json`:
+
+```json
+{
+  "mcp": {
+    "servers": {
+      "blood-docs": { "type": "remote", "url": "https://blood-docs.exe.xyz/mcp" }
+    }
+  }
+}
+```
 
 ### Amp
 
@@ -39,11 +69,13 @@ claude mcp add --transport http blood-docs https://blood-docs.exe.xyz/mcp
 
 Add `--scope user` to have it in every project.
 
-### Cursor
+### Grok Build
 
-<p class="mcp-install"><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=blood-docs&amp;config=eyJ1cmwiOiJodHRwczovL2Jsb29kLWRvY3MuZXhlLnh5ei9tY3AifQ==">Add to Cursor</a></p>
+Cursor was renamed Grok Build in November 2026. In the desktop app, use the install link:
 
-Cursor asks before it adds the server. To add it by hand, put this in `~/.cursor/mcp.json`:
+<p class="mcp-install"><a href="cursor://anysphere.cursor-deeplink/mcp/install?name=blood-docs&amp;config=eyJ1cmwiOiJodHRwczovL2Jsb29kLWRvY3MuZXhlLnh5ei9tY3AifQ==">Add to Grok Build</a></p>
+
+The app asks before it adds the server. To add it by hand, put this in `~/.cursor/mcp.json`, the folder it kept from Cursor:
 
 ```json
 {
@@ -51,6 +83,12 @@ Cursor asks before it adds the server. To add it by hand, put this in `~/.cursor
     "blood-docs": { "url": "https://blood-docs.exe.xyz/mcp" }
   }
 }
+```
+
+In the terminal:
+
+```sh
+grok mcp add --transport http blood-docs https://blood-docs.exe.xyz/mcp
 ```
 
 ### VS Code
