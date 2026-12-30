@@ -39,6 +39,10 @@ The traits a generic type must have, written after a colon. `<T: std.Ord>` accep
 
 ## C
 
+### C string
+
+Text in the form C expects: bytes ending in a NUL byte. In Blood its type is `std.ffi.CStr`, and `c"hi"` writes one. <span class="more">[Calling C](ffi-overview#calling-c) · [Rust: CStr](https://doc.rust-lang.org/std/ffi/struct.CStr.html)</span>
+
 ### Cancellation
 
 Stopping a task before it finishes. The task doesn't stop at once: it stops at its next `sleep`, wait or `is_cancelled` check. <span class="more">[Cancellation](structured-concurrency#cancellation) · [Leonardo Benicio: Structured concurrency and cooperative cancellation](https://blog.lbenicio.dev/post/2026/10/30/structured-concurrency-scope-bound-tasks-cooperative-cancellation-and-the-semantics-of-failure/)</span>
@@ -99,6 +103,14 @@ Anything a function does besides computing its result, such as reading a file or
 
 A type whose value is one of a fixed set of choices, called variants. A variant can carry data, so `.Circle(5)` can hold its radius. <span class="more">[Enums](types#enums) · [The Swift Programming Language: Associated values](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/enumerations#Associated-Values)</span>
 
+### Export
+
+A Blood function marked `@export("name")`, which C code can call by that name once you build a library with `--emit cdylib` or `--emit staticlib`. <span class="more">[Exporting Blood to C](ffi#exporting-blood-to-c) · [The Rustonomicon: Calling Rust code from C](https://doc.rust-lang.org/nomicon/ffi.html#calling-rust-code-from-c)</span>
+
+### Extern service
+
+A service whose operations are C functions. Each one names its C symbol after `=`, and the package manifest has to list that symbol. <span class="more">[FFI overview](ffi-overview) · [The Rust Reference: External blocks](https://doc.rust-lang.org/reference/items/external-blocks.html)</span>
+
 ## F
 
 ### Failure
@@ -107,7 +119,7 @@ A problem the program should expect, such as a missing file. The function lists 
 
 ### FFI
 
-Foreign function interface: calling C code from Blood, or Blood from C. <span class="more">[FFI](ffi) · [The Rustonomicon: FFI](https://doc.rust-lang.org/nomicon/ffi.html)</span>
+Foreign function interface: calling C code from Blood, or Blood from C. <span class="more">[FFI overview](ffi-overview) · [C, Objective-C and Java](ffi) · [The Rustonomicon: FFI](https://doc.rust-lang.org/nomicon/ffi.html)</span>
 
 ## G
 
