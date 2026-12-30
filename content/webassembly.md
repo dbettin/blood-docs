@@ -69,7 +69,8 @@ e.blood_free(ptr, text.length)
 A few more things matter when you call a module:
 
 - A `u64` comes back as a JavaScript `BigInt`, which is why the output is `3n`. A `u32` comes back as a signed number, so write `x >>> 0` to read it unsigned.
-- `blood_alloc` returns 0 when it fails.
+- `blood_alloc` returns 0 when it fails. Memory it hands out again after `blood_free` still holds the old bytes, so write every byte you pass in.
+- A `bool` is one byte, 0 or 1. Inside a struct, array or slice you pass through memory, any other value traps on entry, even for a `mut` struct the function only writes. A single `mut b: bool` reads any nonzero byte as `true`.
 - When memory grows, typed array views on `memory.buffer` go stale, so make new ones after any call that might allocate.
 - If the module exports `__wasm_call_ctors()`, call it once before anything else.
 - A trap inside the module (a failed bounds check, say) runs `unreachable`. JavaScript sees that as a `WebAssembly.RuntimeError`.

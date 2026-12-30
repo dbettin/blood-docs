@@ -180,6 +180,8 @@ A `[T]` parameter takes a pointer and a length from C. `(NULL, 0)` is an empty s
 
 A `std.ffi.CStr` parameter can't be `NULL`. If C passes `NULL` anyway, the call traps on entry, on every target including WebAssembly. When C may pass `NULL`, take `Option<std.ffi.CStr>` instead; `NULL` then arrives as `.None`.
 
+An export also checks the values inside a struct, array or slice that C hands it. A `bool` field must hold 0 or 1, and an enum field must hold one of the enum's tags. Anything else traps on entry. The check runs for `mut s: S` and `mut xs: [S]` too, even when the function only writes them. So C should zero such a buffer before the call, or the export can return `S` by value instead. Padding bytes aren't checked. A lone `mut b: bool` isn't strict: any nonzero byte arrives as `true`.
+
 `@c_fn` marks a function C calls back through a pointer. To install one as a signal handler, mark it `signal_safe: true`. A plain `@export` or `@c_fn` can't be a signal handler.
 
 Build a library with a header:

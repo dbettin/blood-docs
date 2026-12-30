@@ -1,6 +1,6 @@
 {
   "version": "blood 0.0.28 (#de7e0ab5, store vintage #b6a0044a)",
-  "at": "2026-12-30T20:58:32.886Z",
+  "at": "2026-12-30T22:33:59.658Z",
   "results": {
     "basics-75e81ed41e": {
       "ok": true,
@@ -172,27 +172,12 @@
       "kind": "check",
       "tests": 1
     },
-    "cancellation-05ca69334f": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
     "cancellation-fa9a2d9999": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
-    "cancellation-f5157fdf3e": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
     "channels-sync-a16b984bdc": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "channels-sync-b5c035e0af": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1312,11 +1297,6 @@
       "kind": "check",
       "tests": 2
     },
-    "parallelism-893a2cdc4e": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
     "parameters-84ace39fa6": {
       "ok": true,
       "kind": "check",
@@ -1582,11 +1562,6 @@
       "kind": "check",
       "tests": 1
     },
-    "schedulers-2779035e70": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
     "security-ceba258d8c": {
       "ok": true,
       "kind": "check",
@@ -1607,22 +1582,12 @@
       "kind": "check",
       "tests": 1
     },
-    "shared-state-a6327305e8": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
     "shared-state-6264b91752": {
       "ok": true,
       "kind": "check",
       "tests": 1
     },
     "shared-state-4707258451": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "shared-state-097eeab3ea": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1723,16 +1688,6 @@
       "tests": 1
     },
     "structured-concurrency-c3c4007071": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "structured-concurrency-34ec9fec75": {
-      "ok": true,
-      "kind": "check",
-      "tests": 1
-    },
-    "structured-concurrency-3bae88be36": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -1848,6 +1803,11 @@
       "tests": 1
     },
     "text-bytes-0da28d8693": {
+      "ok": true,
+      "kind": "check",
+      "tests": 1
+    },
+    "text-bytes-b8145ff1c9": {
       "ok": true,
       "kind": "check",
       "tests": 1
@@ -2481,13 +2441,6 @@
       "kind": "refused",
       "codes": [
         "contract_violation_static"
-      ]
-    },
-    "structured-concurrency-dd40280fa7": {
-      "ok": true,
-      "kind": "refused",
-      "codes": [
-        "service_wiring"
       ]
     },
     "unicode-cf73b92a17": {

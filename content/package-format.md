@@ -211,7 +211,9 @@ ffi: Ffi {
 
 A package that only uses `std.os.Libc` writes `ffi: Ffi {}`.
 
-A build for a target with no entry in `archives` stops with "declares no prebuilt native archive for target". Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin the same SHA-256 share one download. `blood pkg fetch` downloads them ahead of time. `--frozen` and `BLOOD_OFFLINE=1` never download one. Since 0.0.28, `blood --read-only-store test` and `build` do. `crypto.awslc` and `tls.awslc` get AWS-LC this way.
+A build for a target with no entry in `archives` stops with "declares no prebuilt native archive for target". Archives are cached in `~/.cache/blood/v1/pkgs/native/`, so packages that pin the same SHA-256 share one download. If you set `BLOOD_PKG_CACHE`, that folder takes the place of `v1/pkgs`, and archives go in its `native/`. `blood pkg fetch` downloads them ahead of time. It needs a `package.lock`, which `blood pkg lock` writes, and it downloads only the archive for the machine you run it on. `--frozen` and `BLOOD_OFFLINE=1` never download one. Since 0.0.28, `blood --read-only-store test` and `build` do. `crypto.awslc` and `tls.awslc` get AWS-LC this way.
+
+`blood check` reads each `Archive` strictly. `target` must be the short name, so `"x86_64-unknown-linux-gnu"` fails with "'target' wants canonical target name 'linux-x64'". A `url` with a user name, a `?query` or a `#fragment` is refused. The `sha256` must be 64 lowercase hex digits, so a digest copied in capitals fails too. In 0.0.28 an archive can't be declared for a musl target: the triple is refused in favor of `linux-x64-musl`, which isn't a target name.
 
 | `Link` field | Takes |
 |---|---|
