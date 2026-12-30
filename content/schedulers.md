@@ -23,6 +23,8 @@ Code that starts tasks lists the `std.tasks.Tasks` service in its `needs` and le
 
 A task that waits on a channel, a lock, a socket or a `join` hands its CPU slot to another thread so the pool keeps working. The waiting task still keeps its own thread. There's a limit on those threads, roughly `max(256, 16 × CPUs)` minus 2, up to 4,096. With 1 to 16 CPUs that's 254, and `main` uses one. `Tasks.carrier_limit()` returns the limit. Tasks you fork after that queue until a thread is free. [Async](async) covers what that means for servers.
 
+Since 0.0.27, the pool on Linux and macOS also lends a temporary extra slot when queued work is stuck behind a job it can't see waiting. One case is a job blocked in a C call or most `std.os` calls. The other is a job that has kept a CPU busy for a long time. That makes `width()` a target for sizing work, not a hard ceiling on how many jobs run at once. Setting `BLOOD_THREADS` turns off the loans for busy CPU jobs and keeps the ones for blocked calls. Under memory pressure on Linux, the pool stops lending for busy CPU jobs. Windows doesn't lend at all, and the loans have a cap, so don't count on them to keep queued work moving.
+
 Each pool thread gets an 8 MiB stack. A thread waiting in a `join` or at the end of a `scope` may run one of its own queued jobs instead of sleeping, so a job can also run on the calling thread. Give that thread a stack at least as large as a job needs. This matters for threads you create outside Blood, such as a C thread that calls an [exported function](ffi#exporting-blood-to-c) which then forks.
 
 If a package lists its [capabilities](capabilities) in `caps`, it needs `.Scheduler` there to provide `PoolTasks`. On WebAssembly, which has no threads here, `PoolTasks` runs each task on the calling thread and `width()` is 1.
@@ -32,6 +34,31 @@ If a package lists its [capabilities](capabilities) in `caps`, it needs `.Schedu
 `std.tasks.Tasks.Deterministic` runs each task as a fiber, a lightweight task that takes turns with the others on one thread. A seeded scheduler picks the turns, so a test gets the same interleaving on every run. If the timing of one run breaks a test, every run breaks it the same way. Add `std.tasks.SimClock` and sleeps take no real time. A failing run prints a seed you can replay.
 
 Fibers exist only in Blood's VM. When a test provides `Deterministic` or `SimClock`, `blood test` runs it in the VM and refuses `--engine native` for it. A test that provides `PoolTasks` runs natively. [Simulation](simulation) goes further, with simulated files, network and clock.
+
+A few functions in `std.tasks` talk to the fibers directly. In a built program they do nothing, or run the work straight away:
+
+| Function | Under `blood test`'s fibers | In a built program |
+|---|---|---|
+| `fiber_now()` | The fibers' simulated clock, in nanoseconds | Returns 0 |
+| `fiber_sleep(ns)` | Parks the fiber on the simulated clock | Returns at once |
+| `fiber_yield()` | Gives the other fibers a turn | Returns at once |
+| `fiber_seed(seed)` | Picks the interleaving that follows | Does nothing |
+| `fiber_spawn(job)`, `fiber_join(id)` | Starts a bare fiber and waits for it, outside any scope | Runs `job` to the end and returns 0 |
+
+A bare fiber belongs to no scope, so nothing cancels it or hands its failures back. Use `scope` and `fork` for real work, and keep these for tests and test tools. Since 0.0.28, `verify.simulate` calls `fiber_seed` with each trial's seed, so a failing [model-checking](model-checking) trial replays the same interleaving from its seed.
+
+```blood
+test "a sleep takes no real time" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let before = std.tasks.fiber_now()
+        std.tasks.sleep(std.time.millis(20)) ?? ()
+        let after = std.tasks.fiber_now()
+        assert after == 0 || after - before >= 20_000_000
+    }
+}
+```
+
+Under `blood test` the clock moves 20 ms and the test passes at once. In a built program `fiber_now()` stays at 0.
 
 ## Deterministic outside blood test
 

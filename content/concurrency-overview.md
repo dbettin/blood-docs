@@ -78,16 +78,18 @@ The same function runs on every core in a program and in a fixed, repeatable ord
 | Start tasks in a loop | [`scope` and `fork`](structured-concurrency#scope-and-fork) |
 | Give up after a while | [`with_timeout`](cancellation#with-timeout) |
 | Stop a group of tasks from outside | [`CancelSource`](cancellation#stopping-tasks-from-outside) |
+| Finish cleanup after a cancel | [`defer`](cancellation#cleanup-after-a-cancel) |
 | Hand values from one task to another | [`Channel`](channels-sync#channel) |
 | Let several tasks change one value | [`Mutex`](shared-state#mutex) or [`Atomic`](shared-state#atomic) |
 | Load something once for many callers | [`SingleFlight`](shared-state#singleflight) |
 | Limit how many tasks do something at once | [`Semaphore`](shared-state#semaphore-latch-and-barrier) |
 | Work through a long list on every core | [`par_map`](parallelism#par-map) |
+| Start a fixed number of workers | [`parallel_for` or `run_workers`](parallelism#one-call-per-worker) |
 | Wait on several channels, timers or sockets | [`wait_any`](async#waiting-on-several-things) |
 
 ## What Blood doesn't have yet
 
-Blood 0.0.26 has no `async` or `await`. A task that waits keeps a whole OS thread, and about 250 tasks can wait at once. For a server that's usually enough, because `http.serve` handles thousands of connections on one thread. [Async](async) has the numbers, what to use instead, and the community forks that add an async runtime.
+Blood 0.0.28 has no `async` or `await`. A task that waits keeps a whole OS thread, and about 250 tasks can wait at once. For a server that's usually enough, because `http.serve` handles thousands of connections on one thread. [Async](async) has the numbers, what to use instead, and the community forks that add an async runtime.
 
 | Missing | Use today |
 |---|---|

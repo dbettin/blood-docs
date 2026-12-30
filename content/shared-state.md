@@ -54,11 +54,29 @@ test "a failing block unlocks" {
 
 0.0.21 removed `Mutex.with_try`, which earlier versions had for failing blocks. Use `with` or `try_with` instead.
 
-Locking a mutex you already hold traps instead of deadlocking. A trap stops the program with an error, like a failed `assert`.
+Locking a mutex you already hold traps instead of deadlocking. A trap stops the program with an error, like a failed `assert`. `m.is_held_by_current_task()` returns `true` inside a `with` block on `m`, which is the case that would trap. `m.is_locked()` returns whether any task holds it right now.
+
+A failure inside `with` never harms the mutex. A trap can, when C code called into Blood through an [exported function](ffi#exporting-blood-to-c) and the trap unwinds back to C from inside `with`. The value may be half changed by then, so Blood marks the mutex poisoned. `m.is_poisoned()` returns `true` from then on, and any later attempt to lock it traps.
 
 ## Atomic
 
 `std.sync.Atomic<T>` holds an integer or `bool` that threads update without a lock. Its operations are `load`, `store`, `swap`, `fetch_add`, `fetch_sub`, `fetch_and`, `fetch_or` and `compare_exchange`. Each one takes a memory order from `std.sync.Ordering`: `Relaxed`, `Acquire`, `Release`, `AcqRel` or `SeqCst`. A `fork` inside a scope can borrow an atomic directly. If the atomic has to outlive the scope, make it with `Shared.new_atomic`. [Parallelism](parallelism#par-for-and-chunks) has an example.
+
+`compare_exchange(expected, new, ok_order, fail_order)` stores `new` only if the atomic still holds `expected`. It returns the value it found and whether the store happened, so a loop can retry with the newer value:
+
+```blood
+test "compare_exchange" {
+    let a = std.sync.Atomic.new(5u64)
+    let (old, stored) = a.compare_exchange(5, 9, .AcqRel, .Acquire)
+    assert old == 5 && stored
+    let (now, stored_again) = a.compare_exchange(5, 1, .AcqRel, .Acquire)
+    assert now == 9 && !stored_again
+    assert a.swap(3, .SeqCst) == 9
+    assert std.sync.Atomic.into_inner(move a) == 3
+}
+```
+
+`std.sync.fence(order)` orders memory without touching an atomic, for code that pairs `Relaxed` operations with one barrier.
 
 ## Shared
 
@@ -77,7 +95,7 @@ scope {
 std.sync.Shared.release_mutex(move s)
 ```
 
-Call `x.share()` inside the `fork` to give the task its own handle. `Shared.strong_count(s)` returns the number of handles. If yours is the only one, `Shared.try_unwrap(move s)` gives you the value; otherwise it returns your handle.
+Call `x.share()` inside the `fork` to give the task its own handle. `Shared.strong_count(s)` returns the number of handles. If yours is the only one, `Shared.try_unwrap(move s)` gives you the value; otherwise it returns your handle. A handle made with `new_mutex` or `new_atomic` uses the matching forms: `try_unwrap_mutex` and `release_mutex`, or `try_unwrap_atomic` and `release_atomic`. When the value inside is linear, release the last handle with `Shared.release_with(move s) { move v => ... }`, or `release_mutex_with`, and the block gets the value to free.
 
 Failures in the block of `with_mutex` pass through to its caller. When the lock is taken, `try_with_mutex` returns `.None` instead of waiting.
 
@@ -113,7 +131,7 @@ The work returns a `Result`. An `.Err` result goes to everyone waiting, the same
 
 ## WaitFlag
 
-`std.sync.WaitFlag` wakes waiting threads without using a file descriptor. `notify_all()` wakes everyone waiting, `wait_timeout(ns)` waits up to `ns` nanoseconds, and `wait_cancel` also returns when the task's scope is cancelled. Free it with `WaitFlag.close(move f)`.
+`std.sync.WaitFlag` wakes waiting threads without using a file descriptor. `notify_all()` sets the flag and wakes everyone waiting. `wait_timeout(ns)` waits up to `ns` nanoseconds and returns `false` if the flag wasn't set. `wait_cancel(timeout)` also returns `false` when the task's scope is cancelled; pass `.None` to wait with no time limit. `f.is_set()` checks the flag without waiting. Free it with `WaitFlag.close(move f)`.
 
 ## Semaphore, Latch and Barrier
 
@@ -152,3 +170,28 @@ test "semaphore and latch" {
 ```
 
 Cancelling a scope doesn't wake `Semaphore.acquire` or `Latch.wait`, so use their `_timeout` forms in code that can be cancelled. `Barrier.wait` has no timeout form.
+
+Each type has a few more calls. The `try_` forms and the ones that only read never wait:
+
+| Type | Calls |
+|---|---|
+| `Semaphore` | `acquire(n)` and `release(n)` take and return permits by hand. `try_acquire(n)`, `try_acquire_one()` and `try_with_permit(n) { ... }` give up at once when there aren't enough. |
+| `Latch` | `count_down_by(n)` lowers the count by more than one. `count()` reads it. `try_wait()` returns whether it has reached zero. `arrive_and_wait()` counts down and then waits. |
+| `Barrier` | `parties()` returns the number of tasks it waits for. |
+
+```blood
+test "calls that don't wait" {
+    let s = std.sync.Semaphore.new(2)
+    assert s.try_acquire(2)
+    assert !s.try_acquire_one()
+    assert s.try_with_permit(1) { 5u64 } is .None
+    s.release(2)
+    assert s.try_with_permit(1) { 5u64 } is .Some(5)
+
+    let l = std.sync.Latch.new(3)
+    l.count_down_by(2)
+    assert l.count() == 1 && !l.try_wait()
+    l.count_down()
+    assert l.try_wait()
+}
+```

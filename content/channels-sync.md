@@ -36,17 +36,39 @@ test "producer and consumer" {
 | `ch.recv_timeout(ns)` | `.Ok(item)`, `.Err(.Closed)` or `.Err(.Timeout)` after `ns` nanoseconds |
 | `ch.try_send(move item)` | `.Ok(())`, `.Err(.Full { item })` or `.Err(.Closed { item })`, so you get the item back |
 | `ch.try_recv()` | `.Ok(item)`, `.Err(.Empty)` or `.Err(.Closed)` |
+| `ch.len()`, `ch.is_closed()` | How many items are queued, and whether it's closed |
+| `ch.drain(mut out)` | Moves every queued item to the end of `out` without waiting, and returns how many |
 | `Channel.close(ch)` | Wakes everyone waiting; the handle stays usable |
 | `Channel.release(move ch)` | Frees it, for item types that can be dropped |
 | `close_drain(move ch) { move item => ... }` | Frees it and hands you each remaining item, for linear items |
+| `Channel.into_vec(move ch)` | Frees it and returns the remaining items in a `Vec` |
+
+`Channel.unbounded<T>()` is the same as `Channel.new(0)`. A channel with no limit never makes a sender wait, so `try_send` on it only fails once it's closed:
+
+```blood
+test "collect what's left" {
+    let ch = std.sync.Channel.unbounded<u64>()
+    for i in 0..100u64 { assert ch.try_send(i).is_ok() }
+    assert ch.len() == 100
+
+    let first: Vec<u64> = []
+    assert ch.drain(mut first) == 100 && ch.len() == 0
+
+    assert ch.try_send(7).is_ok()
+    std.sync.Channel.close(ch)
+    assert ch.is_closed()
+    let rest = std.sync.Channel.into_vec(move ch)
+    assert rest.len() == 1 && rest[0] == 7
+}
+```
 
 ## Closing a channel
 
-A channel is [linear](linear-types), like a rental car you have to return. The compiler refuses your code unless every channel ends with `release` or `close_drain`.
+A channel is [linear](linear-types), like a rental car you have to return. The compiler refuses your code unless every channel ends with `release`, `close_drain` or `into_vec`.
 
 Closing is separate from freeing. `Channel.close` tells readers that nothing more is coming, and a `recv` on a closed, empty channel fails with `ChannelClosed` instead of waiting. Close a channel before you join the tasks that read from it. If you don't, they wait forever.
 
-`ch.sink()` returns a send-only handle for producers. Give each producer its own with `Sink.share`, and have each one call `Sink.release` when it's done. When the last sink is released, the channel closes and the reader's loop ends.
+`ch.sink()` returns a send-only handle for producers. It has `send` and `try_send`. Give each producer its own with `Sink.share`, and have each one call `Sink.release` when it's done. When the last sink is released, the channel closes and the reader's loop ends. `Sink.close(s)` closes the channel at once, for every producer.
 
 ## Several receivers
 
@@ -75,7 +97,7 @@ test "a receiver reads until the channel closes" {
 }
 ```
 
-Each item goes to exactly one receiver. Blood has no broadcast channel that gives every reader a copy.
+A `Receiver` can only take items out. It has `recv`, `try_recv`, `recv_timeout`, `len` and `is_closed`, which work as they do on the channel. Each item goes to exactly one receiver. Blood has no broadcast channel that gives every reader a copy.
 
 ## Cancelled waits
 

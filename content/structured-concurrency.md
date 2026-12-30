@@ -113,6 +113,23 @@ test "scope and fork" {
 
 The handle, `Task<T, E>`, is [linear](linear-types): you must use it exactly once, by passing it to `join`, `join_ok` or `cancel`. `Task.join` gives you a `Result<T, E>`. Use `join_ok` for a task that can't fail. `Task.is_finished(t)` tells you whether `join` would return at once. Don't loop on it, because it stays `false` for a task that trapped.
 
+`Task.id(t)` returns a number for the task without joining it. Inside the task, `std.tasks.job_id()` returns a number for the job that's running. Both are unique while the program runs, so either one can key a log line or a per-task table. They aren't the same number for the same task.
+
+```blood
+test "every task has its own id" {
+    provide { std.tasks.Tasks.Deterministic } {
+        scope {
+            let a = fork { std.tasks.job_id() }
+            let b = fork { std.tasks.job_id() }
+            assert std.tasks.Task.id(a) != std.tasks.Task.id(b)
+            let ja = std.tasks.Task.join_ok(move a)
+            let jb = std.tasks.Task.join_ok(move b)
+            assert ja != jb
+        }
+    }
+}
+```
+
 `scope(max_concurrency = 4) { ... }` limits how many children run at once. The number must be written in the source. For a limit you work out at run time, use `all_n` or [`for_n_bounded`](parallelism#running-indices-with-a-worker-limit). A `fork` waiting for a free slot may run a queued child itself.
 
 ## What a task may capture
@@ -120,3 +137,50 @@ The handle, `Task<T, E>`, is [linear](linear-types): you must use it exactly onc
 A forked task can run on another thread, so the checker limits what it can reach. It can borrow values whose type is `Shareable`, such as an `Atomic`, a `Mutex` or a plain number. It can't take ownership of an outside local unless that local is plain bits, and the compiler refuses it with `worker_violation`. To get data in, pass it through a [`Channel`](channels-sync), or call `x.share()` on a [`Shared<T>`](shared-state#shared) inside the `fork`. The value the task returns must be `Portable`, and any service it uses must be `shareable`.
 
 The repository's [`examples/easyracer`](https://github.com/anomalyco/blood/tree/v{{VERSION}}/examples/easyracer) solves all 15 [EasyRacer](https://github.com/jamesward/easyracer) structured-concurrency scenarios with these primitives and `pkg/http`.
+
+## Layers a task can use
+
+A `fork` can't use a layer with state or cleanup steps when the `provide` that built it sits inside the fork's own `scope`. That `provide` block could end and drop the layer while the task still runs. Since 0.0.27 the compiler refuses it with `service_wiring`:
+
+```blood refused=service_wiring
+pub shareable service Ids { fn next() -> u64; }
+
+pub layer Ids.Counter(start: u64): Ids {
+    let n: std.sync.Atomic<u64> = std.sync.Atomic.new(start)
+    fn next() -> u64 { n.fetch_add(1, .Relaxed) }
+}
+
+test "provide inside the scope" {
+    provide { std.tasks.Tasks.Deterministic } {
+        let id = scope {
+            let t = provide { Ids.Counter(100) } { fork { Ids.next() } }
+            std.tasks.Task.join_ok(move t)
+        }
+        assert id == 100
+    }
+}
+```
+
+Move the `provide` outside the `scope`, so the layer lives until every task is joined:
+
+```blood
+pub shareable service Ids { fn next() -> u64; }
+
+pub layer Ids.Counter(start: u64): Ids {
+    let n: std.sync.Atomic<u64> = std.sync.Atomic.new(start)
+    fn next() -> u64 { n.fetch_add(1, .Relaxed) }
+}
+
+test "provide outside the scope" {
+    provide { std.tasks.Tasks.Deterministic, Ids.Counter(100) } {
+        let ids = scope {
+            let a = fork { Ids.next() }
+            let b = fork { Ids.next() }
+            std.tasks.Task.join_ok(move a) + std.tasks.Task.join_ok(move b)
+        }
+        assert ids == 201
+    }
+}
+```
+
+Putting a new `scope` inside the `provide`, around the `fork`, works too. A layer that is only functions, with no `let` fields and no `defer` steps, can be provided anywhere.
