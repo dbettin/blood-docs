@@ -29,6 +29,10 @@ pub fn left_out(found: Vec<(str, Manifest)>, dir: str, blood: Set<str>) -> str {
 /// that one repository can't fill the disk the sites share.
 priv const MAX_CLONE_BYTES: u64 = 200_000_000
 
+/// A repository with more `.blood` and `.md` files than this isn't checked out at all: counting
+/// costs nothing before the files come down, and their bytes can't be known until they do.
+priv const MAX_CLONE_FILES: u64 = 10_000
+
 /// The bytes in the files under `dir`, not following symlinks.
 pub fn tree_bytes(dir: str) -> u64 needs { std.sys.Fs } fails { std.sys.IoError } {
     let n: u64 = 0
@@ -265,7 +269,7 @@ pub const CLONE_MARK: str = ".pkgsgen-commit"
 /// Clones `full` at its default branch into `dir`, unless that commit is already there, and
 /// returns the commit's date. The clone keeps only what the scan and the source browser read,
 /// `.blood` and `.md` files and the folders, so the cache stays near the size of the snapshot.
-priv fn fetch_repo(full: str, oid: str, dir: str) -> str needs { std.sys.Fs, std.sys.Process } fails { std.sys.IoError, Failed } {
+priv fn fetch_repo(full: str, oid: str, dir: str) -> str needs { std.sys.Fs, std.sys.Process, std.sys.Stdio } fails { std.sys.IoError, Failed } {
     let mark = std.path.join(dir, CLONE_MARK)
     if std.sys.Fs.exists(mark)? {
         // A marker that isn't text just means the clone is made again.
@@ -281,14 +285,30 @@ priv fn fetch_repo(full: str, oid: str, dir: str) -> str needs { std.sys.Fs, std
     }
     if std.sys.Fs.exists(dir)? { std.sys.Fs.remove_tree(dir)? }
     std.sys.Fs.make_dir_all(std.path.parent(dir) ?? ".")?
-    let _ = run_cmd("git", ["clone", "--quiet", "--depth", "1", "--single-branch", "--filter=blob:limit=4m", "https://github.com/$full.git", dir.clone()], "")?
-    // A push since GitHub reported `oid` moves the branch, so check out that commit itself: the
+    // Only the commit and its folder lists come down here. A checkout of everything could take
+    // gigabytes before slim_clone ran: a copy of a browser engine took 2.2 GB.
+    let _ = run_cmd("git", ["clone", "--quiet", "--depth", "1", "--single-branch", "--no-checkout", "--filter=blob:none", "https://github.com/$full.git", dir.clone()], "")?
+    // A push since GitHub reported `oid` moves the branch, so read that commit itself: the
     // listing's commit, tag and files must agree.
     if run_cmd("git", ["rev-parse", "HEAD"], dir)?.trim() != oid {
-        let _ = run_cmd("git", ["fetch", "--quiet", "--depth", "1", "--filter=blob:limit=4m", "origin", oid.clone()], dir)?
-        let _ = run_cmd("git", ["checkout", "--quiet", "--detach", oid.clone()], dir)?
+        let _ = run_cmd("git", ["fetch", "--quiet", "--depth", "1", "--filter=blob:none", "origin", oid.clone()], dir)?
     }
-    let date = try { run_cmd("git", ["log", "-1", "--format=%cI"], dir)?.trim() } catch { _ => "" }
+    let date = try { run_cmd("git", ["log", "-1", "--format=%cI", oid.clone()], dir)?.trim() } catch { _ => "" }
+    let files: u64 = 0
+    for name in run_cmd("git", ["ls-tree", "-r", "--name-only", oid.clone()], dir)?.lines() {
+        if is_source_file(name) { files += 1 }
+    }
+    if files > MAX_CLONE_FILES {
+        std.sys.Stdio.eprintln("pkgsgen: skipping $full: $files source files, more than $MAX_CLONE_FILES")
+    } else {
+        // Check out only the files slim_clone keeps, and make every folder, as it keeps them too.
+        let _ = run_cmd("git", ["sparse-checkout", "set", "--no-cone", "*.[bB][lL][oO][oO][dD]", "*.[mM][dD]"], dir)?
+        let _ = run_cmd("git", ["checkout", "--quiet", "--detach", oid.clone()], dir)?
+        for folder in run_cmd("git", ["ls-tree", "-r", "-d", "--name-only", oid.clone()], dir)?.lines() {
+            // git quotes a name it can't print plainly; such a folder is left out.
+            if folder != "" && !folder.starts_with("\"") { std.sys.Fs.make_dir_all(std.path.join(dir, folder))? }
+        }
+    }
     slim_clone(dir)?
     std.sys.write_text(mark, "$oid\n$date\n")?
     date
@@ -422,6 +442,19 @@ pub fn gen_community(root: str, cache: str, only: str) -> str needs { std.sys.Fs
     names.sort()
     std.sys.Stdio.eprintln("pkgsgen: ${names.len()} candidate repositories")
     let facts = repo_facts(names)?
+    // A clone over the size limit, such as one made before the limit, gives its space back before
+    // the first new clone needs it.
+    if only == "" && std.sys.Fs.exists(cache)? {
+        for owner in std.sys.Fs.list(cache)? {
+            if !(owner.kind is .Dir) { continue }
+            for r in std.sys.Fs.list(std.path.join(cache, owner.name))? {
+                let dir = std.path.join(std.path.join(cache, owner.name), r.name)
+                if !(r.kind is .Dir) || tree_bytes(dir)? <= MAX_CLONE_BYTES { continue }
+                std.sys.Stdio.eprintln("pkgsgen: emptying ${owner.name}/${r.name}: more than ${MAX_CLONE_BYTES / 1_000_000} MB of source")
+                empty_clone(dir)?
+            }
+        }
+    }
 
     // Blood's own packages by name, and the ones that are, or build on, unaudited cryptography.
     let blood: Set<str> = Set.new()
