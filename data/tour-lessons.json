@@ -149,9 +149,17 @@
   "id": "loops",
   "part": "Basics",
   "title": "Loops and Vec",
-  "doc": "control-flow",
-  "docTitle": "Control flow",
+  "doc": "for",
+  "docTitle": "for",
   "refs": [
+   [
+    "Comprehensions",
+    "comprehensions"
+   ],
+   [
+    "loop",
+    "loop#loops-that-carry-state"
+   ],
    [
     "Vec",
     "std-vec"
@@ -238,8 +246,8 @@
   "id": "closures",
   "part": "Basics",
   "title": "Closures",
-  "doc": "functions",
-  "docTitle": "Functions and closures",
+  "doc": "closures",
+  "docTitle": "Closures",
   "refs": [
    [
     "std.iter",
@@ -272,20 +280,20 @@
   "under": "closures",
   "part": "Basics",
   "title": "Functions, captures and methods",
-  "doc": "functions",
-  "docTitle": "Functions and closures",
+  "doc": "closures",
+  "docTitle": "Closures",
   "refs": [
    [
     "Parameter modes",
-    "functions#parameter-modes"
+    "parameters#parameter-modes"
    ],
    [
     "Methods",
-    "functions#methods"
+    "methods"
    ],
    [
     "Function types",
-    "functions#function-types"
+    "function-types"
    ]
   ],
   "text": [
@@ -504,6 +512,10 @@
   "docTitle": "Generics and traits",
   "refs": [
    [
+    "Generic functions",
+    "generic-functions"
+   ],
+   [
     "Derive",
     "derive"
    ],
@@ -617,7 +629,7 @@
    ],
    [
     "Methods",
-    "functions#methods"
+    "methods"
    ],
    [
     "Vec",
